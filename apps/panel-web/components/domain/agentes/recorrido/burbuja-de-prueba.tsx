@@ -53,7 +53,7 @@ export function BurbujaDePrueba({
       <SheetContent
         title="Probar el chat"
         description="Así respondería tu agente. Es una vista previa: no le escribe a nadie."
-        className="sh-celular-entra top-0 [--celular-reserva:9rem] sm:max-w-[30rem] md:top-0"
+        className="sh-celular-entra top-0 [--celular-reserva:13rem] sm:max-w-[30rem] md:top-0"
       >
         {children}
       </SheetContent>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { BarraDePasos, type PasoDeLaBarra } from "@/components/ui/barra-de-pasos";
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { MensajeDeVistaPrevia } from "@/lib/vista-previa";
 
 import { BurbujaDePrueba } from "./burbuja-de-prueba";
+import { useCabeceraDeLaRuta } from "./marco-de-bienvenida";
 import { HojaDeVistaPrevia, VistaPreviaWhatsApp, type SugerenciaDeVistaPrevia } from "./vista-previa-whatsapp";
 
 export type AccionDelPie = {
@@ -44,6 +46,9 @@ export type VistaPreviaDelPaso = {
  * hasta 960 px. Por debajo de 1280 px de pantalla (no de contenedor: así lo pide la spec, y el menú del panel
  * ya se pliega a 72 px por debajo de `xl`) todo va en una sola fila y el celular se abre desde la
  * `BurbujaDePrueba`.
+ *
+ * Dentro de `MarcoDeBienvenida`, desde `lg` la ruta va fina y centrada en la cabecera, al lado del logo (D-SPEC-52-11),
+ * y su fila desaparece; por debajo de `lg` y en Nuevo agente queda en su fila.
  */
 export function RecorridoDelAgente({
   pasos,
@@ -114,6 +119,7 @@ export function RecorridoDelAgente({
   const pasoActual = pasos[indice];
   const eyebrow = pasoActual ? `Paso ${indice + 1} de ${pasos.length} · ${pasoActual.corto ?? pasoActual.titulo}` : "";
   const conCelular = ruta && Boolean(celular);
+  const cabecera = useCabeceraDeLaRuta();
   const titulo = useRef<HTMLHeadingElement>(null);
   const Pregunta = nivelDePregunta;
   const primero = useRef(true);
@@ -130,19 +136,35 @@ export function RecorridoDelAgente({
     <div className={cn("flex min-h-full flex-col", className)}>
       <div className="flex flex-1 flex-col gap-6">
         {ruta ? (
-          <div className="flex items-start justify-between gap-4">
-            <BarraDePasos
-              pasos={pasos}
-              actual={actual}
-              modo={modo}
-              onIr={onIr}
-              etiqueta={etiquetaDePasos}
-              forma="estaciones"
-              terminado={terminado}
-              className="min-w-0 flex-1"
-            />
-            {extremo && <div className="shrink-0">{extremo}</div>}
-          </div>
+          <>
+            {cabecera &&
+              createPortal(
+                <BarraDePasos
+                  pasos={pasos}
+                  actual={actual}
+                  modo={modo}
+                  onIr={onIr}
+                  etiqueta={etiquetaDePasos}
+                  forma="estaciones"
+                  fina
+                  terminado={terminado}
+                />,
+                cabecera,
+              )}
+            <div className={cn("flex items-start justify-between gap-4", cabecera && "lg:hidden")}>
+              <BarraDePasos
+                pasos={pasos}
+                actual={actual}
+                modo={modo}
+                onIr={onIr}
+                etiqueta={etiquetaDePasos}
+                forma="estaciones"
+                terminado={terminado}
+                className="min-w-0 flex-1"
+              />
+              {extremo && <div className="shrink-0">{extremo}</div>}
+            </div>
+          </>
         ) : (
           <BarraDePasos pasos={pasos} actual={actual} modo={modo} onIr={onIr} etiqueta={etiquetaDePasos} />
         )}

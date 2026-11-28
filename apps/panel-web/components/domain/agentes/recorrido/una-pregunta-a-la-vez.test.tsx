@@ -202,15 +202,16 @@ describe("OpcionesAvanzadas", () => {
 });
 
 describe("CelularDeVistaPrevia", () => {
-  it("muestra el chat simulado de la estación, con la caja de texto y el fondo de canales como adorno", () => {
+  it("muestra el chat simulado de la estación, con la caja de texto y los canales a los lados como adorno", () => {
     const { container } = render(<CelularDeVistaPrevia tipo="ventas" estacion="habilidades" agente="Laura" negocio="La Espiga" />);
     const celular = screen.getByRole("region", { name: "Vista previa del agente en el celular" });
     expect(within(celular).getByRole("region", { name: "Vista previa en WhatsApp" })).toBeTruthy();
     expect(within(celular).getByText("Escribe como un cliente…").closest("[aria-hidden]")).toBeTruthy();
-    const fondo = container.querySelector('svg[viewBox="0 0 440 860"]');
-    expect(fondo?.getAttribute("aria-hidden")).toBe("true");
-    expect(fondo?.textContent).toContain("WhatsApp");
-    expect(fondo?.textContent).toContain("CRM");
+    const columnas = [...new Set([...container.querySelectorAll('svg[viewBox="0 0 64 70"]')].map((s) => s.parentElement))];
+    expect(columnas).toHaveLength(2);
+    expect(columnas.every((c) => c?.getAttribute("aria-hidden") === "true")).toBe(true);
+    expect(columnas[0]?.textContent).toBe("WhatsAppWebInstagramCorreo");
+    expect(columnas[1]?.textContent).toBe("CatálogoAgendaPagosCRM");
   });
 
   it("sin estación muestra `sinChat` en la pantalla", () => {

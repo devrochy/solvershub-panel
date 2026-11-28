@@ -529,7 +529,8 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     expect(screen.getByRole("button", { name: "Probar el chat" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Atrás/ }));
     expect(volverA).toHaveBeenCalledWith(1);
-    fireEvent.click(screen.getByRole("button", { name: "Tu negocio, hecho" }));
+    // Desde la ruta fina del encabezado (D-SPEC-52-11).
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Tu negocio, hecho" }));
     expect(volverA).toHaveBeenCalledTimes(2);
 
     cleanup();
