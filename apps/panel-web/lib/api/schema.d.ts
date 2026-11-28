@@ -6995,6 +6995,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/platform/referidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bandeja
+         * @description Los referidos de todos los negocios, del más reciente al más antiguo, paginados por `(created_at, id)`.
+         */
+        get: operations["bandeja_api_v1_admin_platform_referidos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform/referidos/{referral_id}/anular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anular
+         * @description `atribuido | en_espera → anulado`. Ya anulado: 200 sin cambios. Otorgado: 409 `ya_otorgado`.
+         */
+        post: operations["anular_api_v1_admin_platform_referidos__referral_id__anular_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/referidos/mi-codigo": {
         parameters: {
             query?: never;
@@ -10510,46 +10550,6 @@ export interface paths {
         head?: never;
         /** Update Account */
         patch: operations["update_account_api_v1_pack_payments_accounts__account_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/admin/platform/referidos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Bandeja
-         * @description Los referidos de todos los negocios, del más reciente al más antiguo, paginados por `(created_at, id)`.
-         */
-        get: operations["bandeja_api_v1_admin_platform_referidos_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/platform/referidos/{referral_id}/anular": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Anular
-         * @description `atribuido | en_espera → anulado`. Ya anulado: 200 sin cambios. Otorgado: 409 `ya_otorgado`.
-         */
-        post: operations["anular_api_v1_admin_platform_referidos__referral_id__anular_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
 }
@@ -23810,6 +23810,83 @@ export interface components {
              */
             motivo?: string | null;
         };
+        /** ReferidoAnularIn */
+        ReferidoAnularIn: {
+            /** Motivo */
+            motivo: string;
+        };
+        /** ReferidoFila */
+        ReferidoFila: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Referidor Id
+             * Format: uuid
+             */
+            referidor_id: string;
+            /** Referidor Nombre */
+            referidor_nombre: string;
+            /** Referido Nombre */
+            referido_nombre: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado";
+            /** Via */
+            via: string;
+            /** Plan Id */
+            plan_id?: string | null;
+            /** Recompensa Referidor */
+            recompensa_referidor?: number | null;
+            /** Recompensa Referido */
+            recompensa_referido?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Calificado En */
+            calificado_en?: string | null;
+            /** Libera En */
+            libera_en?: string | null;
+            /** Otorgado En */
+            otorgado_en?: string | null;
+            /** Anulado En */
+            anulado_en?: string | null;
+            /**
+             * Motivo Codigo
+             * @description Interno, solo master: `pago_revertido`, `anulado_por_master`, `referido_suspendido`, `referido_eliminado`, `pago_no_vigente`, `referidor_sin_ciclo`, `sin_pago_en_vigencia` o una regla del antiabuso.
+             */
+            motivo_codigo?: string | null;
+            /**
+             * Regalo Referido Estado
+             * @description `pendiente`, `entregado` u `omitido`.
+             */
+            regalo_referido_estado?: string | null;
+            /**
+             * Pago Revertido
+             * @description El pago que calificó al referido se revirtió y el regalo ya se otorgó: el abono no se deshace (no hay abonos negativos) y se resuelve a mano. Hoy no hay acción que lo limpie.
+             * @default false
+             */
+            pago_revertido: boolean;
+            /**
+             * Puede Anular
+             * @description `atribuido` o `en_espera`.
+             * @default false
+             */
+            puede_anular: boolean;
+        };
+        /** ReferidosBandeja */
+        ReferidosBandeja: {
+            /** Items */
+            items: components["schemas"]["ReferidoFila"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** ReferidosInterruptorIn */
         ReferidosInterruptorIn: {
             /** Motivo */
@@ -27454,83 +27531,6 @@ export interface components {
              * Format: date-time
              */
             fecha_hora: string;
-        };
-        /** ReferidosBandeja */
-        ReferidosBandeja: {
-            /** Items */
-            items: components["schemas"]["ReferidoFila"][];
-            /** Next Cursor */
-            next_cursor?: string | null;
-        };
-        /** ReferidoFila */
-        ReferidoFila: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Referidor Id
-             * Format: uuid
-             */
-            referidor_id: string;
-            /** Referidor Nombre */
-            referidor_nombre: string;
-            /** Referido Nombre */
-            referido_nombre: string;
-            /**
-             * Estado
-             * @enum {string}
-             */
-            estado: "atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado";
-            /** Via */
-            via: string;
-            /** Plan Id */
-            plan_id?: string | null;
-            /** Recompensa Referidor */
-            recompensa_referidor?: number | null;
-            /** Recompensa Referido */
-            recompensa_referido?: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Calificado En */
-            calificado_en?: string | null;
-            /** Libera En */
-            libera_en?: string | null;
-            /** Otorgado En */
-            otorgado_en?: string | null;
-            /** Anulado En */
-            anulado_en?: string | null;
-            /**
-             * Motivo Codigo
-             * @description Interno, solo master: `pago_revertido`, `anulado_por_master`, `referido_suspendido`, `referido_eliminado`, `pago_no_vigente`, `referidor_sin_ciclo`, `sin_pago_en_vigencia` o una regla del antiabuso.
-             */
-            motivo_codigo?: string | null;
-            /**
-             * Regalo Referido Estado
-             * @description `pendiente`, `entregado` u `omitido`.
-             */
-            regalo_referido_estado?: string | null;
-            /**
-             * Pago Revertido
-             * @description El pago que calificó al referido se revirtió y el regalo ya se otorgó: el abono no se deshace (no hay abonos negativos) y se resuelve a mano. Hoy no hay acción que lo limpie.
-             * @default false
-             */
-            pago_revertido: boolean;
-            /**
-             * Puede Anular
-             * @description `atribuido` o `en_espera`.
-             * @default false
-             */
-            puede_anular: boolean;
-        };
-        /** ReferidoAnularIn */
-        ReferidoAnularIn: {
-            /** Motivo */
-            motivo: string;
         };
     };
     responses: never;
@@ -43075,6 +43075,110 @@ export interface operations {
             };
         };
     };
+    bandeja_api_v1_admin_platform_referidos_get: {
+        parameters: {
+            query?: {
+                estado?: ("atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado") | null;
+                /** @description Solo los referidos de este referidor. */
+                tenant_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosBandeja"];
+                };
+            };
+            /** @description `cursor_invalido` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    anular_api_v1_admin_platform_referidos__referral_id__anular_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                referral_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferidoAnularIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidoFila"];
+                };
+            };
+            /** @description Solo el master. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe el referido. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `ya_otorgado` (el abono no se deshace) o `referido_cerrado` (rechazado). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_mi_codigo_api_v1_referidos_mi_codigo_get: {
         parameters: {
             query?: never;
@@ -50977,110 +51081,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaymentAccount"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    bandeja_api_v1_admin_platform_referidos_get: {
-        parameters: {
-            query?: {
-                estado?: ("atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado") | null;
-                /** @description Solo los referidos de este referidor. */
-                tenant_id?: string | null;
-                cursor?: string | null;
-                limit?: number;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReferidosBandeja"];
-                };
-            };
-            /** @description `cursor_invalido` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    anular_api_v1_admin_platform_referidos__referral_id__anular_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                referral_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReferidoAnularIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReferidoFila"];
-                };
-            };
-            /** @description Solo el master. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No existe el referido. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `ya_otorgado` (el abono no se deshace) o `referido_cerrado` (rechazado). */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
