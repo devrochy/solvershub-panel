@@ -486,3 +486,9 @@ export type ReferidosRecompensa = components["schemas"]["ReferidosRecompensa"];
 export type ReferidosPagina = components["schemas"]["ReferidosPagina"];
 export type ReferidosReferido = components["schemas"]["ReferidosReferido"];
 export type ReferidosResumen = components["schemas"]["ReferidosResumen"];
+
+// Programa de referidos para el master (SPEC-55, HU-REF-04, HU-REF-09 y HU-REF-12).
+export type ReferidosProgramaOut = components["schemas"]["ReferidosProgramaOut"];
+export type ReferidosProgramaIn = components["schemas"]["ReferidosProgramaIn"];
+export type ReferidosBandeja = components["schemas"]["ReferidosBandeja"];
+export type ReferidoFila = components["schemas"]["ReferidoFila"];

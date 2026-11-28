@@ -32,6 +32,8 @@ export function NewTenantDialog() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setStatus({ loading: true });
+    // SPEC-55 (HU-REF-12): código de referido opcional; sin él, el alta es la de siempre.
+    const codigoReferido = String(data.get("codigo_referido") ?? "").trim().toUpperCase();
     const res = await fetch("/api/platform/tenants", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -41,6 +43,7 @@ export function NewTenantDialog() {
         business: String(data.get("business") ?? ""),
         tone: String(data.get("tone") ?? "cercano"),
         admin_email: String(data.get("admin_email") ?? ""),
+        ...(codigoReferido ? { codigo_referido: codigoReferido } : {}),
       }),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string } & Partial<TenantCreated>;
@@ -116,6 +119,14 @@ export function NewTenantDialog() {
                 <Input id="t-email" name="admin_email" type="email" autoComplete="off" />
               </Field>
             </div>
+
+            <Field
+              label="Código de referido (opcional)"
+              htmlFor="t-referido"
+              help="Si el negocio llegó recomendado por otro, escribe el código. Un código que no exista no frena el alta."
+            >
+              <Input id="t-referido" name="codigo_referido" autoComplete="off" maxLength={64} className="font-mono uppercase" />
+            </Field>
 
             <FormFeedback error={status.error} />
 

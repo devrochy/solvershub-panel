@@ -37,6 +37,8 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   // ADR-0183: gestión de crons de la plataforma, solo master.
   ["/plataforma/crons", "tenants", true],
   ["/plataforma/feedback", "tenants", true],
+  // SPEC-55 (HU-REF-12): programa de referidos de la plataforma, solo master.
+  ["/plataforma/referidos", "tenants", true],
   // Nuevas después del menú v2.
   ["/comercio/aliados", "pack_commerce", false],
   // SPEC-35 (D-43): entrada propia «Suscripciones».

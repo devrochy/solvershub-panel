@@ -35,6 +35,7 @@ import {
   Bot,
   Gift,
   Handshake,
+  Megaphone,
   Layers,
   Package,
   Repeat,
@@ -274,6 +275,8 @@ export const NAV_GROUPS: NavGroupDef[] = [
       // Reportes de clientes (SPEC-54, ADR-0213): bandeja entre negocios; aprobar regala créditos. Solo master en el
       // menú; la página también la abre el tester por enlace, sin acciones.
       { section: "tenants", label: "Reportes de clientes", href: "/plataforma/feedback", icon: MessageSquareWarning, ready: true, soloMaster: true },
+      // Referidos (SPEC-55, ADR-0214, HU-REF-12): configuración, interruptor y bandeja de todos los negocios. Solo master.
+      { section: "tenants", label: "Referidos", href: "/plataforma/referidos", icon: Megaphone, ready: true, soloMaster: true },
       // Centro de pruebas (SPEC-30): sección global `qa`, de master y testers (solo en test).
       { section: "qa", label: "Pruebas", href: "/pruebas", icon: FlaskConical, ready: true },
     ],
