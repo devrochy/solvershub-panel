@@ -64,6 +64,7 @@ const SECCIONES = [
   "costs",
   "devices",
   "access_alerts",
+  "referidos",
   "automatizaciones",
   "pack_subscriptions:suscripciones",
   "pack_cobranza:resumen",

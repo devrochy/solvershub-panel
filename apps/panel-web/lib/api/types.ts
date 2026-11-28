@@ -478,3 +478,11 @@ export type FeedbackPagina = components["schemas"]["FeedbackPagina"];
 export type FeedbackReporte = components["schemas"]["FeedbackReporte"];
 export type FeedbackReporteResumen = components["schemas"]["FeedbackReporteResumen"];
 export type FeedbackAdjunto = components["schemas"]["FeedbackAdjunto"];
+
+// Programa de referidos (SPEC-55, ADR-0214, HU-REF-11): lo que ve el owner del negocio.
+export type ReferidosMiCodigo = components["schemas"]["ReferidosMiCodigo"];
+export type ReferidosPrograma = components["schemas"]["ReferidosPrograma"];
+export type ReferidosRecompensa = components["schemas"]["ReferidosRecompensa"];
+export type ReferidosPagina = components["schemas"]["ReferidosPagina"];
+export type ReferidosReferido = components["schemas"]["ReferidosReferido"];
+export type ReferidosResumen = components["schemas"]["ReferidosResumen"];

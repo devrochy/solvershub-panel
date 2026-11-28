@@ -91,6 +91,7 @@ export const ESCALACION_RIESGO = new Set(["queja", "monto_alto"]);
 export const SECCION: Record<string, string> = {
   devices: "Dispositivos",
   access_alerts: "Alertas de acceso",
+  referidos: "Referidos",
   "pack_cobranza:suscripciones": "Suscripciones",
   "pack_cobranza:carteras": "Carteras",
   "pack_cobranza:clientes": "Clientes",

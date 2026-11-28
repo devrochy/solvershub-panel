@@ -55,6 +55,8 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   ["/seguridad", "devices", false], ["/seguridad/alertas", "access_alerts", false],
   // ADR-0200: automatizaciones del negocio (crons de los packs habilitados).
   ["/configuracion/automatizaciones", "automatizaciones", false],
+  // SPEC-55 (HU-REF-11): código y referidos del owner.
+  ["/referidos", "referidos", false],
 ];
 
 describe("menú v2 (HU-UX-02)", () => {
@@ -81,14 +83,20 @@ describe("menú v2 (HU-UX-02)", () => {
     }
   });
 
-  it("un dueño con todos los packs ve 13 entradas en 4 grupos (Suscripciones tiene la suya, D-43)", () => {
+  it("un dueño con todos los packs ve 14 entradas en 4 grupos (Suscripciones tiene la suya, D-43)", () => {
     const owner = { ...TODO, tenants: null, qa: null };
     const visibles = gruposVisibles(owner);
     expect(visibles.map((g) => g.group.label)).toEqual(["Operación", "Tu asistente", "Negocio", "Cuenta"]);
     expect(etiquetas(visibles)).toEqual([
       "Resumen", "Conversaciones", "Clientes", "Agentes", "Conexiones", "Agenda", "Ventas", "Suscripciones", "Cobranza",
-      "Consumo y plan", "Equipo", "Seguridad", "Configuración",
+      "Consumo y plan", "Equipo", "Referidos", "Seguridad", "Configuración",
     ]);
+  });
+
+  it("Referidos solo se ve con la sección `referidos` (HU-REF-11: el gestor no la tiene)", () => {
+    expect(etiquetas(gruposVisibles({ ...TODO, referidos: null }))).not.toContain("Referidos");
+    expect(etiquetas(gruposVisibles({ plan: "read", collaborators: "write" }))).not.toContain("Referidos");
+    expect(etiquetas(gruposVisibles({ referidos: "read" }))).toEqual(["Referidos"]);
   });
 
   it("una entrada se ve con una sola pestaña permitida y lleva a esa pestaña", () => {
