@@ -690,7 +690,9 @@ export function EditorDeAgente({
       if (paso === "habilidades") abrirLaDelError(propios);
       return;
     }
-    if (paso === "habilidades" && comoCreacionRapida) {
+    // Solo con Comercio (`formas`): sin formas de pago no hay nada que guardar y `guardarFormas` devuelve
+    // `null`, que aquí significa «falló»; sin este filtro, Cobranza, Agenda y Suscripciones no podían seguir.
+    if (paso === "habilidades" && comoCreacionRapida && formas) {
       // Las formas de pago se guardan como en Personalizar y recomponen el guion (HU-COM-25): va con el borrador.
       const nuevas = await guardarFormas();
       if (nuevas === null) return;

@@ -195,6 +195,24 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(screen.queryByText("¿Cómo te pagan tus clientes?")).toBeNull();
   });
 
+  it("sin Comercio «Guardar y seguir» pasa a Datos del cliente y no toca payment-forms", async () => {
+    abrir({
+      agente: { ...agente, key: "agenda", name: "Tomás", draft: { ...agente.draft, content: { ...BASE, procedures: [{ id: CITA.id, version: "^1.0" }] } } },
+      superpoderes: [CITA],
+      formasDePago: null,
+    });
+    continuar();
+    listo();
+    const seguir = screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }) as HTMLButtonElement;
+    expect(seguir.disabled).toBe(false);
+    fireEvent.click(seguir);
+    // Sin Comercio no hay formas de pago: el `null` de `guardarFormas` no puede frenar la estación.
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 1, name: "¿Qué datos pide Tomás?" })).toBeTruthy(),
+    );
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/payment-forms"))).toBe(false);
+  });
+
   it("«Cambiar» reabre la pregunta con lo elegido y las demás quedan como estaban", () => {
     abrir();
     fireEvent.click(screen.getByRole("checkbox", { name: /Comprobar transferencias/ }));
