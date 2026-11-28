@@ -105,8 +105,8 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Arma a tu primer agente" })).toBeTruthy();
     expect(screen.getByText("Tres preguntas. Lo demás viene recomendado por SolversHub.")).toBeTruthy();
     expect(screen.getAllByText("Paso 1 de 5 · Tu negocio").length).toBeGreaterThan(0);
-    // Las 5 estaciones de la ruta, en orden.
-    const ruta = screen.getByRole("navigation", { name: "Estaciones de la bienvenida" });
+    // Las 5 estaciones de la ruta, en orden, finas en el encabezado (D-SPEC-52-11; su fila queda por debajo de lg).
+    const ruta = within(screen.getByRole("banner")).getByRole("navigation", { name: "Estaciones de la bienvenida" });
     const estaciones = within(within(ruta).getAllByRole("list")[0]).getAllByRole("listitem").map((li) => li.textContent ?? "");
     expect(estaciones.map((t) => t.replace(/\(.*\)|actual|hecha|^\d/g, "").trim())).toEqual(
       expect.arrayContaining([expect.stringContaining("Tu negocio"), expect.stringContaining("Revisar y publicar")]),

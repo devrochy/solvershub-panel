@@ -24,6 +24,9 @@ const TEXTO_DE_MARCA = { cambios: "con cambios", revisar: "revisar" } as const;
  * logo y «hecho» en las anteriores (HU-UX-26, D-SPEC-52-4), `aria-current="step"` en la actual y su número en las que siguen. Por debajo
  * de `md`, una fila de puntos con el actual alargado y «Paso N de M · {corto}». El avance de escritorio
  * lo dice el eyebrow de `RecorridoDelAgente`. Con `terminado` (ya se publicó, HU-UX-31) todas van hechas.
+ *
+ * `fina` es la ruta afinada de la cabecera de la bienvenida (D-SPEC-52-11): nodos de 24 px, tramos de 1 px y el
+ * nombre debajo, siempre en una fila (sin la de puntos del móvil: quien la usa la muestra solo desde `lg`).
  */
 export function BarraDePasos({
   pasos,
@@ -32,6 +35,7 @@ export function BarraDePasos({
   onIr,
   etiqueta,
   forma = "segmentos",
+  fina = false,
   terminado = false,
   className,
 }: {
@@ -41,6 +45,8 @@ export function BarraDePasos({
   onIr?: (id: string) => void;
   etiqueta: string;
   forma?: "segmentos" | "estaciones";
+  /** Solo con `forma="estaciones"`. */
+  fina?: boolean;
   terminado?: boolean;
   className?: string;
 }) {
@@ -60,6 +66,35 @@ export function BarraDePasos({
   // Terminado, ya no se vuelve a las estaciones desde la barra.
   function puedeIr(i: number): boolean {
     return Boolean(onIr) && !terminado && i !== indice && (modo === "libre" || i < indice);
+  }
+
+  if (forma === "estaciones" && fina) {
+    return (
+      <nav aria-label={etiqueta} className={className}>
+        <ol className="flex items-start">
+          {pasos.map((paso, i) => (
+            <li key={paso.id} className="relative flex w-28 flex-col items-center">
+              {i > 0 && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute right-[calc(50%+1rem)] top-3 h-px w-[calc(100%-2rem)]",
+                    i <= indice ? "bg-focus" : "bg-control-border",
+                  )}
+                />
+              )}
+              <NodoDeEstacion
+                paso={paso}
+                numero={i + 1}
+                estado={i === indice ? "actual" : i < indice ? "hecha" : "pendiente"}
+                onIr={puedeIr(i) ? () => onIr?.(paso.id) : undefined}
+                fino
+              />
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
   }
 
   if (forma === "estaciones") {
@@ -258,29 +293,37 @@ function NodoDeEstacion({
   numero,
   estado,
   onIr,
+  fino = false,
 }: {
   paso: PasoDeLaBarra;
   numero: number;
   estado: "hecha" | "actual" | "pendiente";
   onIr?: () => void;
+  /** El nodo de 24 px de la ruta fina (`BarraDePasos fina`). */
+  fino?: boolean;
 }) {
   const contenido = (
     <>
       <span
         aria-hidden
         className={cn(
-          "relative z-10 flex h-9 w-9 items-center justify-center rounded-full font-display text-[0.8125rem] font-bold transition-colors duration-150 motion-reduce:transition-none",
-          estado === "hecha" && "border-2 border-focus bg-surface",
+          "relative z-10 flex items-center justify-center rounded-full font-display font-bold transition-colors duration-150 motion-reduce:transition-none",
+          fino ? "h-6 w-6 text-[0.6875rem]" : "h-9 w-9 text-[0.8125rem]",
+          estado === "hecha" &&
+            (fino ? "border border-focus bg-[color-mix(in_oklab,var(--sh-focus)_10%,var(--sh-bg))]" : "border-2 border-focus bg-surface"),
           estado === "actual" &&
-            "border-2 border-focus bg-surface text-headline shadow-[0_0_0_4px_color-mix(in_oklab,var(--sh-focus)_16%,transparent)]",
-          estado === "pendiente" && "border border-control-border bg-surface text-text-soft",
+            (fino
+              ? "border-[1.5px] border-focus bg-bg text-headline shadow-[0_0_0_3px_color-mix(in_oklab,var(--sh-focus)_16%,transparent)]"
+              : "border-2 border-focus bg-surface text-headline shadow-[0_0_0_4px_color-mix(in_oklab,var(--sh-focus)_16%,transparent)]"),
+          estado === "pendiente" && cn("border border-control-border text-text-soft", fino ? "bg-bg" : "bg-surface"),
         )}
       >
-        {estado === "hecha" ? <VDeLaMarca className="h-4 w-[1.125rem]" /> : numero}
+        {estado === "hecha" ? <VDeLaMarca className={fino ? "h-[0.6875rem] w-3" : "h-4 w-[1.125rem]"} /> : numero}
       </span>
       <span
         className={cn(
-          "max-w-[7.5rem] text-center text-xs leading-tight",
+          "text-center text-xs leading-tight",
+          fino ? "max-w-[7rem] whitespace-nowrap" : "max-w-[7.5rem]",
           estado === "actual" ? "font-semibold text-headline" : "text-body",
         )}
       >

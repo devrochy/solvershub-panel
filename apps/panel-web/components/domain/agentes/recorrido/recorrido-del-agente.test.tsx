@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 
 import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-recomendado";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
+import { MarcoDeBienvenida } from "@/components/domain/agentes/recorrido/marco-de-bienvenida";
 import { NombreSugerido } from "@/components/domain/agentes/recorrido/nombre-sugerido";
 import { RecorridoDelAgente } from "@/components/domain/agentes/recorrido/recorrido-del-agente";
 import { ChatDeVistaPrevia, VistaPreviaWhatsApp } from "@/components/domain/agentes/recorrido/vista-previa-whatsapp";
@@ -370,5 +371,22 @@ describe("RecorridoDelAgente en disposición ruta", () => {
   it("no tiene violaciones graves de axe", async () => {
     const { container } = render(<Ruta />);
     expect(await violacionesGraves(container)).toEqual([]);
+  });
+
+  it("en la bienvenida pone la ruta fina en la cabecera, al lado del logo, y su fila solo por debajo de lg", () => {
+    render(
+      <MarcoDeBienvenida extremo={<a href="#despues">Seguir después</a>}>
+        <Ruta />
+      </MarcoDeBienvenida>,
+    );
+    const cabecera = screen.getByRole("banner");
+    const fina = within(cabecera).getByRole("navigation", { name: "Ruta" });
+    expect(within(fina).getByText("Tipo").closest("[aria-current]")?.getAttribute("aria-current")).toBe("step");
+    expect(fina.querySelector(".h-6.w-6")).toBeTruthy();
+    // La fila de siempre queda para el móvil y la tableta.
+    const fila = screen.getAllByRole("navigation", { name: "Ruta" }).find((n) => !cabecera.contains(n));
+    expect(fila?.parentElement?.className).toContain("lg:hidden");
+    fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir/ }));
+    expect(within(cabecera).getByText("Habilidades").closest("[aria-current]")?.getAttribute("aria-current")).toBe("step");
   });
 });
