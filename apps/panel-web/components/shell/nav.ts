@@ -33,6 +33,7 @@ import {
   BarChart3,
   BellRing,
   Bot,
+  Gift,
   Handshake,
   Layers,
   Package,
@@ -231,6 +232,8 @@ export const NAV_GROUPS: NavGroupDef[] = [
       // (IA y WhatsApp) son del equipo de SolversHub: van en Plataforma.
       { section: "plan", label: "Consumo y plan", href: "/plan", icon: CreditCard, ready: true },
       { section: "collaborators", label: "Equipo", href: "/colaboradores", icon: UserCog, ready: true },
+      // SPEC-55 (ADR-0214, HU-REF-11): código y referidos del negocio. Sección `referidos`: solo el owner la recibe.
+      { section: "referidos", label: "Referidos", href: "/referidos", icon: Gift, ready: true },
       // Seguridad es del negocio, no de un pack (ADR-0174, HU-ACC-04). Rediseño B (SEG): una sola página con
       // los equipos y la actividad; el historial de alertas no es pestaña. Quien solo ve alertas entra al historial.
       entrada("Seguridad", LockKeyhole, [

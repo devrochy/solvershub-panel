@@ -6931,6 +6931,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/platform/referidos/programa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Programa
+         * @description La configuración vigente. Sin nada guardado: apagado y con los valores por defecto de D-83.
+         */
+        get: operations["ver_programa_api_v1_admin_platform_referidos_programa_get"];
+        /**
+         * Cambiar Programa
+         * @description Cambia parámetros; sube `version` y audita. Un monto sobre el techo duro es 400 `recompensa_sobre_techo`.
+         */
+        put: operations["cambiar_programa_api_v1_admin_platform_referidos_programa_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform/referidos/programa/encender": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Encender Programa
+         * @description Enciende el programa. 409 si `credit_grants` no admite `bonificacion`.
+         */
+        post: operations["encender_programa_api_v1_admin_platform_referidos_programa_encender_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform/referidos/programa/apagar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apagar Programa
+         * @description Apaga el programa: congela todo sin perder estado (nadie nace ni califica y el cron no libera).
+         */
+        post: operations["apagar_programa_api_v1_admin_platform_referidos_programa_apagar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/referidos/mi-codigo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Mi Codigo
+         * @description Mi código de referido y el enlace para compartirlo. Lo crea la primera vez.
+         */
+        get: operations["get_mi_codigo_api_v1_referidos_mi_codigo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/referidos/mis-referidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Mis Referidos
+         * @description Mis referidos, del más nuevo al más viejo, con el resumen de créditos.
+         */
+        get: operations["get_mis_referidos_api_v1_referidos_mis_referidos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/referidos/mi-codigo/regenerar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Regenerar
+         * @description Retira mi código y crea otro. Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo código nuevo.
+         */
+        post: operations["post_regenerar_api_v1_referidos_mi_codigo_regenerar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/platform/crons": {
         parameters: {
             query?: never;
@@ -8729,97 +8853,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/pack/payments/accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Accounts */
-        get: operations["list_accounts_api_v1_pack_payments_accounts_get"];
-        put?: never;
-        /** Create Account */
-        post: operations["create_account_api_v1_pack_payments_accounts_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/payments/accounts/{account_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Account */
-        delete: operations["delete_account_api_v1_pack_payments_accounts__account_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Account */
-        patch: operations["update_account_api_v1_pack_payments_accounts__account_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/pack/pack_knowledge/agents/{agent_id}/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Listar Documentos */
-        get: operations["listar_documentos_api_v1_pack_pack_knowledge_agents__agent_id__documents_get"];
-        put?: never;
-        /**
-         * Subir Documento
-         * @description Sube un documento al agente. Queda `pendiente` y el worker lo procesa.
-         */
-        post: operations["subir_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/pack_knowledge/agents/{agent_id}/documents/{document_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Borrar Documento */
-        delete: operations["borrar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/pack_knowledge/agents/{agent_id}/documents/{document_id}/reprocess": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reprocesar Documento */
-        post: operations["reprocesar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__reprocess_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/pack/commerce/dashboard": {
         parameters: {
             query?: never;
@@ -9194,6 +9227,450 @@ export interface paths {
          *     `rechazado` y el agente deja de presentarlo como pagado.
          */
         post: operations["cambiar_estado_de_pago_api_v1_pack_commerce_orders__order_id__payment_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar Status */
+        get: operations["calendar_status_api_v1_pack_calendar_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/calendars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Calendars
+         * @description Agendas del negocio con el nombre que el asistente le dice al cliente.
+         */
+        get: operations["list_calendars_api_v1_pack_calendar_calendars_get"];
+        put?: never;
+        /**
+         * Create Calendar
+         * @description Crea una agenda interna (sin cuenta de Google). Las de Google nacen al conectar la cuenta.
+         */
+        post: operations["create_calendar_api_v1_pack_calendar_calendars_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/calendars/{calendar_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Calendar
+         * @description Edita una agenda: nombre visible, descripción, alias, color, horario, zona, orden y estado.
+         */
+        put: operations["update_calendar_api_v1_pack_calendar_calendars__calendar_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/calendars/{calendar_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Calendar
+         * @description Elimina (suave) una agenda. No borra la cuenta de Google: eso va en Conexiones.
+         *
+         *     La principal no se elimina. Si tiene citas futuras, hay que pasar `move_to` (otra agenda)
+         *     para moverlas; si no, 409.
+         */
+        post: operations["delete_calendar_api_v1_pack_calendar_calendars__calendar_id__delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Types */
+        get: operations["list_types_api_v1_pack_calendar_types_get"];
+        put?: never;
+        /** Create Type */
+        post: operations["create_type_api_v1_pack_calendar_types_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/types/{type_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Type
+         * @description Edita un tipo de cita (HU-SH-02: responsable y enlace de la reunión).
+         */
+        put: operations["update_type_api_v1_pack_calendar_types__type_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/types/{type_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete Type */
+        post: operations["delete_type_api_v1_pack_calendar_types__type_id__delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Appointments
+         * @description Próximas citas (por defecto 30 días) del negocio.
+         */
+        get: operations["list_appointments_api_v1_pack_calendar_appointments_get"];
+        put?: never;
+        /**
+         * Create Appointment
+         * @description Crea una cita: local y, si el negocio tiene Google conectado, también el evento real.
+         */
+        post: operations["create_appointment_api_v1_pack_calendar_appointments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/appointments/{appointment_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Appointment
+         * @description Cancela la cita: borra el evento en Google (best-effort), marca el espejo,
+         *     registra la actividad y, con `notify` (default), avisa al cliente por correo
+         *     y WhatsApp (HU-CAL-05). Idempotente: cancelar una cita ya cancelada no
+         *     vuelve a avisar.
+         */
+        post: operations["cancel_appointment_api_v1_pack_calendar_appointments__appointment_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Blocks
+         * @description Bloqueos de la agenda interna (vacaciones, ausencia, feriados, almuerzo).
+         */
+        get: operations["list_blocks_api_v1_pack_calendar_blocks_get"];
+        put?: never;
+        /** Create Block */
+        post: operations["create_block_api_v1_pack_calendar_blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/blocks/{block_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Block */
+        delete: operations["delete_block_api_v1_pack_calendar_blocks__block_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Block
+         * @description Edita un bloqueo de agenda (arrastrar/redimensionar en la grilla, HU-CAL-03).
+         */
+        patch: operations["patch_block_api_v1_pack_calendar_blocks__block_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Week View
+         * @description Citas + bloqueos de la semana que arranca en `start` (YYYY-MM-DD, lunes si se omite).
+         */
+        get: operations["week_view_api_v1_pack_calendar_week_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar Events
+         * @description Citas + bloqueos en formato FullCalendar para la grilla del panel (HU-CAL-03).
+         *
+         *     `start`/`end` ISO (o YYYY-MM-DD). Sin parámetros, cubre el mes en curso.
+         */
+        get: operations["calendar_events_api_v1_pack_calendar_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/appointments/{appointment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Appointment
+         * @description Edita campos/horario de una cita y, si se mueve y `notify`, avisa al cliente
+         *     por correo y WhatsApp y a los colaboradores (HU-CAL-02/05). Valida
+         *     solapamiento en el servidor.
+         */
+        patch: operations["patch_appointment_api_v1_pack_calendar_appointments__appointment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/appointments/{appointment_id}/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Appointment Activities
+         * @description Historial de una cita (programada/reprogramada/cancelada) (HU-CAL-03).
+         */
+        get: operations["appointment_activities_api_v1_pack_calendar_appointments__appointment_id__activities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/oauth/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Oauth Start
+         * @description Inicia el OAuth2 de Google (302 a accounts.google.com).
+         *
+         *     Con `connection_id` se reconecta esa cuenta (HU-CAL-08): se sugiere su correo a Google y
+         *     el callback verifica que sea la misma cuenta antes de guardar.
+         *
+         *     Deja dos cookies httponly que el panel reenvía al navegador: `oauth_state`
+         *     (anti-CSRF, D-SPEC-24-12) y `oauth_next` (a dónde volver). El retorno de Google
+         *     entra por la ruta BFF del panel (D-SPEC-24-11, ADR-0093).
+         *
+         *     El `state` lleva el negocio que inició el flujo (`<tenant_id>.<aleatorio>`): el
+         *     callback guarda la cuenta en el negocio de la sesión, que puede haber cambiado
+         *     mientras el usuario estaba en Google.
+         */
+        get: operations["oauth_start_api_v1_pack_calendar_oauth_start_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/oauth/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Oauth Callback
+         * @description Vuelve de Google (vía la ruta BFF del panel): valida el `state`, intercambia
+         *     el código, guarda los tokens en la conexión del negocio y regresa al panel.
+         *
+         *     Exige sesión (el BFF reenvía la del usuario): así el negocio es el del
+         *     principal y no se puede guardar una cuenta en otro (HU-CAL-07). Sin `state`
+         *     o con un `state` distinto al de la cookie, no se intercambia nada (CSRF).
+         */
+        get: operations["oauth_callback_api_v1_pack_calendar_oauth_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/calendar/appointments/{appointment_id}/asistencia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marcar Asistencia
+         * @description Marca una cita pasada `asistio` o `no_asistio`. Al `no_asistio`, el asistente le
+         *     ofrece reagendar al cliente (plantilla si la ventana está cerrada).
+         */
+        post: operations["marcar_asistencia_api_v1_pack_calendar_appointments__appointment_id__asistencia_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/pack_knowledge/agents/{agent_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Documentos */
+        get: operations["listar_documentos_api_v1_pack_pack_knowledge_agents__agent_id__documents_get"];
+        put?: never;
+        /**
+         * Subir Documento
+         * @description Sube un documento al agente. Queda `pendiente` y el worker lo procesa.
+         */
+        post: operations["subir_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/pack_knowledge/agents/{agent_id}/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Borrar Documento */
+        delete: operations["borrar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/pack_knowledge/agents/{agent_id}/documents/{document_id}/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reprocesar Documento */
+        post: operations["reprocesar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__reprocess_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9999,214 +10476,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/pack/calendar/status": {
+    "/api/v1/pack/payments/accounts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Calendar Status */
-        get: operations["calendar_status_api_v1_pack_calendar_status_get"];
+        /** List Accounts */
+        get: operations["list_accounts_api_v1_pack_payments_accounts_get"];
         put?: never;
-        post?: never;
+        /** Create Account */
+        post: operations["create_account_api_v1_pack_payments_accounts_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/pack/calendar/calendars": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Calendars
-         * @description Agendas del negocio con el nombre que el asistente le dice al cliente.
-         */
-        get: operations["list_calendars_api_v1_pack_calendar_calendars_get"];
-        put?: never;
-        /**
-         * Create Calendar
-         * @description Crea una agenda interna (sin cuenta de Google). Las de Google nacen al conectar la cuenta.
-         */
-        post: operations["create_calendar_api_v1_pack_calendar_calendars_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/calendars/{calendar_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Calendar
-         * @description Edita una agenda: nombre visible, descripción, alias, color, horario, zona, orden y estado.
-         */
-        put: operations["update_calendar_api_v1_pack_calendar_calendars__calendar_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/calendars/{calendar_id}/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Delete Calendar
-         * @description Elimina (suave) una agenda. No borra la cuenta de Google: eso va en Conexiones.
-         *
-         *     La principal no se elimina. Si tiene citas futuras, hay que pasar `move_to` (otra agenda)
-         *     para moverlas; si no, 409.
-         */
-        post: operations["delete_calendar_api_v1_pack_calendar_calendars__calendar_id__delete_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Types */
-        get: operations["list_types_api_v1_pack_calendar_types_get"];
-        put?: never;
-        /** Create Type */
-        post: operations["create_type_api_v1_pack_calendar_types_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/types/{type_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Type
-         * @description Edita un tipo de cita (HU-SH-02: responsable y enlace de la reunión).
-         */
-        put: operations["update_type_api_v1_pack_calendar_types__type_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/types/{type_id}/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Delete Type */
-        post: operations["delete_type_api_v1_pack_calendar_types__type_id__delete_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/appointments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Appointments
-         * @description Próximas citas (por defecto 30 días) del negocio.
-         */
-        get: operations["list_appointments_api_v1_pack_calendar_appointments_get"];
-        put?: never;
-        /**
-         * Create Appointment
-         * @description Crea una cita: local y, si el negocio tiene Google conectado, también el evento real.
-         */
-        post: operations["create_appointment_api_v1_pack_calendar_appointments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/appointments/{appointment_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel Appointment
-         * @description Cancela la cita: borra el evento en Google (best-effort), marca el espejo,
-         *     registra la actividad y, con `notify` (default), avisa al cliente por correo
-         *     y WhatsApp (HU-CAL-05). Idempotente: cancelar una cita ya cancelada no
-         *     vuelve a avisar.
-         */
-        post: operations["cancel_appointment_api_v1_pack_calendar_appointments__appointment_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/blocks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Blocks
-         * @description Bloqueos de la agenda interna (vacaciones, ausencia, feriados, almuerzo).
-         */
-        get: operations["list_blocks_api_v1_pack_calendar_blocks_get"];
-        put?: never;
-        /** Create Block */
-        post: operations["create_block_api_v1_pack_calendar_blocks_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/blocks/{block_id}": {
+    "/api/v1/pack/payments/accounts/{account_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -10216,176 +10504,12 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete Block */
-        delete: operations["delete_block_api_v1_pack_calendar_blocks__block_id__delete"];
+        /** Delete Account */
+        delete: operations["delete_account_api_v1_pack_payments_accounts__account_id__delete"];
         options?: never;
         head?: never;
-        /**
-         * Patch Block
-         * @description Edita un bloqueo de agenda (arrastrar/redimensionar en la grilla, HU-CAL-03).
-         */
-        patch: operations["patch_block_api_v1_pack_calendar_blocks__block_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/week": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Week View
-         * @description Citas + bloqueos de la semana que arranca en `start` (YYYY-MM-DD, lunes si se omite).
-         */
-        get: operations["week_view_api_v1_pack_calendar_week_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Calendar Events
-         * @description Citas + bloqueos en formato FullCalendar para la grilla del panel (HU-CAL-03).
-         *
-         *     `start`/`end` ISO (o YYYY-MM-DD). Sin parámetros, cubre el mes en curso.
-         */
-        get: operations["calendar_events_api_v1_pack_calendar_events_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/appointments/{appointment_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Patch Appointment
-         * @description Edita campos/horario de una cita y, si se mueve y `notify`, avisa al cliente
-         *     por correo y WhatsApp y a los colaboradores (HU-CAL-02/05). Valida
-         *     solapamiento en el servidor.
-         */
-        patch: operations["patch_appointment_api_v1_pack_calendar_appointments__appointment_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/appointments/{appointment_id}/activities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Appointment Activities
-         * @description Historial de una cita (programada/reprogramada/cancelada) (HU-CAL-03).
-         */
-        get: operations["appointment_activities_api_v1_pack_calendar_appointments__appointment_id__activities_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/oauth/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Oauth Start
-         * @description Inicia el OAuth2 de Google (302 a accounts.google.com).
-         *
-         *     Con `connection_id` se reconecta esa cuenta (HU-CAL-08): se sugiere su correo a Google y
-         *     el callback verifica que sea la misma cuenta antes de guardar.
-         *
-         *     Deja dos cookies httponly que el panel reenvía al navegador: `oauth_state`
-         *     (anti-CSRF, D-SPEC-24-12) y `oauth_next` (a dónde volver). El retorno de Google
-         *     entra por la ruta BFF del panel (D-SPEC-24-11, ADR-0093).
-         *
-         *     El `state` lleva el negocio que inició el flujo (`<tenant_id>.<aleatorio>`): el
-         *     callback guarda la cuenta en el negocio de la sesión, que puede haber cambiado
-         *     mientras el usuario estaba en Google.
-         */
-        get: operations["oauth_start_api_v1_pack_calendar_oauth_start_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/oauth/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Oauth Callback
-         * @description Vuelve de Google (vía la ruta BFF del panel): valida el `state`, intercambia
-         *     el código, guarda los tokens en la conexión del negocio y regresa al panel.
-         *
-         *     Exige sesión (el BFF reenvía la del usuario): así el negocio es el del
-         *     principal y no se puede guardar una cuenta en otro (HU-CAL-07). Sin `state`
-         *     o con un `state` distinto al de la cookie, no se intercambia nada (CSRF).
-         */
-        get: operations["oauth_callback_api_v1_pack_calendar_oauth_callback_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/calendar/appointments/{appointment_id}/asistencia": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Marcar Asistencia
-         * @description Marca una cita pasada `asistio` o `no_asistio`. Al `no_asistio`, el asistente le
-         *     ofrece reagendar al cliente (plantilla si la ventana está cerrada).
-         */
-        post: operations["marcar_asistencia_api_v1_pack_calendar_appointments__appointment_id__asistencia_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
+        /** Update Account */
+        patch: operations["update_account_api_v1_pack_payments_accounts__account_id__patch"];
         trace?: never;
     };
 }
@@ -23646,6 +23770,238 @@ export interface components {
              */
             motivo?: string | null;
         };
+        /** ReferidosInterruptorIn */
+        ReferidosInterruptorIn: {
+            /** Motivo */
+            motivo: string;
+        };
+        /** ReferidosMiCodigo */
+        ReferidosMiCodigo: {
+            /**
+             * Codigo
+             * @description 8 caracteres sin `0 O 1 I L`.
+             */
+            codigo: string;
+            /**
+             * Enlace
+             * @description Enlace para compartir: la landing con `?ref=CODIGO`.
+             */
+            enlace: string;
+            programa: components["schemas"]["ReferidosPrograma"];
+        };
+        /** ReferidosPagina */
+        ReferidosPagina: {
+            /** Items */
+            items: components["schemas"]["ReferidosReferido"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** @description Del negocio completo: no cambia con el filtro ni la página. */
+            resumen: components["schemas"]["ReferidosResumen"];
+        };
+        /** ReferidosPrograma */
+        ReferidosPrograma: {
+            /**
+             * Activo
+             * @description Si el programa está encendido. Apagado, el código existe pero nadie califica.
+             */
+            activo: boolean;
+            /**
+             * Espera Dias
+             * @description Días entre el primer pago del referido y el abono.
+             */
+            espera_dias: number | null;
+            /**
+             * Recompensas
+             * @description Lo que paga hoy cada plan: informativo, al calificar se congela lo vigente de ese día.
+             */
+            recompensas: components["schemas"]["ReferidosRecompensa"][];
+        };
+        /**
+         * ReferidosProgramaIn
+         * @description Parches parciales: lo que no viene no cambia. `activo` no está: el interruptor es `encender` y `apagar`.
+         */
+        ReferidosProgramaIn: {
+            /** Espera Dias */
+            espera_dias?: number | null;
+            /** Vigencia Atribucion Dias */
+            vigencia_atribucion_dias?: number | null;
+            /** Vigencia Pago Dias */
+            vigencia_pago_dias?: number | null;
+            /** Espera Sin Ciclo Max Dias */
+            espera_sin_ciclo_max_dias?: number | null;
+            /** Proveedores Que Califican */
+            proveedores_que_califican?: string[] | null;
+            /** Referidor Plan Minimo */
+            referidor_plan_minimo?: string | null;
+            /** Tope Otorgados Mes Referidor */
+            tope_otorgados_mes_referidor?: number | null;
+            /** Tope Creditos Mes Referidor */
+            tope_creditos_mes_referidor?: number | null;
+            /** Tope Creditos Mes Programa */
+            tope_creditos_mes_programa?: number | null;
+            /** Recompensas */
+            recompensas?: {
+                [key: string]: components["schemas"]["ReferidosRecompensaIn"];
+            } | null;
+            /** Motivo */
+            motivo?: string | null;
+        };
+        /** ReferidosProgramaOut */
+        ReferidosProgramaOut: {
+            /**
+             * Vendedor Id
+             * Format: uuid
+             */
+            vendedor_id: string;
+            /** Activo */
+            activo: boolean;
+            /** Version */
+            version: number;
+            /** Espera Dias */
+            espera_dias: number;
+            /** Vigencia Atribucion Dias */
+            vigencia_atribucion_dias: number;
+            /** Vigencia Pago Dias */
+            vigencia_pago_dias: number;
+            /** Espera Sin Ciclo Max Dias */
+            espera_sin_ciclo_max_dias: number;
+            /** Proveedores Que Califican */
+            proveedores_que_califican: string[];
+            /** Referidor Plan Minimo */
+            referidor_plan_minimo: string;
+            /** Tope Otorgados Mes Referidor */
+            tope_otorgados_mes_referidor: number;
+            /** Tope Creditos Mes Referidor */
+            tope_creditos_mes_referidor: number;
+            /** Tope Creditos Mes Programa */
+            tope_creditos_mes_programa: number;
+            /** Recompensas */
+            recompensas: {
+                [key: string]: components["schemas"]["ReferidosRecompensaOut"];
+            };
+            /**
+             * Techo Recompensa
+             * @description Techo duro por abono (`REFERIDOS_MAX_RECOMPENSA`).
+             */
+            techo_recompensa: number;
+            /** Actualizado Por */
+            actualizado_por?: string | null;
+            /** Actualizado En */
+            actualizado_en?: string | null;
+            /** Motivo */
+            motivo?: string | null;
+        };
+        /** ReferidosRecompensa */
+        ReferidosRecompensa: {
+            /**
+             * Plan
+             * @description Id del plan que paga el referido (`basic`, `premium`, `empresarial`).
+             */
+            plan: string;
+            /** Plan Nombre */
+            plan_nombre: string;
+            /**
+             * Referidor
+             * @description Créditos que recibe quien refiere.
+             */
+            referidor: number;
+            /**
+             * Referido
+             * @description Créditos de bienvenida del negocio referido.
+             */
+            referido: number;
+        };
+        /** ReferidosRecompensaIn */
+        ReferidosRecompensaIn: {
+            /** Referidor */
+            referidor?: number | null;
+            /** Referido */
+            referido?: number | null;
+        };
+        /** ReferidosRecompensaOut */
+        ReferidosRecompensaOut: {
+            /** Referidor */
+            referidor: number;
+            /** Referido */
+            referido: number;
+        };
+        /** ReferidosReferido */
+        ReferidosReferido: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Nombre
+             * @description Nombre del negocio referido al momento del alta.
+             */
+            nombre: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado";
+            /**
+             * Plan
+             * @description Plan con el que calificó (`null` hasta que paga).
+             */
+            plan: string | null;
+            /** Plan Nombre */
+            plan_nombre: string | null;
+            /**
+             * Recompensa
+             * @description Créditos que le tocan a quien refiere (`null` hasta calificar).
+             */
+            recompensa: number | null;
+            /**
+             * Libera En
+             * @description Fecha estimada del abono; solo mientras está `en_espera`.
+             */
+            libera_en: string | null;
+            /** Otorgado En */
+            otorgado_en: string | null;
+            /**
+             * Motivo Publico
+             * @description Motivo genérico de un `anulado` o `rechazado`.
+             */
+            motivo_publico: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ReferidosResumen */
+        ReferidosResumen: {
+            /**
+             * Creditos Ganados
+             * @description Suma de la recompensa de los `otorgado`.
+             */
+            creditos_ganados: number;
+            /**
+             * Creditos En Espera
+             * @description Suma de la recompensa de los `en_espera`.
+             */
+            creditos_en_espera: number;
+            /**
+             * Referidos Activos
+             * @description Referidos `atribuido`, `en_espera` u `otorgado`.
+             */
+            referidos_activos: number;
+            /**
+             * Referidos Total
+             * @description Todos los referidos del negocio, sea cual sea su estado.
+             */
+            referidos_total: number;
+            /**
+             * Por Estado
+             * @description Conteo por cada estado (siempre vienen los cinco).
+             */
+            por_estado: {
+                [key: string]: number;
+            };
+        };
         /** RegisterNumberRequest */
         RegisterNumberRequest: {
             /** Pin */
@@ -25215,6 +25571,8 @@ export interface components {
              * @default
              */
             admin_email: string;
+            /** Codigo Referido */
+            codigo_referido?: string | null;
             /**
              * Admin Password
              * @deprecated
@@ -42460,6 +42818,288 @@ export interface operations {
             };
         };
     };
+    ver_programa_api_v1_admin_platform_referidos_programa_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_programa_api_v1_admin_platform_referidos_programa_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferidosProgramaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    encender_programa_api_v1_admin_platform_referidos_programa_encender_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferidosInterruptorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apagar_programa_api_v1_admin_platform_referidos_programa_apagar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferidosInterruptorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosProgramaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mi_codigo_api_v1_referidos_mi_codigo_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosMiCodigo"];
+                };
+            };
+            /** @description Solo el propietario. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mis_referidos_api_v1_referidos_mis_referidos_get: {
+        parameters: {
+            query?: {
+                estado?: ("atribuido" | "en_espera" | "otorgado" | "anulado" | "rechazado") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosPagina"];
+                };
+            };
+            /** @description `cursor_invalido`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el propietario. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `estado_invalido` o `validation_error`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_regenerar_api_v1_referidos_mi_codigo_regenerar_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+                /** @description Una por acción del usuario; se repite solo en los reintentos de esa misma acción. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferidosMiCodigo"];
+                };
+            };
+            /** @description `idempotency_key_requerida` o `idempotency_key_invalida`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo el propietario del negocio. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `idempotencia_no_disponible` o `codigo_no_disponible`: no se cambió nada; reintentar. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_crons_api_v1_admin_platform_crons_get: {
         parameters: {
             query?: {
@@ -46297,303 +46937,6 @@ export interface operations {
             };
         };
     };
-    list_accounts_api_v1_pack_payments_accounts_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentAccount"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_account_api_v1_pack_payments_accounts_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PaymentAccountIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentAccount"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_account_api_v1_pack_payments_accounts__account_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_account_api_v1_pack_payments_accounts__account_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PaymentAccountPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentAccount"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    listar_documentos_api_v1_pack_pack_knowledge_agents__agent_id__documents_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentoOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    subir_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_subir_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentoOut"];
-                };
-            };
-            /** @description Tope del plan: `error.code = plan_limit_documentos | plan_limit_conocimiento_mb | plan_limit_creditos`, `error.details = {metric, used, limit}`; no se escribió nada. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description El archivo supera 20 MB (`error.code = muy_grande`). */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Tipo o contenido no admitido (`error.code = formato | vacio`). */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    borrar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-                document_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reprocesar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__reprocess_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-                document_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentoOut"];
-                };
-            };
-            /** @description Tope del plan: `error.code = plan_limit_creditos`, `error.details = {metric, used, limit}`; no se escribió nada. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     commerce_dashboard_api_v1_pack_commerce_dashboard_get: {
         parameters: {
             query?: never;
@@ -47488,6 +47831,977 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ComprobantesOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calendar_status_api_v1_pack_calendar_status_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_calendars_api_v1_pack_calendar_calendars_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_calendar_api_v1_pack_calendar_calendars_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_calendar_api_v1_pack_calendar_calendars__calendar_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_calendar_api_v1_pack_calendar_calendars__calendar_id__delete_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CalendarDelete"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_types_api_v1_pack_calendar_types_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_type_api_v1_pack_calendar_types_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TypeSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_type_api_v1_pack_calendar_types__type_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TypeSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_type_api_v1_pack_calendar_types__type_id__delete_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_appointments_api_v1_pack_calendar_appointments_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                include_past?: boolean;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_appointment_api_v1_pack_calendar_appointments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_appointment_api_v1_pack_calendar_appointments__appointment_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                appointment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AppointmentCancel"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentCancelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blocks_api_v1_pack_calendar_blocks_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                include_past?: boolean;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_block_api_v1_pack_calendar_blocks_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_block_api_v1_pack_calendar_blocks__block_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_block_api_v1_pack_calendar_blocks__block_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    week_view_api_v1_pack_calendar_week_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calendar_events_api_v1_pack_calendar_events_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+                /** @description IDs de agenda separados por coma */
+                calendar_ids?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_appointment_api_v1_pack_calendar_appointments__appointment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                appointment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    appointment_activities_api_v1_pack_calendar_appointments__appointment_id__activities_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                appointment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    oauth_start_api_v1_pack_calendar_oauth_start_get: {
+        parameters: {
+            query?: {
+                next?: string;
+                connection_id?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    oauth_callback_api_v1_pack_calendar_oauth_callback_get: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+                error?: string;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_asistencia_api_v1_pack_calendar_appointments__appointment_id__asistencia_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                appointment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AsistenciaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_documentos_api_v1_pack_pack_knowledge_agents__agent_id__documents_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoOut"];
+                };
+            };
+            /** @description Tope del plan: `error.code = plan_limit_documentos | plan_limit_conocimiento_mb | plan_limit_creditos`, `error.details = {metric, used, limit}`; no se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El archivo supera 20 MB (`error.code = muy_grande`). */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tipo o contenido no admitido (`error.code = formato | vacio`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    borrar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                agent_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reprocesar_documento_api_v1_pack_pack_knowledge_agents__agent_id__documents__document_id__reprocess_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                agent_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoOut"];
+                };
+            };
+            /** @description Tope del plan: `error.code = plan_limit_creditos`, `error.details = {metric, used, limit}`; no se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -49420,7 +50734,7 @@ export interface operations {
             };
         };
     };
-    calendar_status_api_v1_pack_calendar_status_get: {
+    list_accounts_api_v1_pack_payments_accounts_get: {
         parameters: {
             query?: never;
             header?: {
@@ -49438,7 +50752,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CalendarStatus"];
+                    "application/json": components["schemas"]["PaymentAccount"][];
                 };
             };
             /** @description Validation Error */
@@ -49452,39 +50766,7 @@ export interface operations {
             };
         };
     };
-    list_calendars_api_v1_pack_calendar_calendars_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CalendarListOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_calendar_api_v1_pack_calendar_calendars_post: {
+    create_account_api_v1_pack_payments_accounts_post: {
         parameters: {
             query?: never;
             header?: {
@@ -49496,7 +50778,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CalendarIn"];
+                "application/json": components["schemas"]["PaymentAccountIn"];
             };
         };
         responses: {
@@ -49506,7 +50788,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CalendarOut"];
+                    "application/json": components["schemas"]["PaymentAccount"];
                 };
             };
             /** @description Validation Error */
@@ -49520,7 +50802,7 @@ export interface operations {
             };
         };
     };
-    update_calendar_api_v1_pack_calendar_calendars__calendar_id__put: {
+    delete_account_api_v1_pack_payments_accounts__account_id__delete: {
         parameters: {
             query?: never;
             header?: {
@@ -49528,183 +50810,7 @@ export interface operations {
                 "X-Device-Id"?: string | null;
             };
             path: {
-                calendar_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CalendarPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CalendarOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_calendar_api_v1_pack_calendar_calendars__calendar_id__delete_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                calendar_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CalendarDelete"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_types_api_v1_pack_calendar_types_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TypeOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_type_api_v1_pack_calendar_types_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TypeSave"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_type_api_v1_pack_calendar_types__type_id__put: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                type_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TypeSave"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_type_api_v1_pack_calendar_types__type_id__delete_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                type_id: string;
+                account_id: string;
             };
             cookie?: never;
         };
@@ -49728,78 +50834,7 @@ export interface operations {
             };
         };
     };
-    list_appointments_api_v1_pack_calendar_appointments_get: {
-        parameters: {
-            query?: {
-                days?: number;
-                include_past?: boolean;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_appointment_api_v1_pack_calendar_appointments_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppointmentIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_appointment_api_v1_pack_calendar_appointments__appointment_id__cancel_post: {
+    update_account_api_v1_pack_payments_accounts__account_id__patch: {
         parameters: {
             query?: never;
             header?: {
@@ -49807,154 +50842,13 @@ export interface operations {
                 "X-Device-Id"?: string | null;
             };
             path: {
-                appointment_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["AppointmentCancel"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentCancelOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_blocks_api_v1_pack_calendar_blocks_get: {
-        parameters: {
-            query?: {
-                days?: number;
-                include_past?: boolean;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlockOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_block_api_v1_pack_calendar_blocks_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BlockIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlockOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_block_api_v1_pack_calendar_blocks__block_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                block_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_block_api_v1_pack_calendar_blocks__block_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                block_id: string;
+                account_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BlockPatch"];
+                "application/json": components["schemas"]["PaymentAccountPatch"];
             };
         };
         responses: {
@@ -49964,261 +50858,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BlockOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    week_view_api_v1_pack_calendar_week_get: {
-        parameters: {
-            query?: {
-                start?: string | null;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WeekOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    calendar_events_api_v1_pack_calendar_events_get: {
-        parameters: {
-            query?: {
-                start?: string | null;
-                end?: string | null;
-                /** @description IDs de agenda separados por coma */
-                calendar_ids?: string | null;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_appointment_api_v1_pack_calendar_appointments__appointment_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                appointment_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppointmentPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    appointment_activities_api_v1_pack_calendar_appointments__appointment_id__activities_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                appointment_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    oauth_start_api_v1_pack_calendar_oauth_start_get: {
-        parameters: {
-            query?: {
-                next?: string;
-                connection_id?: string | null;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            302: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    oauth_callback_api_v1_pack_calendar_oauth_callback_get: {
-        parameters: {
-            query?: {
-                code?: string;
-                state?: string;
-                error?: string;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            302: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    marcar_asistencia_api_v1_pack_calendar_appointments__appointment_id__asistencia_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                appointment_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AsistenciaIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOut"];
+                    "application/json": components["schemas"]["PaymentAccount"];
                 };
             };
             /** @description Validation Error */
