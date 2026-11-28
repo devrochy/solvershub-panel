@@ -4,9 +4,11 @@ Gorro de Santa y luces de Navidad como **capa aditiva** sobre el diseño oficial
 
 | Pieza | Diseño | Dónde |
 |---|---|---|
-| Logo con ícono, vertical y horizontal (oscuro y claro) | luces colgando de las líneas de HUB + gorro a la izquierda | `logo/` |
-| Ícono de app y favicon | gorro a la derecha + hilo de luces sobre el contorno | `icono/`, `favicon/` |
+| Logo con ícono, vertical y horizontal (oscuro y claro) | guirnaldas de abeto enrolladas en las dos líneas de HUB, con luces amarillas pegadas, bayas y lazo rojo; gorro de felpa sobre el lóbulo derecho | `logo/` |
+| Ícono de app y favicon | el mismo gorro + hilo de luces amarillas sobre el contorno | `icono/`, `favicon/` |
 | Isotipo con gorro (cabeceras ≤ 48 px) | gorro, sin luces | `logo/solvershub-isotipo-gorro-navidad-tema-oscuro.svg` |
+
+Un solo tono de luz (amarillo `#FFD23F`) y el gorro siempre a la derecha. Generador en `propuestas/navidad-2026-ronda10-realista/` (fuera de este repo).
 
 A 16 px el favicon lleva solo el gorro (las luces serían ruido); `favicon.ico` incluye 16 (solo gorro), 32 y 48.
 
