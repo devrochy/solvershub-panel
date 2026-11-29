@@ -14,7 +14,7 @@ A 16 px el favicon lleva solo el gorro (las luces serían ruido); `favicon.ico` 
 
 ## Cómo se activa en el panel
 - `lib/navidad.ts`: `esNavidad()` → del 1 de diciembre al 6 de enero, hora de Bogotá. `NEXT_PUBLIC_XMAS_DOODLE=on|off` fuerza el resultado (para probar en test; se lee al compilar).
-- `components/ui/marca.tsx`: `logo-vertical`, `horizontal` y `horizontal-simple` salen de `public/marca/navidad/`; el resto de piezas no cambia.
+- `components/ui/marca.tsx`: `logo-vertical`, `isotipo` (menú plegado), `horizontal` y `horizontal-simple` salen de `public/marca/navidad/`; el resto de piezas no cambia.
 - `app/layout.tsx`: los íconos se declaran en `generateMetadata` y apuntan a `public/icons/navidad/` en temporada.
 - Retirada: el 7 de enero vuelve solo el logo neutro; no hay migraciones ni assets huérfanos. Para quitarlo del todo basta borrar `public/marca/navidad/`, `public/icons/navidad/` y la rama `esNavidad` de `marca.tsx` y `layout.tsx`.
 

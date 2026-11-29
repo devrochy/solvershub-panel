@@ -13,8 +13,8 @@ import { esNavidad } from "@/lib/navidad";
  * - `horizontal`: isotipo a la izquierda y wordmark de dos líneas (asistente de primer uso, a 240 px o más).
  * - `horizontal-simple`: igual, con el isotipo sin mini-iconos para anchos menores de 240 px (manual §4).
  *
- * En temporada navideña (`esNavidad()`: 1 dic – 6 ene) `logo-vertical`, `horizontal` y `horizontal-simple` salen
- * de `/marca/navidad/` (gorro y luces sobre el diseño oficial); el resto de piezas no cambia.
+ * En temporada navideña (`esNavidad()`: 1 dic – 6 ene) `logo-vertical`, `isotipo`, `horizontal` y `horizontal-simple`
+ * salen de `/marca/navidad/` (gorro y luces sobre el diseño oficial; el isotipo, solo con gorro); el resto de piezas no cambia.
  */
 export type PiezaDeMarca =
   | "wordmark"
@@ -24,7 +24,7 @@ export type PiezaDeMarca =
   | "horizontal"
   | "horizontal-simple";
 
-const CON_VERSION_NAVIDENA: ReadonlySet<PiezaDeMarca> = new Set(["logo-vertical", "horizontal", "horizontal-simple"]);
+const CON_VERSION_NAVIDENA: ReadonlySet<PiezaDeMarca> = new Set(["logo-vertical", "isotipo", "horizontal", "horizontal-simple"]);
 
 export function Marca({
   pieza,
