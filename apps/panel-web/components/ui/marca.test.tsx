@@ -14,9 +14,9 @@ describe("Marca en temporada navideña", () => {
     expect(html("horizontal-simple")).toContain('src="/marca/horizontal-simple-tema-claro.svg"');
   });
 
-  it("en temporada cambia el vertical y los horizontales, en los dos temas", () => {
+  it("en temporada cambia el vertical, el isotipo y los horizontales, en los dos temas", () => {
     vi.stubEnv("NEXT_PUBLIC_XMAS_DOODLE", "on");
-    for (const pieza of ["logo-vertical", "horizontal", "horizontal-simple"] as const) {
+    for (const pieza of ["logo-vertical", "isotipo", "horizontal", "horizontal-simple"] as const) {
       const m = html(pieza);
       expect(m).toContain(`src="/marca/navidad/${pieza}-tema-oscuro.svg"`);
       expect(m).toContain(`src="/marca/navidad/${pieza}-tema-claro.svg"`);
@@ -25,7 +25,7 @@ describe("Marca en temporada navideña", () => {
 
   it("en temporada deja intactas las piezas sin versión navideña", () => {
     vi.stubEnv("NEXT_PUBLIC_XMAS_DOODLE", "on");
-    for (const pieza of ["wordmark", "logo", "isotipo"] as const) expect(html(pieza)).not.toContain("/navidad/");
+    for (const pieza of ["wordmark", "logo"] as const) expect(html(pieza)).not.toContain("/navidad/");
   });
 
   it("sobre superficie oscura usa solo la tinta oscura, también en temporada", () => {
