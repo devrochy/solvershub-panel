@@ -23,9 +23,12 @@ const ETIQUETAS: Record<string, string> = {
   registrar_inyeccion: "Registrar inyección",
   ver_cartera: "Ver cartera",
   generar_reporte: "Generar reporte",
+  actualizar_cartera: "Editar cartera y su configuración",
+  editar_cuota: "Editar cuota",
+  eliminar_cuota: "Eliminar cuota",
 };
 
-/** Matriz de permisos del gestor para la app de campo (14 permisos). */
+/** Matriz de permisos del gestor para la app de campo (17 permisos). */
 export function CollectorPermissionsDialog({
   collectorId,
   nombre,
