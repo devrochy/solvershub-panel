@@ -10596,6 +10596,47 @@ export interface paths {
         patch: operations["update_account_api_v1_pack_payments_accounts__account_id__patch"];
         trace?: never;
     };
+    "/api/v1/pack/cobranza/portfolios/{cartera_id}/clients/geolocate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Geolocate Clients
+         * @description Ubica en el mapa a los clientes de la cartera que quedaron `pendiente` (p. ej. tras importar).
+         */
+        post: operations["geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/cobranza/portfolios/{cartera_id}/checkins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checkins
+         * @description Dónde estaba el gestor al registrar cada visita (HU-COB-03). Solo las coordenadas del
+         *     cliente cuentan como dato de negocio: aquí no se devuelven las del gestor.
+         */
+        get: operations["list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13394,6 +13435,10 @@ export interface components {
              * @default blanco
              */
             color_riesgo: string;
+            /** Direccion Negocio */
+            direccion_negocio?: string | null;
+            /** Direccion Domicilio */
+            direccion_domicilio?: string | null;
         };
         /** ClientMovement */
         ClientMovement: {
@@ -13441,6 +13486,27 @@ export interface components {
             tope_maximo_deuda: number;
             /** Color Riesgo */
             color_riesgo: string;
+            /**
+             * Direccion Negocio
+             * @default
+             */
+            direccion_negocio: string;
+            /**
+             * Direccion Domicilio
+             * @default
+             */
+            direccion_domicilio: string;
+            /**
+             * Geo Estado
+             * @default sin_direccion
+             */
+            geo_estado: string;
+            /** Geo Motivo */
+            geo_motivo?: string | null;
+            /** Latitud */
+            latitud?: number | null;
+            /** Longitud */
+            longitud?: number | null;
         };
         /** ClienteConSuscripcion */
         ClienteConSuscripcion: {
@@ -24920,6 +24986,7 @@ export interface components {
             /** Clientes */
             clientes: components["schemas"]["RouteClient"][];
             plan: components["schemas"]["RoutePlan"] | null;
+            real?: components["schemas"]["RouteReal"] | null;
         };
         /** RoutePlan */
         RoutePlan: {
@@ -24931,6 +24998,16 @@ export interface components {
             tiempo_min: number;
             /** Fecha */
             fecha: string;
+            /**
+             * Sin Ubicar
+             * @default []
+             */
+            sin_ubicar: string[];
+            /**
+             * Trayectos
+             * @default []
+             */
+            trayectos: string[][];
         };
         /** RoutePreview */
         RoutePreview: {
@@ -27701,6 +27778,74 @@ export interface components {
              * Format: date-time
              */
             fecha_hora: string;
+        };
+        /** GeolocateOut */
+        GeolocateOut: {
+            /** Ubicados */
+            ubicados: number;
+            /** Sin Ubicar */
+            sin_ubicar: number;
+            /** Pendientes */
+            pendientes: number;
+        };
+        /** CheckInRow */
+        CheckInRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Fecha */
+            fecha: string;
+            /**
+             * Cliente Id
+             * Format: uuid
+             */
+            cliente_id: string;
+            /** Cliente */
+            cliente: string;
+            /** Resultado */
+            resultado: string;
+            /** Zona Estado */
+            zona_estado: string | null;
+            /** Distancia M */
+            distancia_m: number | null;
+            /** Precision M */
+            precision_m: number | null;
+            /** Capturado En */
+            capturado_en: string | null;
+        };
+        /** CheckIns */
+        CheckIns: {
+            /** Radio M */
+            radio_m: number;
+            /** Fuera De Zona */
+            fuera_de_zona: number;
+            /** Sin Posicion */
+            sin_posicion: number;
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["CheckInRow"][];
+        };
+        /** RoutePoint */
+        RoutePoint: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
+        /**
+         * RouteReal
+         * @description Recorrido real del gestor contra el plan (HU-COB-04).
+         */
+        RouteReal: {
+            /** Fecha */
+            fecha: string;
+            /** Km */
+            km: number;
+            /** Puntos */
+            puntos: components["schemas"]["RoutePoint"][];
         };
     };
     responses: never;
@@ -51327,6 +51472,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentAccount"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                cartera_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeolocateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get: {
+        parameters: {
+            query?: {
+                solo_fuera_de_zona?: boolean;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                cartera_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckIns"];
                 };
             };
             /** @description Validation Error */
