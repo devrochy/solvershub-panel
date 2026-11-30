@@ -1,5 +1,6 @@
 import {
   Calendar,
+  CreditCard,
   Globe,
   Mail,
   MessageSquare,
@@ -45,6 +46,7 @@ const CHANNELS: Record<string, Canal> = {
   google_calendar: { icon: Calendar, label: "Google Calendar" },
   email_smtp: { icon: Mail, label: "Correo (SMTP)" },
   commerce: { icon: ShoppingCart, label: "Comercio" },
+  wompi_payments: { icon: CreditCard, label: "Wompi" },
 };
 
 export function channelMeta(id: string | null | undefined): Canal {

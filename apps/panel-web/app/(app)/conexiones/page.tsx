@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { LayoutGrid, List } from "lucide-react";
 
 import { ConsolaConexiones } from "@/app/(app)/conexiones/_components/consola-conexiones";
@@ -7,6 +8,7 @@ import { NewConnectionDialog } from "@/app/(app)/conexiones/_components/new-conn
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { RecordarVista } from "@/components/domain/recordar-vista";
 import { ListPage } from "@/components/templates/list-page";
+import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { apiFetch } from "@/lib/api/server";
@@ -52,6 +54,9 @@ export default async function ConnectionsPage({
           ]}
         />
       )}
+      <Button asChild variant="outline">
+        <Link href="/conexiones/pagos">Cuentas de pago</Link>
+      </Button>
       {resConsola.data.can_edit && <NewConnectionDialog />}
     </>
   ) : undefined;

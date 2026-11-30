@@ -150,6 +150,14 @@ describe("gestión y alta de conexiones", () => {
     expect(destinoDeAlta({ id: "telegram", available: false, setup_kind: "wizard", has_schema: true })).toBeNull();
   });
 
+  it("Wompi (categoría Pagos) lleva a la pantalla de cuentas, solo si el catálogo lo marca disponible", () => {
+    expect(destinoDeAlta({ id: "wompi_payments", available: true, setup_kind: "wizard", has_schema: false })).toEqual({
+      tipo: "navegar",
+      href: "/conexiones/pagos",
+    });
+    expect(destinoDeAlta({ id: "wompi_payments", available: false, setup_kind: "wizard", has_schema: false })).toBeNull();
+  });
+
   it("Instagram se conecta en su propia pantalla", () => {
     expect(
       destinoDeAlta({ id: "instagram_meta", available: true, setup_kind: "wizard", has_schema: false }),
