@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { apiFetch } from "@/lib/api/server";
+import type { components } from "@/lib/api/schema";
 
 export type Nota = { id: string; nota: string; fecha: string; autor: string };
 
@@ -16,6 +17,9 @@ export type RutaOut = {
   clientes: RutaCliente[];
   plan: { orden: string[]; distancia_km: number; tiempo_min: number; fecha: string } | null;
 };
+
+export type CheckIns = components["schemas"]["CheckIns"];
+export type CheckInRow = components["schemas"]["CheckInRow"];
 
 export type ReporteDiario = {
   fecha: string;

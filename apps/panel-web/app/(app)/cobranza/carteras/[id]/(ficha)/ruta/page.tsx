@@ -6,11 +6,12 @@ import { StatusBadge } from "@/components/domain/status-badge";
 import { type Column } from "@/components/ui/data-table";
 import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import { fechaDeHoy } from "@/lib/cobranza/agenda";
+import { ETIQUETA_ZONA, resumenDeCheckins, textoDeDistancia } from "@/lib/cobranza/checkins";
 import { RIESGO_STATUS, cifrasDelCierre, diasDeMora, etiquetaDeRiesgo } from "@/lib/cobranza/presentacion";
 import { formatCop, formatDate, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RouteOptimizeButton } from "../../_components/route-actions";
-import { cargarCartera, type ReporteDiario, type RutaCliente, type RutaOut } from "../../_lib/cartera";
+import { cargarCartera, type CheckInRow, type CheckIns, type ReporteDiario, type RutaCliente, type RutaOut } from "../../_lib/cartera";
 
 export const metadata = { title: "Ruta de la cartera" };
 
@@ -24,9 +25,10 @@ function Posicion({ valor }: { valor: number | null }) {
 
 export default async function CarteraRutaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [res, rutaRes, zona] = await Promise.all([
+  const [res, rutaRes, checkinsRes, zona] = await Promise.all([
     cargarCartera(id),
     apiFetch<RutaOut>(`/pack/cobranza/portfolios/${id}/route`),
+    apiFetch<CheckIns>(`/pack/cobranza/portfolios/${id}/checkins?solo_fuera_de_zona=true&limit=50`),
     getBusinessTimezone(),
   ]);
   if (!res.ok) {
@@ -35,6 +37,8 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
   }
   const c = res.data;
   const ruta = rutaRes.ok ? rutaRes.data : { clientes: [], plan: null };
+  // Tolerante a una API vieja: sin el endpoint la sección se omite.
+  const checkins = checkinsRes.ok ? checkinsRes.data : null;
   // Tolerante a una API vieja (despliegue desfasado): sin campos nuevos no rompe.
   const reportesDiarios = c.reportes_diarios ?? [];
 
@@ -100,6 +104,20 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
     },
   ];
 
+  const checkinColumns: Column<CheckInRow>[] = [
+    { key: "fecha", header: "Fecha", className: "w-28", cell: (r) => formatDate(r.fecha) },
+    { key: "cliente", header: "Cliente", cell: (r) => <span className="font-medium text-headline">{r.cliente}</span> },
+    { key: "resultado", header: "Visita", cell: (r) => (r.resultado === "pago" ? "Pago" : "Sin pago") },
+    {
+      key: "distancia",
+      header: "Distancia al cliente",
+      align: "right",
+      cell: (r) => (
+        <span className="whitespace-nowrap text-status-danger-fg">{textoDeDistancia(r.distancia_m)}</span>
+      ),
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-6">
       <section aria-labelledby="ruta-de-hoy" className="flex flex-col gap-3">
@@ -130,6 +148,31 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
           })}
         />
       </section>
+
+      {checkins && (
+        <section aria-labelledby="visitas-fuera-de-zona" className="flex flex-col gap-3">
+          <div className="flex flex-col">
+            <h2 id="visitas-fuera-de-zona" className="font-display text-sh-block text-headline">
+              Visitas fuera de zona
+            </h2>
+            <p className="text-sm text-body">{resumenDeCheckins(checkins)}</p>
+          </div>
+          <TablaResponsiva
+            etiqueta="Visitas fuera de zona"
+            columns={checkinColumns}
+            rows={checkins.items}
+            getRowKey={(r) => r.id}
+            density="compact"
+            emptyTitle="Sin visitas fuera de zona"
+            emptyDescription={`Aparecen aquí las visitas registradas a más de ${checkins.radio_m} m del cliente. No bloquean el cobro.`}
+            filaCelular={(r) => ({
+              titulo: r.cliente,
+              detalle: `${formatDate(r.fecha)} · ${ETIQUETA_ZONA[r.zona_estado ?? ""] ?? ""}`,
+              fin: textoDeDistancia(r.distancia_m),
+            })}
+          />
+        </section>
+      )}
 
       <section aria-labelledby="historial-ruta" className="flex flex-col gap-3">
         <h2 id="historial-ruta" className="font-display text-sh-block text-headline">
