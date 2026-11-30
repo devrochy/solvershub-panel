@@ -8,6 +8,8 @@ export type Nota = { id: string; nota: string; fecha: string; autor: string };
 export type RutaCliente = {
   id: string;
   cliente: string;
+  lat?: number | null;
+  lng?: number | null;
   saldo: number;
   mora: number;
   riesgo: string;
@@ -15,7 +17,8 @@ export type RutaCliente = {
 
 export type RutaOut = {
   clientes: RutaCliente[];
-  plan: { orden: string[]; distancia_km: number; tiempo_min: number; fecha: string } | null;
+  plan: { orden: string[]; distancia_km: number; tiempo_min: number; fecha: string; trayectos?: string[][] } | null;
+  real?: { fecha: string; km: number; puntos: { lat: number; lng: number }[] } | null;
 };
 
 export type CheckIns = components["schemas"]["CheckIns"];
