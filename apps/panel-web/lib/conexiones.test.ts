@@ -168,7 +168,7 @@ describe("gestión y alta de conexiones", () => {
     ).toEqual({ tipo: "navegar", href: "/conexiones/waweb" });
     expect(
       destinoDeAlta({ id: "email_smtp", available: true, setup_kind: "manual", has_schema: true }),
-    ).toEqual({ tipo: "formulario" });
+    ).toEqual({ tipo: "correo" });
     expect(
       destinoDeAlta({ id: "google_calendar", available: true, setup_kind: "wizard", has_schema: true }),
     ).toEqual({

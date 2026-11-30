@@ -3640,6 +3640,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/connections/email-providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Connections Email Providers
+         * @description Catálogo de proveedores SMTP (HU-CONN-29): servidor, puerto, seguridad y guía en español.
+         *
+         *     Es el mismo para todos los negocios y no lleva credenciales ni datos de ninguno.
+         */
+        get: operations["connections_email_providers_api_v1_admin_connections_email_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/connections/manual/{type_id}": {
         parameters: {
             query?: never;
@@ -3694,6 +3716,28 @@ export interface paths {
          * @description Revela los secretos de una conexión manual tras confirmar la contraseña del usuario.
          */
         post: operations["reveal_connection_credentials_api_v1_admin_connections__connection_id__credentials_reveal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/email_smtp/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Probar Conexion Smtp
+         * @description Prueba una conexión SMTP: conecta, autentica y envía un correo real al correo de quien prueba.
+         *
+         *     No guarda nada. Falla cerrado ante límites (por negocio y usuario, por host y por plataforma).
+         */
+        post: operations["probar_conexion_smtp_api_v1_admin_connections_email_smtp_test_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10404,7 +10448,7 @@ export interface paths {
         get: operations["get_collector_permissions_api_v1_pack_cobranza_collectors__collector_id__permissions_get"];
         /**
          * Save Collector Permissions
-         * @description Marca/desmarca la matriz del gestor (14 permisos; los desconocidos se ignoran).
+         * @description Marca/desmarca la matriz del gestor (17 permisos; los desconocidos se ignoran).
          */
         put: operations["save_collector_permissions_api_v1_pack_cobranza_collectors__collector_id__permissions_put"];
         post?: never;
@@ -14052,6 +14096,11 @@ export interface components {
             label: string;
             /** Fields */
             fields: components["schemas"]["CredentialField"][];
+            /**
+             * Avisos
+             * @description Avisos de la ficha (p. ej. una conexión de correo vieja que envía sin cifrar).
+             */
+            avisos?: string[];
         };
         /** ConnectionItem */
         ConnectionItem: {
@@ -15644,6 +15693,11 @@ export interface components {
             connections: components["schemas"]["PublishedConnection"][];
             /** Warnings */
             warnings: string[];
+        };
+        /** EmailProvidersResponse */
+        EmailProvidersResponse: {
+            /** Providers */
+            providers: components["schemas"]["ProveedorCorreo"][];
         };
         /**
          * EmbeddedSignupRequirements
@@ -20735,6 +20789,13 @@ export interface components {
             /** Proximo Cargo */
             proximo_cargo?: string | null;
         };
+        /** PasoGuia */
+        PasoGuia: {
+            /** Texto */
+            texto: string;
+            /** Enlace */
+            enlace?: string | null;
+        };
         /** PasoOut */
         PasoOut: {
             /**
@@ -22299,6 +22360,64 @@ export interface components {
              * @default
              */
             huella: string;
+        };
+        /** ProveedorCorreo */
+        ProveedorCorreo: {
+            /** Id */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /**
+             * Host
+             * @description Vacío en «Otro»: se llena a mano.
+             */
+            host: string;
+            /**
+             * Port
+             * @description Nulo en «Otro».
+             */
+            port: number | null;
+            /**
+             * Security
+             * @description Nulo en «Otro».
+             */
+            security: ("ssl" | "starttls") | null;
+            /**
+             * Usuario
+             * @description Qué va en el campo de usuario.
+             */
+            usuario: string;
+            /**
+             * Usuario Literal
+             * @description Valor literal del usuario cuando no es la cuenta del dueño (apikey, resend).
+             */
+            usuario_literal: string | null;
+            /**
+             * Contrasena
+             * @description Qué va en el campo de contraseña.
+             */
+            contrasena: string;
+            /** Pasos */
+            pasos: components["schemas"]["PasoGuia"][];
+            /** Aviso */
+            aviso: string;
+            /**
+             * Remitente Libre
+             * @description False: solo deja enviar desde una dirección o dominio verificado.
+             */
+            remitente_libre: boolean;
+            /**
+             * Host Editable
+             * @description True: el servidor depende de la cuenta (región, dominio).
+             */
+            host_editable: boolean;
+            /** Docs Url */
+            docs_url: string;
+            /**
+             * Revisado El
+             * @description Fecha AAAA-MM-DD de la última revisión de la guía.
+             */
+            revisado_el: string;
         };
         /** ProveedorSuscripcion */
         ProveedorSuscripcion: {
@@ -25070,6 +25189,57 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /**
+         * SmtpTestRequest
+         * @description Datos a probar (HU-CONN-30). No lleva destinatario ni `connection_id`: el correo de prueba va solo
+         *     al de quien prueba y nunca se reutiliza una contraseña guardada.
+         */
+        SmtpTestRequest: {
+            /**
+             * Host
+             * @description Servidor SMTP público, p. ej. smtp.gmail.com.
+             */
+            host: string;
+            /**
+             * Port
+             * @description 25, 465, 587 o 2525.
+             */
+            port: number;
+            /**
+             * Security
+             * @enum {string}
+             */
+            security: "ssl" | "starttls";
+            /** Username */
+            username: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+            /**
+             * From Address
+             * @description Correo remitente.
+             */
+            from_address: string;
+        };
+        /** SmtpTestResponse */
+        SmtpTestResponse: {
+            /** Ok */
+            ok: boolean;
+            /**
+             * Codigo
+             * @enum {string}
+             */
+            codigo: "ok" | "auth_requiere_app_password" | "auth_invalida" | "host_no_resuelve" | "host_no_permitido" | "puerto_no_permitido" | "puerto_bloqueado" | "tls_fallo" | "remitente_rechazado" | "remitente_invalido" | "tiempo_agotado" | "demasiadas_pruebas" | "envio_fallo";
+            /** Mensaje */
+            mensaje: string;
+            /**
+             * Espera S
+             * @description Segundos de espera sugeridos (demasiadas_pruebas).
+             */
+            espera_s?: number | null;
         };
         /** SpecPayload */
         SpecPayload: {
@@ -36010,6 +36180,38 @@ export interface operations {
             };
         };
     };
+    connections_email_providers_api_v1_admin_connections_email_providers_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailProvidersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     connection_manual_form_api_v1_admin_connections_manual__type_id__get: {
         parameters: {
             query?: {
@@ -36114,6 +36316,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    probar_conexion_smtp_api_v1_admin_connections_email_smtp_test_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SmtpTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmtpTestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description demasiadas_pruebas */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmtpTestResponse"];
                 };
             };
         };

@@ -245,6 +245,7 @@ El Resumen se lee de arriba abajo, en secciones, y se organiza por agente:
 - Nada técnico a la vista: estados, categorías, idiomas y motivos de Meta en palabras (`lib/labels.ts`); los identificadores de Meta van en el CSV o entre paréntesis en el campo que los pide.
 - Una revisión se dibuja con `MarcaDeRevision` y siempre con su texto. Los pasos largos (Pasar a producción) van de a uno con `Stepper`.
 - En las altas, el camino recomendado va primero y los otros plegados. No hay botones «← Volver»: las migas y las pestañas llevan de vuelta.
+- Correo (HU-CONN-31, SPEC-56): «Agregar conexión → Correo» abre un asistente de cuatro pasos en el mismo diálogo (`_components/correo/alta-correo.tsx`): Proveedor (tarjetas del catálogo del backend y «Otro»), Guía (pasos y enlaces del proveedor; el usuario literal, como `apikey`, con `BotonCopiar`), Datos (servidor, puerto y seguridad ya llenos y plegados en «Ajustes avanzados»; abiertos en «Otro») y Probar y guardar. Usa `Stepper` con `puntos` (solo la cabecera, el cuerpo del paso va debajo a todo el ancho; bajo 640 px solo se ve el título del paso actual). «Guardar y activar» solo se habilita con una prueba que llegó y que sigue vigente; sin ella queda «Guardar sin probar», con confirmación. El resultado de la prueba se anuncia (`role="status"`), un error de contraseña la vacía y el foco vuelve al botón que sigue. Editar una conexión de correo guardada sigue en el formulario genérico de la ficha.
 
 ## Agenda (SPEC-29)
 
