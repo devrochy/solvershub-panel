@@ -5,29 +5,25 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
+import { mensajeDeRuta, type PlanDeRuta } from "@/lib/cobranza/ubicacion";
 
 /** Optimiza el trayecto del día (vecino más cercano) y guarda el plan. */
 export function RouteOptimizeButton({ portfolioId }: { portfolioId: string }) {
   const router = useRouter();
-  const [status, setStatus] = useState<{ loading?: boolean; error?: string; success?: string }>({});
+  const [status, setStatus] = useState<{ loading?: boolean; error?: string; success?: string; aviso?: string }>({});
 
   async function optimizar() {
     setStatus({ loading: true });
     const res = await fetch(`/api/pack/cobranza/portfolios/${portfolioId}/route/optimize`, {
       method: "POST",
     });
-    const json = (await res.json().catch(() => ({}))) as {
-      distancia_km?: number;
-      tiempo_min?: number;
-      error?: string;
-    };
+    const json = (await res.json().catch(() => ({}))) as PlanDeRuta & { error?: string };
     if (!res.ok) {
       setStatus({ error: json.error ?? "No se pudo optimizar el trayecto." });
       return;
     }
-    setStatus({
-      success: `Ruta optimizada: ${json.distancia_km ?? 0} km · ${json.tiempo_min ?? 0} min.`,
-    });
+    const { exito, aviso } = mensajeDeRuta(json);
+    setStatus({ success: exito, aviso });
     router.refresh();
   }
 
@@ -37,6 +33,7 @@ export function RouteOptimizeButton({ portfolioId }: { portfolioId: string }) {
         {status.loading ? "Optimizando…" : "Optimizar ruta"}
       </Button>
       <FormFeedback error={status.error} success={status.success} />
+      {status.aviso && <p className="text-sm text-muted-foreground">{status.aviso}</p>}
     </div>
   );
 }

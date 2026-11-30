@@ -13350,6 +13350,10 @@ export interface components {
              * @default blanco
              */
             color_riesgo: string;
+            /** Direccion Negocio */
+            direccion_negocio?: string | null;
+            /** Direccion Domicilio */
+            direccion_domicilio?: string | null;
         };
         /** ClientMovement */
         ClientMovement: {
@@ -13397,6 +13401,27 @@ export interface components {
             tope_maximo_deuda: number;
             /** Color Riesgo */
             color_riesgo: string;
+            /**
+             * Direccion Negocio
+             * @default
+             */
+            direccion_negocio: string;
+            /**
+             * Direccion Domicilio
+             * @default
+             */
+            direccion_domicilio: string;
+            /**
+             * Geo Estado
+             * @default sin_direccion
+             */
+            geo_estado: string;
+            /** Geo Motivo */
+            geo_motivo?: string | null;
+            /** Latitud */
+            latitud?: number | null;
+            /** Longitud */
+            longitud?: number | null;
         };
         /** ClienteConSuscripcion */
         ClienteConSuscripcion: {
@@ -24812,6 +24837,11 @@ export interface components {
             tiempo_min: number;
             /** Fecha */
             fecha: string;
+            /**
+             * Sin Ubicar
+             * @default []
+             */
+            sin_ubicar: string[];
         };
         /** RoutePreview */
         RoutePreview: {
