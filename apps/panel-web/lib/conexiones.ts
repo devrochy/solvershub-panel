@@ -98,6 +98,8 @@ export type DestinoAlta =
   | { tipo: "twilio" }
   // Telegram (ADR-0199): el alta con el token de @BotFather también va dentro del diálogo.
   | { tipo: "telegram" }
+  // Correo SMTP (HU-CONN-31, SPEC-56): el asistente por pasos con el catálogo de proveedores va en el mismo diálogo.
+  | { tipo: "correo" }
   // Navegación dura (`<a>`/`location`): el inicio del OAuth no se pre-carga con el router (HU-CAL-07).
   | { tipo: "externo"; href: string };
 
@@ -120,6 +122,8 @@ export function destinoDeAlta(type: {
   has_schema: boolean;
 }): DestinoAlta | null {
   if (!type.available) return null;
+  // Antes del formulario genérico: `email_smtp` también es manual, pero se conecta con el asistente.
+  if (type.id === "email_smtp") return { tipo: "correo" };
   if (type.setup_kind === "manual" && type.has_schema) return { tipo: "formulario" };
   if (type.id === "whatsapp_twilio") return { tipo: "twilio" };
   if (type.id === "telegram") return { tipo: "telegram" };

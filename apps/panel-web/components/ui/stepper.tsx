@@ -42,13 +42,21 @@ export function Stepper({
   steps,
   onSelect,
   label,
+  puntos = false,
   className,
 }: {
   steps: StepItem[];
   onSelect?: (id: string) => void;
   label: string;
+  /**
+   * Solo la cabecera, en una fila de puntos: el contenido del paso lo pinta quien llama debajo, a todo el ancho
+   * (un diálogo en el celular no admite la sangría de la lista). Sin `content` y sin título visible bajo 640 px,
+   * salvo el del paso actual.
+   */
+  puntos?: boolean;
   className?: string;
 }) {
+  if (puntos) return <PasosEnPuntos steps={steps} onSelect={onSelect} label={label} className={className} />;
   return (
     <ol aria-label={label} className={cn("flex flex-col", className)}>
       {steps.map((step, index) => {
@@ -93,6 +101,75 @@ export function Stepper({
               )}
               {activo && step.content && <div className="pl-10">{step.content}</div>}
             </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function PasosEnPuntos({
+  steps,
+  onSelect,
+  label,
+  className,
+}: {
+  steps: StepItem[];
+  onSelect?: (id: string) => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <ol aria-label={label} className={cn("flex items-start gap-1", className)}>
+      {steps.map((step, index) => {
+        const activo = step.state === "current";
+        const ultimo = index === steps.length - 1;
+        const abrir = onSelect && !activo && step.state !== "upcoming";
+        const marcador = (
+          <>
+            <span
+              className={cn(
+                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
+                MARCADOR[step.state],
+              )}
+            >
+              {ICONO[step.state] ?? index + 1}
+            </span>
+            <span
+              className={cn(
+                "text-xs sm:text-sm",
+                activo ? "font-medium text-headline" : "sr-only text-body sm:not-sr-only sm:inline",
+              )}
+            >
+              {step.title}
+              {step.stateLabel && step.state !== "upcoming" && step.state !== "current" && (
+                <span className="sr-only">, {step.stateLabel}</span>
+              )}
+            </span>
+          </>
+        );
+        return (
+          <li
+            key={step.id}
+            aria-current={activo ? "step" : undefined}
+            className={cn("flex items-center gap-2", !ultimo && "min-w-0 flex-1", activo && "flex-1 sm:flex-none")}
+          >
+            {abrir ? (
+              <button
+                type="button"
+                onClick={() => onSelect(step.id)}
+                aria-label={`Paso ${index + 1}: ${typeof step.title === "string" ? step.title : ""}${step.stateLabel ? `, ${step.stateLabel}` : ""}`}
+                className="flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {marcador}
+              </button>
+            ) : (
+              <span className="flex items-center gap-2">
+                {marcador}
+                {step.state === "upcoming" && <span className="sr-only">(pendiente)</span>}
+              </span>
+            )}
+            {!ultimo && <span aria-hidden className="h-px min-w-3 flex-1 bg-border-soft" />}
           </li>
         );
       })}
