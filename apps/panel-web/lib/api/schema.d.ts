@@ -10572,6 +10572,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/cobranza/portfolios/{cartera_id}/checkins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checkins
+         * @description Dónde estaba el gestor al registrar cada visita (HU-COB-03). Solo las coordenadas del
+         *     cliente cuentan como dato de negocio: aquí no se devuelven las del gestor.
+         */
+        get: operations["list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -27590,6 +27611,46 @@ export interface components {
             sin_ubicar: number;
             /** Pendientes */
             pendientes: number;
+        };
+        /** CheckInRow */
+        CheckInRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Fecha */
+            fecha: string;
+            /**
+             * Cliente Id
+             * Format: uuid
+             */
+            cliente_id: string;
+            /** Cliente */
+            cliente: string;
+            /** Resultado */
+            resultado: string;
+            /** Zona Estado */
+            zona_estado: string | null;
+            /** Distancia M */
+            distancia_m: number | null;
+            /** Precision M */
+            precision_m: number | null;
+            /** Capturado En */
+            capturado_en: string | null;
+        };
+        /** CheckIns */
+        CheckIns: {
+            /** Radio M */
+            radio_m: number;
+            /** Fuera De Zona */
+            fuera_de_zona: number;
+            /** Sin Posicion */
+            sin_posicion: number;
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["CheckInRow"][];
         };
     };
     responses: never;
@@ -51173,6 +51234,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeolocateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get: {
+        parameters: {
+            query?: {
+                solo_fuera_de_zona?: boolean;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                cartera_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckIns"];
                 };
             };
             /** @description Validation Error */

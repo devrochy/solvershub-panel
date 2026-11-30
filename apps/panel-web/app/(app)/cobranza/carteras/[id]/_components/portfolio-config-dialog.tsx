@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
 type Tipo = "int" | "num" | "bool" | "select";
-type Campo = { name: string; label: string; tipo: Tipo; seccion: string; opciones?: string[] };
+type Campo = { name: string; label: string; tipo: Tipo; seccion: string; opciones?: string[]; ayuda?: string; defecto?: number };
 
 /** Espejo de _CONFIG_FIELDS del panel clásico (agrupado para el formulario). */
 const CAMPOS: Campo[] = [
@@ -75,6 +75,14 @@ const CAMPOS: Campo[] = [
     seccion: "Operación y avisos",
   },
   { name: "ruta_habilitada", label: "Ruta habilitada (función)", tipo: "bool", seccion: "Operación y avisos" },
+  {
+    name: "radio_zona_m",
+    label: "Radio de zona de cobro (metros)",
+    tipo: "int",
+    seccion: "Operación y avisos",
+    defecto: 150,
+    ayuda: "Si el gestor registra una visita más lejos del cliente, queda marcada y se te avisa. No bloquea el cobro. Entre 20 y 5000.",
+  },
 ];
 
 const DESCRIPCION_SECCION: Record<string, string> = {
@@ -95,7 +103,7 @@ const SECCIONES = [
   "Control",
 ];
 
-/** Configuración de la cartera (los 32 campos del clásico). */
+/** Configuración de la cartera (los campos del clásico y el radio de zona). */
 export function PortfolioConfigDialog({
   portfolioId,
   values,
@@ -189,13 +197,13 @@ export function PortfolioConfigDialog({
                     </Select>
                   </Field>
                 ) : (
-                  <Field key={campo.name} label={campo.label} htmlFor={campo.name}>
+                  <Field key={campo.name} label={campo.label} htmlFor={campo.name} help={campo.ayuda}>
                     <Input
                       id={campo.name}
                       name={campo.name}
                       type="number"
                       step={campo.tipo === "num" ? "0.01" : "1"}
-                      defaultValue={Number(values[campo.name] ?? 0)}
+                      defaultValue={Number(values[campo.name] ?? campo.defecto ?? 0)}
                     />
                   </Field>
                 ),
