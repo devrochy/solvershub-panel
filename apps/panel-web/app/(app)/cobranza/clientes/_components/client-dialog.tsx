@@ -14,6 +14,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { RIESGO_STATUS } from "@/lib/cobranza/presentacion";
+import { ETIQUETA_GEO } from "@/lib/cobranza/ubicacion";
 
 export type CarteraOpcion = { id: string; nombre: string };
 
@@ -29,6 +30,9 @@ export type Cliente = {
   cartera_id: string;
   tope_maximo_deuda: number;
   color_riesgo: string;
+  direccion_negocio?: string;
+  direccion_domicilio?: string;
+  geo_estado?: string;
 };
 
 /** Alta y edición de un cliente de la cartera (mismos campos que el clásico). */
@@ -74,6 +78,8 @@ export function ClientFormDialog({
           cartera_id: String(data.get("cartera_id") ?? ""),
           tope_maximo_deuda: Number(data.get("tope_maximo_deuda") ?? 0),
           color_riesgo: String(data.get("color_riesgo") ?? "blanco"),
+          direccion_negocio: String(data.get("direccion_negocio") ?? ""),
+          direccion_domicilio: String(data.get("direccion_domicilio") ?? ""),
         }),
       },
     );
@@ -125,6 +131,29 @@ export function ClientFormDialog({
                 </option>
               ))}
             </Select>
+          </Field>
+          <Field
+            label="Dirección del negocio"
+            htmlFor="direccion_negocio"
+            help={
+              cliente?.geo_estado
+                ? `Ubicación: ${ETIQUETA_GEO[cliente.geo_estado] ?? cliente.geo_estado}. Con la dirección se calcula la ruta de cobro.`
+                : "Con la dirección se calcula la ruta de cobro. Incluye barrio y ciudad."
+            }
+          >
+            <Input
+              id="direccion_negocio"
+              name="direccion_negocio"
+              defaultValue={cliente?.direccion_negocio ?? ""}
+              placeholder="Cra 7 #10-20, Chapinero, Bogotá"
+            />
+          </Field>
+          <Field label="Dirección del domicilio (opcional)" htmlFor="direccion_domicilio">
+            <Input
+              id="direccion_domicilio"
+              name="direccion_domicilio"
+              defaultValue={cliente?.direccion_domicilio ?? ""}
+            />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Tipo de documento" htmlFor="tipo_documento">
