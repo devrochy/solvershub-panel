@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
+import { ConfirmProvider } from "@/components/ui/confirm";
 import { NewConnectionDialog } from "@/app/(app)/conexiones/_components/new-connection-dialog";
 
 const push = vi.fn();
@@ -56,6 +57,15 @@ beforeEach(() => {
                 has_schema: false,
               },
               {
+                id: "email_smtp",
+                label: "Correo (SMTP)",
+                description: "Correo saliente del negocio",
+                available: true,
+                setup_kind: "manual",
+                url: null,
+                has_schema: true,
+              },
+              {
                 id: "instagram_meta",
                 label: "Instagram",
                 description: "Mensajes directos vía Meta",
@@ -84,7 +94,11 @@ afterEach(() => {
 });
 
 async function abrir() {
-  render(<NewConnectionDialog />);
+  render(
+    <ConfirmProvider>
+      <NewConnectionDialog />
+    </ConfirmProvider>,
+  );
   fireEvent.click(screen.getByRole("button", { name: "Agregar conexión" }));
 }
 
@@ -108,6 +122,20 @@ describe("alta de conexión", () => {
     await abrir();
     fireEvent.click(await screen.findByRole("button", { name: /Widget para tu sitio/ }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/conexiones/chat-web"));
+  });
+
+  it("el correo abre el asistente por pasos y no el formulario genérico (HU-CONN-31)", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        String(url).endsWith("/email-providers")
+          ? new Response(JSON.stringify({ providers: [] }), { status: 200, headers: { "Content-Type": "application/json" } })
+          : new Response(JSON.stringify({ categories: [{ category: "correo", label: "Correo", items: [{ id: "email_smtp", label: "Correo (SMTP)", description: "Correo saliente del negocio", available: true, setup_kind: "manual", url: null, has_schema: true }] }] }), { status: 200, headers: { "Content-Type": "application/json" } }),
+      ),
+    );
+    await abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /Correo saliente del negocio/ }));
+    expect(await screen.findByRole("list", { name: "Pasos para conectar tu correo" })).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/api/connections/manual/"))).toBe(false);
   });
 
   it("las no disponibles solo muestran Próximamente y no navegan", async () => {
