@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
+import { AvisoGoogle } from "@/components/domain/aviso-google";
 import { MenuDeFila } from "@/components/domain/menu-de-fila";
 import { MuestraDeColor } from "@/components/domain/tipo-de-cita";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +38,8 @@ export function SeccionAgendas({
   puedeEscribir: boolean;
 }) {
   const router = useRouter();
+  // El cajón tapa el aviso de la página: el resultado de Google (`?google=`) se repite aquí.
+  const google = useSearchParams().get("google") ?? undefined;
   const [editando, setEditando] = useState<string | "nueva" | null>(null);
   const [modo, setModo] = useState(datos.multi_agenda_modo);
   const [estado, setEstado] = useState<{ error?: string; success?: string }>({});
@@ -121,6 +124,8 @@ export function SeccionAgendas({
           ))}
         </ul>
       )}
+
+      <AvisoGoogle codigo={google} />
 
       {puedeEscribir && (
         <div className="flex flex-wrap gap-2">
