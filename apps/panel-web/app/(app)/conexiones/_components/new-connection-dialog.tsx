@@ -13,6 +13,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { destinoDeAlta } from "@/lib/conexiones";
 
+import { AltaCorreo } from "./correo/alta-correo";
 import { AltaTelegram } from "./telegram/alta-telegram";
 import { AltaTwilio } from "./twilio/alta-twilio";
 
@@ -60,6 +61,7 @@ export function NewConnectionDialog() {
   const [form, setForm] = useState<ManualForm | null>(null);
   const [twilio, setTwilio] = useState(false);
   const [telegram, setTelegram] = useState(false);
+  const [correo, setCorreo] = useState(false);
   const [label, setLabel] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +110,11 @@ export function NewConnectionDialog() {
       setTelegram(true);
       return;
     }
+    if (destino.tipo === "correo") {
+      setError(null);
+      setCorreo(true);
+      return;
+    }
     setOpen(false);
     if (destino.tipo === "externo") {
       window.location.assign(destino.href);
@@ -121,6 +128,7 @@ export function NewConnectionDialog() {
     setForm(null);
     setTwilio(false);
     setTelegram(false);
+    setCorreo(false);
     setError(null);
     setBusqueda("");
     if (next && categories === null) void loadCatalog();
@@ -154,7 +162,9 @@ export function NewConnectionDialog() {
               ? "Nueva conexión · WhatsApp vía Twilio"
               : telegram
                 ? "Nueva conexión · Telegram"
-                : "Agregar conexión"
+                : correo
+                  ? "Nueva conexión · Correo"
+                  : "Agregar conexión"
         }
         description={
           form
@@ -163,7 +173,9 @@ export function NewConnectionDialog() {
               ? "Conecta un número de WhatsApp que ya tienes en tu cuenta de Twilio."
               : telegram
                 ? "Conecta un bot de Telegram propio: lo creas en @BotFather y pegas su token."
-                : "¿Por dónde quieres que atienda tu agente?"
+                : correo
+                  ? "Conecta el correo de tu negocio para que tus clientes reciban confirmaciones con tu nombre."
+                  : "¿Por dónde quieres que atienda tu agente?"
         }
         className="max-w-2xl"
       >
@@ -172,8 +184,9 @@ export function NewConnectionDialog() {
 
           {twilio && <AltaTwilio onVolver={() => setTwilio(false)} onConectada={() => setOpen(false)} />}
           {telegram && <AltaTelegram onVolver={() => setTelegram(false)} onConectada={() => setOpen(false)} />}
+          {correo && <AltaCorreo onConectada={() => setOpen(false)} />}
 
-          {!form && !twilio && !telegram && categories && (
+          {!form && !twilio && !telegram && !correo && categories && (
             <Input
               aria-label="Buscar tipo de conexión"
               className="mb-4"
@@ -183,7 +196,7 @@ export function NewConnectionDialog() {
             />
           )}
 
-          {!form && !twilio && !telegram && categoriasVisibles.map((group) => (
+          {!form && !twilio && !telegram && !correo && categoriasVisibles.map((group) => (
             <section key={group.category} aria-labelledby={`alta-${group.category}`} className="mb-5">
               <h3 id={`alta-${group.category}`} className="mb-2 text-sm font-medium text-headline">
                 {group.label}
@@ -217,7 +230,7 @@ export function NewConnectionDialog() {
             </section>
           ))}
 
-          {!form && !twilio && !telegram && filtro && categoriasVisibles.length === 0 && (
+          {!form && !twilio && !telegram && !correo && filtro && categoriasVisibles.length === 0 && (
             <p className="text-sm text-text-soft">Ningún canal coincide con «{busqueda}».</p>
           )}
 
