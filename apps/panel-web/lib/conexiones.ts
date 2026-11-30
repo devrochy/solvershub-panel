@@ -113,6 +113,8 @@ export const RUTA_DE_ALTA: Record<string, string> = {
   messenger_meta: "/conexiones/messenger",
   instagram_meta: "/conexiones/instagram",
   webchat: "/conexiones/chat-web",
+  // Cuentas Wompi del negocio (ADR-0190): no es un canal, es la pantalla donde se guardan las llaves.
+  wompi_payments: "/conexiones/pagos",
 };
 
 export function destinoDeAlta(type: {
