@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entraEnLaRuta, ETIQUETA_GEO, mensajeDeRuta } from "./ubicacion";
+import { entraEnLaRuta, ETIQUETA_GEO, mensajeDeRuta, mensajeDeUbicar } from "./ubicacion";
 
 describe("ubicación de clientes de cobranza", () => {
   it("tiene etiqueta para cada estado del backend", () => {
@@ -33,5 +33,18 @@ describe("mensajeDeRuta", () => {
     const m = mensajeDeRuta({ orden: ["a"], distancia_km: 3.2, tiempo_min: 25, sin_ubicar: ["z"] });
     expect(m.exito).toContain("3.2 km · 25 min");
     expect(m.exito).toContain("1 cliente sin ubicación");
+  });
+});
+
+describe("mensajeDeUbicar", () => {
+  it("sin pendientes lo dice", () => {
+    expect(mensajeDeUbicar({ ubicados: 0, sin_ubicar: 0, pendientes: 0 })).toBe("No hay clientes pendientes de ubicar.");
+  });
+
+  it("resume ubicados, no encontrados y los que quedan", () => {
+    const m = mensajeDeUbicar({ ubicados: 3, sin_ubicar: 1, pendientes: 2 });
+    expect(m).toContain("3 ubicados");
+    expect(m).toContain("1 sin encontrar la dirección");
+    expect(m).toContain("2 pendientes");
   });
 });

@@ -37,3 +37,19 @@ export function mensajeDeRuta(plan: PlanDeRuta): { exito?: string; aviso?: strin
     exito: `Ruta optimizada: ${plan.distancia_km ?? 0} km · ${plan.tiempo_min ?? 0} min.${pendientes ? ` ${pendientes}` : ""}`,
   };
 }
+
+export type ResultadoDeUbicar = { ubicados?: number; sin_ubicar?: number; pendientes?: number };
+
+/** Mensaje tras «Ubicar clientes pendientes». */
+export function mensajeDeUbicar(r: ResultadoDeUbicar): string {
+  const ubicados = r.ubicados ?? 0;
+  const noEncontrados = r.sin_ubicar ?? 0;
+  const pendientes = r.pendientes ?? 0;
+  if (ubicados === 0 && noEncontrados === 0 && pendientes === 0) {
+    return "No hay clientes pendientes de ubicar.";
+  }
+  const partes = [`${ubicados} ubicado${ubicados === 1 ? "" : "s"}`];
+  if (noEncontrados > 0) partes.push(`${noEncontrados} sin encontrar la dirección`);
+  if (pendientes > 0) partes.push(`${pendientes} pendiente${pendientes === 1 ? "" : "s"}: vuelve a intentarlo más tarde`);
+  return `${partes.join(", ")}.`;
+}

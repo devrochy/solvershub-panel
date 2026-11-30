@@ -10552,6 +10552,26 @@ export interface paths {
         patch: operations["update_account_api_v1_pack_payments_accounts__account_id__patch"];
         trace?: never;
     };
+    "/api/v1/pack/cobranza/portfolios/{cartera_id}/clients/geolocate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Geolocate Clients
+         * @description Ubica en el mapa a los clientes de la cartera que quedaron `pendiente` (p. ej. tras importar).
+         */
+        post: operations["geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -27561,6 +27581,15 @@ export interface components {
              * Format: date-time
              */
             fecha_hora: string;
+        };
+        /** GeolocateOut */
+        GeolocateOut: {
+            /** Ubicados */
+            ubicados: number;
+            /** Sin Ubicar */
+            sin_ubicar: number;
+            /** Pendientes */
+            pendientes: number;
         };
     };
     responses: never;
@@ -51110,6 +51139,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentAccount"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                cartera_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeolocateOut"];
                 };
             };
             /** @description Validation Error */
