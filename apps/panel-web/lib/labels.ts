@@ -344,3 +344,20 @@ export function rechazoPlantillaMetaLabel(motivo: string | null | undefined): st
   if (!motivo || motivo === "NONE") return null;
   return RECHAZO_PLANTILLA_META[motivo] ?? motivo;
 }
+
+/** Resultado de «Probar conexión» del correo (HU-CONN-30/31): titular corto por código estable del backend. */
+export const PRUEBA_CORREO: Record<string, string> = {
+  ok: "Llegó",
+  auth_requiere_app_password: "Hace falta una contraseña de aplicación",
+  auth_invalida: "Usuario o contraseña incorrectos",
+  host_no_resuelve: "No encontramos el servidor",
+  host_no_permitido: "Servidor no válido",
+  puerto_no_permitido: "Puerto no permitido",
+  puerto_bloqueado: "No pudimos conectar",
+  tls_fallo: "Falló la conexión segura",
+  remitente_rechazado: "Remitente no autorizado",
+  remitente_invalido: "Usuario o remitente no válido",
+  tiempo_agotado: "El servidor tardó demasiado",
+  demasiadas_pruebas: "Demasiadas pruebas seguidas",
+  envio_fallo: "No se pudo enviar el correo",
+};
