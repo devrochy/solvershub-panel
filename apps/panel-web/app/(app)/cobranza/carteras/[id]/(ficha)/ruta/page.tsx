@@ -6,6 +6,8 @@ import { StatusBadge } from "@/components/domain/status-badge";
 import { type Column } from "@/components/ui/data-table";
 import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import { fechaDeHoy } from "@/lib/cobranza/agenda";
+import { MapaRuta } from "@/components/domain/cobranza/mapa-ruta";
+import { comparacionConLoReal, paradasDelPlan, trayectosDelPlan } from "@/lib/cobranza/mapa-ruta";
 import { ETIQUETA_ZONA, resumenDeCheckins, textoDeDistancia } from "@/lib/cobranza/checkins";
 import { RIESGO_STATUS, cifrasDelCierre, diasDeMora, etiquetaDeRiesgo } from "@/lib/cobranza/presentacion";
 import { formatCop, formatDate, formatNumber } from "@/lib/format";
@@ -51,9 +53,15 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
   const clientes = [...ruta.clientes].sort((a, b) => (posicion(a) ?? Infinity) - (posicion(b) ?? Infinity));
   const hrefCliente = (r: RutaCliente) => `/cobranza/carteras/${c.id}/clientes/${r.id}`;
 
+  const trayectos = trayectosDelPlan(ruta.plan);
+  const paradas = paradasDelPlan(trayectos, ruta.clientes.map((r) => ({ id: r.id, cliente: r.cliente, lat: r.lat ?? null, lng: r.lng ?? null })));
+  const real = "real" in ruta ? ruta.real : null;
+  const frasePlanVsReal = ruta.plan ? comparacionConLoReal(ruta.plan.distancia_km, real?.km) : null;
+
   const resumenDelPlan = ruta.plan
     ? [
         `${formatNumber(ruta.plan.orden.length)} visitas`,
+        ...(trayectos.length > 1 ? [`${formatNumber(trayectos.length)} trayectos de hasta 9 paradas`] : []),
         `${ruta.plan.distancia_km.toLocaleString("es-CO")} km`,
         `unos ${formatNumber(ruta.plan.tiempo_min)} minutos`,
         ruta.plan.fecha === fechaDeHoy(zona) ? "plan de hoy" : `plan del ${formatDate(ruta.plan.fecha)}`,
@@ -130,6 +138,14 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
           </div>
           <RouteOptimizeButton portfolioId={c.id} />
         </div>
+        {paradas.length > 0 && (
+          <MapaRuta
+            paradas={paradas}
+            recorridoReal={real?.puntos}
+            className="print:hidden"
+          />
+        )}
+        {frasePlanVsReal && <p className="text-sm text-body">{frasePlanVsReal} La línea punteada es el recorrido real.</p>}
         <TablaResponsiva
           etiqueta="Clientes de la ruta"
           columns={rutaColumns}

@@ -24867,6 +24867,7 @@ export interface components {
             /** Clientes */
             clientes: components["schemas"]["RouteClient"][];
             plan: components["schemas"]["RoutePlan"] | null;
+            real?: components["schemas"]["RouteReal"] | null;
         };
         /** RoutePlan */
         RoutePlan: {
@@ -24883,6 +24884,11 @@ export interface components {
              * @default []
              */
             sin_ubicar: string[];
+            /**
+             * Trayectos
+             * @default []
+             */
+            trayectos: string[][];
         };
         /** RoutePreview */
         RoutePreview: {
@@ -27651,6 +27657,25 @@ export interface components {
             total: number;
             /** Items */
             items: components["schemas"]["CheckInRow"][];
+        };
+        /** RoutePoint */
+        RoutePoint: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
+        /**
+         * RouteReal
+         * @description Recorrido real del gestor contra el plan (HU-COB-04).
+         */
+        RouteReal: {
+            /** Fecha */
+            fecha: string;
+            /** Km */
+            km: number;
+            /** Puntos */
+            puntos: components["schemas"]["RoutePoint"][];
         };
     };
     responses: never;
