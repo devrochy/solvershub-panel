@@ -125,7 +125,16 @@ export function motivoLegible(codigo: string | null | undefined): string {
   return MOTIVO_CODIGO_LABEL[codigo] ?? `Regla antiabuso: ${codigo.replace(/_/g, " ")}`;
 }
 
-export const VIA_LABEL: Record<string, string> = { automatica: "Alta automática", manual: "Alta manual", panel: "Alta manual" };
+// Las vías que escribe agent-core (`referrals.via`): asistente, revision, landing y manual. `automatica` y `panel` son
+// nombres anteriores y se conservan por si quedan filas con ellos.
+export const VIA_LABEL: Record<string, string> = {
+  asistente: "Por el chat con el asistente",
+  revision: "Alta aprobada en revisión",
+  landing: "Formulario de la landing",
+  manual: "Alta manual",
+  automatica: "Alta automática",
+  panel: "Alta manual",
+};
 export const viaLegible = (via: string) => VIA_LABEL[via] ?? via;
 
 export type FiltrosDeBandeja = { estado?: string; tenant_id?: string; cursor?: string };
