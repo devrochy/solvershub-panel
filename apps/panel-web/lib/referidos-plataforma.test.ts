@@ -11,6 +11,7 @@ import {
   puedeAnular,
   validarPrograma,
   valoresIniciales,
+  viaLegible,
 } from "./referidos-plataforma";
 
 const PROGRAMA: ReferidosProgramaOut = {
@@ -107,5 +108,15 @@ describe("bandeja y anulación", () => {
     expect(motivoLegible("pago_revertido")).toBe("El pago se revirtió");
     expect(motivoLegible("mismo_duenio")).toBe("Regla antiabuso: mismo duenio");
     expect(motivoLegible(null)).toBe("");
+  });
+});
+
+describe("viaLegible", () => {
+  it("nombra las cuatro vías que escribe el backend y deja pasar una desconocida", () => {
+    expect(viaLegible("landing")).toBe("Formulario de la landing");
+    expect(viaLegible("asistente")).toBe("Por el chat con el asistente");
+    expect(viaLegible("revision")).toBe("Alta aprobada en revisión");
+    expect(viaLegible("manual")).toBe("Alta manual");
+    expect(viaLegible("otra")).toBe("otra");
   });
 });
