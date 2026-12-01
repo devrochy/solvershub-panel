@@ -8560,6 +8560,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/web-chat/{key}/tap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tap Option
+         * @description Toque de un botón o fila en el chat web (ADR-0172, C3).
+         *
+         *     Misma superficie que los mensajes: clave pública del widget, `Origin` permitido, rate limit y
+         *     Turnstile si el negocio lo configuró. El `payload` lo firmó el servidor al enviar (opciones
+         *     directas, confirmación del motor o un dato de la tarea). El toque se encola al MISMO stream que
+         *     un mensaje del visitante con `interactive_id`, así el consumer aplica el mismo camino que en
+         *     WhatsApp: el resolver de opciones (`opt:`/`optc:`/`optn:`), la confirmación firmada del motor
+         *     (`confirmar:`) o el dato del procedimiento. Ni el `visitor_id` ni el payload permiten tocar otra
+         *     conversación, y un payload manipulado se descarta sin ejecutar nada.
+         */
+        post: operations["tap_option_api_v1_public_web_chat__key__tap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/pack_subscriptions/suscripciones": {
         parameters: {
             query?: never;
@@ -46719,6 +46747,37 @@ export interface operations {
         };
     };
     post_message_api_v1_public_web_chat__key__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tap_option_api_v1_public_web_chat__key__tap_post: {
         parameters: {
             query?: never;
             header?: never;
