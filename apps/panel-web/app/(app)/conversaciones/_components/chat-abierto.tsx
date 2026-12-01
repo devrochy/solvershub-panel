@@ -313,7 +313,7 @@ export function ChatAbierto({
             if (alFondo) setHayNuevos(false);
             if (el.scrollTop < 80 && hayAnteriores) cargarAnteriores();
           }}
-          className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4"
+          className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-4"
           aria-live="polite"
           aria-relevant="additions"
         >

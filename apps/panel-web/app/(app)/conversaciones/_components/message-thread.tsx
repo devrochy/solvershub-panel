@@ -76,13 +76,13 @@ function MediaDelMensaje({ message, inbound }: { message: MessageItem; inbound: 
         </audio>
         {message.media_transcription &&
           (inbound ? (
-            <p className="whitespace-pre-wrap break-words text-xs leading-relaxed opacity-80">
+            <p className="wrap-anywhere whitespace-pre-wrap text-xs leading-relaxed opacity-80">
               {message.media_transcription}
             </p>
           ) : (
             <details className="text-xs opacity-80">
               <summary className="cursor-pointer select-none">Ver transcripción</summary>
-              <p className="mt-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
+              <p className="mt-1 wrap-anywhere whitespace-pre-wrap leading-relaxed">
                 {message.media_transcription}
               </p>
             </details>
@@ -232,7 +232,7 @@ function MensajeDelHilo({
   return (
     <div
       className={cn(
-        "flex max-w-[78%] flex-col gap-1 xl:max-w-[44rem]",
+        "flex min-w-0 max-w-[78%] flex-col gap-1 xl:max-w-[44rem]",
         inbound ? "self-start" : "items-end self-end",
         continuo ? "mt-0" : "mt-1",
       )}
@@ -245,7 +245,7 @@ function MensajeDelHilo({
       )}
       <div
         className={cn(
-          "whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl px-4 py-2.5 text-sm shadow-elev-0",
+          "wrap-anywhere min-w-0 max-w-full whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-elev-0",
           inbound && "rounded-bl-md bg-surface-2 text-headline",
           esAgente && "rounded-tr-md bg-surface-raised text-headline ring-1 ring-inset ring-border",
           !inbound && !esAgente && "rounded-tr-md bg-action text-white",
