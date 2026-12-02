@@ -1,100 +1,99 @@
 "use client";
 
+import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { useId, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormFeedback } from "@/components/ui/form-feedback";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  borradorDesde,
-  cuentaVacia,
-  DESCRIPCION,
-  ETIQUETA_DE_ESTADO,
-  estadoEnPantalla,
-  mismoBorrador,
-  problemaAlGuardar,
-  TONO_DE_ESTADO,
-  type Borrador,
-  type CuentaDeTransferencia,
-  type FormasDePago,
-  type Metodo,
-} from "@/lib/formas-de-pago";
+import type { FormasDePago } from "@/lib/formas-de-pago";
 import { toast } from "@/lib/toast-store";
+import {
+  alternarTipo,
+  DESCRIPCION_DE_KIND,
+  idsPorDefecto,
+  mismosIds,
+  NOMBRE_DE_KIND,
+  type SeleccionDePagos,
+  type TiposDePago,
+} from "@/lib/tipos-de-pago";
 
-const CAMPOS_DE_CUENTA: { clave: keyof CuentaDeTransferencia; label: string; obligatorio?: boolean }[] = [
-  { clave: "entity", label: "Entidad", obligatorio: true },
-  { clave: "accountType", label: "Tipo de cuenta" },
-  { clave: "accountNumber", label: "Número", obligatorio: true },
-  { clave: "holderName", label: "Titular" },
-  { clave: "holderDocument", label: "Documento del titular" },
-];
+const RUTA_PAGOS = "/configuracion?seccion=pagos";
 
 /**
- * Formas de pago del agente (SPEC-48, HU-COM-21), dentro de Personalizar › Habilidades. Contra entrega
- * es una forma sin superpoder; transferencia lleva cuentas y la comprobación; pago en línea depende de
- * la cuenta de Wompi del negocio. Se guarda aparte del borrador: no cambia la versión publicada del
- * agente, pero el agente solo ofrece lo que queda «Activa».
+ * Formas de pago del agente (ADR-0220), dentro de Personalizar › Habilidades: el agente ofrece algunos de los tipos de
+ * pago que el negocio registró en Configuración › Pagos. Sin selección propia usa el valor por defecto (todo lo
+ * encendido que no es en línea y el pago en línea predeterminado). Se guarda aparte del borrador del agente.
  */
 export function FormasDePagoDelAgente({
   agenteId,
-  inicial,
   puedeEditar,
   onGuardado,
 }: {
   agenteId: string;
-  inicial: FormasDePago;
+  inicial?: FormasDePago;
   puedeEditar: boolean;
-  /** Las formas quedaron guardadas (HU-COM-25: el guion se recompone con ellas). */
+  /** Quedó guardado: se devuelven las formas ya recalculadas por el servidor (HU-COM-25: el guion se recompone con ellas). */
   onGuardado?: (datos: FormasDePago) => void;
 }) {
-  const [datos, setDatos] = useState(inicial);
-  const [borrador, setBorrador] = useState<Borrador>(() => borradorDesde(inicial));
+  const [negocio, setNegocio] = useState<TiposDePago | null>(null);
+  const [guardados, setGuardados] = useState<string[]>([]);
+  const [elegidos, setElegidos] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const base = useId();
-  const sinGuardar = !mismoBorrador(borrador, borradorDesde(datos));
+
+  useEffect(() => {
+    let vigente = true;
+    void (async () => {
+      try {
+        const [a, b] = await Promise.all([
+          fetch("/api/pack/payments/types"),
+          fetch(`/api/pack/commerce/agents/${agenteId}/payment-types`),
+        ]);
+        if (!a.ok || !b.ok) throw new Error();
+        const tipos = (await a.json()) as TiposDePago;
+        const seleccion = (await b.json()) as SeleccionDePagos;
+        if (!vigente) return;
+        const ids = seleccion.items.map((t) => t.id);
+        setNegocio(tipos);
+        setGuardados(ids);
+        setElegidos(ids);
+      } catch {
+        if (vigente) setError("No pudimos cargar los tipos de pago del negocio.");
+      }
+    })();
+    return () => {
+      vigente = false;
+    };
+  }, [agenteId]);
+
+  if (!negocio) return error ? <FormFeedback error={error} /> : <p className="text-sm text-text-soft">Cargando formas de pago…</p>;
+
+  const tipos = negocio.items.filter((t) => t.enabled);
+  const sinGuardar = !mismosIds(elegidos, guardados);
   const soloLectura = !puedeEditar || guardando;
 
-  function forma(metodo: Metodo) {
-    return borrador.forms.find((f) => f.method === metodo)!;
-  }
-  function cambiarForma(metodo: Metodo, cambio: Partial<Borrador["forms"][number]>) {
-    setBorrador((b) => ({ ...b, forms: b.forms.map((f) => (f.method === metodo ? { ...f, ...cambio } : f)) }));
-  }
-  function cambiarCuenta(i: number, clave: keyof CuentaDeTransferencia, valor: string) {
-    setBorrador((b) => ({
-      ...b,
-      transfer_accounts: b.transfer_accounts.map((c, j) => (j === i ? { ...c, [clave]: valor } : c)),
-    }));
-  }
-
   async function guardar() {
-    const problema = problemaAlGuardar(borrador);
-    if (problema) {
-      setError(problema);
-      return;
-    }
+    if (!negocio) return;
+    if (elegidos.length === 0) return setError("Deja al menos una forma de pago encendida.");
     setError(null);
     setGuardando(true);
     try {
-      const res = await fetch(`/api/pack/commerce/agents/${agenteId}/payment-forms`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(borrador),
-      });
-      const cuerpo = await res.json().catch(() => null);
+      const ruta = `/api/pack/commerce/agents/${agenteId}/payment-types`;
+      // Igual al valor por defecto: se quita la selección propia, así el agente sigue lo que cambie el negocio.
+      const res = mismosIds(elegidos, idsPorDefecto(negocio.items))
+        ? await fetch(ruta, { method: "DELETE" })
+        : await fetch(ruta, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ type_ids: elegidos }) });
       if (!res.ok) {
+        const cuerpo = await res.json().catch(() => null);
         setError(cuerpo?.error?.message ?? "No pudimos guardar las formas de pago. Inténtalo de nuevo.");
         return;
       }
-      setDatos(cuerpo as FormasDePago);
-      setBorrador(borradorDesde(cuerpo as FormasDePago));
-      onGuardado?.(cuerpo as FormasDePago);
+      setGuardados(elegidos);
+      const formas = await fetch(`/api/pack/commerce/agents/${agenteId}/payment-forms`);
+      if (formas.ok) onGuardado?.((await formas.json()) as FormasDePago);
       toast.success("Formas de pago guardadas.");
     } catch {
       setError("No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.");
@@ -106,161 +105,34 @@ export function FormasDePagoDelAgente({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-text-soft">
-        El agente solo ofrece las formas activas. Cómo entrega y qué datos pide al cliente se ajusta en «Datos del cliente».
+        El agente solo ofrece lo que marques. Los tipos de pago se registran para todo el negocio en{" "}
+        <Link className="text-link underline underline-offset-2" href={RUTA_PAGOS}>
+          Configuración › Pagos
+        </Link>
+        . Un agente cobra con una sola cuenta en línea.
       </p>
       <ul className="flex flex-col gap-3">
-        {datos.forms.map((f) => {
-          const enPantalla = forma(f.method);
-          const { estado, falta } = estadoEnPantalla(
-            f.method,
-            enPantalla.enabled,
-            borrador.transfer_accounts,
-            datos.pago_en_linea_disponible,
-          );
-          const idInstrucciones = `${base}-${f.method}-instrucciones`;
+        {tipos.map((t) => {
+          const id = `${base}-${t.id}`;
           return (
-            <li key={f.method} className="flex flex-col gap-3 rounded-md border border-border-soft p-4" data-forma={f.method}>
-              <div className="flex flex-wrap items-start gap-3">
-                <Switch
-                  id={`${base}-${f.method}`}
-                  aria-label={f.label}
-                  checked={enPantalla.enabled}
+            <li key={t.id} className="flex flex-col gap-1.5 rounded-md border border-border-soft p-4" data-tipo={t.kind}>
+              <div className="flex flex-wrap items-center gap-2">
+                <Checkbox
+                  id={id}
+                  label={t.nombre}
+                  checked={elegidos.includes(t.id)}
                   disabled={soloLectura}
-                  onCheckedChange={(enabled) => cambiarForma(f.method, { enabled })}
+                  onCheckedChange={() => setElegidos((e) => alternarTipo(negocio.items, e, t.id))}
                 />
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="text-sm font-medium text-headline">{f.label}</p>
-                  <p className="text-sm text-text-soft">{DESCRIPCION[f.method]}</p>
-                </div>
-                {TONO_DE_ESTADO[estado] === "neutral" ? (
-                  <Badge variant="neutral">{ETIQUETA_DE_ESTADO[estado]}</Badge>
-                ) : (
-                  <Badge variant={TONO_DE_ESTADO[estado] as "success" | "warning"}>{ETIQUETA_DE_ESTADO[estado]}</Badge>
-                )}
+                <Badge variant="neutral">{NOMBRE_DE_KIND[t.kind]}</Badge>
+                {t.is_default && <Badge variant="success">Predeterminado</Badge>}
               </div>
-              {estado === "falta_configurar" && (
-                <p className="text-sm text-status-warning-fg">
-                  {falta}{" "}
-                  {f.method === "pago_en_linea" && (
-                    <Link className="text-link underline underline-offset-2" href="/conexiones/pagos">
-                      Conectar Wompi
-                    </Link>
-                  )}
-                </p>
-              )}
-              {enPantalla.enabled && (
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor={idInstrucciones} className="text-sm font-medium text-headline">
-                    Instrucciones para el cliente (opcional)
-                  </label>
-                  <Textarea
-                    id={idInstrucciones}
-                    value={enPantalla.instructions}
-                    maxLength={500}
-                    disabled={soloLectura}
-                    placeholder="Por ejemplo: paga en efectivo y ten el cambio listo."
-                    onChange={(e) => cambiarForma(f.method, { instructions: e.target.value })}
-                  />
-                </div>
-              )}
-              {f.method === "transferencia" && enPantalla.enabled && (
-                <fieldset className="flex flex-col gap-3" disabled={soloLectura}>
-                  <legend className="text-sm font-medium text-headline">Cuentas para recibir transferencias</legend>
-                  {borrador.transfer_accounts.length === 0 && (
-                    <p className="text-sm text-text-soft">Aún no hay cuentas. Agrega la primera para que el agente pueda ofrecer transferencia.</p>
-                  )}
-                  {borrador.transfer_accounts.map((cuenta, i) => (
-                    <div key={i} className="flex flex-col gap-3 rounded-md border border-border-soft p-3" role="group" aria-label={`Cuenta ${i + 1}`}>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {CAMPOS_DE_CUENTA.map((campo) => {
-                          const id = `${base}-cuenta-${i}-${campo.clave}`;
-                          return (
-                            <div key={campo.clave} className="flex flex-col gap-1.5">
-                              <label htmlFor={id} className="text-sm font-medium text-headline">
-                                {campo.label}
-                                {campo.obligatorio && <span className="sr-only"> (obligatorio)</span>}
-                              </label>
-                              <Input
-                                id={id}
-                                value={cuenta[campo.clave] ?? ""}
-                                maxLength={80}
-                                required={campo.obligatorio}
-                                className="min-h-11"
-                                onChange={(e) => cambiarCuenta(i, campo.clave, e.target.value)}
-                              />
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-11"
-                          onClick={() =>
-                            setBorrador((b) => ({ ...b, transfer_accounts: b.transfer_accounts.filter((_, j) => j !== i) }))
-                          }
-                        >
-                          <Trash2 aria-hidden="true" className="size-4" />
-                          Quitar la cuenta {i + 1}
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                  {borrador.transfer_accounts.length < 10 && (
-                    <div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-11"
-                        onClick={() => setBorrador((b) => ({ ...b, transfer_accounts: [...b.transfer_accounts, cuentaVacia()] }))}
-                      >
-                        <Plus aria-hidden="true" className="size-4" />
-                        Agregar cuenta
-                      </Button>
-                    </div>
-                  )}
-                  <div className="flex flex-col gap-3 border-t border-border-soft pt-3">
-                    <div className="flex items-start gap-3">
-                      <Switch
-                        id={`${base}-comprobante`}
-                        aria-label="Pedir el comprobante"
-                        checked={borrador.transfer_proof_required}
-                        disabled={soloLectura}
-                        onCheckedChange={(v) =>
-                          setBorrador((b) => ({ ...b, transfer_proof_required: v, transfer_ocr_enabled: v ? b.transfer_ocr_enabled : false }))
-                        }
-                      />
-                      <div className="flex flex-col gap-0.5">
-                        <p className="text-sm font-medium text-headline">Pedir el comprobante</p>
-                        <p className="text-sm text-text-soft">El agente pide la foto del comprobante antes de dar el pedido por pagado.</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Switch
-                        id={`${base}-lectura`}
-                        aria-label="Leer el comprobante automáticamente"
-                        checked={borrador.transfer_ocr_enabled}
-                        disabled={soloLectura || !borrador.transfer_proof_required}
-                        onCheckedChange={(v) => setBorrador((b) => ({ ...b, transfer_ocr_enabled: v }))}
-                      />
-                      <div className="flex flex-col gap-0.5">
-                        <p className="text-sm font-medium text-headline">Leer el comprobante automáticamente</p>
-                        <p className="text-sm text-text-soft">
-                          Lo compara con el pedido. Solo lo da por pagado si el monto, la cuenta y la fecha coinciden; si no, queda en revisión
-                          para una persona.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </fieldset>
-              )}
+              <p className="pl-6 text-sm text-text-soft">{DESCRIPCION_DE_KIND[t.kind]}</p>
             </li>
           );
         })}
       </ul>
+      {tipos.length === 0 && <p className="text-sm text-status-warning-fg">El negocio no tiene tipos de pago encendidos.</p>}
       <FormFeedback error={error} />
       {puedeEditar && (
         <div className="flex flex-wrap items-center gap-3">

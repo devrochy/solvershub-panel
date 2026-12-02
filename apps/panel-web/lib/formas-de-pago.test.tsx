@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { FormasDePagoDelAgente } from "@/components/domain/agentes/formas-de-pago-del-agente";
 import { FeedbackProviders } from "@/components/ui/providers";
@@ -40,10 +40,6 @@ function montar(inicial = SIN_CONFIGURAR, puedeEditar = true) {
   );
 }
 
-function tarjeta(metodo: string): HTMLElement {
-  return document.querySelector(`[data-forma="${metodo}"]`) as HTMLElement;
-}
-
 describe("reglas de las formas de pago", () => {
   it("transferencia sin cuenta completa falta configurar; con cuenta, activa", () => {
     expect(estadoEnPantalla("transferencia", true, [], false).estado).toBe("falta_configurar");
@@ -61,71 +57,89 @@ describe("reglas de las formas de pago", () => {
   });
 });
 
-describe("editor de formas de pago", () => {
-  it("contra entrega activa por defecto y sin superpoder; accesible", async () => {
+const TIPOS = {
+  items: [
+    { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {} },
+    { id: "tr", kind: "transferencia", nombre: "Bancolombia", enabled: true, is_default: false, position: 1, instructions: "", config: { entity: "Bancolombia" } },
+    { id: "l1", kind: "pago_en_linea", nombre: "Wompi A", enabled: true, is_default: true, position: 2, instructions: "", config: { cuenta_id: "c1" } },
+    { id: "l2", kind: "pago_en_linea", nombre: "Wompi B", enabled: true, is_default: false, position: 3, instructions: "", config: { cuenta_id: "c2" } },
+  ],
+  kinds: [],
+  uso: { usados: 3, limite: 4 },
+};
+
+/** El servidor: tipos del negocio, selección del agente (la de por defecto) y, tras guardar, las formas recalculadas. */
+function servidor(llamadas: { url: string; method: string; body?: string }[], guardar = 204) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      llamadas.push({ url, method, body: init?.body as string | undefined });
+      const json = (cuerpo: unknown, status = 200) => ({ ok: status < 400, status, json: async () => cuerpo });
+      if (url.endsWith("/payments/types")) return json(TIPOS);
+      if (url.endsWith("/payment-types") && method === "GET") {
+        return json({ personalizada: false, items: TIPOS.items.filter((t) => t.id !== "l2") });
+      }
+      if (url.endsWith("/payment-types")) {
+        return guardar < 400 ? json({}, guardar) : json({ error: { message: "No se pudo." } }, guardar);
+      }
+      return json(SIN_CONFIGURAR);
+    }),
+  );
+}
+
+describe("selección de formas de pago del agente (ADR-0220)", () => {
+  it("muestra los tipos del negocio con lo que ofrece hoy marcado; accesible", async () => {
+    servidor([]);
     const { container } = montar();
-    expect(within(tarjeta("efectivo_contraentrega")).getByText("Activa")).toBeTruthy();
-    expect(screen.getByRole("switch", { name: "Contra entrega" }).getAttribute("aria-checked")).toBe("true");
-    expect(within(tarjeta("transferencia")).getByText("Apagada")).toBeTruthy();
+    await screen.findByLabelText("Bancolombia");
+    expect((screen.getByLabelText("Contra entrega") as HTMLElement).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByLabelText("Wompi A") as HTMLElement).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByLabelText("Wompi B") as HTMLElement).getAttribute("aria-checked")).toBe("false");
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
-  it("encender transferencia sin cuenta dice «Falta configurar»; agregar la cuenta la activa y se guarda", async () => {
-    const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
-      const cuerpo = JSON.parse(String(init?.body));
-      return new Response(
-        JSON.stringify({
-          ...SIN_CONFIGURAR,
-          configurada: true,
-          transfer_accounts: cuerpo.transfer_accounts,
-          forms: SIN_CONFIGURAR.forms.map((f) => ({ ...f, enabled: f.method !== "pago_en_linea", estado: f.method === "pago_en_linea" ? "apagada" : "activa" })),
-        }),
-        { status: 200 },
-      );
-    });
-    vi.stubGlobal("fetch", fetch);
+  it("elegir otro pago en línea reemplaza al anterior y guarda la selección propia", async () => {
+    const llamadas: { url: string; method: string; body?: string }[] = [];
+    servidor(llamadas);
     montar();
-    fireEvent.click(screen.getByRole("switch", { name: "Transferencia" }));
-    expect(within(tarjeta("transferencia")).getByText("Falta configurar")).toBeTruthy();
-    expect(within(tarjeta("transferencia")).getByText(/Agrega al menos una cuenta/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Agregar cuenta" }));
-    const cuenta = screen.getByRole("group", { name: "Cuenta 1" });
-    fireEvent.change(within(cuenta).getByLabelText(/Entidad/), { target: { value: "Bancolombia" } });
-    fireEvent.change(within(cuenta).getByLabelText(/Número/), { target: { value: "123-456789-01" } });
-    expect(within(tarjeta("transferencia")).getByText("Activa")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Guardar formas de pago" }));
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
-    const [url, init] = fetch.mock.calls[0];
-    expect(url).toBe("/api/pack/commerce/agents/a-1/payment-forms");
-    expect(init?.method).toBe("PUT");
-    const enviado = JSON.parse(String(init?.body));
-    expect(enviado.forms.find((f: { method: string }) => f.method === "transferencia").enabled).toBe(true);
-    expect(enviado.transfer_accounts[0].accountNumber).toBe("123-456789-01");
-    await waitFor(() => expect(screen.getByRole("button", { name: "Guardar formas de pago" }).hasAttribute("disabled")).toBe(true));
+    fireEvent.click(await screen.findByLabelText("Wompi B"));
+    expect((screen.getByLabelText("Wompi A") as HTMLElement).getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: /guardar formas de pago/i }));
+    await waitFor(() => expect(llamadas.some((l) => l.method === "PUT")).toBe(true));
+    const put = llamadas.find((l) => l.method === "PUT")!;
+    expect(put.url).toBe("/api/pack/commerce/agents/a-1/payment-types");
+    expect([...JSON.parse(put.body!).type_ids].sort()).toEqual(["ce", "l2", "tr"]);
   });
 
-  it("no guarda si se apaga todo y lo dice junto al botón", () => {
-    const fetch = vi.fn();
-    vi.stubGlobal("fetch", fetch);
+  it("volver a lo de por defecto borra la selección propia; no deja guardar sin nada marcado", async () => {
+    const llamadas: { url: string; method: string; body?: string }[] = [];
+    servidor(llamadas);
     montar();
-    fireEvent.click(screen.getByRole("switch", { name: "Contra entrega" }));
-    fireEvent.click(screen.getByRole("button", { name: "Guardar formas de pago" }));
-    expect(screen.getByRole("alert").textContent).toMatch(/al menos una forma/);
-    expect(fetch).not.toHaveBeenCalled();
+    const ce = await screen.findByLabelText("Contra entrega");
+    fireEvent.click(ce);
+    fireEvent.click(screen.getByLabelText("Bancolombia"));
+    fireEvent.click(screen.getByLabelText("Wompi A"));
+    fireEvent.click(screen.getByRole("button", { name: /guardar formas de pago/i }));
+    expect(await screen.findByText(/al menos una forma de pago/i)).toBeTruthy();
+    fireEvent.click(ce);
+    fireEvent.click(screen.getByLabelText("Bancolombia"));
+    fireEvent.click(screen.getByLabelText("Wompi A"));
+    expect(screen.getByRole("button", { name: /guardar formas de pago/i }).hasAttribute("disabled")).toBe(true); // = guardado
+    expect(llamadas.some((l) => l.method === "PUT" || l.method === "DELETE")).toBe(false);
   });
 
-  it("pago en línea sin Wompi enlaza a conectarlo; el error del servidor se muestra", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { message: "Algo falló" } }), { status: 400 })));
+  it("muestra el error del servidor y sin permiso no hay botón de guardar", async () => {
+    servidor([], 409);
     montar();
-    fireEvent.click(screen.getByRole("switch", { name: "Pago en línea" }));
-    expect(within(tarjeta("pago_en_linea")).getByRole("link", { name: "Conectar Wompi" }).getAttribute("href")).toBe("/conexiones/pagos");
-    fireEvent.click(screen.getByRole("button", { name: "Guardar formas de pago" }));
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Algo falló"));
-  });
-
-  it("sin permiso: todo en solo lectura y sin botón de guardar", () => {
+    fireEvent.click(await screen.findByLabelText("Wompi B"));
+    fireEvent.click(screen.getByRole("button", { name: /guardar formas de pago/i }));
+    expect(await screen.findByText("No se pudo.")).toBeTruthy();
+    cleanup();
+    servidor([]);
     montar(SIN_CONFIGURAR, false);
-    expect(screen.getByRole("switch", { name: "Contra entrega" }).hasAttribute("disabled")).toBe(true);
-    expect(screen.queryByRole("button", { name: "Guardar formas de pago" })).toBeNull();
+    await screen.findByLabelText("Bancolombia");
+    expect(screen.queryByRole("button", { name: /guardar formas de pago/i })).toBeNull();
+    expect(screen.getByLabelText("Bancolombia").hasAttribute("disabled") || screen.getByLabelText("Bancolombia").getAttribute("data-disabled") !== null).toBe(true);
   });
 });

@@ -55,7 +55,7 @@ export default async function ConnectionsPage({
         />
       )}
       <Button asChild variant="outline">
-        <Link href="/conexiones/pagos">Cuentas de pago</Link>
+        <Link href="/configuracion?seccion=pagos">Pagos</Link>
       </Button>
       {resConsola.data.can_edit && <NewConnectionDialog />}
     </>
