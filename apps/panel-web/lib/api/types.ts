@@ -492,3 +492,7 @@ export type ReferidosProgramaOut = components["schemas"]["ReferidosProgramaOut"]
 export type ReferidosProgramaIn = components["schemas"]["ReferidosProgramaIn"];
 export type ReferidosBandeja = components["schemas"]["ReferidosBandeja"];
 export type ReferidoFila = components["schemas"]["ReferidoFila"];
+
+/** Validaciones de un módulo que el dueño puede apagar (HU-CFG-14). */
+export type ValidacionDeModulo = components["schemas"]["ValidacionItem"];
+export type ValidacionesDeModulo = components["schemas"]["ValidacionesState"];

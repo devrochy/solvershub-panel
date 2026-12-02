@@ -3,6 +3,7 @@ import { AvisoGoogle } from "@/components/domain/aviso-google";
 import { DatosDePruebaDelModulo } from "@/components/domain/datos-de-prueba-modulo";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BotonAjustesModulo } from "@/components/domain/boton-ajustes-modulo";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/server";
@@ -52,7 +53,12 @@ export default async function AgendaPage({
     return (
       <div className="flex flex-col gap-4">
         <AvisoGoogle codigo={google} />
-        <PageHeader title="Agenda" description="Las citas de tu negocio y quién las atiende." helpSection="agenda" />
+        <PageHeader
+          title="Agenda"
+          description="Las citas de tu negocio y quién las atiende."
+          helpSection="agenda"
+          actions={<BotonAjustesModulo pack="pack_calendar" modulo="Agenda" />}
+        />
         {agendasRes.status === 403 ? (
           <EmptyState
             title="Todavía no tienes acceso a la Agenda"
