@@ -206,6 +206,37 @@ export function toolsParaApi(tools: ToolForm[]): ToolsParaApi {
   return { tools: salida, secrets };
 }
 
+const PALABRAS_DE_IDENTIFICADOR = new Set([
+  "id", "ids", "orden", "order", "pedido", "cliente", "customer", "cuenta", "account", "tel", "telefono", "phone",
+  "celular", "email", "correo", "documento", "cedula", "nit", "factura", "invoice", "reserva", "ticket", "cita",
+]);
+
+/** `{pedido}`, `{order_id}`, `{customerId}`: un argumento que por su nombre identifica un dato de un cliente. */
+function esIdentificador(nombre: string): boolean {
+  const palabras = nombre.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split("_");
+  return palabras.some((p) => PALABRAS_DE_IDENTIFICADOR.has(p));
+}
+
+/**
+ * Aviso de seguridad de una tool con credencial (ADR-0218): si pide al sistema del negocio un dato que elige el
+ * agente (`{pedido}`) con el secreto del negocio y no usa `{ctx.…}`, nada ata la consulta a quien escribe; un cliente
+ * podría pedir el dato de otro. Devuelve el texto del aviso, o null si no aplica. Es una ayuda, no una prueba.
+ */
+export function avisoDeIdentidad(t: Pick<ToolForm, "url" | "body" | "headers">): string | null {
+  if (!t.headers.some((h) => h.tipo === "secreto")) return null;
+  const texto = `${t.url}\n${t.body}`;
+  if (/\{ctx\./.test(texto)) return null;
+  const nombres = [...texto.matchAll(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g)].map((m) => m[1]);
+  const elegido = nombres.find(esIdentificador);
+  if (!elegido) return null;
+  return (
+    `Esta tool consulta con la credencial del negocio un dato que elige el agente («{${elegido}}»), y nada lo ata a ` +
+    "quien escribe: un cliente podría pedir el de otro. Si es un dato de cada cliente, usa {ctx.customer_phone} " +
+    "(WhatsApp y Telegram) en la URL o el cuerpo, o asegúrate de que la API del negocio compruebe que ese dato es " +
+    "de ese cliente."
+  );
+}
+
 /** Un nombre de secreto a partir del de la tool: `consultar_envio` → `consultar_envio_token`. */
 export function secretoSugerido(tool: string): string {
   const base = tool.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 54);
