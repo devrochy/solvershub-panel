@@ -17395,11 +17395,8 @@ export interface components {
             guardrail_max_retries: number;
             /** Guardrail Fail Action */
             guardrail_fail_action?: ("escalate" | "neutral") | null;
-            /**
-             * Disabled Guardrails
-             * @default []
-             */
-            disabled_guardrails: string[];
+            /** Disabled Guardrails */
+            disabled_guardrails?: string[] | null;
             /**
              * Difficulty Long Message Threshold
              * @default 400

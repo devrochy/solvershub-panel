@@ -29,6 +29,11 @@ describe("cuerpoIdentidad", () => {
     expect(cuerpo).not.toHaveProperty("language");
   });
 
+  it("no manda las validaciones apagadas: ausente es «no cambiar» y no revierte lo apagado desde un módulo", () => {
+    const inicial = { ...ajustes.identity, disabled_guardrails: ["cob_promesa_check"] };
+    expect(cuerpoIdentidad(inicial, inicial)).not.toHaveProperty("disabled_guardrails");
+  });
+
   it("usa la zona del negocio para el horario de atención", () => {
     const inicial = { ...ajustes.identity, timezone: "America/Lima", business_tz: "" };
     expect(cuerpoIdentidad(inicial, inicial).business_tz).toBe("America/Lima");
