@@ -203,7 +203,7 @@ describe("resumen de Configuración (rediseño B)", () => {
   });
 });
 
-describe("Identidad: carta de presentación y guardado conjunto", () => {
+describe("Identidad: carta de presentación y guardado por sección", () => {
   it("el resumen muestra nombre y moneda, y marca el asistente pausado", () => {
     montar({ settings: { ...ajustes, identity: { ...ajustes.identity, bot_paused: true } } });
     const filaIdentidad = fila("Identidad");
@@ -211,27 +211,15 @@ describe("Identidad: carta de presentación y guardado conjunto", () => {
     expect(filaIdentidad.textContent).toContain("Pausado");
   });
 
-  it("la vista previa sigue al nombre y el pie nombra la sección que se guarda", () => {
+  it("la vista previa sigue al nombre y el pie guarda solo esta sección", () => {
     montar({ defaultSeccion: "identidad", catalogo: catalogoIdentidad });
 
-    expect(within(cajon()).getByText("Guardado conjunto")).toBeTruthy();
+    expect(within(cajon()).queryByText("Guardado conjunto")).toBeNull();
     expect(within(cajon()).getByText("Así te ve tu cliente")).toBeTruthy();
 
     fireEvent.change(within(cajon()).getByLabelText("Nombre del asistente"), { target: { value: "Sofía" } });
     expect(within(cajon()).getAllByText("Sofía").length).toBeGreaterThan(0);
-    expect(within(cajon()).getByRole("button", { name: "Guardar 1 sección" })).toBeTruthy();
-  });
-
-  it("las cuatro secciones comparten formulario: el rail cambia de sección sin perder lo escrito", () => {
-    montar({ defaultSeccion: "identidad", catalogo: catalogoIdentidad });
-    fireEvent.change(within(cajon()).getByLabelText("Nombre del asistente"), { target: { value: "Sofía" } });
-
-    fireEvent.click(within(cajon()).getByRole("button", { name: /Ir a Horario y escalamiento/ }));
-    expect(titulo().textContent).toBe("Horario y escalamiento");
-    expect(within(cajon()).getByText("Guardado conjunto")).toBeTruthy();
-
-    fireEvent.click(within(cajon()).getByRole("button", { name: /Ir a Identidad/ }));
-    expect((within(cajon()).getByLabelText("Nombre del asistente") as HTMLInputElement).value).toBe("Sofía");
+    expect(within(cajon()).getByRole("button", { name: "Guardar cambios" })).toBeTruthy();
   });
 
   it("pausar pide confirmación; al guardar, el resumen y la vista previa lo reflejan", async () => {

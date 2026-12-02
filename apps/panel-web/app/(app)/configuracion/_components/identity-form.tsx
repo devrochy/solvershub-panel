@@ -2,13 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Info } from "lucide-react";
 
 import { AsistenteDeConfiguracion } from "@/app/(app)/configuracion/_components/asistente-de-configuracion";
 import { CampoOpcion } from "@/app/(app)/configuracion/_components/campo-opcion";
 import { VozYEstilo } from "@/app/(app)/configuracion/_components/voz-y-estilo";
 import { EstadoDelAsistente } from "@/app/(app)/configuracion/_components/estado-del-asistente";
-import { GuardadoConjunto } from "@/app/(app)/configuracion/_components/guardado-conjunto";
 import { AvisoSoloLectura, ControlesEditables } from "@/app/(app)/configuracion/_components/solo-lectura";
 import { VistaPreviaIdentidad } from "@/app/(app)/configuracion/_components/vista-previa-identidad";
 import { Button } from "@/components/ui/button";
@@ -46,10 +44,6 @@ const CLAVES_PRESENTACION = ["assistant_name", "business_description"];
 const CLAVES_DATOS = ["language", "currency", "timezone"];
 const CLAVE_PAUSA = "bot_paused";
 
-/** Con el Agent OS el nombre, la descripción y la voz salen de la versión publicada del agente. */
-const AVISO_VOZ_DEL_AGENTE =
-  "Tu negocio usa el Agent OS: el nombre, la descripción y la voz se aplican cuando publicas una nueva versión del agente, no al guardar aquí.";
-
 function nombrarSecciones(titulos: string[]): string {
   if (titulos.length === 1) return titulos[0];
   if (titulos.length === 2) return `${titulos[0]} y ${titulos[1]}`;
@@ -57,14 +51,15 @@ function nombrarSecciones(titulos: string[]): string {
 }
 
 /**
- * Formulario de Identidad y de las secciones que comparten su guardado (Horario, Voz y Calidad),
+ * Formulario de Identidad y de las secciones que comparten su formulario (Horario, Voz y Calidad),
  * pintado desde el catálogo de opciones (SPEC-37, ADR-0166): etiquetas, ayudas, valores y rangos los
  * sirve el backend. Responsabilidad: editar y guardar. El resultado va en un aviso del kit (HU-UI-02)
  * y los errores de validación se marcan junto a cada campo.
  *
- * Se guarda con un solo PUT, pero se reparte en varias secciones del menú: el shell lo mantiene
- * montado mientras se cambia entre ellas, así lo escrito en una no se pierde al pasar a otra.
- * `seccion` decide qué zonas se pintan; el rail «Guardado conjunto» dice qué otras secciones entran.
+ * Se reparte en varias secciones del menú: el shell lo mantiene montado mientras se cambia entre
+ * ellas, así lo escrito en una no se pierde al pasar a otra. `seccion` decide qué zonas se pintan. El
+ * PUT del backend es completo, pero cada sección guarda solo lo suyo: el resto del cuerpo sale de lo
+ * último guardado y lo editado en otras secciones queda pendiente.
  */
 export function IdentityForm({
   identity,
@@ -124,6 +119,11 @@ export function IdentityForm({
   // la persona puede editar: un catálogo anterior no lo trae y la sección queda como siempre.
   const guion = puedeEditar ? guionDe(catalogo, seccion) : null;
   const grupos = seccionPorId(seccion).gruposIdentidad ?? [];
+  const sucioAqui = seccionesCambiadas.includes(seccion);
+  /** Las claves de esta sección: solo ellas se validan y se guardan desde aquí. */
+  const esDeAqui = (clave: string) => seccionDeClave(clave, indice.get(clave)?.grupo) === seccion;
+  const deEstaSeccion = (origen: IdentitySettings): Partial<IdentitySettings> =>
+    Object.fromEntries(Object.entries(origen).filter(([clave]) => esDeAqui(clave))) as Partial<IdentitySettings>;
   const opcionesDe = (grupo: OpcionConfig["grupo"]) => opcionesDelGrupo(catalogo, grupo, valores);
 
   const presentacion = opcionesDe("identidad").filter((o) => CLAVES_PRESENTACION.includes(o.clave));
@@ -143,7 +143,7 @@ export function IdentityForm({
 
   /** Vuelve a lo último guardado: el asistente parte de lo guardado, no de lo editado sin guardar. */
   const descartarCambios = () => {
-    setValues(guardado);
+    setValues((prev) => ({ ...prev, ...deEstaSeccion(guardado) }) as IdentitySettings);
     setErrores({});
     pendientes.descartar();
     setVersion((v) => v + 1);
@@ -169,9 +169,15 @@ export function IdentityForm({
     // El texto escrito en una lista y no agregado se suma antes de validar y de guardar.
     const pendiente = pendientes.completar((clave) => (Array.isArray(valores[clave]) ? (valores[clave] as string[]) : undefined));
     const completos = { ...values, ...pendiente.listas } as IdentitySettings;
-    const locales = { ...erroresDeRango(catalogo!, completos as unknown as Record<string, unknown>), ...pendiente.errores };
+    // Solo se valida y se guarda lo de esta sección; el resto del cuerpo es lo último guardado.
+    const propios = deEstaSeccion(completos);
+    const aGuardar = { ...guardado, ...propios } as IdentitySettings;
+    const locales = {
+      ...erroresDeRango(catalogo!, propios as Record<string, unknown>),
+      ...Object.fromEntries(Object.entries(pendiente.errores).filter(([clave]) => esDeAqui(clave))),
+    };
     // El editor de horario marca el día; aquí solo se bloquea el guardado y se enruta al campo.
-    const erroresHorario = erroresDeFranjas(completos.business_ranges);
+    const erroresHorario = "business_ranges" in propios ? erroresDeFranjas(aGuardar.business_ranges) : [];
     const todos = {
       ...locales,
       ...(erroresHorario.length > 0 ? { business_ranges: erroresHorario[0].message } : {}),
@@ -188,7 +194,7 @@ export function IdentityForm({
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         // Una sola zona en la UI: el horario de atención usa la del negocio.
-        body: JSON.stringify(cuerpoIdentidad(completos, identity)),
+        body: JSON.stringify(cuerpoIdentidad(aGuardar, identity)),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> };
       if (!res.ok) {
@@ -199,10 +205,10 @@ export function IdentityForm({
           error: json.fields ? textoDeErrores(json.fields) : (json.error ?? "No se pudo guardar los cambios."),
         };
       }
-      setGuardado(completos);
+      setGuardado(aGuardar);
       return { ok: true, success: "Cambios guardados." };
     });
-    if (ok) onGuardado?.(completos);
+    if (ok) onGuardado?.(aGuardar);
   }
 
   /** «Revisa los campos marcados», nombrando la sección si el error está en una que no se ve. */
@@ -249,25 +255,15 @@ export function IdentityForm({
     />
   );
 
-  const titulosSucios = SECCIONES_DE_IDENTIDAD.filter((id) => seccionesCambiadas.includes(id)).map(
-    (id) => seccionPorId(id).titulo,
-  );
   const titulosConError = SECCIONES_DE_IDENTIDAD.filter((id) => seccionesConError.includes(id)).map(
     (id) => seccionPorId(id).titulo,
   );
   const textoEstado =
     titulosConError.length > 0
       ? `Hay un campo por revisar en ${nombrarSecciones(titulosConError)}`
-      : sucio
-        ? seccionesCambiadas.length === 1
-          ? `Cambios sin guardar en ${titulosSucios[0]}`
-          : `Cambios sin guardar en ${seccionesCambiadas.length} secciones`
+      : sucioAqui
+        ? "Cambios sin guardar"
         : "Todo guardado";
-  const textoGuardar = !sucio
-    ? "Guardar cambios"
-    : seccionesCambiadas.length === 1
-      ? "Guardar 1 sección"
-      : `Guardar ${seccionesCambiadas.length} secciones`;
 
   return (
     <>
@@ -276,20 +272,13 @@ export function IdentityForm({
           key={guion.seccion}
           guion={guion}
           catalogo={catalogo}
-          hayCambiosSinGuardar={sucio}
+          hayCambiosSinGuardar={sucioAqui}
           onDescartar={descartarCambios}
           onAplicado={reflejarAplicado}
         />
       )}
       <Card>
         <CardContent className="flex flex-col gap-5 pt-5">
-          <GuardadoConjunto
-            seccionActual={seccion}
-            seccionesSucias={seccionesCambiadas}
-            seccionesConError={seccionesConError}
-            irASeccion={irASeccion ?? (() => undefined)}
-          />
-
           {seccion === "identidad" && (
             <VistaPreviaIdentidad
               nombre={values.assistant_name}
@@ -316,7 +305,6 @@ export function IdentityForm({
                       <p className="text-sh-label text-text-soft">
                         Lo que el cliente ve y siente en el primer mensaje.
                       </p>
-                      <NotaDePublicacion />
                     </div>
                     <div className="flex flex-col gap-4">{presentacion.map(campo)}</div>
                   </section>
@@ -384,8 +372,7 @@ export function IdentityForm({
                         <p className="text-sh-label text-text-soft">
                           Guía el estilo de todas las respuestas. Se usa en cada turno cuando está escrita.
                         </p>
-                        <NotaDePublicacion />
-                      </div>
+                        </div>
                       {identity.brand_voice_warning && !String(valores.brand_voice ?? "").trim() && (
                         <p
                           role="status"
@@ -456,7 +443,7 @@ export function IdentityForm({
                     className={
                       titulosConError.length > 0
                         ? "flex min-w-0 items-center gap-1.5 text-sh-label text-status-danger-fg"
-                        : sucio
+                        : sucioAqui
                           ? "flex min-w-0 items-center gap-1.5 text-sh-label text-link"
                           : "flex min-w-0 items-center gap-1.5 text-sh-label text-text-soft"
                     }
@@ -466,7 +453,7 @@ export function IdentityForm({
                       className={
                         titulosConError.length > 0
                           ? "h-1.5 w-1.5 shrink-0 rounded-full bg-status-danger-fg"
-                          : sucio
+                          : sucioAqui
                             ? "h-1.5 w-1.5 shrink-0 rounded-full bg-link"
                             : "h-1.5 w-1.5 shrink-0 rounded-full bg-status-success-fg"
                       }
@@ -478,13 +465,13 @@ export function IdentityForm({
                       type="button"
                       variant="ghost"
                       onClick={descartarCambios}
-                      disabled={!sucio || pending}
+                      disabled={!sucioAqui || pending}
                       className="w-full sm:w-auto"
                     >
                       Descartar
                     </Button>
                     <Button type="submit" variant="accent" loading={pending} className="w-full sm:w-auto">
-                      {textoGuardar}
+                      Guardar cambios
                     </Button>
                   </div>
                 </div>
@@ -496,24 +483,5 @@ export function IdentityForm({
         </CardContent>
       </Card>
     </>
-  );
-}
-
-/** El aviso del Agent OS, una sola vez y con salida: publicar la versión es el paso que aplica. */
-function NotaDePublicacion() {
-  return (
-    <p
-      role="note"
-      className="mt-2 flex items-start gap-1.5 rounded-md border border-status-info-border bg-status-info-bg px-2.5 py-2 text-sh-label text-status-info-fg"
-    >
-      <Info aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-      <span>
-        {AVISO_VOZ_DEL_AGENTE}{" "}
-        <Link href="/agentes" target="_blank" rel="noreferrer" className="underline underline-offset-2">
-          Ir a los agentes
-        </Link>
-        .
-      </span>
-    </p>
   );
 }

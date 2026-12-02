@@ -113,11 +113,9 @@ describe("ayudas del catálogo (HU-CFG-09)", () => {
 });
 
 describe("aviso de la voz del agente en Identidad", () => {
-  const AVISO = /Tu negocio usa el Agent OS/;
-
-  it("avisa que nombre, descripción y voz se aplican al publicar una versión", async () => {
+  it("ya no repite que la voz se aplica al publicar una versión", async () => {
     montar(catalogo());
     await irA("Identidad", "Identidad");
-    expect(screen.getAllByText(AVISO).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Tu negocio usa el Agent OS/)).toBeNull();
   });
 });
