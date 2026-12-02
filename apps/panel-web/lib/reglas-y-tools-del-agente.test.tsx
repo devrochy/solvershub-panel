@@ -6,6 +6,7 @@ import { ReglasDelAgenteEditable } from "@/components/domain/agentes/reglas-del-
 import { ToolsHttpDelAgenteEditable } from "@/components/domain/agentes/tools-http-del-agente";
 import { FeedbackProviders } from "@/components/ui/providers";
 import {
+  avisoDeIdentidad,
   erroresPorFila,
   problemaDeRegla,
   reglaDesdeApi,
@@ -205,5 +206,38 @@ describe("sección Tools HTTP", () => {
     expect(cuerpo.secrets).toEqual({ consultar_envio_token: "Bearer abc" });
     expect(cuerpo.lock_version).toBe(5);
     expect(onGuardado.mock.calls[0][0]).toBe(6);
+  });
+});
+
+describe("aviso de identidad de una tool con credencial (ADR-0218)", () => {
+  const secreto = { nombre: "Authorization", tipo: "secreto" as const, valor: "", secreto: "t", valorSecreto: "" };
+  const base = { url: "https://api.x.co/pedidos/{pedido}", body: "", headers: [secreto] };
+
+  it("avisa cuando un dato que elige el agente viaja con la credencial y nada lo ata a quien escribe", () => {
+    expect(avisoDeIdentidad(base)).toMatch(/«\{pedido\}»/);
+    expect(avisoDeIdentidad({ ...base, url: "https://api.x.co/v1", body: '{"orderId": "{orderId}"}' })).toMatch(/orderId/);
+  });
+
+  it("no avisa con {ctx.…}, sin credencial o sin un argumento que identifique a un cliente", () => {
+    expect(avisoDeIdentidad({ ...base, url: "https://api.x.co/{pedido}?tel={ctx.customer_phone}" })).toBeNull();
+    expect(avisoDeIdentidad({ ...base, headers: [] })).toBeNull();
+    expect(avisoDeIdentidad({ ...base, url: "https://api.x.co/guias/{guia}" })).toBeNull();
+    expect(avisoDeIdentidad({ ...base, url: "https://api.x.co/valido/{valido}" })).toBeNull();
+  });
+
+  it("se muestra en la tool afectada del editor", () => {
+    const tool = { ...TOOL, url: `https://${DOMINIO}/v1/pedidos/{pedido}` };
+    render(
+      <FeedbackProviders>
+        <ToolsHttpDelAgenteEditable
+          agenteId="a-1"
+          inicial={{ tools: [tool], secrets: [], omitted: [], lock_version: 5 } as ToolsHttpDelAgente}
+          lockVersion={5}
+          onGuardado={vi.fn()}
+          puedeEditar
+        />
+      </FeedbackProviders>,
+    );
+    expect(screen.getAllByText(/nada lo ata a quien escribe/)).toHaveLength(1);
   });
 });

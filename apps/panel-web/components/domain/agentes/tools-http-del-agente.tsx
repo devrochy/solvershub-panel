@@ -11,6 +11,7 @@ import { InputPassword } from "@/components/ui/input-password";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  avisoDeIdentidad,
   erroresGenerales,
   erroresPorFila,
   esSensible,
@@ -157,6 +158,12 @@ export function ToolsHttpDelAgenteEditable({
                   Esta tool usa un secreto en la URL o en el cuerpo: el agente no la ofrecerá. Pásalo a un header.
                 </p>
               )}
+              {avisoDeIdentidad(t) && (
+                <p role="status" className="flex items-start gap-2 rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
+                  <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  {avisoDeIdentidad(t)}
+                </p>
+              )}
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Nombre" htmlFor={`${id}-t${i}-nombre`} help="Letras, números y _.">
                   <Input
@@ -190,7 +197,7 @@ export function ToolsHttpDelAgenteEditable({
                   onChange={(e) => cambiar(i, { description: e.target.value })}
                 />
               </Field>
-              <Field label="URL" htmlFor={`${id}-t${i}-url`} help="Con {argumento} para lo que pide el agente.">
+              <Field label="URL" htmlFor={`${id}-t${i}-url`} help="Con {argumento} para lo que pide el agente, o {ctx.customer_phone} para el teléfono verificado de quien escribe (WhatsApp y Telegram).">
                 <Input
                   id={`${id}-t${i}-url`}
                   value={t.url}
