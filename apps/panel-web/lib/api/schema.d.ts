@@ -5583,6 +5583,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/payments/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tipos de pago del negocio, catálogo y uso del plan */
+        get: operations["listar_tipos_api_v1_pack_payments_types_get"];
+        put?: never;
+        /** Registrar un tipo de pago */
+        post: operations["crear_tipo_api_v1_pack_payments_types_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/payments/types/{tipo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Borrar un tipo de pago (baja lógica; libera cupo del plan) */
+        delete: operations["borrar_tipo_api_v1_pack_payments_types__tipo_id__delete"];
+        options?: never;
+        head?: never;
+        /** Editar, apagar o encender un tipo de pago */
+        patch: operations["editar_tipo_api_v1_pack_payments_types__tipo_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pack/payments/types/{tipo_id}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marcar un pago en línea como el predeterminado */
+        post: operations["predeterminar_tipo_api_v1_pack_payments_types__tipo_id__default_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/agents/{agent_id}/payment-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tipos de pago que ofrece el agente */
+        get: operations["ver_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_get"];
+        /** Elegir los tipos de pago que ofrece el agente */
+        put: operations["guardar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_put"];
+        post?: never;
+        /** Volver al valor por defecto (el agente deja de tener selección propia) */
+        delete: operations["quitar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mensajes/catalogo": {
         parameters: {
             query?: never;
@@ -10097,6 +10169,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/cobranza/portfolios/{cartera_id}/clients/geolocate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Geolocate Clients
+         * @description Ubica en el mapa a los clientes de la cartera que quedaron `pendiente` (p. ej. tras importar).
+         */
+        post: operations["geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/cobranza/clients/{client_id}": {
         parameters: {
             query?: never;
@@ -10432,6 +10524,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/cobranza/portfolios/{cartera_id}/checkins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checkins
+         * @description Dónde estaba el gestor al registrar cada visita (HU-COB-03). Solo las coordenadas del
+         *     cliente cuentan como dato de negocio: aquí no se devuelven las del gestor.
+         */
+        get: operations["list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/cobranza/portfolios/{cartera_id}/notes": {
         parameters: {
             query?: never;
@@ -10497,7 +10610,7 @@ export interface paths {
         };
         /**
          * Get Route
-         * @description Clientes del día (mora desc) y el último plan de trayecto guardado.
+         * @description Clientes del día (mora desc), el último plan con sus trayectos y el recorrido real de hoy.
          */
         get: operations["get_route_api_v1_pack_cobranza_portfolios__cartera_id__route_get"];
         put?: never;
@@ -10519,7 +10632,7 @@ export interface paths {
         put?: never;
         /**
          * Optimize Route
-         * @description Optimiza el trayecto (vecino más cercano), guarda el plan y lo audita.
+         * @description Optimiza la ruta (trayectos por cercanía, módulo `rutas`), guarda el plan y lo audita.
          */
         post: operations["optimize_route_api_v1_pack_cobranza_portfolios__cartera_id__route_optimize_post"];
         delete?: never;
@@ -10624,119 +10737,6 @@ export interface paths {
         head?: never;
         /** Update Account */
         patch: operations["update_account_api_v1_pack_payments_accounts__account_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/pack/cobranza/portfolios/{cartera_id}/clients/geolocate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Geolocate Clients
-         * @description Ubica en el mapa a los clientes de la cartera que quedaron `pendiente` (p. ej. tras importar).
-         */
-        post: operations["geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/cobranza/portfolios/{cartera_id}/checkins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Checkins
-         * @description Dónde estaba el gestor al registrar cada visita (HU-COB-03). Solo las coordenadas del
-         *     cliente cuentan como dato de negocio: aquí no se devuelven las del gestor.
-         */
-        get: operations["list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/agents/{agent_id}/payment-types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Tipos de pago que ofrece el agente */
-        get: operations["ver_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_get"];
-        /** Elegir los tipos de pago que ofrece el agente */
-        put: operations["guardar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_put"];
-        post?: never;
-        /** Volver al valor por defecto (el agente deja de tener selección propia) */
-        delete: operations["quitar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/payments/types/{tipo_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Borrar un tipo de pago (baja lógica; libera cupo del plan) */
-        delete: operations["borrar_tipo_api_v1_pack_payments_types__tipo_id__delete"];
-        options?: never;
-        head?: never;
-        /** Editar, apagar o encender un tipo de pago */
-        patch: operations["editar_tipo_api_v1_pack_payments_types__tipo_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/pack/payments/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Tipos de pago del negocio, catálogo y uso del plan */
-        get: operations["listar_tipos_api_v1_pack_payments_types_get"];
-        put?: never;
-        /** Registrar un tipo de pago */
-        post: operations["crear_tipo_api_v1_pack_payments_types_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/payments/types/{tipo_id}/default": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Marcar un pago en línea como el predeterminado */
-        post: operations["predeterminar_tipo_api_v1_pack_payments_types__tipo_id__default_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
 }
@@ -13400,6 +13400,46 @@ export interface components {
              * @default 0
              */
             sort_order: number;
+        };
+        /** CheckInRow */
+        CheckInRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Fecha */
+            fecha: string;
+            /**
+             * Cliente Id
+             * Format: uuid
+             */
+            cliente_id: string;
+            /** Cliente */
+            cliente: string;
+            /** Resultado */
+            resultado: string;
+            /** Zona Estado */
+            zona_estado: string | null;
+            /** Distancia M */
+            distancia_m: number | null;
+            /** Precision M */
+            precision_m: number | null;
+            /** Capturado En */
+            capturado_en: string | null;
+        };
+        /** CheckIns */
+        CheckIns: {
+            /** Radio M */
+            radio_m: number;
+            /** Fuera De Zona */
+            fuera_de_zona: number;
+            /** Sin Posicion */
+            sin_posicion: number;
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["CheckInRow"][];
         };
         /** ChecklistOut */
         ChecklistOut: {
@@ -17052,6 +17092,15 @@ export interface components {
              */
             tope_usd_mensual?: number | null;
         };
+        /** GeolocateOut */
+        GeolocateOut: {
+            /** Ubicados */
+            ubicados: number;
+            /** Sin Ubicar */
+            sin_ubicar: number;
+            /** Pendientes */
+            pendientes: number;
+        };
         /**
          * GestorTokenRequest
          * @description Credenciales de dispositivo opcionales para el enforcement (ADR-0068).
@@ -18104,6 +18153,23 @@ export interface components {
             changed_at: string | null;
             /** History */
             history: components["schemas"]["KillSwitchEventOut"][];
+        };
+        /** KindOut */
+        KindOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "contra_entrega" | "transferencia" | "pago_en_linea";
+            /** Nombre */
+            nombre: string;
+            /**
+             * Cuenta Para El Tope
+             * @description Si cada tipo de este `kind` consume cupo de `tipos_de_pago`.
+             */
+            cuenta_para_el_tope: boolean;
+            /** Requiere Config */
+            requiere_config: boolean;
         };
         /** KpiOut */
         KpiOut: {
@@ -25111,6 +25177,13 @@ export interface components {
              */
             trayectos: string[][];
         };
+        /** RoutePoint */
+        RoutePoint: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
         /** RoutePreview */
         RoutePreview: {
             /**
@@ -25155,6 +25228,18 @@ export interface components {
             connection_id: string;
             /** Text */
             text: string;
+        };
+        /**
+         * RouteReal
+         * @description Recorrido real del gestor contra el plan (HU-COB-04).
+         */
+        RouteReal: {
+            /** Fecha */
+            fecha: string;
+            /** Km */
+            km: number;
+            /** Puntos */
+            puntos: components["schemas"]["RoutePoint"][];
         };
         /** Rules */
         Rules: {
@@ -25222,6 +25307,24 @@ export interface components {
             siguiente_en?: string | null;
             /** Siguiente Nota */
             siguiente_nota?: string | null;
+        };
+        /** SeleccionIn */
+        SeleccionIn: {
+            /**
+             * Type Ids
+             * @description Los tipos del negocio que ofrece el agente (a lo sumo un pago en línea). Para volver al valor por defecto, `DELETE`.
+             */
+            type_ids: string[];
+        };
+        /** SeleccionOut */
+        SeleccionOut: {
+            /**
+             * Personalizada
+             * @description `false`: el agente usa el valor por defecto (nadie eligió).
+             */
+            personalizada: boolean;
+            /** Items */
+            items: components["schemas"]["TipoDePagoOut"][];
         };
         /** SetPermissionsRequest */
         SetPermissionsRequest: {
@@ -26200,6 +26303,87 @@ export interface components {
             /** Partial */
             partial: boolean;
         };
+        /** TipoDePagoIn */
+        TipoDePagoIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "contra_entrega" | "transferencia" | "pago_en_linea";
+            /** Nombre */
+            nombre: string;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Instructions
+             * @default
+             */
+            instructions: string;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+        };
+        /** TipoDePagoOut */
+        TipoDePagoOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "contra_entrega" | "transferencia" | "pago_en_linea";
+            /** Nombre */
+            nombre: string;
+            /**
+             * Enabled
+             * @description Apagado: el agente no lo ofrece, pero sigue contando para el tope del plan.
+             */
+            enabled: boolean;
+            /**
+             * Is Default
+             * @description Solo un pago en línea: con el que cobra un agente sin selección y un cobro sin agente.
+             */
+            is_default: boolean;
+            /** Position */
+            position: number;
+            /** Instructions */
+            instructions: string;
+            /**
+             * Config
+             * @description Por `kind`: transferencia {entity, accountNumber, …}; pago en línea {cuenta_id}.
+             */
+            config: {
+                [key: string]: unknown;
+            };
+        };
+        /** TipoDePagoPatch */
+        TipoDePagoPatch: {
+            /** Nombre */
+            nombre?: string | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Instructions */
+            instructions?: string | null;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** TiposDePagoOut */
+        TiposDePagoOut: {
+            /** Items */
+            items: components["schemas"]["TipoDePagoOut"][];
+            /** Kinds */
+            kinds: components["schemas"]["KindOut"][];
+            uso: components["schemas"]["UsoOut"];
+        };
         /** TokenConnectionRequest */
         TokenConnectionRequest: {
             /** Connection Id */
@@ -27096,6 +27280,16 @@ export interface components {
             /** Disponible */
             disponible: boolean;
         };
+        /** UsoOut */
+        UsoOut: {
+            /** Usados */
+            usados: number;
+            /**
+             * Limite
+             * @description `null` = sin tope. Contra entrega no cuenta.
+             */
+            limite: number | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -27880,200 +28074,6 @@ export interface components {
              * Format: date-time
              */
             fecha_hora: string;
-        };
-        /** GeolocateOut */
-        GeolocateOut: {
-            /** Ubicados */
-            ubicados: number;
-            /** Sin Ubicar */
-            sin_ubicar: number;
-            /** Pendientes */
-            pendientes: number;
-        };
-        /** CheckInRow */
-        CheckInRow: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Fecha */
-            fecha: string;
-            /**
-             * Cliente Id
-             * Format: uuid
-             */
-            cliente_id: string;
-            /** Cliente */
-            cliente: string;
-            /** Resultado */
-            resultado: string;
-            /** Zona Estado */
-            zona_estado: string | null;
-            /** Distancia M */
-            distancia_m: number | null;
-            /** Precision M */
-            precision_m: number | null;
-            /** Capturado En */
-            capturado_en: string | null;
-        };
-        /** CheckIns */
-        CheckIns: {
-            /** Radio M */
-            radio_m: number;
-            /** Fuera De Zona */
-            fuera_de_zona: number;
-            /** Sin Posicion */
-            sin_posicion: number;
-            /** Total */
-            total: number;
-            /** Items */
-            items: components["schemas"]["CheckInRow"][];
-        };
-        /** RoutePoint */
-        RoutePoint: {
-            /** Lat */
-            lat: number;
-            /** Lng */
-            lng: number;
-        };
-        /**
-         * RouteReal
-         * @description Recorrido real del gestor contra el plan (HU-COB-04).
-         */
-        RouteReal: {
-            /** Fecha */
-            fecha: string;
-            /** Km */
-            km: number;
-            /** Puntos */
-            puntos: components["schemas"]["RoutePoint"][];
-        };
-        /** TipoDePagoOut */
-        TipoDePagoOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "contra_entrega" | "transferencia" | "pago_en_linea";
-            /** Nombre */
-            nombre: string;
-            /**
-             * Enabled
-             * @description Apagado: el agente no lo ofrece, pero sigue contando para el tope del plan.
-             */
-            enabled: boolean;
-            /**
-             * Is Default
-             * @description Solo un pago en línea: con el que cobra un agente sin selección y un cobro sin agente.
-             */
-            is_default: boolean;
-            /** Position */
-            position: number;
-            /** Instructions */
-            instructions: string;
-            /**
-             * Config
-             * @description Por `kind`: transferencia {entity, accountNumber, …}; pago en línea {cuenta_id}.
-             */
-            config: {
-                [key: string]: unknown;
-            };
-        };
-        /** TipoDePagoPatch */
-        TipoDePagoPatch: {
-            /** Nombre */
-            nombre?: string | null;
-            /** Enabled */
-            enabled?: boolean | null;
-            /** Instructions */
-            instructions?: string | null;
-            /** Config */
-            config?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        /** KindOut */
-        KindOut: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "contra_entrega" | "transferencia" | "pago_en_linea";
-            /** Nombre */
-            nombre: string;
-            /**
-             * Cuenta Para El Tope
-             * @description Si cada tipo de este `kind` consume cupo de `tipos_de_pago`.
-             */
-            cuenta_para_el_tope: boolean;
-            /** Requiere Config */
-            requiere_config: boolean;
-        };
-        /** SeleccionIn */
-        SeleccionIn: {
-            /**
-             * Type Ids
-             * @description Los tipos del negocio que ofrece el agente (a lo sumo un pago en línea). Para volver al valor por defecto, `DELETE`.
-             */
-            type_ids: string[];
-        };
-        /** UsoOut */
-        UsoOut: {
-            /** Usados */
-            usados: number;
-            /**
-             * Limite
-             * @description `null` = sin tope. Contra entrega no cuenta.
-             */
-            limite: number | null;
-        };
-        /** TipoDePagoIn */
-        TipoDePagoIn: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "contra_entrega" | "transferencia" | "pago_en_linea";
-            /** Nombre */
-            nombre: string;
-            /** Config */
-            config?: {
-                [key: string]: unknown;
-            };
-            /**
-             * Instructions
-             * @default
-             */
-            instructions: string;
-            /**
-             * Enabled
-             * @default true
-             */
-            enabled: boolean;
-        };
-        /** SeleccionOut */
-        SeleccionOut: {
-            /**
-             * Personalizada
-             * @description `false`: el agente usa el valor por defecto (nadie eligió).
-             */
-            personalizada: boolean;
-            /** Items */
-            items: components["schemas"]["TipoDePagoOut"][];
-        };
-        /** TiposDePagoOut */
-        TiposDePagoOut: {
-            /** Items */
-            items: components["schemas"]["TipoDePagoOut"][];
-            /** Kinds */
-            kinds: components["schemas"]["KindOut"][];
-            uso: components["schemas"]["UsoOut"];
         };
     };
     responses: never;
@@ -40438,6 +40438,331 @@ export interface operations {
             };
         };
     };
+    listar_tipos_api_v1_pack_payments_types_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiposDePagoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_tipo_api_v1_pack_payments_types_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipoDePagoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDePagoOut"];
+                };
+            };
+            /** @description Tope del plan: `error.code = plan_limit_tipos_de_pago`, `error.details = {metric, used, limit}`; no se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    borrar_tipo_api_v1_pack_payments_types__tipo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_tipo_api_v1_pack_payments_types__tipo_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipoDePagoPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDePagoOut"];
+                };
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    predeterminar_tipo_api_v1_pack_payments_types__tipo_id__default_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDePagoOut"];
+                };
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeleccionOut"];
+                };
+            };
+            /** @description El agente no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    guardar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeleccionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeleccionOut"];
+                };
+            };
+            /** @description El agente no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El agente no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     catalogo_api_v1_mensajes_catalogo_get: {
         parameters: {
             query?: never;
@@ -50520,6 +50845,40 @@ export interface operations {
             };
         };
     };
+    geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                cartera_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeolocateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     client_detail_api_v1_pack_cobranza_clients__client_id__get: {
         parameters: {
             query?: never;
@@ -51260,6 +51619,43 @@ export interface operations {
             };
         };
     };
+    list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get: {
+        parameters: {
+            query?: {
+                solo_fuera_de_zona?: boolean;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                cartera_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckIns"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_notes_api_v1_pack_cobranza_portfolios__cartera_id__notes_get: {
         parameters: {
             query?: never;
@@ -51739,402 +52135,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaymentAccount"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    geolocate_clients_api_v1_pack_cobranza_portfolios__cartera_id__clients_geolocate_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                cartera_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GeolocateOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_checkins_api_v1_pack_cobranza_portfolios__cartera_id__checkins_get: {
-        parameters: {
-            query?: {
-                solo_fuera_de_zona?: boolean;
-                limit?: number;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                cartera_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CheckIns"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ver_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeleccionOut"];
-                };
-            };
-            /** @description El agente no existe en este negocio. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    guardar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_put: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SeleccionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SeleccionOut"];
-                };
-            };
-            /** @description El agente no existe en este negocio. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    quitar_seleccion_api_v1_pack_commerce_agents__agent_id__payment_types_delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description El agente no existe en este negocio. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    borrar_tipo_api_v1_pack_payments_types__tipo_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                tipo_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description El tipo no existe en este negocio. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    editar_tipo_api_v1_pack_payments_types__tipo_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                tipo_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipoDePagoPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipoDePagoOut"];
-                };
-            };
-            /** @description El tipo no existe en este negocio. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    listar_tipos_api_v1_pack_payments_types_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiposDePagoOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    crear_tipo_api_v1_pack_payments_types_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipoDePagoIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipoDePagoOut"];
-                };
-            };
-            /** @description Tope del plan: `error.code = plan_limit_tipos_de_pago`, `error.details = {metric, used, limit}`; no se escribió nada. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    predeterminar_tipo_api_v1_pack_payments_types__tipo_id__default_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                tipo_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipoDePagoOut"];
-                };
-            };
-            /** @description El tipo no existe en este negocio. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
