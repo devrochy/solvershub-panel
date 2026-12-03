@@ -155,12 +155,9 @@ describe("resumen de Configuración (rediseño B)", () => {
     }
   });
 
-  it("habilidades y mensajes fallidos son filas más, con su estado (CFG-11)", () => {
-    montar({
-      habilidades: [{ id: "pack_commerce", name: "pack_commerce", display_name: "Comercio", enabled_for_tenant: true, status: "loaded" } as never],
-      fallidos: 2,
-    });
-    expect(screen.getByRole("link", { name: /^Habilidades.*Comercio activa/ }).getAttribute("href")).toBe("/agentes");
+  it("captar leads y mensajes fallidos son filas más, sin fila de Habilidades (CFG-11)", () => {
+    montar({ fallidos: 2 });
+    expect(screen.queryByRole("link", { name: /^Habilidades/ })).toBeNull();
     expect(screen.getByRole("link", { name: /^Captar leads/ }).getAttribute("href")).toBe("/habilidades/captar-leads");
     expect(screen.getByRole("link", { name: /^Mensajes fallidos.*2 por reintentar/ }).getAttribute("href")).toBe("/dlq");
   });

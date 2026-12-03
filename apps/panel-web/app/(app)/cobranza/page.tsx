@@ -5,6 +5,7 @@ import { TablaResponsiva } from "@/components/domain/tabla-responsiva";
 import { DatosDePruebaDelModulo } from "@/components/domain/datos-de-prueba-modulo";
 import { type Column } from "@/components/ui/data-table";
 import { KpiTile } from "@/components/ui/kpi-tile";
+import { BotonAjustesModulo } from "@/components/domain/boton-ajustes-modulo";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import type { EstadoDatosDePruebaModulo, Me } from "@/lib/api/types";
@@ -28,7 +29,7 @@ export default async function CobranzaPage() {
     apiFetch<CarteraBasica[]>("/pack/cobranza/portfolios"),
     getBusinessTimezone(),
   ]);
-  const header = <PageHeader title="Cobranza" helpSection="cobranza" />;
+  const header = <PageHeader title="Cobranza" helpSection="cobranza" actions={<BotonAjustesModulo pack="pack_cobranza" modulo="Cobranza" />} />;
   if (!summaryRes.ok) {
     return (
       <div className="flex flex-col gap-6">

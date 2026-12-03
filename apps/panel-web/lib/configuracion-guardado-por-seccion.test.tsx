@@ -38,6 +38,10 @@ const catalogo: CatalogoConfig = {
     opcion("assistant_name", "identidad", "texto", "Nombre del asistente"),
     opcion("auto_escalate_after_turns", "escalamiento", "entero", "Escalar tras turnos"),
     opcion("guardrail_max_retries", "calidad", "entero", "Reintentos"),
+    {
+      ...opcion("disabled_guardrails", "calidad", "elegir_varias", "Validaciones desactivadas"),
+      valores: [{ valor: "cob_promesa_check", etiqueta: "Promesas de pago", nota: "" }],
+    },
   ],
   asistente: [],
 };
@@ -116,5 +120,14 @@ describe("Configuración guarda solo la sección que se está viendo", () => {
     render(formulario("identidad"));
     expect(screen.queryByText("Guardado conjunto")).toBeNull();
     expect(screen.queryByText(/se guardan con un solo envío/)).toBeNull();
+  });
+});
+
+describe("Calidad ya no ofrece apagar validaciones (HU-CFG-14)", () => {
+  it("no muestra «Validaciones desactivadas»: se apagan desde los Ajustes de cada módulo", () => {
+    render(formulario("calidad"));
+    expect(screen.getByLabelText("Reintentos")).toBeTruthy();
+    expect(screen.queryByText("Validaciones desactivadas")).toBeNull();
+    expect(screen.queryByText("Promesas de pago")).toBeNull();
   });
 });

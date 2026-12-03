@@ -33,14 +33,13 @@ import {
   SECCIONES_DE_IDENTIDAD,
   type SeccionId,
 } from "@/lib/configuracion-secciones";
-import { cerebroEnPalabras, habilidadesEnPalabras, memoriaEnPalabras, resumenDeGrupos } from "@/lib/configuracion-resumen";
+import { cerebroEnPalabras, memoriaEnPalabras, resumenDeGrupos } from "@/lib/configuracion-resumen";
 import { resumenDePagos, usoEnPalabras, type TiposDePago } from "@/lib/tipos-de-pago";
 import type {
   BajasSettings,
   CatalogoConfig,
   MediaSettings,
   PaymentAccount,
-  PluginSummary,
   SettingsResponse,
   SubscriptionProviderSettings,
   WawebPolitica,
@@ -95,7 +94,6 @@ export function SettingsTabs({
   pagos = null,
   puedeEditar = true,
   esMaster = false,
-  habilidades = null,
   fallidos = null,
   proveedorSuscripciones = null,
 }: {
@@ -122,8 +120,6 @@ export function SettingsTabs({
   puedeEditar?: boolean;
   /** AgentSpec y proveedor es del equipo técnico: solo lo ve el master (CFG-04). */
   esMaster?: boolean;
-  /** Habilidades del negocio, para su fila; `null` = no se pudieron leer (la fila no se muestra). */
-  habilidades?: PluginSummary[] | null;
   /** Mensajes fallidos por reintentar; `null` = sin permiso o no se pudo leer. */
   fallidos?: number | null;
   /** Quién cobra los planes recurrentes; `null` = el negocio no vende suscripciones. */
@@ -275,50 +271,37 @@ export function SettingsTabs({
           </section>
         ))}
 
-        {(habilidades !== null || fallidos !== null) && (
-          <section aria-labelledby="grupo-habilidades" className="flex flex-col gap-2">
-            <h2 id="grupo-habilidades" className="px-1 text-xs font-medium tracking-[0.06em] text-text-soft uppercase">
-              Habilidades
-            </h2>
-            {proveedorSuscripciones && <SubscriptionProviderCard settings={proveedorSuscripciones} />}
-            <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">
-              {habilidades !== null && (
-                <li className="border-b border-border-soft last:border-b-0">
-                  <Link href="/agentes" className={fila}>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
-                      <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Habilidades</span>
-                      <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">{habilidadesEnPalabras(habilidades)}</span>
-                    </span>
-                    <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-text-soft" />
-                  </Link>
-                </li>
-              )}
+        <section aria-labelledby="grupo-habilidades" className="flex flex-col gap-2">
+          <h2 id="grupo-habilidades" className="px-1 text-xs font-medium tracking-[0.06em] text-text-soft uppercase">
+            Habilidades
+          </h2>
+          {proveedorSuscripciones && <SubscriptionProviderCard settings={proveedorSuscripciones} />}
+          <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">
+            <li className="border-b border-border-soft last:border-b-0">
+              <Link href="/habilidades/captar-leads" className={fila}>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
+                  <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Captar leads</span>
+                  <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">El formulario de tu página y los avisos de seguimiento</span>
+                </span>
+                <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-text-soft" />
+              </Link>
+            </li>
+            {fallidos !== null && (
               <li className="border-b border-border-soft last:border-b-0">
-                <Link href="/habilidades/captar-leads" className={fila}>
+                <Link href="/dlq" className={fila}>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
-                    <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Captar leads</span>
-                    <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">El formulario de tu página y los avisos de seguimiento</span>
+                    <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Mensajes fallidos</span>
+                    <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">
+                      {fallidos === 0 ? "Todo llegó" : fallidos === 1 ? "1 por reintentar" : `${fallidos} por reintentar`}
+                    </span>
                   </span>
-                  <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-text-soft" />
+                  {fallidos > 0 && <Badge variant="warning">{fallidos}</Badge>}
+                  <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-text-soft" />
                 </Link>
               </li>
-              {fallidos !== null && (
-                <li className="border-b border-border-soft last:border-b-0">
-                  <Link href="/dlq" className={fila}>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
-                      <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Mensajes fallidos</span>
-                      <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">
-                        {fallidos === 0 ? "Todo llegó" : fallidos === 1 ? "1 por reintentar" : `${fallidos} por reintentar`}
-                      </span>
-                    </span>
-                    {fallidos > 0 && <Badge variant="warning">{fallidos}</Badge>}
-                    <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-text-soft" />
-                  </Link>
-                </li>
-              )}
-            </ul>
-          </section>
-        )}
+            )}
+          </ul>
+        </section>
       </div>
 
       <Sheet open={abierta !== null} onOpenChange={(o) => !o && void cerrar()}>

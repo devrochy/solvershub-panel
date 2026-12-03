@@ -94,7 +94,9 @@ export const GRUPOS_IDENTIDAD: { id: OpcionConfig["grupo"]; titulo: string; desc
 ];
 
 /** Opciones del grupo que esta pantalla pinta con un control genérico (las demás tienen pantalla propia). */
-const SIN_CONTROL_GENERICO = new Set(["palabras_de_baja", "business_tz"]);
+// `disabled_guardrails` (HU-CFG-14): las validaciones del verificador se aplican siempre y las de cada módulo
+// se apagan desde los Ajustes de ese módulo, no aquí.
+const SIN_CONTROL_GENERICO = new Set(["palabras_de_baja", "business_tz", "disabled_guardrails"]);
 
 export function opcionesDelGrupo(
   catalogo: CatalogoConfig,

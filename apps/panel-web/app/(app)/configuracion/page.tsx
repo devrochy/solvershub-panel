@@ -10,7 +10,6 @@ import type {
   BajasSettings,
   CatalogoConfig,
   Me,
-  PluginSummary,
   SubscriptionProviderSettings,
   WawebPolitica,
   MediaSettings,
@@ -35,7 +34,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ tab?: string; seccion?: string }>;
 }) {
   const { tab, seccion } = await searchParams;
-  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, habilidadesRes, fallidosRes, proveedorRes, pagosRes, cuentasRes] = await Promise.all([
+  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosRes, proveedorRes, pagosRes, cuentasRes] = await Promise.all([
     apiFetch<SettingsResponse>("/admin/settings"),
     apiFetch<Parameters<typeof SettingsTabs>[0]["advanced"]>("/admin/settings/advanced"),
     apiFetch<WebChatSettings>("/admin/settings/web-chat"),
@@ -46,8 +45,7 @@ export default async function SettingsPage({
     // Aviso de tratamiento de datos y consentimiento del cliente (HU-CRM-16).
     apiFetch<AvisoDatos>("/admin/datos-cliente/aviso"),
     apiFetch<Me>("/admin/me"),
-    // Filas de Habilidades y Mensajes fallidos del resumen (CFG-11): si no cargan, la fila no aparece.
-    apiFetch<PluginSummary[]>("/admin/plugins"),
+    // Fila de Mensajes fallidos del resumen (CFG-11): si no carga, la fila no aparece.
     apiFetch<{ entries: unknown[] }>("/admin/dlq"),
     // Quién cobra los planes recurrentes (vivía en la lista de Habilidades, retirada en HU-AOS-95).
     apiFetch<SubscriptionProviderSettings>("/admin/settings/subscription-provider"),
@@ -94,7 +92,6 @@ export default async function SettingsPage({
       {cabecera}
       <SettingsTabs
         esMaster={meRes.ok && meRes.data.role === "master"}
-        habilidades={habilidadesRes.ok ? habilidadesRes.data : null}
         proveedorSuscripciones={proveedorRes.ok && proveedorRes.data.estado !== "sin_proveedor" ? proveedorRes.data : null}
         fallidos={fallidosRes.ok ? fallidosRes.data.entries.length : null}
         advanced={advancedRes.data}

@@ -143,15 +143,3 @@ export function cerebroEnPalabras(brain: Pick<BrainSettings, "model_primary" | "
   const modelo = verModelo ? brain.model_primary?.trim() : "";
   return modelo ? `${modelo} · ${respuestas.toLowerCase()}` : respuestas;
 }
-
-/** «2 habilidades activas · Cobranza con un problema». */
-export function habilidadesEnPalabras(
-  habilidades: readonly { display_name?: string | null; name: string; enabled_for_tenant: boolean; status: string; tenant_health_error?: string | null }[],
-): string {
-  if (habilidades.length === 0) return "Ninguna instalada";
-  const activas = habilidades.filter((h) => h.enabled_for_tenant);
-  const conProblema = habilidades.filter((h) => h.enabled_for_tenant && (h.tenant_health_error || h.status === "error"));
-  const base = activas.length === 0 ? "Ninguna activa" : activas.length === 1 ? `${activas[0].display_name || activas[0].name} activa` : `${activas.length} activas`;
-  if (conProblema.length === 0) return base;
-  return `${base} · ${conProblema.map((h) => h.display_name || h.name).join(", ")} con un problema`;
-}
