@@ -7,6 +7,7 @@ import type { TiposDePago } from "@/lib/tipos-de-pago";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import { apiFetch } from "@/lib/api/server";
 import { incluyeAvanzado } from "@/lib/nivel-ia";
+import { hayQueElegirProveedor } from "@/lib/suscripciones";
 import { funcionesDelPlanActual } from "@/lib/plan-limite";
 import type {
   BajasSettings,
@@ -98,7 +99,7 @@ export default async function SettingsPage({
       <SettingsTabs
         esMaster={meRes.ok && meRes.data.role === "master"}
         incluyeAvanzado={incluyeAvanzado(funcionesDelPlanActual(planRes.ok ? planRes.data : null))}
-        proveedorSuscripciones={proveedorRes.ok && proveedorRes.data.estado !== "sin_proveedor" ? proveedorRes.data : null}
+        proveedorSuscripciones={proveedorRes.ok && hayQueElegirProveedor(proveedorRes.data) ? proveedorRes.data : null}
         fallidos={fallidosRes.ok ? fallidosRes.data.entries.length : null}
         advanced={advancedRes.data}
         defaultTab={tab}
