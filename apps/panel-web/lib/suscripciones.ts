@@ -8,3 +8,13 @@ export function textoEstado(s: SubscriptionProviderSettings): string {
   }
   return s.mensaje;
 }
+
+/**
+ * ¿Hay algo que decidir? La tarjeta de Configuración solo aparece cuando el negocio puede elegir entre
+ * varias habilidades de cobro o cuando la elección está ambigua o inválida; con una sola habilidad el
+ * estado es informativo y no se muestra.
+ */
+export function hayQueElegirProveedor(s: SubscriptionProviderSettings): boolean {
+  if (s.estado === "sin_proveedor") return false;
+  return s.habilitados.length > 1 || s.estado === "ambiguo" || s.estado === "invalido";
+}
