@@ -669,7 +669,7 @@ export const ajustes: SettingsResponse = {
     business_tz: "America/Bogota",
     business_ranges: [],
   },
-  brain: { model_primary: "deepseek-chat", model_temperature: 0.3, policy_max_tool_calls: 6, policy_budget: 0.05 },
+  brain: { model_primary: "", model_fallback: null, model_router: null, model_temperature: 0.3, policy_max_tool_calls: 6, policy_budget: 0.05, nivel_ia: "estandar" },
   memory: { short_term_turns: 10, rag_top_k: 4, rag_min_score: 0.3 },
   skills: [],
 };
