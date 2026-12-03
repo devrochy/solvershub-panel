@@ -59,6 +59,8 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   ["/configuracion/automatizaciones", "automatizaciones", false],
   // SPEC-55 (HU-REF-11): código y referidos del owner.
   ["/referidos", "referidos", false],
+  // SPEC-58 (HU-FAC-05): facturación por negocio; la configuración se llega desde la bandeja (pestaña oculta).
+  ["/facturacion", "pack_invoicing", false], ["/facturacion/configuracion", "pack_invoicing:config", false],
 ];
 
 describe("menú v2 (HU-UX-02)", () => {
@@ -85,14 +87,19 @@ describe("menú v2 (HU-UX-02)", () => {
     }
   });
 
-  it("un dueño con todos los packs ve 14 entradas en 4 grupos (Suscripciones tiene la suya, D-43)", () => {
+  it("un dueño con todos los packs ve 15 entradas en 4 grupos (Suscripciones tiene la suya, D-43)", () => {
     const owner = { ...TODO, tenants: null, qa: null };
     const visibles = gruposVisibles(owner);
     expect(visibles.map((g) => g.group.label)).toEqual(["Operación", "Tu asistente", "Negocio", "Cuenta"]);
     expect(etiquetas(visibles)).toEqual([
-      "Resumen", "Conversaciones", "Clientes", "Agentes", "Conexiones", "Agenda", "Ventas", "Suscripciones", "Cobranza",
+      "Resumen", "Conversaciones", "Clientes", "Agentes", "Conexiones", "Agenda", "Ventas", "Suscripciones", "Facturación", "Cobranza",
       "Consumo y plan", "Equipo", "Referidos", "Seguridad", "Configuración",
     ]);
+  });
+
+  it("Facturación no se ve sin concesión explícita (opt-in, ADR-0169)", () => {
+    expect(etiquetas(gruposVisibles({ plan: "read", collaborators: "write" }))).not.toContain("Facturación");
+    expect(etiquetas(gruposVisibles({ plan: "read", pack_invoicing: "read" }))).toContain("Facturación");
   });
 
   it("Referidos solo se ve con la sección `referidos` (HU-REF-11: el gestor no la tiene)", () => {

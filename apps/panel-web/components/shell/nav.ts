@@ -33,6 +33,7 @@ import {
   BarChart3,
   BellRing,
   Bot,
+  FileText,
   Gift,
   Handshake,
   Megaphone,
@@ -203,6 +204,17 @@ export const NAV_GROUPS: NavGroupDef[] = [
           { section: "pack_subscriptions:suscripciones", label: "Pagos", href: "/suscripciones/pagos", icon: Banknote, ready: true },
         ],
         { pack: "pack_subscriptions" },
+      ),
+      // SPEC-58 (ADR-0221, HU-FAC-05): facturación por negocio. Sección `pack_invoicing`: opt-in, un colaborador
+      // sin concesión no la ve (ADR-0169). La configuración es solo del propietario y se llega desde la bandeja.
+      entrada(
+        "Facturación",
+        FileText,
+        [
+          { section: "pack_invoicing", label: "Comprobantes", href: "/facturacion", icon: FileText, ready: true },
+          { section: "pack_invoicing:config", label: "Configuración", href: "/facturacion/configuracion", icon: Settings, ready: true, oculta: true },
+        ],
+        { pack: "pack_invoicing" },
       ),
       entrada(
         "Cobranza",

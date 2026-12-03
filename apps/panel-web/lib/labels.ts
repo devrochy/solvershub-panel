@@ -127,6 +127,8 @@ export const SECCION: Record<string, string> = {
   pack_subscriptions: "Suscripciones",
   pack_knowledge: "Conocimiento",
   "pack_subscriptions:suscripciones": "Suscripciones",
+  pack_invoicing: "Facturación",
+  "pack_invoicing:config": "Configuración de facturación",
 };
 
 /** Nombre visible de cada pack, para las secciones `pack_<x>:<sección>` sin etiqueta propia. */
@@ -135,6 +137,7 @@ const PACK: Record<string, string> = {
   pack_cobranza: "Cobranza",
   pack_commerce: "Comercio",
   pack_subscriptions: "Suscripciones",
+  pack_invoicing: "Facturación",
 };
 
 /** Secciones de packs con tilde o nombre distinto de la clave. */
