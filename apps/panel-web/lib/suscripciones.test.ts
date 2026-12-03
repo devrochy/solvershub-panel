@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { textoEstado } from "@/lib/suscripciones";
+import { hayQueElegirProveedor, textoEstado } from "@/lib/suscripciones";
 
 const base = {
   configurado: null,
@@ -22,5 +22,14 @@ describe("proveedor de suscripciones (HU-SUB-09)", () => {
   it("muestra el motivo cuando no hay un proveedor claro", () => {
     const mensaje = "Hay más de un proveedor. Elige uno en la configuración del negocio.";
     expect(textoEstado({ ...base, estado: "ambiguo", mensaje })).toBe(mensaje);
+  });
+
+  it("solo pide elegir proveedor cuando hay algo que decidir", () => {
+    const uno = [{ id: "pack_subscriptions", label: "Suscripciones" }];
+    expect(hayQueElegirProveedor({ ...base, estado: "ok", efectivo: "pack_subscriptions", habilitados: uno })).toBe(false);
+    expect(hayQueElegirProveedor({ ...base, estado: "sin_proveedor", habilitados: [] })).toBe(false);
+    expect(hayQueElegirProveedor({ ...base, estado: "ok", efectivo: "pack_cobranza" })).toBe(true);
+    expect(hayQueElegirProveedor({ ...base, estado: "ambiguo", habilitados: uno })).toBe(true);
+    expect(hayQueElegirProveedor({ ...base, estado: "invalido", habilitados: uno })).toBe(true);
   });
 });
