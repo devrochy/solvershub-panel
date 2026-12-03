@@ -22,7 +22,8 @@ import type {
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import type { AgenteDatos } from "@/lib/datos-cliente";
-import type { FormasDePago } from "@/lib/formas-de-pago";
+import { formasDeSeleccion } from "@/lib/formas-de-pago";
+import type { SeleccionDePagos, TiposDePago } from "@/lib/tipos-de-pago";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ReglasDelAgente, ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
 import { incluyeAvanzado } from "@/lib/nivel-ia";
@@ -52,7 +53,7 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
   if (agente.data.kind !== "specialist") {
     return { estado: "no_especialista", nombre: agente.data.name, coordinador: agente.data.kind === "core" };
   }
-  const [superpoderes, modelos, destinos, me, requisitos, retiradas, plugins, acciones, datosCliente, flujo, opcionesDeFlujo, ajustes, formas, horario, reglas, toolsHttp, aviso, plan] =
+  const [superpoderes, modelos, destinos, me, requisitos, retiradas, plugins, acciones, datosCliente, flujo, opcionesDeFlujo, ajustes, tiposDePago, seleccion, horario, reglas, toolsHttp, aviso, plan] =
     await Promise.all([
       apiFetch<SuperpowerPage>(`/admin/agent-superpowers?agent_id=${id}&page_size=100`),
       // Con `agent_id`, el modelo con el que atenderá este agente (HU-AOS-79), para la línea de Publicar.
@@ -73,8 +74,9 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
       apiFetch<AgentFlowOptionsOut>(`/admin/agents/${id}/flow/options`),
       // Voz, horario y reglas del negocio: se muestran en «Cómo habla» y «Horario y reglas».
       apiFetch<SettingsResponse>("/admin/settings"),
-      // Formas de pago (SPEC-48, HU-COM-21): 404 si el agente no tiene Comercio; entonces no se muestran.
-      apiFetch<FormasDePago>(`/pack/commerce/agents/${id}/payment-forms`),
+      // Formas de pago (ADR-0220): tipos del negocio y lo que el agente ofrece; 404 si no tiene Comercio (no se muestran).
+      apiFetch<TiposDePago>("/pack/payments/types"),
+      apiFetch<SeleccionDePagos>(`/pack/commerce/agents/${id}/payment-types`),
       // Horario propio del agente (HU-AOS-82); sin respuesta, el paso muestra solo el del negocio.
       apiFetch<HorarioDelAgente>(`/admin/agents/${id}/schedule`),
       // Reglas y tools HTTP del agente (HU-AOS-97); sin respuesta, esas secciones no se muestran.
@@ -117,7 +119,7 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
       datosClienteError: datosCliente.ok ? undefined : datosCliente.error,
       puedeEditarDatos: puedeEditar,
       avisoDeDatos: aviso.ok ? aviso.data : null,
-      formasDePago: formas.ok ? formas.data : null,
+      formasDePago: tiposDePago.ok && seleccion.ok ? formasDeSeleccion(tiposDePago.data.items, seleccion.data) : null,
       horarioDelAgente: horario.ok ? horario.data : null,
       reglasDelAgente: reglas.ok ? reglas.data : null,
       toolsHttpDelAgente: toolsHttp.ok ? toolsHttp.data : null,

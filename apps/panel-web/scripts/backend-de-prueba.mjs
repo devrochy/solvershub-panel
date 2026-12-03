@@ -1153,20 +1153,10 @@ if (NUEVO && process.env.AGENTES === "1") {
 if (BIENVENIDA && BIENVENIDA !== "1" && respuestas[`/admin/agents/${VENTAS_ID}`]) {
   respuestas[`/admin/agents/${VENTAS_ID}`] = { ...respuestas[`/admin/agents/${VENTAS_ID}`], name: "Laura", key: "ventas" };
   respuestas[`/admin/agents/${VENTAS_ID}/datos-cliente`] ??= { ...politicaDatosCliente, agente_id: VENTAS_ID, metodos_entrega: ["domicilio", "recoger_en_tienda"] };
-  const forma = (method, label, enabled, superpoder) => ({ method, label, enabled, estado: enabled ? "activa" : "apagada", falta: "", instructions: "", superpoder });
-  respuestas[`/pack/commerce/agents/${VENTAS_ID}/payment-forms`] ??= {
-    agent_id: VENTAS_ID,
-    configurada: false,
-    forms: [
-      forma("efectivo_contraentrega", "Contra entrega", true, null),
-      forma("transferencia", "Transferencia", false, "pack_commerce.comprobar_transferencia"),
-      forma("pago_en_linea", "Pago en línea", false, "pack_commerce.pago_en_linea"),
-    ],
-    transfer_accounts: [],
-    transfer_proof_required: true,
-    transfer_ocr_enabled: true,
-    pago_en_linea_disponible: false,
-  };
+  // Tipos de pago del negocio (ADR-0220) y lo que ofrece Laura: solo contra entrega, sin Wompi conectado.
+  const contraEntrega = { id: "00000000-0000-4000-8000-0000000000d1", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {} };
+  respuestas["/pack/payments/types"] ??= { items: [contraEntrega], kinds: [], uso: { usados: 0, limite: null } };
+  respuestas[`/pack/commerce/agents/${VENTAS_ID}/payment-types`] ??= { personalizada: false, items: [contraEntrega] };
   if (respuestas["/admin/settings"]) {
     respuestas["/admin/settings"] = { ...respuestas["/admin/settings"], identity: { ...respuestas["/admin/settings"].identity, assistant_name: "Laura" } };
   }

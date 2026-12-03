@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { FormasDePago } from "@/lib/formas-de-pago";
+import { formasDesde } from "@/lib/formas-de-pago";
 import {
   AVANZADAS_DE_HABILIDADES,
   bajadaDeHabilidades,
-  cuerpoDeFormas,
   elegidasDe,
   formasCambiaron,
   lineaDelHorario,
@@ -14,16 +13,13 @@ import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import { lugarDeLaRuta } from "@/lib/requisitos-de-agente";
 import { pruebasDeFrasesPropias, respuestaAFrasePropia } from "@/lib/vista-previa";
 
-const FORMAS = {
-  forms: [
-    { method: "efectivo_contraentrega", label: "Contra entrega", enabled: true, estado: "activa", falta: "", instructions: "x", superpoder: null },
-    { method: "transferencia", label: "Transferencia", enabled: false, estado: "apagada", falta: "", instructions: "", superpoder: null },
+const FORMAS = formasDesde(
+  [
+    { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {} },
+    { id: "tr", kind: "transferencia", nombre: "Banco", enabled: true, is_default: false, position: 1, instructions: "", config: {} },
   ],
-  transfer_accounts: [],
-  transfer_proof_required: false,
-  transfer_ocr_enabled: false,
-  pago_en_linea_disponible: false,
-} as unknown as FormasDePago;
+  ["ce"],
+);
 
 describe("estación 2 de la ruta (HU-UX-28)", () => {
   it("la línea de «Opciones avanzadas» ya no nombra las tools HTTP", () => {
@@ -55,14 +51,10 @@ describe("estación 2 de la ruta (HU-UX-28)", () => {
 
   it("las formas: solo cambia lo encendido y se sabe si hay que guardar", () => {
     const elegidas = elegidasDe(FORMAS);
-    expect(elegidas).toEqual({ efectivo_contraentrega: true, transferencia: false });
+    expect(elegidas).toEqual({ efectivo_contraentrega: true, transferencia: false, pago_en_linea: false });
     expect(formasCambiaron(FORMAS, elegidas)).toBe(false);
     const otras = { ...elegidas, transferencia: true };
     expect(formasCambiaron(FORMAS, otras)).toBe(true);
-    expect(cuerpoDeFormas(FORMAS, otras).forms).toEqual([
-      { method: "efectivo_contraentrega", enabled: true, instructions: "x" },
-      { method: "transferencia", enabled: true, instructions: "" },
-    ]);
   });
 
   it("las frases propias se prueban en el celular: las últimas primero, sin repetir las del guion", () => {

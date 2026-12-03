@@ -4,56 +4,60 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 import { FormasDePagoDelAgente } from "@/components/domain/agentes/formas-de-pago-del-agente";
 import { FeedbackProviders } from "@/components/ui/providers";
-import { borradorDesde, estadoEnPantalla, problemaAlGuardar, type FormasDePago } from "@/lib/formas-de-pago";
+import type { TipoDePago } from "@/lib/tipos-de-pago";
+import { formasDesde, idsDeLasElegidas, sePuedeEncender } from "@/lib/formas-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
 
 // SPEC-48, HU-COM-21: formas de pago del agente en Personalizar › Habilidades.
 
-function forma(method: FormasDePago["forms"][number]["method"], label: string, enabled: boolean, superpoder: string | null) {
-  return { method, label, enabled, estado: enabled ? ("activa" as const) : ("apagada" as const), falta: "", instructions: "", superpoder };
-}
-
-const SIN_CONFIGURAR: FormasDePago = {
-  agent_id: "a-1",
-  configurada: false,
-  forms: [
-    forma("efectivo_contraentrega", "Contra entrega", true, null),
-    forma("transferencia", "Transferencia", false, "pack_commerce.comprobar_transferencia"),
-    forma("pago_en_linea", "Pago en línea", false, "pack_commerce.pago_en_linea"),
-  ],
-  transfer_accounts: [],
-  transfer_proof_required: true,
-  transfer_ocr_enabled: true,
-  pago_en_linea_disponible: false,
-};
+const SIN_CONFIGURAR = formasDesde([], []);
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-function montar(inicial = SIN_CONFIGURAR, puedeEditar = true) {
+function montar(puedeEditar = true) {
   return render(
     <FeedbackProviders>
-      <FormasDePagoDelAgente agenteId="a-1" inicial={inicial} puedeEditar={puedeEditar} />
+      <FormasDePagoDelAgente agenteId="a-1" puedeEditar={puedeEditar} />
     </FeedbackProviders>,
   );
 }
 
-describe("reglas de las formas de pago", () => {
-  it("transferencia sin cuenta completa falta configurar; con cuenta, activa", () => {
-    expect(estadoEnPantalla("transferencia", true, [], false).estado).toBe("falta_configurar");
-    const cuenta = { entity: "Nequi", accountType: "", accountNumber: "300", holderName: "", holderDocument: "" };
-    expect(estadoEnPantalla("transferencia", true, [cuenta], false).estado).toBe("activa");
-    expect(estadoEnPantalla("pago_en_linea", true, [], false).estado).toBe("falta_configurar");
-    expect(estadoEnPantalla("efectivo_contraentrega", false, [], false).estado).toBe("apagada");
+describe("formas de pago por método (desde los tipos)", () => {
+  const items = [
+    { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {} },
+    { id: "tr", kind: "transferencia", nombre: "Bancolombia", enabled: true, is_default: false, position: 1, instructions: "", config: { proof_required: false } },
+    { id: "l1", kind: "pago_en_linea", nombre: "Wompi A", enabled: true, is_default: true, position: 2, instructions: "", config: { cuenta_id: "c1" } },
+    { id: "l2", kind: "pago_en_linea", nombre: "Wompi B", enabled: true, is_default: false, position: 3, instructions: "", config: { cuenta_id: "c2" } },
+  ] as TipoDePago[];
+
+  it("un método se ofrece si el agente tiene algún tipo suyo; sin tipos en el negocio avisa qué falta", () => {
+    const f = formasDesde(items.slice(0, 2), ["ce"]);
+    expect(f.forms.map((x) => [x.method, x.estado])).toEqual([
+      ["efectivo_contraentrega", "activa"],
+      ["transferencia", "apagada"],
+      ["pago_en_linea", "apagada"],
+    ]);
+    expect(f.forms[2].falta).toMatch(/Wompi/);
+    expect(f.pago_en_linea_disponible).toBe(false);
+    expect(sePuedeEncender(f, "transferencia")).toBe(true);
+    expect(sePuedeEncender(f, "pago_en_linea")).toBe(false);
+    expect(formasDesde([], []).forms.every((x) => !x.enabled && x.falta !== "")).toBe(true);
   });
 
-  it("no deja guardar sin ninguna forma encendida ni con una cuenta a medias", () => {
-    const b = borradorDesde(SIN_CONFIGURAR);
-    expect(problemaAlGuardar(b)).toBeNull();
-    expect(problemaAlGuardar({ ...b, forms: b.forms.map((f) => ({ ...f, enabled: false })) })).toMatch(/al menos una/);
-    expect(problemaAlGuardar({ ...b, transfer_accounts: [{ entity: "Nequi", accountType: "", accountNumber: "", holderName: "", holderDocument: "" }] })).toMatch(/cuenta 1/);
+  it("el comprobante se pide si algún tipo de transferencia ofrecido lo pide", () => {
+    expect(formasDesde(items, ["tr"]).transfer_proof_required).toBe(false);
+    expect(formasDesde([{ ...items[1], config: {} }], ["tr"]).transfer_proof_required).toBe(true);
+  });
+
+  it("los ids al encender o apagar un método: conserva, suma el predeterminado en línea y quita todo lo apagado", () => {
+    const f = formasDesde(items, ["ce", "l2"]);
+    expect(idsDeLasElegidas(f, {})).toEqual(["ce", "l2"]);
+    expect(idsDeLasElegidas(f, { transferencia: true })).toEqual(["ce", "tr", "l2"]);
+    expect(idsDeLasElegidas(f, { pago_en_linea: false, efectivo_contraentrega: false })).toEqual([]);
+    expect(idsDeLasElegidas(formasDesde(items, ["ce"]), { pago_en_linea: true })).toEqual(["ce", "l1"]);
   });
 });
 
@@ -137,7 +141,7 @@ describe("selección de formas de pago del agente (ADR-0220)", () => {
     expect(await screen.findByText("No se pudo.")).toBeTruthy();
     cleanup();
     servidor([]);
-    montar(SIN_CONFIGURAR, false);
+    montar(false);
     await screen.findByLabelText("Bancolombia");
     expect(screen.queryByRole("button", { name: /guardar formas de pago/i })).toBeNull();
     expect(screen.getByLabelText("Bancolombia").hasAttribute("disabled") || screen.getByLabelText("Bancolombia").getAttribute("data-disabled") !== null).toBe(true);
