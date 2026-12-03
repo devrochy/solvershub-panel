@@ -9,7 +9,7 @@ import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
 import { ListaDeFrases } from "@/components/ui/lista-de-frases";
 import { frasesDistintas, MAX_FRASES_PROPIAS, type EstadoDelEditor, type SuperpoderEnEditor } from "@/lib/agentes-editor";
 import type { Requirement, Superpower } from "@/lib/api/types";
-import { estadoEnPantalla, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
+import { sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
 import type { Pendiente } from "@/lib/frases-pendientes";
 import { lineaDelHorario, tituloDeLasFrases, type FormasElegidas } from "@/lib/habilidades-de-la-ruta";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
@@ -43,7 +43,7 @@ function ErrorDeLaPregunta({ id, mensaje }: { id: string; mensaje?: string }) {
  *    frases sugeridas y las propias. Las propias usan el id `poder-{id}-frase`, que `plegarPendientes` del
  *    editor reconoce para sumar lo escrito y no agregado.
  *
- * Lo que se elige lo guarda el editor al continuar (`/draft`, `payment-forms` y `/flow` si cambia el guion).
+ * Lo que se elige lo guarda el editor al continuar (`/draft`, `payment-types` y `/flow` si cambia el guion).
  */
 export function preguntasDeHabilidades({
   nombre,
@@ -125,7 +125,7 @@ export function preguntasDeHabilidades({
     ? {
         id: "formas-de-pago",
         titulo: "¿Cómo te pagan tus clientes?",
-        ayuda: "El agente solo ofrece las formas que marques. Las cuentas y las instrucciones las ajustas en Personalizar.",
+        ayuda: "El agente solo ofrece las formas que marques. Las cuentas y las instrucciones se registran en Configuración › Pagos.",
         respuesta: encendidas.map((f) => TITULO_DE_FORMA[f.method]).join(" · ") || "Nada marcado",
         puedeContinuar: encendidas.length > 0,
         contenido: (
@@ -133,13 +133,9 @@ export function preguntasDeHabilidades({
             <GrupoDeOpciones titulo="Formas de pago" tituloOculto className="grid gap-3 sm:grid-cols-3">
               {formas.forms.map((f) => {
                 const encendida = elegidas[f.method] ?? f.enabled;
-                const { estado: deLaForma, falta } = estadoEnPantalla(
-                  f.method,
-                  encendida,
-                  formas.transfer_accounts,
-                  formas.pago_en_linea_disponible,
-                );
+                const disponible = sePuedeEncender(formas, f.method);
                 const sinWompi = f.method === "pago_en_linea" && !formas.pago_en_linea_disponible;
+                const sinTipo = !disponible && !encendida;
                 return (
                   <TarjetaElegible
                     key={f.method}
@@ -148,10 +144,10 @@ export function preguntasDeHabilidades({
                     valor={f.method}
                     elegida={encendida}
                     onElegir={() => onForma(f.method, !encendida)}
-                    deshabilitada={soloLectura}
+                    deshabilitada={soloLectura || sinTipo}
                     titulo={TITULO_DE_FORMA[f.method]}
-                    ayuda={f.label !== TITULO_DE_FORMA[f.method] ? f.label : undefined}
-                    aviso={sinWompi ? "Necesita Wompi" : deLaForma === "falta_configurar" ? falta : undefined}
+                    ayuda={f.nombres.length > 0 ? f.nombres.join(", ") : undefined}
+                    aviso={sinWompi ? "Necesita Wompi" : sinTipo ? f.falta : undefined}
                     className="w-full"
                   />
                 );

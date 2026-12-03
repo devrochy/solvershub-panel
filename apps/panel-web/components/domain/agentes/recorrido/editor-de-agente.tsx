@@ -114,11 +114,10 @@ import { semaforo } from "@/lib/listo-para-responder";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ReglasDelAgente, ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
-import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
+import { formasDesde, guardarSeleccion, idsDeLasElegidas, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
 import {
   AVANZADAS_DE_HABILIDADES,
   bajadaDeHabilidades,
-  cuerpoDeFormas,
   elegidasDe,
   formasCambiaron,
   type FormasElegidas,
@@ -723,26 +722,20 @@ export function EditorDeAgente({
   }
 
   /**
-   * Estación 2 de la ruta: guarda las formas de pago elegidas (`PUT payment-forms`, el mismo cuerpo de
-   * Personalizar) si cambiaron. Devuelve las vigentes, o `null` si no se pudieron guardar.
+   * Estación 2 de la ruta: guarda lo que el agente ofrece (`payment-types`, como Personalizar) si cambió. Devuelve
+   * las formas vigentes, o `null` si no se pudieron guardar.
    */
   async function guardarFormas(): Promise<FormasDePago | null> {
     if (!formas || !formasCambiaron(formas, formasElegidas)) return formas;
     setErrorDeFormas(null);
     let resultado: FormasDePago | null = null;
     await formasAccion.run(async () => {
-      const res = await fetch(`/api/pack/commerce/agents/${agente.id}/payment-forms`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(cuerpoDeFormas(formas, formasElegidas)),
-      }).catch(() => null);
-      const cuerpo = (await res?.json().catch(() => null)) as (FormasDePago & { error?: { message?: string } }) | null;
-      if (!res?.ok) {
-        const error = cuerpo?.error?.message ?? "No pudimos guardar las formas de pago. Inténtalo de nuevo.";
-        setErrorDeFormas(error);
-        return { ok: false, status: res?.status ?? 0, error };
+      const guardado = await guardarSeleccion(agente.id, formas.tipos, idsDeLasElegidas(formas, formasElegidas));
+      if (!guardado.ok) {
+        setErrorDeFormas(guardado.error);
+        return { ok: false, status: 0, error: guardado.error };
       }
-      resultado = cuerpo as FormasDePago;
+      resultado = formasDesde(formas.tipos, guardado.seleccion);
       return { ok: true, success: "Formas de pago guardadas." };
     });
     if (resultado) {
@@ -1302,7 +1295,6 @@ export function EditorDeAgente({
             </h3>
             <FormasDePagoDelAgente
               agenteId={agente.id}
-              inicial={formasDePago}
               puedeEditar={puedeEditar}
               onGuardado={(nuevas) => {
                 setFormas(nuevas);

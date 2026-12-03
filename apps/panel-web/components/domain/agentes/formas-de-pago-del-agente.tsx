@@ -7,12 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormFeedback } from "@/components/ui/form-feedback";
-import type { FormasDePago } from "@/lib/formas-de-pago";
+import { formasDesde, guardarSeleccion, type FormasDePago } from "@/lib/formas-de-pago";
 import { toast } from "@/lib/toast-store";
 import {
   alternarTipo,
   DESCRIPCION_DE_KIND,
-  idsPorDefecto,
   mismosIds,
   NOMBRE_DE_KIND,
   type SeleccionDePagos,
@@ -32,7 +31,6 @@ export function FormasDePagoDelAgente({
   onGuardado,
 }: {
   agenteId: string;
-  inicial?: FormasDePago;
   puedeEditar: boolean;
   /** Quedó guardado: se devuelven las formas ya recalculadas por el servidor (HU-COM-25: el guion se recompone con ellas). */
   onGuardado?: (datos: FormasDePago) => void;
@@ -77,26 +75,18 @@ export function FormasDePagoDelAgente({
 
   async function guardar() {
     if (!negocio) return;
-    if (elegidos.length === 0) return setError("Deja al menos una forma de pago encendida.");
     setError(null);
     setGuardando(true);
     try {
-      const ruta = `/api/pack/commerce/agents/${agenteId}/payment-types`;
-      // Igual al valor por defecto: se quita la selección propia, así el agente sigue lo que cambie el negocio.
-      const res = mismosIds(elegidos, idsPorDefecto(negocio.items))
-        ? await fetch(ruta, { method: "DELETE" })
-        : await fetch(ruta, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ type_ids: elegidos }) });
+      const res = await guardarSeleccion(agenteId, negocio.items, elegidos);
       if (!res.ok) {
-        const cuerpo = await res.json().catch(() => null);
-        setError(cuerpo?.error?.message ?? "No pudimos guardar las formas de pago. Inténtalo de nuevo.");
+        setError(res.error);
         return;
       }
-      setGuardados(elegidos);
-      const formas = await fetch(`/api/pack/commerce/agents/${agenteId}/payment-forms`);
-      if (formas.ok) onGuardado?.((await formas.json()) as FormasDePago);
+      setGuardados(res.seleccion);
+      setElegidos(res.seleccion);
+      onGuardado?.(formasDesde(negocio.items, res.seleccion));
       toast.success("Formas de pago guardadas.");
-    } catch {
-      setError("No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setGuardando(false);
     }

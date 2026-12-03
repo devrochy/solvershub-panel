@@ -16,9 +16,9 @@ const BASE: FlujoDelAgente = { sections: [{ id: "atender", label: "Atender", pur
 function formas(transferencia: "activa" | "apagada" | "falta_configurar") {
   return {
     forms: [
-      { method: "efectivo_contraentrega" as const, label: "Contra entrega", enabled: true, estado: "activa" as const, falta: "", instructions: "", superpoder: null },
-      { method: "transferencia" as const, label: "Transferencia", enabled: transferencia !== "apagada", estado: transferencia, falta: "", instructions: "", superpoder: null },
-      { method: "pago_en_linea" as const, label: "Pago en línea", enabled: false, estado: "apagada" as const, falta: "", instructions: "", superpoder: null },
+      { method: "efectivo_contraentrega" as const, label: "Contra entrega", enabled: true, estado: "activa" as const, falta: "", nombres: [] },
+      { method: "transferencia" as const, label: "Transferencia", enabled: transferencia !== "apagada", estado: transferencia, falta: "", nombres: [] },
+      { method: "pago_en_linea" as const, label: "Pago en línea", enabled: false, estado: "apagada" as const, falta: "", nombres: [] },
     ],
     transfer_proof_required: true,
   };
