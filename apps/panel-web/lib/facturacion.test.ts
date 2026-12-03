@@ -58,6 +58,7 @@ describe("permisos", () => {
     expect(esPropietarioOMaster({ role: "colaborador", tenant: { role: "owner" } })).toBe(true);
     expect(esPropietarioOMaster({ role: "colaborador", permissions: { pack_invoicing: "write" } })).toBe(false);
     expect(puedeEncender({ role: "master" })).toBe(true);
+    expect(puedeEncender({ role: "tester" })).toBe(true); // el tester actúa como master en test
     expect(puedeEncender({ role: "colaborador", tenant: { role: "owner" } })).toBe(false);
   });
 });

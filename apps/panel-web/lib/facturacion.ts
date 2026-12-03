@@ -153,16 +153,21 @@ export function esPropietario(me: Quien | null | undefined): boolean {
 
 export function puedeActuar(me: Quien | null | undefined): boolean {
   if (!me) return false;
-  return me.role === "master" || me.role === "tester" || esPropietario(me) || me.permissions?.["pack_invoicing"] === "write";
+  return actuaComoMaster(me) || esPropietario(me) || me.permissions?.["pack_invoicing"] === "write";
+}
+
+/** Un tester actúa como master en test (el servidor decide por el ambiente; aquí solo se ofrece la pantalla). */
+export function actuaComoMaster(me: Quien | null | undefined): boolean {
+  return me?.role === "master" || me?.role === "tester";
 }
 
 export function esPropietarioOMaster(me: Quien | null | undefined): boolean {
-  return me?.role === "master" || esPropietario(me);
+  return actuaComoMaster(me) || esPropietario(me);
 }
 
 /** Solo un admin de plataforma enciende o apaga la facturación hasta HU-QA-23 (el servidor lo exige). */
 export function puedeEncender(me: Quien | null | undefined): boolean {
-  return me?.role === "master";
+  return actuaComoMaster(me);
 }
 
 export const ACCIONES: Record<string, string> = {
