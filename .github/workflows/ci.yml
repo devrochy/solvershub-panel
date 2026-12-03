@@ -1,13 +1,17 @@
 name: CI
 
+# PRs en borrador: no gastan runner. El CI corre al pasar la PR a «Ready for review», o en
+# un borrador al que se le ponga la etiqueta `ejecutar-ci` (CI a pedido).
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled, ready_for_review]
 
 # Una corrida por ref en el runner self-hosted (único).
 concurrency:
-  group: ci-${{ github.ref }}
+  # Una etiqueta ajena (≠ ejecutar-ci) va a otro grupo: su run se salta y no cancela el CI en curso.
+  group: ci-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'ejecutar-ci' && '-etiqueta-ajena' || '' }}
   cancel-in-progress: true
 
 # `dorny/paths-filter` necesita leer los archivos del PR: sin `pull-requests: read`
@@ -22,7 +26,7 @@ jobs:
   # Dependabot que suben versiones de actions.
   changes:
     runs-on: [self-hosted, linux, x64]
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'ejecutar-ci')) && (github.event.action != 'labeled' || github.event.label.name == 'ejecutar-ci')) }}
     outputs:
       panel: ${{ steps.filter.outputs.panel }}
       tokens: ${{ steps.filter.outputs.tokens }}
@@ -175,7 +179,7 @@ jobs:
   # Escaneo de secretos sobre la historia (falla si aparece una credencial real).
   secret-scan:
     runs-on: [self-hosted, linux, x64]
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'ejecutar-ci')) && (github.event.action != 'labeled' || github.event.label.name == 'ejecutar-ci')) }}
     steps:
       - uses: actions/checkout@v7
         with:

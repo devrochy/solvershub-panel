@@ -380,8 +380,8 @@ function CuentaDePagos({
       {cuentas.length === 0 ? (
         <p className="text-sm text-text-soft">
           Todavía no tienes cuentas.{" "}
-          <Link className="text-link underline underline-offset-2" href="/conexiones/pagos">
-            Agrega una en Conexiones › Pagos
+          <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
+            Agrega una en Configuración › Pagos
           </Link>
           .
         </p>
@@ -395,7 +395,7 @@ function CuentaDePagos({
               </option>
             ))}
           </Select>
-          <Link className="text-sm text-link underline underline-offset-2" href="/conexiones/pagos">
+          <Link className="text-sm text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
             Agregar o editar cuentas
           </Link>
         </>

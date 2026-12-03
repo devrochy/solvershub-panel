@@ -3,6 +3,7 @@ import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { EstadoDeError } from "@/components/ui/estado-de-error";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AvisoDatos } from "@/lib/aviso-datos";
+import type { TiposDePago } from "@/lib/tipos-de-pago";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import { apiFetch } from "@/lib/api/server";
 import { incluyeAvanzado } from "@/lib/nivel-ia";
@@ -14,6 +15,7 @@ import type {
   SubscriptionProviderSettings,
   WawebPolitica,
   MediaSettings,
+  PaymentAccount,
   PlanResponse,
   SettingsResponse,
   WebChatSettings,
@@ -35,7 +37,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ tab?: string; seccion?: string }>;
 }) {
   const { tab, seccion } = await searchParams;
-  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosRes, proveedorRes, planRes] = await Promise.all([
+  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosRes, proveedorRes, pagosRes, cuentasRes, planRes] = await Promise.all([
     apiFetch<SettingsResponse>("/admin/settings"),
     apiFetch<Parameters<typeof SettingsTabs>[0]["advanced"]>("/admin/settings/advanced"),
     apiFetch<WebChatSettings>("/admin/settings/web-chat"),
@@ -50,6 +52,9 @@ export default async function SettingsPage({
     apiFetch<{ entries: unknown[] }>("/admin/dlq"),
     // Quién cobra los planes recurrentes (vivía en la lista de Habilidades, retirada en HU-AOS-95).
     apiFetch<SubscriptionProviderSettings>("/admin/settings/subscription-provider"),
+    // Pagos del negocio (ADR-0220): los tipos con su cupo y las cuentas Wompi que usa el pago en línea.
+    apiFetch<TiposDePago>("/pack/payments/types"),
+    apiFetch<PaymentAccount[]>("/pack/payments/accounts"),
     // Nivel de IA por defecto de los agentes nuevos (HU-CFG-15): si el plan no se lee, decide el 409 de la API.
     apiFetch<PlanResponse>("/admin/plan"),
   ]);
@@ -99,6 +104,7 @@ export default async function SettingsPage({
         defaultTab={tab}
         defaultSeccion={seccion}
         puedeEditar={puedeEditar}
+        pagos={pagosRes.ok ? { tipos: pagosRes.data, cuentas: cuentasRes.ok ? cuentasRes.data : [] } : null}
         settings={res.data}
         webChat={webChatRes.ok ? webChatRes.data : { enabled: false, key: "", allowed_origins: [], turnstile_configured: false, turnstile_site_key: "", snippet: "" }}
         media={mediaRes.ok ? mediaRes.data : MEDIA_FALLBACK}

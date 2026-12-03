@@ -11,6 +11,7 @@ export type SeccionId =
   | "identidad"
   | "horario"
   | "datos-cliente"
+  | "pagos"
   | "voz"
   | "calidad"
   | "memoria"
@@ -66,6 +67,12 @@ export const SECCIONES: Seccion[] = [
     grupo: "negocio",
     titulo: "Datos del cliente",
     descripcion: "Cómo avisas el uso de los datos y cómo se da de baja un cliente. Qué pide cada agente se ajusta en su editor.",
+  },
+  {
+    id: "pagos",
+    grupo: "negocio",
+    titulo: "Pagos",
+    descripcion: "Cómo te pagan tus clientes: contra entrega, transferencia y pago en línea. Los agentes ofrecen lo que registres aquí.",
   },
   {
     id: "voz",
@@ -169,6 +176,8 @@ export const ALIAS_TABS: Record<string, SeccionId> = {
   accesibilidad: "accesibilidad",
   "datos-cliente": "datos-cliente",
   "datos-del-cliente": "datos-cliente",
+  pagos: "pagos",
+  payments: "pagos",
   waweb: "whatsapp-web",
   "whatsapp-web": "whatsapp-web",
 };
