@@ -10665,6 +10665,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/settings/guardrails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Validaciones
+         * @description Las validaciones de los módulos del negocio, con su nombre, su explicación y si están apagadas.
+         */
+        get: operations["get_validaciones_api_v1_admin_settings_guardrails_get"];
+        /**
+         * Save Validaciones
+         * @description Apaga o enciende las validaciones de un módulo.
+         *
+         *     Fija las apagadas de `plugin_id` (repetirlo no cambia nada) y solo escribe `disabled_guardrails`: a diferencia
+         *     de `PUT .../identity`, no reenvía la identidad completa ni toca las de otros módulos. Los interruptores del
+         *     verificador del core no se pueden apagar.
+         */
+        put: operations["save_validaciones_api_v1_admin_settings_guardrails_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -17367,11 +17395,8 @@ export interface components {
             guardrail_max_retries: number;
             /** Guardrail Fail Action */
             guardrail_fail_action?: ("escalate" | "neutral") | null;
-            /**
-             * Disabled Guardrails
-             * @default []
-             */
-            disabled_guardrails: string[];
+            /** Disabled Guardrails */
+            disabled_guardrails?: string[] | null;
             /**
              * Difficulty Long Message Threshold
              * @default 400
@@ -27874,6 +27899,34 @@ export interface components {
             km: number;
             /** Puntos */
             puntos: components["schemas"]["RoutePoint"][];
+        };
+        /** ValidacionItem */
+        ValidacionItem: {
+            /** Name */
+            name: string;
+            /** Plugin Id */
+            plugin_id: string;
+            /** Etiqueta */
+            etiqueta: string;
+            /** Explicacion */
+            explicacion: string;
+            /** Disabled */
+            disabled: boolean;
+        };
+        /** ValidacionesState */
+        ValidacionesState: {
+            /** Guardrails */
+            guardrails: components["schemas"]["ValidacionItem"][];
+        };
+        /**
+         * ValidacionesUpdate
+         * @description Las validaciones apagadas de UN módulo: las de los demás módulos no se tocan.
+         */
+        ValidacionesUpdate: {
+            /** Plugin Id */
+            plugin_id: string;
+            /** Disabled */
+            disabled?: string[];
         };
     };
     responses: never;
@@ -51602,6 +51655,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckIns"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_validaciones_api_v1_admin_settings_guardrails_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidacionesState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_validaciones_api_v1_admin_settings_guardrails_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidacionesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidacionesState"];
                 };
             };
             /** @description Validation Error */

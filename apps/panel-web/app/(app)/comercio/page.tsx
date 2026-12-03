@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Column } from "@/components/ui/data-table";
 import { KpiTile } from "@/components/ui/kpi-tile";
+import { BotonAjustesModulo } from "@/components/domain/boton-ajustes-modulo";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
 import type { Order } from "@/lib/api/types";
@@ -41,11 +42,14 @@ export default async function VentasPage() {
       description="Pedidos, catálogo y promociones con los que tu asistente vende."
       helpSection="ventas"
       actions={
-        <Button asChild variant="accent">
-          <Link href="/comercio/productos?producto=nuevo" scroll={false}>
-            <Plus className="h-4 w-4" aria-hidden /> Nuevo producto
-          </Link>
-        </Button>
+        <>
+          <BotonAjustesModulo pack="pack_commerce" modulo="Ventas" />
+          <Button asChild variant="accent">
+            <Link href="/comercio/productos?producto=nuevo" scroll={false}>
+              <Plus className="h-4 w-4" aria-hidden /> Nuevo producto
+            </Link>
+          </Button>
+        </>
       }
     />
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BotonAjustesModulo } from "@/components/domain/boton-ajustes-modulo";
 import { AvisoDeAlcance } from "@/app/(app)/suscripciones/_components/aviso-de-alcance";
 import { DatosDePruebaDelModulo } from "@/components/domain/datos-de-prueba-modulo";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
@@ -64,7 +65,11 @@ export default async function ResumenSuscripcionesPage() {
       {conDatosDePrueba && <DatosDePruebaDelModulo modulo="suscripciones" estado={datosPrueba.data} />}
     </>
   );
-  const cabecera = { title: "Suscripciones", helpSection: "subscriptions" };
+  const cabecera = {
+    title: "Suscripciones",
+    helpSection: "subscriptions",
+    actions: <BotonAjustesModulo pack="pack_subscriptions" modulo="Suscripciones" />,
+  };
 
   if (!metricas.ok) {
     return (
