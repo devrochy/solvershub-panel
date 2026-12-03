@@ -268,21 +268,20 @@ describe("Voz de marca", () => {
 
 describe("cambios sin guardar", () => {
   it("cerrar con cambios pregunta; «Seguir editando» se queda y conserva lo escrito", async () => {
-    // El modelo solo lo edita el master (ADR-0210 §5).
-    montar({ defaultSeccion: "cerebro", esMaster: true });
-    fireEvent.change(screen.getByLabelText(/Modelo primario/), { target: { value: "otro-modelo" } });
+    montar({ defaultSeccion: "cerebro" });
+    fireEvent.click(screen.getByRole("radio", { name: /Avanzado/ }));
     fireEvent.click(within(cajon()).getByRole("button", { name: "Cerrar" }));
     const pregunta = await screen.findByRole("alertdialog");
     expect(within(pregunta).getByText(/Si cierras «Cerebro», se pierde lo que cambiaste/)).toBeTruthy();
     fireEvent.click(within(pregunta).getByRole("button", { name: "Seguir editando" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    expect((screen.getByLabelText(/Modelo primario/) as HTMLInputElement).value).toBe("otro-modelo");
+    expect(screen.getByRole("radio", { name: /Avanzado/ }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("«Descartar cambios» cierra el cajón y la URL vuelve al resumen", async () => {
-    montar({ defaultSeccion: "cerebro", esMaster: true });
+    montar({ defaultSeccion: "cerebro" });
     window.history.replaceState(null, "", "/configuracion?seccion=cerebro");
-    fireEvent.change(screen.getByLabelText(/Modelo primario/), { target: { value: "otro-modelo" } });
+    fireEvent.click(screen.getByRole("radio", { name: /Avanzado/ }));
     fireEvent.click(within(cajon()).getByRole("button", { name: "Cerrar" }));
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Descartar cambios" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -349,29 +348,66 @@ describe("limpieza de campos", () => {
   });
 });
 
-describe("el modelo solo lo ve el master (HU-BILL-24, HU-BILL-27)", () => {
-  const brainDelGestor = { ...ajustes.brain, model_primary: "", model_router: null, model_fallback: null };
-
-  it("al gestor el resumen del Cerebro no pinta el modelo vacío ni «null»", () => {
-    montar({ settings: { ...ajustes, brain: brainDelGestor } });
+describe("Cerebro: valores de los agentes nuevos, sin modelos (HU-CFG-15)", () => {
+  it("el resumen del Cerebro dice el nivel y las respuestas, sin modelo ni «null»", () => {
+    montar();
     const resumen = fila("Cerebro");
-    expect(resumen.textContent).toContain("Respuestas precisas");
-    expect(resumen.textContent).not.toMatch(/null|·/);
+    expect(resumen.textContent).toContain("Estándar · respuestas precisas");
+    expect(resumen.textContent).not.toMatch(/null|deepseek/i);
   });
 
-  it("al gestor el Cerebro no muestra los campos de modelo y se puede guardar", () => {
-    montar({ defaultSeccion: "cerebro", settings: { ...ajustes, brain: brainDelGestor } });
-    expect(within(cajon()).queryByLabelText(/Modelo primario/)).toBeNull();
-    expect(within(cajon()).queryByLabelText(/Modelo de razonamiento/)).toBeNull();
-    expect(within(cajon()).queryByLabelText(/Modelo de respaldo/)).toBeNull();
-    expect(within(cajon()).getByRole("button", { name: "Guardar" })).toBeTruthy();
+  it("ni el master ni el gestor ven los campos de modelo, y se puede guardar", () => {
+    for (const esMaster of [false, true]) {
+      montar({ defaultSeccion: "cerebro", esMaster });
+      expect(within(cajon()).queryByLabelText(/Modelo primario/)).toBeNull();
+      expect(within(cajon()).queryByLabelText(/Modelo de razonamiento/)).toBeNull();
+      expect(within(cajon()).queryByLabelText(/Modelo de respaldo/)).toBeNull();
+      expect(within(cajon()).getByRole("button", { name: "Guardar" })).toBeTruthy();
+      cleanup();
+    }
   });
 
-  it("el master sigue viendo el modelo en el resumen y en el formulario", () => {
-    montar({ defaultSeccion: "cerebro", esMaster: true });
-    expect((within(cajon()).getByLabelText(/Modelo primario/) as HTMLInputElement).value).toBe(ajustes.brain.model_primary);
-    cleanup();
-    montar({ esMaster: true });
-    expect(fila("Cerebro").textContent).toContain(`${ajustes.brain.model_primary} · respuestas precisas`);
+  it("el Cerebro avisa que no cambia los agentes actuales y ofrece los dos niveles con su gasto", () => {
+    montar({ defaultSeccion: "cerebro" });
+    expect(within(cajon()).getByText(/no cambia tus agentes actuales/)).toBeTruthy();
+    expect(within(cajon()).getByRole("radio", { name: /Estándar · ≈ \d+ créditos por conversación/ })).toBeTruthy();
+    expect(within(cajon()).getByRole("radio", { name: /Avanzado · ≈ \d+ créditos por conversación/ })).toBeTruthy();
+  });
+
+  it("guardar manda el nivel elegido, sin modelos, y el resumen lo refleja", async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }));
+    vi.stubGlobal("fetch", fetchMock);
+    montar({ defaultSeccion: "cerebro" });
+    fireEvent.click(within(cajon()).getByRole("radio", { name: /Avanzado/ }));
+    fireEvent.click(within(cajon()).getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/settings/brain");
+    const cuerpo = JSON.parse(String(init.body));
+    expect(cuerpo.nivel_ia).toBe("avanzado");
+    // Los modelos viajan vacíos: la API los ignora para todos.
+    expect([cuerpo.model_primary, cuerpo.model_router, cuerpo.model_fallback]).toEqual(["", null, null]);
+  });
+
+  it("si el plan no incluye el nivel (409), el cajón sigue abierto y no se guarda nada", async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: false,
+      status: 409,
+      json: async () => ({ error: "Tu plan Basic no incluye el nivel de IA Avanzado.", code: "plan_nivel_ia_not_included" }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    montar({ defaultSeccion: "cerebro" });
+    fireEvent.click(within(cajon()).getByRole("radio", { name: /Avanzado/ }));
+    fireEvent.click(within(cajon()).getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getAllByText(/no incluye el nivel de IA Avanzado/).length).toBeGreaterThan(0));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("con un plan que no incluye Avanzado, la opción se atenúa y ofrece mejorar el plan", () => {
+    montar({ defaultSeccion: "cerebro", incluyeAvanzado: false });
+    expect(within(cajon()).getByRole("radio", { name: /Avanzado/ }).hasAttribute("disabled")).toBe(true);
+    expect(within(cajon()).getByText("Tu plan no incluye el nivel Avanzado.")).toBeTruthy();
+    expect(within(cajon()).getByRole("link", { name: /plan/i })).toBeTruthy();
   });
 });

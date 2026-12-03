@@ -110,7 +110,7 @@ export const SECCIONES: Seccion[] = [
     id: "cerebro",
     grupo: "avanzado",
     titulo: "Cerebro",
-    descripcion: "Cómo responde el asistente y sus límites por turno.",
+    descripcion: "Con qué nivel de IA y qué límites nacen tus agentes nuevos.",
   },
   {
     id: "agentspec",
