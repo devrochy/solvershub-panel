@@ -2,78 +2,19 @@
  * Facturación por negocio (SPEC-58, ADR-0221, HU-FAC-05). Tipos de la API `/pack/invoicing`, el
  * vocabulario de la bandeja y los helpers de filtros y permisos. Lógica pura: las páginas solo la usan.
  *
- * Los tipos se escriben a mano mientras el backend (agent-core#1029) no está en `develop`: el
- * `schema.d.ts` se genera desde `origin/develop`. Al mergear, se pueden reemplazar por
- * `components["schemas"]["InvoiceItem"]` y compañía sin tocar a los consumidores.
+ * Los tipos de respuesta salen del OpenAPI del backend (`schema.d.ts`, `npm run api:types`).
  */
+import type { components } from "@/lib/api/schema";
 import type { StatusMap } from "@/components/domain/status-badge";
 
-export type Entrega = {
-  state: string;
-  label: string;
-  error: string | null;
-  error_label: string | null;
-  delivered_at: string | null;
-};
+type Esquemas = components["schemas"];
 
-export type Comprobante = {
-  id: string;
-  status: string;
-  status_label: string;
-  reason: string | null;
-  reason_label: string | null;
-  document_type: string | null;
-  document_label: string;
-  number: string | null;
-  order_number: string | null;
-  customer_name: string | null;
-  total: string | number;
-  currency: string;
-  created_at: string;
-  issued_at: string | null;
-  data_deadline: string | null;
-  data_overdue: boolean;
-  delivery: Entrega | null;
-  actions: string[];
-};
-
-export type ListaDeComprobantes = { items: Comprobante[]; total: number; counts: Record<string, number> };
-
-export type LineaDeComprobante = { description: string; quantity: string | number; unit_price: string | number; line_total: string | number };
-
-export type DetalleDeComprobante = Comprobante & {
-  subtotal: string | number;
-  discount: string | number;
-  tax: string | number;
-  lines: LineaDeComprobante[];
-  customer_data: Record<string, string>;
-  missing: string[];
-  rejection: string | null;
-  verified: boolean;
-  has_pdf: boolean;
-  has_xml: boolean;
-};
-
-export type AjustesDeFacturacion = {
-  enabled: boolean;
-  mode: string;
-  tax_id_type: string | null;
-  tax_id: string | null;
-  legal_name: string | null;
-  tax_regime: string | null;
-  address: string | null;
-  billing_email: string | null;
-  prefix: string;
-  vat_responsible: boolean;
-  vat_rate: string | number;
-  provider: string | null;
-  credential_hints: Record<string, string>;
-  allow_final_consumer: boolean;
-  data_deadline_hours: number;
-  delivery_message: string | null;
-  missing: string[];
-  document_kind: string;
-};
+export type Entrega = Esquemas["EntregaOut"];
+export type Comprobante = Esquemas["InvoiceItem"];
+export type ListaDeComprobantes = Esquemas["InvoiceList"];
+export type LineaDeComprobante = Esquemas["InvoiceLine"];
+export type DetalleDeComprobante = Esquemas["InvoiceDetail"];
+export type AjustesDeFacturacion = Esquemas["InvoicingSettings"];
 
 /** Estados en el orden en que importan: primero lo que necesita a una persona. */
 export const ESTADOS_DE_COMPROBANTE = [

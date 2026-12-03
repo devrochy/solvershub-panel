@@ -85,6 +85,7 @@ describe("AccionesDeComprobante", () => {
 });
 
 const ajustes: AjustesDeFacturacion = {
+  id: null,
   enabled: false,
   mode: "aprobar",
   tax_id_type: "nit",
