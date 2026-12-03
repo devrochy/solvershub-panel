@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import type { TiposDePago } from "@/lib/tipos-de-pago";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
+import { CaptarLeadsContenido, pedirConfigCaptarLeads } from "@/app/(app)/habilidades/captar-leads/_components/captar-leads-contenido";
+import { FallidosContenido, pedirFallidos } from "@/app/(app)/dlq/_components/fallidos-contenido";
 import { apiFetch } from "@/lib/api/server";
 import { incluyeAvanzado } from "@/lib/nivel-ia";
 import { funcionesDelPlanActual } from "@/lib/plan-limite";
@@ -37,7 +39,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ tab?: string; seccion?: string }>;
 }) {
   const { tab, seccion } = await searchParams;
-  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosRes, proveedorRes, pagosRes, cuentasRes, planRes] = await Promise.all([
+  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosTodo, proveedorRes, pagosRes, cuentasRes, planRes, captarLeadsRes] = await Promise.all([
     apiFetch<SettingsResponse>("/admin/settings"),
     apiFetch<Parameters<typeof SettingsTabs>[0]["advanced"]>("/admin/settings/advanced"),
     apiFetch<WebChatSettings>("/admin/settings/web-chat"),
@@ -48,8 +50,8 @@ export default async function SettingsPage({
     // Aviso de tratamiento de datos y consentimiento del cliente (HU-CRM-16).
     apiFetch<AvisoDatos>("/admin/datos-cliente/aviso"),
     apiFetch<Me>("/admin/me"),
-    // Fila de Mensajes fallidos del resumen (CFG-11): si no carga, la fila no aparece.
-    apiFetch<{ entries: unknown[] }>("/admin/dlq"),
+    // Fila de Mensajes fallidos del resumen (CFG-11): si no carga, la fila no aparece. Su contenido se abre en el cajón.
+    pedirFallidos(),
     // Quién cobra los planes recurrentes (vivía en la lista de Habilidades, retirada en HU-AOS-95).
     apiFetch<SubscriptionProviderSettings>("/admin/settings/subscription-provider"),
     // Pagos del negocio (ADR-0220): los tipos con su cupo y las cuentas Wompi que usa el pago en línea.
@@ -57,7 +59,10 @@ export default async function SettingsPage({
     apiFetch<PaymentAccount[]>("/pack/payments/accounts"),
     // Nivel de IA por defecto de los agentes nuevos (HU-CFG-15): si el plan no se lee, decide el 409 de la API.
     apiFetch<PlanResponse>("/admin/plan"),
+    // Captar leads se abre en el cajón, como el resto de ajustes.
+    pedirConfigCaptarLeads(),
   ]);
+  const [fallidosRes, avisosRes, zona] = fallidosTodo;
   const cabecera = (
     <PageHeader title="Configuración" description="Cómo se presenta y cómo responde el asistente de este negocio." helpSection="settings" />
   );
@@ -96,6 +101,8 @@ export default async function SettingsPage({
     <div className="flex flex-col gap-6">
       {cabecera}
       <SettingsTabs
+        contenidoCaptarLeads={<CaptarLeadsContenido res={captarLeadsRes} />}
+        contenidoFallidos={<FallidosContenido res={fallidosRes} eventsRes={avisosRes} zona={zona} />}
         esMaster={meRes.ok && meRes.data.role === "master"}
         incluyeAvanzado={incluyeAvanzado(funcionesDelPlanActual(planRes.ok ? planRes.data : null))}
         proveedorSuscripciones={proveedorRes.ok && proveedorRes.data.estado !== "sin_proveedor" ? proveedorRes.data : null}

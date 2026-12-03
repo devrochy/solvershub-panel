@@ -155,11 +155,29 @@ describe("resumen de Configuración (rediseño B)", () => {
     }
   });
 
-  it("captar leads y mensajes fallidos son filas más, sin fila de Habilidades (CFG-11)", () => {
-    montar({ fallidos: 2 });
+  it("captar leads y mensajes fallidos son filas que abren su cajón, sin ir a otra vista (CFG-11)", async () => {
+    montar({
+      fallidos: 2,
+      contenidoCaptarLeads: <p>Formulario de captación</p>,
+      contenidoFallidos: <p>Tabla de fallidos</p>,
+    });
     expect(screen.queryByRole("link", { name: /^Habilidades/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /^Captar leads/ }).getAttribute("href")).toBe("/habilidades/captar-leads");
-    expect(screen.getByRole("link", { name: /^Mensajes fallidos.*2 por reintentar/ }).getAttribute("href")).toBe("/dlq");
+    expect(screen.queryByRole("link", { name: /^Captar leads/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Mensajes fallidos/ })).toBeNull();
+
+    fireEvent.click(fila(/^Mensajes fallidos.*2 por reintentar/));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(titulo().textContent).toBe("Mensajes fallidos");
+    expect(within(cajon()).getByText("Tabla de fallidos")).toBeTruthy();
+    expect(window.location.search).toBe("?seccion=mensajes-fallidos");
+    fireEvent.keyDown(cajon(), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(window.location.search).toBe("");
+
+    fireEvent.click(fila("Captar leads"));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(titulo().textContent).toBe("Captar leads");
+    expect(within(cajon()).getByText("Formulario de captación")).toBeTruthy();
   });
 
   it("tocar un ajuste lo abre en un cajón y escribe ?seccion= en la URL", async () => {

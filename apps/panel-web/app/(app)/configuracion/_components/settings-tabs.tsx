@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 
 import { AccesibilidadPanel } from "@/app/(app)/configuracion/_components/accesibilidad-panel";
@@ -45,6 +44,25 @@ import type {
   WawebPolitica,
   WebChatSettings,
 } from "@/lib/api/types";
+
+/** Filas de «Habilidades» que no son una sección del menú: se abren en el mismo cajón (`?seccion=captar-leads|mensajes-fallidos`). */
+type Extra = "captar-leads" | "mensajes-fallidos";
+
+const EXTRAS: Record<Extra, { titulo: string; descripcion: string }> = {
+  "captar-leads": {
+    titulo: "Captar leads",
+    descripcion:
+      "El formulario de tu página y los avisos de seguimiento de tus leads. Funciona con cualquier agente que tenga Captar leads, aunque no vendas productos.",
+  },
+  "mensajes-fallidos": {
+    titulo: "Mensajes fallidos",
+    descripcion: "Mensajes de clientes que el asistente no pudo procesar. Reintentar los vuelve a poner en la fila.",
+  },
+};
+
+function extraDeUrl(crudo: string | undefined): Extra | null {
+  return crudo === "captar-leads" || crudo === "mensajes-fallidos" ? crudo : null;
+}
 
 /** Sin la consulta de la sección: la URL vuelve al resumen. */
 function urlSinSeccion(consulta: string): string {
@@ -97,6 +115,8 @@ export function SettingsTabs({
   incluyeAvanzado = null,
   fallidos = null,
   proveedorSuscripciones = null,
+  contenidoCaptarLeads = null,
+  contenidoFallidos = null,
 }: {
   /** `?tab=` de la URL (id de la antigua pantalla o alias del panel clásico). */
   defaultTab?: string;
@@ -127,6 +147,9 @@ export function SettingsTabs({
   fallidos?: number | null;
   /** Quién cobra los planes recurrentes; `null` = el negocio no vende suscripciones. */
   proveedorSuscripciones?: SubscriptionProviderSettings | null;
+  /** Contenido de «Captar leads» y de «Mensajes fallidos» (los arma el servidor); se abren en el cajón. */
+  contenidoCaptarLeads?: ReactNode;
+  contenidoFallidos?: ReactNode;
 }) {
   const confirm = useConfirm();
   const registro = useRegistroDeCambios();
@@ -137,6 +160,8 @@ export function SettingsTabs({
   const disponibles = new Set(visibles.map((s) => s.id));
   const pedidaPorUrl = defaultSeccion || defaultTab ? resolverSeccion({ seccion: defaultSeccion, tab: defaultTab }, disponibles) : null;
   const [abierta, setAbierta] = useState<SeccionId | null>(pedidaPorUrl);
+  const extraPorUrl = extraDeUrl(defaultSeccion);
+  const [extra, setExtra] = useState<Extra | null>(extraPorUrl);
   // Si la página se vuelve a pedir con otra sección (un enlace a ?seccion=… estando aquí), se sigue la URL.
   const [pedidaAntes, setPedidaAntes] = useState(pedidaPorUrl);
   if (pedidaPorUrl !== pedidaAntes) {
@@ -174,8 +199,14 @@ export function SettingsTabs({
     abrirDirecto(id);
   }
 
+  function abrirExtra(id: Extra) {
+    setExtra(id);
+    window.history.replaceState(null, "", `${window.location.pathname}?seccion=${id}`);
+  }
+
   function cerrarSinPreguntar() {
     setAbierta(null);
+    setExtra(null);
     window.history.replaceState(null, "", urlSinSeccion(window.location.search));
   }
 
@@ -281,17 +312,17 @@ export function SettingsTabs({
           {proveedorSuscripciones && <SubscriptionProviderCard settings={proveedorSuscripciones} />}
           <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">
             <li className="border-b border-border-soft last:border-b-0">
-              <Link href="/habilidades/captar-leads" className={fila}>
+              <button type="button" onClick={() => abrirExtra("captar-leads")} className={fila} aria-haspopup="dialog">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
                   <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Captar leads</span>
                   <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">El formulario de tu página y los avisos de seguimiento</span>
                 </span>
                 <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-text-soft" />
-              </Link>
+              </button>
             </li>
             {fallidos !== null && (
               <li className="border-b border-border-soft last:border-b-0">
-                <Link href="/dlq" className={fila}>
+                <button type="button" onClick={() => abrirExtra("mensajes-fallidos")} className={fila} aria-haspopup="dialog">
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
                     <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Mensajes fallidos</span>
                     <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">
@@ -300,12 +331,20 @@ export function SettingsTabs({
                   </span>
                   {fallidos > 0 && <Badge variant="warning">{fallidos}</Badge>}
                   <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-text-soft" />
-                </Link>
+                </button>
               </li>
             )}
           </ul>
         </section>
       </div>
+
+      <Sheet open={extra !== null} onOpenChange={(o) => !o && cerrarSinPreguntar()}>
+        {extra && (
+          <SheetContent title={EXTRAS[extra].titulo} description={EXTRAS[extra].descripcion} className="sm:max-w-2xl">
+            <div className="flex flex-col gap-6">{extra === "captar-leads" ? contenidoCaptarLeads : contenidoFallidos}</div>
+          </SheetContent>
+        )}
+      </Sheet>
 
       <Sheet open={abierta !== null} onOpenChange={(o) => !o && void cerrar()}>
         {actual && (
