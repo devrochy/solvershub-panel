@@ -15,6 +15,8 @@ import { MultimediaForm } from "@/app/(app)/configuracion/_components/multimedia
 import { WebChatForm } from "@/app/(app)/configuracion/_components/web-chat-form";
 import { WawebCard } from "@/app/(app)/configuracion/_components/waweb-card";
 import { SubscriptionProviderCard } from "@/app/(app)/configuracion/_components/subscription-provider-card";
+import { CuentasWompi } from "@/components/domain/pagos/cuentas-wompi";
+import { TiposDePagoDelNegocio } from "@/components/domain/pagos/tipos-de-pago";
 import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/components/ui/confirm";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -32,10 +34,12 @@ import {
   type SeccionId,
 } from "@/lib/configuracion-secciones";
 import { cerebroEnPalabras, memoriaEnPalabras, resumenDeGrupos } from "@/lib/configuracion-resumen";
+import { resumenDePagos, usoEnPalabras, type TiposDePago } from "@/lib/tipos-de-pago";
 import type {
   BajasSettings,
   CatalogoConfig,
   MediaSettings,
+  PaymentAccount,
   SettingsResponse,
   SubscriptionProviderSettings,
   WawebPolitica,
@@ -87,6 +91,7 @@ export function SettingsTabs({
   bajas,
   waweb,
   datosCliente,
+  pagos = null,
   puedeEditar = true,
   esMaster = false,
   fallidos = null,
@@ -109,6 +114,8 @@ export function SettingsTabs({
     aviso: AvisoDatos | null;
     avisoError?: string;
   };
+  /** Tipos de pago del negocio y sus cuentas Wompi (ADR-0220); `null` = no se pudieron leer (la fila no aparece). */
+  pagos?: { tipos: TiposDePago; cuentas: PaymentAccount[] } | null;
   /** Quien solo puede ver recibe los formularios sin botones de guardado. */
   puedeEditar?: boolean;
   /** AgentSpec y proveedor es del equipo técnico: solo lo ve el master (CFG-04). */
@@ -122,7 +129,8 @@ export function SettingsTabs({
   const registro = useRegistroDeCambios();
   // Lo último guardado del formulario de identidad: el resumen se actualiza al guardar, sin recargar.
   const [identidad, setIdentidad] = useState(settings.identity);
-  const visibles = seccionesVisibles({ waweb: Boolean(waweb && catalogo), agentspec: esMaster });
+  const [cuentasWompi, setCuentasWompi] = useState<PaymentAccount[]>(pagos?.cuentas ?? []);
+  const visibles = seccionesVisibles({ waweb: Boolean(waweb && catalogo), agentspec: esMaster }).filter((s) => s.id !== "pagos" || pagos !== null);
   const disponibles = new Set(visibles.map((s) => s.id));
   const pedidaPorUrl = defaultSeccion || defaultTab ? resolverSeccion({ seccion: defaultSeccion, tab: defaultTab }, disponibles) : null;
   const [abierta, setAbierta] = useState<SeccionId | null>(pedidaPorUrl);
@@ -206,6 +214,8 @@ export function SettingsTabs({
     switch (id) {
       case "datos-cliente":
         return datosCliente.aviso?.activo ? "aviso de datos activo" : "aviso de datos apagado";
+      case "pagos":
+        return pagos ? `${resumenDePagos(pagos.tipos.items)} · ${usoEnPalabras(pagos.tipos.uso)}` : seccion.descripcion;
       case "memoria":
         return memoriaEnPalabras(settings.memory);
       case "cerebro":
@@ -328,6 +338,18 @@ export function SettingsTabs({
                     «Datos del cliente».
                   </p>
                   <AvisoDatosCard aviso={datosCliente.aviso} error={datosCliente.avisoError} puedeEditar={datosCliente.puedeEditar} />
+                </>
+              )}
+              {abierta === "pagos" && pagos && (
+                <>
+                  <TiposDePagoDelNegocio inicial={pagos.tipos} cuentas={cuentasWompi} puedeEditar={puedeEditar} />
+                  <section aria-labelledby="cuentas-wompi" className="flex flex-col gap-3">
+                    <h3 id="cuentas-wompi" className="font-display text-sh-block text-headline">
+                      Cuentas Wompi
+                    </h3>
+                    <p className="text-sm text-text-soft">Las llaves de cada cuenta de pago en línea. Un tipo de pago en línea cobra con una de ellas.</p>
+                    <CuentasWompi inicial={cuentasWompi} puedeEditar={puedeEditar} onCambio={setCuentasWompi} />
+                  </section>
                 </>
               )}
               {abierta === "chat-web" && <WebChatForm webChat={webChat} catalogo={catalogo} puedeEditar={puedeEditar} />}

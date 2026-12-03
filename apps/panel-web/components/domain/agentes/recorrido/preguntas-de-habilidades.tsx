@@ -161,9 +161,9 @@ export function preguntasDeHabilidades({
               <p className="text-sm text-body">
                 Para cobrar con link de pago, conecta Wompi.{" "}
                 {sinEnlaces ? (
-                  "Lo haces después en Conexiones › Pagos."
+                  "Lo haces después en Configuración › Pagos."
                 ) : (
-                  <Link className="text-link underline underline-offset-2" href="/conexiones/pagos">
+                  <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
                     Conectar Wompi
                   </Link>
                 )}

@@ -35,7 +35,7 @@ const LUGARES: readonly [string, string][] = [
   ["/comercio/productos", "Comercio › Productos"],
   ["/calendario", "Calendario"],
   ["/cobranza/clientes", "Cobranza › Clientes"],
-  ["/conexiones/pagos", "Conexiones › Pagos"],
+  ["/configuracion?seccion=pagos", "Configuración › Pagos"],
   ["/conexiones", "Conexiones"],
   ["/habilidades", "Habilidades"],
 ];

@@ -33,8 +33,22 @@ export function cuerpoDeCuenta(f: Formulario, editando: boolean): Record<string,
  * Cuentas Wompi del negocio (ADR-0190, HU-AOS-66). Las llaves privadas nunca vuelven del servidor: al editar, dejar
  * una llave vacía la conserva; escribirla la rota para todos los agentes que usan la cuenta.
  */
-export function CuentasWompi({ inicial, puedeEditar }: { inicial: PaymentAccount[]; puedeEditar: boolean }) {
-  const [cuentas, setCuentas] = useState(inicial);
+export function CuentasWompi({
+  inicial,
+  puedeEditar,
+  onCambio,
+}: {
+  inicial: PaymentAccount[];
+  puedeEditar: boolean;
+  /** Avisa la lista nueva tras agregar, editar o borrar (otra parte de la pantalla elige entre estas cuentas). */
+  onCambio?: (cuentas: PaymentAccount[]) => void;
+}) {
+  const [cuentas, setCuentasLocal] = useState(inicial);
+  const setCuentas = (cambio: (todas: PaymentAccount[]) => PaymentAccount[]) => {
+    const nueva = cambio(cuentas);
+    setCuentasLocal(nueva);
+    onCambio?.(nueva);
+  };
   const [editando, setEditando] = useState<string | "nueva" | null>(null);
   const [form, setForm] = useState<Formulario>(VACIO);
   const [ocupado, setOcupado] = useState(false);
