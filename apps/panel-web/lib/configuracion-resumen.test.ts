@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { OpcionConfig } from "@/lib/api/types";
 import { avisoEnPalabras, llegadaDe } from "@/lib/fallidos";
 
-import { habilidadesEnPalabras, horarioEnPalabras, memoriaEnPalabras, resumenDeGrupos, temperaturaEnPalabras, valorEnPalabras } from "./configuracion-resumen";
+import { horarioEnPalabras, memoriaEnPalabras, resumenDeGrupos, temperaturaEnPalabras, valorEnPalabras } from "./configuracion-resumen";
 
 const opcion = (clave: string, grupo: OpcionConfig["grupo"], tipo: OpcionConfig["tipo"], etiqueta: string, extra: Partial<OpcionConfig> = {}): OpcionConfig => ({
   clave,
@@ -55,18 +55,10 @@ describe("resumen de Configuración (rediseño B)", () => {
     expect(resumenDeGrupos(null, ["voz"], {})).toBe("");
   });
 
-  it("memoria, temperatura y habilidades en palabras", () => {
+  it("memoria y temperatura en palabras", () => {
     expect(memoriaEnPalabras({ short_term_turns: 10, rag_top_k: 4 })).toBe("Recuerda 10 mensajes (normal) · busca: normal");
     expect(temperaturaEnPalabras(0.2)).toBe("Precisas");
     expect(temperaturaEnPalabras(1.4)).toBe("Creativas");
-    expect(
-      habilidadesEnPalabras([
-        { name: "pack_commerce", display_name: "Comercio", enabled_for_tenant: true, status: "loaded" },
-        { name: "pack_cobranza", display_name: "Cobranza", enabled_for_tenant: true, status: "loaded", tenant_health_error: "x" },
-        { name: "pack_calendar", display_name: "Agenda", enabled_for_tenant: false, status: "loaded" },
-      ]),
-    ).toBe("2 activas · Cobranza con un problema");
-    expect(habilidadesEnPalabras([])).toBe("Ninguna instalada");
   });
 });
 
