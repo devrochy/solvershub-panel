@@ -153,7 +153,7 @@ describe("gestión y alta de conexiones", () => {
   it("Wompi (categoría Pagos) lleva a la pantalla de cuentas, solo si el catálogo lo marca disponible", () => {
     expect(destinoDeAlta({ id: "wompi_payments", available: true, setup_kind: "wizard", has_schema: false })).toEqual({
       tipo: "navegar",
-      href: "/conexiones/pagos",
+      href: "/configuracion?seccion=pagos",
     });
     expect(destinoDeAlta({ id: "wompi_payments", available: false, setup_kind: "wizard", has_schema: false })).toBeNull();
   });
@@ -193,7 +193,10 @@ describe("gestión y alta de conexiones", () => {
     expect(alta("webchat")).toEqual({ tipo: "navegar", href: "/conexiones/chat-web" });
     for (const [id, href] of Object.entries(RUTA_DE_ALTA)) expect(alta(id)).toEqual({ tipo: "navegar", href });
     // Ninguna ruta es del panel clásico (`setup_url()` del backend devuelve `/admin/...`).
-    for (const href of Object.values(RUTA_DE_ALTA)) expect(href.startsWith("/conexiones/")).toBe(true);
+    // Wompi no es un canal: sus cuentas viven en Configuración › Pagos (ADR-0220).
+    for (const [id, href] of Object.entries(RUTA_DE_ALTA)) {
+      expect(href.startsWith(id === "wompi_payments" ? "/configuracion?seccion=pagos" : "/conexiones/")).toBe(true);
+    }
     expect(alta("playground")).toBeNull();
   });
 });

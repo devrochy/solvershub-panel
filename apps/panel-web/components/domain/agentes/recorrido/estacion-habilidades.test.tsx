@@ -172,7 +172,7 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     const enLinea = screen.getByRole("checkbox", { name: /Pago en línea/ });
     expect(enLinea.getAttribute("aria-describedby")).toBeTruthy();
     expect(screen.getByText("Necesita Wompi")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Conectar Wompi" }).getAttribute("href")).toBe("/conexiones/pagos");
+    expect(screen.getByRole("link", { name: "Conectar Wompi" }).getAttribute("href")).toBe("/configuracion?seccion=pagos");
     continuar();
     expect(screen.getByText("Pregunta 3 de 3")).toBeTruthy();
     // Una tarjeta de frases por superpoder encendido, con las sugeridas y las propias.
@@ -388,7 +388,7 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(horario).not.toContain("..");
     continuar();
     expect(screen.queryByRole("link", { name: "Conectar Wompi" })).toBeNull();
-    expect(screen.getByText(/Lo haces después en Conexiones › Pagos\./)).toBeTruthy();
+    expect(screen.getByText(/Lo haces después en Configuración › Pagos\./)).toBeTruthy();
     cleanup();
     // En Nuevo agente los enlaces se quedan.
     abrir({ requisitos });
