@@ -161,7 +161,7 @@ export function esPropietarioOMaster(me: Quien | null | undefined): boolean {
 }
 
 /** Solo un admin de plataforma enciende o apaga la facturación hasta HU-QA-23 (el servidor lo exige). */
-export function puedeEncender(me: { role?: string | null } | null | undefined): boolean {
+export function puedeEncender(me: Quien | null | undefined): boolean {
   return me?.role === "master";
 }
 
