@@ -6,6 +6,8 @@ import type { AvisoDatos } from "@/lib/aviso-datos";
 import type { TiposDePago } from "@/lib/tipos-de-pago";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import { apiFetch } from "@/lib/api/server";
+import { incluyeAvanzado } from "@/lib/nivel-ia";
+import { funcionesDelPlanActual } from "@/lib/plan-limite";
 import type {
   BajasSettings,
   CatalogoConfig,
@@ -14,6 +16,7 @@ import type {
   WawebPolitica,
   MediaSettings,
   PaymentAccount,
+  PlanResponse,
   SettingsResponse,
   WebChatSettings,
 } from "@/lib/api/types";
@@ -34,7 +37,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ tab?: string; seccion?: string }>;
 }) {
   const { tab, seccion } = await searchParams;
-  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosRes, proveedorRes, pagosRes, cuentasRes] = await Promise.all([
+  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosRes, proveedorRes, pagosRes, cuentasRes, planRes] = await Promise.all([
     apiFetch<SettingsResponse>("/admin/settings"),
     apiFetch<Parameters<typeof SettingsTabs>[0]["advanced"]>("/admin/settings/advanced"),
     apiFetch<WebChatSettings>("/admin/settings/web-chat"),
@@ -52,6 +55,8 @@ export default async function SettingsPage({
     // Pagos del negocio (ADR-0220): los tipos con su cupo y las cuentas Wompi que usa el pago en línea.
     apiFetch<TiposDePago>("/pack/payments/types"),
     apiFetch<PaymentAccount[]>("/pack/payments/accounts"),
+    // Nivel de IA por defecto de los agentes nuevos (HU-CFG-15): si el plan no se lee, decide el 409 de la API.
+    apiFetch<PlanResponse>("/admin/plan"),
   ]);
   const cabecera = (
     <PageHeader title="Configuración" description="Cómo se presenta y cómo responde el asistente de este negocio." helpSection="settings" />
@@ -92,6 +97,7 @@ export default async function SettingsPage({
       {cabecera}
       <SettingsTabs
         esMaster={meRes.ok && meRes.data.role === "master"}
+        incluyeAvanzado={incluyeAvanzado(funcionesDelPlanActual(planRes.ok ? planRes.data : null))}
         proveedorSuscripciones={proveedorRes.ok && proveedorRes.data.estado !== "sin_proveedor" ? proveedorRes.data : null}
         fallidos={fallidosRes.ok ? fallidosRes.data.entries.length : null}
         advanced={advancedRes.data}

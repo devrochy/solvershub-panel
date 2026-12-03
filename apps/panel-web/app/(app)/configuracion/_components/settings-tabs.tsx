@@ -94,6 +94,7 @@ export function SettingsTabs({
   pagos = null,
   puedeEditar = true,
   esMaster = false,
+  incluyeAvanzado = null,
   fallidos = null,
   proveedorSuscripciones = null,
 }: {
@@ -120,6 +121,8 @@ export function SettingsTabs({
   puedeEditar?: boolean;
   /** AgentSpec y proveedor es del equipo técnico: solo lo ve el master (CFG-04). */
   esMaster?: boolean;
+  /** ¿El plan incluye el nivel Avanzado? `null` si no se pudo leer: decide el 409 de la API. */
+  incluyeAvanzado?: boolean | null;
   /** Mensajes fallidos por reintentar; `null` = sin permiso o no se pudo leer. */
   fallidos?: number | null;
   /** Quién cobra los planes recurrentes; `null` = el negocio no vende suscripciones. */
@@ -219,7 +222,7 @@ export function SettingsTabs({
       case "memoria":
         return memoriaEnPalabras(settings.memory);
       case "cerebro":
-        return cerebroEnPalabras(settings.brain, esMaster);
+        return cerebroEnPalabras(settings.brain);
       case "chat-web": {
         const sitios = webChat.allowed_origins.length;
         return webChat.enabled ? `Activo en ${sitios === 1 ? "1 sitio" : `${sitios} sitios`}` : "Apagado";
@@ -329,7 +332,7 @@ export function SettingsTabs({
               )}
               {abierta === "identidad" && bajas && <BajasCard bajas={bajas} catalogo={catalogo} puedeEditar={puedeEditar} />}
               {abierta === "whatsapp-web" && waweb && catalogo && <WawebCard politica={waweb} catalogo={catalogo} />}
-              {abierta === "cerebro" && <BrainForm brain={settings.brain} catalogo={catalogo} puedeEditar={puedeEditar} verModelos={esMaster} onGuardado={cerrarSinPreguntar} />}
+              {abierta === "cerebro" && <BrainForm brain={settings.brain} catalogo={catalogo} puedeEditar={puedeEditar} incluyeAvanzado={incluyeAvanzado} onGuardado={cerrarSinPreguntar} />}
               {abierta === "memoria" && <MemoryForm memory={settings.memory} catalogo={catalogo} puedeEditar={puedeEditar} onGuardado={cerrarSinPreguntar} />}
               {abierta === "datos-cliente" && (
                 <>

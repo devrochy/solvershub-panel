@@ -1,38 +1,44 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 
 import { AvisoSoloLectura, ControlesEditables } from "@/app/(app)/configuracion/_components/solo-lectura";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { InputNumero } from "@/components/ui/input-numero";
+import { RadioGroup } from "@/components/ui/radio-group";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { BrainSettings, CatalogoConfig } from "@/lib/api/types";
 import { ayudaDelCatalogo, indexarCatalogo } from "@/lib/catalogo-config";
 import { useAvisarCambios } from "@/lib/cambios-sin-guardar";
 import { TEMPERATURAS, cercano } from "@/lib/configuracion-resumen";
 import { igualProfundo } from "@/lib/configuracion-secciones";
+import { NIVELES_IA, creditosEnPalabras, type NivelIa } from "@/lib/nivel-ia";
+import { RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { useAction } from "@/lib/use-action";
 
 /**
- * Formulario del Cerebro (modelos y límites). Responsabilidad: editar y guardar. Los modelos solo los ve y
- * cambia el master (ADR-0210 §5): al gestor la API se los manda vacíos e ignora los que mande, así que sus
- * campos no se muestran (y el primario vacío, obligatorio en `BrainUpdate`, viaja tal cual sin cambiar nada).
+ * Formulario del Cerebro: los valores con los que nacen los agentes nuevos (ADR-0223). No cambia los agentes que
+ * ya existen y no muestra modelos a nadie: el negocio elige el nivel de IA y el core lo traduce al modelo
+ * (ADR-0210 §5). La API manda los modelos vacíos y los ignora al guardar; el primario vacío, obligatorio en
+ * `BrainUpdate`, viaja tal cual sin cambiar nada.
+ *
+ * `incluyeAvanzado`: `false` atenúa Avanzado con «Mejorar mi plan»; `null` (plan sin leer) no bloquea y decide el 409
+ * `plan_nivel_ia_not_included` de la API.
  */
 export function BrainForm({
   brain,
   catalogo = null,
   puedeEditar = true,
-  verModelos = false,
+  incluyeAvanzado = null,
   onGuardado,
 }: {
   brain: BrainSettings;
   catalogo?: CatalogoConfig | null;
   puedeEditar?: boolean;
-  /** Solo el master: modelo primario, de razonamiento y de respaldo. */
-  verModelos?: boolean;
+  incluyeAvanzado?: boolean | null;
   /** Tras guardar bien: el cajón se cierra. */
   onGuardado?: () => void;
 }) {
@@ -41,6 +47,7 @@ export function BrainForm({
   const [values, setValues] = useState(brain);
   const [guardado, setGuardado] = useState(brain);
   const { run, pending } = useAction();
+  const bloqueado = incluyeAvanzado === false;
   useAvisarCambios("cerebro", !igualProfundo(values, guardado));
 
   const set = <K extends keyof BrainSettings>(key: K, value: BrainSettings[K]) =>
@@ -54,8 +61,8 @@ export function BrainForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const json = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar el cerebro." };
+      const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar el cerebro.", code: json.code };
       setGuardado(values);
       return { ok: true, success: "Cerebro guardado." };
     });
@@ -67,42 +74,33 @@ export function BrainForm({
       <CardContent className="pt-5">
         <form onSubmit={onSubmit} className="flex flex-col gap-6">
           <ControlesEditables puedeEditar={puedeEditar} className="flex flex-col gap-6">
-          <div className="grid gap-4 md:grid-cols-2">
-            {verModelos && (
-              <>
-                <Field
-                  label="Modelo primario"
-                  htmlFor="model_primary"
-                  help={ayuda("model_primary", "El modelo de IA que responde a tus clientes. Cambiarlo afecta el costo y la calidad de todas las respuestas.")}
-                  required
-                >
-                  <Input
-                    id="model_primary"
-                    required
-                    value={values.model_primary}
-                    onChange={(e) => set("model_primary", e.target.value)}
-                  />
-                </Field>
-                <Field
-                  label="Modelo de razonamiento"
-                  htmlFor="model_router"
-                  help={ayuda("model_router", "Para turnos complejos sin herramientas.")}
-                >
-                  <Input
-                    id="model_router"
-                    value={values.model_router ?? ""}
-                    onChange={(e) => set("model_router", e.target.value)}
-                  />
-                </Field>
-                <Field label="Modelo de respaldo" htmlFor="model_fallback" help={ayuda("model_fallback", "Se usa si el primario falla.")}>
-                  <Input
-                    id="model_fallback"
-                    value={values.model_fallback ?? ""}
-                    onChange={(e) => set("model_fallback", e.target.value)}
-                  />
-                </Field>
-              </>
+          <p className="rounded-md border border-border-soft bg-surface-muted px-3 py-2 text-sm text-body">
+            Esto no cambia tus agentes actuales; cada uno se ajusta en su ficha.
+          </p>
+          <div className="flex max-w-xl flex-col gap-3">
+            <RadioGroup
+              label="Nivel de IA de los agentes nuevos"
+              name="nivel-ia-defecto"
+              value={values.nivel_ia}
+              onValueChange={(v) => set("nivel_ia", v as NivelIa)}
+              options={NIVELES_IA.map((n) => ({
+                value: n.value,
+                label: `${n.label} · ${creditosEnPalabras(n.value)}`,
+                description: n.value === "avanzado" && bloqueado ? "Tu plan no incluye el nivel Avanzado." : n.descripcion,
+                // El valor guardado nunca se atenúa: si el plan ya no lo incluye, se puede volver a Estándar.
+                disabled: n.value === "avanzado" && bloqueado && values.nivel_ia !== "avanzado",
+              }))}
+            />
+            {bloqueado && (
+              <p className="text-sm text-body">
+                {values.nivel_ia === "avanzado" ? "Tu plan ya no incluye Avanzado: los agentes nuevos nacen en Estándar. " : "Avanzado viene en Premium y Empresarial. "}
+                <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">
+                  {TEXTO_MEJORAR_PLAN}
+                </Link>
+              </p>
             )}
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-2 md:col-span-2">
               <span className="text-sh-label font-medium text-body">Cómo salen las respuestas</span>
               <SegmentedControl

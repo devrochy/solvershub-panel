@@ -8148,9 +8148,9 @@ export interface paths {
         get?: never;
         /**
          * Save Brain
-         * @description Modelo y políticas de los valores por defecto de los agentes (`agent_defaults`, ADR-0206 §6): sin versión
-         *     del spec. Solo cambia lo que vino; un modelo principal vacío no cambia. Los modelos solo los cambia el master
-         *     (ADR-0210 §5): del gestor se ignoran y la respuesta no los trae.
+         * @description Valores por defecto de los agentes nuevos (`agent_defaults`, ADR-0206 §6 y ADR-0223): nivel de IA, temperatura y
+         *     políticas. No cambian los agentes que ya existen. Los modelos no se guardan desde aquí para nadie: se ignoran y la
+         *     respuesta los trae vacíos. 409 `plan_nivel_ia_not_included` si el plan no incluye el nivel (ADR-0210 §4).
          */
         put: operations["save_brain_api_v1_admin_settings_brain_put"];
         post?: never;
@@ -12992,6 +12992,12 @@ export interface components {
              * @default 0.5
              */
             policy_budget: number;
+            /**
+             * Nivel Ia
+             * @default estandar
+             * @enum {string}
+             */
+            nivel_ia: "estandar" | "avanzado";
         };
         /**
          * BrainUpdate
@@ -13020,6 +13026,12 @@ export interface components {
              * @default 0.5
              */
             policy_budget: number;
+            /**
+             * Nivel Ia
+             * @default estandar
+             * @enum {string}
+             */
+            nivel_ia: "estandar" | "avanzado";
         };
         /** BuildIn */
         BuildIn: {
@@ -46836,6 +46848,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BrainSettings"];
                 };
+            };
+            /** @description `plan_nivel_ia_not_included`: el plan no incluye el nivel de IA pedido. No se guardó nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
