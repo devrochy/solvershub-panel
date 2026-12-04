@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 
+import { CodigoQrDeLaCuenta } from "@/components/domain/pagos/codigo-qr";
 import { ResultadoConPlan } from "@/components/domain/aviso-limite-de-plan";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,14 +14,18 @@ import { Textarea } from "@/components/ui/textarea";
 import type { PaymentAccount } from "@/lib/api/types";
 import { toast } from "@/lib/toast-store";
 import {
+  CATALOGO_DE_RESPALDO,
   configDe,
   DESCRIPCION_DE_KIND,
+  entidadesSugeridas,
   formularioDesde,
   formularioVacio,
   NOMBRE_DE_KIND,
   problemaDelFormulario,
+  subirQr,
   topeAlcanzado,
   usoEnPalabras,
+  type CatalogoDeEntidades,
   type FormularioDeTipo,
   type Kind,
   type TipoDePago,
@@ -40,10 +45,13 @@ export function TiposDePagoDelNegocio({
   inicial,
   cuentas,
   puedeEditar,
+  puedeSubirQr = false,
 }: {
   inicial: TiposDePago;
   cuentas: PaymentAccount[];
   puedeEditar: boolean;
+  /** Subir o quitar el QR es del propietario o del admin de plataforma: el resto solo lo ve. */
+  puedeSubirQr?: boolean;
 }) {
   const [datos, setDatos] = useState(inicial);
   const [edicion, setEdicion] = useState<Edicion | null>(null);
@@ -51,6 +59,32 @@ export function TiposDePagoDelNegocio({
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<{ mensaje: string; code: string | null } | null>(null);
   const confirmar = useConfirm();
+  const [catalogo, setCatalogo] = useState<CatalogoDeEntidades | null>(null);
+  const [qrPendiente, setQrPendiente] = useState<File | null>(null);
+  const [avisoQr, setAvisoQr] = useState<string | null>(null);
+  const idListas = useId();
+  const pideCatalogo = edicion?.kind === "transferencia";
+
+  // Sugerencias de banco, tipo de cuenta y documento: de la API; si falla, un respaldo corto (el campo admite texto libre).
+  useEffect(() => {
+    if (!pideCatalogo || catalogo) return;
+    let vivo = true;
+    void (async () => {
+      let lista: CatalogoDeEntidades = CATALOGO_DE_RESPALDO;
+      try {
+        const res = await fetch(`${RUTA}/catalogo`);
+        const d = res.ok ? ((await res.json()) as Partial<CatalogoDeEntidades>) : null;
+        if (d && [d.bancos, d.billeteras, d.tipos_de_cuenta, d.tipos_de_documento].every(Array.isArray)) lista = d as CatalogoDeEntidades;
+      } catch {
+        // Se queda el respaldo.
+      }
+      if (vivo) setCatalogo(lista);
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [pideCatalogo, catalogo]);
+  const sugerencias = catalogo ?? CATALOGO_DE_RESPALDO;
 
   const tipos = datos.items;
   const topeLleno = topeAlcanzado(datos.uso);
@@ -83,12 +117,16 @@ export function TiposDePagoDelNegocio({
 
   function nuevo(kind: Kind) {
     setError(null);
+    setQrPendiente(null);
+    setAvisoQr(null);
     setEdicion({ id: "nuevo", kind });
     setForm({ ...formularioVacio(), nombre: NOMBRE_DE_KIND[kind] === "Contra entrega" ? "Contra entrega" : "" });
   }
 
   function editar(t: TipoDePago) {
     setError(null);
+    setQrPendiente(null);
+    setAvisoQr(null);
     setEdicion({ id: t.id, kind: t.kind });
     setForm(formularioDesde(t));
   }
@@ -104,6 +142,27 @@ export function TiposDePagoDelNegocio({
         : { nombre: form.nombre.trim(), instructions: form.instructions, ...(edicion.kind === "contra_entrega" ? {} : { config }) };
     const ok = await llamar(edicion.id === "nuevo" ? RUTA : `${RUTA}/${edicion.id}`, edicion.id === "nuevo" ? "POST" : "PATCH", cuerpo);
     if (ok === null) return;
+    // El QR necesita el id de la cuenta: se sube después de crearla. Si falla, la cuenta ya existe: se pasa a
+    // editarla (sin crear un duplicado al reintentar) y se dice qué pasó con el QR.
+    if (edicion.id === "nuevo" && qrPendiente) {
+      const creado = ok as { id?: string };
+      if (creado.id) {
+        setOcupado(true);
+        const r = await subirQr(creado.id, qrPendiente);
+        setOcupado(false);
+        await recargar();
+        if (!r.ok) {
+          setQrPendiente(null);
+          setAvisoQr(`La cuenta quedó guardada, pero el código QR no se subió: ${r.mensaje} Súbelo de nuevo aquí.`);
+          setEdicion({ id: creado.id, kind: edicion.kind });
+          return;
+        }
+        setQrPendiente(null);
+        setEdicion(null);
+        toast.success("Tipo de pago agregado con su código QR.");
+        return;
+      }
+    }
     await recargar();
     setEdicion(null);
     toast.success(edicion.id === "nuevo" ? "Tipo de pago agregado." : "Tipo de pago actualizado.");
@@ -225,11 +284,21 @@ export function TiposDePagoDelNegocio({
             <>
               <label className="flex flex-col gap-1 text-sm font-medium text-headline">
                 Banco o entidad
-                <Input value={form.entity} onChange={(e) => setForm({ ...form, entity: e.target.value })} />
+                <Input list={`${idListas}-entidades`} autoComplete="off" value={form.entity} onChange={(e) => setForm({ ...form, entity: e.target.value })} />
+                <datalist id={`${idListas}-entidades`}>
+                  {entidadesSugeridas(sugerencias).map((e) => (
+                    <option key={e} value={e} />
+                  ))}
+                </datalist>
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium text-headline">
                 Tipo de cuenta
-                <Input value={form.accountType} onChange={(e) => setForm({ ...form, accountType: e.target.value })} />
+                <Input list={`${idListas}-cuentas`} autoComplete="off" value={form.accountType} onChange={(e) => setForm({ ...form, accountType: e.target.value })} />
+                <datalist id={`${idListas}-cuentas`}>
+                  {sugerencias.tipos_de_cuenta.map((e) => (
+                    <option key={e} value={e} />
+                  ))}
+                </datalist>
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium text-headline">
                 Número de cuenta
@@ -239,10 +308,31 @@ export function TiposDePagoDelNegocio({
                 Titular
                 <Input value={form.holderName} onChange={(e) => setForm({ ...form, holderName: e.target.value })} />
               </label>
-              <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-                Documento del titular
-                <Input value={form.holderDocument} onChange={(e) => setForm({ ...form, holderDocument: e.target.value })} />
-              </label>
+              <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+                <label className="flex flex-col gap-1 text-sm font-medium text-headline">
+                  Tipo de documento
+                  <Input list={`${idListas}-documentos`} autoComplete="off" value={form.documentType} onChange={(e) => setForm({ ...form, documentType: e.target.value })} />
+                  <datalist id={`${idListas}-documentos`}>
+                    {sugerencias.tipos_de_documento.map((e) => (
+                      <option key={e} value={e} />
+                    ))}
+                  </datalist>
+                </label>
+                <label className="flex flex-col gap-1 text-sm font-medium text-headline">
+                  Documento del titular
+                  <Input value={form.holderDocument} onChange={(e) => setForm({ ...form, holderDocument: e.target.value })} />
+                </label>
+              </div>
+              <CodigoQrDeLaCuenta
+                key={edicion.id}
+                tipoId={edicion.id === "nuevo" ? null : edicion.id}
+                tieneQr={tipos.find((t) => t.id === edicion.id)?.tiene_qr ?? false}
+                puedeCambiar={puedeSubirQr}
+                pendiente={qrPendiente}
+                onPendiente={setQrPendiente}
+                onCambio={() => void recargar()}
+                avisoInicial={avisoQr}
+              />
               <div className="flex items-center gap-2">
                 <Switch id="tp-proof" checked={form.proof_required} onCheckedChange={(v) => setForm({ ...form, proof_required: v, ocr_enabled: v && form.ocr_enabled })} />
                 <label htmlFor="tp-proof" className="text-sm text-headline">
@@ -282,7 +372,16 @@ export function TiposDePagoDelNegocio({
             <Button type="submit" disabled={ocupado}>
               Guardar
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setEdicion(null)} disabled={ocupado}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setQrPendiente(null);
+                setAvisoQr(null);
+                setEdicion(null);
+              }}
+              disabled={ocupado}
+            >
               Cancelar
             </Button>
           </div>

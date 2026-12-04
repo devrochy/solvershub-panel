@@ -112,6 +112,7 @@ export default async function SettingsPage({
         defaultTab={tab}
         defaultSeccion={seccion}
         puedeEditar={puedeEditar}
+        puedeSubirQr={meRes.ok && (meRes.data.role === "master" || meRes.data.role === "tester" || meRes.data.tenant?.role === "owner")}
         pagos={pagosRes.ok ? { tipos: pagosRes.data, cuentas: cuentasRes.ok ? cuentasRes.data : [] } : null}
         settings={res.data}
         webChat={webChatRes.ok ? webChatRes.data : { enabled: false, key: "", allowed_origins: [], turnstile_configured: false, turnstile_site_key: "", snippet: "" }}

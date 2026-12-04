@@ -105,6 +105,11 @@ const nextConfig: NextConfig = {
         ],
       },
       // SPEC-54: el detalle de un reporte muestra la miniatura de cada captura (URL firmada del backend).
+      // HU-PAG-09: Configuración › Pagos muestra el QR de la cuenta (URL firmada del backend).
+      {
+        source: "/configuracion",
+        headers: [{ key: "Content-Security-Policy", value: CSP_FICHA_CLIENTE }],
+      },
       {
         source: "/reportes/:id",
         headers: [{ key: "Content-Security-Policy", value: CSP_FICHA_CLIENTE }],
