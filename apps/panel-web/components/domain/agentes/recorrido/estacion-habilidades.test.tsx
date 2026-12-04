@@ -83,6 +83,7 @@ const tipo = (id: string, kind: TipoDePago["kind"], nombre: string, extra: Parti
   position: 0,
   instructions: "",
   config: {},
+  tiene_qr: false,
   ...extra,
 });
 /** Los tipos del negocio (ADR-0220): contra entrega y una cuenta de transferencia; sin Wompi conectado. */

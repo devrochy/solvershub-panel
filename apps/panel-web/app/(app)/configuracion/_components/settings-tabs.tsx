@@ -111,6 +111,7 @@ export function SettingsTabs({
   datosCliente,
   pagos = null,
   puedeEditar = true,
+  puedeSubirQr = false,
   esMaster = false,
   incluyeAvanzado = null,
   fallidos = null,
@@ -139,6 +140,8 @@ export function SettingsTabs({
   pagos?: { tipos: TiposDePago; cuentas: PaymentAccount[] } | null;
   /** Quien solo puede ver recibe los formularios sin botones de guardado. */
   puedeEditar?: boolean;
+  /** Propietario o admin de plataforma: puede subir y quitar el QR de una cuenta de transferencia. */
+  puedeSubirQr?: boolean;
   /** AgentSpec y proveedor es del equipo técnico: solo lo ve el master (CFG-04). */
   esMaster?: boolean;
   /** ¿El plan incluye el nivel Avanzado? `null` si no se pudo leer: decide el 409 de la API. */
@@ -384,7 +387,7 @@ export function SettingsTabs({
               )}
               {abierta === "pagos" && pagos && (
                 <>
-                  <TiposDePagoDelNegocio inicial={pagos.tipos} cuentas={cuentasWompi} puedeEditar={puedeEditar} />
+                  <TiposDePagoDelNegocio inicial={pagos.tipos} cuentas={cuentasWompi} puedeEditar={puedeEditar} puedeSubirQr={puedeSubirQr} />
                   <section aria-labelledby="cuentas-wompi" className="flex flex-col gap-3">
                     <h3 id="cuentas-wompi" className="font-display text-sh-block text-headline">
                       Cuentas Wompi

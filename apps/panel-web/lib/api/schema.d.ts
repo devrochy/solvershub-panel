@@ -5583,6 +5583,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/payments/types/catalogo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sugerencias para registrar una cuenta: bancos, billeteras, tipos de cuenta y de documento */
+        get: operations["catalogo_de_entidades_api_v1_pack_payments_types_catalogo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/payments/types": {
         parameters: {
             query?: never;
@@ -5631,6 +5648,25 @@ export interface paths {
         /** Marcar un pago en línea como el predeterminado */
         post: operations["predeterminar_tipo_api_v1_pack_payments_types__tipo_id__default_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/payments/types/{tipo_id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** URL firmada de corta vida para mostrar el QR de la cuenta */
+        get: operations["ver_qr_api_v1_pack_payments_types__tipo_id__qr_get"];
+        /** Subir o reemplazar el código QR de una cuenta de transferencia (PNG, JPEG o WEBP, hasta 2 MB) */
+        put: operations["subir_qr_api_v1_pack_payments_types__tipo_id__qr_put"];
+        post?: never;
+        /** Quitar el código QR de una cuenta de transferencia (borra el archivo) */
+        delete: operations["quitar_qr_api_v1_pack_payments_types__tipo_id__qr_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -12898,6 +12934,11 @@ export interface components {
             /** Titulo */
             titulo?: string | null;
         };
+        /** Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put */
+        Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_attachment_api_v1_admin_qa_runs_me_attachments_post */
         Body_upload_attachment_api_v1_admin_qa_runs_me_attachments_post: {
             /** Item Slug */
@@ -13623,6 +13664,17 @@ export interface components {
              * @description Tipos que pasaron el tope por tipo: la lista está recortada.
              */
             truncado: ("meta" | "evento" | "opciones" | "texto_pack" | "guardado")[];
+        };
+        /** CatalogoEntidadesOut */
+        CatalogoEntidadesOut: {
+            /** Bancos */
+            bancos: string[];
+            /** Billeteras */
+            billeteras: string[];
+            /** Tipos De Cuenta */
+            tipos_de_cuenta: string[];
+            /** Tipos De Documento */
+            tipos_de_documento: string[];
         };
         /** CategoryOut */
         CategoryOut: {
@@ -24428,6 +24480,19 @@ export interface components {
             /** Secciones */
             secciones: components["schemas"]["QaSeccionEvo"][];
         };
+        /** QrOut */
+        QrOut: {
+            /**
+             * Url
+             * @description URL firmada del QR, para mostrarlo ya (no guardarla).
+             */
+            url: string;
+            /**
+             * Expires In
+             * @description Segundos de vida de la URL.
+             */
+            expires_in: number;
+        };
         /**
          * Question
          * @description Pregunta del guion del asistente de creación (HU-AOS-48). `type` «option» elige entre
@@ -26774,11 +26839,16 @@ export interface components {
             instructions: string;
             /**
              * Config
-             * @description Por `kind`: transferencia {entity, accountNumber, …}; pago en línea {cuenta_id}.
+             * @description Por `kind`: transferencia {entity, accountNumber, documentType?, …}; pago en línea {cuenta_id}.
              */
             config: {
                 [key: string]: unknown;
             };
+            /**
+             * Tiene Qr
+             * @description Solo transferencia: la cuenta tiene un código QR subido. Se ve con `GET …/{id}/qr`.
+             */
+            tiene_qr: boolean;
         };
         /** TipoDePagoPatch */
         TipoDePagoPatch: {
@@ -40883,6 +40953,38 @@ export interface operations {
             };
         };
     };
+    catalogo_de_entidades_api_v1_pack_payments_types_catalogo_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoEntidadesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_tipos_api_v1_pack_payments_types_get: {
         parameters: {
             query?: never;
@@ -41064,6 +41166,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TipoDePagoOut"];
                 };
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_qr_api_v1_pack_payments_types__tipo_id__qr_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrOut"];
+                };
+            };
+            /** @description El tipo no existe en este negocio o no tiene QR. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_qr_api_v1_pack_payments_types__tipo_id__qr_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDePagoOut"];
+                };
+            };
+            /** @description Imagen no válida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_qr_api_v1_pack_payments_types__tipo_id__qr_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description El tipo no existe en este negocio. */
             404: {

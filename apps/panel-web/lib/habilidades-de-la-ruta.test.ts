@@ -15,8 +15,8 @@ import { pruebasDeFrasesPropias, respuestaAFrasePropia } from "@/lib/vista-previ
 
 const FORMAS = formasDesde(
   [
-    { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {} },
-    { id: "tr", kind: "transferencia", nombre: "Banco", enabled: true, is_default: false, position: 1, instructions: "", config: {} },
+    { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false },
+    { id: "tr", kind: "transferencia", nombre: "Banco", enabled: true, is_default: false, position: 1, instructions: "", config: {}, tiene_qr: false },
   ],
   ["ce"],
 );
