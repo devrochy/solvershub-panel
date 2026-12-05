@@ -11,6 +11,7 @@ const CANALES = [
   { id: "whatsapp", label: "WhatsApp" },
   { id: "instagram", label: "Instagram" },
   { id: "messenger", label: "Messenger" },
+  { id: "telegram", label: "Telegram" },
   { id: "webchat", label: "Chat web" },
 ];
 
