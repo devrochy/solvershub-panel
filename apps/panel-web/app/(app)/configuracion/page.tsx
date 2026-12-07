@@ -4,6 +4,7 @@ import { EstadoDeError } from "@/components/ui/estado-de-error";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import type { TiposDePago } from "@/lib/tipos-de-pago";
+import { puedeEditarAutomatizaciones } from "@/lib/automatizaciones";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import { CaptarLeadsContenido, pedirConfigCaptarLeads } from "@/app/(app)/habilidades/captar-leads/_components/captar-leads-contenido";
 import { FallidosContenido, pedirFallidos } from "@/app/(app)/dlq/_components/fallidos-contenido";
@@ -102,7 +103,7 @@ export default async function SettingsPage({
     <div className="flex flex-col gap-6">
       {cabecera}
       <SettingsTabs
-        contenidoCaptarLeads={<CaptarLeadsContenido res={captarLeadsRes} />}
+        contenidoCaptarLeads={<CaptarLeadsContenido res={captarLeadsRes} puedeEditarAutomatizaciones={meRes.ok && puedeEditarAutomatizaciones(meRes.data)} />}
         contenidoFallidos={<FallidosContenido res={fallidosRes} eventsRes={avisosRes} zona={zona} />}
         esMaster={meRes.ok && meRes.data.role === "master"}
         incluyeAvanzado={incluyeAvanzado(funcionesDelPlanActual(planRes.ok ? planRes.data : null))}
@@ -112,6 +113,7 @@ export default async function SettingsPage({
         defaultTab={tab}
         defaultSeccion={seccion}
         puedeEditar={puedeEditar}
+        puedeEditarAutomatizaciones={meRes.ok && puedeEditarAutomatizaciones(meRes.data)}
         puedeSubirQr={meRes.ok && (meRes.data.role === "master" || meRes.data.role === "tester" || meRes.data.tenant?.role === "owner")}
         pagos={pagosRes.ok ? { tipos: pagosRes.data, cuentas: cuentasRes.ok ? cuentasRes.data : [] } : null}
         settings={res.data}

@@ -1,3 +1,4 @@
+import { AutomatizacionesDelAjuste } from "@/components/domain/automatizaciones-del-ajuste";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { JsonSchemaForm } from "@/components/domain/json-schema-form";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +30,14 @@ export function EstadoCaptarLeads({ activo }: { activo: boolean }) {
  * en el core. Activar el intake, el secreto del formulario, la llave de Turnstile y el cupo, y los avisos de seguimiento.
  * Sin cabecera: la pone la página o el cajón que lo muestra.
  */
-export function CaptarLeadsContenido({ res }: { res: Resultado }) {
+export function CaptarLeadsContenido({
+  res,
+  puedeEditarAutomatizaciones = false,
+}: {
+  res: Resultado;
+  /** ¿Escribe en Automatizaciones? Sin ello, el cajón de seguimiento de leads se ve sin controles. */
+  puedeEditarAutomatizaciones?: boolean;
+}) {
   if (!res.ok) return <ErrorDeCarga titulo="No pudimos cargar la configuración de Captar leads" detalle={res.error} />;
   const config = res.data;
   return (
@@ -37,6 +45,8 @@ export function CaptarLeadsContenido({ res }: { res: Resultado }) {
       {!config.configured && (
         <p className="text-sm text-body">Todavía no has guardado esta configuración: ves los valores por defecto.</p>
       )}
+      {/* HU-CFG-19: «Recordatorios de seguimiento» y «Seguimiento de leads» viven aquí, no en Ventas ni en Configuración. */}
+      <AutomatizacionesDelAjuste ajuste="captar_leads" titulo="Seguimiento de leads" puedeEditar={puedeEditarAutomatizaciones} />
       <Card>
         <CardContent className="pt-5">
           <JsonSchemaForm

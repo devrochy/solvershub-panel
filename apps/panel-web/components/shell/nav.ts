@@ -259,7 +259,9 @@ export const NAV_GROUPS: NavGroupDef[] = [
         { section: "settings", label: "Configuración", pestana: "General", href: "/configuracion", icon: Settings, ready: true },
         // Automatizaciones del negocio (ADR-0200): crons de los packs que el negocio puede
         // encender/apagar y programar. El colaborador lee por defecto; el dueño puede darle write.
-        { section: "automatizaciones", label: "Automatizaciones", href: "/configuracion/automatizaciones", icon: Timer, ready: true },
+        // HU-CFG-19: se abre como cajón desde Configuración y desde los ajustes de cada módulo; la ruta sigue
+        // para el permiso, las migas y el historial de cada automatización.
+        { section: "automatizaciones", label: "Automatizaciones", href: "/configuracion/automatizaciones", icon: Timer, ready: true, oculta: true },
         { section: "plugins", label: "Habilidades", href: "/habilidades", icon: Workflow, ready: true, oculta: true },
         { section: "settings", label: "Mensajes fallidos", href: "/dlq", icon: AlertTriangle, ready: true, oculta: true },
       ]),
