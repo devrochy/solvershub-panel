@@ -101,7 +101,7 @@ export function ListaAutomatizaciones({
       )}
       {items.length === 0 && (
         <p className="rounded-lg border border-border-soft bg-surface px-4 py-6 text-sm text-text-soft">
-          Este negocio no tiene automatizaciones disponibles. Se encienden al instalar una habilidad.
+          Tu plan y tus habilidades no tienen automatizaciones configurables todavía.
         </p>
       )}
       {[...modulos.entries()].map(([modulo, crons]) => (
