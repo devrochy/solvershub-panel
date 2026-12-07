@@ -435,6 +435,8 @@ export type Automatizacion = {
   last_resumen: string | null;
   last_acciones: number | null;
   acciones: AccionAutomatizacion[];
+  /** Ajuste donde se muestra: un pack, `captar_leads` o `plataforma` (HU-CFG-19). */
+  ajuste?: string | null;
 };
 export type AutomatizacionesResumen = {
   total: number;

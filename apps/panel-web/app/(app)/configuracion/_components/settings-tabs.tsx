@@ -18,6 +18,7 @@ import { CuentasWompi } from "@/components/domain/pagos/cuentas-wompi";
 import { TiposDePagoDelNegocio } from "@/components/domain/pagos/tipos-de-pago";
 import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/components/ui/confirm";
+import { AutomatizacionesDelAjuste } from "@/components/domain/automatizaciones-del-ajuste";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import { CambiosSinGuardarProvider, useRegistroDeCambios } from "@/lib/cambios-sin-guardar";
@@ -118,6 +119,7 @@ export function SettingsTabs({
   proveedorSuscripciones = null,
   contenidoCaptarLeads = null,
   contenidoFallidos = null,
+  puedeEditarAutomatizaciones = false,
 }: {
   /** `?tab=` de la URL (id de la antigua pantalla o alias del panel clásico). */
   defaultTab?: string;
@@ -153,6 +155,8 @@ export function SettingsTabs({
   /** Contenido de «Captar leads» y de «Mensajes fallidos» (los arma el servidor); se abren en el cajón. */
   contenidoCaptarLeads?: ReactNode;
   contenidoFallidos?: ReactNode;
+  /** ¿Escribe en Automatizaciones? (el master y quien tiene `write`; el resto las ve sin controles). */
+  puedeEditarAutomatizaciones?: boolean;
 }) {
   const confirm = useConfirm();
   const registro = useRegistroDeCambios();
@@ -339,6 +343,15 @@ export function SettingsTabs({
             )}
           </ul>
         </section>
+
+        {/* HU-CFG-19: las automatizaciones generales (memoria y avisos) se abren en un cajón, como lo demás. Las de
+            cada módulo viven en los ajustes de ese módulo. Sin automatizaciones visibles, la fila no aparece. */}
+        <AutomatizacionesDelAjuste
+          ajuste="plataforma"
+          titulo="Automatizaciones"
+          puedeEditar={puedeEditarAutomatizaciones}
+          abiertaAlInicio={defaultSeccion === "automatizaciones"}
+        />
       </div>
 
       <Sheet open={extra !== null} onOpenChange={(o) => !o && cerrarSinPreguntar()}>
