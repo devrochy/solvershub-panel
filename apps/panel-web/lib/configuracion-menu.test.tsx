@@ -15,6 +15,8 @@ class ResizeObserverFalso {
 }
 globalThis.ResizeObserver ??= ResizeObserverFalso as unknown as typeof ResizeObserver;
 
+// La fila de Automatizaciones (HU-CFG-19) pide su lista al montar: aquí no es lo que se prueba y contaría como una llamada más.
+vi.mock("@/components/domain/automatizaciones-del-ajuste", () => ({ AutomatizacionesDelAjuste: () => null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/configuracion",

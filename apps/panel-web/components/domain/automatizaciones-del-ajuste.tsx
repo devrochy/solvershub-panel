@@ -36,13 +36,16 @@ export function AutomatizacionesDelAjuste({
 
   useEffect(() => {
     let vigente = true;
-    fetch(`/api/automatizaciones?modulo=${encodeURIComponent(ajuste)}`, { cache: "no-store" })
-      .then((res) => (res.ok ? (res.json() as Promise<AutomatizacionesResponse>) : null))
-      .then((cuerpo) => {
-        if (vigente && cuerpo) setDatos(cuerpo);
-      })
-      // Sin la lista no hay fila: no se rompe la pantalla de ajustes que la contiene.
-      .catch(() => undefined);
+    void (async () => {
+      try {
+        const res = await fetch(`/api/automatizaciones?modulo=${encodeURIComponent(ajuste)}`, { cache: "no-store" });
+        if (!res?.ok) return;
+        const cuerpo = (await res.json()) as AutomatizacionesResponse;
+        if (vigente && Array.isArray(cuerpo?.items) && cuerpo.resumen) setDatos(cuerpo);
+      } catch {
+        // Sin la lista no hay fila: no se rompe la pantalla de ajustes que la contiene.
+      }
+    })();
     return () => {
       vigente = false;
     };
