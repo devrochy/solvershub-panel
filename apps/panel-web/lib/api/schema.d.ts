@@ -15547,6 +15547,11 @@ export interface components {
              * @description Acciones válidas para esta automatización.
              */
             acciones: ("enable" | "disable" | "hora" | "ventana")[];
+            /**
+             * Ajuste
+             * @description Ajuste donde se muestra: el pack del que cuelga, `captar_leads` o `plataforma` (lo general).
+             */
+            ajuste?: string | null;
         };
         /**
          * CronNegocioResumenOut
@@ -45367,7 +45372,10 @@ export interface operations {
     };
     listar_automatizaciones_api_v1_admin_automatizaciones_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Solo las de un ajuste: un pack (`pack_subscriptions`…), `captar_leads` o `plataforma`. Sin él, todas las del negocio. */
+                modulo?: string | null;
+            };
             header?: {
                 "X-Tenant-Id"?: string | null;
                 "X-Device-Id"?: string | null;
