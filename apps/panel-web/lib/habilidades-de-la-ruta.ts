@@ -3,7 +3,7 @@
  * lógica pura de las tres preguntas («¿Qué hará…?», «¿Cómo te pagan…?» y las frases) y de sus «Opciones
  * avanzadas». Las tools HTTP no entran a la ruta: viven solo en Personalizar (decisión del dueño, 2026-11-26).
  */
-import { borradorDesde, type Borrador, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
+import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
 import { enPalabras, type HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { TipoDeNegocio } from "@/lib/onboarding";
 
@@ -35,15 +35,6 @@ export type FormasElegidas = Partial<Record<Metodo, boolean>>;
 
 export function elegidasDe(formas: FormasDePago): FormasElegidas {
   return Object.fromEntries(formas.forms.map((f) => [f.method, f.enabled]));
-}
-
-/**
- * El cuerpo de `PUT payment-forms` con lo elegido en la pregunta: el mismo de Personalizar, con las
- * instrucciones, las cuentas y el comprobante como estaban (esos se ajustan en Personalizar).
- */
-export function cuerpoDeFormas(formas: FormasDePago, elegidas: FormasElegidas): Borrador {
-  const base = borradorDesde(formas);
-  return { ...base, forms: base.forms.map((f) => ({ ...f, enabled: elegidas[f.method] ?? f.enabled })) };
 }
 
 /** Si lo elegido cambió frente a lo guardado (si no, no se llama a la API). */

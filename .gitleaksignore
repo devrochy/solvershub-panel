@@ -1,3 +1,9 @@
 # Falso positivo: valor ficticio (TOKEN=tok_ficticio_…) del ejemplo de la API en la Wiki (/ayuda),
 # copiado por `npm run wiki:sync` en contenido.generado.json. Huella exacta: solo este hallazgo.
 ad691e1ef37f52945baf223329e8e9c3be4e0d53:apps/panel-web/lib/ayuda/contenido.generado.json:generic-api-key:408
+
+# Falso positivo: mismo valor ficticio (TOKEN=tok_ficticio_…) del ejemplo de la API en la Wiki, regenerado por `npm run wiki:sync`.
+f46f41db2a084c91d94813f7284221d04d313686:apps/panel-web/lib/ayuda/contenido.generado.json:generic-api-key:518
+
+# Falso positivo: mismo ejemplo de la API (TOKEN=tok_ficticio_…) en la Wiki sincronizada en #419; la fuente ya usa TOKEN=<tu-token>.
+71625b741eac23c9d91971a8c232d0b3d4e5bd0e:apps/panel-web/lib/ayuda/contenido.generado.json:generic-api-key:518

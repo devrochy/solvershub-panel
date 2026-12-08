@@ -33,6 +33,7 @@ import {
   BarChart3,
   BellRing,
   Bot,
+  FileText,
   Gift,
   Handshake,
   Megaphone,
@@ -204,6 +205,17 @@ export const NAV_GROUPS: NavGroupDef[] = [
         ],
         { pack: "pack_subscriptions" },
       ),
+      // SPEC-58 (ADR-0221, HU-FAC-05): facturación por negocio. Sección `pack_invoicing`: opt-in, un colaborador
+      // sin concesión no la ve (ADR-0169). La configuración es solo del propietario y se llega desde la bandeja.
+      entrada(
+        "Facturación",
+        FileText,
+        [
+          { section: "pack_invoicing", label: "Comprobantes", href: "/facturacion", icon: FileText, ready: true },
+          { section: "pack_invoicing:config", label: "Configuración", href: "/facturacion/configuracion", icon: Settings, ready: true, oculta: true },
+        ],
+        { pack: "pack_invoicing" },
+      ),
       entrada(
         "Cobranza",
         HandCoins,
@@ -247,7 +259,9 @@ export const NAV_GROUPS: NavGroupDef[] = [
         { section: "settings", label: "Configuración", pestana: "General", href: "/configuracion", icon: Settings, ready: true },
         // Automatizaciones del negocio (ADR-0200): crons de los packs que el negocio puede
         // encender/apagar y programar. El colaborador lee por defecto; el dueño puede darle write.
-        { section: "automatizaciones", label: "Automatizaciones", href: "/configuracion/automatizaciones", icon: Timer, ready: true },
+        // HU-CFG-19: se abre como cajón desde Configuración y desde los ajustes de cada módulo; la ruta sigue
+        // para el permiso, las migas y el historial de cada automatización.
+        { section: "automatizaciones", label: "Automatizaciones", href: "/configuracion/automatizaciones", icon: Timer, ready: true, oculta: true },
         { section: "plugins", label: "Habilidades", href: "/habilidades", icon: Workflow, ready: true, oculta: true },
         { section: "settings", label: "Mensajes fallidos", href: "/dlq", icon: AlertTriangle, ready: true, oculta: true },
       ]),

@@ -11,6 +11,8 @@ import { ajustes, ajustesAvanzados, ajustesMultimedia, chatWeb } from "@/lib/tes
 // El asistente dentro de Configuración (HU-CFG-11): dónde aparece, y que el formulario manual de debajo
 // refleje el resultado y siga guardando como siempre.
 
+// La fila de Automatizaciones (HU-CFG-19) pide su lista al montar: aquí no es lo que se prueba y contaría como una llamada más.
+vi.mock("@/components/domain/automatizaciones-del-ajuste", () => ({ AutomatizacionesDelAjuste: () => null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/configuracion",

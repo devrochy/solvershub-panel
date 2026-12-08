@@ -38,10 +38,16 @@ export function ListaAutomatizaciones({
   items,
   resumen,
   puedeEditar,
+  ajuste,
+  onCambio,
 }: {
   items: Automatizacion[];
   resumen: AutomatizacionesResumen;
   puedeEditar: boolean;
+  /** Si la lista es la de un solo ajuste (cajón): el título del grupo y el enlace al propio pack sobran. */
+  ajuste?: string;
+  /** Qué hacer tras guardar. Sin él, se recarga la página (la ruta de siempre); en un cajón se vuelve a pedir la lista. */
+  onCambio?: () => void;
 }) {
   const router = useRouter();
   const confirmar = useConfirm();
@@ -77,7 +83,8 @@ export function ListaAutomatizaciones({
       setError(data?.error?.message ?? "No se pudo guardar la automatización.");
       return;
     }
-    startTransition(() => router.refresh());
+    if (onCambio) onCambio();
+    else startTransition(() => router.refresh());
   }
 
   const modulos = new Map<string, Automatizacion[]>();
@@ -101,20 +108,22 @@ export function ListaAutomatizaciones({
       )}
       {items.length === 0 && (
         <p className="rounded-lg border border-border-soft bg-surface px-4 py-6 text-sm text-text-soft">
-          Este negocio no tiene automatizaciones disponibles. Se encienden al instalar una habilidad.
+          Tu plan y tus habilidades no tienen automatizaciones configurables todavía.
         </p>
       )}
       {[...modulos.entries()].map(([modulo, crons]) => (
-        <section key={modulo} className="flex flex-col gap-3" aria-labelledby={`modulo-${modulo}`}>
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h2 id={`modulo-${modulo}`} className="text-sh-block font-display text-headline">
-              {modulo}
-            </h2>
-            <span className="text-sm text-text-soft">
-              {crons.length} {crons.length === 1 ? "automatización" : "automatizaciones"}
-            </span>
-          </div>
-          <div className="grid gap-3 lg:grid-cols-2">
+        <section key={modulo} className="flex flex-col gap-3" aria-labelledby={ajuste ? undefined : `modulo-${modulo}`}>
+          {!ajuste && (
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h2 id={`modulo-${modulo}`} className="text-sh-block font-display text-headline">
+                {modulo}
+              </h2>
+              <span className="text-sm text-text-soft">
+                {crons.length} {crons.length === 1 ? "automatización" : "automatizaciones"}
+              </span>
+            </div>
+          )}
+          <div className={ajuste ? "grid gap-3" : "grid gap-3 lg:grid-cols-2"}>
             {crons.map((item) => (
               <article key={item.name} className="flex flex-col gap-4 rounded-lg border border-border-soft bg-surface p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -198,7 +207,7 @@ export function ListaAutomatizaciones({
                   >
                     Ver historial
                   </Link>
-                  {item.pack && item.parametros.length > 0 && (
+                  {item.pack && item.parametros.length > 0 && item.pack !== ajuste && (
                     <Link
                       href={`/habilidades/${encodeURIComponent(item.pack)}`}
                       className="text-sm font-medium text-focus underline-offset-4 hover:underline"

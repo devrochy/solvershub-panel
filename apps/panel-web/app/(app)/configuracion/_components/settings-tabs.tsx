@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 
 import { AccesibilidadPanel } from "@/app/(app)/configuracion/_components/accesibilidad-panel";
@@ -19,6 +18,7 @@ import { CuentasWompi } from "@/components/domain/pagos/cuentas-wompi";
 import { TiposDePagoDelNegocio } from "@/components/domain/pagos/tipos-de-pago";
 import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/components/ui/confirm";
+import { AutomatizacionesDelAjuste } from "@/components/domain/automatizaciones-del-ajuste";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import { CambiosSinGuardarProvider, useRegistroDeCambios } from "@/lib/cambios-sin-guardar";
@@ -45,6 +45,25 @@ import type {
   WawebPolitica,
   WebChatSettings,
 } from "@/lib/api/types";
+
+/** Filas de «Habilidades» que no son una sección del menú: se abren en el mismo cajón (`?seccion=captar-leads|mensajes-fallidos`). */
+type Extra = "captar-leads" | "mensajes-fallidos";
+
+const EXTRAS: Record<Extra, { titulo: string; descripcion: string }> = {
+  "captar-leads": {
+    titulo: "Captar leads",
+    descripcion:
+      "El formulario de tu página y los avisos de seguimiento de tus leads. Funciona con cualquier agente que tenga Captar leads, aunque no vendas productos.",
+  },
+  "mensajes-fallidos": {
+    titulo: "Mensajes fallidos",
+    descripcion: "Mensajes de clientes que el asistente no pudo procesar. Reintentar los vuelve a poner en la fila.",
+  },
+};
+
+function extraDeUrl(crudo: string | undefined): Extra | null {
+  return crudo === "captar-leads" || crudo === "mensajes-fallidos" ? crudo : null;
+}
 
 /** Sin la consulta de la sección: la URL vuelve al resumen. */
 function urlSinSeccion(consulta: string): string {
@@ -93,9 +112,14 @@ export function SettingsTabs({
   datosCliente,
   pagos = null,
   puedeEditar = true,
+  puedeSubirQr = false,
   esMaster = false,
+  incluyeAvanzado = null,
   fallidos = null,
   proveedorSuscripciones = null,
+  contenidoCaptarLeads = null,
+  contenidoFallidos = null,
+  puedeEditarAutomatizaciones = false,
 }: {
   /** `?tab=` de la URL (id de la antigua pantalla o alias del panel clásico). */
   defaultTab?: string;
@@ -118,12 +142,21 @@ export function SettingsTabs({
   pagos?: { tipos: TiposDePago; cuentas: PaymentAccount[] } | null;
   /** Quien solo puede ver recibe los formularios sin botones de guardado. */
   puedeEditar?: boolean;
+  /** Propietario o admin de plataforma: puede subir y quitar el QR de una cuenta de transferencia. */
+  puedeSubirQr?: boolean;
   /** AgentSpec y proveedor es del equipo técnico: solo lo ve el master (CFG-04). */
   esMaster?: boolean;
+  /** ¿El plan incluye el nivel Avanzado? `null` si no se pudo leer: decide el 409 de la API. */
+  incluyeAvanzado?: boolean | null;
   /** Mensajes fallidos por reintentar; `null` = sin permiso o no se pudo leer. */
   fallidos?: number | null;
   /** Quién cobra los planes recurrentes; `null` = el negocio no vende suscripciones. */
   proveedorSuscripciones?: SubscriptionProviderSettings | null;
+  /** Contenido de «Captar leads» y de «Mensajes fallidos» (los arma el servidor); se abren en el cajón. */
+  contenidoCaptarLeads?: ReactNode;
+  contenidoFallidos?: ReactNode;
+  /** ¿Escribe en Automatizaciones? (el master y quien tiene `write`; el resto las ve sin controles). */
+  puedeEditarAutomatizaciones?: boolean;
 }) {
   const confirm = useConfirm();
   const registro = useRegistroDeCambios();
@@ -134,6 +167,8 @@ export function SettingsTabs({
   const disponibles = new Set(visibles.map((s) => s.id));
   const pedidaPorUrl = defaultSeccion || defaultTab ? resolverSeccion({ seccion: defaultSeccion, tab: defaultTab }, disponibles) : null;
   const [abierta, setAbierta] = useState<SeccionId | null>(pedidaPorUrl);
+  const extraPorUrl = extraDeUrl(defaultSeccion);
+  const [extra, setExtra] = useState<Extra | null>(extraPorUrl);
   // Si la página se vuelve a pedir con otra sección (un enlace a ?seccion=… estando aquí), se sigue la URL.
   const [pedidaAntes, setPedidaAntes] = useState(pedidaPorUrl);
   if (pedidaPorUrl !== pedidaAntes) {
@@ -171,8 +206,14 @@ export function SettingsTabs({
     abrirDirecto(id);
   }
 
+  function abrirExtra(id: Extra) {
+    setExtra(id);
+    window.history.replaceState(null, "", `${window.location.pathname}?seccion=${id}`);
+  }
+
   function cerrarSinPreguntar() {
     setAbierta(null);
+    setExtra(null);
     window.history.replaceState(null, "", urlSinSeccion(window.location.search));
   }
 
@@ -219,7 +260,7 @@ export function SettingsTabs({
       case "memoria":
         return memoriaEnPalabras(settings.memory);
       case "cerebro":
-        return cerebroEnPalabras(settings.brain, esMaster);
+        return cerebroEnPalabras(settings.brain);
       case "chat-web": {
         const sitios = webChat.allowed_origins.length;
         return webChat.enabled ? `Activo en ${sitios === 1 ? "1 sitio" : `${sitios} sitios`}` : "Apagado";
@@ -278,17 +319,17 @@ export function SettingsTabs({
           {proveedorSuscripciones && <SubscriptionProviderCard settings={proveedorSuscripciones} />}
           <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">
             <li className="border-b border-border-soft last:border-b-0">
-              <Link href="/habilidades/captar-leads" className={fila}>
+              <button type="button" onClick={() => abrirExtra("captar-leads")} className={fila} aria-haspopup="dialog">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
                   <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Captar leads</span>
                   <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">El formulario de tu página y los avisos de seguimiento</span>
                 </span>
                 <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-text-soft" />
-              </Link>
+              </button>
             </li>
             {fallidos !== null && (
               <li className="border-b border-border-soft last:border-b-0">
-                <Link href="/dlq" className={fila}>
+                <button type="button" onClick={() => abrirExtra("mensajes-fallidos")} className={fila} aria-haspopup="dialog">
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
                     <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Mensajes fallidos</span>
                     <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">
@@ -297,12 +338,29 @@ export function SettingsTabs({
                   </span>
                   {fallidos > 0 && <Badge variant="warning">{fallidos}</Badge>}
                   <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-text-soft" />
-                </Link>
+                </button>
               </li>
             )}
           </ul>
         </section>
+
+        {/* HU-CFG-19: las automatizaciones generales (memoria y avisos) se abren en un cajón, como lo demás. Las de
+            cada módulo viven en los ajustes de ese módulo. Sin automatizaciones visibles, la fila no aparece. */}
+        <AutomatizacionesDelAjuste
+          ajuste="plataforma"
+          titulo="Automatizaciones"
+          puedeEditar={puedeEditarAutomatizaciones}
+          abiertaAlInicio={defaultSeccion === "automatizaciones"}
+        />
       </div>
+
+      <Sheet open={extra !== null} onOpenChange={(o) => !o && cerrarSinPreguntar()}>
+        {extra && (
+          <SheetContent title={EXTRAS[extra].titulo} description={EXTRAS[extra].descripcion} className="sm:max-w-2xl">
+            <div className="flex flex-col gap-6">{extra === "captar-leads" ? contenidoCaptarLeads : contenidoFallidos}</div>
+          </SheetContent>
+        )}
+      </Sheet>
 
       <Sheet open={abierta !== null} onOpenChange={(o) => !o && void cerrar()}>
         {actual && (
@@ -329,7 +387,7 @@ export function SettingsTabs({
               )}
               {abierta === "identidad" && bajas && <BajasCard bajas={bajas} catalogo={catalogo} puedeEditar={puedeEditar} />}
               {abierta === "whatsapp-web" && waweb && catalogo && <WawebCard politica={waweb} catalogo={catalogo} />}
-              {abierta === "cerebro" && <BrainForm brain={settings.brain} catalogo={catalogo} puedeEditar={puedeEditar} verModelos={esMaster} onGuardado={cerrarSinPreguntar} />}
+              {abierta === "cerebro" && <BrainForm brain={settings.brain} catalogo={catalogo} puedeEditar={puedeEditar} incluyeAvanzado={incluyeAvanzado} onGuardado={cerrarSinPreguntar} />}
               {abierta === "memoria" && <MemoryForm memory={settings.memory} catalogo={catalogo} puedeEditar={puedeEditar} onGuardado={cerrarSinPreguntar} />}
               {abierta === "datos-cliente" && (
                 <>
@@ -342,7 +400,7 @@ export function SettingsTabs({
               )}
               {abierta === "pagos" && pagos && (
                 <>
-                  <TiposDePagoDelNegocio inicial={pagos.tipos} cuentas={cuentasWompi} puedeEditar={puedeEditar} />
+                  <TiposDePagoDelNegocio inicial={pagos.tipos} cuentas={cuentasWompi} puedeEditar={puedeEditar} puedeSubirQr={puedeSubirQr} />
                   <section aria-labelledby="cuentas-wompi" className="flex flex-col gap-3">
                     <h3 id="cuentas-wompi" className="font-display text-sh-block text-headline">
                       Cuentas Wompi

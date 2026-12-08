@@ -5583,6 +5583,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/payments/types/catalogo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sugerencias para registrar una cuenta: bancos, billeteras, tipos de cuenta y de documento */
+        get: operations["catalogo_de_entidades_api_v1_pack_payments_types_catalogo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/payments/types": {
         parameters: {
             query?: never;
@@ -5631,6 +5648,25 @@ export interface paths {
         /** Marcar un pago en línea como el predeterminado */
         post: operations["predeterminar_tipo_api_v1_pack_payments_types__tipo_id__default_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/payments/types/{tipo_id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** URL firmada de corta vida para mostrar el QR de la cuenta */
+        get: operations["ver_qr_api_v1_pack_payments_types__tipo_id__qr_get"];
+        /** Subir o reemplazar el código QR de una cuenta de transferencia (PNG, JPEG o WEBP, hasta 2 MB) */
+        put: operations["subir_qr_api_v1_pack_payments_types__tipo_id__qr_put"];
+        post?: never;
+        /** Quitar el código QR de una cuenta de transferencia (borra el archivo) */
+        delete: operations["quitar_qr_api_v1_pack_payments_types__tipo_id__qr_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8148,9 +8184,9 @@ export interface paths {
         get?: never;
         /**
          * Save Brain
-         * @description Modelo y políticas de los valores por defecto de los agentes (`agent_defaults`, ADR-0206 §6): sin versión
-         *     del spec. Solo cambia lo que vino; un modelo principal vacío no cambia. Los modelos solo los cambia el master
-         *     (ADR-0210 §5): del gestor se ignoran y la respuesta no los trae.
+         * @description Valores por defecto de los agentes nuevos (`agent_defaults`, ADR-0206 §6 y ADR-0223): nivel de IA, temperatura y
+         *     políticas. No cambian los agentes que ya existen. Los modelos no se guardan desde aquí para nadie: se ignoran y la
+         *     respuesta los trae vacíos. 409 `plan_nivel_ia_not_included` si el plan no incluye el nivel (ADR-0210 §4).
          */
         put: operations["save_brain_api_v1_admin_settings_brain_put"];
         post?: never;
@@ -8682,6 +8718,246 @@ export interface paths {
          *     conversación, y un payload manipulado se descarta sin ejecutar nada.
          */
         post: operations["tap_option_api_v1_public_web_chat__key__tap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings__api_v1_pack_invoicing_settings_get"];
+        /** Put Settings */
+        put: operations["put_settings_api_v1_pack_invoicing_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/settings/test-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Probar Conexion
+         * @description «Probar conexión»: valida credenciales sin guardar nada, sin consumir número ni crear documentos.
+         */
+        post: operations["post_probar_conexion_api_v1_pack_invoicing_settings_test_connection_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_pack_invoicing_invoices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportar
+         * @description CSV del historial (sin los datos personales del cliente salvo el nombre). Queda auditado quién lo bajó y cuántas filas.
+         */
+        get: operations["exportar_api_v1_pack_invoicing_invoices_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle */
+        get: operations["detalle_api_v1_pack_invoicing_invoices__invoice_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Descargar
+         * @description Un enlace firmado de 24 horas al PDF o al XML. Solo de un documento ya emitido; queda auditado.
+         */
+        get: operations["descargar_api_v1_pack_invoicing_invoices__invoice_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprobar */
+        post: operations["aprobar_api_v1_pack_invoicing_invoices__invoice_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Descartar */
+        post: operations["descartar_api_v1_pack_invoicing_invoices__invoice_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reintentar */
+        post: operations["reintentar_api_v1_pack_invoicing_invoices__invoice_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verificar
+         * @description «Consultar»: el dueño declara que verificó en el portal del proveedor que NO tiene el documento.
+         */
+        post: operations["verificar_api_v1_pack_invoicing_invoices__invoice_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Completar Datos
+         * @description Completa o corrige los datos del cliente de una factura `esperando_datos` y la reevalúa.
+         */
+        post: operations["completar_datos_api_v1_pack_invoicing_invoices__invoice_id__data_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/final-consumer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Consumidor Final */
+        post: operations["consumidor_final_api_v1_pack_invoicing_invoices__invoice_id__final_consumer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/invoicing/invoices/{invoice_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reenviar
+         * @description Vuelve a la cola de entrega una factura cuyo envío al cliente falló; el cron la manda en minutos.
+         */
+        post: operations["reenviar_api_v1_pack_invoicing_invoices__invoice_id__resend_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9372,33 +9648,6 @@ export interface paths {
          *     https se ignora y el producto se crea sin foto).
          */
         post: operations["import_products_csv_api_v1_pack_commerce_products_import_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/agents/{agent_id}/payment-forms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Formas De Pago Del Agente
-         * @description Formas de pago del agente con su estado, sus cuentas de transferencia y el proveedor en línea.
-         */
-        get: operations["formas_de_pago_del_agente_api_v1_pack_commerce_agents__agent_id__payment_forms_get"];
-        /**
-         * Guardar Formas De Pago
-         * @deprecated
-         * @description DEPRECADO (ADR-0220, HU-PAG-08): traduce SOLO los interruptores a la selección de tipos del agente.
-         *     Editar cuentas, comprobante, OCR o instrucciones ya no se hace aquí: 409 `payment_accounts_moved` si lo intenta
-         *     (una app vieja que reenvía lo que leyó no cambia nada y pasa).
-         */
-        put: operations["guardar_formas_de_pago_api_v1_pack_commerce_agents__agent_id__payment_forms_put"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12685,6 +12934,11 @@ export interface components {
             /** Titulo */
             titulo?: string | null;
         };
+        /** Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put */
+        Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_attachment_api_v1_admin_qa_runs_me_attachments_post */
         Body_upload_attachment_api_v1_admin_qa_runs_me_attachments_post: {
             /** Item Slug */
@@ -12752,6 +13006,12 @@ export interface components {
              * @default 0.5
              */
             policy_budget: number;
+            /**
+             * Nivel Ia
+             * @default estandar
+             * @enum {string}
+             */
+            nivel_ia: "estandar" | "avanzado";
         };
         /**
          * BrainUpdate
@@ -12780,6 +13040,12 @@ export interface components {
              * @default 0.5
              */
             policy_budget: number;
+            /**
+             * Nivel Ia
+             * @default estandar
+             * @enum {string}
+             */
+            nivel_ia: "estandar" | "avanzado";
         };
         /** BuildIn */
         BuildIn: {
@@ -13398,6 +13664,17 @@ export interface components {
              * @description Tipos que pasaron el tope por tipo: la lista está recortada.
              */
             truncado: ("meta" | "evento" | "opciones" | "texto_pack" | "guardado")[];
+        };
+        /** CatalogoEntidadesOut */
+        CatalogoEntidadesOut: {
+            /** Bancos */
+            bancos: string[];
+            /** Billeteras */
+            billeteras: string[];
+            /** Tipos De Cuenta */
+            tipos_de_cuenta: string[];
+            /** Tipos De Documento */
+            tipos_de_documento: string[];
         };
         /** CategoryOut */
         CategoryOut: {
@@ -15270,6 +15547,11 @@ export interface components {
              * @description Acciones válidas para esta automatización.
              */
             acciones: ("enable" | "disable" | "hora" | "ventana")[];
+            /**
+             * Ajuste
+             * @description Ajuste donde se muestra: el pack del que cuelga, `captar_leads` o `plataforma` (lo general).
+             */
+            ajuste?: string | null;
         };
         /**
          * CronNegocioResumenOut
@@ -15477,30 +15759,20 @@ export interface components {
             /** Modulos */
             modulos: components["schemas"]["CronModuleSummary"][];
         };
-        /** CuentaDeTransferencia */
-        CuentaDeTransferencia: {
-            /**
-             * Entity
-             * @description Entidad (Bancolombia, Nequi…).
-             */
-            entity: string;
-            /**
-             * Accounttype
-             * @default
-             */
-            accountType: string;
-            /** Accountnumber */
-            accountNumber: string;
-            /**
-             * Holdername
-             * @default
-             */
-            holderName: string;
-            /**
-             * Holderdocument
-             * @default
-             */
-            holderDocument: string;
+        /** CustomerDataIn */
+        CustomerDataIn: {
+            /** Tax Id Type */
+            tax_id_type?: string | null;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Phone */
+            phone?: string | null;
         };
         /**
          * CustomerDataOperation
@@ -15781,6 +16053,11 @@ export interface components {
             /** Eventos */
             eventos: components["schemas"]["SyncRow"][];
         };
+        /** DiscardIn */
+        DiscardIn: {
+            /** Reason */
+            reason: string;
+        };
         /** DiscoverIn */
         DiscoverIn: {
             /**
@@ -15906,6 +16183,13 @@ export interface components {
             /** Entries */
             entries: components["schemas"]["DomainEventEntry"][];
         };
+        /** DownloadOut */
+        DownloadOut: {
+            /** Url */
+            url: string;
+            /** Expires In */
+            expires_in: number;
+        };
         /** EditorPublishIn */
         EditorPublishIn: {
             /** Connection Ids */
@@ -15952,6 +16236,19 @@ export interface components {
             platform_check: components["schemas"]["EsPlatformCheck"];
             /** Manual */
             manual: components["schemas"]["EsManualStep"][];
+        };
+        /** EntregaOut */
+        EntregaOut: {
+            /** State */
+            state: string;
+            /** Label */
+            label: string;
+            /** Error */
+            error: string | null;
+            /** Error Label */
+            error_label: string | null;
+            /** Delivered At */
+            delivered_at: string | null;
         };
         /** EnvioOut */
         EnvioOut: {
@@ -16921,94 +17218,6 @@ export interface components {
             modo: string;
             /** Titulo */
             titulo: string;
-        };
-        /** FormaDePagoIn */
-        FormaDePagoIn: {
-            /**
-             * Method
-             * @enum {string}
-             */
-            method: "efectivo_contraentrega" | "transferencia" | "pago_en_linea";
-            /** Enabled */
-            enabled: boolean;
-            /**
-             * Instructions
-             * @default
-             */
-            instructions: string;
-        };
-        /** FormaDePagoOut */
-        FormaDePagoOut: {
-            /**
-             * Method
-             * @enum {string}
-             */
-            method: "efectivo_contraentrega" | "transferencia" | "pago_en_linea";
-            /** Label */
-            label: string;
-            /** Enabled */
-            enabled: boolean;
-            /**
-             * Estado
-             * @description `falta_configurar`: encendida pero sin lo que necesita (cuenta o proveedor); el agente no la ofrece.
-             * @enum {string}
-             */
-            estado: "activa" | "falta_configurar" | "apagada";
-            /**
-             * Falta
-             * @description Qué falta, en palabras del dueño; vacío si nada.
-             */
-            falta: string;
-            /** Instructions */
-            instructions: string;
-            /**
-             * Superpoder
-             * @description Superpoder del dominio «Formas de pago» que la acompaña; contra entrega no tiene.
-             */
-            superpoder: string | null;
-        };
-        /** FormasDePagoIn */
-        FormasDePagoIn: {
-            /** Forms */
-            forms: components["schemas"]["FormaDePagoIn"][];
-            /** Transfer Accounts */
-            transfer_accounts?: components["schemas"]["CuentaDeTransferencia"][];
-            /**
-             * Transfer Proof Required
-             * @default true
-             */
-            transfer_proof_required: boolean;
-            /**
-             * Transfer Ocr Enabled
-             * @default true
-             */
-            transfer_ocr_enabled: boolean;
-        };
-        /** FormasDePagoOut */
-        FormasDePagoOut: {
-            /**
-             * Agent Id
-             * Format: uuid
-             */
-            agent_id: string;
-            /**
-             * Configurada
-             * @description `false`: el agente aún no guardó sus formas y se deducen como antes.
-             */
-            configurada: boolean;
-            /** Forms */
-            forms: components["schemas"]["FormaDePagoOut"][];
-            /** Transfer Accounts */
-            transfer_accounts: components["schemas"]["CuentaDeTransferencia"][];
-            /** Transfer Proof Required */
-            transfer_proof_required: boolean;
-            /** Transfer Ocr Enabled */
-            transfer_ocr_enabled: boolean;
-            /**
-             * Pago En Linea Disponible
-             * @description El negocio tiene una cuenta de pagos en línea conectada.
-             */
-            pago_en_linea_disponible: boolean;
         };
         /**
          * FromScriptIn
@@ -18119,6 +18328,239 @@ export interface components {
             nombre: string;
             /** Rol */
             rol: string;
+        };
+        /** InvoiceDetail */
+        InvoiceDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
+            /** Reason */
+            reason: string | null;
+            /** Reason Label */
+            reason_label: string | null;
+            /** Document Type */
+            document_type: string | null;
+            /** Document Label */
+            document_label: string;
+            /** Number */
+            number: string | null;
+            /** Order Number */
+            order_number: string | null;
+            /** Customer Name */
+            customer_name: string | null;
+            /** Total */
+            total: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Issued At */
+            issued_at: string | null;
+            /** Data Deadline */
+            data_deadline: string | null;
+            /** Data Overdue */
+            data_overdue: boolean;
+            delivery: components["schemas"]["EntregaOut"] | null;
+            /** Actions */
+            actions: string[];
+            /** Subtotal */
+            subtotal: string;
+            /** Discount */
+            discount: string;
+            /** Tax */
+            tax: string;
+            /** Lines */
+            lines: components["schemas"]["InvoiceLine"][];
+            /** Customer Data */
+            customer_data: {
+                [key: string]: string;
+            };
+            /** Missing */
+            missing: string[];
+            /** Rejection */
+            rejection: string | null;
+            /** Verified */
+            verified: boolean;
+            /** Has Pdf */
+            has_pdf: boolean;
+            /** Has Xml */
+            has_xml: boolean;
+        };
+        /** InvoiceItem */
+        InvoiceItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
+            /** Reason */
+            reason: string | null;
+            /** Reason Label */
+            reason_label: string | null;
+            /** Document Type */
+            document_type: string | null;
+            /** Document Label */
+            document_label: string;
+            /** Number */
+            number: string | null;
+            /** Order Number */
+            order_number: string | null;
+            /** Customer Name */
+            customer_name: string | null;
+            /** Total */
+            total: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Issued At */
+            issued_at: string | null;
+            /** Data Deadline */
+            data_deadline: string | null;
+            /** Data Overdue */
+            data_overdue: boolean;
+            delivery: components["schemas"]["EntregaOut"] | null;
+            /** Actions */
+            actions: string[];
+        };
+        /** InvoiceLine */
+        InvoiceLine: {
+            /** Description */
+            description: string;
+            /** Quantity */
+            quantity: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Line Total */
+            line_total: string;
+        };
+        /** InvoiceList */
+        InvoiceList: {
+            /** Items */
+            items: components["schemas"]["InvoiceItem"][];
+            /** Total */
+            total: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+        };
+        /** InvoicingConnectionTestIn */
+        InvoicingConnectionTestIn: {
+            /** Provider */
+            provider: string;
+            /** Credentials */
+            credentials?: {
+                [key: string]: string;
+            } | null;
+        };
+        /** InvoicingConnectionTestOut */
+        InvoicingConnectionTestOut: {
+            /** Ok */
+            ok: boolean;
+            /** Code */
+            code?: string | null;
+        };
+        /** InvoicingSettings */
+        InvoicingSettings: {
+            /** Id */
+            id: string | null;
+            /** Enabled */
+            enabled: boolean;
+            /** Mode */
+            mode: string;
+            /** Tax Id Type */
+            tax_id_type: string | null;
+            /** Tax Id */
+            tax_id: string | null;
+            /** Legal Name */
+            legal_name: string | null;
+            /** Tax Regime */
+            tax_regime: string | null;
+            /** Address */
+            address: string | null;
+            /** Billing Email */
+            billing_email: string | null;
+            /** Prefix */
+            prefix: string;
+            /** Vat Responsible */
+            vat_responsible: boolean;
+            /** Vat Rate */
+            vat_rate: string;
+            /** Provider */
+            provider: string | null;
+            /** Credential Hints */
+            credential_hints: {
+                [key: string]: string;
+            };
+            /** Allow Final Consumer */
+            allow_final_consumer: boolean;
+            /** Data Deadline Hours */
+            data_deadline_hours: number;
+            /** Delivery Message */
+            delivery_message: string | null;
+            /** Missing */
+            missing: string[];
+            /** Document Kind */
+            document_kind: string;
+        };
+        /** InvoicingSettingsIn */
+        InvoicingSettingsIn: {
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Mode */
+            mode?: string | null;
+            /** Tax Id Type */
+            tax_id_type?: string | null;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Legal Name */
+            legal_name?: string | null;
+            /** Tax Regime */
+            tax_regime?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Billing Email */
+            billing_email?: string | null;
+            /** Prefix */
+            prefix?: string | null;
+            /** Vat Responsible */
+            vat_responsible?: boolean | null;
+            /** Vat Rate */
+            vat_rate?: number | string | null;
+            /** Provider */
+            provider?: string | null;
+            /** Credentials */
+            credentials?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Remove Provider
+             * @default false
+             */
+            remove_provider: boolean;
+            /** Allow Final Consumer */
+            allow_final_consumer?: boolean | null;
+            /** Data Deadline Hours */
+            data_deadline_hours?: number | null;
+            /** Delivery Message */
+            delivery_message?: string | null;
         };
         /** ItemBusqueda */
         ItemBusqueda: {
@@ -24043,6 +24485,19 @@ export interface components {
             /** Secciones */
             secciones: components["schemas"]["QaSeccionEvo"][];
         };
+        /** QrOut */
+        QrOut: {
+            /**
+             * Url
+             * @description URL firmada del QR, para mostrarlo ya (no guardarla).
+             */
+            url: string;
+            /**
+             * Expires In
+             * @description Segundos de vida de la URL.
+             */
+            expires_in: number;
+        };
         /**
          * Question
          * @description Pregunta del guion del asistente de creación (HU-AOS-48). `type` «option» elige entre
@@ -24876,6 +25331,13 @@ export interface components {
             cambios: {
                 [key: string]: unknown;
             };
+        };
+        /** ResultOut */
+        ResultOut: {
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
         };
         /** ResultadoSeccion */
         ResultadoSeccion: {
@@ -26382,11 +26844,16 @@ export interface components {
             instructions: string;
             /**
              * Config
-             * @description Por `kind`: transferencia {entity, accountNumber, …}; pago en línea {cuenta_id}.
+             * @description Por `kind`: transferencia {entity, accountNumber, documentType?, …}; pago en línea {cuenta_id}.
              */
             config: {
                 [key: string]: unknown;
             };
+            /**
+             * Tiene Qr
+             * @description Solo transferencia: la cuenta tiene un código QR subido. Se ve con `GET …/{id}/qr`.
+             */
+            tiene_qr: boolean;
         };
         /** TipoDePagoPatch */
         TipoDePagoPatch: {
@@ -30664,7 +31131,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -30718,7 +31185,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40114,7 +40581,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40191,7 +40658,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40304,7 +40771,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40351,7 +40818,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40399,7 +40866,7 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40480,13 +40947,45 @@ export interface operations {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+        };
+    };
+    catalogo_de_entidades_api_v1_pack_payments_types_catalogo_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoEntidadesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -40672,6 +41171,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TipoDePagoOut"];
                 };
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_qr_api_v1_pack_payments_types__tipo_id__qr_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrOut"];
+                };
+            };
+            /** @description El tipo no existe en este negocio o no tiene QR. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_qr_api_v1_pack_payments_types__tipo_id__qr_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_qr_api_v1_pack_payments_types__tipo_id__qr_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoDePagoOut"];
+                };
+            };
+            /** @description Imagen no válida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El tipo no existe en este negocio. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_qr_api_v1_pack_payments_types__tipo_id__qr_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tipo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description El tipo no existe en este negocio. */
             404: {
@@ -40923,7 +41554,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40958,7 +41589,7 @@ export interface operations {
                     "application/json": components["schemas"]["MensajesGuardadosOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -41012,7 +41643,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -41152,7 +41783,7 @@ export interface operations {
                     "application/json": components["schemas"]["GuardadoErrorOut"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -44741,7 +45372,10 @@ export interface operations {
     };
     listar_automatizaciones_api_v1_admin_automatizaciones_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Solo las de un ajuste: un pack (`pack_subscriptions`…), `captar_leads` o `plataforma`. Sin él, todas las del negocio. */
+                modulo?: string | null;
+            };
             header?: {
                 "X-Tenant-Id"?: string | null;
                 "X-Device-Id"?: string | null;
@@ -46317,6 +46951,13 @@ export interface operations {
                     "application/json": components["schemas"]["BrainSettings"];
                 };
             };
+            /** @description `plan_nivel_ia_not_included`: el plan no incluye el nivel de IA pedido. No se guardó nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -47441,6 +48082,502 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings__api_v1_pack_invoicing_settings_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicingSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_settings_api_v1_pack_invoicing_settings_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoicingSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicingSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_probar_conexion_api_v1_pack_invoicing_settings_test_connection_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoicingConnectionTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicingConnectionTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_pack_invoicing_invoices_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                document_type?: string | null;
+                q?: string | null;
+                customer?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_api_v1_pack_invoicing_invoices_export_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                document_type?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detalle_api_v1_pack_invoicing_invoices__invoice_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descargar_api_v1_pack_invoicing_invoices__invoice_id__download_get: {
+        parameters: {
+            query?: {
+                kind?: "pdf" | "xml";
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DownloadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aprobar_api_v1_pack_invoicing_invoices__invoice_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descartar_api_v1_pack_invoicing_invoices__invoice_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reintentar_api_v1_pack_invoicing_invoices__invoice_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verificar_api_v1_pack_invoicing_invoices__invoice_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    completar_datos_api_v1_pack_invoicing_invoices__invoice_id__data_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerDataIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consumidor_final_api_v1_pack_invoicing_invoices__invoice_id__final_consumer_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reenviar_api_v1_pack_invoicing_invoices__invoice_id__resend_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"];
                 };
             };
             /** @description Validation Error */
@@ -49005,85 +50142,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ImportResult"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    formas_de_pago_del_agente_api_v1_pack_commerce_agents__agent_id__payment_forms_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FormasDePagoOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    guardar_formas_de_pago_api_v1_pack_commerce_agents__agent_id__payment_forms_put: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                agent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FormasDePagoIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FormasDePagoOut"];
-                };
-            };
-            /** @description `payment_accounts_moved`: las cuentas ya no se editan aquí, sino en la sección Pagos de Configuración. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {

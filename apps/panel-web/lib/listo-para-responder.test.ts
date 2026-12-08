@@ -11,8 +11,8 @@ const SIN_CONFIG: Requirement = { skill: "pack_calendar", kind: "habilidad_sin_c
 
 function formas(estado: "activa" | "falta_configurar"): FormasDePago {
   return {
-    agent_id: "a", configurada: true, pago_en_linea_disponible: false, transfer_accounts: [], transfer_proof_required: true, transfer_ocr_enabled: true,
-    forms: [{ method: "transferencia", label: "Transferencia", enabled: true, estado, falta: "Agrega una cuenta.", instructions: "", superpoder: null }],
+    pago_en_linea_disponible: false, transfer_proof_required: true, tipos: [], seleccion: [],
+    forms: [{ method: "transferencia", label: "Transferencia", enabled: true, estado, falta: "Agrega una cuenta.", nombres: [] }],
   };
 }
 
@@ -36,7 +36,7 @@ describe("semáforo Listo para responder", () => {
     const WOMPI: Requirement = { skill: "pack_payments", kind: "habilidad_sin_configurar", title: "Pagos en línea", explanation: "Configura tus llaves de Wompi.", section: "pagos", content: null };
     const enLinea = (estado: "apagada" | "falta_configurar"): FormasDePago => ({
       ...formas("activa"),
-      forms: [{ method: "pago_en_linea", label: "Pago en línea", enabled: estado !== "apagada", estado, falta: "", instructions: "", superpoder: null }],
+      forms: [{ method: "pago_en_linea", label: "Pago en línea", enabled: estado !== "apagada", estado, falta: "", nombres: [] }],
     });
     expect(semaforo({ requisitos: [WOMPI], formas: formas("activa"), superpoderesActivos: 1, conDatos: true }).luz).toBe("verde");
     expect(semaforo({ requisitos: [WOMPI], formas: enLinea("apagada"), superpoderesActivos: 1, conDatos: true }).luz).toBe("verde");

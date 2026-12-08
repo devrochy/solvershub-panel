@@ -4,8 +4,14 @@ import { EstadoDeError } from "@/components/ui/estado-de-error";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import type { TiposDePago } from "@/lib/tipos-de-pago";
+import { puedeEditarAutomatizaciones } from "@/lib/automatizaciones";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
+import { CaptarLeadsContenido, pedirConfigCaptarLeads } from "@/app/(app)/habilidades/captar-leads/_components/captar-leads-contenido";
+import { FallidosContenido, pedirFallidos } from "@/app/(app)/dlq/_components/fallidos-contenido";
 import { apiFetch } from "@/lib/api/server";
+import { incluyeAvanzado } from "@/lib/nivel-ia";
+import { hayQueElegirProveedor } from "@/lib/suscripciones";
+import { funcionesDelPlanActual } from "@/lib/plan-limite";
 import type {
   BajasSettings,
   CatalogoConfig,
@@ -14,6 +20,7 @@ import type {
   WawebPolitica,
   MediaSettings,
   PaymentAccount,
+  PlanResponse,
   SettingsResponse,
   WebChatSettings,
 } from "@/lib/api/types";
@@ -34,7 +41,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ tab?: string; seccion?: string }>;
 }) {
   const { tab, seccion } = await searchParams;
-  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosRes, proveedorRes, pagosRes, cuentasRes] = await Promise.all([
+  const [res, advancedRes, webChatRes, mediaRes, catalogoRes, bajasRes, avisoRes, meRes, fallidosTodo, proveedorRes, pagosRes, cuentasRes, planRes, captarLeadsRes] = await Promise.all([
     apiFetch<SettingsResponse>("/admin/settings"),
     apiFetch<Parameters<typeof SettingsTabs>[0]["advanced"]>("/admin/settings/advanced"),
     apiFetch<WebChatSettings>("/admin/settings/web-chat"),
@@ -45,14 +52,19 @@ export default async function SettingsPage({
     // Aviso de tratamiento de datos y consentimiento del cliente (HU-CRM-16).
     apiFetch<AvisoDatos>("/admin/datos-cliente/aviso"),
     apiFetch<Me>("/admin/me"),
-    // Fila de Mensajes fallidos del resumen (CFG-11): si no carga, la fila no aparece.
-    apiFetch<{ entries: unknown[] }>("/admin/dlq"),
+    // Fila de Mensajes fallidos del resumen (CFG-11): si no carga, la fila no aparece. Su contenido se abre en el cajón.
+    pedirFallidos(),
     // Quién cobra los planes recurrentes (vivía en la lista de Habilidades, retirada en HU-AOS-95).
     apiFetch<SubscriptionProviderSettings>("/admin/settings/subscription-provider"),
     // Pagos del negocio (ADR-0220): los tipos con su cupo y las cuentas Wompi que usa el pago en línea.
     apiFetch<TiposDePago>("/pack/payments/types"),
     apiFetch<PaymentAccount[]>("/pack/payments/accounts"),
+    // Nivel de IA por defecto de los agentes nuevos (HU-CFG-15): si el plan no se lee, decide el 409 de la API.
+    apiFetch<PlanResponse>("/admin/plan"),
+    // Captar leads se abre en el cajón, como el resto de ajustes.
+    pedirConfigCaptarLeads(),
   ]);
+  const [fallidosRes, avisosRes, zona] = fallidosTodo;
   const cabecera = (
     <PageHeader title="Configuración" description="Cómo se presenta y cómo responde el asistente de este negocio." helpSection="settings" />
   );
@@ -91,13 +103,18 @@ export default async function SettingsPage({
     <div className="flex flex-col gap-6">
       {cabecera}
       <SettingsTabs
+        contenidoCaptarLeads={<CaptarLeadsContenido res={captarLeadsRes} puedeEditarAutomatizaciones={meRes.ok && puedeEditarAutomatizaciones(meRes.data)} />}
+        contenidoFallidos={<FallidosContenido res={fallidosRes} eventsRes={avisosRes} zona={zona} />}
         esMaster={meRes.ok && meRes.data.role === "master"}
-        proveedorSuscripciones={proveedorRes.ok && proveedorRes.data.estado !== "sin_proveedor" ? proveedorRes.data : null}
+        incluyeAvanzado={incluyeAvanzado(funcionesDelPlanActual(planRes.ok ? planRes.data : null))}
+        proveedorSuscripciones={proveedorRes.ok && hayQueElegirProveedor(proveedorRes.data) ? proveedorRes.data : null}
         fallidos={fallidosRes.ok ? fallidosRes.data.entries.length : null}
         advanced={advancedRes.data}
         defaultTab={tab}
         defaultSeccion={seccion}
         puedeEditar={puedeEditar}
+        puedeEditarAutomatizaciones={meRes.ok && puedeEditarAutomatizaciones(meRes.data)}
+        puedeSubirQr={meRes.ok && (meRes.data.role === "master" || meRes.data.role === "tester" || meRes.data.tenant?.role === "owner")}
         pagos={pagosRes.ok ? { tipos: pagosRes.data, cuentas: cuentasRes.ok ? cuentasRes.data : [] } : null}
         settings={res.data}
         webChat={webChatRes.ok ? webChatRes.data : { enabled: false, key: "", allowed_origins: [], turnstile_configured: false, turnstile_site_key: "", snippet: "" }}

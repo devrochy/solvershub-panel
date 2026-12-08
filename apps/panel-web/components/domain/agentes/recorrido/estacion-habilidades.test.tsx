@@ -5,7 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { EditorDeAgente } from "@/components/domain/agentes/recorrido/editor-de-agente";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { AgentDetail, LlmModelCatalog, Superpower } from "@/lib/api/types";
-import type { FormasDePago } from "@/lib/formas-de-pago";
+import { formasDesde } from "@/lib/formas-de-pago";
+import type { TipoDePago } from "@/lib/tipos-de-pago";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -73,19 +74,26 @@ const agente = {
 
 const modelos = { items: [], min_phrases: 3, business_model: "deepseek-flash" } as unknown as LlmModelCatalog;
 
-const FORMAS: FormasDePago = {
-  agent_id: agente.id,
-  configurada: true,
-  forms: [
-    { method: "efectivo_contraentrega", label: "Efectivo contra entrega", enabled: true, estado: "activa", falta: "", instructions: "Ten el cambio", superpoder: null },
-    { method: "transferencia", label: "Transferencia", enabled: false, estado: "apagada", falta: "", instructions: "", superpoder: TRANSFERENCIA.id },
-    { method: "pago_en_linea", label: "Pago en línea", enabled: false, estado: "apagada", falta: "", instructions: "", superpoder: null },
-  ],
-  transfer_accounts: [{ entity: "Banco", accountType: "Ahorros", accountNumber: "123", holderName: "", holderDocument: "" }],
-  transfer_proof_required: true,
-  transfer_ocr_enabled: false,
-  pago_en_linea_disponible: false,
-} as FormasDePago;
+const tipo = (id: string, kind: TipoDePago["kind"], nombre: string, extra: Partial<TipoDePago> = {}): TipoDePago => ({
+  id,
+  kind,
+  nombre,
+  enabled: true,
+  is_default: false,
+  position: 0,
+  instructions: "",
+  config: {},
+  tiene_qr: false,
+  ...extra,
+});
+/** Los tipos del negocio (ADR-0220): contra entrega y una cuenta de transferencia; sin Wompi conectado. */
+const TIPOS = [
+  tipo("t-ce", "contra_entrega", "Efectivo contra entrega"),
+  tipo("t-tr", "transferencia", "Bancolombia", { config: { entity: "Banco", accountNumber: "123", proof_required: true } }),
+];
+const CON_WOMPI = [...TIPOS, tipo("t-l1", "pago_en_linea", "Wompi", { is_default: true, config: { cuenta_id: "c1" } })];
+/** El agente ofrece solo contra entrega. */
+const FORMAS = formasDesde(TIPOS, ["t-ce"]);
 
 const HORARIO_DEL_NEGOCIO: HorarioDelAgente = {
   schedule: null,
@@ -103,8 +111,8 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (url: string) => {
-    if (String(url).endsWith("/payment-forms")) {
-      return new Response(JSON.stringify({ ...FORMAS, forms: FORMAS.forms.map((f) => ({ ...f, enabled: true })) }), { status: 200 });
+    if (String(url).endsWith("/payment-types")) {
+      return new Response(JSON.stringify({ personalizada: true, items: TIPOS }), { status: 200 });
     }
     return new Response(JSON.stringify({ lockVersion: 2, content: BASE }), { status: 200 });
   });
@@ -195,7 +203,7 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(screen.queryByText("¿Cómo te pagan tus clientes?")).toBeNull();
   });
 
-  it("sin Comercio «Guardar y seguir» pasa a Datos del cliente y no toca payment-forms", async () => {
+  it("sin Comercio «Guardar y seguir» pasa a Datos del cliente y no toca payment-types", async () => {
     abrir({
       agente: { ...agente, key: "agenda", name: "Tomás", draft: { ...agente.draft, content: { ...BASE, procedures: [{ id: CITA.id, version: "^1.0" }] } } },
       superpoderes: [CITA],
@@ -210,7 +218,7 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     await waitFor(() =>
       expect(screen.getByRole("heading", { level: 1, name: "¿Qué datos pide Tomás?" })).toBeTruthy(),
     );
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/payment-forms"))).toBe(false);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/payment-types"))).toBe(false);
   });
 
   it("«Cambiar» reabre la pregunta con lo elegido y las demás quedan como estaban", () => {
@@ -255,21 +263,11 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
 
     const urls = fetchMock.mock.calls.map(([u]) => String(u));
     expect(urls.some((u) => u.includes("declarative-tools"))).toBe(false);
-    const formas = fetchMock.mock.calls.find(([u]) => String(u) === `/api/pack/commerce/agents/${agente.id}/payment-forms`);
-    expect(formas?.[1].method).toBe("PUT");
-    // El mismo cuerpo de Personalizar: solo cambia lo encendido; instrucciones y cuentas quedan como estaban.
-    expect(JSON.parse(formas?.[1].body)).toEqual({
-      forms: [
-        { method: "efectivo_contraentrega", enabled: true, instructions: "Ten el cambio" },
-        { method: "transferencia", enabled: true, instructions: "" },
-        { method: "pago_en_linea", enabled: false, instructions: "" },
-      ],
-      transfer_accounts: FORMAS.transfer_accounts,
-      transfer_proof_required: true,
-      transfer_ocr_enabled: false,
-    });
+    const formas = fetchMock.mock.calls.find(([u]) => String(u) === `/api/pack/commerce/agents/${agente.id}/payment-types`);
+    // Contra entrega + la transferencia del negocio es lo de por defecto: se quita la selección propia (DELETE).
+    expect(formas?.[1].method).toBe("DELETE");
     const borrador = fetchMock.mock.calls.find(([u]) => String(u) === `/api/agent-editor/${agente.id}/draft`);
-    expect(urls.indexOf(`/api/pack/commerce/agents/${agente.id}/payment-forms`)).toBeLessThan(
+    expect(urls.indexOf(`/api/pack/commerce/agents/${agente.id}/payment-types`)).toBeLessThan(
       urls.indexOf(`/api/agent-editor/${agente.id}/draft`),
     );
     expect(JSON.parse(borrador?.[1].body).content.procedures).toEqual([
@@ -287,7 +285,7 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }));
     await waitFor(() => expect(screen.getAllByText("Paso 3 de 5 · Datos del cliente").length).toBeGreaterThan(0));
     const urls = fetchMock.mock.calls.map(([u]) => String(u));
-    expect(urls.some((u) => u.endsWith("/payment-forms"))).toBe(false);
+    expect(urls.some((u) => u.endsWith("/payment-types"))).toBe(false);
     const borrador = fetchMock.mock.calls.find(([u]) => String(u) === `/api/agent-editor/${agente.id}/draft`);
     expect(JSON.parse(borrador?.[1].body).content.procedures[1]).toEqual({
       id: TRANSFERENCIA.id,
@@ -298,18 +296,18 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
 
   it("si falla el guardado de las formas de pago, no sigue y reabre esa pregunta con el error", async () => {
     fetchMock.mockImplementation(async (url: string) =>
-      String(url).endsWith("/payment-forms")
-        ? new Response(JSON.stringify({ error: { message: "Deja al menos una forma de pago encendida." } }), { status: 422 })
+      String(url).endsWith("/payment-types")
+        ? new Response(JSON.stringify({ error: { message: "No pudimos guardar las formas de pago." } }), { status: 422 })
         : new Response(JSON.stringify({ lockVersion: 2, content: BASE }), { status: 200 }),
     );
-    abrir();
+    abrir({ formasDePago: formasDesde(CON_WOMPI, ["t-ce"]) });
     continuar();
     fireEvent.click(screen.getByRole("checkbox", { name: /Pago en línea/ }));
     continuar();
     listo();
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }));
     await waitFor(() => expect(screen.getByText("Pregunta 2 de 3")).toBeTruthy());
-    expect(screen.getAllByText("Deja al menos una forma de pago encendida.").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("No pudimos guardar las formas de pago.").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Paso 2 de 5 · Habilidades").length).toBeGreaterThan(0);
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/draft"))).toBe(false);
   });

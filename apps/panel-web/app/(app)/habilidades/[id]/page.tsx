@@ -11,6 +11,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
 import type { Me, PluginConfigResponse, PluginSummary, ValidacionesDeModulo } from "@/lib/api/types";
 import { AJUSTES_POR_MODULO, esquemaCurado } from "@/lib/ajustes-de-modulo";
+import { AutomatizacionesDelAjuste } from "@/components/domain/automatizaciones-del-ajuste";
+import { puedeEditarAutomatizaciones } from "@/lib/automatizaciones";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import { ValidacionesDelModulo } from "@/components/domain/validaciones-del-modulo";
 
@@ -62,6 +64,9 @@ export default async function PluginConfigPage({ params }: { params: Promise<{ i
           hasError={Boolean(resumen.error_message || resumen.tenant_health_error)}
         />
       )}
+
+      {/* HU-CFG-19: las automatizaciones de este módulo, en un cajón; sin ninguna visible no aparece. */}
+      <AutomatizacionesDelAjuste ajuste={id} puedeEditar={meRes.ok && puedeEditarAutomatizaciones(meRes.data)} />
 
       {validaciones.length > 0 && <ValidacionesDelModulo pluginId={id} validaciones={validaciones} puedeEditar={puedeEditar} />}
 

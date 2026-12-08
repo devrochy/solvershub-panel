@@ -8,6 +8,7 @@ import type { BrainSettings, CatalogoConfig, OpcionConfig } from "@/lib/api/type
 import { etiquetaDeHora } from "@/lib/calendario/formulario";
 import { etiquetaDeValor } from "@/lib/catalogo-config";
 import { DIAS_FRANJA, type Franja } from "@/lib/horario-atencion";
+import { NIVELES_IA } from "@/lib/nivel-ia";
 
 const corto = (texto: string, max = 60) => {
   const una = texto.replace(/\s+/g, " ").trim();
@@ -135,11 +136,10 @@ export function temperaturaEnPalabras(t: number): string {
 }
 
 /**
- * Resumen del Cerebro: «Respuestas precisas». El modelo solo lo ve el master (ADR-0210 §5): al gestor la API
- * se lo manda vacío y aquí no se pinta, ni vacío ni «null».
+ * Resumen del Cerebro: «Estándar · respuestas precisas». Nunca el modelo: Configuración no lo muestra a nadie
+ * (ADR-0223 §2), solo el nivel de IA con el que nacen los agentes nuevos.
  */
-export function cerebroEnPalabras(brain: Pick<BrainSettings, "model_primary" | "model_temperature">, verModelo: boolean): string {
-  const respuestas = `Respuestas ${temperaturaEnPalabras(brain.model_temperature).toLowerCase()}`;
-  const modelo = verModelo ? brain.model_primary?.trim() : "";
-  return modelo ? `${modelo} · ${respuestas.toLowerCase()}` : respuestas;
+export function cerebroEnPalabras(brain: Pick<BrainSettings, "nivel_ia" | "model_temperature">): string {
+  const nivel = NIVELES_IA.find((n) => n.value === brain.nivel_ia)?.label ?? "Estándar";
+  return `${nivel} · respuestas ${temperaturaEnPalabras(brain.model_temperature).toLowerCase()}`;
 }

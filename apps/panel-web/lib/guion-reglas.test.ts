@@ -10,7 +10,7 @@ type Estado = FormasDePago["forms"][number]["estado"];
 
 function formas(t: Estado, l: Estado, comprobante = true): Pick<FormasDePago, "forms" | "transfer_proof_required"> {
   const f = (method: FormasDePago["forms"][number]["method"], estado: Estado) => ({
-    method, label: method, enabled: estado !== "apagada", estado, falta: "", instructions: "", superpoder: null,
+    method, label: method, enabled: estado !== "apagada", estado, falta: "", nombres: [],
   });
   return { forms: [f("efectivo_contraentrega", "activa"), f("transferencia", t), f("pago_en_linea", l)], transfer_proof_required: comprobante };
 }
