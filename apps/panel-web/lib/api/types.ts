@@ -330,6 +330,11 @@ export type PagoRegistradoOut = components["schemas"]["PagoRegistradoOut"];
 // Planes e inscripción (SPEC-43, HU-SUB-31).
 export type PlanOut = components["schemas"]["PlanOut"];
 export type PlanBody = components["schemas"]["PlanBody"];
+// Promociones de plan (HU-SUB-34).
+export type PromocionOut = components["schemas"]["PromocionOut"];
+export type PromocionBody = components["schemas"]["PromocionBody"];
+export type CanjeDePromocion = components["schemas"]["CanjeOut"];
+export type CanjesDePromocionPage = components["schemas"]["Page_CanjeOut_"];
 export type PagoConfirmadoOut = components["schemas"]["PagoConfirmadoOut"];
 export type MinimoPagoEnLineaOut = components["schemas"]["MinimoPagoEnLineaOut"];
 export type AvisoDeCargo = components["schemas"]["AvisoOut"];
