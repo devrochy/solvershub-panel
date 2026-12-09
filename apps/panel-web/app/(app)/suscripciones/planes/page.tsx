@@ -1,4 +1,5 @@
 import { AccionesDePlan } from "@/app/(app)/suscripciones/planes/_components/acciones-de-plan";
+import { PestanasDePlanes } from "@/app/(app)/suscripciones/planes/_components/pestanas-de-planes";
 import { EditorDePlan, PlanDialog } from "@/app/(app)/suscripciones/planes/_components/plan-dialog";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { StatusBadge } from "@/components/domain/status-badge";
@@ -35,6 +36,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
   if (!res.ok) {
     return (
       <ListPage header={header}>
+        <PestanasDePlanes actual="planes" />
         <ErrorDeCarga titulo="No pudimos cargar los planes" detalle={res.error} />
       </ListPage>
     );
@@ -83,6 +85,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
 
   return (
     <ListPage header={header}>
+      <PestanasDePlanes actual="planes" />
       <TablaResponsiva
         etiqueta="Planes de suscripción"
         columns={columns}

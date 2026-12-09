@@ -34,6 +34,7 @@ import type {
   MetricasSuscripciones,
   MinimoPagoEnLineaOut,
   PlanOut,
+  PromocionOut,
   MissingTemplates,
   PlanResponse,
   PlatformTenantPage,
@@ -1097,6 +1098,25 @@ export const planes: PlanOut[] = [
   },
 ];
 
+/** Promociones de plan (HU-SUB-34, `GET /promociones`): una activa con tope, una pausada y una agotada. */
+export const promociones: PromocionOut[] = [
+  {
+    id: "test-promo-lanzamiento", etiqueta: "Lanzamiento", codigo: "lanzamiento", tipo_descuento: "porcentaje", valor: 20,
+    periodos: 3, plan_id: "test-plan-pro", vigente_desde: null, vigente_hasta: null, max_canjes: 50, activa: true,
+    canjes_usados: 12, canjes_restantes: 38, creada: "2026-12-01T12:00:00Z", actualizada: null,
+  },
+  {
+    id: "test-promo-amigos", etiqueta: "Amigos", codigo: "amigos10", tipo_descuento: "monto", valor: 10000,
+    periodos: 1, plan_id: null, vigente_desde: null, vigente_hasta: null, max_canjes: null, activa: false,
+    canjes_usados: 3, canjes_restantes: null, creada: "2026-11-20T12:00:00Z", actualizada: null,
+  },
+  {
+    id: "test-promo-agotada", etiqueta: "Primeros 5", codigo: "primeros5", tipo_descuento: "porcentaje", valor: 50,
+    periodos: 1, plan_id: null, vigente_desde: null, vigente_hasta: null, max_canjes: 5, activa: true,
+    canjes_usados: 5, canjes_restantes: 0, creada: "2026-11-10T12:00:00Z", actualizada: null,
+  },
+];
+
 /** Mínimo de pago en línea del sandbox (150.000) con dos cuentas de transferencia. */
 export const minimoDePago: MinimoPagoEnLineaOut = {
   minimo: 150_000, fuente: "pasarela", moneda: "COP", cuentas_de_transferencia: 2,
@@ -1563,6 +1583,7 @@ export const RESPUESTAS: Record<string, unknown> = {
   "/pack/pack_subscriptions/suscripciones/test-sub-1": suscripcionDetalle,
   "/pack/pack_subscriptions/cargos": cargosSuscripcion,
   "/pack/pack_subscriptions/planes": planes,
+  "/pack/pack_subscriptions/promociones": promociones,
   "/pack/commerce/pago-en-linea/minimo": minimoDePago,
   "/pack/pack_subscriptions/cargos/test-cargo-1/avisos": avisosDelCargo,
   "/pack/pack_subscriptions/clientes": clientesConSuscripcion,
