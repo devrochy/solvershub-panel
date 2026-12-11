@@ -218,6 +218,19 @@ body {
   animation: sh-acceso-sube 600ms cubic-bezier(0.16, 1, 0.3, 1) 500ms both;
 }
 
+/* Líneas punteadas de la red de canales del celular: los puntos avanzan hacia el celular. Con
+   `prefers-reduced-motion` la regla global las deja quietas. */
+@keyframes sh-red-flujo {
+  to {
+    background-position-x: 10px;
+  }
+}
+.sh-red-flujo {
+  background-image: linear-gradient(to right, currentColor 0 4px, transparent 4px 10px);
+  background-size: 10px 2px;
+  animation: sh-red-flujo 1.6s linear infinite;
+}
+
 /* Panel lateral del celular en el recorrido del agente (HU-UX-26, `BurbujaDePrueba`): entra desde la
    derecha en 220 ms. `prefers-reduced-motion` ya lo reduce a ~0 de forma global. */
 @keyframes sh-celular-entra {
