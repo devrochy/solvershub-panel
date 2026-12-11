@@ -61,6 +61,8 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   ["/referidos", "referidos", false],
   // SPEC-58 (HU-FAC-05): facturación por negocio; la configuración se llega desde la bandeja (pestaña oculta).
   ["/facturacion", "pack_invoicing", false], ["/facturacion/configuracion", "pack_invoicing:config", false],
+  // SPEC-28 (HU-INMO-11): inventario y captaciones de la inmobiliaria, secciones del pack.
+  ["/inmobiliario/inventario", "pack_inmobiliario:inventario", false], ["/inmobiliario/captaciones", "pack_inmobiliario:captaciones", false],
 ];
 
 describe("menú v2 (HU-UX-02)", () => {
@@ -87,12 +89,12 @@ describe("menú v2 (HU-UX-02)", () => {
     }
   });
 
-  it("un dueño con todos los packs ve 15 entradas en 4 grupos (Suscripciones tiene la suya, D-43)", () => {
+  it("un dueño con todos los packs ve 16 entradas en 4 grupos (Suscripciones tiene la suya, D-43)", () => {
     const owner = { ...TODO, tenants: null, qa: null };
     const visibles = gruposVisibles(owner);
     expect(visibles.map((g) => g.group.label)).toEqual(["Operación", "Tu asistente", "Negocio", "Cuenta"]);
     expect(etiquetas(visibles)).toEqual([
-      "Resumen", "Conversaciones", "Clientes", "Agentes", "Conexiones", "Agenda", "Ventas", "Suscripciones", "Facturación", "Cobranza",
+      "Resumen", "Conversaciones", "Clientes", "Agentes", "Conexiones", "Agenda", "Ventas", "Suscripciones", "Facturación", "Inmobiliaria", "Cobranza",
       "Consumo y plan", "Equipo", "Referidos", "Seguridad", "Configuración",
     ]);
   });
