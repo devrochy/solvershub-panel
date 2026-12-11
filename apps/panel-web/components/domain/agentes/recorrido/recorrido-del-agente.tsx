@@ -42,7 +42,7 @@ export type VistaPreviaDelPaso = {
  * y el pie suma la línea `queSigue` y el `estado` («Faltan 2 preguntas»).
  *
  * En `ruta` el `celular` (`CelularDeVistaPrevia`, HU-UX-26, D-SPEC-52-2) va a la derecha en los dos recorridos,
- * en una columna de `clamp(480px, 36vw, 720px)` igual en las 5 estaciones, y el formulario se centra en el resto
+ * en una columna de `clamp(560px, 47vw, 760px)` igual en las 5 estaciones, y el formulario se centra en el resto
  * hasta 960 px. Por debajo de 1280 px de pantalla (no de contenedor: así lo pide la spec, y el menú del panel
  * ya se pliega a 72 px por debajo de `xl`) todo va en una sola fila y el celular se abre desde la
  * `BurbujaDePrueba`.
@@ -171,7 +171,7 @@ export function RecorridoDelAgente({
         <div
           className={cn(
             "grid flex-1 gap-10",
-            conCelular ? "xl:grid-cols-[minmax(0,1fr)_clamp(480px,36vw,720px)]" : !ruta && vistaPrevia && "lg:grid-cols-[minmax(0,1fr)_21rem]",
+            conCelular ? "xl:grid-cols-[minmax(0,1fr)_clamp(560px,47vw,760px)]" : !ruta && vistaPrevia && "lg:grid-cols-[minmax(0,1fr)_21rem]",
           )}
         >
           <div className={cn("flex min-w-0 flex-col pb-6", ruta ? "mx-auto w-full max-w-[60rem] gap-6" : "gap-8")}>
