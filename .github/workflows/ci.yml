@@ -153,7 +153,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: devrochy/agent-core
-          ref: develop
+          # Temporal (D-90): en la rama integradora de InmoAgent el contrato vive en agent-core
+          # feat/inmoagent, porque develop aún no tiene las rutas del pack inmobiliario.
+          # Revertir a `ref: develop` al integrar a main, cuando develop ya las tenga.
+          ref: ${{ (github.base_ref == 'feat/inmoagent' || github.ref_name == 'feat/inmoagent') && 'feat/inmoagent' || 'develop' }}
           token: ${{ secrets.AGENT_CORE_READ_TOKEN }}
           path: agent-core
           sparse-checkout: docs/openapi.json
