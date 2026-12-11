@@ -6821,6 +6821,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/platform/tenants/{tenant_id}/ubicacion-entrante": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ubicacion Entrante
+         * @description Bandera de la ubicación entrante del negocio (apagada por defecto). Solo el master.
+         */
+        get: operations["get_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_get"];
+        /**
+         * Put Ubicacion Entrante
+         * @description Enciende o apaga la ubicación entrante del negocio (auditado como `ubicacion_entrante_bandera`). Idempotente.
+         *     Solo el master; es por negocio y no toca ningún otro.
+         */
+        put: operations["put_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/platform/altas-automaticas": {
         parameters: {
             query?: never;
@@ -27977,6 +28002,19 @@ export interface components {
             /** Codigo */
             codigo?: string | null;
         };
+        /** UbicacionEntranteBandera */
+        UbicacionEntranteBandera: {
+            /**
+             * Habilitada
+             * @description Si el pin que el cliente comparte por WhatsApp se guarda y abre turno del asistente. Apagada, el pin se descarta sin guardarse (como hasta hoy).
+             */
+            habilitada: boolean;
+        };
+        /** UbicacionEntranteBanderaIn */
+        UbicacionEntranteBanderaIn: {
+            /** Habilitada */
+            habilitada: boolean;
+        };
         /** UnlinkRequest */
         UnlinkRequest: {
             /** Tenant */
@@ -28922,13 +28960,48 @@ export interface components {
              */
             fecha_hora: string;
         };
-        /** AprobacionOut */
-        AprobacionOut: {
+        /** InmuebleResumen */
+        InmuebleResumen: {
             /**
-             * Inmueble Id
+             * Id
              * Format: uuid
              */
-            inmueble_id: string;
+            id: string;
+            /** Codigo */
+            codigo: string;
+            /** Operacion */
+            operacion: string;
+            /** Tipo */
+            tipo: string;
+            /** Estado Comercial */
+            estado_comercial: string;
+            /** Titulo */
+            titulo: string | null;
+            /** Barrio Texto */
+            barrio_texto: string | null;
+            /** Ciudad */
+            ciudad: string | null;
+            /** Precio Venta */
+            precio_venta: string | null;
+            /** Canon Mensual */
+            canon_mensual: string | null;
+            /** Habitaciones */
+            habitaciones: number | null;
+            /** Area Construida M2 */
+            area_construida_m2: string | null;
+            /** Ubicacion Confirmada */
+            ubicacion_confirmada: boolean;
+            /** Tiene Ubicacion */
+            tiene_ubicacion: boolean;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Portada Url */
+            portada_url?: string | null;
+        };
+        /** Body_importar_api_v1_pack_inmobiliario_importacion_post */
+        Body_importar_api_v1_pack_inmobiliario_importacion_post: {
+            /** File */
+            file: string;
         };
         /** AsesorOut */
         AsesorOut: {
@@ -28953,187 +29026,49 @@ export interface components {
             /** Inmuebles */
             inmuebles: number;
         };
-        /** Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post */
-        Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post: {
-            /** File */
-            file: string;
+        /** RechazoIn */
+        RechazoIn: {
+            /** Motivo */
+            motivo: string;
         };
-        /** Body_importar_api_v1_pack_inmobiliario_importacion_post */
-        Body_importar_api_v1_pack_inmobiliario_importacion_post: {
-            /** File */
-            file: string;
+        /** Page[InmuebleResumen] */
+        Page_InmuebleResumen_: {
+            /** Items */
+            items: components["schemas"]["InmuebleResumen"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Has More */
+            has_more: boolean;
         };
-        /** Body_subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post */
-        Body_subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post: {
-            /** File */
-            file: string;
+        /** Page[CaptacionOut] */
+        Page_CaptacionOut_: {
+            /** Items */
+            items: components["schemas"]["CaptacionOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Has More */
+            has_more: boolean;
         };
         /** Body_vista_previa_api_v1_pack_inmobiliario_importacion_vista_previa_post */
         Body_vista_previa_api_v1_pack_inmobiliario_importacion_vista_previa_post: {
             /** File */
             file: string;
         };
-        /** CaptacionDetalle */
-        CaptacionDetalle: {
+        /** AprobacionOut */
+        AprobacionOut: {
             /**
-             * Id
+             * Inmueble Id
              * Format: uuid
              */
-            id: string;
-            /** Canal */
-            canal: string;
-            /** Estado */
-            estado: string;
-            /** Datos */
-            datos: {
-                [key: string]: unknown;
-            };
-            /** Fotos */
-            fotos: string[];
-            /** Inmueble Id */
-            inmueble_id: string | null;
-            /** Asesor Admin Id */
-            asesor_admin_id: string | null;
-            /** Motivo Rechazo */
-            motivo_rechazo: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Revisada At */
-            revisada_at: string | null;
-            validaciones: components["schemas"]["ValidacionesOut"];
-        };
-        /** CaptacionIn */
-        CaptacionIn: {
-            datos: components["schemas"]["InmuebleIn"];
-            /** Propietario Customer Id */
-            propietario_customer_id?: string | null;
-            /** Lat */
-            lat?: number | null;
-            /** Lng */
-            lng?: number | null;
-        };
-        /** CaptacionOut */
-        CaptacionOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Canal */
-            canal: string;
-            /** Estado */
-            estado: string;
-            /** Datos */
-            datos: {
-                [key: string]: unknown;
-            };
-            /** Fotos */
-            fotos: string[];
-            /** Inmueble Id */
-            inmueble_id: string | null;
-            /** Asesor Admin Id */
-            asesor_admin_id: string | null;
-            /** Motivo Rechazo */
-            motivo_rechazo: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Revisada At */
-            revisada_at: string | null;
-        };
-        /** ErrorFilaOut */
-        ErrorFilaOut: {
-            /** Fila */
-            fila: number;
-            /** Codigo */
-            codigo: string | null;
-            /** Columna */
-            columna: string | null;
-            /** Mensaje */
-            mensaje: string;
-        };
-        /** EstadoIn */
-        EstadoIn: {
-            /**
-             * Estado
-             * @enum {string}
-             */
-            estado: "borrador" | "en_validacion" | "publicado" | "reservado" | "arrendado" | "vendido" | "retirado";
-        };
-        /** FotoOut */
-        FotoOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Url */
-            url: string;
-            /** Orden */
-            orden: number;
-            /** Es Portada */
-            es_portada: boolean;
-            /** Tipo */
-            tipo: string;
-        };
-        /**
-         * InmuebleIn
-         * @description Alta y edición: solo los campos editables; el estado y el pin tienen sus propias rutas.
-         */
-        InmuebleIn: {
-            /** Codigo */
-            codigo?: string | null;
-            /** Operacion */
-            operacion?: ("venta" | "arriendo" | "venta_arriendo") | null;
-            /** Tipo */
-            tipo?: string | null;
-            /** Estado Fisico */
-            estado_fisico?: string | null;
-            /** Precio Venta */
-            precio_venta?: number | string | null;
-            /** Canon Mensual */
-            canon_mensual?: number | string | null;
-            /** Valor Administracion */
-            valor_administracion?: number | string | null;
-            /** Habitaciones */
-            habitaciones?: number | null;
-            /** Banos */
-            banos?: number | string | null;
-            /** Area Construida M2 */
-            area_construida_m2?: number | string | null;
-            /** Area Privada M2 */
-            area_privada_m2?: number | string | null;
-            /** Area Lote M2 */
-            area_lote_m2?: number | string | null;
-            /** Estrato */
-            estrato?: number | null;
-            /** Parqueaderos */
-            parqueaderos?: number | null;
-            /** Piso */
-            piso?: number | null;
-            /** Antiguedad Anios */
-            antiguedad_anios?: number | null;
-            /** Caracteristicas */
-            caracteristicas?: string[] | null;
-            /** Titulo */
-            titulo?: string | null;
-            /** Descripcion */
-            descripcion?: string | null;
-            /** Direccion */
-            direccion?: string | null;
-            /** Barrio Texto */
-            barrio_texto?: string | null;
-            /** Ciudad */
-            ciudad?: string | null;
-            /** Propietario Customer Id */
-            propietario_customer_id?: string | null;
-            /** Asesor Admin Id */
-            asesor_admin_id?: string | null;
+            inmueble_id: string;
         };
         /** InmuebleOut */
         InmuebleOut: {
@@ -29222,43 +29157,49 @@ export interface components {
             /** Fotos */
             fotos: components["schemas"]["FotoOut"][];
         };
-        /** InmuebleResumen */
-        InmuebleResumen: {
+        /** CaptacionIn */
+        CaptacionIn: {
+            datos: components["schemas"]["InmuebleIn"];
+            /** Propietario Customer Id */
+            propietario_customer_id?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+        };
+        /** ErrorFilaOut */
+        ErrorFilaOut: {
+            /** Fila */
+            fila: number;
+            /** Codigo */
+            codigo: string | null;
+            /** Columna */
+            columna: string | null;
+            /** Mensaje */
+            mensaje: string;
+        };
+        /** FotoOut */
+        FotoOut: {
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Codigo */
-            codigo: string;
-            /** Operacion */
-            operacion: string;
+            /** Url */
+            url: string;
+            /** Orden */
+            orden: number;
+            /** Es Portada */
+            es_portada: boolean;
             /** Tipo */
             tipo: string;
-            /** Estado Comercial */
-            estado_comercial: string;
-            /** Titulo */
-            titulo: string | null;
-            /** Barrio Texto */
-            barrio_texto: string | null;
-            /** Ciudad */
-            ciudad: string | null;
-            /** Precio Venta */
-            precio_venta: string | null;
-            /** Canon Mensual */
-            canon_mensual: string | null;
-            /** Habitaciones */
-            habitaciones: number | null;
-            /** Area Construida M2 */
-            area_construida_m2: string | null;
-            /** Ubicacion Confirmada */
-            ubicacion_confirmada: boolean;
-            /** Tiene Ubicacion */
-            tiene_ubicacion: boolean;
-            /** Asesor Admin Id */
-            asesor_admin_id: string | null;
-            /** Portada Url */
-            portada_url?: string | null;
+        };
+        /** UbicacionIn */
+        UbicacionIn: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
         };
         /** OpcionesInventario */
         OpcionesInventario: {
@@ -29273,36 +29214,151 @@ export interface components {
             /** Asesores */
             asesores: components["schemas"]["AsesorOut"][];
         };
-        /** Page[CaptacionOut] */
-        Page_CaptacionOut_: {
-            /** Items */
-            items: components["schemas"]["CaptacionOut"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Has More */
-            has_more: boolean;
+        /** Body_subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post */
+        Body_subir_foto_api_v1_pack_inmobiliario_inmuebles__inmueble_id__fotos_post: {
+            /** File */
+            file: string;
         };
-        /** Page[InmuebleResumen] */
-        Page_InmuebleResumen_: {
-            /** Items */
-            items: components["schemas"]["InmuebleResumen"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Has More */
-            has_more: boolean;
+        /** EstadoIn */
+        EstadoIn: {
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "borrador" | "en_validacion" | "publicado" | "reservado" | "arrendado" | "vendido" | "retirado";
         };
-        /** RechazoIn */
-        RechazoIn: {
-            /** Motivo */
-            motivo: string;
+        /**
+         * InmuebleIn
+         * @description Alta y edición: solo los campos editables; el estado y el pin tienen sus propias rutas.
+         */
+        InmuebleIn: {
+            /** Codigo */
+            codigo?: string | null;
+            /** Operacion */
+            operacion?: ("venta" | "arriendo" | "venta_arriendo") | null;
+            /** Tipo */
+            tipo?: string | null;
+            /** Estado Fisico */
+            estado_fisico?: string | null;
+            /** Precio Venta */
+            precio_venta?: number | string | null;
+            /** Canon Mensual */
+            canon_mensual?: number | string | null;
+            /** Valor Administracion */
+            valor_administracion?: number | string | null;
+            /** Habitaciones */
+            habitaciones?: number | null;
+            /** Banos */
+            banos?: number | string | null;
+            /** Area Construida M2 */
+            area_construida_m2?: number | string | null;
+            /** Area Privada M2 */
+            area_privada_m2?: number | string | null;
+            /** Area Lote M2 */
+            area_lote_m2?: number | string | null;
+            /** Estrato */
+            estrato?: number | null;
+            /** Parqueaderos */
+            parqueaderos?: number | null;
+            /** Piso */
+            piso?: number | null;
+            /** Antiguedad Anios */
+            antiguedad_anios?: number | null;
+            /** Caracteristicas */
+            caracteristicas?: string[] | null;
+            /** Titulo */
+            titulo?: string | null;
+            /** Descripcion */
+            descripcion?: string | null;
+            /** Direccion */
+            direccion?: string | null;
+            /** Barrio Texto */
+            barrio_texto?: string | null;
+            /** Ciudad */
+            ciudad?: string | null;
+            /** Propietario Customer Id */
+            propietario_customer_id?: string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id?: string | null;
+        };
+        /** ValidacionesOut */
+        ValidacionesOut: {
+            /** Ubicacion */
+            ubicacion: boolean;
+            /** Fotos */
+            fotos: number;
+            /** Duplicados */
+            duplicados: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** CaptacionDetalle */
+        CaptacionDetalle: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Canal */
+            canal: string;
+            /** Estado */
+            estado: string;
+            /** Datos */
+            datos: {
+                [key: string]: unknown;
+            };
+            /** Fotos */
+            fotos: string[];
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Motivo Rechazo */
+            motivo_rechazo: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Revisada At */
+            revisada_at: string | null;
+            validaciones: components["schemas"]["ValidacionesOut"];
+        };
+        /** CaptacionOut */
+        CaptacionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Canal */
+            canal: string;
+            /** Estado */
+            estado: string;
+            /** Datos */
+            datos: {
+                [key: string]: unknown;
+            };
+            /** Fotos */
+            fotos: string[];
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Motivo Rechazo */
+            motivo_rechazo: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Revisada At */
+            revisada_at: string | null;
+        };
+        /** Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post */
+        Body_foto_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__fotos_post: {
+            /** File */
+            file: string;
         };
         /** ReporteImportacionOut */
         ReporteImportacionOut: {
@@ -29335,24 +29391,6 @@ export interface components {
             total: number;
             /** Sin Ubicacion */
             sin_ubicacion: number;
-        };
-        /** UbicacionIn */
-        UbicacionIn: {
-            /** Lat */
-            lat: number;
-            /** Lng */
-            lng: number;
-        };
-        /** ValidacionesOut */
-        ValidacionesOut: {
-            /** Ubicacion */
-            ubicacion: boolean;
-            /** Fotos */
-            fotos: number;
-            /** Duplicados */
-            duplicados: {
-                [key: string]: unknown;
-            }[];
         };
     };
     responses: never;
@@ -44689,6 +44727,114 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CanalBandera"];
+                };
+            };
+            /** @description No es el admin master (tampoco el tester ni un colaborador). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description El negocio no existe o está borrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UbicacionEntranteBandera"];
+                };
+            };
+            /** @description No es el admin master (tampoco el tester ni un colaborador). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description El negocio no existe o está borrado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpcionesErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_ubicacion_entrante_api_v1_admin_platform_tenants__tenant_id__ubicacion_entrante_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UbicacionEntranteBanderaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UbicacionEntranteBandera"];
                 };
             };
             /** @description No es el admin master (tampoco el tester ni un colaborador). */
