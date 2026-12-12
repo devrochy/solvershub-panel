@@ -63,7 +63,7 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   ["/facturacion", "pack_invoicing", false], ["/facturacion/configuracion", "pack_invoicing:config", false],
   // SPEC-28 (HU-INMO-11): inventario y captaciones de la inmobiliaria, secciones del pack.
   ["/inmobiliario/inventario", "pack_inmobiliario:inventario", false], ["/inmobiliario/captaciones", "pack_inmobiliario:captaciones", false],
-  ["/inmobiliario/contratos", "pack_inmobiliario:contratos", false],
+  ["/inmobiliario/contratos", "pack_inmobiliario:contratos", false], ["/inmobiliario/kpis", "pack_inmobiliario:kpis", false],
 ];
 
 describe("menú v2 (HU-UX-02)", () => {
