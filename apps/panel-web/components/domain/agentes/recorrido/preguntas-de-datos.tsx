@@ -239,7 +239,7 @@ export function LineaDelAviso({ aviso, conEnlace, onCambiar }: { aviso: AvisoDat
       <p className="font-display text-base font-semibold text-headline">Aviso de tratamiento de datos</p>
       <p className="text-sm text-body">
         {estadoDelAviso(aviso)}{" "}
-        {conEnlace && onCambiar ? (
+        {onCambiar ? (
           <BotonDeAjuste onClick={onCambiar} ariaLabel="Cambiar el aviso de tratamiento de datos">
             Cambiar
           </BotonDeAjuste>
