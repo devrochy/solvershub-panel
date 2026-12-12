@@ -8,13 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
 import { ListaDeFrases } from "@/components/ui/lista-de-frases";
 import { frasesDistintas, MAX_FRASES_PROPIAS, type EstadoDelEditor, type SuperpoderEnEditor } from "@/lib/agentes-editor";
-import type { Requirement, Superpower } from "@/lib/api/types";
+import type { Superpower } from "@/lib/api/types";
 import { sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
 import type { Pendiente } from "@/lib/frases-pendientes";
 import { lineaDelHorario, tituloDeLasFrases, type FormasElegidas } from "@/lib/habilidades-de-la-ruta";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { TipoDeNegocio } from "@/lib/onboarding";
-import { copiaDelRequisito, requisitosDeHabilidad } from "@/lib/requisitos-de-agente";
 
 /** Los títulos cortos de las formas de pago en la pregunta (tablero `E2-H`). */
 const TITULO_DE_FORMA: Record<Metodo, string> = {
@@ -39,31 +38,23 @@ function ErrorDeLaPregunta({ id, mensaje }: { id: string; mensaje?: string }) {
  *    falta a cada uno para funcionar del todo;
  * 2. «¿Cómo te pagan tus clientes?»: solo con Comercio (`formas`), Contra entrega, Transferencia y Pago en
  *    línea, que avisa si falta Wompi;
- * 3. «¿Así te escriben tus clientes?» («¿Así te piden una cita?» en Agenda): por cada superpoder encendido, las
- *    frases sugeridas y las propias. Las propias usan el id `poder-{id}-frase`, que `plegarPendientes` del
- *    editor reconoce para sumar lo escrito y no agregado.
+ * Las frases ya no son una pregunta del camino: viven en «Opciones avanzadas» (`FrasesDeLosPoderes`).
  *
  * Lo que se elige lo guarda el editor al continuar (`/draft`, `payment-types` y `/flow` si cambia el guion).
  */
 export function preguntasDeHabilidades({
   nombre,
-  tipo,
   catalogo,
   estado,
   onSuperpoder,
   formas,
   elegidas,
   onForma,
-  requisitos,
-  minFrases,
   errores,
-  erroresPorPoder,
-  registrarPendiente,
   soloLectura = false,
   sinEnlaces = false,
 }: {
   nombre: string;
-  tipo: TipoDeNegocio | null | undefined;
   catalogo: readonly Superpower[];
   estado: EstadoDelEditor;
   onSuperpoder: (id: string, cambio: Partial<SuperpoderEnEditor>) => void;
@@ -71,13 +62,8 @@ export function preguntasDeHabilidades({
   formas: FormasDePago | null;
   elegidas: FormasElegidas;
   onForma: (metodo: Metodo, encendida: boolean) => void;
-  requisitos: readonly Requirement[];
-  minFrases: number;
   /** `procedures` (ningún superpoder) y los de las formas de pago (`formas`). */
   errores: Record<string, string | undefined>;
-  /** El error de cada superpoder (sus frases), por id. */
-  erroresPorPoder: Record<string, string>;
-  registrarPendiente?: (id: string) => (pendiente: Pendiente | null) => void;
   soloLectura?: boolean;
   /** En la bienvenida: «Conectar Wompi» va como texto, porque el panel no se abre hasta terminar el recorrido. */
   sinEnlaces?: boolean;
@@ -96,7 +82,6 @@ export function preguntasDeHabilidades({
         <GrupoDeOpciones titulo="Lo que hará tu agente" tituloOculto className="grid gap-3 sm:grid-cols-2">
           {catalogo.map((poder) => {
             const encendido = Boolean(estado.superpoderes[poder.id]?.activo);
-            const [falta] = requisitosDeHabilidad([...requisitos], poder.skill);
             return (
               <TarjetaElegible
                 key={poder.id}
@@ -109,7 +94,6 @@ export function preguntasDeHabilidades({
                 titulo={poder.title}
                 ayuda={poder.description || undefined}
                 razon={poder.phrases[0] ? `«${poder.phrases[0]}»` : undefined}
-                aviso={encendido && falta ? `Falta: ${copiaDelRequisito(falta).titulo.toLocaleLowerCase("es-CO")}` : undefined}
                 className="w-full"
               />
             );
@@ -171,16 +155,90 @@ export function preguntasDeHabilidades({
       }
     : null;
 
-  const faltanFrases = activos.some((p) => frasesDistintas(p, estado.superpoderes[p.id]?.frases ?? []) < minFrases);
-  const propias = activos.reduce((n, p) => n + (estado.superpoderes[p.id]?.frases.length ?? 0), 0);
-  const frases: PreguntaDeLaLista = {
-    id: "frases",
-    titulo: tituloDeLasFrases(tipo),
-    ayuda: "Con estas frases reconoce lo que quiere el cliente. Ya vienen sugeridas; suma las tuyas si quieres.",
-    respuesta: propias > 0 ? `Frases sugeridas y ${propias === 1 ? "1 tuya" : `${propias} tuyas`}` : "Frases sugeridas",
-    puedeContinuar: !faltanFrases,
-    contenido: (
-      <div className="flex flex-col gap-4">
+  return pagos ? [superpoderes, pagos] : [superpoderes];
+}
+
+/**
+ * La línea del horario en «Opciones avanzadas» de la estación 2 (decisión del dueño, 2026-11-26): solo se lee.
+ * Hoy ni la bienvenida ni Nuevo agente preguntan el horario; el agente hereda el del negocio. En Nuevo agente,
+ * «Cambiar» lleva a Personalizar › Horario y reglas; en la bienvenida (sin `hrefCambiar`) va como texto, porque el
+ * panel no se abre hasta terminar el recorrido (decisión del dueño, 2026-11-26).
+ */
+export function LineaDelHorario({
+  horario,
+  delNegocio,
+  hrefCambiar,
+}: {
+  horario: HorarioDelAgente | null | undefined;
+  delNegocio: string | null;
+  hrefCambiar?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="font-display text-base font-semibold text-headline">Horario</p>
+      <p className="text-sm text-body">
+        {hrefCambiar ? (
+          <>
+            {lineaDelHorario(horario, delNegocio)} ·{" "}
+            <Link href={hrefCambiar} className="text-link underline-offset-2 hover:underline" aria-label="Cambiar el horario en Personalizar">
+              Cambiar
+            </Link>
+          </>
+        ) : (
+          `${lineaDelHorario(horario, delNegocio).replace(/\.?$/, ".")} Lo cambias después en Personalizar.`
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** Si algún superpoder encendido no llega al mínimo de frases (sugeridas más propias). */
+export function faltanFrasesEn(
+  catalogo: readonly Superpower[],
+  estado: EstadoDelEditor,
+  minFrases: number,
+): boolean {
+  return catalogo
+    .filter((p) => estado.superpoderes[p.id]?.activo)
+    .some((p) => frasesDistintas(p, estado.superpoderes[p.id]?.frases ?? []) < minFrases);
+}
+
+/**
+ * Las frases con que el agente reconoce lo que pide el cliente, en «Opciones avanzadas» de la estación 2
+ * (HU-UX-34): ya vienen sugeridas, así que no son una pregunta del camino. La insignia «N frases (mínimo M)» solo
+ * sale si faltan. Las propias usan el id `poder-{id}-frase`, que `plegarPendientes` del editor reconoce para sumar
+ * lo escrito y no agregado.
+ */
+export function FrasesDeLosPoderes({
+  tipo,
+  catalogo,
+  estado,
+  onSuperpoder,
+  minFrases,
+  erroresPorPoder,
+  registrarPendiente,
+  soloLectura = false,
+}: {
+  tipo: TipoDeNegocio | null | undefined;
+  catalogo: readonly Superpower[];
+  estado: EstadoDelEditor;
+  onSuperpoder: (id: string, cambio: Partial<SuperpoderEnEditor>) => void;
+  minFrases: number;
+  /** El error de cada superpoder (sus frases), por id. */
+  erroresPorPoder: Record<string, string>;
+  registrarPendiente?: (id: string) => (pendiente: Pendiente | null) => void;
+  soloLectura?: boolean;
+}) {
+  const activos = catalogo.filter((p) => estado.superpoderes[p.id]?.activo);
+  if (activos.length === 0) return null;
+  return (
+    <section aria-labelledby="habilidades-frases" className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <h3 id="habilidades-frases" className="font-display text-base font-semibold text-headline">
+          {tituloDeLasFrases(tipo)}
+        </h3>
+        <p className="text-sm text-body">Con estas frases reconoce lo que quiere el cliente. Ya vienen sugeridas; suma las tuyas si quieres.</p>
+      </div>
         {activos.map((poder) => {
           const propiasDelPoder = estado.superpoderes[poder.id]?.frases ?? [];
           const total = frasesDistintas(poder, propiasDelPoder);
@@ -198,9 +256,11 @@ export function preguntasDeHabilidades({
                 <h3 id={idTitulo} className="font-display text-base font-semibold text-headline">
                   {poder.title}
                 </h3>
-                <Badge variant={total >= minFrases ? "success" : "warning"}>
-                  {total} frases (mínimo {minFrases})
-                </Badge>
+                {total < minFrases && (
+                  <Badge variant="warning">
+                    {total} frases (mínimo {minFrases})
+                  </Badge>
+                )}
               </div>
               {poder.phrases.length > 0 && (
                 <ul className="flex flex-wrap gap-2" aria-label={`Frases sugeridas de ${poder.title}`}>
@@ -235,43 +295,6 @@ export function preguntasDeHabilidades({
             </section>
           );
         })}
-      </div>
-    ),
-  };
-
-  return pagos ? [superpoderes, pagos, frases] : [superpoderes, frases];
-}
-
-/**
- * La línea del horario en «Opciones avanzadas» de la estación 2 (decisión del dueño, 2026-11-26): solo se lee.
- * Hoy ni la bienvenida ni Nuevo agente preguntan el horario; el agente hereda el del negocio. En Nuevo agente,
- * «Cambiar» lleva a Personalizar › Horario y reglas; en la bienvenida (sin `hrefCambiar`) va como texto, porque el
- * panel no se abre hasta terminar el recorrido (decisión del dueño, 2026-11-26).
- */
-export function LineaDelHorario({
-  horario,
-  delNegocio,
-  hrefCambiar,
-}: {
-  horario: HorarioDelAgente | null | undefined;
-  delNegocio: string | null;
-  hrefCambiar?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <p className="font-display text-base font-semibold text-headline">Horario</p>
-      <p className="text-sm text-body">
-        {hrefCambiar ? (
-          <>
-            {lineaDelHorario(horario, delNegocio)} ·{" "}
-            <Link href={hrefCambiar} className="text-link underline-offset-2 hover:underline" aria-label="Cambiar el horario en Personalizar">
-              Cambiar
-            </Link>
-          </>
-        ) : (
-          `${lineaDelHorario(horario, delNegocio).replace(/\.?$/, ".")} Lo cambias después en Personalizar.`
-        )}
-      </p>
-    </div>
+    </section>
   );
 }

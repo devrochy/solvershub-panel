@@ -150,56 +150,59 @@ const listo = () => fireEvent.click(screen.getByRole("button", { name: "Listo" }
 const titulosDe = (nivel: number) => screen.getAllByRole("heading", { level: nivel }).map((h) => h.textContent);
 
 describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
-  it("con Comercio pregunta en orden qué hará, cómo te pagan y las frases, y no muestra lo técnico", () => {
+  it("con Comercio pregunta qué hará y cómo te pagan; las frases y lo técnico van en «Opciones avanzadas» (HU-UX-34)", () => {
     abrir();
     expect(screen.getByRole("heading", { level: 1, name: "¿Qué sabe hacer Laura?" })).toBeTruthy();
-    expect(screen.getByText("Tres preguntas. Lo técnico queda para después.")).toBeTruthy();
+    expect(screen.getByText("Dos preguntas. Lo técnico queda para después.")).toBeTruthy();
     expect(titulosDe(2)).toEqual([
       "¿Qué hará Laura por tus clientes?",
-      "¿Cómo te pagan tus clientes?, pregunta 2 de 3, pendiente",
-      "¿Así te escriben tus clientes?, pregunta 3 de 3, pendiente",
+      "¿Cómo te pagan tus clientes?, pregunta 2 de 2, pendiente",
     ]);
-    expect(screen.getByText("Pregunta 1 de 3")).toBeTruthy();
+    expect(screen.getByText("Pregunta 1 de 2")).toBeTruthy();
     // Los superpoderes recomendados llegan encendidos, como casillas.
     const pedido = screen.getByRole("checkbox", { name: /Tomar pedidos/ }) as HTMLInputElement;
     expect(pedido.checked).toBe(true);
-    expect(screen.getByText("Faltan 3 preguntas")).toBeTruthy();
+    expect(screen.getByText("Faltan 2 preguntas")).toBeTruthy();
+    // Sin avisos por superpoder ni «Para que funcione del todo».
+    expect(screen.queryByText(/^Falta:/)).toBeNull();
+    expect(screen.queryByText("Para que funcione del todo")).toBeNull();
     expect((screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }) as HTMLButtonElement).disabled).toBe(true);
     // Tools HTTP fuera del onboarding (decisión del dueño, 2026-11-26); acciones solo en «Opciones avanzadas».
     expect(screen.queryByText(/Tools HTTP/)).toBeNull();
     expect(screen.queryByRole("heading", { name: "Formas de pago" })).toBeNull();
     const avanzadas = screen.getByText("Opciones avanzadas").closest("details") as HTMLDetailsElement;
     expect(avanzadas.open).toBe(false);
-    expect(within(avanzadas).getByText("Acciones, límites por acción y horario.")).toBeTruthy();
+    expect(within(avanzadas).getByText("Frases, acciones, límites por acción y horario.")).toBeTruthy();
     avanzadas.open = true;
     expect(within(avanzadas).getByRole("heading", { name: "Acciones y límites por acción" })).toBeTruthy();
     expect(within(avanzadas).getAllByRole("switch").length).toBeGreaterThan(0);
+    // Una tarjeta de frases por superpoder encendido, con las sugeridas y las propias, y sin insignia si no faltan.
+    expect(within(avanzadas).getByRole("heading", { level: 3, name: "¿Así te escriben tus clientes?" })).toBeTruthy();
+    expect(within(avanzadas).getByRole("heading", { level: 3, name: "Tomar pedidos" })).toBeTruthy();
+    expect(within(avanzadas).getByRole("list", { name: "Frases sugeridas de Tomar pedidos" })).toBeTruthy();
+    expect(within(avanzadas).getAllByLabelText("Tus frases")).toHaveLength(2);
+    expect(within(avanzadas).queryByText(/frases \(mínimo/)).toBeNull();
 
     continuar();
-    expect(screen.getByText("Pregunta 2 de 3")).toBeTruthy();
+    expect(screen.getByText("Pregunta 2 de 2")).toBeTruthy();
     const enLinea = screen.getByRole("checkbox", { name: /Pago en línea/ });
     expect(enLinea.getAttribute("aria-describedby")).toBeTruthy();
     expect(screen.getByText("Necesita Wompi")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Conectar Wompi" }).getAttribute("href")).toBe("/configuracion?seccion=pagos");
-    continuar();
-    expect(screen.getByText("Pregunta 3 de 3")).toBeTruthy();
-    // Una tarjeta de frases por superpoder encendido, con las sugeridas y las propias.
-    expect(screen.getByRole("heading", { level: 3, name: "Tomar pedidos" })).toBeTruthy();
-    expect(screen.getByRole("list", { name: "Frases sugeridas de Tomar pedidos" })).toBeTruthy();
-    expect(screen.getAllByLabelText("Tus frases")).toHaveLength(2);
     listo();
     expect(screen.queryByText(/Faltan/)).toBeNull();
     expect((screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it("sin Comercio (Agenda) son dos preguntas y la de frases dice «¿Así te piden una cita?»", () => {
+  it("sin Comercio (Agenda) es una pregunta y las frases, en avanzadas, dicen «¿Así te piden una cita?»", () => {
     abrir({
       agente: { ...agente, key: "agenda", name: "Tomás", draft: { ...agente.draft, content: { ...BASE, procedures: [{ id: CITA.id, version: "^1.0" }] } } },
       superpoderes: [CITA],
       formasDePago: null,
     });
-    expect(screen.getByText("Dos preguntas. Lo técnico queda para después.")).toBeTruthy();
-    expect(titulosDe(2)).toEqual(["¿Qué hará Tomás por tus clientes?", "¿Así te piden una cita?, pregunta 2 de 2, pendiente"]);
+    expect(screen.getByText("Una pregunta. Lo técnico queda para después.")).toBeTruthy();
+    expect(titulosDe(2)).toEqual(["¿Qué hará Tomás por tus clientes?"]);
+    expect(screen.getByRole("heading", { level: 3, name: "¿Así te piden una cita?" })).toBeTruthy();
     expect(screen.queryByText("¿Cómo te pagan tus clientes?")).toBeNull();
   });
 
@@ -209,7 +212,6 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
       superpoderes: [CITA],
       formasDePago: null,
     });
-    continuar();
     listo();
     const seguir = screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }) as HTMLButtonElement;
     expect(seguir.disabled).toBe(false);
@@ -226,14 +228,13 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /Comprobar transferencias/ }));
     continuar();
     fireEvent.click(screen.getByRole("checkbox", { name: /Transferencia/ }));
-    continuar();
+    listo();
     expect(screen.getByText("Tomar pedidos", { selector: "p" })).toBeTruthy();
     expect(screen.getByText("Contra entrega · Transferencia")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Qué hará Laura por tus clientes?" }));
-    expect(screen.getByText("Pregunta 1 de 3")).toBeTruthy();
+    expect(screen.getByText("Pregunta 1 de 2")).toBeTruthy();
     expect((screen.getByRole("checkbox", { name: /Comprobar transferencias/ }) as HTMLInputElement).checked).toBe(false);
     expect(document.activeElement?.textContent).toBe("¿Qué hará Laura por tus clientes?");
-    expect(titulosDe(2)[2]).toBe("¿Así te escriben tus clientes?, pregunta 3 de 3, pendiente");
     // Al seguir, la de pagos se abre con lo que ya había elegido.
     continuar();
     expect((screen.getByRole("checkbox", { name: /Transferencia/ }) as HTMLInputElement).checked).toBe(true);
@@ -242,14 +243,13 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(screen.getByText(/2 cambios/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Usar lo recomendado/ }));
     expect((screen.getByRole("checkbox", { name: /Comprobar transferencias/ }) as HTMLInputElement).checked).toBe(true);
-    expect(screen.queryByText(/cambios?$/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
   });
 
   it("al seguir guarda las formas de pago y el borrador con la frase propia, sin tocar las tools HTTP", async () => {
     abrir();
     continuar();
     fireEvent.click(screen.getByRole("checkbox", { name: /Transferencia/ }));
-    continuar();
     const [caja] = screen.getAllByLabelText("Tus frases");
     fireEvent.change(caja, { target: { value: "me lo traen al trabajo" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Agregar frase" })[0]);
@@ -257,7 +257,6 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     const celular = screen.getByRole("region", { name: "Vista previa del agente en el celular" });
     expect(within(celular).getByRole("button", { name: "me lo traen al trabajo" })).toBeTruthy();
     listo();
-    expect(screen.getByText("Frases sugeridas y 1 tuya")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }));
     await waitFor(() => expect(screen.getAllByText("Paso 3 de 5 · Datos del cliente").length).toBeGreaterThan(0));
 
@@ -278,7 +277,6 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
 
   it("si no cambian las formas de pago no las vuelve a guardar, y suma la frase escrita sin agregar", async () => {
     abrir();
-    continuar();
     continuar();
     fireEvent.change(screen.getAllByLabelText("Tus frases")[1], { target: { value: "ya consigné" } });
     listo();
@@ -303,10 +301,9 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     abrir({ formasDePago: formasDesde(CON_WOMPI, ["t-ce"]) });
     continuar();
     fireEvent.click(screen.getByRole("checkbox", { name: /Pago en línea/ }));
-    continuar();
     listo();
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }));
-    await waitFor(() => expect(screen.getByText("Pregunta 2 de 3")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Pregunta 2 de 2")).toBeTruthy());
     expect(screen.getAllByText("No pudimos guardar las formas de pago.").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Paso 2 de 5 · Habilidades").length).toBeGreaterThan(0);
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/draft"))).toBe(false);
@@ -350,13 +347,12 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     abrir({ modo: "bienvenida", bienvenida });
     expect(screen.getByRole("heading", { level: 2, name: "¿Qué hará Laura por tus clientes?" })).toBeTruthy();
     continuar();
-    continuar();
     listo();
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }));
     await waitFor(() => expect(bienvenida.avanzar).toHaveBeenCalledWith(3));
     fireEvent.click(screen.getByRole("button", { name: /Atrás/ }));
     expect(screen.getAllByText("Paso 2 de 5 · Habilidades").length).toBeGreaterThan(0);
-    expect(screen.queryByText(/^Pregunta \d de 3$/)).toBeNull();
+    expect(screen.queryByText(/^Pregunta \d de 2$/)).toBeNull();
     expect(screen.getByRole("button", { name: "Cambiar: ¿Cómo te pagan tus clientes?" })).toBeTruthy();
   });
 
@@ -377,9 +373,8 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
       terminando: false,
     };
     abrir({ modo: "bienvenida", bienvenida, requisitos });
-    const aviso = screen.getByText("Para que funcione del todo").closest("[role=status]") as HTMLElement;
-    expect(within(aviso).queryByRole("link")).toBeNull();
-    expect(within(aviso).getByText("Lo haces después en Comercio › Productos.")).toBeTruthy();
+    // HU-UX-34: lo que falta ya no se avisa en la estación 2 (va a la lista de pendientes de la 5).
+    expect(screen.queryByText("Para que funcione del todo")).toBeNull();
     expect(screen.queryByRole("link", { name: "Cambiar el horario en Personalizar" })).toBeNull();
     const horario = screen.getByText(/^Atiende en el horario del negocio: .* Lo cambias después en Personalizar\.$/).textContent ?? "";
     // Sin punto doble cuando el horario termina en «p. m.».
@@ -390,9 +385,10 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     cleanup();
     // En Nuevo agente los enlaces se quedan.
     abrir({ requisitos });
-    const enNuevo = screen.getByText("Para que funcione del todo").closest("[role=status]") as HTMLElement;
-    expect(within(enNuevo).getByRole("link", { name: "Cargar productos" }).getAttribute("href")).toBe("/comercio/productos");
+    expect(screen.queryByText("Para que funcione del todo")).toBeNull();
     expect(screen.getByRole("link", { name: "Cambiar el horario en Personalizar" })).toBeTruthy();
+    continuar();
+    expect(screen.getByRole("link", { name: "Conectar Wompi" }).getAttribute("href")).toBe("/configuracion?seccion=pagos");
   });
 
   it("sin violaciones graves de axe en cada pregunta, con «Opciones avanzadas» abierta", async () => {
@@ -400,7 +396,6 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(await violacionesGraves(container)).toEqual([]);
     continuar();
     expect(await violacionesGraves(container)).toEqual([]);
-    continuar();
     (screen.getByText("Opciones avanzadas").closest("details") as HTMLDetailsElement).open = true;
     expect(await violacionesGraves(container)).toEqual([]);
   });

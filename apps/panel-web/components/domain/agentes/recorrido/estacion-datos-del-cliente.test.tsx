@@ -154,142 +154,124 @@ const cuerpoDelPut = () => {
   return put ? JSON.parse(put[1].body) : null;
 };
 
-describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29)", () => {
-  it("en Ventas empieza por «¿Cómo entregas los pedidos?» y sigue con una pregunta por entrega y la de recordar", async () => {
+const avanzadas = () => {
+  const d = screen.getByText("Opciones avanzadas").closest("details") as HTMLDetailsElement;
+  d.open = true;
+  return d;
+};
+
+describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-34)", () => {
+  it("en Ventas el camino es solo «¿Cómo entregas los pedidos?»: los datos y «Recuerda» van en avanzadas", async () => {
     const { container } = abrir();
     expect(screen.getByRole("heading", { level: 1, name: "¿Qué datos pide Laura?" })).toBeTruthy();
-    expect(titulos()).toEqual([
-      "¿Cómo entregas los pedidos?",
-      "A domicilio · ¿Qué datos pide?, pregunta 2 de 4, pendiente",
-      "Recoger en tienda · ¿Qué datos pide?, pregunta 3 de 4, pendiente",
-      "¿Recuerda a quien ya te escribió?, pregunta 4 de 4, pendiente",
-    ]);
+    expect(titulos()).toEqual(["¿Cómo entregas los pedidos?"]);
     expect(entrega(/A domicilio/).checked).toBe(true);
     expect(entrega(/Recoger en tienda/).checked).toBe(true);
-    expect(screen.getByText("Faltan 4 preguntas")).toBeTruthy();
-    expect(seguir().disabled).toBe(true);
-    // Salen de la estación (dueño, 2026-11-26): atajos, datos de cada superpoder y «Restablecer».
+    expect(screen.queryByText("¿Recuerda a quien ya te escribió?, pregunta 2 de 2, pendiente")).toBeNull();
     expect(screen.queryByRole("radiogroup", { name: "Cuánto pregunta" })).toBeNull();
-    expect(screen.queryByText("Lo justo")).toBeNull();
-    expect(screen.queryByText("Datos que exige cada superpoder")).toBeNull();
     expect(screen.queryByRole("button", { name: /Restablecer/ })).toBeNull();
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
-  it("con solo «Recoger en tienda» no aparece la pregunta de «A domicilio», y sin ninguna no deja seguir", () => {
+  it("con solo «Recoger en tienda» no aparece la de «A domicilio» en avanzadas, y sin ninguna no deja seguir", () => {
     abrir();
     fireEvent.click(entrega(/A domicilio/));
-    expect(titulos()).toEqual([
-      "¿Cómo entregas los pedidos?",
-      "Recoger en tienda · ¿Qué datos pide?, pregunta 2 de 3, pendiente",
-      "¿Recuerda a quien ya te escribió?, pregunta 3 de 3, pendiente",
-    ]);
+    const d = avanzadas();
+    expect(within(d).getByRole("heading", { name: "Recoger en tienda · ¿Qué datos pide?" })).toBeTruthy();
+    expect(within(d).queryByRole("heading", { name: "A domicilio · ¿Qué datos pide?" })).toBeNull();
     fireEvent.click(entrega(/Recoger en tienda/));
     expect(screen.getByRole("alert").textContent).toContain("Marca al menos una");
-    expect((screen.getByRole("button", { name: "Continuar" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(entrega(/Recoger en tienda/));
-    continuar();
-    expect(screen.getByRole("heading", { level: 2, name: "Recoger en tienda · ¿Qué datos pide?" })).toBeTruthy();
-    expect(screen.queryByText(/A domicilio · ¿Qué datos pide\?/)).toBeNull();
+    expect(seguir().disabled).toBe(true);
   });
 
-  it("los niveles son Siempre, Si se puede y No; lo que exige el sistema va con candado; se envía como requerido", async () => {
+  it("en avanzadas: los niveles son Siempre, Si se puede y No; lo que exige el sistema va con candado; se envía como requerido", async () => {
     abrir();
-    continuar();
-    const grupo = screen.getByRole("group", { name: "Nombre completo: cuándo lo pide" });
+    const d = avanzadas();
+    const grupo = within(d).getAllByRole("group", { name: "Nombre completo: cuándo lo pide" })[0];
     expect(within(grupo).getAllByRole("button").map((b) => b.textContent)).toEqual(["Siempre", "Si se puede", "No"]);
-    expect(nivel("Nombre completo", "Siempre").getAttribute("aria-pressed")).toBe("true");
+    expect(within(grupo).getByRole("button", { name: "Siempre" }).getAttribute("aria-pressed")).toBe("true");
     // La dirección no es ajustable: candado, «Necesario para…» y sin control.
     expect(screen.queryByRole("group", { name: "Dirección: cuándo lo pide" })).toBeNull();
-    expect(screen.getByText("Necesario para pedido a domicilio.")).toBeTruthy();
-    fireEvent.click(nivel("Correo", "Siempre"));
-    continuar();
-    // La respondida resume lo elegido.
-    expect(screen.getByText("Siempre: nombre completo, dirección y correo")).toBeTruthy();
-    fireEvent.click(nivel("Correo", "Si se puede"));
-    continuar();
+    expect(within(d).getByText("Necesario para pedido a domicilio.")).toBeTruthy();
+    expect(within(d).getByText(/Ya aplicado:/)).toBeTruthy();
+    // Correo de la entrega a domicilio (el primero) a «Siempre».
+    fireEvent.click(within(within(d).getAllByRole("group", { name: "Correo: cuándo lo pide" })[0]).getByRole("button", { name: "Siempre" }));
+    fireEvent.click(within(within(d).getAllByRole("group", { name: "Correo: cuándo lo pide" })[1]).getByRole("button", { name: "Si se puede" }));
     listo();
     fireEvent.click(seguir());
     await waitFor(() => expect(cuerpoDelPut()).not.toBeNull());
     expect(cuerpoDelPut()).toEqual({
       politica: { "ventas.pedido_domicilio": { email: "requerido" }, "ventas.pedido_retiro": { email: "recomendado" } },
-      herramientas_del_agente: false,
+      herramientas_del_agente: true,
       metodos_entrega: ["domicilio", "recoger_en_tienda"],
     });
   });
 
-  it("al apagar «A domicilio» su pregunta desaparece y su política se conserva, también en lo que se envía", async () => {
+  it("al apagar «A domicilio» su política se conserva, también en lo que se envía", async () => {
     abrir();
-    continuar();
-    fireEvent.click(nivel("Correo", "Si se puede"));
-    continuar();
-    // Vuelve a la primera y apaga «A domicilio».
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Cómo entregas los pedidos?" }));
+    let d = avanzadas();
+    fireEvent.click(within(within(d).getAllByRole("group", { name: "Correo: cuándo lo pide" })[0]).getByRole("button", { name: "Si se puede" }));
     fireEvent.click(entrega(/A domicilio/));
-    expect(screen.queryByText(/A domicilio · ¿Qué datos pide\?/)).toBeNull();
+    d = avanzadas();
+    expect(within(d).queryByRole("heading", { name: "A domicilio · ¿Qué datos pide?" })).toBeNull();
     // Al encenderla otra vez, vuelve con lo ajustado.
     fireEvent.click(entrega(/A domicilio/));
-    continuar();
-    expect(screen.getByRole("heading", { level: 2, name: "A domicilio · ¿Qué datos pide?" })).toBeTruthy();
-    expect(nivel("Correo", "Si se puede").getAttribute("aria-pressed")).toBe("true");
+    d = avanzadas();
+    expect(within(within(d).getAllByRole("group", { name: "Correo: cuándo lo pide" })[0]).getByRole("button", { name: "Si se puede" }).getAttribute("aria-pressed")).toBe("true");
     // Apagada, se guarda igual con su ajuste.
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Cómo entregas los pedidos?" }));
     fireEvent.click(entrega(/A domicilio/));
-    continuar();
-    continuar();
     listo();
     fireEvent.click(seguir());
     await waitFor(() => expect(cuerpoDelPut()).not.toBeNull());
     expect(cuerpoDelPut()).toEqual({
       politica: { "ventas.pedido_domicilio": { email: "recomendado" }, "ventas.pedido_retiro": {} },
-      herramientas_del_agente: false,
+      herramientas_del_agente: true,
       metodos_entrega: ["recoger_en_tienda"],
     });
   });
 
-  it("en Agenda la pregunta es «¿Qué datos pide para agendar una cita?», sin la de entregas", () => {
+  it("en Agenda los datos para agendar siguen en el camino, sin la de entregas; «Recuerda» va en avanzadas", () => {
     abrir({ agente: { ...agente, key: "agenda", name: "Tomás" }, datosCliente: DE_AGENDA });
-    expect(titulos()).toEqual([
-      "¿Qué datos pide para agendar una cita?",
-      "¿Recuerda a quien ya te escribió?, pregunta 2 de 2, pendiente",
-    ]);
+    expect(titulos()).toEqual(["¿Qué datos pide para agendar una cita?"]);
     expect(screen.queryByText("¿Cómo entregas los pedidos?")).toBeNull();
     expect(screen.getByText("Necesario para agendar una cita.")).toBeTruthy();
-    expect(screen.getByText("Cada operación pide sus propios datos. Viene con lo justo, como lo recomienda SolversHub.")).toBeTruthy();
+    expect(within(avanzadas()).getByRole("radio", { name: /Sí, que lo recuerde/ })).toBeTruthy();
   });
 
-  it("«Sí, que lo recuerde» guarda herramientas_del_agente=true", async () => {
+  it("«Recuerda» arranca en Sí en un agente nuevo y, si elige «No por ahora», no hay nada que guardar", async () => {
     abrir({ agente: { ...agente, key: "agenda", name: "Tomás" }, datosCliente: DE_AGENDA });
-    continuar();
-    fireEvent.click(screen.getByRole("radio", { name: /Sí, que lo recuerde/ }));
+    const d = avanzadas();
+    expect((within(d).getByRole("radio", { name: /Sí, que lo recuerde/ }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(d).getByRole("radio", { name: /No por ahora/ }));
     listo();
-    expect(screen.getByText("Sí, consulta sus datos e historial")).toBeTruthy();
-    expect(seguir().disabled).toBe(false);
+    fireEvent.click(seguir());
+    // La API ya traía false: no se llama a `PUT /datos-cliente`.
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(0));
+    expect(cuerpoDelPut()).toBeNull();
+  });
+
+  it("con «Recuerda» en Sí (por defecto) se guarda herramientas_del_agente=true aunque la API traiga false", async () => {
+    abrir({ agente: { ...agente, key: "agenda", name: "Tomás" }, datosCliente: DE_AGENDA });
+    listo();
     fireEvent.click(seguir());
     await waitFor(() => expect(cuerpoDelPut()).not.toBeNull());
     expect(cuerpoDelPut().herramientas_del_agente).toBe(true);
   });
 
-  it("«Usar lo recomendado» vuelve los niveles, las entregas y la memoria a lo recomendado", () => {
+  it("«Usar lo recomendado» vuelve los niveles y las entregas a lo recomendado", () => {
     abrir();
     fireEvent.click(entrega(/A domicilio/));
-    continuar();
-    fireEvent.click(nivel("Correo", "Siempre"));
-    expect(screen.getByText(/2 cambios/)).toBeTruthy();
+    expect(screen.getByText(/1 cambio/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Usar lo recomendado" }));
     expect(screen.queryByRole("button", { name: "Usar lo recomendado" })).toBeNull();
-    // Con otras entregas se vuelve a la primera pregunta.
-    expect(screen.getByText("Pregunta 1 de 4")).toBeTruthy();
     expect(entrega(/A domicilio/).checked).toBe(true);
   });
 
-  it("en «Opciones avanzadas» va solo el aviso de datos: en Nuevo agente con enlace a Configuración", () => {
+  it("en «Opciones avanzadas» va el aviso de datos: en Nuevo agente con enlace a Configuración", () => {
     abrir();
-    const avanzadas = screen.getByText("Opciones avanzadas").closest("details") as HTMLDetailsElement;
-    expect(within(avanzadas).getByText("El aviso de tratamiento de datos.")).toBeTruthy();
-    avanzadas.open = true;
-    expect(within(avanzadas).getByText(/Apagado. El texto es un borrador sin revisión legal./)).toBeTruthy();
-    expect(within(avanzadas).getByRole("link", { name: /Cambiar el aviso/ }).getAttribute("href")).toBe("/configuracion?seccion=datos-cliente");
+    const d = avanzadas();
+    expect(within(d).getByText(/Apagado. El texto es un borrador sin revisión legal./)).toBeTruthy();
+    expect(within(d).getByRole("link", { name: /Cambiar el aviso/ }).getAttribute("href")).toBe("/configuracion?seccion=datos-cliente");
   });
 
   it("en la bienvenida el aviso va como texto, sin enlace, porque el panel no se abre hasta terminar", () => {
@@ -306,15 +288,16 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29)", () =
       terminando: false,
     };
     abrir({ modo: "bienvenida", bienvenida, avisoDeDatos: { ...AVISO, activo: true } });
-    const avanzadas = screen.getByText("Opciones avanzadas").closest("details") as HTMLDetailsElement;
-    avanzadas.open = true;
-    expect(within(avanzadas).getByText(/Activo: el agente lo muestra antes de pedir datos personales. Lo cambias después en Configuración./)).toBeTruthy();
-    expect(within(avanzadas).queryByRole("link")).toBeNull();
+    const d = avanzadas();
+    expect(within(d).getByText(/Activo: el agente lo muestra antes de pedir datos personales. Lo cambias después en Configuración./)).toBeTruthy();
+    expect(within(d).queryByRole("link")).toBeNull();
   });
 
-  it("sin el aviso no hay «Opciones avanzadas»", () => {
+  it("sin el aviso, «Opciones avanzadas» sigue con los datos por entrega y «Recuerda»", () => {
     abrir({ avisoDeDatos: null });
-    expect(screen.queryByText("Opciones avanzadas")).toBeNull();
+    const d = avanzadas();
+    expect(within(d).queryByText(/Apagado|Activo/)).toBeNull();
+    expect(within(d).getByRole("radio", { name: /Sí, que lo recuerde/ })).toBeTruthy();
   });
 
   it("Personalizar sigue con su paso de hoy: atajos, interruptores y «Restablecer»", () => {
