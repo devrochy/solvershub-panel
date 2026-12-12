@@ -2,12 +2,15 @@ import {
   AlertTriangle,
   Briefcase,
   Building2,
+  MapPinned,
   CalendarDays,
   CircleUser,
   Coins,
   CreditCard,
   FlaskConical,
   Gauge,
+  House,
+  Inbox,
   type LucideIcon,
   Network,
   HandCoins,
@@ -215,6 +218,17 @@ export const NAV_GROUPS: NavGroupDef[] = [
           { section: "pack_invoicing:config", label: "Configuración", href: "/facturacion/configuracion", icon: Settings, ready: true, oculta: true },
         ],
         { pack: "pack_invoicing" },
+      ),
+      // HU-INMO-11 (SPEC-28): inventario y captaciones de la inmobiliaria. Secciones del pack (ADR-0063): un
+      // colaborador sin concesión no las ve; el asesor entra a Captaciones y ve solo las suyas.
+      entrada(
+        "Inmobiliaria",
+        House,
+        [
+          { section: "pack_inmobiliario:inventario", label: "Inventario", href: "/inmobiliario/inventario", icon: MapPinned, ready: true },
+          { section: "pack_inmobiliario:captaciones", label: "Captaciones", href: "/inmobiliario/captaciones", icon: Inbox, ready: true },
+        ],
+        { pack: "pack_inmobiliario" },
       ),
       entrada(
         "Cobranza",

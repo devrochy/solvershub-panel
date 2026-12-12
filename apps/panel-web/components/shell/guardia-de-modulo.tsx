@@ -17,6 +17,7 @@ const INCLUYE: Record<string, string[]> = {
   pack_commerce: ["Pedidos y productos", "Promociones y aliados", "Clientes con datos de ventas"],
   pack_calendar: ["Citas y agenda del equipo", "Horarios y bloqueos", "Clientes que agendan"],
   pack_cobranza: ["Carteras y cobros", "Promesas de pago", "Reportes de recaudo"],
+  pack_inmobiliario: ["Inventario de inmuebles con mapa y fotos", "Importación desde Excel o CSV", "Captaciones por validar"],
   pack_subscriptions: ["Suscripciones y planes", "Pagos recurrentes", "Clientes suscritos"],
 };
 
