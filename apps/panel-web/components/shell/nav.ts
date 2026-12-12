@@ -227,6 +227,7 @@ export const NAV_GROUPS: NavGroupDef[] = [
         [
           { section: "pack_inmobiliario:inventario", label: "Inventario", href: "/inmobiliario/inventario", icon: MapPinned, ready: true },
           { section: "pack_inmobiliario:captaciones", label: "Captaciones", href: "/inmobiliario/captaciones", icon: Inbox, ready: true },
+          { section: "pack_inmobiliario:contratos", label: "Contratos", href: "/inmobiliario/contratos", icon: FileText, ready: true },
         ],
         { pack: "pack_inmobiliario" },
       ),
