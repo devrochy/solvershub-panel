@@ -144,10 +144,10 @@ export function preguntasDeHabilidades({
             {formas.forms.some((f) => f.method === "pago_en_linea") && !formas.pago_en_linea_disponible && (
               <p className="text-sm text-body">
                 Para cobrar con link de pago, conecta Wompi.{" "}
-                {sinEnlaces ? (
-                  "Lo haces después en Configuración › Pagos."
-                ) : onConectarWompi ? (
+                {onConectarWompi ? (
                   <BotonDeAjuste onClick={onConectarWompi}>Conectar Wompi</BotonDeAjuste>
+                ) : sinEnlaces ? (
+                  "Lo haces después en Configuración › Pagos."
                 ) : (
                   <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
                     Conectar Wompi
@@ -186,7 +186,7 @@ export function LineaDelHorario({
     <div className="flex flex-col gap-1">
       <p className="font-display text-base font-semibold text-headline">Horario</p>
       <p className="text-sm text-body">
-        {hrefCambiar && onCambiarDelNegocio && horario?.source !== "agente" ? (
+        {onCambiarDelNegocio && horario?.source !== "agente" ? (
           <>
             {lineaDelHorario(horario, delNegocio)} ·{" "}
             <BotonDeAjuste onClick={onCambiarDelNegocio} ariaLabel="Cambiar el horario del negocio">

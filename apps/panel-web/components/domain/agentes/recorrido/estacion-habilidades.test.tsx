@@ -393,7 +393,7 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(screen.getByRole("button", { name: "Cambiar: ¿Cómo te pagan tus clientes?" })).toBeTruthy();
   });
 
-  it("en la bienvenida lo que se hace después va como texto, sin enlaces que el recorrido no deja abrir", () => {
+  it("en la bienvenida los ajustes también abren el panel lateral, sin enlaces (HU-UX-34, parte 3)", () => {
     const requisitos = [
       { skill: "pack_commerce", kind: "sin_contenido", title: "Aún no hay productos", explanation: "", section: "pack_commerce", content: "catalogo" },
     ] as unknown as Parameters<typeof EditorDeAgente>[0]["requisitos"];
@@ -410,17 +410,16 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
       terminando: false,
     };
     abrir({ modo: "bienvenida", bienvenida, requisitos });
-    // HU-UX-34: lo que falta ya no se avisa en la estación 2 (va a la lista de pendientes de la 5).
+    // Lo que falta ya no se avisa en la estación 2 (va a la lista de pendientes de la 5).
     expect(screen.queryByText("Para que funcione del todo")).toBeNull();
     expect(screen.queryByRole("link", { name: "Cambiar el horario en Personalizar" })).toBeNull();
-    const horario = screen.getByText(/^Atiende en el horario del negocio: .* Lo cambias después en Personalizar\.$/).textContent ?? "";
-    // Sin punto doble cuando el horario termina en «p. m.».
-    expect(horario).not.toContain("..");
+    expect(screen.getByRole("button", { name: "Cambiar el horario del negocio" })).toBeTruthy();
     continuar();
     expect(screen.queryByRole("link", { name: "Conectar Wompi" })).toBeNull();
-    expect(screen.getByText(/Lo haces después en Configuración › Pagos\./)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Conectar Wompi" })).toBeTruthy();
+    expect(screen.queryByText(/Lo haces después en Configuración › Pagos\./)).toBeNull();
     cleanup();
-    // En Nuevo agente los ajustes abren el panel lateral.
+    // En Nuevo agente, lo mismo.
     abrir({ requisitos });
     expect(screen.queryByText("Para que funcione del todo")).toBeNull();
     expect(screen.getByRole("button", { name: "Cambiar el horario del negocio" })).toBeTruthy();

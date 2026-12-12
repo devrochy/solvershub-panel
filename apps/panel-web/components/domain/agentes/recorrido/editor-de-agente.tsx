@@ -95,7 +95,6 @@ import { AjustesDeDatos, AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } f
 import { useDatosParaProbar } from "@/components/domain/agentes/recorrido/preguntas-de-datos-para-probar";
 import { LO_DEL_TIPO } from "@/lib/carga-de-prueba";
 import { ListaDePreguntas, textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
-import { AvisoDeRequisitos } from "@/components/domain/aviso-de-requisitos";
 import { ResumenDeEstaciones } from "@/components/domain/agentes/recorrido/resumen-de-estaciones";
 import type { EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
 import { TIPOS_DE_NEGOCIO } from "@/lib/onboarding";
@@ -113,6 +112,8 @@ import { useChatDePrueba } from "@/lib/use-chat-de-prueba";
 import { semaforo } from "@/lib/listo-para-responder";
 import { PanelDeAjuste, cargarAjuste, type Ajuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import { negocioDesdeIdentidad } from "@/lib/agentes-editor";
+import { PendientesAntesDePublicar } from "@/components/domain/agentes/recorrido/pendientes-antes-de-publicar";
+import { pendientesAntesDePublicar, textoDeObligatorios } from "@/lib/pendientes-antes-de-publicar";
 import type { NivelIa } from "@/lib/nivel-ia";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
@@ -1003,7 +1004,7 @@ export function EditorDeAgente({
     soloLectura: !puedeEditar,
     // En la bienvenida el panel no se abre hasta terminar: lo que se hace después va como texto (dueño, 2026-11-26).
     sinEnlaces: enBienvenida,
-    onConectarWompi: enBienvenida ? undefined : () => setAjuste("pagos"),
+    onConectarWompi: () => setAjuste("pagos"),
   });
   const faltanDeLaEstacion2 = preguntasDeLaEstacion2.length - Math.min(abiertaDeHabilidades, preguntasDeLaEstacion2.length);
   const cambiosDeLaEstacion2 =
@@ -1064,7 +1065,7 @@ export function EditorDeAgente({
           horario={horarioDelAgente}
           delNegocio={negocio.horario}
           hrefCambiar={enBienvenida ? undefined : rutaDePersonalizar(agente.id, { paso: "reglas" })}
-          onCambiarDelNegocio={enBienvenida ? undefined : () => setAjuste("horario")}
+          onCambiarDelNegocio={() => setAjuste("horario")}
         />
       </OpcionesAvanzadas>
     </div>
@@ -1123,7 +1124,7 @@ export function EditorDeAgente({
             onHerramientas={cambiarHerramientas}
           />
         </fieldset>
-        {avisoDeDatos && <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} onCambiar={enBienvenida ? undefined : () => setAjuste("aviso-datos")} />}
+        {avisoDeDatos && <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} onCambiar={() => setAjuste("aviso-datos")} />}
       </OpcionesAvanzadas>
     </div>
   ) : (
@@ -1142,9 +1143,12 @@ export function EditorDeAgente({
         ...PASOS_DE_LA_BIENVENIDA.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) })),
       ]
     : PASOS_DE_LA_CREACION.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) }));
+  // HU-UX-34 (parte 3): lo pendiente en un solo lugar; lo obligatorio desactiva «Publicar» (solo en el panel).
+  const pendientesDePublicar = pendientesAntesDePublicar(requisitos, formas, formasElegidas);
+  const obligatorios = pendientesDePublicar.obligatorios.length;
   const preguntasDeLaEstacion5 = preguntasDeRevisar({
     nombre: nombreEnLaRuta,
-    pendientes: requisitos.length + fueraDeLaRuta.length,
+    pendientes: pendientesDePublicar.opcionales.length + fueraDeLaRuta.length,
     revision: (
       <div className="flex flex-col gap-4">
         {creacionRapida && (
@@ -1161,16 +1165,7 @@ export function EditorDeAgente({
           estaciones={estacionesHechas}
           onEditar={(id) => (id === "negocio" ? bienvenida?.volverA(1) : irA(id))}
         />
-        <AvisoDeRequisitos
-          requisitos={requisitos}
-          titulo="Queda por configurar después"
-          bajada={
-            enBienvenida
-              ? `${nombreEnLaRuta} ya puede responder. Esto lo haces después de terminar.`
-              : `${nombreEnLaRuta} ya puede responder. Esto lo haces ahora o después.`
-          }
-          sinEnlaces={enBienvenida}
-        />
+        <PendientesAntesDePublicar pendientes={pendientesDePublicar} onAbrir={setAjuste} />
         {fueraDeLaRuta.length > 0 && (
           <p role="alert" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
             Hay algo por revisar en {fueraDeLaRuta.map((p) => `«${PASOS.find((x) => x.id === p)?.titulo ?? p}»`).join(", ")}.{" "}
@@ -1186,7 +1181,7 @@ export function EditorDeAgente({
             )}
           </p>
         )}
-        {requisitos.length === 0 && fueraDeLaRuta.length === 0 && (
+        {pendientesDePublicar.obligatorios.length + pendientesDePublicar.opcionales.length === 0 && fueraDeLaRuta.length === 0 && (
           <p className="text-sm text-body">No queda nada por configurar: {nombreEnLaRuta} ya puede atender.</p>
         )}
       </div>
@@ -1259,7 +1254,7 @@ export function EditorDeAgente({
           nivel={nivelIa}
           incluyeAvanzado={incluyeAvanzado}
           hrefCambiar={enBienvenida ? undefined : `/agentes/${agente.id}?tab=consumo`}
-          onCambiar={enBienvenida ? undefined : () => setAjuste("nivel-ia")}
+          onCambiar={() => setAjuste("nivel-ia")}
         />
       </OpcionesAvanzadas>
     </div>
@@ -1684,7 +1679,9 @@ export function EditorDeAgente({
                     ? "Publicado"
                     : faltanDeLaEstacion5 > 0
                       ? textoDeFaltan(faltanDeLaEstacion5)
-                      : "Listo para publicar"
+                      : obligatorios > 0
+                        ? textoDeObligatorios(obligatorios)
+                        : "Listo para publicar"
                   : undefined
         }
         terminado={Boolean(alPublicar)}
@@ -1744,7 +1741,7 @@ export function EditorDeAgente({
                 texto: `Publicar a ${nombreVisible || "tu agente"}`,
                 onClick: () => void bienvenida.terminar(),
                 cargando: bienvenida.terminando,
-                deshabilitado: !bienvenida.probado || bienvenida.terminando || faltanDeLaEstacion5 > 0,
+                deshabilitado: !bienvenida.probado || bienvenida.terminando || faltanDeLaEstacion5 > 0 || obligatorios > 0,
               }
             : ultimo && creacionRapida
             ? puedeEditar
@@ -1757,7 +1754,8 @@ export function EditorDeAgente({
                     guardarAccion.pending ||
                     datosAccion.pending ||
                     destinos.length === 0 ||
-                    faltanDeLaEstacion5 > 0,
+                    faltanDeLaEstacion5 > 0 ||
+                    obligatorios > 0,
                 }
               : undefined
             : ultimo

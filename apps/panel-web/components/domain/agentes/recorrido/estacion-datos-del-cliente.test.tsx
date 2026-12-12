@@ -273,7 +273,7 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
     expect(within(d).queryByRole("link")).toBeNull();
   });
 
-  it("en la bienvenida el aviso va como texto, sin enlace, porque el panel no se abre hasta terminar", () => {
+  it("en la bienvenida el aviso también se cambia en el panel lateral, sin enlace (HU-UX-34, parte 3)", () => {
     const bienvenida = {
       pasosDelNegocio: [{ id: "negocio-negocio", titulo: "Tu negocio" }],
       volverA: vi.fn(),
@@ -288,7 +288,8 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
     };
     abrir({ modo: "bienvenida", bienvenida, avisoDeDatos: { ...AVISO, activo: true } });
     const d = avanzadas();
-    expect(within(d).getByText(/Activo: el agente lo muestra antes de pedir datos personales. Lo cambias después en Configuración./)).toBeTruthy();
+    expect(within(d).getByText(/Activo: el agente lo muestra antes de pedir datos personales./)).toBeTruthy();
+    expect(within(d).getByRole("button", { name: "Cambiar el aviso de tratamiento de datos" })).toBeTruthy();
     expect(within(d).queryByRole("link")).toBeNull();
   });
 

@@ -6,6 +6,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { EditorDeAgente, type BienvenidaDelEditor } from "@/components/domain/agentes/recorrido/editor-de-agente";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { AgentDetail, LlmModelCatalog, PublishTarget, Superpower } from "@/lib/api/types";
+import { formasDesde } from "@/lib/formas-de-pago";
+import type { TipoDePago } from "@/lib/tipos-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
@@ -345,11 +347,11 @@ describe("estación 5: opciones avanzadas", () => {
     expect(screen.getByText("Tu plan incluye Estándar y Avanzado.")).toBeTruthy();
   });
 
-  it("en la bienvenida «Cambiar» va como texto, sin enlace", () => {
+  it("en la bienvenida «Cambiar» abre el panel lateral del nivel, sin enlace", () => {
     render(<Bienvenida />);
     const nivel = screen.getByRole("heading", { name: "Nivel de IA" }).parentElement as HTMLElement;
     expect(within(nivel).queryByRole("link")).toBeNull();
-    expect(nivel.textContent).toContain("Lo cambias después en la ficha del agente");
+    expect(within(nivel).getByRole("button", { name: "Cambiar" })).toBeTruthy();
   });
 });
 
@@ -372,5 +374,97 @@ describe("estación 5: publicar", () => {
     expect(screen.queryByRole("button", { name: "Guardar como borrador" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Ir a la ficha de Tomás" }));
     expect(push).toHaveBeenCalledWith(`/agentes/${ID}`);
+  });
+});
+
+/** HU-UX-34 (parte 3): lo pendiente en un solo lugar y lo obligatorio que desactiva «Publicar». */
+const tipo = (id: string, kind: TipoDePago["kind"], nombre: string, extra: Partial<TipoDePago> = {}): TipoDePago => ({
+  id,
+  kind,
+  nombre,
+  enabled: true,
+  is_default: false,
+  position: 0,
+  instructions: "",
+  config: {},
+  tiene_qr: false,
+  ...extra,
+});
+const CONTRA_ENTREGA = tipo("t-ce", "contra_entrega", "Efectivo contra entrega");
+/** El agente ofrece «Pago en línea», pero el negocio ya apagó ese tipo (se quitó Wompi). */
+const SIN_COBRO_EN_LINEA = formasDesde([CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi", { enabled: false })], ["t-ce", "t-l1"]);
+const CON_COBRO_EN_LINEA = [CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi")];
+
+describe("estación 5: antes de publicar", () => {
+  const llegarAlFinal = () => {
+    continuar();
+    continuar();
+    fireEvent.click(screen.getByRole("button", { name: "Listo" }));
+  };
+  const publicar = () => screen.getByRole("button", { name: "Publicar a Tomás" }) as HTMLButtonElement;
+  const montarPagos = () =>
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (String(url).startsWith("/api/ajustes/pagos")) {
+        return json({
+          tipos: { items: CON_COBRO_EN_LINEA, kinds: [], uso: { usados: 2, limite: 10 } },
+          cuentas: [],
+          seleccion: { personalizada: true, items: CON_COBRO_EN_LINEA },
+          puedeEditar: true,
+          puedeSubirQr: false,
+        });
+      }
+      if (String(url).startsWith("/api/playground")) return init?.method !== "POST" ? json({ turns: [] }) : json({ ok: true });
+      return json({ lockVersion: 2, content: BASE });
+    });
+
+  it("lo opcional se lista plegado, con «Configurar», y no desactiva «Publicar»", () => {
+    const requisitos = [
+      { skill: "pack_commerce", kind: "sin_contenido", title: "Aún no hay productos", explanation: "", section: "pack_commerce", content: "catalogo" },
+    ] as unknown as Parameters<typeof EditorDeAgente>[0]["requisitos"];
+    abrir({ requisitos });
+    expect(screen.getByText("Antes de publicar: 0 obligatorios · 1 opcional")).toBeTruthy();
+    const lista = screen.getByText(/^Antes de publicar:/).closest("details") as HTMLDetailsElement;
+    expect(lista.open).toBe(false);
+    expect(within(lista).getByRole("heading", { name: "Opcional" })).toBeTruthy();
+    expect(within(lista).queryByRole("heading", { name: "Obligatorio para publicar" })).toBeNull();
+    expect(within(lista).getByRole("link", { name: /Configurar/ }).getAttribute("target")).toBe("_blank");
+    llegarAlFinal();
+    expect(publicar().disabled).toBe(false);
+  });
+
+  it("sin pendientes no muestra la línea", () => {
+    abrir();
+    expect(screen.queryByText(/^Antes de publicar:/)).toBeNull();
+  });
+
+  it("si ofrece «Pago en línea» y el negocio ya no lo tiene, «Publicar» queda desactivado y el pie lo dice", () => {
+    abrir({ formasDePago: SIN_COBRO_EN_LINEA });
+    expect(screen.getByText("Antes de publicar: 1 obligatorio · 0 opcionales")).toBeTruthy();
+    const lista = screen.getByText(/^Antes de publicar:/).closest("details") as HTMLDetailsElement;
+    expect(lista.open).toBe(true);
+    expect(within(lista).getByRole("heading", { name: "Obligatorio para publicar" })).toBeTruthy();
+    llegarAlFinal();
+    expect(publicar().disabled).toBe(true);
+    expect(screen.getByText("Publicar necesita 1 cosa obligatoria")).toBeTruthy();
+  });
+
+  it("al configurarlo en el panel lateral, «Publicar» se activa sin recargar", async () => {
+    montarPagos();
+    abrir({ formasDePago: SIN_COBRO_EN_LINEA });
+    const lista = screen.getByText(/^Antes de publicar:/).closest("details") as HTMLDetailsElement;
+    fireEvent.click(within(lista).getByRole("button", { name: /Configurar: Activa un tipo de pago en línea/ }));
+    const panel = await screen.findByRole("dialog", { name: "Pagos" });
+    fireEvent.keyDown(panel, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/^Antes de publicar:/)).toBeNull());
+    llegarAlFinal();
+    expect(publicar().disabled).toBe(false);
+  });
+
+  it("sin pago en línea (tarjeta apagada) no hay obligatorios", () => {
+    abrir({ formasDePago: formasDesde([CONTRA_ENTREGA], ["t-ce"]) });
+    expect(screen.queryByText(/^Antes de publicar:/)).toBeNull();
+    llegarAlFinal();
+    expect(publicar().disabled).toBe(false);
   });
 });
