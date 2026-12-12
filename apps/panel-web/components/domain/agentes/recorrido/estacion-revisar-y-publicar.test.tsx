@@ -432,6 +432,16 @@ describe("estación 5: antes de publicar", () => {
     expect(publicar().disabled).toBe(false);
   });
 
+  it("HU-UX-35: el semáforo no repite lo ámbar; el requisito sale solo en «Antes de publicar»", () => {
+    const requisitos = [
+      { skill: "pack_commerce", kind: "sin_contenido", title: "Aún no hay productos", explanation: "", section: "pack_commerce", content: "catalogo" },
+    ] as unknown as Parameters<typeof EditorDeAgente>[0]["requisitos"];
+    abrir({ requisitos });
+    const lista = screen.getByText(/^Antes de publicar:/).closest("details") as HTMLDetailsElement;
+    expect(within(lista).getAllByText(/Carga tu catálogo/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Carga tu catálogo/)).toHaveLength(within(lista).getAllByText(/Carga tu catálogo/).length);
+  });
+
   it("sin pendientes no muestra la línea", () => {
     abrir();
     expect(screen.queryByText(/^Antes de publicar:/)).toBeNull();
