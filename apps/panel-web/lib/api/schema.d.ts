@@ -11368,6 +11368,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/inmobiliario/oportunidades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_pack_inmobiliario_oportunidades_get"];
+        put?: never;
+        /** Crear */
+        post: operations["crear_api_v1_pack_inmobiliario_oportunidades_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resumen
+         * @description Cuántas oportunidades hay en cada etapa (las columnas del tablero) y cuántas abiertas siguen sin asesor.
+         */
+        get: operations["resumen_api_v1_pack_inmobiliario_oportunidades_resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/{oportunidad_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver */
+        get: operations["ver_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/{oportunidad_id}/etapa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cambiar Etapa */
+        put: operations["cambiar_etapa_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__etapa_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/oportunidades/{oportunidad_id}/asesor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reasignar
+         * @description Reasignar exige escritura en la sección; un colaborador solo alcanza las que son suyas (404 si no).
+         */
+        put: operations["reasignar_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__asesor_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -29391,6 +29483,198 @@ export interface components {
             total: number;
             /** Sin Ubicacion */
             sin_ubicacion: number;
+        };
+        /** AsesorIn */
+        AsesorIn: {
+            /**
+             * Asesor Admin Id
+             * Format: uuid
+             */
+            asesor_admin_id: string;
+        };
+        /** EtapaIn */
+        EtapaIn: {
+            /** Etapa */
+            etapa: string;
+            /** Motivo Perdida */
+            motivo_perdida?: string | null;
+            /** Nota */
+            nota?: string | null;
+        };
+        /** EventoOut */
+        EventoOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Tipo */
+            tipo: string;
+            /** Etapa Antes */
+            etapa_antes: string | null;
+            /** Etapa Despues */
+            etapa_despues: string | null;
+            /** Asesor Antes */
+            asesor_antes: string | null;
+            /** Asesor Despues */
+            asesor_despues: string | null;
+            /** Actor */
+            actor: string;
+            /** Detalle */
+            detalle: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** OportunidadDetalle */
+        OportunidadDetalle: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "compra" | "arriendo" | "captacion";
+            /** Etapa */
+            etapa: string;
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Zona Id */
+            zona_id: string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Motivo Perdida */
+            motivo_perdida: string | null;
+            /**
+             * Ultima Actividad At
+             * Format: date-time
+             */
+            ultima_actividad_at: string;
+            /** Cerrada At */
+            cerrada_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Creada
+             * @default false
+             */
+            creada: boolean;
+            /** Motivo Asignacion */
+            motivo_asignacion?: string | null;
+            /** Eventos */
+            eventos: components["schemas"]["EventoOut"][];
+        };
+        /** OportunidadIn */
+        OportunidadIn: {
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "compra" | "arriendo" | "captacion";
+            /** Inmueble Id */
+            inmueble_id?: string | null;
+            /** Zona Id */
+            zona_id?: string | null;
+            /** Valor Estimado */
+            valor_estimado?: number | string | null;
+        };
+        /** OportunidadOut */
+        OportunidadOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "compra" | "arriendo" | "captacion";
+            /** Etapa */
+            etapa: string;
+            /** Inmueble Id */
+            inmueble_id: string | null;
+            /** Zona Id */
+            zona_id: string | null;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Motivo Perdida */
+            motivo_perdida: string | null;
+            /**
+             * Ultima Actividad At
+             * Format: date-time
+             */
+            ultima_actividad_at: string;
+            /** Cerrada At */
+            cerrada_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Creada
+             * @default false
+             */
+            creada: boolean;
+            /** Motivo Asignacion */
+            motivo_asignacion?: string | null;
+        };
+        /** Page[OportunidadOut] */
+        Page_OportunidadOut_: {
+            /** Items */
+            items: components["schemas"]["OportunidadOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Has More */
+            has_more: boolean;
+        };
+        /** ResumenEtapa */
+        ResumenEtapa: {
+            /** Etapa */
+            etapa: string;
+            /** Total */
+            total: number;
+        };
+        /** ResumenOut */
+        ResumenOut: {
+            /** Etapas */
+            etapas: components["schemas"]["ResumenEtapa"][];
+            /** Sin Asesor */
+            sin_asesor: number;
         };
     };
     responses: never;
@@ -54967,6 +55251,224 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaptacionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_pack_inmobiliario_oportunidades_get: {
+        parameters: {
+            query?: {
+                etapa?: string | null;
+                asesor_admin_id?: string | null;
+                tipo?: ("compra" | "arriendo" | "captacion") | null;
+                abiertas?: boolean;
+                customer_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_OportunidadOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_api_v1_pack_inmobiliario_oportunidades_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OportunidadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resumen_api_v1_pack_inmobiliario_oportunidades_resumen_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                oportunidad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadDetalle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_etapa_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__etapa_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                oportunidad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EtapaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reasignar_api_v1_pack_inmobiliario_oportunidades__oportunidad_id__asesor_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                oportunidad_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AsesorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OportunidadOut"];
                 };
             };
             /** @description Validation Error */
