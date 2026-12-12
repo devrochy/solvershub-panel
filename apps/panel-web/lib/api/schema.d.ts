@@ -11460,6 +11460,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/inmobiliario/contratos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_api_v1_pack_inmobiliario_contratos_get"];
+        put?: never;
+        /** Crear */
+        post: operations["crear_api_v1_pack_inmobiliario_contratos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/{contrato_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver */
+        get: operations["ver_api_v1_pack_inmobiliario_contratos__contrato_id__get"];
+        /**
+         * Editar
+         * @description Solo un borrador se edita.
+         */
+        put: operations["editar_api_v1_pack_inmobiliario_contratos__contrato_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/{contrato_id}/vigente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marcar Vigente
+         * @description Marca el contrato vigente y crea su cobro. Volver a llamarlo sobre uno que quedó sin cobro lo reintenta.
+         */
+        post: operations["marcar_vigente_api_v1_pack_inmobiliario_contratos__contrato_id__vigente_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/{contrato_id}/terminar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terminar */
+        post: operations["terminar_api_v1_pack_inmobiliario_contratos__contrato_id__terminar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -14070,6 +14146,34 @@ export interface components {
              */
             creado: string;
         };
+        /** CargoOut */
+        CargoOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Charge Id
+             * Format: uuid
+             */
+            charge_id: string;
+            /** Periodo */
+            periodo: string;
+            /** Monto */
+            monto: string;
+            /** Moneda */
+            moneda: string;
+            /** Vencimiento */
+            vencimiento: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "pendiente" | "pagado" | "vencido";
+            /** Pagado At */
+            pagado_at: string | null;
+        };
         /** CashAdjustment */
         CashAdjustment: {
             /** Valor Nuevo */
@@ -15454,6 +15558,160 @@ export interface components {
              * @description Solo con acceso a la sección `costs`; si no, null.
              */
             cost_usd: number | null;
+        };
+        /** ContratoDetalle */
+        ContratoDetalle: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /**
+             * Arrendatario Customer Id
+             * Format: uuid
+             */
+            arrendatario_customer_id: string;
+            /** Canon */
+            canon: string;
+            /** Moneda */
+            moneda: string;
+            /** Dia Pago */
+            dia_pago: number;
+            /**
+             * Fecha Inicio
+             * Format: date
+             */
+            fecha_inicio: string;
+            /** Fecha Fin */
+            fecha_fin: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "borrador" | "vigente" | "terminado";
+            /**
+             * Estado Cobro
+             * @enum {string}
+             */
+            estado_cobro: "sin_suscripcion" | "al_dia" | "pendiente" | "en_mora";
+            /** Suscripcion Id */
+            suscripcion_id: string | null;
+            /** Referencia */
+            referencia: string | null;
+            /** Vigente At */
+            vigente_at: string | null;
+            /** Terminado At */
+            terminado_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Cargos */
+            cargos: components["schemas"]["CargoOut"][];
+        };
+        /** ContratoEdicion */
+        ContratoEdicion: {
+            /** Arrendatario Customer Id */
+            arrendatario_customer_id?: string | null;
+            /** Canon */
+            canon?: number | string | null;
+            /** Dia Pago */
+            dia_pago?: number | null;
+            /** Fecha Inicio */
+            fecha_inicio?: string | null;
+            /** Fecha Fin */
+            fecha_fin?: string | null;
+            /** Moneda */
+            moneda?: string | null;
+        };
+        /** ContratoIn */
+        ContratoIn: {
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /**
+             * Arrendatario Customer Id
+             * Format: uuid
+             */
+            arrendatario_customer_id: string;
+            /** Canon */
+            canon: number | string;
+            /** Dia Pago */
+            dia_pago: number;
+            /**
+             * Fecha Inicio
+             * Format: date
+             */
+            fecha_inicio: string;
+            /** Fecha Fin */
+            fecha_fin?: string | null;
+            /**
+             * Moneda
+             * @default COP
+             */
+            moneda: string;
+        };
+        /** ContratoOut */
+        ContratoOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /**
+             * Arrendatario Customer Id
+             * Format: uuid
+             */
+            arrendatario_customer_id: string;
+            /** Canon */
+            canon: string;
+            /** Moneda */
+            moneda: string;
+            /** Dia Pago */
+            dia_pago: number;
+            /**
+             * Fecha Inicio
+             * Format: date
+             */
+            fecha_inicio: string;
+            /** Fecha Fin */
+            fecha_fin: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "borrador" | "vigente" | "terminado";
+            /**
+             * Estado Cobro
+             * @enum {string}
+             */
+            estado_cobro: "sin_suscripcion" | "al_dia" | "pendiente" | "en_mora";
+            /** Suscripcion Id */
+            suscripcion_id: string | null;
+            /** Referencia */
+            referencia: string | null;
+            /** Vigente At */
+            vigente_at: string | null;
+            /** Terminado At */
+            terminado_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * ConversationConnection
@@ -21741,6 +21999,19 @@ export interface components {
         Page_ClienteConSuscripcion_: {
             /** Items */
             items: components["schemas"]["ClienteConSuscripcion"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Has More */
+            has_more: boolean;
+        };
+        /** Page[ContratoOut] */
+        Page_ContratoOut_: {
+            /** Items */
+            items: components["schemas"]["ContratoOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -55469,6 +55740,221 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OportunidadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_pack_inmobiliario_contratos_get: {
+        parameters: {
+            query?: {
+                estado?: string | null;
+                estado_cobro?: string | null;
+                inmueble_id?: string | null;
+                arrendatario_customer_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ContratoOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_api_v1_pack_inmobiliario_contratos_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContratoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_api_v1_pack_inmobiliario_contratos__contrato_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoDetalle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_api_v1_pack_inmobiliario_contratos__contrato_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContratoEdicion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    marcar_vigente_api_v1_pack_inmobiliario_contratos__contrato_id__vigente_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    terminar_api_v1_pack_inmobiliario_contratos__contrato_id__terminar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratoOut"];
                 };
             };
             /** @description Validation Error */

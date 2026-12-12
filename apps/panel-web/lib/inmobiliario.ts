@@ -7,6 +7,8 @@ export type InmuebleDetalle = S["InmuebleOut"];
 export type InmuebleCuerpo = S["InmuebleIn"];
 export type CaptacionResumen = S["CaptacionOut"];
 export type CaptacionDetalle = S["CaptacionDetalle"];
+export type ContratoResumen = S["ContratoOut"];
+export type ContratoDetalle = S["ContratoDetalle"];
 export type OpcionesInventario = S["OpcionesInventario"];
 export type ResumenInventario = S["ResumenInventario"];
 export type ReporteImportacion = S["ReporteImportacionOut"];
@@ -39,6 +41,25 @@ export const ESTADOS_CAPTACION: Record<string, { label: string; tono: Tono }> = 
   en_validacion: { label: "En validación", tono: "warning" },
   aprobada: { label: "Aprobada", tono: "success" },
   rechazada: { label: "Rechazada", tono: "danger" },
+};
+
+export const ESTADOS_CONTRATO: Record<string, { label: string; tono: Tono }> = {
+  borrador: { label: "Borrador", tono: "neutral" },
+  vigente: { label: "Vigente", tono: "success" },
+  terminado: { label: "Terminado", tono: "info" },
+};
+
+export const ESTADOS_COBRO: Record<string, { label: string; tono: Tono }> = {
+  sin_suscripcion: { label: "Sin cobro", tono: "neutral" },
+  al_dia: { label: "Al día", tono: "success" },
+  pendiente: { label: "Pendiente", tono: "warning" },
+  en_mora: { label: "En mora", tono: "danger" },
+};
+
+export const ESTADOS_CARGO: Record<string, { label: string; tono: Tono }> = {
+  pendiente: { label: "Pendiente", tono: "warning" },
+  pagado: { label: "Pagado", tono: "success" },
+  vencido: { label: "Vencido", tono: "danger" },
 };
 
 /** «apartamento» → «Apartamento»; «zona_bbq» → «Zona bbq». */
