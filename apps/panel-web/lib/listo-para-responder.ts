@@ -10,6 +10,10 @@ import type { FormasDePago } from "@/lib/formas-de-pago";
  * - Ámbar: le falta contenido (catálogo, servicios o cartera) o una forma de pago quedó a medias.
  * - Verde: puede responder.
  *
+ * HU-UX-35 (D-SPEC-52-14): el semáforo es una línea de estado. Solo lista los pendientes **rojos** (lo que impide
+ * atender); lo ámbar (contenido por cargar, formas de pago a medias) cuenta para la luz pero se detalla una sola vez,
+ * con su botón, en «Antes de publicar» (`lib/pendientes-antes-de-publicar.ts`).
+ *
  * Pagos en línea (Wompi) solo cuenta si la forma «Pago en línea» está encendida (SPEC-48): un agente
  * que cobra contra entrega o por transferencia atiende sin llaves de Wompi.
  */
@@ -59,5 +63,5 @@ export function semaforo({
     if (f.estado === "falta_configurar") pendientes.push({ luz: "ambar", texto: `${f.label}: ${f.falta}` });
   }
   const luz: Luz = pendientes.some((p) => p.luz === "rojo") ? "rojo" : pendientes.length ? "ambar" : "verde";
-  return { luz, titulo: TITULO[luz], pendientes };
+  return { luz, titulo: TITULO[luz], pendientes: pendientes.filter((p) => p.luz === "rojo") };
 }

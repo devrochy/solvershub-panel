@@ -6,7 +6,9 @@
  *   de pago en línea encendido (por ejemplo, se quitó la cuenta Wompi después de elegirlo). Se calcula en el panel
  *   con las formas de pago que ya carga; no hay campo nuevo en la API ni la API rechaza `publish` (enmienda del
  *   ADR-0155, decisión del dueño 2026-12-11, opción B).
- * - **Opcional**: lo demás (los requisitos de las habilidades). Solo avisa.
+ * - **Opcional**: lo demás (los requisitos de las habilidades y las formas de pago a medias). Solo avisa.
+ *
+ * HU-UX-35: es el único lugar que detalla lo ámbar; el semáforo «Listo para responder» ya no lo repite.
  */
 import type { Requirement } from "@/lib/api/types";
 import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
@@ -56,6 +58,14 @@ export function pendientesAntesDePublicar(
       ...(deLosPagos ? { ajuste: "pagos" as const } : { href: copia.href }),
     };
   });
+  // Una forma de pago a medias (p. ej. «Transferencia» sin cuenta) la veía el semáforo; ahora se dice aquí. La de
+  // «Pago en línea» ya está cubierta por su obligatorio o por el requisito de Wompi, así que no se repite.
+  const yaDicePagoEnLinea = obligatorios.length > 0 || opcionales.some((o) => o.ajuste === "pagos");
+  for (const f of formas?.forms ?? []) {
+    if (f.estado !== "falta_configurar") continue;
+    if (f.method === "pago_en_linea" && yaDicePagoEnLinea) continue;
+    opcionales.push({ id: `forma-${f.method}`, titulo: f.label, descripcion: f.falta, ajuste: "pagos" });
+  }
   return { obligatorios, opcionales };
 }
 
