@@ -9586,7 +9586,13 @@ export interface paths {
          */
         get: operations["list_orders_api_v1_pack_commerce_orders_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Counter Order
+         * @description Pedido de mostrador (HU-MOS-01): precios y totales salen del catálogo en el servidor, el stock se
+         *     descuenta por la puerta única (`stock.descontar`) y el pedido nace `abierto` con pago `pendiente`.
+         *     Con la misma `Idempotency-Key` y el mismo contenido devuelve el pedido ya creado (200).
+         */
+        post: operations["create_counter_order_api_v1_pack_commerce_orders_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -21103,6 +21109,13 @@ export interface components {
             created_at: string | null;
             /** Line Items */
             line_items: components["schemas"]["OrderLine"][];
+            /**
+             * Origin
+             * @default agente
+             */
+            origin: string;
+            /** Created By */
+            created_by?: string | null;
         };
         /** OrderStatusUpdate */
         OrderStatusUpdate: {
@@ -28594,6 +28607,58 @@ export interface components {
              * Format: date-time
              */
             fecha_hora: string;
+        };
+        /**
+         * MostradorClienteIn
+         * @description Cliente del pedido: uno existente, uno nuevo (nombre y teléfono o correo) o ninguno (genérico).
+         */
+        MostradorClienteIn: {
+            /** Customer Id */
+            customer_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+        };
+        /** MostradorItemIn */
+        MostradorItemIn: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** OrderCreateIn */
+        OrderCreateIn: {
+            /** Items */
+            items: components["schemas"]["MostradorItemIn"][];
+            customer?: components["schemas"]["MostradorClienteIn"];
+            /**
+             * Payment Method
+             * @default efectivo
+             * @enum {string}
+             */
+            payment_method: "efectivo" | "datafono" | "transferencia";
+            /**
+             * Delivery Method
+             * @default recoger_en_tienda
+             * @enum {string}
+             */
+            delivery_method: "recoger_en_tienda" | "domicilio";
+            /**
+             * Discount
+             * @default 0
+             */
+            discount: number | string;
+            /**
+             * Sell Without Stock
+             * @default false
+             */
+            sell_without_stock: boolean;
         };
     };
     responses: never;
@@ -50034,6 +50099,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrderOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_counter_order_api_v1_pack_commerce_orders_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Reintento con la misma `Idempotency-Key`: devuelve el pedido ya creado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Producto, cliente o descuento inválidos (`producto_invalido`, `cliente_invalido`, `cliente_incompleto`, `descuento_invalido`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `sin_stock` o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

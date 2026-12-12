@@ -106,6 +106,9 @@ const METODO_DE_PAGO: Record<string, string> = {
   efectivo_contraentrega: "Efectivo al entregar",
   transferencia: "Transferencia",
   pago_en_linea: "Pago en línea",
+  // HU-MOS-01: métodos presenciales del mostrador.
+  efectivo: "Efectivo",
+  datafono: "Datáfono",
 };
 
 const ENTREGA: Record<string, string> = {

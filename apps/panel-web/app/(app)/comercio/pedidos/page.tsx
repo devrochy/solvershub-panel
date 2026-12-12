@@ -1,11 +1,13 @@
 import Link from "next/link";
 
 import { BotonSiguientePaso } from "@/app/(app)/comercio/pedidos/_components/cambiar-estado";
+import { NuevoPedido } from "@/app/(app)/comercio/pedidos/_components/nuevo-pedido";
 import { PedidoAbierto } from "@/app/(app)/comercio/pedidos/_components/pedido-abierto";
 import { PedidosFilters } from "@/app/(app)/comercio/pedidos/_components/pedidos-filters";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { TablaResponsiva } from "@/components/domain/tabla-responsiva";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Column } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -13,13 +15,16 @@ import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
 import type { Me, Order } from "@/lib/api/types";
 import { hrefFicha, puedeVerClientes } from "@/lib/clientes";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { variantesVendibles } from "@/lib/pedido-de-mostrador";
 import { consultaPedidos, filtrosLimpios, hrefPedidos, paginaDe, PEDIDOS_POR_PAGINA, type FiltrosPedidos } from "@/lib/pedidos";
-import { cuandoFue, ETAPAS, estadoDePedido, pagoDePedido, productosDelPedido } from "@/lib/ventas";
+import { cuandoFue, ETAPAS, estadoDePedido, nombreDeVariante, pagoDePedido, productosDelPedido } from "@/lib/ventas";
 
 export const metadata = { title: "Pedidos" };
 
 /** Lo que entra en el tablero por etapa: la API no pagina más allá de 200. */
 const TOPE_POR_ETAPA = 200;
+
+type ProductoVendible = Parameters<typeof variantesVendibles>[0][number];
 
 const nombreDe = (o: Order) => o.customer_name ?? o.delivery_full_name ?? "Cliente sin nombre";
 
@@ -34,13 +39,33 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const page = porEtapa ? 1 : paginaDe(sp.page);
   const consulta = consultaPedidos(porEtapa ? { ...sp, estado: "", page: "1" } : sp);
   if (porEtapa) consulta.set("limit", String(TOPE_POR_ETAPA));
-  const [res, me, moneda] = await Promise.all([
+  const nuevo = filtros.pedido === "nuevo";
+  const [res, me, moneda, productosRes] = await Promise.all([
     apiFetch<Order[]>(`/pack/commerce/orders?${consulta.toString()}`),
     apiFetch<Me>("/admin/me"),
     getBusinessCurrency(),
+    // El catálogo solo se pide cuando el cajón «Nuevo pedido» está abierto.
+    nuevo ? apiFetch<ProductoVendible[]>("/pack/commerce/products") : Promise.resolve(null),
   ]);
+  // HU-MOS-01: crear un pedido a mano es escribir en Comercio.
+  const puedeVender = me.ok && (me.data.role === "master" || me.data.permissions?.pack_commerce === "write");
 
-  const header = <PageHeader title="Pedidos" description="Lo que vendió el asistente. Toca un pedido para verlo y pasarlo al siguiente paso." helpSection="ventas" />;
+  const header = (
+    <PageHeader
+      title="Pedidos"
+      description="Lo que vendió el asistente y tus ventas de mostrador. Toca un pedido para verlo y pasarlo al siguiente paso."
+      helpSection="ventas"
+      actions={
+        puedeVender ? (
+          <Button asChild variant="accent">
+            <Link href={hrefPedidos({ ...filtros, pedido: "nuevo" })} scroll={false}>
+              Nuevo pedido
+            </Link>
+          </Button>
+        ) : undefined
+      }
+    />
+  );
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
@@ -131,6 +156,14 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           />
           <Pagination page={page} hasMore={hayMas} total={total} label="pedidos" singular="pedido" makeHref={(destino) => hrefPedidos({ ...filtros, pedido: "" }, destino)} />
         </>
+      )}
+
+      {nuevo && puedeVender && (
+        <NuevoPedido
+          catalogo={productosRes?.ok ? variantesVendibles(productosRes.data, nombreDeVariante) : []}
+          moneda={moneda}
+          alCerrar={hrefPedidos({ ...filtros, pedido: "" }, page)}
+        />
       )}
 
       {abierto && (
