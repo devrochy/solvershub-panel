@@ -23,15 +23,15 @@ const FORMAS = formasDesde(
 
 describe("estación 2 de la ruta (HU-UX-28)", () => {
   it("la línea de «Opciones avanzadas» ya no nombra las tools HTTP", () => {
-    expect(AVANZADAS_DE_HABILIDADES).toBe("Acciones, límites por acción y horario.");
+    expect(AVANZADAS_DE_HABILIDADES).toBe("Frases, acciones, límites por acción y horario.");
   });
 
   it("la pregunta de frases y la bajada siguen al tipo y al número de preguntas", () => {
     expect(tituloDeLasFrases("agenda")).toBe("¿Así te piden una cita?");
     expect(tituloDeLasFrases("ventas")).toBe("¿Así te escriben tus clientes?");
     expect(tituloDeLasFrases(null)).toBe("¿Así te escriben tus clientes?");
+    expect(bajadaDeHabilidades(1)).toBe("Una pregunta. Lo técnico queda para después.");
     expect(bajadaDeHabilidades(2)).toBe("Dos preguntas. Lo técnico queda para después.");
-    expect(bajadaDeHabilidades(3)).toBe("Tres preguntas. Lo técnico queda para después.");
   });
 
   it("el horario: el propio si lo tiene, si no el del negocio, y sin API el de Configuración", () => {

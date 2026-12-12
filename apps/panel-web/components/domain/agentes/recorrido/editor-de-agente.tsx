@@ -90,8 +90,8 @@ import { SemaforoListo } from "@/components/domain/agentes/semaforo-listo";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
 import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-recomendado";
 import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opciones-avanzadas";
-import { LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
-import { AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
+import { FrasesDeLosPoderes, LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
+import { AjustesDeDatos, AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
 import { useDatosParaProbar } from "@/components/domain/agentes/recorrido/preguntas-de-datos-para-probar";
 import { LO_DEL_TIPO } from "@/lib/carga-de-prueba";
 import { ListaDePreguntas, textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
@@ -386,8 +386,10 @@ export function EditorDeAgente({
   const [avisos, setAvisos] = useState<Record<string, string>>({});
   const [datos, setDatos] = useState<EstadoDatos>(() => (datosCliente ? estadoInicial(datosCliente) : {}));
   const [datosGuardado, setDatosGuardado] = useState<EstadoDatos>(datos);
-  const [herramientas, setHerramientas] = useState(datosCliente?.herramientas_del_agente ?? false);
-  const [herramientasGuardado, setHerramientasGuardado] = useState(herramientas);
+  // HU-UX-34: en agentes nuevos (ruta de creación) «Recuerda» arranca en Sí; lo guardado sigue siendo lo que dice la API.
+  const herramientasDeLaApi = datosCliente?.herramientas_del_agente ?? false;
+  const [herramientas, setHerramientas] = useState(comoCreacionRapida ? true : herramientasDeLaApi);
+  const [herramientasGuardado, setHerramientasGuardado] = useState(herramientasDeLaApi);
   const [metodos, setMetodos] = useState<MetodoEntrega[]>(
     () => datosCliente?.metodos_entrega ?? METODOS_ENTREGA.map((m) => m.id),
   );
@@ -749,8 +751,8 @@ export function EditorDeAgente({
 
   /** Reabre la pregunta de la estación 2 que tiene el error: ningún superpoder (1) o las frases (la última). */
   function abrirLaDelError(campos: Errores) {
+    // Las frases (`procedures[i]`) están en «Opciones avanzadas», que se abre sola con el error.
     if (campos.procedures) setAbiertaDeHabilidades(0);
-    else if (Object.keys(campos).some((c) => c.startsWith("procedures["))) setAbiertaDeHabilidades(formas ? 2 : 1);
   }
 
   async function publicar(): Promise<EditorPublishOut | null> {
@@ -947,7 +949,6 @@ export function EditorDeAgente({
   const tipoDeLaRuta = tipoDelAgente(agente.key, datosCliente);
   const preguntasDeLaEstacion2 = preguntasDeHabilidades({
     nombre: estado.nombre.trim(),
-    tipo: tipoDeLaRuta,
     catalogo: superpoderes,
     estado,
     onSuperpoder: (id, cambio) => {
@@ -960,11 +961,7 @@ export function EditorDeAgente({
       setFormasElegidas((e) => ({ ...e, [metodo]: encendida }));
       setErrorDeFormas(null);
     },
-    requisitos,
-    minFrases,
     errores: { procedures: sinAcciones({ ...avisosDeBorrador, ...errores }).procedures, formas: errorDeFormas ?? undefined },
-    erroresPorPoder: { ...porPoder, ...avisosPorPoder },
-    registrarPendiente: pendientes.registrar,
     soloLectura: !puedeEditar,
     // En la bienvenida el panel no se abre hasta terminar: lo que se hace después va como texto (dueño, 2026-11-26).
     sinEnlaces: enBienvenida,
@@ -985,28 +982,31 @@ export function EditorDeAgente({
     });
     setFormasElegidas(recomendadoDeHabilidades.formas);
   }
-  /** Al dejar la pregunta de las frases se suma lo escrito y no agregado, antes de que su caja se cierre. */
-  function abrirEnHabilidades(indice: number) {
-    const deLasFrases = preguntasDeLaEstacion2.length - 1;
-    if (abiertaDeHabilidades === deLasFrases && indice > deLasFrases && !plegarPendientes()) return;
-    setAbiertaDeHabilidades(indice);
-  }
-  const conErrorDeAcciones = erroresDeLasAcciones.length > 0 || Object.keys(porAccion).length > 0;
+  // Las frases van en «Opciones avanzadas» (HU-UX-34): se abren solas si falta alguna o hay un error en ellas.
+  const conErrorDeFrases = Object.keys(porPoder).length > 0 || Object.keys(avisosPorPoder).length > 0;
+  const conErrorDeAcciones = erroresDeLasAcciones.length > 0 || Object.keys(porAccion).length > 0 || conErrorDeFrases;
   const habilidadesEnLaRuta = (
     <div className="flex flex-col gap-6">
       <BarraRecomendado cambios={cambiosDeLaEstacion2} onUsar={usarLoRecomendadoEnHabilidades} />
       <ListaDePreguntas
         preguntas={preguntasDeLaEstacion2}
         abierta={abiertaDeHabilidades}
-        onAbrir={abrirEnHabilidades}
-      />
-      <AvisoDeRequisitos
-        requisitos={requisitos}
-        titulo="Para que funcione del todo"
-        bajada={enBienvenida ? "Tu agente ya puede responder. Esto lo haces después de terminar." : "Tu agente ya puede responder. Esto lo haces ahora o después."}
-        sinEnlaces={enBienvenida}
+        onAbrir={setAbiertaDeHabilidades}
       />
       <OpcionesAvanzadas descripcion={AVANZADAS_DE_HABILIDADES} abierta={conErrorDeAcciones}>
+        <FrasesDeLosPoderes
+          tipo={tipoDeLaRuta}
+          catalogo={superpoderes}
+          estado={estado}
+          onSuperpoder={(id, cambio) => {
+            const actual = estado.superpoderes[id] ?? { activo: false, frases: [] };
+            cambiar({ superpoderes: { ...estado.superpoderes, [id]: { ...actual, ...cambio } } });
+          }}
+          minFrases={minFrases}
+          erroresPorPoder={{ ...porPoder, ...avisosPorPoder }}
+          registrarPendiente={pendientes.registrar}
+          soloLectura={!puedeEditar}
+        />
         <section aria-labelledby="habilidades-acciones" className="flex flex-col gap-3">
           <h3 id="habilidades-acciones" className="font-display text-base font-semibold text-headline">
             Acciones y límites por acción
@@ -1033,14 +1033,11 @@ export function EditorDeAgente({
   // Estación 3 de la ruta (HU-UX-29): entregas, una pregunta por entrega u operación y la memoria; el aviso, en avanzadas.
   const preguntasDeLaEstacion3 = datosCliente
     ? preguntasDeDatos({
-        nombre: estado.nombre.trim(),
         politica: datosCliente,
         estado: datos,
         metodos,
-        herramientas,
         onNivel: cambiarNivel,
         onMetodo: cambiarMetodo,
-        onHerramientas: cambiarHerramientas,
         error: errores["datos.metodos_entrega"],
       })
     : [];
@@ -1069,13 +1066,25 @@ export function EditorDeAgente({
       )}
       <fieldset disabled={!puedeEditarDatos} className="min-w-0">
         <legend className="sr-only">Datos del cliente</legend>
-        <ListaDePreguntas preguntas={preguntasDeLaEstacion3} abierta={abiertaEnDatos} onAbrir={setAbiertaDeDatos} />
+        {preguntasDeLaEstacion3.length > 0 && (
+          <ListaDePreguntas preguntas={preguntasDeLaEstacion3} abierta={abiertaEnDatos} onAbrir={setAbiertaDeDatos} />
+        )}
       </fieldset>
-      {avisoDeDatos && (
-        <OpcionesAvanzadas descripcion={AVANZADAS_DE_DATOS}>
-          <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} />
-        </OpcionesAvanzadas>
-      )}
+      <OpcionesAvanzadas descripcion={AVANZADAS_DE_DATOS}>
+        <fieldset disabled={!puedeEditarDatos} className="min-w-0">
+          <legend className="sr-only">Ajustes de los datos del cliente</legend>
+          <AjustesDeDatos
+            nombre={estado.nombre.trim()}
+            politica={datosCliente}
+            estado={datos}
+            metodos={metodos}
+            herramientas={herramientas}
+            onNivel={cambiarNivel}
+            onHerramientas={cambiarHerramientas}
+          />
+        </fieldset>
+        {avisoDeDatos && <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} />}
+      </OpcionesAvanzadas>
     </div>
   ) : (
     datosDelCliente

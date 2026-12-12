@@ -28,7 +28,7 @@ const AYUDA_DE_ENTREGA: Record<MetodoEntrega, string> = {
 };
 
 /** La línea de «Opciones avanzadas» de la estación 3 (decisión del dueño, 2026-11-26). */
-export const AVANZADAS_DE_DATOS = "El aviso de tratamiento de datos.";
+export const AVANZADAS_DE_DATOS = "Qué datos pide por entrega, si recuerda a quien ya escribió y el aviso de datos.";
 
 const RECUERDA = [
   { id: "si", titulo: "Sí, que lo recuerde", ayuda: "Consulta sus datos e historial: no vuelve a pedir lo que ya sabe." },
@@ -39,42 +39,33 @@ const RECUERDA = [
  * Las preguntas de la estación 3 · Datos del cliente de la ruta (HU-UX-29, tableros `E3b` variante `porEntrega` y
  * `E3-L-nuevo`), para `ListaDePreguntas`:
  * 1. «¿Cómo entregas los pedidos?»: solo si el agente vende con entrega; no deja seguir sin ninguna;
- * 2. una por operación visible (`operacionesEnLaRuta`): «A domicilio · ¿Qué datos pide?» por cada entrega encendida,
- *    o «¿Qué datos pide para agendar una cita?» en los otros tipos. Cada dato con Siempre, Si se puede y No; los que
- *    exige el sistema, con candado;
- * 3. «¿Recuerda a quien ya te escribió?» (`herramientas_del_agente`).
+ * 2. sin entregas (Agenda), «¿Qué datos pide para agendar una cita?»: cada dato con Siempre, Si se puede y No; los
+ *    que exige el sistema, con candado.
  *
- * Solo la primera cambia cuántas preguntas hay, y solo mientras está abierta: el índice de las demás no se mueve.
+ * Desde HU-UX-34 los datos por entrega y «¿Recuerda a quien ya te escribió?» van en «Opciones avanzadas».
  * Lo elegido lo guarda el editor al seguir (`PUT /datos-cliente`).
  */
 export function preguntasDeDatos({
-  nombre,
   politica,
   estado,
   metodos,
-  herramientas,
   onNivel,
   onMetodo,
-  onHerramientas,
   error,
 }: {
-  nombre: string;
   politica: AgenteDatos;
   estado: EstadoDatos;
   metodos: readonly MetodoEntrega[];
-  herramientas: boolean;
   onNivel: (accionId: string, clave: string, nivel: NivelDato) => void;
   onMetodo: (metodo: MetodoEntrega, activo: boolean) => void;
-  onHerramientas: (activo: boolean) => void;
   /** El error de las entregas (ninguna encendida). */
   error?: string;
 }): PreguntaDeLaLista[] {
-  const quien = nombre || "tu agente";
   const entregas: PreguntaDeLaLista | null = preguntaPorEntregas(politica)
     ? {
         id: "entregas",
         titulo: "¿Cómo entregas los pedidos?",
-        ayuda: "Por cada forma que marques te preguntamos qué datos pide.",
+        ayuda: "Cada forma viene con los datos justos; los ajustas en Opciones avanzadas.",
         respuesta: METODOS_ENTREGA.filter((m) => metodos.includes(m.id)).map((m) => m.etiqueta).join(" y ") || "Nada marcado",
         puedeContinuar: metodos.length > 0,
         contenido: (
@@ -120,30 +111,68 @@ export function preguntasDeDatos({
     }),
   );
 
-  const recuerda: PreguntaDeLaLista = {
-    id: "recuerda",
-    titulo: "¿Recuerda a quien ya te escribió?",
-    ayuda: `Si lo recuerda, ${quien} no le vuelve a pedir los mismos datos.`,
-    respuesta: herramientas ? "Sí, consulta sus datos e historial" : "No por ahora",
-    contenido: (
-      <GrupoDeOpciones unica titulo="¿Recuerda a quien ya te escribió?" tituloOculto className="grid gap-3 sm:grid-cols-2">
-        {RECUERDA.map((r) => (
-          <TarjetaElegible
-            key={r.id}
-            nombre="recuerda"
-            valor={r.id}
-            elegida={(r.id === "si") === herramientas}
-            onElegir={(valor) => onHerramientas(valor === "si")}
-            titulo={r.titulo}
-            ayuda={r.ayuda}
-            className="w-full"
-          />
-        ))}
-      </GrupoDeOpciones>
-    ),
-  };
+  // HU-UX-34: con entregas el camino es solo «¿Cómo entregas…?»; los datos por entrega y «Recuerda» van en
+  // «Opciones avanzadas» (`AjustesDeDatos`). Sin entregas (Agenda) los datos para agendar siguen en el camino.
+  return entregas ? [entregas] : datos;
+}
 
-  return [...(entregas ? [entregas] : []), ...datos, recuerda];
+/** «¿Recuerda a quien ya te escribió?» y los datos por entrega, en «Opciones avanzadas» de la estación 3. */
+export function AjustesDeDatos({
+  nombre,
+  politica,
+  estado,
+  metodos,
+  herramientas,
+  onNivel,
+  onHerramientas,
+}: {
+  nombre: string;
+  politica: AgenteDatos;
+  estado: EstadoDatos;
+  metodos: readonly MetodoEntrega[];
+  herramientas: boolean;
+  onNivel: (accionId: string, clave: string, nivel: NivelDato) => void;
+  onHerramientas: (activo: boolean) => void;
+}) {
+  const quien = nombre || "tu agente";
+  const porEntrega = preguntaPorEntregas(politica)
+    ? operacionesEnLaRuta(politica, metodos)
+    : [];
+  return (
+    <div className="flex flex-col gap-5">
+      <section aria-labelledby="datos-recuerda" className="flex flex-col gap-2">
+        <h3 id="datos-recuerda" className="font-display text-base font-semibold text-headline">
+          ¿Recuerda a quien ya te escribió?
+        </h3>
+        <p className="text-sm text-body">Si lo recuerda, {quien} no le vuelve a pedir los mismos datos.</p>
+        <GrupoDeOpciones unica titulo="¿Recuerda a quien ya te escribió?" tituloOculto className="grid gap-3 sm:grid-cols-2">
+          {RECUERDA.map((r) => (
+            <TarjetaElegible
+              key={r.id}
+              nombre="recuerda"
+              valor={r.id}
+              elegida={(r.id === "si") === herramientas}
+              onElegir={(valor) => onHerramientas(valor === "si")}
+              titulo={r.titulo}
+              ayuda={r.ayuda}
+              className="w-full"
+            />
+          ))}
+        </GrupoDeOpciones>
+      </section>
+      {porEntrega.length > 0 && (
+        <p className="text-sm text-body">
+          Ya aplicado: {porEntrega.map(({ accion, titulo }) => `${titulo.split(" · ")[0]}: ${resumenDeOperacion(accion, estado)}`).join(" · ")}
+        </p>
+      )}
+      {porEntrega.map(({ accion, titulo }) => (
+        <section key={accion.id} aria-label={titulo} className="flex flex-col gap-2">
+          <h3 className="font-display text-base font-semibold text-headline">{titulo}</h3>
+          <DatosDeLaOperacion accion={accion} estado={estado[accion.id] ?? {}} onNivel={onNivel} />
+        </section>
+      ))}
+    </div>
+  );
 }
 
 /** Los datos de una operación, cada uno con su nivel (tablero `E3b`, `esDatosEntrega`). */
