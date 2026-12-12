@@ -218,7 +218,9 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     const normales = screen.getByRole("radio", { name: /Normales/ }) as HTMLInputElement;
     expect(normales.checked).toBe(true);
     expect(normales.closest("label")?.textContent).toContain("Recomendado");
-    expect(screen.getByRole("link", { name: "Cambiar en Configuración" }).getAttribute("href")).toBe("/configuracion?seccion=voz");
+    // HU-UX-34: la voz se cambia en un panel lateral, no en otra página.
+    expect(screen.getByRole("button", { name: "Cambiar el tono de voz del negocio" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Cambiar en Configuración" })).toBeNull();
     expect(screen.getByLabelText("Para qué sirve")).toBeTruthy();
     expect(screen.getByText("Todo viene con lo recomendado por SolversHub")).toBeTruthy();
     expect(screen.queryByText(/modelo/i)).toBeNull();

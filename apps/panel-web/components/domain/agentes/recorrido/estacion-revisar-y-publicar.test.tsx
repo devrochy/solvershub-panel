@@ -336,7 +336,9 @@ describe("estación 5: opciones avanzadas", () => {
     expect(screen.getByText("El nivel de IA con que responde.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Nivel de IA" }).parentElement?.textContent).toContain("Estándar");
     expect(screen.getByText("Tu plan incluye Estándar. Avanzado viene en Premium y Empresarial.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Cambiar" }).getAttribute("href")).toBe(`/agentes/${ID}?tab=consumo`);
+    // HU-UX-34: «Cambiar» abre el panel lateral del nivel, sin salir de la pantalla.
+    expect(screen.getByRole("button", { name: "Cambiar" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Cambiar" })).toBeNull();
     cleanup();
     abrir({ incluyeAvanzado: true, agente: { ...agente, nivel_ia: "avanzado" } });
     expect(screen.getByRole("heading", { name: "Nivel de IA" }).parentElement?.textContent).toContain("Avanzado");

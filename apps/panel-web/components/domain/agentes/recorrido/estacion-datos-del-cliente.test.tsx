@@ -142,12 +142,9 @@ function abrir(props: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {
   );
 }
 
-const continuar = () => fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
 const listo = () => fireEvent.click(screen.getByRole("button", { name: "Listo" }));
 const titulos = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 const entrega = (nombre: RegExp) => screen.getByRole("checkbox", { name: nombre }) as HTMLInputElement;
-const nivel = (dato: string, etiqueta: "Siempre" | "Si se puede" | "No") =>
-  within(screen.getByRole("group", { name: `${dato}: cuándo lo pide` })).getByRole("button", { name: etiqueta });
 const seguir = () => screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }) as HTMLButtonElement;
 const cuerpoDelPut = () => {
   const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/datos-cliente"));
@@ -267,11 +264,13 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
     expect(entrega(/A domicilio/).checked).toBe(true);
   });
 
-  it("en «Opciones avanzadas» va el aviso de datos: en Nuevo agente con enlace a Configuración", () => {
+  it("en «Opciones avanzadas» va el aviso de datos: en Nuevo agente con un botón que abre el panel lateral", () => {
     abrir();
     const d = avanzadas();
     expect(within(d).getByText(/Apagado. El texto es un borrador sin revisión legal./)).toBeTruthy();
-    expect(within(d).getByRole("link", { name: /Cambiar el aviso/ }).getAttribute("href")).toBe("/configuracion?seccion=datos-cliente");
+    // HU-UX-34: abre el panel lateral del aviso en lugar de salir a Configuración.
+    expect(within(d).getByRole("button", { name: /Cambiar el aviso/ })).toBeTruthy();
+    expect(within(d).queryByRole("link")).toBeNull();
   });
 
   it("en la bienvenida el aviso va como texto, sin enlace, porque el panel no se abre hasta terminar", () => {

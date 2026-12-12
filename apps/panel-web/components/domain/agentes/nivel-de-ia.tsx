@@ -20,11 +20,14 @@ export function NivelDeIa({
   inicial,
   incluyeAvanzado,
   puedeEditar,
+  onCambio,
 }: {
   agenteId: string;
   inicial: NivelIa;
   incluyeAvanzado: boolean | null;
   puedeEditar: boolean;
+  /** Se llama con el nivel que quedó guardado (el recorrido actualiza su línea sin recargar). */
+  onCambio?: (nivel: NivelIa) => void;
 }) {
   const [nivel, setNivel] = useState<NivelIa>(inicial);
   const { run, pending } = useAction({ refresh: false });
@@ -50,6 +53,7 @@ export function NivelDeIa({
         setNivel(previo);
         return { ok: false, status: res.status, error: json.error ?? "No se pudo cambiar el nivel de IA.", code: json.code };
       }
+      onCambio?.(nuevo);
       return { ok: true, success: `Nivel ${nuevo === "avanzado" ? "Avanzado" : "Estándar"} guardado. Se aplica al publicar.` };
     });
   }
