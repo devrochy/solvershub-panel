@@ -11536,6 +11536,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/inmobiliario/captaciones/{captacion_id}/cma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cma De Captacion */
+        post: operations["cma_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__cma_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/inmuebles/{inmueble_id}/cma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cma De Inmueble */
+        post: operations["cma_de_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__cma_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tablero
+         * @description Los indicadores del mes (por defecto el actual en la zona horaria del negocio).
+         */
+        get: operations["tablero_api_v1_pack_inmobiliario_kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/ajustes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Ajustes
+         * @description Los incrementos del canon propuestos, aprobados, notificados y aplicados (el tablero de «por aprobar»).
+         */
+        get: operations["listar_ajustes_api_v1_pack_inmobiliario_contratos_ajustes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/ajustes/{ajuste_id}/aprobar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aprobar Ajuste
+         * @description El asesor aprueba el incremento propuesto. El aviso escrito al arrendatario sale en el cron diario.
+         */
+        post: operations["aprobar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__aprobar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/contratos/ajustes/{ajuste_id}/descartar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Descartar Ajuste */
+        post: operations["descartar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__descartar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -15599,6 +15710,20 @@ export interface components {
              * @enum {string}
              */
             estado_cobro: "sin_suscripcion" | "al_dia" | "pendiente" | "en_mora";
+            /**
+             * Uso
+             * @enum {string}
+             */
+            uso: "vivienda" | "comercial";
+            /**
+             * Regla Incremento
+             * @enum {string}
+             */
+            regla_incremento: "ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno";
+            /** Puntos Adicionales */
+            puntos_adicionales: string;
+            /** En Mora Desde */
+            en_mora_desde: string | null;
             /** Suscripcion Id */
             suscripcion_id: string | null;
             /** Referencia */
@@ -15629,6 +15754,12 @@ export interface components {
             fecha_fin?: string | null;
             /** Moneda */
             moneda?: string | null;
+            /** Uso */
+            uso?: ("vivienda" | "comercial") | null;
+            /** Regla Incremento */
+            regla_incremento?: ("ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno") | null;
+            /** Puntos Adicionales */
+            puntos_adicionales?: number | string | null;
         };
         /** ContratoIn */
         ContratoIn: {
@@ -15658,6 +15789,23 @@ export interface components {
              * @default COP
              */
             moneda: string;
+            /**
+             * Uso
+             * @default vivienda
+             * @enum {string}
+             */
+            uso: "vivienda" | "comercial";
+            /**
+             * Regla Incremento
+             * @default ipc
+             * @enum {string}
+             */
+            regla_incremento: "ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno";
+            /**
+             * Puntos Adicionales
+             * @default 0
+             */
+            puntos_adicionales: number | string;
         };
         /** ContratoOut */
         ContratoOut: {
@@ -15699,6 +15847,20 @@ export interface components {
              * @enum {string}
              */
             estado_cobro: "sin_suscripcion" | "al_dia" | "pendiente" | "en_mora";
+            /**
+             * Uso
+             * @enum {string}
+             */
+            uso: "vivienda" | "comercial";
+            /**
+             * Regla Incremento
+             * @enum {string}
+             */
+            regla_incremento: "ipc" | "ipc_mas_puntos" | "fijo_pct" | "ninguno";
+            /** Puntos Adicionales */
+            puntos_adicionales: string;
+            /** En Mora Desde */
+            en_mora_desde: string | null;
             /** Suscripcion Id */
             suscripcion_id: string | null;
             /** Referencia */
@@ -18700,6 +18862,64 @@ export interface components {
              * @default
              */
             comentario: string;
+        };
+        /** InmoEmbudoOut */
+        InmoEmbudoOut: {
+            /** Definicion */
+            definicion: string;
+            /** Pasos */
+            pasos: components["schemas"]["InmoPasoEmbudoOut"][];
+        };
+        /** InmoKpiOut */
+        InmoKpiOut: {
+            /** Id */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Valor */
+            valor: number | null;
+            /**
+             * Unidad
+             * @enum {string}
+             */
+            unidad: "pct" | "count" | "money";
+            /** Definicion */
+            definicion: string;
+            /** Detalle */
+            detalle: {
+                [key: string]: number | null;
+            };
+        };
+        /** InmoKpisTableroOut */
+        InmoKpisTableroOut: {
+            /** Mes */
+            mes: string;
+            /**
+             * Desde
+             * Format: date-time
+             */
+            desde: string;
+            /**
+             * Hasta
+             * Format: date-time
+             */
+            hasta: string;
+            /** Zona */
+            zona: string;
+            /** Kpis */
+            kpis: components["schemas"]["InmoKpiOut"][];
+            embudo: components["schemas"]["InmoEmbudoOut"];
+        };
+        /** InmoPasoEmbudoOut */
+        InmoPasoEmbudoOut: {
+            /** Etapa */
+            etapa: string;
+            /** Entraron */
+            entraron: number;
+            /** Conversion Pct */
+            conversion_pct: number | null;
+            /** Mediana Dias */
+            mediana_dias: number | null;
         };
         /** InstagramAccountOut */
         InstagramAccountOut: {
@@ -29490,6 +29710,10 @@ export interface components {
             piso: number | null;
             /** Antiguedad Anios */
             antiguedad_anios: number | null;
+            /** Precio Cierre */
+            precio_cierre: string | null;
+            /** Cerrado At */
+            cerrado_at: string | null;
             /** Caracteristicas */
             caracteristicas: string[];
             /** Descripcion */
@@ -29627,6 +29851,10 @@ export interface components {
             piso?: number | null;
             /** Antiguedad Anios */
             antiguedad_anios?: number | null;
+            /** Precio Cierre */
+            precio_cierre?: number | string | null;
+            /** Cerrado At */
+            cerrado_at?: string | null;
             /** Caracteristicas */
             caracteristicas?: string[] | null;
             /** Titulo */
@@ -29946,6 +30174,141 @@ export interface components {
             etapas: components["schemas"]["ResumenEtapa"][];
             /** Sin Asesor */
             sin_asesor: number;
+        };
+        /** CmaComparableOut */
+        CmaComparableOut: {
+            /** Codigo */
+            codigo: string;
+            /** Tipo */
+            tipo: string;
+            /** Barrio */
+            barrio: string | null;
+            /** Area M2 */
+            area_m2: string;
+            /** Distancia M */
+            distancia_m: number | null;
+            /** Es Cierre */
+            es_cierre: boolean;
+            /** Puntaje */
+            puntaje: number;
+            /** Desglose */
+            desglose: {
+                [key: string]: number;
+            };
+            /** Ajustes Pct */
+            ajustes_pct: {
+                [key: string]: number;
+            };
+            /** Ajuste Total Pct */
+            ajuste_total_pct: number;
+            /** Precio M2 */
+            precio_m2: number;
+            /** Precio M2 Ajustado */
+            precio_m2_ajustado: number;
+        };
+        /** CmaIn */
+        CmaIn: {
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            /**
+             * Radio M
+             * @description Amplía (o reduce) el radio de búsqueda de comparables
+             */
+            radio_m?: number | null;
+        };
+        /** CmaOut */
+        CmaOut: {
+            /** Cma Id */
+            cma_id: string | null;
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            /** Suficiente */
+            suficiente: boolean;
+            /** N Comparables */
+            n_comparables: number;
+            rango: components["schemas"]["CmaRangoOut"] | null;
+            /** Dispersion */
+            dispersion: number | null;
+            /** Confianza */
+            confianza: ("alta" | "media" | "baja") | null;
+            /** Comparables */
+            comparables: components["schemas"]["CmaComparableOut"][];
+            /** Aviso */
+            aviso: string;
+            /** Mensaje */
+            mensaje: string | null;
+        };
+        /** CmaRangoOut */
+        CmaRangoOut: {
+            /** Bajo */
+            bajo: string;
+            /** Medio */
+            medio: string;
+            /** Alto */
+            alto: string;
+        };
+        /** AjusteOut */
+        AjusteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contrato Id
+             * Format: uuid
+             */
+            contrato_id: string;
+            /** Canon Anterior */
+            canon_anterior: string;
+            /** Canon Nuevo */
+            canon_nuevo: string;
+            /** Ipc Aplicado */
+            ipc_aplicado: string | null;
+            /** Tope Calculado */
+            tope_calculado: string | null;
+            /**
+             * Fecha Efectiva
+             * Format: date
+             */
+            fecha_efectiva: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "propuesto" | "aprobado" | "notificado" | "aplicado" | "descartado";
+            /** Aprobado Por */
+            aprobado_por: string | null;
+            /** Aprobado At */
+            aprobado_at: string | null;
+            /** Notificado At */
+            notificado_at: string | null;
+            /** Aplicado At */
+            aplicado_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** Page[AjusteOut] */
+        Page_AjusteOut_: {
+            /** Items */
+            items: components["schemas"]["AjusteOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Has More */
+            has_more: boolean;
         };
     };
     responses: never;
@@ -55955,6 +56318,221 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContratoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cma_de_captacion_api_v1_pack_inmobiliario_captaciones__captacion_id__cma_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                captacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CmaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cma_de_inmueble_api_v1_pack_inmobiliario_inmuebles__inmueble_id__cma_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                inmueble_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CmaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tablero_api_v1_pack_inmobiliario_kpis_get: {
+        parameters: {
+            query?: {
+                mes?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmoKpisTableroOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_ajustes_api_v1_pack_inmobiliario_contratos_ajustes_get: {
+        parameters: {
+            query?: {
+                estado?: string | null;
+                contrato_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AjusteOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aprobar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__aprobar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AjusteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descartar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__descartar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AjusteOut"];
                 };
             };
             /** @description Validation Error */
