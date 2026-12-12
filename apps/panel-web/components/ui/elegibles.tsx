@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
  * Ruta de lanzamiento (HU-UX-24, SPEC-49): `baldosa` pone el ícono en una baldosa de 44 px, `etiqueta`
  * («Recomendado») va como texto sobre el borde, `razon` dice el porqué y `nota` explica por qué una
  * opción deshabilitada no se puede elegir (el lector la lee con `aria-describedby`); `accion` es un
- * enlace al lado de la nota (por ejemplo «Editar a Laura»), fuera de la etiqueta del radio.
+ * enlace al pie de la tarjeta, bajo la nota (por ejemplo «Editar a Laura»), fuera de la etiqueta del radio.
  *
  * Una pregunta a la vez (HU-UX-28): `multiple` la vuelve casilla (varias a la vez, dentro de un grupo sin
  * `unica`) y `aviso` es una línea de advertencia que se ve aunque la opción se pueda elegir («Necesita Wompi»).
@@ -82,6 +82,8 @@ export function TarjetaElegible({
           : "border-control-border hover:border-focus/50 hover:bg-focus/5",
         deshabilitada && (conNota ? "cursor-not-allowed border-dashed hover:border-control-border hover:bg-surface" : "cursor-not-allowed opacity-50"),
         etiqueta && "mt-2.5",
+        // El enlace va en el pie, no a la derecha del título: un nombre largo ya no se le encima.
+        accion && "pb-11",
         ANILLO,
         !accion && className,
       )}
@@ -118,7 +120,7 @@ export function TarjetaElegible({
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={cn("font-display text-[0.95rem] font-semibold", conNota ? "text-body" : "text-headline", accion && "pr-28")}>{titulo}</span>
+        <span className={cn("font-display text-[0.95rem] font-semibold", conNota ? "text-body" : "text-headline")}>{titulo}</span>
         {ayuda && !conNota && <span className="text-sm text-body">{ayuda}</span>}
         {conNota && (
           <span id={idNota} className="text-sm text-body">
@@ -155,7 +157,7 @@ export function TarjetaElegible({
   return (
     <div className={cn("relative flex flex-col", className)}>
       {tarjeta}
-      <div className="absolute right-4 top-4 text-sm">{accion}</div>
+      <div className="absolute bottom-3 left-4 right-4 overflow-hidden text-ellipsis whitespace-nowrap text-sm">{accion}</div>
     </div>
   );
 }
