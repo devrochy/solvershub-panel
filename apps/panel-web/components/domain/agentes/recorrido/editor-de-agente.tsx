@@ -111,10 +111,13 @@ import {
 } from "@/components/domain/agentes/recorrido/preguntas-de-revisar";
 import { useChatDePrueba } from "@/lib/use-chat-de-prueba";
 import { semaforo } from "@/lib/listo-para-responder";
+import { PanelDeAjuste, cargarAjuste, type Ajuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
+import { negocioDesdeIdentidad } from "@/lib/agentes-editor";
+import type { NivelIa } from "@/lib/nivel-ia";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ReglasDelAgente, ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
-import { formasDesde, guardarSeleccion, idsDeLasElegidas, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
+import { formasDesde, guardarSeleccion, idsDeLasElegidas, sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
 import {
   AVANZADAS_DE_HABILIDADES,
   bajadaDeHabilidades,
@@ -247,16 +250,16 @@ export function EditorDeAgente({
   datosCliente = null,
   datosClienteError,
   puedeEditarDatos = true,
-  avisoDeDatos = null,
+  avisoDeDatos: avisoInicial = null,
   formasDePago = null,
   semillaDelFlujo = null,
-  horarioDelAgente = null,
+  horarioDelAgente: horarioInicial = null,
   reglasDelAgente = null,
   toolsHttpDelAgente = null,
   flujoInicial = { sections: [] },
   flujoSeeded = false,
   accionesDelFlujo = [],
-  negocio = { nombre: "", voz: null, resumenDeVoz: null, horario: null, motivos: null },
+  negocio: negocioInicial = { nombre: "", voz: null, resumenDeVoz: null, horario: null, motivos: null },
   modeloEfectivo = null,
   incluyeAvanzado = null,
   puedeEditar = true,
@@ -358,6 +361,12 @@ export function EditorDeAgente({
   const [flujoPersistido, setFlujoPersistido] = useState(!flujoSeeded);
   // SPEC-48, HU-COM-25: las formas de pago vigentes deciden los bloques de pago del guion.
   const [formas, setFormas] = useState(formasDePago);
+  // Lo que un ajuste del panel lateral (HU-UX-34, parte 2) puede cambiar: se vuelve a leer al cerrarlo.
+  const [negocio, setNegocio] = useState(negocioInicial);
+  const [avisoDeDatos, setAvisoDeDatos] = useState(avisoInicial);
+  const [horarioDelAgente, setHorarioDelAgente] = useState(horarioInicial);
+  const [nivelIa, setNivelIa] = useState<NivelIa>(agente.nivel_ia ?? "estandar");
+  const [ajuste, setAjuste] = useState<Ajuste | null>(null);
   // Estación 2 de la ruta (HU-UX-28): las formas elegidas se guardan al seguir, sin botón propio.
   const [formasElegidas, setFormasElegidas] = useState<FormasElegidas>(() => (formasDePago ? elegidasDe(formasDePago) : {}));
   const [errorDeFormas, setErrorDeFormas] = useState<string | null>(null);
@@ -945,6 +954,35 @@ export function EditorDeAgente({
     ? [...new Set(Object.keys(errores).map(pasoDelCampo))].filter((p) => p !== "publicar" && !deLaRuta.includes(p))
     : [];
 
+  /**
+   * Cierra el panel lateral de un ajuste y vuelve a leer lo que pudo cambiar, para que la pantalla se actualice
+   * sola (HU-UX-34): las formas de pago (y si hay con qué cobrar en línea), el horario y la voz del negocio, el
+   * aviso de datos. Si la lectura falla se queda lo que había.
+   */
+  async function alCerrarAjuste(cerrado: Ajuste) {
+    setAjuste(null);
+    if (cerrado === "nivel-ia") return;
+    try {
+      const nuevo = await cargarAjuste(cerrado, agente.id);
+      if (nuevo.ajuste === "pagos") {
+        if (!formas) return;
+        const vigentes = formasDesde(nuevo.tipos.items, nuevo.seleccion?.items.map((t) => t.id) ?? formas.seleccion);
+        setFormas(vigentes);
+        // Lo que el dueño ya había marcado se conserva, salvo lo que el negocio ya no puede ofrecer.
+        setFormasElegidas((e) =>
+          Object.fromEntries(vigentes.forms.map((f) => [f.method, (e[f.method] ?? f.enabled) && (f.enabled || sePuedeEncender(vigentes, f.method))])),
+        );
+      } else if (nuevo.ajuste === "aviso-datos") {
+        if (nuevo.aviso) setAvisoDeDatos(nuevo.aviso);
+      } else {
+        setNegocio(negocioDesdeIdentidad(negocio.nombre, nuevo.identity));
+        setHorarioDelAgente((h) => (h ? { ...h, business_hours: { ...h.business_hours, ranges: nuevo.identity.business_ranges } } : h));
+      }
+    } catch {
+      // Sin lectura nueva se queda lo que había.
+    }
+  }
+
   // Estación 2 de la ruta (HU-UX-28): tres preguntas una a la vez (dos sin Comercio); lo técnico, en avanzadas.
   const tipoDeLaRuta = tipoDelAgente(agente.key, datosCliente);
   const preguntasDeLaEstacion2 = preguntasDeHabilidades({
@@ -965,6 +1003,7 @@ export function EditorDeAgente({
     soloLectura: !puedeEditar,
     // En la bienvenida el panel no se abre hasta terminar: lo que se hace después va como texto (dueño, 2026-11-26).
     sinEnlaces: enBienvenida,
+    onConectarWompi: enBienvenida ? undefined : () => setAjuste("pagos"),
   });
   const faltanDeLaEstacion2 = preguntasDeLaEstacion2.length - Math.min(abiertaDeHabilidades, preguntasDeLaEstacion2.length);
   const cambiosDeLaEstacion2 =
@@ -1025,6 +1064,7 @@ export function EditorDeAgente({
           horario={horarioDelAgente}
           delNegocio={negocio.horario}
           hrefCambiar={enBienvenida ? undefined : rutaDePersonalizar(agente.id, { paso: "reglas" })}
+          onCambiarDelNegocio={enBienvenida ? undefined : () => setAjuste("horario")}
         />
       </OpcionesAvanzadas>
     </div>
@@ -1083,7 +1123,7 @@ export function EditorDeAgente({
             onHerramientas={cambiarHerramientas}
           />
         </fieldset>
-        {avisoDeDatos && <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} />}
+        {avisoDeDatos && <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} onCambiar={enBienvenida ? undefined : () => setAjuste("aviso-datos")} />}
       </OpcionesAvanzadas>
     </div>
   ) : (
@@ -1216,9 +1256,10 @@ export function EditorDeAgente({
       <ListaDePreguntas preguntas={preguntasDeLaEstacion5} abierta={abiertaDeRevisar} onAbrir={setAbiertaDeRevisar} />
       <OpcionesAvanzadas descripcion={AVANZADAS_DE_REVISAR}>
         <LineaDelNivelDeIa
-          nivel={agente.nivel_ia ?? "estandar"}
+          nivel={nivelIa}
           incluyeAvanzado={incluyeAvanzado}
           hrefCambiar={enBienvenida ? undefined : `/agentes/${agente.id}?tab=consumo`}
+          onCambiar={enBienvenida ? undefined : () => setAjuste("nivel-ia")}
         />
       </OpcionesAvanzadas>
     </div>
@@ -1806,6 +1847,16 @@ export function EditorDeAgente({
           </ul>
         </section>
       )}
+
+      <PanelDeAjuste
+        ajuste={ajuste}
+        agenteId={agente.id}
+        nivel={nivelIa}
+        incluyeAvanzado={incluyeAvanzado}
+        puedeEditarAgente={puedeEditar}
+        onNivel={setNivelIa}
+        onCerrar={(cerrado) => void alCerrarAjuste(cerrado)}
+      />
     </div>
   );
 

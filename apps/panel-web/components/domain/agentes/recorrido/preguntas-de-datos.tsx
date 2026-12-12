@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertCircle, Lock } from "lucide-react";
 
+import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import type { PreguntaDeLaLista } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
 import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -232,13 +233,17 @@ function DatosDeLaOperacion({
  * texto que el agente muestra antes de pedir datos personales. Una línea con su estado; en Nuevo agente con
  * «Cambiar en Configuración» y en la bienvenida como texto, porque el panel no se abre hasta terminar.
  */
-export function LineaDelAviso({ aviso, conEnlace }: { aviso: AvisoDatos; conEnlace: boolean }) {
+export function LineaDelAviso({ aviso, conEnlace, onCambiar }: { aviso: AvisoDatos; conEnlace: boolean; onCambiar?: () => void }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="font-display text-base font-semibold text-headline">Aviso de tratamiento de datos</p>
       <p className="text-sm text-body">
         {estadoDelAviso(aviso)}{" "}
-        {conEnlace ? (
+        {conEnlace && onCambiar ? (
+          <BotonDeAjuste onClick={onCambiar} ariaLabel="Cambiar el aviso de tratamiento de datos">
+            Cambiar
+          </BotonDeAjuste>
+        ) : conEnlace ? (
           <Link
             href="/configuracion?seccion=datos-cliente"
             className="text-link underline-offset-2 hover:underline"

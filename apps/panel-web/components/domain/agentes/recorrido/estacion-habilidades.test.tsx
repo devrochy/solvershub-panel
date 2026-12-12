@@ -188,7 +188,9 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     const enLinea = screen.getByRole("checkbox", { name: /Pago en línea/ });
     expect(enLinea.getAttribute("aria-describedby")).toBeTruthy();
     expect(screen.getByText("Necesita Wompi")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Conectar Wompi" }).getAttribute("href")).toBe("/configuracion?seccion=pagos");
+    // HU-UX-34: abre el panel lateral de pagos, no sale de la pantalla.
+    expect(screen.getByRole("button", { name: "Conectar Wompi" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Conectar Wompi" })).toBeNull();
     listo();
     expect(screen.queryByText(/Faltan/)).toBeNull();
     expect((screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ }) as HTMLButtonElement).disabled).toBe(false);
@@ -309,13 +311,44 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/draft"))).toBe(false);
   });
 
+  it("«Conectar Wompi» abre el panel de pagos y, al cerrarlo, la tarjeta «Pago en línea» ya se puede elegir sin recargar", async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).startsWith("/api/ajustes/pagos")) {
+        return new Response(
+          JSON.stringify({
+            tipos: { items: CON_WOMPI, kinds: [], uso: { usados: 3, limite: 10 } },
+            cuentas: [],
+            seleccion: { personalizada: false, items: TIPOS.filter((t) => t.id === "t-ce") },
+            puedeEditar: true,
+            puedeSubirQr: false,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ lockVersion: 2, content: BASE }), { status: 200 });
+    });
+    abrir();
+    continuar();
+    const enLinea = () => screen.getByRole("checkbox", { name: /Pago en línea/ }) as HTMLInputElement;
+    expect(enLinea().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Conectar Wompi" }));
+    const panel = await screen.findByRole("dialog", { name: "Pagos" });
+    expect(String(fetchMock.mock.calls.find(([u]) => String(u).startsWith("/api/ajustes/pagos"))?.[0])).toContain(`agente=${agente.id}`);
+    fireEvent.keyDown(panel, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(enLinea().disabled).toBe(false));
+    expect(screen.queryByText("Necesita Wompi")).toBeNull();
+    // Con Wompi conectado el aviso y su botón ya no están.
+    expect(screen.queryByRole("button", { name: "Conectar Wompi" })).toBeNull();
+  });
+
   it("«Opciones avanzadas» muestra el horario del negocio, solo para leer, con «Cambiar» a Personalizar › Horario y reglas", () => {
     abrir();
     const horario = screen.getByText(/^Atiende en el horario del negocio:/);
     expect(horario.textContent).toContain("8:00");
-    const cambiar = screen.getByRole("link", { name: "Cambiar el horario en Personalizar" });
+    // El horario del negocio se cambia en un panel lateral (HU-UX-34).
+    const cambiar = screen.getByRole("button", { name: "Cambiar el horario del negocio" });
     expect(cambiar.textContent).toBe("Cambiar");
-    expect(cambiar.getAttribute("href")).toBe(`/agentes/${agente.id}/personalizar?paso=reglas`);
     cleanup();
     abrir({
       horarioDelAgente: {
@@ -325,6 +358,10 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
       },
     });
     expect(screen.getByText(/^Atiende en su propio horario:/).textContent).toContain("9:00");
+    // El horario propio del agente sigue en Personalizar › Horario y reglas.
+    expect(screen.getByRole("link", { name: "Cambiar el horario en Personalizar" }).getAttribute("href")).toBe(
+      `/agentes/${agente.id}/personalizar?paso=reglas`,
+    );
     cleanup();
     // Sin respuesta de la API, el horario del negocio de Configuración.
     abrir({ horarioDelAgente: null });
@@ -383,12 +420,12 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     expect(screen.queryByRole("link", { name: "Conectar Wompi" })).toBeNull();
     expect(screen.getByText(/Lo haces después en Configuración › Pagos\./)).toBeTruthy();
     cleanup();
-    // En Nuevo agente los enlaces se quedan.
+    // En Nuevo agente los ajustes abren el panel lateral.
     abrir({ requisitos });
     expect(screen.queryByText("Para que funcione del todo")).toBeNull();
-    expect(screen.getByRole("link", { name: "Cambiar el horario en Personalizar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cambiar el horario del negocio" })).toBeTruthy();
     continuar();
-    expect(screen.getByRole("link", { name: "Conectar Wompi" }).getAttribute("href")).toBe("/configuracion?seccion=pagos");
+    expect(screen.getByRole("button", { name: "Conectar Wompi" })).toBeTruthy();
   });
 
   it("sin violaciones graves de axe en cada pregunta, con «Opciones avanzadas» abierta", async () => {

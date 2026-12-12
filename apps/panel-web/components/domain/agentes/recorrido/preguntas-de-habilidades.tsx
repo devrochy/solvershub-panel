@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 
+import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import type { PreguntaDeLaLista } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
 import { Badge } from "@/components/ui/badge";
 import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
@@ -53,6 +54,7 @@ export function preguntasDeHabilidades({
   errores,
   soloLectura = false,
   sinEnlaces = false,
+  onConectarWompi,
 }: {
   nombre: string;
   catalogo: readonly Superpower[];
@@ -67,6 +69,8 @@ export function preguntasDeHabilidades({
   soloLectura?: boolean;
   /** En la bienvenida: «Conectar Wompi» va como texto, porque el panel no se abre hasta terminar el recorrido. */
   sinEnlaces?: boolean;
+  /** En Nuevo agente «Conectar Wompi» abre el panel lateral de pagos (HU-UX-34) en lugar de salir de la pantalla. */
+  onConectarWompi?: () => void;
 }): PreguntaDeLaLista[] {
   const activos = catalogo.filter((p) => estado.superpoderes[p.id]?.activo);
   const quien = nombre || "tu agente";
@@ -142,6 +146,8 @@ export function preguntasDeHabilidades({
                 Para cobrar con link de pago, conecta Wompi.{" "}
                 {sinEnlaces ? (
                   "Lo haces después en Configuración › Pagos."
+                ) : onConectarWompi ? (
+                  <BotonDeAjuste onClick={onConectarWompi}>Conectar Wompi</BotonDeAjuste>
                 ) : (
                   <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
                     Conectar Wompi
@@ -168,16 +174,26 @@ export function LineaDelHorario({
   horario,
   delNegocio,
   hrefCambiar,
+  onCambiarDelNegocio,
 }: {
   horario: HorarioDelAgente | null | undefined;
   delNegocio: string | null;
   hrefCambiar?: string;
+  /** Con el horario del negocio, «Cambiar» abre su panel lateral (HU-UX-34); el propio del agente sigue en Personalizar. */
+  onCambiarDelNegocio?: () => void;
 }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="font-display text-base font-semibold text-headline">Horario</p>
       <p className="text-sm text-body">
-        {hrefCambiar ? (
+        {hrefCambiar && onCambiarDelNegocio && horario?.source !== "agente" ? (
+          <>
+            {lineaDelHorario(horario, delNegocio)} ·{" "}
+            <BotonDeAjuste onClick={onCambiarDelNegocio} ariaLabel="Cambiar el horario del negocio">
+              Cambiar
+            </BotonDeAjuste>
+          </>
+        ) : hrefCambiar ? (
           <>
             {lineaDelHorario(horario, delNegocio)} ·{" "}
             <Link href={hrefCambiar} className="text-link underline-offset-2 hover:underline" aria-label="Cambiar el horario en Personalizar">

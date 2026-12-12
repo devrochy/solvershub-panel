@@ -9,6 +9,7 @@ import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-re
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
 import { NombreSugerido } from "@/components/domain/agentes/recorrido/nombre-sugerido";
 import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opciones-avanzadas";
+import { BotonDeAjuste, cargarAjuste, PanelDeAjuste, type Ajuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import {
   ListaDePreguntas,
   textoDeFaltan,
@@ -35,7 +36,7 @@ import {
   type EstadoDelAsistente,
   type Ocupado,
 } from "@/lib/agente-asistente";
-import { type NegocioDelEditor } from "@/lib/agentes-editor";
+import { negocioDesdeIdentidad, type NegocioDelEditor } from "@/lib/agentes-editor";
 import type { AgentTemplate } from "@/lib/api/types";
 import { esLimiteDePlan } from "@/lib/plan-limite";
 import { ESTACIONES_DE_NUEVO_AGENTE, cambiosFrenteARecomendado, errorDelNombre, ideasDeNombre } from "@/lib/ruta-de-lanzamiento";
@@ -65,7 +66,7 @@ function valoresDe(estado: EstadoDelAsistente): Record<string, string | null> {
  */
 export function NuevoAgente({
   plantillas,
-  negocio,
+  negocio: negocioInicial,
   agentes = [],
 }: {
   plantillas: AgentTemplate[];
@@ -75,6 +76,18 @@ export function NuevoAgente({
 }) {
   const id = useId();
   const router = useRouter();
+  // La voz del negocio se cambia en un panel lateral (HU-UX-34) y la línea se actualiza al cerrarlo.
+  const [negocio, setNegocio] = useState(negocioInicial);
+  const [ajuste, setAjuste] = useState<Ajuste | null>(null);
+  async function alCerrarAjuste(cerrado: Ajuste) {
+    setAjuste(null);
+    try {
+      const nuevo = await cargarAjuste(cerrado === "voz" ? "voz" : "horario");
+      if (nuevo.ajuste === "voz" || nuevo.ajuste === "horario") setNegocio(negocioDesdeIdentidad(negocio.nombre, nuevo.identity));
+    } catch {
+      // Sin lectura nueva se queda la voz que había.
+    }
+  }
   const confirm = useConfirm();
   const { run, pending } = useAction({ refresh: false });
   const desarchivar = useAction({ refresh: false });
@@ -318,9 +331,9 @@ export function NuevoAgente({
             <p className="font-display text-base font-semibold text-headline">Tono de voz</p>
             <p className="text-sm text-body">
               {negocio.resumenDeVoz ?? "No pudimos leer la voz de tu negocio."}{" "}
-              <Link href="/configuracion?seccion=voz" className="text-link underline-offset-2 hover:underline">
-                Cambiar en Configuración
-              </Link>
+              <BotonDeAjuste onClick={() => setAjuste("voz")} ariaLabel="Cambiar el tono de voz del negocio">
+                Cambiar
+              </BotonDeAjuste>
             </p>
             <p className="text-sm text-text-soft">Es la voz de tu negocio: la usan todos tus agentes.</p>
           </div>
@@ -342,6 +355,7 @@ export function NuevoAgente({
         )}
         {limite && <AvisoLimiteDePlan mensaje={limite} />}
       </div>
+      <PanelDeAjuste ajuste={ajuste} onCerrar={(cerrado) => void alCerrarAjuste(cerrado)} />
     </RecorridoDelAgente>
   );
 }
