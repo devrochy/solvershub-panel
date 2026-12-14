@@ -153,6 +153,35 @@ export function Importador() {
         </section>
       )}
 
+      {(r.advertencias ?? []).length > 0 && (
+        <section aria-label="Precios por revisar" className="flex flex-col gap-2">
+          <h2 className="text-base font-semibold text-headline">Precios por revisar</h2>
+          <p className="text-xs text-text-soft">Estas filas se importan igual; su precio por m² se sale de lo habitual en su zona y tipo.</p>
+          <div className="overflow-x-auto rounded-lg border border-border-soft">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface-muted text-xs text-text-soft">
+                <tr>
+                  <th className="px-3 py-2">Fila</th>
+                  <th className="px-3 py-2">Código</th>
+                  <th className="px-3 py-2">Operación</th>
+                  <th className="px-3 py-2">Qué revisar</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(r.advertencias ?? []).map((a) => (
+                  <tr key={`${a.fila}-${a.operacion}`} className="border-t border-border-soft">
+                    <td className="px-3 py-2 tabular-nums">{a.fila}</td>
+                    <td className="px-3 py-2">{a.codigo}</td>
+                    <td className="px-3 py-2">{a.operacion}</td>
+                    <td className="px-3 py-2 text-body">{a.mensaje}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <FormFeedback
         error={estado.error}
         success={hecho ? `Listo: ${r.nuevos} creados y ${r.actualizados} actualizados. Los nuevos quedan en borrador para que los revises y publiques; los actualizados conservan su estado.` : undefined}

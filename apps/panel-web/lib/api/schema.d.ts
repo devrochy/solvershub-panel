@@ -11590,6 +11590,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/inmobiliario/mercado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Mercado */
+        get: operations["ver_mercado_api_v1_pack_inmobiliario_mercado_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/inmobiliario/mercado/estancados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Estancados */
+        get: operations["ver_estancados_api_v1_pack_inmobiliario_mercado_estancados_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/inmobiliario/contratos/ajustes": {
         parameters: {
             query?: never;
@@ -12134,6 +12168,21 @@ export interface components {
             spec: {
                 [key: string]: unknown;
             };
+        };
+        /** AdvertenciaFilaOut */
+        AdvertenciaFilaOut: {
+            /** Fila */
+            fila: number;
+            /** Codigo */
+            codigo: string;
+            /** Operacion */
+            operacion: string;
+            /** Precio M2 */
+            precio_m2: number;
+            /** Mediana M2 */
+            mediana_m2: number;
+            /** Mensaje */
+            mensaje: string;
         };
         /** AgentAction */
         AgentAction: {
@@ -18870,6 +18919,77 @@ export interface components {
             /** Pasos */
             pasos: components["schemas"]["InmoPasoEmbudoOut"][];
         };
+        /** InmoEstancadoOut */
+        InmoEstancadoOut: {
+            /**
+             * Inmueble Id
+             * Format: uuid
+             */
+            inmueble_id: string;
+            /** Codigo */
+            codigo: string;
+            /** Titulo */
+            titulo: string | null;
+            /** Zona */
+            zona: string;
+            /** Tipo */
+            tipo: string;
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            /** Precio */
+            precio: string;
+            /** Precio M2 */
+            precio_m2: number | null;
+            /** Dias Publicado */
+            dias_publicado: number;
+            /** Asesor Admin Id */
+            asesor_admin_id: string | null;
+            cma: components["schemas"]["InmoRangoCmaOut"] | null;
+            /** Posicion Cma */
+            posicion_cma: ("por_debajo" | "dentro" | "por_encima") | null;
+        };
+        /** InmoEstancadosOut */
+        InmoEstancadosOut: {
+            /** Dias Estancado */
+            dias_estancado: number;
+            /** Definicion */
+            definicion: string;
+            /** Solo Mis Inmuebles */
+            solo_mis_inmuebles: boolean;
+            /** Inmuebles */
+            inmuebles: components["schemas"]["InmoEstancadoOut"][];
+        };
+        /** InmoGrupoMercadoOut */
+        InmoGrupoMercadoOut: {
+            /** Zona */
+            zona: string;
+            /**
+             * Operacion
+             * @enum {string}
+             */
+            operacion: "venta" | "arriendo";
+            /** Tipo */
+            tipo: string;
+            /** N Inmuebles */
+            n_inmuebles: number;
+            /** Mediana M2 */
+            mediana_m2: number | null;
+            /** Dias Mercado Mediana */
+            dias_mercado_mediana: number | null;
+            /** N Cierres */
+            n_cierres: number;
+            /** Mediana Cierre M2 */
+            mediana_cierre_m2: number | null;
+            /** Dias Hasta Cierre Mediana */
+            dias_hasta_cierre_mediana: number | null;
+            /** Variacion Mensual Pct */
+            variacion_mensual_pct: number | null;
+            /** Tendencia */
+            tendencia: components["schemas"]["InmoPuntoMesOut"][];
+        };
         /** InmoKpiOut */
         InmoKpiOut: {
             /** Id */
@@ -18910,6 +19030,17 @@ export interface components {
             kpis: components["schemas"]["InmoKpiOut"][];
             embudo: components["schemas"]["InmoEmbudoOut"];
         };
+        /** InmoMercadoOut */
+        InmoMercadoOut: {
+            /** Definicion */
+            definicion: string;
+            /** Solo Mis Inmuebles */
+            solo_mis_inmuebles: boolean;
+            /** Meses */
+            meses: string[];
+            /** Grupos */
+            grupos: components["schemas"]["InmoGrupoMercadoOut"][];
+        };
         /** InmoPasoEmbudoOut */
         InmoPasoEmbudoOut: {
             /** Etapa */
@@ -18920,6 +19051,33 @@ export interface components {
             conversion_pct: number | null;
             /** Mediana Dias */
             mediana_dias: number | null;
+        };
+        /** InmoPuntoMesOut */
+        InmoPuntoMesOut: {
+            /** Mes */
+            mes: string;
+            /** N Publicados */
+            n_publicados: number;
+            /** Mediana Publicado M2 */
+            mediana_publicado_m2: number | null;
+            /** N Cierres */
+            n_cierres: number;
+            /** Mediana Cierre M2 */
+            mediana_cierre_m2: number | null;
+        };
+        /** InmoRangoCmaOut */
+        InmoRangoCmaOut: {
+            /** Bajo */
+            bajo: string | null;
+            /** Medio */
+            medio: string | null;
+            /** Alto */
+            alto: string | null;
+            /**
+             * Calculado At
+             * Format: date-time
+             */
+            calculado_at: string;
         };
         /** InstagramAccountOut */
         InstagramAccountOut: {
@@ -29967,6 +30125,11 @@ export interface components {
             errores: components["schemas"]["ErrorFilaOut"][];
             /** Errores Omitidos */
             errores_omitidos: number;
+            /**
+             * Advertencias
+             * @default []
+             */
+            advertencias: components["schemas"]["AdvertenciaFilaOut"][];
             /** Columnas Ignoradas */
             columnas_ignoradas: string[];
             /** Aplicado */
@@ -56428,6 +56591,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InmoKpisTableroOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_mercado_api_v1_pack_inmobiliario_mercado_get: {
+        parameters: {
+            query?: {
+                operacion?: string | null;
+                tipo?: string | null;
+                zona?: string | null;
+                meses?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmoMercadoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_estancados_api_v1_pack_inmobiliario_mercado_estancados_get: {
+        parameters: {
+            query?: {
+                /** @description Por defecto, `mercado_dias_estancado` del negocio (60) */
+                dias?: number | null;
+                operacion?: string | null;
+                tipo?: string | null;
+                zona?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InmoEstancadosOut"];
                 };
             };
             /** @description Validation Error */
