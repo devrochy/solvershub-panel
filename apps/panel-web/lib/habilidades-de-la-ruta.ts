@@ -8,16 +8,16 @@ import { enPalabras, type HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { TipoDeNegocio } from "@/lib/onboarding";
 
 /** La línea visible de «Opciones avanzadas» de la estación 2 (decisión del dueño, 2026-11-26). */
-export const AVANZADAS_DE_HABILIDADES = "Acciones, límites por acción y horario.";
+export const AVANZADAS_DE_HABILIDADES = "Frases, acciones, límites por acción y horario.";
 
 /** La pregunta de las frases: en Agenda los clientes piden una cita. */
 export function tituloDeLasFrases(tipo: TipoDeNegocio | null | undefined): string {
   return tipo === "agenda" ? "¿Así te piden una cita?" : "¿Así te escriben tus clientes?";
 }
 
-/** La bajada de la estación: cuántas preguntas tiene (dos sin Comercio, tres con él). */
+/** La bajada de la estación: cuántas preguntas tiene (una sin Comercio, dos con él; HU-UX-34 sacó las frases). */
 export function bajadaDeHabilidades(preguntas: number): string {
-  return `${preguntas === 2 ? "Dos" : "Tres"} preguntas. Lo técnico queda para después.`;
+  return `${preguntas === 1 ? "Una pregunta" : "Dos preguntas"}. Lo técnico queda para después.`;
 }
 
 /**

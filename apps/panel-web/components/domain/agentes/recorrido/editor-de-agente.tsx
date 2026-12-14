@@ -90,12 +90,11 @@ import { SemaforoListo } from "@/components/domain/agentes/semaforo-listo";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
 import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-recomendado";
 import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opciones-avanzadas";
-import { LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
-import { AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
+import { FrasesDeLosPoderes, LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
+import { AjustesDeDatos, AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
 import { useDatosParaProbar } from "@/components/domain/agentes/recorrido/preguntas-de-datos-para-probar";
 import { LO_DEL_TIPO } from "@/lib/carga-de-prueba";
 import { ListaDePreguntas, textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
-import { AvisoDeRequisitos } from "@/components/domain/aviso-de-requisitos";
 import { ResumenDeEstaciones } from "@/components/domain/agentes/recorrido/resumen-de-estaciones";
 import type { EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
 import { TIPOS_DE_NEGOCIO } from "@/lib/onboarding";
@@ -111,10 +110,15 @@ import {
 } from "@/components/domain/agentes/recorrido/preguntas-de-revisar";
 import { useChatDePrueba } from "@/lib/use-chat-de-prueba";
 import { semaforo } from "@/lib/listo-para-responder";
+import { PanelDeAjuste, cargarAjuste, type Ajuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
+import { negocioDesdeIdentidad } from "@/lib/agentes-editor";
+import { PendientesAntesDePublicar } from "@/components/domain/agentes/recorrido/pendientes-antes-de-publicar";
+import { pendientesAntesDePublicar, textoDeObligatorios } from "@/lib/pendientes-antes-de-publicar";
+import type { NivelIa } from "@/lib/nivel-ia";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ReglasDelAgente, ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
-import { formasDesde, guardarSeleccion, idsDeLasElegidas, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
+import { formasDesde, guardarSeleccion, idsDeLasElegidas, sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
 import {
   AVANZADAS_DE_HABILIDADES,
   bajadaDeHabilidades,
@@ -247,16 +251,16 @@ export function EditorDeAgente({
   datosCliente = null,
   datosClienteError,
   puedeEditarDatos = true,
-  avisoDeDatos = null,
+  avisoDeDatos: avisoInicial = null,
   formasDePago = null,
   semillaDelFlujo = null,
-  horarioDelAgente = null,
+  horarioDelAgente: horarioInicial = null,
   reglasDelAgente = null,
   toolsHttpDelAgente = null,
   flujoInicial = { sections: [] },
   flujoSeeded = false,
   accionesDelFlujo = [],
-  negocio = { nombre: "", voz: null, resumenDeVoz: null, horario: null, motivos: null },
+  negocio: negocioInicial = { nombre: "", voz: null, resumenDeVoz: null, horario: null, motivos: null },
   modeloEfectivo = null,
   incluyeAvanzado = null,
   puedeEditar = true,
@@ -358,6 +362,12 @@ export function EditorDeAgente({
   const [flujoPersistido, setFlujoPersistido] = useState(!flujoSeeded);
   // SPEC-48, HU-COM-25: las formas de pago vigentes deciden los bloques de pago del guion.
   const [formas, setFormas] = useState(formasDePago);
+  // Lo que un ajuste del panel lateral (HU-UX-34, parte 2) puede cambiar: se vuelve a leer al cerrarlo.
+  const [negocio, setNegocio] = useState(negocioInicial);
+  const [avisoDeDatos, setAvisoDeDatos] = useState(avisoInicial);
+  const [horarioDelAgente, setHorarioDelAgente] = useState(horarioInicial);
+  const [nivelIa, setNivelIa] = useState<NivelIa>(agente.nivel_ia ?? "estandar");
+  const [ajuste, setAjuste] = useState<Ajuste | null>(null);
   // Estación 2 de la ruta (HU-UX-28): las formas elegidas se guardan al seguir, sin botón propio.
   const [formasElegidas, setFormasElegidas] = useState<FormasElegidas>(() => (formasDePago ? elegidasDe(formasDePago) : {}));
   const [errorDeFormas, setErrorDeFormas] = useState<string | null>(null);
@@ -386,8 +396,10 @@ export function EditorDeAgente({
   const [avisos, setAvisos] = useState<Record<string, string>>({});
   const [datos, setDatos] = useState<EstadoDatos>(() => (datosCliente ? estadoInicial(datosCliente) : {}));
   const [datosGuardado, setDatosGuardado] = useState<EstadoDatos>(datos);
-  const [herramientas, setHerramientas] = useState(datosCliente?.herramientas_del_agente ?? false);
-  const [herramientasGuardado, setHerramientasGuardado] = useState(herramientas);
+  // HU-UX-34: en agentes nuevos (ruta de creación) «Recuerda» arranca en Sí; lo guardado sigue siendo lo que dice la API.
+  const herramientasDeLaApi = datosCliente?.herramientas_del_agente ?? false;
+  const [herramientas, setHerramientas] = useState(comoCreacionRapida ? true : herramientasDeLaApi);
+  const [herramientasGuardado, setHerramientasGuardado] = useState(herramientasDeLaApi);
   const [metodos, setMetodos] = useState<MetodoEntrega[]>(
     () => datosCliente?.metodos_entrega ?? METODOS_ENTREGA.map((m) => m.id),
   );
@@ -749,8 +761,8 @@ export function EditorDeAgente({
 
   /** Reabre la pregunta de la estación 2 que tiene el error: ningún superpoder (1) o las frases (la última). */
   function abrirLaDelError(campos: Errores) {
+    // Las frases (`procedures[i]`) están en «Opciones avanzadas», que se abre sola con el error.
     if (campos.procedures) setAbiertaDeHabilidades(0);
-    else if (Object.keys(campos).some((c) => c.startsWith("procedures["))) setAbiertaDeHabilidades(formas ? 2 : 1);
   }
 
   async function publicar(): Promise<EditorPublishOut | null> {
@@ -943,11 +955,39 @@ export function EditorDeAgente({
     ? [...new Set(Object.keys(errores).map(pasoDelCampo))].filter((p) => p !== "publicar" && !deLaRuta.includes(p))
     : [];
 
+  /**
+   * Cierra el panel lateral de un ajuste y vuelve a leer lo que pudo cambiar, para que la pantalla se actualice
+   * sola (HU-UX-34): las formas de pago (y si hay con qué cobrar en línea), el horario y la voz del negocio, el
+   * aviso de datos. Si la lectura falla se queda lo que había.
+   */
+  async function alCerrarAjuste(cerrado: Ajuste) {
+    setAjuste(null);
+    if (cerrado === "nivel-ia") return;
+    try {
+      const nuevo = await cargarAjuste(cerrado, agente.id);
+      if (nuevo.ajuste === "pagos") {
+        if (!formas) return;
+        const vigentes = formasDesde(nuevo.tipos.items, nuevo.seleccion?.items.map((t) => t.id) ?? formas.seleccion);
+        setFormas(vigentes);
+        // Lo que el dueño ya había marcado se conserva, salvo lo que el negocio ya no puede ofrecer.
+        setFormasElegidas((e) =>
+          Object.fromEntries(vigentes.forms.map((f) => [f.method, (e[f.method] ?? f.enabled) && (f.enabled || sePuedeEncender(vigentes, f.method))])),
+        );
+      } else if (nuevo.ajuste === "aviso-datos") {
+        if (nuevo.aviso) setAvisoDeDatos(nuevo.aviso);
+      } else {
+        setNegocio(negocioDesdeIdentidad(negocio.nombre, nuevo.identity));
+        setHorarioDelAgente((h) => (h ? { ...h, business_hours: { ...h.business_hours, ranges: nuevo.identity.business_ranges } } : h));
+      }
+    } catch {
+      // Sin lectura nueva se queda lo que había.
+    }
+  }
+
   // Estación 2 de la ruta (HU-UX-28): tres preguntas una a la vez (dos sin Comercio); lo técnico, en avanzadas.
   const tipoDeLaRuta = tipoDelAgente(agente.key, datosCliente);
   const preguntasDeLaEstacion2 = preguntasDeHabilidades({
     nombre: estado.nombre.trim(),
-    tipo: tipoDeLaRuta,
     catalogo: superpoderes,
     estado,
     onSuperpoder: (id, cambio) => {
@@ -960,14 +1000,11 @@ export function EditorDeAgente({
       setFormasElegidas((e) => ({ ...e, [metodo]: encendida }));
       setErrorDeFormas(null);
     },
-    requisitos,
-    minFrases,
     errores: { procedures: sinAcciones({ ...avisosDeBorrador, ...errores }).procedures, formas: errorDeFormas ?? undefined },
-    erroresPorPoder: { ...porPoder, ...avisosPorPoder },
-    registrarPendiente: pendientes.registrar,
     soloLectura: !puedeEditar,
     // En la bienvenida el panel no se abre hasta terminar: lo que se hace después va como texto (dueño, 2026-11-26).
     sinEnlaces: enBienvenida,
+    onConectarWompi: () => setAjuste("pagos"),
   });
   const faltanDeLaEstacion2 = preguntasDeLaEstacion2.length - Math.min(abiertaDeHabilidades, preguntasDeLaEstacion2.length);
   const cambiosDeLaEstacion2 =
@@ -985,28 +1022,31 @@ export function EditorDeAgente({
     });
     setFormasElegidas(recomendadoDeHabilidades.formas);
   }
-  /** Al dejar la pregunta de las frases se suma lo escrito y no agregado, antes de que su caja se cierre. */
-  function abrirEnHabilidades(indice: number) {
-    const deLasFrases = preguntasDeLaEstacion2.length - 1;
-    if (abiertaDeHabilidades === deLasFrases && indice > deLasFrases && !plegarPendientes()) return;
-    setAbiertaDeHabilidades(indice);
-  }
-  const conErrorDeAcciones = erroresDeLasAcciones.length > 0 || Object.keys(porAccion).length > 0;
+  // Las frases van en «Opciones avanzadas» (HU-UX-34): se abren solas si falta alguna o hay un error en ellas.
+  const conErrorDeFrases = Object.keys(porPoder).length > 0 || Object.keys(avisosPorPoder).length > 0;
+  const conErrorDeAcciones = erroresDeLasAcciones.length > 0 || Object.keys(porAccion).length > 0 || conErrorDeFrases;
   const habilidadesEnLaRuta = (
     <div className="flex flex-col gap-6">
       <BarraRecomendado cambios={cambiosDeLaEstacion2} onUsar={usarLoRecomendadoEnHabilidades} />
       <ListaDePreguntas
         preguntas={preguntasDeLaEstacion2}
         abierta={abiertaDeHabilidades}
-        onAbrir={abrirEnHabilidades}
-      />
-      <AvisoDeRequisitos
-        requisitos={requisitos}
-        titulo="Para que funcione del todo"
-        bajada={enBienvenida ? "Tu agente ya puede responder. Esto lo haces después de terminar." : "Tu agente ya puede responder. Esto lo haces ahora o después."}
-        sinEnlaces={enBienvenida}
+        onAbrir={setAbiertaDeHabilidades}
       />
       <OpcionesAvanzadas descripcion={AVANZADAS_DE_HABILIDADES} abierta={conErrorDeAcciones}>
+        <FrasesDeLosPoderes
+          tipo={tipoDeLaRuta}
+          catalogo={superpoderes}
+          estado={estado}
+          onSuperpoder={(id, cambio) => {
+            const actual = estado.superpoderes[id] ?? { activo: false, frases: [] };
+            cambiar({ superpoderes: { ...estado.superpoderes, [id]: { ...actual, ...cambio } } });
+          }}
+          minFrases={minFrases}
+          erroresPorPoder={{ ...porPoder, ...avisosPorPoder }}
+          registrarPendiente={pendientes.registrar}
+          soloLectura={!puedeEditar}
+        />
         <section aria-labelledby="habilidades-acciones" className="flex flex-col gap-3">
           <h3 id="habilidades-acciones" className="font-display text-base font-semibold text-headline">
             Acciones y límites por acción
@@ -1025,6 +1065,7 @@ export function EditorDeAgente({
           horario={horarioDelAgente}
           delNegocio={negocio.horario}
           hrefCambiar={enBienvenida ? undefined : rutaDePersonalizar(agente.id, { paso: "reglas" })}
+          onCambiarDelNegocio={() => setAjuste("horario")}
         />
       </OpcionesAvanzadas>
     </div>
@@ -1033,14 +1074,11 @@ export function EditorDeAgente({
   // Estación 3 de la ruta (HU-UX-29): entregas, una pregunta por entrega u operación y la memoria; el aviso, en avanzadas.
   const preguntasDeLaEstacion3 = datosCliente
     ? preguntasDeDatos({
-        nombre: estado.nombre.trim(),
         politica: datosCliente,
         estado: datos,
         metodos,
-        herramientas,
         onNivel: cambiarNivel,
         onMetodo: cambiarMetodo,
-        onHerramientas: cambiarHerramientas,
         error: errores["datos.metodos_entrega"],
       })
     : [];
@@ -1069,13 +1107,25 @@ export function EditorDeAgente({
       )}
       <fieldset disabled={!puedeEditarDatos} className="min-w-0">
         <legend className="sr-only">Datos del cliente</legend>
-        <ListaDePreguntas preguntas={preguntasDeLaEstacion3} abierta={abiertaEnDatos} onAbrir={setAbiertaDeDatos} />
+        {preguntasDeLaEstacion3.length > 0 && (
+          <ListaDePreguntas preguntas={preguntasDeLaEstacion3} abierta={abiertaEnDatos} onAbrir={setAbiertaDeDatos} />
+        )}
       </fieldset>
-      {avisoDeDatos && (
-        <OpcionesAvanzadas descripcion={AVANZADAS_DE_DATOS}>
-          <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} />
-        </OpcionesAvanzadas>
-      )}
+      <OpcionesAvanzadas descripcion={AVANZADAS_DE_DATOS}>
+        <fieldset disabled={!puedeEditarDatos} className="min-w-0">
+          <legend className="sr-only">Ajustes de los datos del cliente</legend>
+          <AjustesDeDatos
+            nombre={estado.nombre.trim()}
+            politica={datosCliente}
+            estado={datos}
+            metodos={metodos}
+            herramientas={herramientas}
+            onNivel={cambiarNivel}
+            onHerramientas={cambiarHerramientas}
+          />
+        </fieldset>
+        {avisoDeDatos && <LineaDelAviso aviso={avisoDeDatos} conEnlace={!enBienvenida} onCambiar={() => setAjuste("aviso-datos")} />}
+      </OpcionesAvanzadas>
     </div>
   ) : (
     datosDelCliente
@@ -1093,9 +1143,12 @@ export function EditorDeAgente({
         ...PASOS_DE_LA_BIENVENIDA.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) })),
       ]
     : PASOS_DE_LA_CREACION.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) }));
+  // HU-UX-34 (parte 3): lo pendiente en un solo lugar; lo obligatorio desactiva «Publicar» (solo en el panel).
+  const pendientesDePublicar = pendientesAntesDePublicar(requisitos, formas, formasElegidas);
+  const obligatorios = pendientesDePublicar.obligatorios.length;
   const preguntasDeLaEstacion5 = preguntasDeRevisar({
     nombre: nombreEnLaRuta,
-    pendientes: requisitos.length + fueraDeLaRuta.length,
+    pendientes: pendientesDePublicar.opcionales.length + fueraDeLaRuta.length,
     revision: (
       <div className="flex flex-col gap-4">
         {creacionRapida && (
@@ -1112,16 +1165,7 @@ export function EditorDeAgente({
           estaciones={estacionesHechas}
           onEditar={(id) => (id === "negocio" ? bienvenida?.volverA(1) : irA(id))}
         />
-        <AvisoDeRequisitos
-          requisitos={requisitos}
-          titulo="Queda por configurar después"
-          bajada={
-            enBienvenida
-              ? `${nombreEnLaRuta} ya puede responder. Esto lo haces después de terminar.`
-              : `${nombreEnLaRuta} ya puede responder. Esto lo haces ahora o después.`
-          }
-          sinEnlaces={enBienvenida}
-        />
+        <PendientesAntesDePublicar pendientes={pendientesDePublicar} onAbrir={setAjuste} />
         {fueraDeLaRuta.length > 0 && (
           <p role="alert" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
             Hay algo por revisar en {fueraDeLaRuta.map((p) => `«${PASOS.find((x) => x.id === p)?.titulo ?? p}»`).join(", ")}.{" "}
@@ -1137,7 +1181,7 @@ export function EditorDeAgente({
             )}
           </p>
         )}
-        {requisitos.length === 0 && fueraDeLaRuta.length === 0 && (
+        {pendientesDePublicar.obligatorios.length + pendientesDePublicar.opcionales.length === 0 && fueraDeLaRuta.length === 0 && (
           <p className="text-sm text-body">No queda nada por configurar: {nombreEnLaRuta} ya puede atender.</p>
         )}
       </div>
@@ -1207,9 +1251,10 @@ export function EditorDeAgente({
       <ListaDePreguntas preguntas={preguntasDeLaEstacion5} abierta={abiertaDeRevisar} onAbrir={setAbiertaDeRevisar} />
       <OpcionesAvanzadas descripcion={AVANZADAS_DE_REVISAR}>
         <LineaDelNivelDeIa
-          nivel={agente.nivel_ia ?? "estandar"}
+          nivel={nivelIa}
           incluyeAvanzado={incluyeAvanzado}
           hrefCambiar={enBienvenida ? undefined : `/agentes/${agente.id}?tab=consumo`}
+          onCambiar={() => setAjuste("nivel-ia")}
         />
       </OpcionesAvanzadas>
     </div>
@@ -1634,7 +1679,9 @@ export function EditorDeAgente({
                     ? "Publicado"
                     : faltanDeLaEstacion5 > 0
                       ? textoDeFaltan(faltanDeLaEstacion5)
-                      : "Listo para publicar"
+                      : obligatorios > 0
+                        ? textoDeObligatorios(obligatorios)
+                        : "Listo para publicar"
                   : undefined
         }
         terminado={Boolean(alPublicar)}
@@ -1694,7 +1741,7 @@ export function EditorDeAgente({
                 texto: `Publicar a ${nombreVisible || "tu agente"}`,
                 onClick: () => void bienvenida.terminar(),
                 cargando: bienvenida.terminando,
-                deshabilitado: !bienvenida.probado || bienvenida.terminando || faltanDeLaEstacion5 > 0,
+                deshabilitado: !bienvenida.probado || bienvenida.terminando || faltanDeLaEstacion5 > 0 || obligatorios > 0,
               }
             : ultimo && creacionRapida
             ? puedeEditar
@@ -1707,7 +1754,8 @@ export function EditorDeAgente({
                     guardarAccion.pending ||
                     datosAccion.pending ||
                     destinos.length === 0 ||
-                    faltanDeLaEstacion5 > 0,
+                    faltanDeLaEstacion5 > 0 ||
+                    obligatorios > 0,
                 }
               : undefined
             : ultimo
@@ -1797,6 +1845,16 @@ export function EditorDeAgente({
           </ul>
         </section>
       )}
+
+      <PanelDeAjuste
+        ajuste={ajuste}
+        agenteId={agente.id}
+        nivel={nivelIa}
+        incluyeAvanzado={incluyeAvanzado}
+        puedeEditarAgente={puedeEditar}
+        onNivel={setNivelIa}
+        onCerrar={(cerrado) => void alCerrarAjuste(cerrado)}
+      />
     </div>
   );
 

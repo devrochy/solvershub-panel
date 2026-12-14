@@ -1180,7 +1180,7 @@ export function Catalogo() {
           <Seccion
             id="ruta-cascaron"
             titulo="Recorrido en disposición ruta"
-            cuando="una pantalla de la ruta: eyebrow «Paso N de 5», título de 32 px desde md, bajada, el estado («Faltan 2 preguntas») y «qué sigue» junto a la acción principal, y el celular a la derecha en una columna de clamp(480px, 36vw, 720px) desde 1280 px, con el formulario centrado hasta 960 px. Por debajo, la burbuja."
+            cuando="una pantalla de la ruta: eyebrow «Paso N de 5», título de 32 px desde md, bajada, el estado («Faltan 2 preguntas») y «qué sigue» junto a la acción principal, y el celular a la derecha en una columna de clamp(560px, 47vw, 760px) desde 1280 px, con el formulario centrado hasta 960 px. Por debajo, la burbuja."
             piezas="SPEC-49 · HU-UX-26 · RecorridoDelAgente disposicion=ruta celular estado · text-sh-ruta"
             apilada
           >

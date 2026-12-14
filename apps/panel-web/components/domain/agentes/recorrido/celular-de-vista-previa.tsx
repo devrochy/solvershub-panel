@@ -16,12 +16,13 @@ export const LEYENDA_DEL_CELULAR = "Vista previa: no le escribe a nadie. Conecta
 /**
  * El celular del recorrido del agente (HU-UX-26, D-SPEC-52-2, tablero `CelularCanales`): el chat simulado de la
  * estación (`ChatDeVistaPrevia`) dentro de un teléfono, sobre un fondo suave con los 8 canales (WhatsApp, Web,
- * Instagram, Correo, Catálogo, Agenda, Pagos y CRM) en dos columnas, a los lados. Los canales son adorno
- * (`aria-hidden`) y se ocultan cuando la sección mide menos de 26rem por dentro.
+ * Instagram, Correo, Catálogo, Agenda, Pagos y CRM) en dos rieles pegados a sus costados y unidos en red: una línea
+ * punteada por canal hasta el celular y una cadena vertical entre los de cada riel. Los canales son adorno
+ * (`aria-hidden`, siempre iguales) y se ocultan cuando la sección mide menos de 26rem por dentro.
  *
- * Celular grande (D-SPEC-52-11): proporción 9:19, hasta 480 px de ancho y a casi todo el alto de la pantalla
- * (descontando `--celular-reserva`). Cuando la pantalla del teléfono pasa de 20rem, el chat va un 15 % más grande.
- * Va a la derecha de la ruta desde 1280 px y, por debajo, dentro del panel lateral de `BurbujaDePrueba`.
+ * Celular en red (feedback de Gym Rob, 2026-11-30): proporción 18:25, hasta 576 px de ancho y a casi todo el alto
+ * de la pantalla (descontando `--celular-reserva`). Cuando la pantalla del teléfono pasa de 20rem, el chat va un
+ * 15 % más grande. Va a la derecha de la ruta desde 1280 px y, por debajo, dentro del panel lateral de `BurbujaDePrueba`.
  *
  * Sin `tipo` o sin `estacion` no hay chat (todavía no hay tipo): el teléfono muestra `sinChat`. `pantalla`
  * reemplaza el chat simulado por otro contenido: la prueba real de la estación 5 (`ChatDelCelular`, HU-UX-31).
@@ -67,7 +68,7 @@ export function CelularDeVistaPrevia({
     <section
       aria-label="Vista previa del agente en el celular"
       className={cn(
-        "@container/celular relative flex w-full flex-col items-center gap-3 overflow-hidden rounded-xl px-6 pb-5 pt-6",
+        "@container/celular relative flex w-full flex-col items-center gap-2 overflow-hidden rounded-xl px-3 pb-3 pt-4",
         className,
       )}
       // Los `--sh-*` del tema (no los `--color-*`, que se resuelven en `:root`) para seguir un `data-theme` anidado.
@@ -79,13 +80,13 @@ export function CelularDeVistaPrevia({
           "var(--sh-bg-deep)",
       }}
     >
-      <div className="flex w-full items-center justify-center gap-3 [--canales:0rem] @min-[26rem]/celular:[--canales:9.5rem]">
-        <ColumnaDeCanales canales={CANALES.slice(0, 4)} />
+      <div className="flex w-full items-center justify-center [--canales:0rem] @min-[26rem]/celular:[--canales:12rem]">
+        <RielDeCanales canales={CANALES.slice(0, 4)} lado="izquierdo" />
         <div
-          className="relative aspect-[9/19] shrink-0"
-          // Hasta 480 px de ancho, dejando lugar a las columnas de canales y nunca más alto que la pantalla,
+          className="relative aspect-[18/25] shrink-0"
+          // Hasta 576 px de ancho, dejando lugar a los rieles de canales y nunca más alto que la pantalla,
           // descontando encabezado, ruta y pie (`--celular-reserva`: la bienvenida y la burbuja reservan menos).
-          style={{ width: "min(100% - var(--canales), 30rem, calc((100dvh - var(--celular-reserva, 22.5rem)) * 9 / 19))" }}
+          style={{ width: "min(100% - var(--canales), 36rem, calc((100dvh - var(--celular-reserva, 22.5rem)) * 18 / 25))" }}
         >
           <div className="@container/pantalla flex h-full rounded-[2.5rem] border-2 border-border-strong bg-bg-deep p-2.5 shadow-elev-3">
             <div className="flex min-w-0 flex-1 @min-[20rem]/pantalla:[zoom:1.15]">
@@ -132,7 +133,7 @@ export function CelularDeVistaPrevia({
             </div>
           )}
         </div>
-        <ColumnaDeCanales canales={CANALES.slice(4)} />
+        <RielDeCanales canales={CANALES.slice(4)} lado="derecho" />
       </div>
       <p className="text-center text-xs text-text-soft">{LEYENDA_DEL_CELULAR}</p>
     </section>
@@ -210,12 +211,41 @@ const CANALES: readonly Canal[] = [
   },
 ];
 
-/** Una columna de 4 canales a un lado del teléfono (tablero `CelularCanales`, celular grande D-SPEC-52-11). */
-function ColumnaDeCanales({ canales }: { canales: readonly Canal[] }) {
+/** Altura de cada canal en su riel, en % del alto del celular: separados como los de `CelularCanales`. */
+const ALTO_DE_CANAL = ["14%", "37%", "61%", "84%"] as const;
+
+/**
+ * Un riel de 4 canales pegado a un costado del celular (tablero `CelularCanales`, celular en red): cada canal lleva
+ * una línea punteada hasta el celular (`sh-red-flujo`, que fluye hacia él) y una cadena vertical punteada une a los 4.
+ * Todo es adorno: el riel es `aria-hidden` y solo tiene el texto de las etiquetas.
+ */
+function RielDeCanales({ canales, lado }: { canales: readonly Canal[]; lado: "izquierdo" | "derecho" }) {
+  const izquierdo = lado === "izquierdo";
   return (
-    <div aria-hidden className="hidden w-16 shrink-0 flex-col justify-around self-stretch @min-[26rem]/celular:flex">
-      {canales.map((c) => (
-        <svg key={c.etiqueta} viewBox="0 0 64 70" className="block h-[4.375rem] w-16" focusable="false">
+    <div aria-hidden className="relative hidden w-24 shrink-0 self-stretch @min-[26rem]/celular:block">
+      <span
+        className="absolute left-1/2 w-px border-l border-dashed border-link/50"
+        style={{ top: ALTO_DE_CANAL[0], bottom: `calc(100% - ${ALTO_DE_CANAL[3]})` }}
+      />
+      {canales.map((c, i) => (
+        <span
+          key={`${c.etiqueta}-linea`}
+          className={cn(
+            "sh-red-flujo absolute h-0.5 w-1/2 opacity-80",
+            izquierdo ? "left-1/2" : "right-1/2 [animation-direction:reverse]",
+            c.color.replace("stroke-", "text-"),
+          )}
+          style={{ top: ALTO_DE_CANAL[i] }}
+        />
+      ))}
+      {canales.map((c, i) => (
+        <svg
+          key={c.etiqueta}
+          viewBox="0 0 64 70"
+          className="absolute left-1/2 block h-[4.375rem] w-16 -translate-x-1/2 -translate-y-6"
+          style={{ top: ALTO_DE_CANAL[i] }}
+          focusable="false"
+        >
           <circle cx="32" cy="24" r="22" strokeWidth="1.5" strokeOpacity="0.7" className={cn("fill-surface", c.color)} />
           <g
             transform="translate(22 14) scale(0.833)"

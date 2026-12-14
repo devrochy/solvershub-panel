@@ -59,6 +59,18 @@ describe("TarjetaElegible en la ruta de lanzamiento", () => {
     expect(razon?.textContent).toBe("Laura ya vende; Tomás agenda.");
   });
 
+  it("la acción va al pie de la tarjeta, fuera de la etiqueta, y el título no le reserva sitio a un lado", () => {
+    render(<Grupo />);
+    const enlace = screen.getByRole("link", { name: "Editar a Laura" });
+    const etiqueta = screen.getByText("Ventas").closest("label") as HTMLElement;
+    expect(etiqueta.contains(enlace)).toBe(false);
+    // En el pie (no arriba a la derecha, donde se encimaba con el texto) y con espacio abajo en la tarjeta.
+    expect(enlace.parentElement?.className).toContain("bottom-3");
+    expect(enlace.parentElement?.className).not.toContain("top-4");
+    expect(etiqueta.className).toContain("pb-11");
+    expect(screen.getByText("Ventas").className).not.toContain("pr-28");
+  });
+
   it("elegir con el teclado (espacio sobre el radio enfocado) cambia la opción", () => {
     render(<Grupo />);
     const cobranza = screen.getByRole("radio", { name: /Cobranza/ }) as HTMLInputElement;

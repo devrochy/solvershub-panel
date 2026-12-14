@@ -24,7 +24,15 @@ describe("semáforo Listo para responder", () => {
   it("ámbar por contenido o por una forma de pago a medias", () => {
     const s = semaforo({ requisitos: [CATALOGO], formas: formas("falta_configurar"), superpoderesActivos: 1, conDatos: false });
     expect(s.luz).toBe("ambar");
-    expect(s.pendientes.map((p) => p.texto)).toEqual(["Catálogo: Carga productos.", "Transferencia: Agrega una cuenta."]);
+    expect(s.titulo).toBe("Puede responder, pero le falta algo");
+    // HU-UX-35: el detalle ámbar vive solo en «Antes de publicar».
+    expect(s.pendientes).toEqual([]);
+  });
+
+  it("los pendientes rojos se siguen listando", () => {
+    const s = semaforo({ requisitos: [CATALOGO, SIN_CONFIG], formas: null, superpoderesActivos: 1, conDatos: false });
+    expect(s.luz).toBe("rojo");
+    expect(s.pendientes.map((p) => p.texto)).toEqual(["Agenda: Conecta tu calendario."]);
   });
 
   it("rojo con una habilidad sin configurar o sin superpoderes", () => {

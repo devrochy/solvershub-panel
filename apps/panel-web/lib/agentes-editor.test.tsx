@@ -813,8 +813,7 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     expect(screen.getAllByText("Paso 3 de 5 · Datos del cliente").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Guardar datos del cliente" })).toBeNull();
     // HU-UX-29: una pregunta a la vez; «Guardar y seguir» espera a que estén todas respondidas.
-    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
-    fireEvent.click(screen.getByRole("radio", { name: /Sí, que lo recuerde/ }));
+    // HU-UX-34: «Recuerda» (en Sí por defecto en agentes nuevos) va en «Opciones avanzadas».
     fireEvent.click(screen.getByRole("button", { name: "Listo" }));
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }));
     await waitFor(() => expect(screen.getAllByText("Paso 4 de 5 · Datos para probar").length).toBeGreaterThan(0));
@@ -850,7 +849,6 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     expect(await violacionesGraves(container)).toEqual([]);
     // HU-UX-29: el correo, de «Si se puede» a «Siempre».
     fireEvent.click(within(screen.getByRole("group", { name: "Correo: cuándo lo pide" })).getByRole("button", { name: "Siempre" }));
-    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     fireEvent.click(screen.getByRole("button", { name: "Listo" }));
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }));
     await waitFor(() => expect(avanzar).toHaveBeenCalledWith(4));
@@ -858,7 +856,7 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     expect(put?.[1].method).toBe("PUT");
     expect(JSON.parse(put?.[1].body)).toEqual({
       politica: { "ventas.crear_pedido": { correo: "requerido" } },
-      herramientas_del_agente: false,
+      herramientas_del_agente: true,
       metodos_entrega: ["domicilio", "recoger_en_tienda"],
     });
     expect(screen.getAllByText("Paso 4 de 5 · Datos para probar").length).toBeGreaterThan(0);

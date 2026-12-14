@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import Link from "next/link";
 
+import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import { Switch } from "@/components/ui/switch";
 import type { PublishTarget } from "@/lib/api/types";
 import { sugerenciasDePrueba } from "@/lib/carga-de-datos";
@@ -40,11 +41,14 @@ export function LineaDelNivelDeIa({
   nivel,
   incluyeAvanzado,
   hrefCambiar,
+  onCambiar,
 }: {
   nivel: NivelIa;
   /** `null`: el plan no se pudo leer, y no se dice qué trae. */
   incluyeAvanzado: boolean | null;
   hrefCambiar?: string;
+  /** En Nuevo agente «Cambiar» abre el panel lateral del nivel (HU-UX-34). */
+  onCambiar?: () => void;
 }) {
   const idTitulo = useId();
   const actual = NIVELES_IA.find((n) => n.value === nivel) ?? NIVELES_IA[0];
@@ -62,7 +66,9 @@ export function LineaDelNivelDeIa({
       <p className="text-sm text-body">
         Responde con el nivel <span className="font-medium text-headline">{actual.label}</span> ·{" "}
         {creditosEnPalabras(actual.value)}.{" "}
-        {hrefCambiar ? (
+        {onCambiar ? (
+          <BotonDeAjuste onClick={onCambiar}>Cambiar</BotonDeAjuste>
+        ) : hrefCambiar ? (
           <Link href={hrefCambiar} className="font-medium text-link underline-offset-2 hover:underline">
             Cambiar
           </Link>

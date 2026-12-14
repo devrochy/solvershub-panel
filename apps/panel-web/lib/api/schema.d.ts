@@ -9611,7 +9611,13 @@ export interface paths {
          */
         get: operations["list_orders_api_v1_pack_commerce_orders_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Counter Order
+         * @description Pedido de mostrador (HU-MOS-01): precios y totales salen del catálogo en el servidor, el stock se
+         *     descuenta por la puerta única (`stock.descontar`) y el pedido nace `abierto` con pago `pendiente`.
+         *     Con la misma `Idempotency-Key` y el mismo contenido devuelve el pedido ya creado (200).
+         */
+        post: operations["create_counter_order_api_v1_pack_commerce_orders_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11675,6 +11681,27 @@ export interface paths {
         put?: never;
         /** Descartar Ajuste */
         post: operations["descartar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__descartar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leer Acceso */
+        get: operations["leer_acceso_api_v1_admin_connections__connection_id__access_get"];
+        /**
+         * Cambiar Acceso
+         * @description Pasa la conexión a `publico` o `restringido`. Lo anterior no se borra: las conversaciones siguen.
+         */
+        put: operations["cambiar_acceso_api_v1_admin_connections__connection_id__access_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -22183,6 +22210,13 @@ export interface components {
             created_at: string | null;
             /** Line Items */
             line_items: components["schemas"]["OrderLine"][];
+            /**
+             * Origin
+             * @default agente
+             */
+            origin: string;
+            /** Created By */
+            created_by?: string | null;
         };
         /** OrderStatusUpdate */
         OrderStatusUpdate: {
@@ -30472,6 +30506,92 @@ export interface components {
             page_size: number;
             /** Has More */
             has_more: boolean;
+        };
+        /**
+         * MostradorClienteIn
+         * @description Cliente del pedido: uno existente, uno nuevo (nombre y teléfono o correo) o ninguno (genérico).
+         */
+        MostradorClienteIn: {
+            /** Customer Id */
+            customer_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+        };
+        /** MostradorItemIn */
+        MostradorItemIn: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** OrderCreateIn */
+        OrderCreateIn: {
+            /** Items */
+            items: components["schemas"]["MostradorItemIn"][];
+            customer?: components["schemas"]["MostradorClienteIn"];
+            /**
+             * Payment Method
+             * @default efectivo
+             * @enum {string}
+             */
+            payment_method: "efectivo" | "datafono" | "transferencia";
+            /**
+             * Delivery Method
+             * @default recoger_en_tienda
+             * @enum {string}
+             */
+            delivery_method: "recoger_en_tienda" | "domicilio";
+            /**
+             * Discount
+             * @default 0
+             */
+            discount: number | string;
+            /**
+             * Sell Without Stock
+             * @default false
+             */
+            sell_without_stock: boolean;
+        };
+        /** AccesoConexion */
+        AccesoConexion: {
+            /**
+             * Acceso
+             * @enum {string}
+             */
+            acceso: "publico" | "restringido";
+            /** Restringible */
+            restringible: boolean;
+            /** Contactos */
+            contactos: components["schemas"]["ContactoAutorizado"][];
+        };
+        /** CambiarAcceso */
+        CambiarAcceso: {
+            /**
+             * Acceso
+             * @enum {string}
+             */
+            acceso: "publico" | "restringido";
+        };
+        /** ContactoAutorizado */
+        ContactoAutorizado: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Canal */
+            canal: string;
+            /** External Id */
+            external_id: string;
+            /** Etiqueta */
+            etiqueta?: string | null;
         };
     };
     responses: never;
@@ -52032,6 +52152,66 @@ export interface operations {
             };
         };
     };
+    create_counter_order_api_v1_pack_commerce_orders_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Reintento con la misma `Idempotency-Key`: devuelve el pedido ya creado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Producto, cliente o descuento inválidos (`producto_invalido`, `cliente_invalido`, `cliente_incompleto`, `descuento_invalido`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `sin_stock` o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_order_status_api_v1_pack_commerce_orders__order_id__status_post: {
         parameters: {
             query?: never;
@@ -56771,6 +56951,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AjusteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leer_acceso_api_v1_admin_connections__connection_id__access_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccesoConexion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cambiar_acceso_api_v1_admin_connections__connection_id__access_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiarAcceso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccesoConexion"];
                 };
             };
             /** @description Validation Error */
