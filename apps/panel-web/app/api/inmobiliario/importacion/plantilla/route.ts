@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+
+import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
+
+/** BFF: la plantilla CSV de importación de inmuebles (HU-INMO-11). El BFF genérico de packs solo habla JSON. */
+export async function GET() {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value ?? null;
+  const tenant = store.get(TENANT_COOKIE)?.value ?? null;
+  if (!token) return NextResponse.json({ error: "Sesión requerida." }, { status: 401 });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1/pack/inmobiliario/importacion/plantilla.csv`, {
+      headers: { Authorization: `Bearer ${token}`, ...(tenant ? { "X-Tenant-Id": tenant } : {}) },
+      cache: "no-store",
+    });
+  } catch {
+    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+  }
+  if (!res.ok) return NextResponse.json({ error: "No se pudo descargar la plantilla." }, { status: res.status });
+  return new NextResponse(await res.arrayBuffer(), {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="plantilla-inmuebles.csv"',
+    },
+  });
+}
