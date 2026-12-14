@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { LineChart, Sparkline, resumenSerie } from "@/components/dataviz";
+import { Sparkline, resumenSerie } from "@/components/dataviz";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
@@ -14,13 +14,14 @@ import {
   claveDeGrupo,
   dias,
   m2,
-  mesCorto,
   nombreDeGrupo,
   seriesDelGrafico,
   variacion,
   type Estancados,
   type Mercado,
 } from "@/lib/inmobiliario-mercado";
+
+import { GraficoDePrecio } from "./_components/grafico-de-precio";
 
 export const metadata = { title: "Mercado" };
 
@@ -113,7 +114,7 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
         <p className="text-xs text-text-soft">{m.definicion}</p>
         {series.length > 0 && (
           <div className="rounded-lg border border-border bg-surface p-4">
-            <LineChart title={`Precio publicado por m², ${operacion}`} series={series} data={data} yFormat="currency" xFormat={mesCorto} xHeader="Mes" />
+            <GraficoDePrecio title={`Precio publicado por m², ${operacion}`} series={series} data={data} yFormat="currency" />
           </div>
         )}
         {grupos.length === 0 ? (
