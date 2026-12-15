@@ -4,6 +4,12 @@ import Link from "next/link";
 import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import { Switch } from "@/components/ui/switch";
 import type { PublishTarget } from "@/lib/api/types";
+import {
+  destinoElegible,
+  motivoNoElegible,
+  sinConexionRestringida,
+  TEXTO_SIN_CONEXION_RESTRINGIDA,
+} from "@/lib/asistente-personal";
 import { sugerenciasDePrueba } from "@/lib/carga-de-datos";
 import { canalLabel, habilidadLabel } from "@/lib/labels";
 import { creditosEnPalabras, NIVELES_IA, type NivelIa } from "@/lib/nivel-ia";
@@ -101,6 +107,8 @@ export type CanalesDeLaRevision =
       destinos: readonly PublishTarget[];
       destinosError: string | null;
       elegidas: readonly string[];
+      /** HU-PERS-09: un asistente personal solo atiende en una conexión restringida. */
+      personal?: boolean;
       alternar: (id: string, activo: boolean) => void;
       error?: string;
     }
@@ -182,7 +190,8 @@ export function preguntasDeRevisar({
       ),
     };
   } else {
-    const { destinos, destinosError, elegidas, alternar, error } = canales;
+    const { destinos, destinosError, elegidas, alternar, error, personal = false } = canales;
+    const sinRestringida = sinConexionRestringida(destinos, personal);
     const elegidosVisibles = destinos.filter((d) => elegidas.includes(d.connection_id)).map(nombreDeLaConexion);
     const conWhatsApp = destinos.some((d) => d.channel === "whatsapp");
     deLosCanales = {
@@ -193,6 +202,14 @@ export function preguntasDeRevisar({
       puedeContinuar: elegidas.length > 0,
       contenido: (
         <div className="flex flex-col gap-2">
+          {sinRestringida && !destinosError && (
+            <div role="status" className="flex flex-col gap-1 rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
+              <p>{TEXTO_SIN_CONEXION_RESTRINGIDA}</p>
+              <Link href="/conexiones" className="font-medium underline underline-offset-2">
+                Ir a Conexiones
+              </Link>
+            </div>
+          )}
           {destinosError && (
             <p role="alert" className="text-sm text-status-danger-fg">
               No se pudieron cargar las conexiones: {destinosError}
@@ -201,21 +218,40 @@ export function preguntasDeRevisar({
           <ul className="flex flex-col gap-2" aria-label="Canales">
             {destinos.map((d) => {
               const titulo = nombreDeLaConexion(d);
+              const motivo = motivoNoElegible(d, personal);
               return (
                 <FilaDeCanal
                   key={d.connection_id}
                   titulo={titulo}
                   descripcion={
-                    d.covers_skills
-                      ? d.label
-                        ? canalLabel(d.channel)
-                        : "Tus clientes le escriben por aquí."
-                      : `Le faltan habilidades: ${d.missing_skills.map(habilidadLabel).join(", ")}.`
+                    motivo ? (
+                      <>
+                        {motivo.texto}
+                        {motivo.href && motivo.enlace && (
+                          <>
+                            {" "}
+                            <Link href={motivo.href} className="font-medium text-link underline-offset-2 hover:underline">
+                              {motivo.enlace}
+                            </Link>
+                          </>
+                        )}
+                      </>
+                    ) : d.covers_skills ? (
+                      d.label ? (
+                        canalLabel(d.channel)
+                      ) : personal ? (
+                        "Solo tú le escribes por aquí."
+                      ) : (
+                        "Tus clientes le escriben por aquí."
+                      )
+                    ) : (
+                      `Le faltan habilidades: ${d.missing_skills.map(habilidadLabel).join(", ")}.`
+                    )
                   }
                   control={
                     <Switch
                       checked={elegidas.includes(d.connection_id)}
-                      disabled={!d.covers_skills}
+                      disabled={!destinoElegible(d, personal)}
                       onCheckedChange={(activo) => alternar(d.connection_id, activo)}
                       aria-label={`Atiende en ${titulo}`}
                     />

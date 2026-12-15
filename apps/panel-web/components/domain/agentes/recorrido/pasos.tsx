@@ -29,6 +29,12 @@ import {
   type FlujoDelAgente,
 } from "@/lib/agentes-editor";
 import type { PublishTarget, Requirement, Superpower } from "@/lib/api/types";
+import {
+  destinoElegible,
+  motivoNoElegible,
+  sinConexionRestringida,
+  TEXTO_SIN_CONEXION_RESTRINGIDA,
+} from "@/lib/asistente-personal";
 import { erroresDeAcciones } from "@/lib/referencias-retiradas";
 import { MAX_FRAGMENTOS, MODOS, type ConocimientoEnEditor, type ModoDeBusqueda } from "@/lib/conocimiento";
 import type { Pendiente } from "@/lib/frases-pendientes";
@@ -533,6 +539,7 @@ function SeccionConocimiento({
 export function PasoPublicar({
   destinos,
   destinosError,
+  personal = false,
   elegidas,
   alternar,
   errores,
@@ -543,6 +550,8 @@ export function PasoPublicar({
 }: {
   destinos: PublishTarget[];
   destinosError: string | null;
+  /** HU-PERS-09: un asistente personal solo se publica en una conexión restringida. */
+  personal?: boolean;
   elegidas: string[];
   alternar: (id: string, activo: boolean) => void;
   errores: Errores;
@@ -578,10 +587,17 @@ export function PasoPublicar({
           No tienes conexiones listas para agentes. Conecta un canal en Conexiones y vuelve aquí para publicar.
         </p>
       ) : (
+        <>
+        {sinConexionRestringida(destinos, personal) && (
+          <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
+            {TEXTO_SIN_CONEXION_RESTRINGIDA}
+          </p>
+        )}
         <fieldset className="flex flex-col gap-2" aria-describedby={errores.connection_ids ? "conexiones-error" : undefined}>
           <legend className="mb-1 text-sm font-medium text-headline">Conexiones donde atiende</legend>
           {destinos.map((d, i) => {
             const error = errores[`connection_ids[${elegidas.indexOf(d.connection_id)}]`];
+            const motivo = motivoNoElegible(d, personal);
             return (
               <div key={d.connection_id} className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
@@ -589,11 +605,24 @@ export function PasoPublicar({
                     id={`conexion-${i}`}
                     label={`${d.label || canalLabel(d.channel)}${d.label ? ` · ${canalLabel(d.channel)}` : ""}`}
                     checked={elegidas.includes(d.connection_id)}
-                    disabled={!d.covers_skills}
+                    disabled={!destinoElegible(d, personal)}
                     onCheckedChange={(activo) => alternar(d.connection_id, activo)}
                   />
                   {d.installed && <Badge variant="info">Ya instalado</Badge>}
                 </div>
+                {motivo && (
+                  <p className="pl-7 text-sm text-text-soft">
+                    {motivo.texto}
+                    {motivo.href && motivo.enlace && (
+                      <>
+                        {" "}
+                        <Link href={motivo.href} className="font-medium text-link underline-offset-2 hover:underline">
+                          {motivo.enlace}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                )}
                 {!d.covers_skills && (
                   <p className="pl-7 text-sm text-text-soft">
                     Le faltan habilidades: {d.missing_skills.map(habilidadLabel).join(", ")}.
@@ -605,6 +634,7 @@ export function PasoPublicar({
           })}
           <ErrorDeCampo id="conexiones-error" mensaje={errores.connection_ids} />
         </fieldset>
+        </>
       )}
       <Field
         label="Qué cambió (opcional)"
