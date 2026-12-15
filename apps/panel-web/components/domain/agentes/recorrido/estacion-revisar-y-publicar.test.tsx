@@ -65,6 +65,7 @@ const WEB: PublishTarget = {
   covers_skills: true,
   missing_skills: [],
   active_release_id: null,
+  acceso: "publico",
 };
 const WHATSAPP: PublishTarget = { ...WEB, connection_id: "44444444-4444-4444-8444-444444444444", label: "WhatsApp", channel: "whatsapp" };
 
