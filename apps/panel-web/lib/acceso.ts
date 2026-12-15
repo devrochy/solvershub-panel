@@ -76,6 +76,12 @@ export function codigoValido(codigo: string): boolean {
   return CODIGO_DE_RECUPERACION.test(normalizarCodigo(codigo));
 }
 
+/** Mensaje de error al pedir el código de recuperación (la API responde 202 siempre; esto es solo para fallas). */
+export function mensajeDelPedidoDeCodigo(status: number): string {
+  if (status === 429) return MENSAJE_DEL_CANJE.bloqueado;
+  return "No pudimos enviar el código ahora. Inténtalo de nuevo en unos minutos.";
+}
+
 /** Mensaje de error al aplicar el código de recuperación. */
 export function mensajeDelReset(status: number): string {
   if (status === 400) return "El código no es válido o ya venció. Pide uno nuevo.";
