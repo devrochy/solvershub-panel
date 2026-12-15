@@ -281,6 +281,7 @@ describe("editor de agentes con referencias retiradas", () => {
     covers_skills: true,
     missing_skills: [],
     active_release_id: null,
+    acceso: "publico",
   };
 
   const editor = (avisosRetirados: AgentRetiredNotices | null) =>
