@@ -142,7 +142,7 @@ describe("cabecera y pestañas de la ficha por tipo", () => {
     const migas = within(screen.getByRole("navigation", { name: "Migas de pan" }));
     expect(migas.getAllByRole("link", { name: "Conexiones" })[0].getAttribute("href")).toBe("/conexiones");
     expect(screen.getByRole("button", { name: /Pausar/ })).toBeTruthy();
-    expect(pestanas()).toEqual(["Salud", "Agentes", "Números", "Plantillas", "Costos"]);
+    expect(pestanas()).toEqual(["Salud", "Agentes", "Acceso", "Números", "Plantillas", "Costos"]);
     expect(screen.getByRole("button", { name: "Avanzado" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Salud" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("button", { name: /Más acciones de WhatsApp ventas/ })).toBeTruthy();
@@ -160,7 +160,7 @@ describe("cabecera y pestañas de la ficha por tipo", () => {
     preparar();
     ruta = `/conexiones/${QR}/estado`;
     await ficha(QR);
-    expect(pestanas()).toEqual(["Estado", "Agentes", "Versiones"]);
+    expect(pestanas()).toEqual(["Estado", "Agentes", "Acceso", "Versiones"]);
     expect(screen.queryByRole("button", { name: /Avanzado/ })).toBeNull();
     expect(screen.queryByText(/Cuenta de Meta con/)).toBeNull();
   });

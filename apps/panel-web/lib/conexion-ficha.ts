@@ -41,7 +41,9 @@ export type Pestana =
   | "instalacion"
   | "cuenta"
   | "agenda"
-  | "credenciales";
+  | "credenciales"
+  /** Quién puede escribir a la conexión (HU-PERS-04, ADR-0228): modo, contactos, código y rechazos. */
+  | "acceso";
 
 const ETIQUETAS: Record<Pestana, string> = {
   salud: "Salud",
@@ -61,19 +63,20 @@ const ETIQUETAS: Record<Pestana, string> = {
   cuenta: "Cuenta",
   agenda: "Agenda",
   credenciales: "Credenciales",
+  acceso: "Acceso",
 };
 
 /** Pestañas por tipo, en orden. La primera es la que abre `/conexiones/[id]`. */
 export const PESTANAS_POR_TIPO: Record<TipoDeFicha, Pestana[]> = {
-  whatsapp_meta: ["salud", "agentes", "numeros", "plantillas", "costos", "webhook", "produccion", "versiones"],
-  whatsapp_waweb: ["estado", "agentes", "versiones"],
-  webchat: ["apariencia", "instalacion", "agentes", "versiones"],
+  whatsapp_meta: ["salud", "agentes", "acceso", "numeros", "plantillas", "costos", "webhook", "produccion", "versiones"],
+  whatsapp_waweb: ["estado", "agentes", "acceso", "versiones"],
+  webchat: ["apariencia", "instalacion", "agentes", "acceso", "versiones"],
   instagram: ["cuenta", "agentes", "versiones"],
   messenger: ["cuenta", "agentes", "versiones"],
   google_calendar: ["cuenta", "agenda"],
   smtp: ["credenciales"],
-  whatsapp_twilio: ["resumen", "agentes", "plantillas", "prueba", "credenciales", "costos", "versiones"],
-  telegram: ["resumen", "agentes", "prueba", "credenciales", "versiones"],
+  whatsapp_twilio: ["resumen", "agentes", "acceso", "plantillas", "prueba", "credenciales", "costos", "versiones"],
+  telegram: ["resumen", "agentes", "acceso", "prueba", "credenciales", "versiones"],
   manual: ["credenciales", "agentes", "versiones"],
 };
 

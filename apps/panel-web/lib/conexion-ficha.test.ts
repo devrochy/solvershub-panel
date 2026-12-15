@@ -50,17 +50,17 @@ const sinMeta = { meta_connection_id: null };
 
 describe("pestañas de la ficha por tipo (HU-UX-09)", () => {
   it("WhatsApp oficial: Salud y Agentes primero; Webhook, Producción y Versiones en Avanzado (CON-04)", () => {
-    expect(etiquetas({})).toEqual(["Salud", "Agentes", "Números", "Plantillas", "Costos", "Webhook", "Producción", "Versiones"]);
+    expect(etiquetas({})).toEqual(["Salud", "Agentes", "Acceso", "Números", "Plantillas", "Costos", "Webhook", "Producción", "Versiones"]);
   });
 
   it("WhatsApp con QR: Estado (con el vínculo), Agentes y Versiones, sin Salud, Plantillas ni Producción", () => {
     const pestanas = etiquetas({ ...sinMeta, type_id: "whatsapp_waweb" });
-    expect(pestanas).toEqual(["Estado", "Agentes", "Versiones"]);
+    expect(pestanas).toEqual(["Estado", "Agentes", "Acceso", "Versiones"]);
     for (const p of ["Salud", "Plantillas", "Producción"]) expect(pestanas).not.toContain(p);
   });
 
   it("chat web, Instagram y Messenger", () => {
-    expect(etiquetas({ ...sinMeta, type_id: "webchat" })).toEqual(["Apariencia", "Instalación", "Agentes", "Versiones"]);
+    expect(etiquetas({ ...sinMeta, type_id: "webchat" })).toEqual(["Apariencia", "Instalación", "Agentes", "Acceso", "Versiones"]);
     expect(etiquetas({ type_id: "instagram_meta" })).toEqual(["Cuenta", "Agentes", "Versiones"]);
     expect(etiquetas({ type_id: "messenger_meta" })).toEqual(["Cuenta", "Agentes", "Versiones"]);
   });
@@ -76,6 +76,7 @@ describe("pestañas de la ficha por tipo (HU-UX-09)", () => {
     expect(etiquetas({ ...sinMeta, type_id: "whatsapp_twilio" })).toEqual([
       "Resumen y salud",
       "Agentes",
+      "Acceso",
       "Plantillas",
       "Prueba",
       "Credenciales",
@@ -91,6 +92,7 @@ describe("pestañas de la ficha por tipo (HU-UX-09)", () => {
     expect(etiquetas({ ...sinMeta, type_id: "telegram" })).toEqual([
       "Resumen y salud",
       "Agentes",
+      "Acceso",
       "Prueba",
       "Credenciales",
       "Versiones",
@@ -179,7 +181,7 @@ describe("cabecera y lista", () => {
 
   it("el WhatsApp oficial deja Webhook, Producción y Versiones en Avanzado", () => {
     const pestanas = pestanasDeFicha("c1", "whatsapp_meta");
-    expect(pestanas.filter((p) => !p.avanzada).map((p) => p.label)).toEqual(["Salud", "Agentes", "Números", "Plantillas", "Costos"]);
+    expect(pestanas.filter((p) => !p.avanzada).map((p) => p.label)).toEqual(["Salud", "Agentes", "Acceso", "Números", "Plantillas", "Costos"]);
     expect(pestanas.filter((p) => p.avanzada).map((p) => p.label)).toEqual(["Webhook", "Producción", "Versiones"]);
     expect(pestanasDeFicha("c5", "webchat").every((p) => !p.avanzada)).toBe(true);
   });
