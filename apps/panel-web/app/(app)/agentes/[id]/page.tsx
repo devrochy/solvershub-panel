@@ -87,6 +87,7 @@ import { creditosPorAgenteId, puedeComprarCreditos } from "@/lib/consumo";
 import { pruebasHabilitadas } from "@/lib/pruebas-del-agente";
 import { incluyeAvanzado } from "@/lib/nivel-ia";
 import { funcionesDelPlanActual } from "@/lib/plan-limite";
+import { aunNoAtiende, esAsistentePersonal } from "@/lib/asistente-personal";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { usaConocimiento } from "@/lib/conocimiento";
 
@@ -364,6 +365,8 @@ export default async function AgentePage({
           puedeEditar={puedeEditar}
           puedeComprar={meRes.ok && puedeComprarCreditos(meRes.data)}
           verCosto={esMaster}
+          sinCanal={aunNoAtiende(esAsistentePersonal(agente.key), filasDeConexiones)}
+          publicarHref={puedeEditar ? rutaDePersonalizar(agente.id, { paso: "publicar" }) : undefined}
         />
       );
     }

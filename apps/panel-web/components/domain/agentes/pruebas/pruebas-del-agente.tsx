@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { AvisoSinCanal } from "@/components/domain/agentes/aviso-sin-canal";
 import { useConfirm } from "@/components/ui/confirm";
 import type {
   EscenariosDePrueba,
@@ -34,6 +35,8 @@ export function PruebasDelAgente({
   puedeEditar,
   puedeComprar,
   verCosto,
+  sinCanal = false,
+  publicarHref,
 }: {
   agenteId: string;
   nombre: string;
@@ -44,6 +47,10 @@ export function PruebasDelAgente({
   puedeEditar: boolean;
   puedeComprar: boolean;
   verCosto: boolean;
+  /** Un asistente personal que aún no atiende por ningún canal (HU-PERS-09): se prueba igual, con un aviso. */
+  sinCanal?: boolean;
+  /** Adónde publicarlo; sin él (quien solo mira) el aviso va sin enlace. */
+  publicarHref?: string;
 }) {
   const confirm = useConfirm();
   const { run, pending: proponiendo } = useAction();
@@ -93,6 +100,7 @@ export function PruebasDelAgente({
 
   return (
     <div className="flex flex-col gap-6">
+      {sinCanal && <AvisoSinCanal publicarHref={publicarHref} />}
       {vista.tipo === "corrida" ? (
         <CorridaDePruebas
           key={vista.informe.id}

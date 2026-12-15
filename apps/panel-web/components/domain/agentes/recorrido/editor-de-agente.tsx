@@ -44,6 +44,8 @@ import {
   type PasoId,
 } from "@/lib/agentes-editor";
 import { erroresPorAccion, erroresSueltosDeAcciones } from "@/lib/acciones-del-agente";
+import { AvisoSinCanal } from "@/components/domain/agentes/aviso-sin-canal";
+import { elegidasIniciales, esAsistentePersonal } from "@/lib/asistente-personal";
 import {
   alPorDefecto,
   cambiosDeLaEstacion3,
@@ -380,13 +382,10 @@ export function EditorDeAgente({
   }));
   const [errores, setErrores] = useState<Errores>({});
   const [limite, setLimite] = useState<string | null>(null);
-  const [elegidas, setElegidas] = useState<string[]>(() => {
-    const propias = destinos.filter((d) => d.covers_skills && (d.installed || destinos.length === 1)).map((d) => d.connection_id);
-    // Al crear (HU-AOS-86) «Dónde atiende» llega con lo recomendado: si nada viene marcado, la primera que sirve.
-    if (modo !== "crear" || propias.length > 0) return propias;
-    const primera = destinos.find((d) => d.covers_skills);
-    return primera ? [primera.connection_id] : [];
-  });
+  // HU-PERS-09: un asistente personal solo se publica en una conexión restringida.
+  const personal = esAsistentePersonal(agente.key);
+  // Al crear (HU-AOS-86) «Dónde atiende» llega con lo recomendado: si nada viene marcado, la primera que sirve.
+  const [elegidas, setElegidas] = useState<string[]>(() => elegidasIniciales(destinos, modo === "crear" ? "crear" : "editar", personal));
   const [notas, setNotas] = useState("");
   const [publicado, setPublicado] = useState<EditorPublishOut | null>(null);
   const [activadas, setActivadas] = useState<Set<string>>(new Set());
@@ -1196,6 +1195,8 @@ export function EditorDeAgente({
         </p>
       ) : (
         <div className="flex flex-col gap-2">
+          {/* HU-PERS-09: un personal sin conexión restringida se prueba igual, pero aún no atiende por ningún canal. */}
+          {personal && elegidas.length === 0 && <AvisoSinCanal />}
           {/* Por debajo de 1280 px el celular va en la burbuja. */}
           <p className="text-sm text-body xl:hidden">Toca «Probar el chat», abajo a la derecha, para escribirle.</p>
           {probadoEnLaRuta ? (
@@ -1228,6 +1229,7 @@ export function EditorDeAgente({
           destinos,
           destinosError,
           elegidas,
+          personal,
           alternar: (id, activo) => setElegidas((e) => (activo ? [...new Set([...e, id])] : e.filter((x) => x !== id))),
           error: errores.connection_ids,
         },
@@ -1472,6 +1474,7 @@ export function EditorDeAgente({
       <PasoPublicar
         destinos={destinos}
         destinosError={destinosError}
+        personal={personal}
         requisitos={requisitos}
         elegidas={elegidas}
         alternar={(id, activo) => setElegidas((e) => (activo ? [...new Set([...e, id])] : e.filter((x) => x !== id)))}
