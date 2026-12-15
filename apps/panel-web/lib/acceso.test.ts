@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   codigoValido,
   errorDeContrasenaNueva,
+  mensajeDelPedidoDeCodigo,
   mensajeDelReset,
   normalizarCodigo,
   resultadoDelCanje,
@@ -53,5 +54,12 @@ describe("recuperar la contraseña (ADR-0098)", () => {
   it("explica por qué falló el cambio", () => {
     expect(mensajeDelReset(400)).toContain("venció");
     expect(mensajeDelReset(429)).toContain("Demasiados intentos");
+  });
+});
+
+describe("mensajeDelPedidoDeCodigo", () => {
+  it("avisa del bloqueo con 429 y de la falla con cualquier otro estado", () => {
+    expect(mensajeDelPedidoDeCodigo(429)).toContain("Demasiados intentos");
+    expect(mensajeDelPedidoDeCodigo(500)).toContain("No pudimos enviar el código");
   });
 });
