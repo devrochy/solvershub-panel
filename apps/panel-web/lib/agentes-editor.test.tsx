@@ -233,6 +233,7 @@ describe("publicar (D-35)", () => {
     covers_skills: true,
     missing_skills: [],
     active_release_id: null,
+    acceso: "publico",
   };
 
   it("los errores por campo de la API llevan al paso y se muestran junto al superpoder", async () => {
@@ -318,6 +319,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     covers_skills: true,
     missing_skills: [],
     active_release_id: null,
+    acceso: "publico",
   };
 
   function abrir(props: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {

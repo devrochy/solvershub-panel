@@ -11043,6 +11043,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/connections/{connection_id}/access/rejections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rechazos Recientes
+         * @description Quién intentó escribir sin estar autorizado (canal, remitente y hora; nunca el contenido). Como el remitente no
+         *     recibe respuesta, esta lista es la única pista de un número mal escrito (ADR-0228 §3).
+         */
+        get: operations["rechazos_recientes_api_v1_admin_connections__connection_id__access_rejections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agregar Contacto
+         * @description Autoriza un número de WhatsApp (Meta o Twilio). En QR y Telegram el alta es por código de vínculo.
+         */
+        post: operations["agregar_contacto_api_v1_admin_connections__connection_id__access_contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Quitar Contacto
+         * @description Baja lógica: deja de poder escribir en su próximo mensaje.
+         */
+        delete: operations["quitar_contacto_api_v1_admin_connections__connection_id__access_contacts__contact_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/connections/{connection_id}/access/link-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generar Codigo De Vinculo
+         * @description Código de un solo uso (Telegram y QR). Se muestra una vez; generar otro invalida el anterior.
+         */
+        post: operations["generar_codigo_de_vinculo_api_v1_admin_connections__connection_id__access_link_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/platform/tenants/{tenant_id}/ubicacion-entrante": {
         parameters: {
             query?: never;
@@ -14713,6 +14794,13 @@ export interface components {
             /** Disponible Desde */
             disponible_desde?: string | null;
         };
+        /** CodigoDeVinculo */
+        CodigoDeVinculo: {
+            /** Codigo */
+            codigo: string;
+            /** Expira En S */
+            expira_en_s: number;
+        };
         /** CohorteFila */
         CohorteFila: {
             /** Cohorte */
@@ -15347,6 +15435,11 @@ export interface components {
              * @description Número visible de la conexión (WhatsApp Web); null si no se conoce.
              */
             display_phone_number?: string | null;
+            /**
+             * Acceso
+             * @description Quién puede escribirle (ADR-0228); null en las conexiones de Meta, que no lo tienen.
+             */
+            acceso?: ("publico" | "restringido") | null;
         };
         /** ConnectionProduction */
         ConnectionProduction: {
@@ -24344,6 +24437,13 @@ export interface components {
             missing_skills: string[];
             /** Active Release Id */
             active_release_id: string | null;
+            /**
+             * Acceso
+             * @description Quién puede escribir a la conexión (ADR-0228); el asistente personal solo va en `restringido`.
+             * @default publico
+             * @enum {string}
+             */
+            acceso: "publico" | "restringido";
         };
         /** PublishedConnection */
         PublishedConnection: {
@@ -25279,6 +25379,18 @@ export interface components {
             status: string;
             /** Created At */
             created_at?: string | null;
+        };
+        /** Rechazo */
+        Rechazo: {
+            /** Canal */
+            canal: string;
+            /** Remitente */
+            remitente: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
         };
         /** RecorridoOut */
         RecorridoOut: {
@@ -29380,6 +29492,13 @@ export interface components {
             /** Etiqueta */
             etiqueta?: string | null;
         };
+        /** ContactoNuevo */
+        ContactoNuevo: {
+            /** Numero */
+            numero: string;
+            /** Etiqueta */
+            etiqueta?: string | null;
+        };
         /** AdvertenciaFilaOut */
         AdvertenciaFilaOut: {
             /** Fila */
@@ -29891,6 +30010,11 @@ export interface components {
         RechazoIn: {
             /** Motivo */
             motivo: string;
+        };
+        /** RechazosRecientes */
+        RechazosRecientes: {
+            /** Items */
+            items: components["schemas"]["Rechazo"][];
         };
         /** Page[InmuebleResumen] */
         Page_InmuebleResumen_: {
@@ -55443,6 +55567,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccesoConexion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rechazos_recientes_api_v1_admin_connections__connection_id__access_rejections_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RechazosRecientes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agregar_contacto_api_v1_admin_connections__connection_id__access_contacts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactoNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactoAutorizado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitar_contacto_api_v1_admin_connections__connection_id__access_contacts__contact_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generar_codigo_de_vinculo_api_v1_admin_connections__connection_id__access_link_code_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodigoDeVinculo"];
                 };
             };
             /** @description Validation Error */

@@ -198,6 +198,7 @@ describe("409 de tope del plan", () => {
       covers_skills: true,
       missing_skills: [],
       active_release_id: null,
+      acceso: "publico",
     };
     fetchMock.mockResolvedValueOnce(
       limite("plan_limit_agentes", "Tu plan permite 1 agente(s) publicado(s) y ya tienes 1. Mejora tu plan para crear otro agente."),
