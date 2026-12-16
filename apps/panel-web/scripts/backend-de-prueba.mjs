@@ -1080,7 +1080,21 @@ if (process.env.AGENTES === "1") {
   respuestas[`/admin/agents/${VENTAS_ID}/skills`] = pagina([
     { pack_id: "pack_knowledge", installed: true, status: "active", config: {} },
     { pack_id: "pack_payments", installed: true, status: "active", config: { cuenta_id: "00000000-0000-4000-8000-0000000000a1" } },
+    { pack_id: "pack_invoicing", installed: true, status: "active", config: {} },
+    { pack_id: "pack_voice", installed: true, status: "active", config: {} },
   ]);
+  // LAURA_PAGOS=1 (ficha de configuración): el caso de Laura en producción. Solo contra entrega, «Comprobar
+  // transferencia» encendida y «Pago en línea» apagada, sin cuenta de transferencia ni Wompi.
+  if (process.env.LAURA_PAGOS === "1") {
+    const contraEntrega = { id: "00000000-0000-4000-8000-0000000000d1", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false };
+    respuestas["/pack/payments/types"] = { items: [contraEntrega], kinds: [], uso: { usados: 1, limite: null } };
+    respuestas[`/pack/commerce/agents/${VENTAS_ID}/payment-types`] = { personalizada: false, items: [contraEntrega] };
+    respuestas["/admin/agent-superpowers"].items.push(
+      { id: "pack_commerce.pago_en_linea", version: "1.1.0", skill: "pack_commerce", title: "Pago en línea", description: "El cliente YA tiene un pedido con pago en línea.", phrases: ["ya pagué por el link", "no me llegó el link de pago", "el link de pago venció"], group: "formas_de_pago", group_label: "Formas de pago" },
+      { id: "pack_commerce.comprobar_transferencia", version: "1.0.0", skill: "pack_commerce", title: "Comprobar transferencia", description: "El cliente pagó o va a pagar por transferencia.", phrases: ["ya hice la transferencia", "te mando el comprobante", "ya transferí"], group: "formas_de_pago", group_label: "Formas de pago" },
+    );
+    respuestas[`/admin/agents/${VENTAS_ID}`].draft.content.procedures.push({ id: "pack_commerce.comprobar_transferencia", version: "^1.0" });
+  }
   respuestas["/pack/payments/accounts"] = [
     { id: "00000000-0000-4000-8000-0000000000a1", name: "Principal", public_key: "pub_test_demo", sandbox: true, link_expires_hours: 24, min_amount: null, events_url: "https://api.solvershub.site/webhooks/payments/wompi/demo/00000000-0000-4000-8000-0000000000a1", agent_ids: [VENTAS_ID] },
     { id: "00000000-0000-4000-8000-0000000000a2", name: "Sede norte", public_key: "pub_prod_demo", sandbox: false, link_expires_hours: 48, min_amount: 1500, events_url: "https://api.solvershub.site/webhooks/payments/wompi/demo/00000000-0000-4000-8000-0000000000a2", agent_ids: [] },

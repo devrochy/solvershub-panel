@@ -15,6 +15,7 @@ import { PausarAgente } from "@/components/domain/agentes/pausar-agente";
 import { ConexionesDelAgente } from "@/components/domain/agentes/conexiones-del-agente";
 import { IndicadoresDelAgente, type Indicador } from "@/components/domain/agentes/indicadores-del-agente";
 import { NivelDeIa } from "@/components/domain/agentes/nivel-de-ia";
+import { FichaDeConfiguracion } from "@/components/domain/agentes/ficha-de-configuracion";
 import { HabilidadesDelAgente } from "@/components/domain/agentes/habilidades-del-agente";
 import { ProbarAgente } from "@/components/domain/agentes/probar-agente";
 import { PruebasDelAgente } from "@/components/domain/agentes/pruebas/pruebas-del-agente";
@@ -72,7 +73,7 @@ import {
   type Pestana,
   type VistaDeActividad,
 } from "@/lib/agentes";
-import { MIN_FRASES_POR_DEFECTO } from "@/lib/agentes-editor";
+import { estadoDesdeBorrador, MIN_FRASES_POR_DEFECTO } from "@/lib/agentes-editor";
 import {
   conexionesDelAgente,
   conexionParaProbar,
@@ -90,6 +91,9 @@ import { funcionesDelPlanActual } from "@/lib/plan-limite";
 import { aunNoAtiende, esAsistentePersonal } from "@/lib/asistente-personal";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { usaConocimiento } from "@/lib/conocimiento";
+import { fichaDeConfiguracion } from "@/lib/ficha-de-configuracion";
+import { formasDeSeleccion } from "@/lib/formas-de-pago";
+import type { SeleccionDePagos, TiposDePago } from "@/lib/tipos-de-pago";
 
 export const metadata = { title: "Agente" };
 
@@ -265,7 +269,7 @@ export default async function AgentePage({
       />
     );
   } else if (actual === "sabe" && agente.id) {
-    const [superpoderes, modelos, plugins, requisitos, docs, habilidades, cuentas] = await Promise.all([
+    const [superpoderes, modelos, plugins, requisitos, docs, habilidades, cuentas, tiposDePago, seleccionDePagos] = await Promise.all([
       tieneSuperpoderes(agente)
         ? apiFetch<SuperpowerPage>(`/admin/agent-superpowers?agent_id=${agente.id}&page_size=100`)
         : Promise.resolve(null),
@@ -280,9 +284,25 @@ export default async function AgentePage({
         ? apiFetch<AgentSkillPage>(`/admin/agents/${agente.id}/skills?page_size=50`)
         : Promise.resolve(null),
       agente.kind === "specialist" ? apiFetch<PaymentAccount[]>("/pack/payments/accounts") : Promise.resolve(null),
+      // Con qué cobra, para la ficha de configuración; sin Comercio la selección responde 404 y la sección no se muestra.
+      agente.kind === "specialist" ? apiFetch<TiposDePago>("/pack/payments/types") : Promise.resolve(null),
+      agente.kind === "specialist" ? apiFetch<SeleccionDePagos>(`/pack/commerce/agents/${agente.id}/payment-types`) : Promise.resolve(null),
     ]);
     const nombre = nombresDeHabilidades(plugins.ok ? plugins.data : []);
     const borrador = detalle?.draft?.content as Record<string, unknown> | undefined;
+    // Ficha de configuración: solo lectura, calculada desde lo que ya se cargó. Si algo no cargó, esa parte se omite.
+    const catalogo = superpoderes?.ok ? superpoderes.data.items : null;
+    const activosEnElBorrador = catalogo && borrador && detalle ? estadoDesdeBorrador(detalle, borrador, catalogo).superpoderes : null;
+    const ficha = fichaDeConfiguracion({
+      nombre: agente.name,
+      conexiones: consolaItems ? filasDeConexiones.map((f) => ({ label: f.label, atiende: f.atiende })) : null,
+      superpoderes: catalogo && activosEnElBorrador ? catalogo.map((p) => ({ id: p.id, titulo: p.title, activo: activosEnElBorrador[p.id]?.activo ?? false })) : null,
+      habilidades: habilidades?.ok ? habilidades.data.items : null,
+      formas: tiposDePago?.ok && seleccionDePagos?.ok ? formasDeSeleccion(tiposDePago.data.items, seleccionDePagos.data) : null,
+      documentos: docs?.ok ? docs.data.length : null,
+      busquedaEnDocumentos: borrador ? usaConocimiento(borrador) : null,
+      sinPublicar: detalle ? hayCambiosSinPublicar(detalle) : false,
+    });
     contenido = (
       <div className="flex flex-col gap-6">
         {/* HU-AOS-80: los interruptores siguen aquí (decisión del dueño, 2026-11-17); el resto se ajusta en Personalizar. */}
@@ -294,6 +314,7 @@ export default async function AgentePage({
             </Link>
           </p>
         )}
+        <FichaDeConfiguracion ficha={ficha} />
         <div className="grid items-start gap-6 xl:grid-cols-2">
           {/* Los superpoderes traen su propio título («Qué sabe hacer Ventas»). */}
           {superpoderes && (
