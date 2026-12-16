@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { AgentSkill, PaymentAccount } from "@/lib/api/types";
 import {
   CONOCIMIENTO,
+  FACTURACION,
   PAGOS,
+  VOZ,
   abiertaAlCargar,
   cuentaElegida,
   estadoDeHabilidad,
@@ -28,6 +30,17 @@ describe("habilidades del agente", () => {
   it("nombra las habilidades sin palabras internas", () => {
     expect(textoDeHabilidad(PAGOS).nombre).toBe("Pagos en línea");
     expect(textoDeHabilidad("pack_x").nombre).toBe("Habilidad");
+  });
+
+  it("Facturación y Voz tienen nombre y descripción propios, no el texto genérico", () => {
+    for (const id of [FACTURACION, VOZ]) {
+      const t = textoDeHabilidad(id);
+      expect(t.nombre).not.toBe("Habilidad");
+      expect(t.descripcion).not.toBe("");
+      expect(`${t.nombre} ${t.descripcion}`).not.toMatch(/pack|plugin/i);
+    }
+    expect(textoDeHabilidad(FACTURACION).nombre).toBe("Facturación");
+    expect(textoDeHabilidad(VOZ).nombre).toBe("Respuestas por voz");
   });
 
   it("estado: sin agregar, lista o falta configurar", () => {
