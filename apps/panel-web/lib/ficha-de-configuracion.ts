@@ -25,6 +25,8 @@ export type SeccionDeFicha = {
 
 export type Ficha = {
   nombre: string;
+  /** Las dos frases que se leen de un vistazo; `null` si esa parte no se pudo leer. El resto va en `secciones`. */
+  resumen: { atiende: string | null; cobra: string | null };
   secciones: SeccionDeFicha[];
   /** Lo que no cuadra entre una cosa y otra, una línea por cosa. Vacío si todo concuerda. */
   revisar: string[];
@@ -140,13 +142,27 @@ function desajustesDePagos(e: EntradaDeFicha, revisar: string[]): void {
   }
 }
 
+function listar(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
+}
+
+/** «Atiende en Chat web y WhatsApp» y «Cobra con contra entrega y transferencia». */
+function resumenCorto(e: EntradaDeFicha): Ficha["resumen"] {
+  const atendiendo = e.conexiones?.filter((c) => c.atiende).map((c) => c.label) ?? [];
+  const atiende = !e.conexiones ? null : atendiendo.length > 0 ? `Atiende en ${listar(atendiendo)}` : "No atiende en ninguna conexión";
+  const formas = e.formas?.forms.filter((f) => f.enabled).map((f) => ETIQUETA_DE_METODO[f.method].toLowerCase()) ?? [];
+  const cobra = !e.formas ? null : formas.length > 0 ? `Cobra con ${listar(formas)}` : "Todavía no ofrece ninguna forma de pago";
+  return { atiende, cobra };
+}
+
 export function fichaDeConfiguracion(e: EntradaDeFicha): Ficha {
   const revisar: string[] = [];
   const secciones = [seccionAtiende(e, revisar), seccionCobra(e), seccionHabilidades(e, revisar), seccionConversaciones(e)].filter(
     (s): s is SeccionDeFicha => s !== null,
   );
   desajustesDePagos(e, revisar);
-  return { nombre: e.nombre, secciones, revisar };
+  return { nombre: e.nombre, resumen: resumenCorto(e), secciones, revisar };
 }
 
 const MARCA: Record<EstadoDeLinea, string> = { ok: "✓", atencion: "!", info: "–" };

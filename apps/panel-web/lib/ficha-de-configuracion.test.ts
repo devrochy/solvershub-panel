@@ -131,6 +131,21 @@ describe("ficha de configuración", () => {
     expect(md).not.toContain("## Para revisar");
   });
 
+  it("el resumen corto dice dónde atiende y con qué cobra, solo con lo que está activo", () => {
+    const todas = formasDesde([CONTRA_ENTREGA, TRANSFERENCIA, EN_LINEA], [CONTRA_ENTREGA.id, TRANSFERENCIA.id, EN_LINEA.id]);
+    const { resumen } = fichaDeConfiguracion(
+      laura({ formas: todas, conexiones: [{ label: "Chat web", atiende: true }, { label: "WhatsApp", atiende: true }, { label: "Bodega", atiende: false }] }),
+    );
+    expect(resumen).toEqual({ atiende: "Atiende en Chat web y WhatsApp", cobra: "Cobra con contra entrega, transferencia y pago en línea" });
+    expect(fichaDeConfiguracion(laura()).resumen).toEqual({ atiende: "Atiende en Chat web", cobra: "Cobra con contra entrega" });
+  });
+
+  it("el resumen corto no inventa lo que no se pudo leer ni lo que no hay", () => {
+    expect(fichaDeConfiguracion(laura({ conexiones: null, formas: null })).resumen).toEqual({ atiende: null, cobra: null });
+    const sinNada = fichaDeConfiguracion(laura({ conexiones: [{ label: "Chat web", atiende: false }], formas: formasDesde([], []) }));
+    expect(sinNada.resumen).toEqual({ atiende: "No atiende en ninguna conexión", cobra: "Todavía no ofrece ninguna forma de pago" });
+  });
+
   it("nombre de archivo sin tildes ni símbolos", () => {
     expect(nombreDeArchivoDeFicha("Laura Pérez · Ventas")).toBe("configuracion-laura-perez-ventas.md");
     expect(nombreDeArchivoDeFicha("···")).toBe("configuracion-agente.md");

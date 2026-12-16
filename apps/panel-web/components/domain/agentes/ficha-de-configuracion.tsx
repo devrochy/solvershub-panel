@@ -3,6 +3,7 @@
 import { Check, Download, Minus, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { formatFechaLarga } from "@/lib/format";
 import {
   fichaComoMarkdown,
@@ -10,6 +11,9 @@ import {
   type EstadoDeLinea,
   type Ficha,
 } from "@/lib/ficha-de-configuracion";
+
+/** Cuántos avisos se leen en la pestaña; el resto está en el resumen completo. */
+const AVISOS_VISIBLES = 3;
 
 const ICONO: Record<EstadoDeLinea, { Icono: typeof Check; clase: string; texto: string }> = {
   ok: { Icono: Check, clase: "text-status-success-fg", texto: "Bien" },
@@ -30,71 +34,88 @@ function descargar(ficha: Ficha) {
   URL.revokeObjectURL(url);
 }
 
+function Avisos({ avisos }: { avisos: string[] }) {
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {avisos.map((r) => (
+        <li key={r} className="flex items-start gap-2 text-sm text-body">
+          <TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-fg" />
+          <span>{r}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Resumen de cómo está configurado el agente (propuesta «Lo que sabe», fase 1). Solo lectura: se calcula desde el
- * estado y no guarda nada. Lo que no cuadra va arriba, una sola vez; el detalle, debajo.
+ * Cómo está configurado el agente (propuesta «Lo que sabe», fase 1). En la pestaña, lo mínimo: lo que no cuadra
+ * (hasta 3 avisos) y una línea con dónde atiende y con qué cobra. El resumen completo y la descarga viven en un panel
+ * lateral, para no repetir aquí lo que ya muestran los interruptores. Solo lectura: se calcula, no guarda nada.
  */
 export function FichaDeConfiguracion({ ficha }: { ficha: Ficha }) {
-  if (ficha.secciones.length === 0) return null;
+  const linea = [ficha.resumen.atiende, ficha.resumen.cobra].filter(Boolean).join(" · ");
+  if (!linea && ficha.revisar.length === 0 && ficha.secciones.length === 0) return null;
+  const visibles = ficha.revisar.slice(0, AVISOS_VISIBLES);
+  const ocultos = ficha.revisar.length - visibles.length;
   return (
-    <details open className="group rounded-lg border border-border-soft bg-surface">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
-        <span className="flex flex-col gap-1">
-          <span className="font-medium text-headline">Cómo está configurado {ficha.nombre}</span>
-          <span className="text-sm text-text-soft">
-            {ficha.revisar.length === 0
-              ? "Todo concuerda."
-              : ficha.revisar.length === 1
-                ? "1 cosa para revisar."
-                : `${ficha.revisar.length} cosas para revisar.`}
-          </span>
-        </span>
-        <span className="text-sm text-link underline underline-offset-2 group-open:hidden">Ver</span>
-        <span className="hidden text-sm text-link underline underline-offset-2 group-open:inline">Ocultar</span>
-      </summary>
-      <div className="flex flex-col gap-4 border-t border-border-soft p-4">
-        {ficha.revisar.length > 0 && (
-          <div className="flex flex-col gap-2" role="note" aria-label="Para revisar">
-            <p className="text-sm font-medium text-headline">Para revisar</p>
-            <ul className="flex flex-col gap-1.5">
-              {ficha.revisar.map((r) => (
-                <li key={r} className="flex items-start gap-2 text-sm text-body">
-                  <TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-fg" />
-                  <span>{r}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <section aria-label={`Cómo está configurado ${ficha.nombre}`} className="flex flex-col gap-3 rounded-lg border border-border-soft bg-surface p-4">
+      {visibles.length > 0 && (
+        <div className="flex flex-col gap-1.5" role="note" aria-label="Para revisar">
+          <Avisos avisos={visibles} />
+          {ocultos > 0 && <p className="text-sm text-text-soft">y {ocultos === 1 ? "1 más" : `${ocultos} más`} en el resumen completo.</p>}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="min-w-0 text-sm text-text-soft">{linea || "Resumen de la configuración"}</p>
+        {ficha.secciones.length > 0 && (
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button type="button" variant="outline" size="sm">
+                Ver resumen completo
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              title={`Cómo está configurado ${ficha.nombre}`}
+              description="Se calcula desde la configuración actual. Puede incluir cambios que tus clientes todavía no ven."
+              footer={
+                <Button type="button" variant="outline" size="sm" onClick={() => descargar(ficha)}>
+                  <Download aria-hidden className="mr-2 h-4 w-4" />
+                  Descargar como .md
+                </Button>
+              }
+            >
+              <div className="flex flex-col gap-5">
+                {ficha.revisar.length > 0 && (
+                  <section className="flex flex-col gap-2">
+                    <h3 className="text-sm font-medium text-headline">Para revisar</h3>
+                    <Avisos avisos={ficha.revisar} />
+                  </section>
+                )}
+                {ficha.secciones.map((s) => (
+                  <section key={s.id} className="flex flex-col gap-2">
+                    <h3 className="text-sm font-medium text-headline">{s.titulo}</h3>
+                    {s.nota && <p className="text-xs text-text-soft">{s.nota}</p>}
+                    <ul className="flex flex-col gap-1.5">
+                      {s.lineas.map((l) => {
+                        const { Icono, clase, texto } = ICONO[l.estado];
+                        return (
+                          <li key={l.texto} className="flex items-start gap-2 text-sm text-body">
+                            <Icono aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 ${clase}`} />
+                            <span>
+                              <span className="sr-only">{texto}: </span>
+                              {l.texto}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </SheetContent>
+          </Sheet>
         )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {ficha.secciones.map((s) => (
-            <section key={s.id} className="flex flex-col gap-2">
-              <h3 className="text-sm font-medium text-headline">{s.titulo}</h3>
-              {s.nota && <p className="text-xs text-text-soft">{s.nota}</p>}
-              <ul className="flex flex-col gap-1.5">
-                {s.lineas.map((l) => {
-                  const { Icono, clase, texto } = ICONO[l.estado];
-                  return (
-                    <li key={l.texto} className="flex items-start gap-2 text-sm text-body">
-                      <Icono aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 ${clase}`} />
-                      <span>
-                        <span className="sr-only">{texto}: </span>
-                        {l.texto}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
-        <div>
-          <Button type="button" variant="outline" size="sm" onClick={() => descargar(ficha)}>
-            <Download aria-hidden className="mr-2 h-4 w-4" />
-            Descargar como .md
-          </Button>
-        </div>
       </div>
-    </details>
+    </section>
   );
 }
