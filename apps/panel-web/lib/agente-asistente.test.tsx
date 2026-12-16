@@ -222,7 +222,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     expect(screen.getByRole("button", { name: "Cambiar el tono de voz del negocio" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Cambiar en Configuración" })).toBeNull();
     expect(screen.getByLabelText("Para qué sirve")).toBeTruthy();
-    expect(screen.getByText("Todo viene con lo recomendado por SolversHub")).toBeTruthy();
+    expect(screen.queryByText(/Todo viene con lo recomendado/)).toBeNull();
     expect(screen.queryByText(/modelo/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect((screen.getByLabelText(/Nombre del agente/) as HTMLInputElement).value).toBe("Tomás");

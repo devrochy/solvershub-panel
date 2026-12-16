@@ -17,7 +17,7 @@ import {
   PASOS,
   PASOS_DEL_NEGOCIO,
   TIPO_RECOMENDADO,
-  TIPOS_DE_NEGOCIO,
+  TIPOS_DE_AGENTE,
   cambiosDelPaso,
   conLoRecomendado,
   conTipo,
@@ -25,13 +25,14 @@ import {
   estadoDesdeIdentidad,
   fraseDelTipo,
   pasoDeCinco,
+  tipoDeNegocioDe,
   type EstadoDelAsistente,
   type Recorrido,
-  type TipoDeNegocio,
+  type TipoDeAgente,
 } from "@/lib/onboarding";
 import { ESTACIONES_DE_LA_BIENVENIDA, cambiosFrenteARecomendado } from "@/lib/ruta-de-lanzamiento";
 
-import { PREGUNTAS_DE_LA_BIENVENIDA, PasoNegocio } from "./paso-negocio";
+import { PasoNegocio, totalDePreguntas } from "./paso-negocio";
 import { SeguirDespues } from "./seguir-despues";
 
 type Resultado<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
@@ -94,11 +95,11 @@ type Props = {
   nombreDelNegocio: string;
   recorridoInicial: Recorrido;
   identidad: IdentitySettings;
-  disponibles: TipoDeNegocio[] | null;
+  disponibles: TipoDeAgente[] | null;
   /** Habilidades que se activarán al crear el agente de cada tipo (las que el negocio aún no tiene). */
-  habilitara: Partial<Record<TipoDeNegocio, string[]>>;
+  habilitara: Partial<Record<TipoDeAgente, string[]>>;
   /** El tipo del agente ya creado (volvió a «Tu negocio»): manda sobre el borrador y no se cambia. */
-  tipoDelAgente?: TipoDeNegocio | null;
+  tipoDelAgente?: TipoDeAgente | null;
 };
 
 const nunca = () => () => {};
@@ -129,8 +130,6 @@ function valoresDe(estado: EstadoDelAsistente) {
   };
 }
 
-const TOTAL_DE_PREGUNTAS = PREGUNTAS_DE_LA_BIENVENIDA.length;
-
 /**
  * Bienvenida de primer uso, estación 1 de 5: «Tu negocio» (HU-UX-25 y HU-UX-27, tablero `E1-E-bienvenida`). Pantalla
  * completa con el logo arriba y el celular a la derecha (HU-UX-26); tres preguntas, una a la vez, que llegan con lo
@@ -152,7 +151,7 @@ function Asistente({
   const [recorrido, setRecorrido] = useState<Recorrido>(recorridoInicial);
   // Lo recomendado por SolversHub, con el primer tipo que el servicio trae si el recomendado no está.
   // Con el agente ya creado manda su tipo (no cambia después de crearlo); lo recomendado es lo de ese tipo.
-  const tipoInicial: TipoDeNegocio =
+  const tipoInicial: TipoDeAgente =
     tipoDelAgente ??
     (!disponibles || disponibles.includes(TIPO_RECOMENDADO) ? TIPO_RECOMENDADO : (disponibles[0] ?? TIPO_RECOMENDADO));
   const recomendado = useMemo(
@@ -181,9 +180,10 @@ function Asistente({
     };
   });
   // La pregunta abierta: con el agente ya creado (volvió a «Tu negocio») llegan todas respondidas.
-  const [abierta, setAbierta] = useState(() =>
-    recorridoInicial.agente_id ? TOTAL_DE_PREGUNTAS : Math.min(Math.max(borrador.abierta ?? 0, 0), TOTAL_DE_PREGUNTAS),
-  );
+  const [abierta, setAbierta] = useState(() => {
+    const total = totalDePreguntas(estado.tipo);
+    return recorridoInicial.agente_id ? total : Math.min(Math.max(borrador.abierta ?? 0, 0), total);
+  });
   const [avanzadasAbiertas, setAvanzadasAbiertas] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   // El error con su `code`: el 409 del plan al crear el agente (HU-BILL-19) sale con «Mejorar mi plan».
@@ -214,7 +214,7 @@ function Asistente({
     [negocioId, abierta],
   );
 
-  function elegirTipo(tipo: TipoDeNegocio) {
+  function elegirTipo(tipo: TipoDeAgente) {
     setError(null);
     setEstado((e) => {
       const nuevo = conTipo(e, tipo);
@@ -288,11 +288,14 @@ function Asistente({
   const destino = Math.max(PASOS_DEL_NEGOCIO + 1, pasoDeCinco(recorrido));
   const nombre = estado.nombreDelAgente.trim();
   const negocio = estado.negocio.trim();
-  const tipo = TIPOS_DE_NEGOCIO.find((t) => t.id === estado.tipo);
+  const tipo = TIPOS_DE_AGENTE.find((t) => t.id === estado.tipo);
   const cambios = cambiosFrenteARecomendado(valoresDe(estado), valoresDe(recomendado));
 
   // Cuántas preguntas faltan va en el pie; el chat simulado, en el celular (D-SPEC-49-4). Mientras falten, no se crea.
-  const faltan = TOTAL_DE_PREGUNTAS - abierta;
+  // Cada tipo trae su guion; si se cambia el tipo a uno con menos preguntas, no quedan «negativas».
+  const total = totalDePreguntas(estado.tipo);
+  const abiertaEfectiva = Math.min(abierta, total);
+  const faltan = total - abiertaEfectiva;
   return (
     <MarcoDeBienvenida extremo={<SeguirDespues nombreDelAgente={nombre} guardar={guardarAlSalir} ocupado={ocupado} />}>
       <RecorridoDelAgente
@@ -302,12 +305,12 @@ function Asistente({
         modo="en-orden"
         etiquetaDePasos="Estaciones de la bienvenida"
         pregunta="Arma a tu primer agente"
-        bajada="Tres preguntas. Lo demás viene recomendado por SolversHub."
+        bajada={`${total === 2 ? "Dos" : "Tres"} preguntas.`}
         queSigue={error ? "Completa lo que falta arriba para seguir." : `Sigue: ${PASOS[destino - 1].corto}.`}
         estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
         celular={
           <CelularDeVistaPrevia
-            tipo={tipo?.id}
+            tipo={tipoDeNegocioDe(tipo?.id)}
             estacion="negocio"
             // Sin nombre, el chat dice «Hola, soy tu agente» (no «Tu agente», que es para el inicio de frase).
             agente={nombre}
@@ -333,7 +336,7 @@ function Asistente({
           disponibles={disponibles ? new Set(disponibles) : null}
           tipoFijo={tipoDelAgente}
           habilitara={habilitara}
-          abierta={abierta}
+          abierta={abiertaEfectiva}
           onAbrir={abrir}
           avanzadasAbiertas={avanzadasAbiertas}
         />

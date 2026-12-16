@@ -53,7 +53,7 @@ export async function crearYDejarListo(
       if (!renombrado?.ok) return { ok: false, error: "No se pudo cambiar el nombre de tu agente. Inténtalo de nuevo." };
     }
   } else {
-    if (!estado.tipo) return { ok: false, error: "Elige a qué se dedica tu negocio." };
+    if (!estado.tipo) return { ok: false, error: "Selecciona el tipo de agente." };
     const creado = await enviar<{ agentId: string }>("/api/agent-editor/from-script", {
       template_key: plantillaDe(estado.tipo),
       answers: respuestasDeCreacion(estado),

@@ -3,7 +3,7 @@
  * lo que guarda la API. El estado del recorrido y que esté «completo» los decide el servidor
  * (`/admin/onboarding`); aquí solo se arma lo que el dueño elige con clics.
  */
-import { CalendarCheck, HandCoins, Repeat, ShoppingBag, type LucideIcon } from "lucide-react";
+import { Building2, CalendarCheck, HandCoins, Repeat, ShoppingBag, UserRound, type LucideIcon } from "lucide-react";
 
 import type { IdentitySettings, PrimerosPasos } from "@/lib/api/types";
 import type { Franja } from "@/lib/horario-atencion";
@@ -68,14 +68,21 @@ export function pasoDelEditorEnLaBienvenida(recorrido: Pick<Recorrido, "paso" | 
 
 export type TipoDeNegocio = "ventas" | "agenda" | "cobranza" | "suscripciones";
 
+/**
+ * Los tipos de agente que la bienvenida ofrece en su primera estación: los 4 de negocio y dos más, Inmobiliaria y
+ * Asistente personal. Estos dos aún no tienen chat simulado en el celular ni «Datos para probar» propios, así que
+ * las piezas que dependen de `TipoDeNegocio` los tratan como «sin tipo» (ver `tipoDeNegocioDe`).
+ */
+export type TipoDeAgente = TipoDeNegocio | "inmobiliaria" | "personal";
+
 /** El tipo que viene elegido en la bienvenida, con la etiqueta «Recomendado» (D-SPEC-49-5). */
 export const TIPO_RECOMENDADO: TipoDeNegocio = "ventas";
 
 /** El nombre sugerido de la bienvenida para cualquier tipo (D-SPEC-49-6); las ideas salen de la lista del tipo. */
 export const NOMBRE_SUGERIDO_DE_LA_BIENVENIDA = "Laura";
 
-export const TIPOS_DE_NEGOCIO: {
-  id: TipoDeNegocio;
+export type InfoDelTipo<T extends string = TipoDeNegocio> = {
+  id: T;
   titulo: string;
   /** Ayuda corta, de una línea, bajo el título de la tarjeta. */
   ayuda: string;
@@ -88,7 +95,9 @@ export const TIPOS_DE_NEGOCIO: {
   /** Tipo de contenido del paso «Qué sabe» (`CONTENIDO` de primeros-pasos). */
   contenido: "catalogo" | "servicios" | "cartera" | null;
   nombres: string[];
-}[] = [
+};
+
+export const TIPOS_DE_NEGOCIO: InfoDelTipo[] = [
   {
     id: "ventas",
     titulo: "Vendo productos",
@@ -127,29 +136,68 @@ export const TIPOS_DE_NEGOCIO: {
   },
 ];
 
+/** Los 6 tipos que ofrece la bienvenida, en el orden del selector. */
+export const TIPOS_DE_AGENTE: InfoDelTipo<TipoDeAgente>[] = [
+  ...TIPOS_DE_NEGOCIO,
+  {
+    id: "inmobiliaria",
+    titulo: "Vendo o arriendo inmuebles",
+    ayuda: "Busca en tu inventario y coordina visitas.",
+    icono: Building2,
+    frase: "Vendemos y arrendamos inmuebles y coordinamos visitas con los interesados por WhatsApp.",
+    contenido: null,
+    nombres: ["Valentina", "Camila", "Andrés"],
+  },
+  {
+    id: "personal",
+    titulo: "Asistente personal",
+    ayuda: "Tu agenda, tus pagos y tus recordatorios.",
+    icono: UserRound,
+    frase: "Es mi asistente personal: me ayuda con mi agenda, mis pagos y mis recordatorios por WhatsApp.",
+    contenido: null,
+    nombres: ["Alma", "Nora", "Max"],
+  },
+];
+
+/** El tipo de agente en su versión de negocio (para el chat simulado y los datos de prueba), o `null` si no es uno de los 4. */
+export function tipoDeNegocioDe(tipo: TipoDeAgente | null | undefined): TipoDeNegocio | null {
+  return TIPOS_DE_NEGOCIO.find((t) => t.id === tipo)?.id ?? null;
+}
+
+/** Las preguntas de la estación 1 de la bienvenida. */
+export type PreguntaDeLaBienvenida = "tipo" | "nombre" | "negocio";
+
+/**
+ * El guion de la estación 1 según el tipo elegido: siempre empieza por el tipo. Un asistente personal es de una sola
+ * persona, así que no pregunta el nombre del negocio (queda el del alta); los demás preguntan nombre y negocio.
+ */
+export function guionDeLaBienvenida(tipo: TipoDeAgente | null): readonly PreguntaDeLaBienvenida[] {
+  return tipo === "personal" ? ["tipo", "nombre"] : ["tipo", "nombre", "negocio"];
+}
+
 /** Ideas de nombre de la bienvenida: «Laura» primero y luego las del tipo, sin nombres de función. */
-export function ideasDeLaBienvenida(tipo: TipoDeNegocio | null, cuantas = 4): string[] {
+export function ideasDeLaBienvenida(tipo: TipoDeAgente | null, cuantas = 4): string[] {
   const funciones = new Set(["Agenda", "Cobros", "Planes"]);
-  const delTipo = TIPOS_DE_NEGOCIO.find((t) => t.id === tipo)?.nombres ?? [];
+  const delTipo = TIPOS_DE_AGENTE.find((t) => t.id === tipo)?.nombres ?? [];
   return [...new Set([NOMBRE_SUGERIDO_DE_LA_BIENVENIDA, ...delTipo])].filter((n) => !funciones.has(n)).slice(0, cuantas);
 }
 
 /** La frase sugerida del tipo (vacía si no hay tipo). */
-export function fraseDelTipo(tipo: TipoDeNegocio | null): string {
-  return TIPOS_DE_NEGOCIO.find((t) => t.id === tipo)?.frase ?? "";
+export function fraseDelTipo(tipo: TipoDeAgente | null): string {
+  return TIPOS_DE_AGENTE.find((t) => t.id === tipo)?.frase ?? "";
 }
 
 /**
  * Elige un tipo de negocio. La frase sigue al tipo mientras el dueño no la haya editado (vacía o igual a la
  * sugerida del tipo anterior); lo escrito por él se respeta.
  */
-export function conTipo(estado: EstadoDelAsistente, tipo: TipoDeNegocio): EstadoDelAsistente {
+export function conTipo(estado: EstadoDelAsistente, tipo: TipoDeAgente): EstadoDelAsistente {
   const sinEditar = estado.descripcion.trim() === "" || estado.descripcion === fraseDelTipo(estado.tipo);
   return { ...estado, tipo, descripcion: sinEditar ? fraseDelTipo(tipo) : estado.descripcion };
 }
 
 /** El estado con lo recomendado por SolversHub en la estación 1 (tipo, nombre y frase), sin tocar el negocio. */
-export function conLoRecomendado(estado: EstadoDelAsistente, tipo: TipoDeNegocio = TIPO_RECOMENDADO): EstadoDelAsistente {
+export function conLoRecomendado(estado: EstadoDelAsistente, tipo: TipoDeAgente = TIPO_RECOMENDADO): EstadoDelAsistente {
   return { ...estado, tipo, nombreDelAgente: NOMBRE_SUGERIDO_DE_LA_BIENVENIDA, descripcion: fraseDelTipo(tipo) };
 }
 
@@ -338,7 +386,7 @@ export function motivosDePalabras(palabras: string[]): MotivoDeEscalar[] {
 // ------------------------------------------------------------------------------- el estado
 
 export type EstadoDelAsistente = {
-  tipo: TipoDeNegocio | null;
+  tipo: TipoDeAgente | null;
   negocio: string;
   descripcion: string;
   nombreDelAgente: string;
@@ -373,7 +421,7 @@ export const NOMBRE_AGENTE_MAX = 60;
 /** Mensaje de error del paso, o `undefined` si se puede avanzar. Los pasos de la 3 a la 6 no bloquean aquí. */
 export function errorDelPaso(id: IdDePaso, estado: EstadoDelAsistente): string | undefined {
   if (id === "negocio") {
-    if (!estado.tipo) return "Elige a qué se dedica tu negocio.";
+    if (!estado.tipo) return "Selecciona el tipo de agente.";
     if (!estado.negocio.trim()) return "Escribe cómo se llama tu negocio.";
     if (estado.descripcion.trim().length < DESCRIPCION_MIN) {
       return "Cuéntanos en una frase a qué se dedica tu negocio.";
@@ -391,7 +439,7 @@ export function errorDelPaso(id: IdDePaso, estado: EstadoDelAsistente): string |
 }
 
 /** Tipo de negocio → clave de plantilla de agente (SPEC-39). */
-export function plantillaDe(tipo: TipoDeNegocio): string {
+export function plantillaDe(tipo: TipoDeAgente): string {
   return tipo;
 }
 

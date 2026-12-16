@@ -48,7 +48,7 @@ const listo: EstadoDelAsistente = {
 
 describe("pasos del asistente", () => {
   it("exige tipo, nombre del negocio y una frase en «Tu negocio», y el nombre del agente en «Identidad» (SPEC-47)", () => {
-    expect(errorDelPaso("negocio", { ...listo, tipo: null })).toMatch(/Elige a qué se dedica/);
+    expect(errorDelPaso("negocio", { ...listo, tipo: null })).toMatch(/Selecciona el tipo de agente/);
     expect(errorDelPaso("negocio", { ...listo, negocio: " " })).toMatch(/cómo se llama tu negocio/);
     expect(errorDelPaso("negocio", { ...listo, descripcion: "corta" })).toMatch(/en una frase/);
     expect(errorDelPaso("negocio", { ...listo, nombreDelAgente: "  " })).toBeUndefined();
