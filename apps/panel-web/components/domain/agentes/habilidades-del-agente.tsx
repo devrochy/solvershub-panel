@@ -148,6 +148,8 @@ export function HabilidadesDelAgente({
     try {
       if (!(await guardarHabilidad(h.pack_id, prender))) return;
       setAbiertas((a) => ({ ...a, [h.pack_id]: prender }));
+      // La ficha de configuración de la misma pestaña se calcula en el servidor: se vuelve a leer.
+      router.refresh();
       if (h.pack_id === CONOCIMIENTO && usaEnBorrador !== prender) {
         const ok = await guardarBusqueda(prender);
         if (ok && prender) {
@@ -174,7 +176,10 @@ export function HabilidadesDelAgente({
   async function elegirCuenta(cuentaId: string) {
     setGuardando(PAGOS);
     try {
-      if (await guardarHabilidad(PAGOS, true, { cuenta_id: cuentaId })) toast.success("Cuenta guardada.");
+      if (await guardarHabilidad(PAGOS, true, { cuenta_id: cuentaId })) {
+        toast.success("Cuenta guardada.");
+        router.refresh();
+      }
     } finally {
       setGuardando(null);
     }
