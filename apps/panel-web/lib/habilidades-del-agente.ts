@@ -6,6 +6,8 @@ import type { AgentSkill, PaymentAccount } from "@/lib/api/types";
  */
 export const PAGOS = "pack_payments";
 export const CONOCIMIENTO = "pack_knowledge";
+export const FACTURACION = "pack_invoicing";
+export const VOZ = "pack_voice";
 
 const TEXTOS: Record<string, { nombre: string; descripcion: string }> = {
   [PAGOS]: {
@@ -15,6 +17,15 @@ const TEXTOS: Record<string, { nombre: string; descripcion: string }> = {
   [CONOCIMIENTO]: {
     nombre: "Conocimiento",
     descripcion: "El agente responde con los documentos que le cargues.",
+  },
+  [FACTURACION]: {
+    nombre: "Facturación",
+    descripcion:
+      "El agente registra los datos fiscales del cliente y consulta o reenvía su factura. Los datos de tu negocio se configuran en Configuración › Facturación.",
+  },
+  [VOZ]: {
+    nombre: "Respuestas por voz",
+    descripcion: "El agente responde con notas de voz en WhatsApp Web cuando la política del negocio lo decide.",
   },
 };
 
