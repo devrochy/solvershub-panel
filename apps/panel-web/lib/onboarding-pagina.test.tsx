@@ -84,6 +84,12 @@ afterEach(() => {
   nav.push.mockClear();
 });
 
+/** Abre el modal del tipo y elige uno de la lista (HU-UX-27: el tipo se elige en un modal). */
+function elegirTipoEnElModal(nombre: RegExp) {
+  fireEvent.click(screen.getByRole("button", { name: /(Cambiar|Seleccionar) tipo de agente/ }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("radio", { name: nombre }));
+}
+
 /** «Continuar» de la pregunta abierta (el de la última dice «Listo»). */
 function continuar(texto: "Continuar" | "Listo" = "Continuar") {
   fireEvent.click(screen.getByRole("button", { name: texto }));
@@ -91,7 +97,7 @@ function continuar(texto: "Continuar" | "Listo" = "Continuar") {
 
 /** Responde las tres preguntas con lo que haya (lo recomendado, si no se tocó nada). */
 async function responderTodo() {
-  await screen.findByRole("heading", { name: "¿Qué hará tu agente?" });
+  await screen.findByRole("heading", { name: "Selecciona el tipo de agente" });
   continuar();
   continuar();
   continuar("Listo");
@@ -103,7 +109,7 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
   it("arranca en «Tu negocio» a pantalla completa, con el logo arriba, el celular y sin violaciones graves", async () => {
     const { container } = montar();
     expect(await screen.findByRole("heading", { level: 1, name: "Arma a tu primer agente" })).toBeTruthy();
-    expect(screen.getByText("Tres preguntas. Lo demás viene recomendado por SolversHub.")).toBeTruthy();
+    expect(screen.getByText("Tres preguntas.")).toBeTruthy();
     expect(screen.getAllByText("Paso 1 de 5 · Tu negocio").length).toBeGreaterThan(0);
     // Las 5 estaciones de la ruta, en orden, finas en el encabezado (D-SPEC-52-11; su fila queda por debajo de lg).
     const ruta = within(screen.getByRole("banner")).getByRole("navigation", { name: "Estaciones de la bienvenida" });
@@ -130,7 +136,7 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     expect(await screen.findByText("Pregunta 1 de 3")).toBeTruthy();
     const titulos = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(titulos()).toEqual([
-      "¿Qué hará tu agente?",
+      "Selecciona el tipo de agente",
       expect.stringContaining("¿Cómo se llama?"),
       expect.stringContaining("¿Cómo se llama tu negocio?"),
     ]);
@@ -149,16 +155,28 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     expect(screen.queryByText(/Falta/)).toBeNull();
     expect((screen.getByRole("button", { name: /Crear a Laura y seguir/ }) as HTMLButtonElement).disabled).toBe(false);
     // Las respondidas quedan en una línea con lo elegido.
-    expect(screen.getByRole("region", { name: /¿Qué hará tu agente\?, respondida/ }).textContent).toContain("Vendo productos");
+    expect(screen.getByRole("region", { name: /Selecciona el tipo de agente, respondida/ }).textContent).toContain("Vendo productos");
     expect(screen.getByRole("region", { name: /¿Cómo se llama\?, respondida/ }).textContent).toContain("Laura");
   });
 
   it("llega con lo recomendado: «Vendo productos», «Laura» con ideas y, en avanzadas, el largo, el tono y la frase del tipo", async () => {
     montar();
-    const ventas = (await screen.findByRole("radio", { name: /Vendo productos/ })) as HTMLInputElement;
-    expect(ventas.checked).toBe(true);
-    expect(ventas.closest("label")?.parentElement?.textContent).toContain("Recomendado");
-    expect(screen.getByText("Todo viene con lo recomendado por SolversHub")).toBeTruthy();
+    // El tipo recomendado llega elegido; la lista completa de tipos está en el modal, con «Recomendado» en Ventas.
+    expect((await screen.findByRole("region", { name: /Selecciona el tipo de agente/ })).textContent).toContain("Vendo productos");
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar tipo de agente" }));
+    const lista = within(screen.getByRole("dialog"));
+    expect((lista.getByRole("radio", { name: /Vendo productos/ }) as HTMLInputElement).checked).toBe(true);
+    expect(lista.getAllByRole("radio").map((r) => (r as HTMLInputElement).value)).toEqual([
+      "ventas",
+      "agenda",
+      "cobranza",
+      "suscripciones",
+      "inmobiliaria",
+      "personal",
+    ]);
+    expect(lista.getByRole("radio", { name: /Vendo productos/ }).closest("label")?.parentElement?.textContent).toContain("Recomendado");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.queryByText(/Todo viene con lo recomendado/)).toBeNull();
     expect(screen.queryByRole("textbox", { name: /producto/i })).toBeNull();
     continuar();
     expect((screen.getByLabelText(/Nombre de tu agente/) as HTMLInputElement).value).toBe("Laura");
@@ -173,18 +191,19 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
 
   it("cambiar el tipo cambia la frase si no la editó; si la editó, la respeta, y «Usar lo recomendado» vuelve a todo", async () => {
     montar();
-    fireEvent.click(await screen.findByRole("radio", { name: /Agendo citas/ }));
+    await screen.findByRole("button", { name: /Cambiar tipo de agente/ });
+    elegirTipoEnElModal(/Agendo citas/);
     const frase = screen.getByLabelText(/Cuéntanos en una frase/) as HTMLTextAreaElement;
     expect(frase.value).toBe(fraseDelTipo("agenda"));
     expect(screen.getByText(/1 cambio/)).toBeTruthy();
     fireEvent.change(frase, { target: { value: "Clases de panadería con cita previa" } });
-    fireEvent.click(screen.getByRole("radio", { name: /Cobro cartera/ }));
+    elegirTipoEnElModal(/Cobro cartera/);
     expect(frase.value).toBe("Clases de panadería con cita previa");
     fireEvent.click(screen.getByRole("radio", { name: /Profesional/ }));
     fireEvent.click(screen.getByRole("radio", { name: /Cortas/ }));
     expect(screen.getByText(/4 cambios/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Usar lo recomendado/ }));
-    expect((screen.getByRole("radio", { name: /Vendo productos/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole("region", { name: /Selecciona el tipo de agente/ }).textContent).toContain("Vendo productos");
     expect(frase.value).toBe(fraseDelTipo("ventas"));
     expect((screen.getByRole("radio", { name: /Cercano/ }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole("radio", { name: /Normales/ }) as HTMLInputElement).checked).toBe(true);
@@ -193,14 +212,41 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
   it("«Cambiar» reabre una respondida con lo elegido y conserva las demás respuestas", async () => {
     montar();
     await responderTodo();
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Qué hará tu agente?" }));
-    expect(document.activeElement?.textContent).toBe("¿Qué hará tu agente?");
-    expect((screen.getByRole("radio", { name: /Vendo productos/ }) as HTMLInputElement).checked).toBe(true);
-    fireEvent.click(screen.getByRole("radio", { name: /Agendo citas/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar: Selecciona el tipo de agente" }));
+    expect(document.activeElement?.textContent).toBe("Selecciona el tipo de agente");
+    expect(screen.getAllByText("Vendo productos").length).toBeGreaterThan(0);
+    elegirTipoEnElModal(/Agendo citas/);
     continuar();
     expect((screen.getByLabelText(/Nombre de tu agente/) as HTMLInputElement).value).toBe("Laura");
     continuar();
     expect((screen.getByLabelText(/Nombre de tu negocio/) as HTMLInputElement).value).toBe("Sport Plus");
+  });
+
+  it("cada tipo trae su guion: el asistente personal solo pregunta el tipo y el nombre, y se crea con su plantilla", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        llamadas.push({ url, cuerpo: init?.body ? JSON.parse(String(init.body)) : null });
+        if (url === "/api/agent-editor/from-script") return respuesta({ agentId: "a-2" });
+        if (url === "/api/onboarding/dejar-listo") {
+          return respuesta({ conexion_id: "c-1", listo: true, pasos: [], recorrido: { ...PENDIENTE, estado: "en_curso", paso: 2, agente_id: "a-2" } });
+        }
+        if (url === "/api/onboarding/avanzar") return respuesta({ ...PENDIENTE, estado: "en_curso" });
+        return respuesta({ ok: true });
+      }),
+    );
+    montar({ ...PENDIENTE, estado: "en_curso" });
+    await screen.findByRole("button", { name: "Cambiar tipo de agente" });
+    expect(screen.getByText("Pregunta 1 de 3")).toBeTruthy();
+    elegirTipoEnElModal(/Asistente personal/);
+    expect(screen.getByText("Pregunta 1 de 2")).toBeTruthy();
+    expect(screen.getByText("Dos preguntas.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: /¿Cómo se llama tu negocio\?/ })).toBeNull();
+    expect(screen.getByText(/solo para ti/)).toBeTruthy();
+    continuar();
+    continuar("Listo");
+    fireEvent.click(screen.getByRole("button", { name: /Crear a Laura y seguir/ }));
+    await waitFor(() => expect(llamadas.find((l) => l.url === "/api/agent-editor/from-script")?.cuerpo).toMatchObject({ template_key: "personal" }));
   });
 
   it("el chat del celular es simulado: saluda con el nombre del tipo elegido sin llamar al servidor", async () => {
@@ -238,10 +284,11 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
 
   it("un tipo que el servicio no trae sale deshabilitado y se recomienda el primero disponible", async () => {
     montar(PENDIENTE, { disponibles: ["agenda"] });
-    const ventas = (await screen.findByRole("radio", { name: /Vendo productos/ })) as HTMLInputElement;
-    expect(ventas.disabled).toBe(true);
-    expect((screen.getByRole("radio", { name: /Agendo citas/ }) as HTMLInputElement).checked).toBe(true);
-    expect(screen.getAllByText(/No está en tu servicio por ahora/).length).toBeGreaterThan(0);
+    fireEvent.click(await screen.findByRole("button", { name: "Cambiar tipo de agente" }));
+    const lista = within(screen.getByRole("dialog"));
+    expect((lista.getByRole("radio", { name: /Vendo productos/ }) as HTMLInputElement).disabled).toBe(true);
+    expect((lista.getByRole("radio", { name: /Agendo citas/ }) as HTMLInputElement).checked).toBe(true);
+    expect(lista.getAllByText(/No está en tu servicio por ahora/).length).toBeGreaterThan(0);
   });
 
   it("«Seguir después» confirma con los textos de la ruta, guarda en el negocio y vuelve a Inicio", async () => {
@@ -274,10 +321,10 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
   it("al volver a «Tu negocio» tras omitir en una estación posterior no retrocede el recorrido y el tipo es el del agente", async () => {
     montar({ ...OMITIDO, paso: 4, agente_id: "a-9" }, { tipoDelAgente: "agenda" });
     // Con el agente creado llegan todas respondidas.
-    expect((await screen.findByRole("region", { name: /¿Qué hará tu agente\?, respondida/ })).textContent).toContain("Agendo citas");
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Qué hará tu agente?" }));
-    expect((screen.getByRole("radio", { name: /Agendo citas/ }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole("radio", { name: /Vendo productos/ }) as HTMLInputElement).disabled).toBe(true);
+    expect((await screen.findByRole("region", { name: /Selecciona el tipo de agente, respondida/ })).textContent).toContain("Agendo citas");
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar: Selecciona el tipo de agente" }));
+    // El agente ya creado no cambia de tipo: no hay botón para elegir otro.
+    expect(screen.queryByRole("button", { name: "Cambiar tipo de agente" })).toBeNull();
     expect(screen.getByText("Tu agente ya está creado como «Agendo citas».")).toBeTruthy();
     expect((screen.getByLabelText(/Cuéntanos en una frase/) as HTMLTextAreaElement).value).toBe(fraseDelTipo("agenda"));
     await waitFor(() => expect(llamadas.find((l) => l.url === "/api/onboarding/avanzar")?.cuerpo).toEqual({ paso: 4 }));
@@ -354,7 +401,7 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     );
     montar();
     expect(await screen.findByText("Pregunta 3 de 3")).toBeTruthy();
-    expect(screen.getByRole("region", { name: /¿Qué hará tu agente\?, respondida/ }).textContent).toContain("Agendo citas");
+    expect(screen.getByRole("region", { name: /Selecciona el tipo de agente, respondida/ }).textContent).toContain("Agendo citas");
     expect(screen.getByRole("region", { name: /¿Cómo se llama\?, respondida/ }).textContent).toContain("Tomás");
     expect((screen.getByLabelText(/Nombre de tu negocio/) as HTMLInputElement).value).toBe("La Espiga");
     expect((screen.getByLabelText(/Cuéntanos en una frase/) as HTMLTextAreaElement).value).toBe("Clases con cita previa");

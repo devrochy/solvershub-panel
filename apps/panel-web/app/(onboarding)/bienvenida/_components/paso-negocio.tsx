@@ -1,10 +1,13 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
+import { Pencil } from "lucide-react";
 
 import { NombreSugerido } from "@/components/domain/agentes/recorrido/nombre-sugerido";
 import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opciones-avanzadas";
 import { ListaDePreguntas, type PreguntaDeLaLista } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,12 +19,13 @@ import {
   LARGOS,
   TIPO_RECOMENDADO,
   TONOS,
-  TIPOS_DE_NEGOCIO,
+  TIPOS_DE_AGENTE,
   fraseDelTipo,
+  guionDeLaBienvenida,
   ideasDeLaBienvenida,
   type EstadoDelAsistente,
   type Largo,
-  type TipoDeNegocio,
+  type TipoDeAgente,
   type Tono,
 } from "@/lib/onboarding";
 import { errorDelNombre } from "@/lib/ruta-de-lanzamiento";
@@ -29,13 +33,16 @@ import { errorDelNombre } from "@/lib/ruta-de-lanzamiento";
 /** La línea visible de «Opciones avanzadas» de la estación 1 en la bienvenida (decisión del dueño, 2026-11-26). */
 export const AVANZADAS_DE_LA_BIENVENIDA = "Largo de las respuestas, tono de voz y la frase de tu negocio.";
 
-/** Las preguntas de la estación 1 de la bienvenida, en orden (tablero `E1-E-bienvenida`). */
-export const PREGUNTAS_DE_LA_BIENVENIDA = ["tipo", "nombre", "negocio"] as const;
+/** Cuántas preguntas tiene la estación 1 con ese tipo (el guion cambia según el tipo; tablero `E1-E-bienvenida`). */
+export function totalDePreguntas(tipo: TipoDeAgente | null): number {
+  return guionDeLaBienvenida(tipo).length;
+}
 
 /**
  * Estación 1 de la bienvenida, «Tu negocio», una pregunta a la vez (HU-UX-27, SPEC-52, tablero `E1-E-bienvenida`):
- * «¿Qué hará tu agente?» (con «Vendo productos» recomendado), «¿Cómo se llama?» («Laura» sugerida, con ideas) y
- * «¿Cómo se llama tu negocio?». En «Opciones avanzadas» van el largo de las respuestas, el tono de voz (del negocio)
+ * «Selecciona el tipo de agente» (en un modal con la lista de tipos; «Vendo productos» recomendado), «¿Cómo se llama?»
+ * («Laura» sugerida, con ideas) y «¿Cómo se llama tu negocio?». Cada tipo trae su guion (`guionDeLaBienvenida`): el
+ * asistente personal es de una sola persona y no pregunta el negocio. En «Opciones avanzadas» van el largo de las respuestas, el tono de voz (del negocio)
  * y la frase de a qué se dedica, sugerida por tipo. No pide ningún producto: eso va en «Datos para probar».
  *
  * Qué pregunta está abierta lo lleva quien la usa (`abierta`/`onAbrir`), para el pie y el borrador local. Elegir
@@ -54,13 +61,13 @@ export function PasoNegocio({
 }: {
   estado: EstadoDelAsistente;
   onCambiar: (cambios: Partial<EstadoDelAsistente>) => void;
-  onTipo: (tipo: TipoDeNegocio) => void;
+  onTipo: (tipo: TipoDeAgente) => void;
   /** Tipos que este servicio puede ofrecer; si no se conoce, todos. */
-  disponibles: ReadonlySet<TipoDeNegocio> | null;
+  disponibles: ReadonlySet<TipoDeAgente> | null;
   /** El tipo del agente ya creado: los demás no se eligen (un agente no cambia de tipo). */
-  tipoFijo?: TipoDeNegocio | null;
+  tipoFijo?: TipoDeAgente | null;
   /** Habilidades que se activarán al crear el agente de cada tipo. */
-  habilitara: Partial<Record<TipoDeNegocio, string[]>>;
+  habilitara: Partial<Record<TipoDeAgente, string[]>>;
   /** El índice de la pregunta abierta; 3 = todas respondidas. */
   abierta: number;
   onAbrir: (indice: number) => void;
@@ -69,8 +76,7 @@ export function PasoNegocio({
 }) {
   const id = useId();
   const porActivar = (estado.tipo && habilitara[estado.tipo]) || [];
-  const recomendado = TIPOS_DE_NEGOCIO.find((t) => t.id === TIPO_RECOMENDADO);
-  const tipo = TIPOS_DE_NEGOCIO.find((t) => t.id === estado.tipo);
+  const tipo = TIPOS_DE_AGENTE.find((t) => t.id === estado.tipo);
   const fraseRecomendada = Boolean(estado.tipo) && estado.descripcion === fraseDelTipo(estado.tipo);
   const nombre = estado.nombreDelAgente.trim();
   const quien = nombre || "Tu agente";
@@ -78,44 +84,26 @@ export function PasoNegocio({
   const preguntas: PreguntaDeLaLista[] = [
     {
       id: "tipo",
-      titulo: "¿Qué hará tu agente?",
+      titulo: "Selecciona el tipo de agente",
       ayuda: "Su trabajo principal. Activa las habilidades que necesita; las ajustas en el siguiente paso.",
       respuesta: tipo?.titulo ?? "Sin elegir",
       puedeContinuar: Boolean(tipo),
       contenido: (
         <div className="flex flex-col gap-3">
-          <GrupoDeOpciones titulo="Tipo de agente" tituloOculto unica className="grid gap-3 sm:grid-cols-2">
-            {TIPOS_DE_NEGOCIO.map((t) => {
-              const otroTipo = tipoFijo !== null && t.id !== tipoFijo;
-              const lista = !otroTipo && (!disponibles || disponibles.has(t.id));
-              const Icono = t.icono;
-              return (
-                <TarjetaElegible
-                  key={t.id}
-                  nombre={`${id}-tipo`}
-                  valor={t.id}
-                  elegida={estado.tipo === t.id}
-                  deshabilitada={!lista}
-                  nota={lista ? undefined : otroTipo ? "Tu agente ya está creado con otro tipo." : "No está en tu servicio por ahora."}
-                  onElegir={() => onTipo(t.id)}
-                  titulo={t.titulo}
-                  ayuda={t.ayuda}
-                  icono={<Icono className="h-5 w-5" />}
-                  baldosa
-                  etiqueta={t.id === TIPO_RECOMENDADO ? "Recomendado" : undefined}
-                  className="w-full"
-                />
-              );
-            })}
-          </GrupoDeOpciones>
+          <SelectorDeTipo
+            id={id}
+            tipo={estado.tipo}
+            tipoFijo={tipoFijo}
+            disponibles={disponibles}
+            onTipo={onTipo}
+          />
           <div className="flex flex-col gap-1 text-sm text-text-soft" aria-live="polite">
-            <p>
-              {tipoFijo
-                ? `Tu agente ya está creado como «${TIPOS_DE_NEGOCIO.find((t) => t.id === tipoFijo)?.titulo}».`
-                : estado.tipo === TIPO_RECOMENDADO
-                  ? "Recomendado para negocios que venden productos."
-                  : `Lo recomendado es «${recomendado?.titulo}», para negocios que venden productos.`}
-            </p>
+            {tipoFijo && (
+              <p>Tu agente ya está creado como «{TIPOS_DE_AGENTE.find((t) => t.id === tipoFijo)?.titulo}».</p>
+            )}
+            {estado.tipo === "personal" && (
+              <p>Un asistente personal es solo para ti: atiende únicamente en una conexión restringida.</p>
+            )}
             {porActivar.length > 0 && (
               <p className="text-body">
                 Al terminar activaremos por ti: <span className="text-headline">{porActivar.map(habilidadLabel).join(", ")}</span>.
@@ -141,7 +129,7 @@ export function PasoNegocio({
     },
     {
       id: "negocio",
-      titulo: "¿Cómo se llama tu negocio?",
+      titulo: tipo?.id === "inmobiliaria" ? "¿Cómo se llama tu inmobiliaria?" : "¿Cómo se llama tu negocio?",
       ayuda: `${quien} lo dice al presentarse.`,
       respuesta: estado.negocio.trim() || "Sin nombre",
       puedeContinuar: estado.negocio.trim().length > 0,
@@ -160,9 +148,13 @@ export function PasoNegocio({
     },
   ];
 
+  // Cada tipo trae su propio guion: las preguntas que no le tocan no se muestran.
+  const guion = guionDeLaBienvenida(estado.tipo);
+  const delGuion = preguntas.filter((p) => guion.includes(p.id as (typeof guion)[number]));
+
   return (
     <div className="flex flex-col gap-6">
-      <ListaDePreguntas preguntas={preguntas} abierta={abierta} onAbrir={onAbrir} />
+      <ListaDePreguntas preguntas={delGuion} abierta={Math.min(abierta, delGuion.length)} onAbrir={onAbrir} />
 
       <OpcionesAvanzadas descripcion={AVANZADAS_DE_LA_BIENVENIDA} abierta={avanzadasAbiertas}>
         <GrupoDeOpciones titulo="Largo de las respuestas" unica className="grid gap-3 sm:grid-cols-3">
@@ -226,5 +218,82 @@ export function PasoNegocio({
         </div>
       </OpcionesAvanzadas>
     </div>
+  );
+}
+
+/**
+ * El selector del tipo de agente: muestra el elegido y, en un modal, la lista de todos los tipos (Ventas, Agenda,
+ * Cobranza, Suscripciones, Inmobiliaria y Asistente personal). Elegir uno cierra el modal.
+ */
+function SelectorDeTipo({
+  id,
+  tipo,
+  tipoFijo,
+  disponibles,
+  onTipo,
+}: {
+  id: string;
+  tipo: TipoDeAgente | null;
+  tipoFijo: TipoDeAgente | null;
+  disponibles: ReadonlySet<TipoDeAgente> | null;
+  onTipo: (tipo: TipoDeAgente) => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const elegido = TIPOS_DE_AGENTE.find((t) => t.id === tipo);
+  const Icono = elegido?.icono;
+  return (
+    <Dialog open={abierto} onOpenChange={setAbierto}>
+      <div className="flex flex-wrap items-center gap-3">
+        {elegido && Icono && (
+          <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2">
+            <Icono className="h-5 w-5 shrink-0 text-brand" aria-hidden />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-headline">{elegido.titulo}</p>
+              <p className="text-xs text-text-soft">{elegido.ayuda}</p>
+            </div>
+          </div>
+        )}
+        {tipoFijo === null && (
+          <DialogTrigger asChild>
+            <Button variant="outline" size="sm">
+              <Pencil className="h-4 w-4" aria-hidden />
+              {elegido ? "Cambiar tipo de agente" : "Seleccionar tipo de agente"}
+            </Button>
+          </DialogTrigger>
+        )}
+      </div>
+      <DialogContent
+        title="Selecciona el tipo de agente"
+        description="Cada tipo trae su propio guion. Puedes crear los demás después."
+        className="max-w-2xl"
+      >
+        <GrupoDeOpciones titulo="Tipo de agente" tituloOculto unica className="grid gap-3 sm:grid-cols-2">
+          {TIPOS_DE_AGENTE.map((t) => {
+            const lista = !disponibles || disponibles.has(t.id);
+            const Ico = t.icono;
+            return (
+              <TarjetaElegible
+                key={t.id}
+                nombre={`${id}-tipo`}
+                valor={t.id}
+                elegida={tipo === t.id}
+                deshabilitada={!lista}
+                nota={lista ? undefined : "No está en tu servicio por ahora."}
+                onElegir={() => {
+                  onTipo(t.id);
+                  setAbierto(false);
+                }}
+                titulo={t.titulo}
+                ayuda={t.ayuda}
+                icono={<Ico className="h-5 w-5" />}
+                baldosa
+                etiqueta={t.id === TIPO_RECOMENDADO ? "Recomendado" : undefined}
+                className="w-full"
+              />
+            );
+          })}
+        </GrupoDeOpciones>
+      </DialogContent>
+    </Dialog>
   );
 }

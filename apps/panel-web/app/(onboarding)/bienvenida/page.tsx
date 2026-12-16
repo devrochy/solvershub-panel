@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { apiFetch } from "@/lib/api/server";
 import type { AgentDetail, AgentTypesOut, Me, PrimerosPasos, SettingsResponse } from "@/lib/api/types";
-import { PASOS_DEL_NEGOCIO, TIPOS_DE_NEGOCIO, pasoDeCinco, type TipoDeNegocio } from "@/lib/onboarding";
+import { PASOS_DEL_NEGOCIO, TIPOS_DE_AGENTE, pasoDeCinco, type TipoDeAgente } from "@/lib/onboarding";
 
 import { RecorridoDeBienvenida } from "./_components/recorrido";
 
@@ -37,16 +37,16 @@ export default async function BienvenidaPage({ searchParams }: { searchParams: P
   // Elegir un tipo activa sus habilidades (`will_enable`): ya no hay que activarlas antes. Solo queda fuera un
   // tipo que este servicio no trae.
   const listas = plantillas.ok ? new Set(plantillas.data.types.filter((p) => p.available).map((p) => p.key)) : null;
-  const disponibles = listas ? TIPOS_DE_NEGOCIO.filter((t) => listas.has(t.id)).map((t) => t.id as TipoDeNegocio) : null;
-  const habilitara: Partial<Record<TipoDeNegocio, string[]>> = plantillas.ok
+  const disponibles = listas ? TIPOS_DE_AGENTE.filter((t) => listas.has(t.id)).map((t) => t.id as TipoDeAgente) : null;
+  const habilitara: Partial<Record<TipoDeAgente, string[]>> = plantillas.ok
     ? Object.fromEntries(
-        TIPOS_DE_NEGOCIO.map((t) => [t.id, plantillas.data.types.find((p) => p.key === t.id)?.will_enable ?? []]),
+        TIPOS_DE_AGENTE.map((t) => [t.id, plantillas.data.types.find((p) => p.key === t.id)?.will_enable ?? []]),
       )
     : {};
 
   // Con el agente ya creado (volvió a «Tu negocio»), su tipo manda: un agente no cambia de tipo.
   const agente = recorrido.agente_id ? await apiFetch<AgentDetail>(`/admin/agents/${recorrido.agente_id}`) : null;
-  const tipoDelAgente = (agente?.ok && TIPOS_DE_NEGOCIO.find((t) => t.id === agente.data.key)?.id) || null;
+  const tipoDelAgente = (agente?.ok && TIPOS_DE_AGENTE.find((t) => t.id === agente.data.key)?.id) || null;
 
   return (
     <RecorridoDeBienvenida

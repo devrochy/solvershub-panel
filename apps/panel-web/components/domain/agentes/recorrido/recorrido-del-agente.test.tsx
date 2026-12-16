@@ -219,7 +219,7 @@ describe("BarraRecomendado", () => {
       );
     }
     render(<Demo />);
-    expect(screen.getByText("Todo viene con lo recomendado por SolversHub")).toBeTruthy();
+    expect(screen.queryByText(/Todo viene con lo recomendado/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Usar lo recomendado" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cambiar dos" }));
     expect(screen.getByText(/2 cambios/)).toBeTruthy();
