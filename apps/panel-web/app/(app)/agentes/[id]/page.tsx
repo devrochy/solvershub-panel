@@ -10,7 +10,7 @@ import {
   TareasDelAgente,
 } from "@/app/(app)/agentes/_components/agent-tabs";
 import { ArchivarAgente } from "@/components/domain/agentes/archivar-agente";
-import { BannerPersonalizar, BotonPersonalizar } from "@/components/domain/agentes/personalizar-agente";
+import { BotonPersonalizar } from "@/components/domain/agentes/personalizar-agente";
 import { PausarAgente } from "@/components/domain/agentes/pausar-agente";
 import { ConexionesDelAgente } from "@/components/domain/agentes/conexiones-del-agente";
 import { IndicadoresDelAgente, type Indicador } from "@/components/domain/agentes/indicadores-del-agente";
@@ -451,7 +451,7 @@ export default async function AgentePage({
             {/* Archivado no se edita (la API responde 409): primero se reactiva. */}
             {/* El Coordinador también se personaliza (ADR-0211): voz, nivel y reglas de la recepción. */}
             {puedeEditar && agente.id && (agente.kind === "specialist" || agente.kind === "core") && !archivado && (
-              <BotonPersonalizar agenteId={agente.id} usuarioId={meRes.ok ? meRes.data.admin_id : ""} />
+              <BotonPersonalizar agenteId={agente.id} />
             )}
             {puedeEditar && agente.id && agente.kind === "specialist" && !archivado && (
               <PausarAgente agenteId={agente.id} nombre={agente.name} pausado={pausado} />
@@ -479,10 +479,6 @@ export default async function AgentePage({
         ),
       }}
     >
-      {/* HU-AOS-80: aviso de primera visita; se descarta por usuario y agente. */}
-      {puedeEditar && agente.id && agente.kind === "specialist" && !archivado && meRes.ok && (
-        <BannerPersonalizar agenteId={agente.id} usuarioId={meRes.data.admin_id} nombre={agente.name} />
-      )}
       {conFiltros && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {actual === "actividad" && vistas.length > 1 ? (
