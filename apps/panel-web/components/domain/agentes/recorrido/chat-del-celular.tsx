@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { SendHorizontal } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, SendHorizontal } from "lucide-react";
 
 import type { ChatDePrueba } from "@/lib/use-chat-de-prueba";
 import { textoDelTurno } from "@/lib/use-chat-de-prueba";
@@ -49,6 +49,9 @@ export function ChatDelCelular({
   className?: string;
 }) {
   const [texto, setTexto] = useState("");
+  // Las frases se pueden contraer para darle más pantalla a la conversación (sobre todo en el celular).
+  const [verFrases, setVerFrases] = useState(true);
+  const idFrases = useId();
   const caja = useRef<HTMLDivElement>(null);
   const mensajes = mensajesDeLaPrueba(chat.turnos);
   const ocupado = chat.cargando;
@@ -81,20 +84,37 @@ export function ChatDelCelular({
         <div className="flex flex-col gap-1.5 border-t border-border-soft px-3 py-2.5">
           {sugerencias.length > 0 && (
             <>
-              <p className="text-xs text-text-soft">¿Sin ideas? Toca una y se envía:</p>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Frases para probar">
-                {sugerencias.map((frase) => (
-                  <button
-                    key={frase}
-                    type="button"
-                    onClick={() => mandar(frase)}
-                    disabled={ocupado}
-                    className="min-h-8 rounded-full border border-control-border px-2.5 text-left text-xs text-headline transition-colors duration-150 hover:border-focus/50 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-                  >
-                    {frase}
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() => setVerFrases((v) => !v)}
+                aria-expanded={verFrases}
+                aria-controls={verFrases ? idFrases : undefined}
+                className="flex min-h-8 w-full items-center justify-between gap-2 rounded-md text-left text-xs text-text-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+              >
+                <span>{verFrases ? "¿Sin ideas? Toca una y se envía:" : "Frases para probar"}</span>
+                <span className="flex items-center gap-1 text-link">
+                  {verFrases ? "Ocultar" : "Mostrar"}
+                  <ChevronDown
+                    aria-hidden
+                    className={cn("h-3.5 w-3.5 transition-transform duration-150 motion-reduce:transition-none", verFrases && "rotate-180")}
+                  />
+                </span>
+              </button>
+              {verFrases && (
+                <div id={idFrases} className="flex flex-wrap gap-1.5" role="group" aria-label="Frases para probar">
+                  {sugerencias.map((frase) => (
+                    <button
+                      key={frase}
+                      type="button"
+                      onClick={() => mandar(frase)}
+                      disabled={ocupado}
+                      className="min-h-8 rounded-full border border-control-border px-2.5 text-left text-xs text-headline transition-colors duration-150 hover:border-focus/50 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+                    >
+                      {frase}
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
           )}
           {chat.error && (
