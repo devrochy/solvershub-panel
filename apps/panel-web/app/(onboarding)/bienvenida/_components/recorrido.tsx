@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useRouter } from "next/navigation";
 
 import { ResultadoConPlan } from "@/components/domain/aviso-limite-de-plan";
-import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-recomendado";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
 import { MarcoDeBienvenida } from "@/components/domain/agentes/recorrido/marco-de-bienvenida";
 import { textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
@@ -30,7 +29,7 @@ import {
   type Recorrido,
   type TipoDeAgente,
 } from "@/lib/onboarding";
-import { ESTACIONES_DE_LA_BIENVENIDA, cambiosFrenteARecomendado } from "@/lib/ruta-de-lanzamiento";
+import { ESTACIONES_DE_LA_BIENVENIDA } from "@/lib/ruta-de-lanzamiento";
 
 import { PasoNegocio, totalDePreguntas } from "./paso-negocio";
 import { SeguirDespues } from "./seguir-despues";
@@ -112,22 +111,6 @@ export function RecorridoDeBienvenida(props: Props) {
   const enNavegador = useSyncExternalStore(nunca, () => true, () => false);
   if (!enNavegador) return <div className="min-h-screen" aria-busy="true" />;
   return <Asistente {...props} borrador={leerBorrador(props.negocioId)} />;
-}
-
-/**
- * Lo que se compara con lo recomendado en la estación 1: el tipo, el nombre y, en «Opciones avanzadas», el largo,
- * el tono y la frase. La frase cuenta como recomendada mientras sea la sugerida de su tipo: cambiar el tipo es un
- * cambio, no dos.
- */
-function valoresDe(estado: EstadoDelAsistente) {
-  const sugerida = estado.descripcion === fraseDelTipo(estado.tipo);
-  return {
-    tipo: estado.tipo,
-    nombre: estado.nombreDelAgente.trim(),
-    largo: estado.largo,
-    tono: estado.tono,
-    frase: sugerida ? "sugerida" : estado.descripcion,
-  };
 }
 
 /**
@@ -229,16 +212,6 @@ function Asistente({
     guardarBorrador(negocioId, estado, indice);
   }
 
-  function usarLoRecomendado() {
-    cambiar({
-      tipo: recomendado.tipo,
-      nombreDelAgente: recomendado.nombreDelAgente,
-      descripcion: recomendado.descripcion,
-      largo: recomendado.largo,
-      tono: recomendado.tono,
-    });
-  }
-
   /**
    * «Seguir después» en esta estación: si lo escrito ya es válido, se guarda en la identidad del negocio (lo que
    * lleva queda guardado también fuera de este navegador); si no, queda solo en el borrador local.
@@ -289,7 +262,6 @@ function Asistente({
   const nombre = estado.nombreDelAgente.trim();
   const negocio = estado.negocio.trim();
   const tipo = TIPOS_DE_AGENTE.find((t) => t.id === estado.tipo);
-  const cambios = cambiosFrenteARecomendado(valoresDe(estado), valoresDe(recomendado));
 
   // Cuántas preguntas faltan va en el pie; el chat simulado, en el celular (D-SPEC-49-4). Mientras falten, no se crea.
   // Cada tipo trae su guion; si se cambia el tipo a uno con menos preguntas, no quedan «negativas».
@@ -325,10 +297,6 @@ function Asistente({
           deshabilitado: faltan > 0,
         }}
       >
-        <BarraRecomendado
-          cambios={cambios.length}
-          onUsar={usarLoRecomendado}
-        />
         <PasoNegocio
           estado={estado}
           onCambiar={cambiar}

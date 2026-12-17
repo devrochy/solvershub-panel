@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { agentMeta } from "@/components/domain/agent-icon";
-import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-recomendado";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
 import { NombreSugerido } from "@/components/domain/agentes/recorrido/nombre-sugerido";
 import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opciones-avanzadas";
@@ -19,8 +19,10 @@ import { RecorridoDelAgente } from "@/components/domain/agentes/recorrido/recorr
 import { AvisoDeRequisitos } from "@/components/domain/aviso-de-requisitos";
 import { AvisoLimiteDePlan } from "@/components/domain/aviso-limite-de-plan";
 import { useConfirm } from "@/components/ui/confirm";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
 import { Field } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -39,7 +41,7 @@ import {
 import { negocioDesdeIdentidad, type NegocioDelEditor } from "@/lib/agentes-editor";
 import type { AgentTemplate } from "@/lib/api/types";
 import { esLimiteDePlan } from "@/lib/plan-limite";
-import { ESTACIONES_DE_NUEVO_AGENTE, cambiosFrenteARecomendado, errorDelNombre, ideasDeNombre } from "@/lib/ruta-de-lanzamiento";
+import { ESTACIONES_DE_NUEVO_AGENTE, errorDelNombre, ideasDeNombre } from "@/lib/ruta-de-lanzamiento";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { useAction } from "@/lib/use-action";
 
@@ -48,11 +50,6 @@ const PROPIOS = new Set(["tipo", "nombre", "contenido", "revisar", "datos", "car
 
 /** La línea visible de «Opciones avanzadas» de la estación 1 en Nuevo agente (decisión del dueño, 2026-11-26). */
 export const AVANZADAS_DE_NUEVO_AGENTE = "Largo de las respuestas, tono de voz y para qué sirve el agente.";
-
-/** Lo que se compara con lo recomendado en la estación 1: el tipo y cada respuesta del guion. */
-function valoresDe(estado: EstadoDelAsistente): Record<string, string | null> {
-  return { tipo: estado.plantilla, ...estado.respuestas };
-}
 
 /**
  * Nuevo agente, estación 1 de la ruta de lanzamiento (HU-AOS-86 y HU-UX-27, tablero `E1-E-nuevo`): Tipo, con dos
@@ -91,8 +88,8 @@ export function NuevoAgente({
   const confirm = useConfirm();
   const { run, pending } = useAction({ refresh: false });
   const desarchivar = useAction({ refresh: false });
-  const [recomendado] = useState<EstadoDelAsistente>(() => estadoRecomendado(plantillas, agentes));
-  const [estado, setEstado] = useState<EstadoDelAsistente>(recomendado);
+  const [estado, setEstado] = useState<EstadoDelAsistente>(() => estadoRecomendado(plantillas, agentes));
+  const [tiposAbierto, setTiposAbierto] = useState(false);
   const [descripcion, setDescripcion] = useState("");
   const [error, setError] = useState<string | null>(null);
   // El 409 `key_taken` de una carrera: el tipo que ya existe y su agente.
@@ -106,7 +103,6 @@ export function NuevoAgente({
   const tipo = tipoDeLaPlantilla(plantilla?.key);
   const nombre = estado.nombre.trim();
   const sugerido = plantilla ? nombreSugeridoDe(plantilla) : "";
-  const cambios = cambiosFrenteARecomendado(valoresDe(estado), valoresDe(recomendado)).length;
 
   function elegir(key: string) {
     const elegida = plantillas.find((p) => p.key === key);
@@ -119,7 +115,7 @@ export function NuevoAgente({
   }
 
   function validar(): string | null {
-    if (!plantilla) return "Elige qué quieres que haga tu agente.";
+    if (!plantilla) return "Selecciona el tipo de agente.";
     if (!plantilla.available) return "Este tipo de agente no está disponible en tu servicio por ahora.";
     const delNombre = errorDelNombre(estado.nombre);
     if (delNombre) return delNombre;
@@ -223,6 +219,7 @@ export function NuevoAgente({
   }
 
   const quien = nombre || "tu agente";
+  const TipoIcono = agentMeta(plantilla?.key ?? "", plantilla?.name ?? "").icon;
   const tipos = (
     <GrupoDeOpciones titulo="Tipo de agente" tituloOculto unica className="grid gap-3 sm:grid-cols-2">
       {plantillas.map((p) => {
@@ -239,12 +236,14 @@ export function NuevoAgente({
             nombre={`${id}-tipo`}
             valor={p.key}
             elegida={estado.plantilla === p.key}
-            onElegir={elegir}
+            onElegir={(key) => {
+              elegir(key);
+              setTiposAbierto(false);
+            }}
             titulo={p.name}
             ayuda={p.description}
             icono={<Icono className="h-5 w-5" />}
             baldosa
-            etiqueta={p.key === recomendado.plantilla ? "Recomendado" : undefined}
             deshabilitada={Boolean(nota)}
             nota={nota}
             accion={ocupado ? accionDeOcupado(ocupado) : undefined}
@@ -256,11 +255,38 @@ export function NuevoAgente({
   const lista: PreguntaDeLaLista[] = [
     {
       id: "tipo",
-      titulo: "¿Qué hará tu agente?",
-      ayuda: "Su trabajo principal. Activa las habilidades que necesita; las ajustas en el siguiente paso.",
+      titulo: "Selecciona el tipo de agente",
+      ayuda: "Cada tipo trae su propio guion y activa las habilidades que necesita; las ajustas en el siguiente paso.",
       respuesta: plantilla?.name ?? "Sin elegir",
       puedeContinuar: Boolean(plantilla?.available),
-      contenido: tipos,
+      contenido: (
+        <Dialog open={tiposAbierto} onOpenChange={setTiposAbierto}>
+          <div className="flex flex-wrap items-center gap-3">
+            {plantilla && (
+              <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2">
+                <TipoIcono className="h-5 w-5 shrink-0 text-brand" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-headline">{plantilla.name}</p>
+                  <p className="text-xs text-text-soft">{plantilla.description}</p>
+                </div>
+              </div>
+            )}
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Pencil className="h-4 w-4" aria-hidden />
+                {plantilla ? "Cambiar tipo de agente" : "Seleccionar tipo de agente"}
+              </Button>
+            </DialogTrigger>
+          </div>
+          <DialogContent
+            title="Selecciona el tipo de agente"
+            description="Cada tipo trae su propio guion. Puedes crear los demás después."
+            className="max-w-2xl"
+          >
+            {tipos}
+          </DialogContent>
+        </Dialog>
+      ),
     },
     {
       id: "nombre",
@@ -288,7 +314,7 @@ export function NuevoAgente({
       etiquetaDePasos="Pasos para crear el agente"
       pregunta="Nuevo agente"
       nivelDePregunta="h1"
-      bajada="Dos preguntas. Lo demás viene recomendado por SolversHub."
+      bajada="Dos preguntas."
       queSigue="Sigue: Habilidades."
       estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
       dentroDelPanel
@@ -301,7 +327,6 @@ export function NuevoAgente({
       celular={<CelularDeVistaPrevia tipo={tipo} estacion="tipo" agente={quien} negocio={negocio.nombre} />}
     >
       <div className="flex flex-col gap-6">
-        <BarraRecomendado cambios={cambios} onUsar={() => setEstado(recomendado)} />
         <ListaDePreguntas preguntas={lista} abierta={abierta} onAbrir={setAbierta} />
         {plantilla && (
           <AvisoDeRequisitos
@@ -321,7 +346,6 @@ export function NuevoAgente({
                   onElegir={(valor) => setEstado({ ...estado, respuestas: { ...estado.respuestas, [q.id]: valor } })}
                   titulo={o.text}
                   razon={o.help || undefined}
-                  etiqueta={o.id === q.default ? "Recomendado" : undefined}
                   className="w-full"
                 />
               ))}

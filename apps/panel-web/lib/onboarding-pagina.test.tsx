@@ -159,9 +159,9 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     expect(screen.getByRole("region", { name: /¿Cómo se llama\?, respondida/ }).textContent).toContain("Laura");
   });
 
-  it("llega con lo recomendado: «Vendo productos», «Laura» con ideas y, en avanzadas, el largo, el tono y la frase del tipo", async () => {
+  it("llega con «Vendo productos», «Laura» con ideas y, en avanzadas, el largo, el tono y la frase del tipo, sin etiquetas de recomendado", async () => {
     montar();
-    // El tipo recomendado llega elegido; la lista completa de tipos está en el modal, con «Recomendado» en Ventas.
+    // El tipo recomendado llega elegido; la lista completa de tipos está en el modal, sin etiqueta de recomendado.
     expect((await screen.findByRole("region", { name: /Selecciona el tipo de agente/ })).textContent).toContain("Vendo productos");
     fireEvent.click(screen.getByRole("button", { name: "Cambiar tipo de agente" }));
     const lista = within(screen.getByRole("dialog"));
@@ -174,9 +174,11 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
       "inmobiliaria",
       "personal",
     ]);
-    expect(lista.getByRole("radio", { name: /Vendo productos/ }).closest("label")?.parentElement?.textContent).toContain("Recomendado");
+    expect(lista.getByRole("radio", { name: /Vendo productos/ }).closest("label")?.parentElement?.textContent).not.toContain("Recomendado");
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByText(/Todo viene con lo recomendado/)).toBeNull();
+    expect(screen.queryByText("Recomendado")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
     expect(screen.queryByRole("textbox", { name: /producto/i })).toBeNull();
     continuar();
     expect((screen.getByLabelText(/Nombre de tu agente/) as HTMLInputElement).value).toBe("Laura");
@@ -189,24 +191,21 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     expect((screen.getByLabelText(/Cuéntanos en una frase/) as HTMLTextAreaElement).value).toBe(fraseDelTipo("ventas"));
   });
 
-  it("cambiar el tipo cambia la frase si no la editó; si la editó, la respeta, y «Usar lo recomendado» vuelve a todo", async () => {
+  it("cambiar el tipo cambia la frase si no la editó; si la editó, la respeta; ya no hay «Usar lo recomendado»", async () => {
     montar();
     await screen.findByRole("button", { name: /Cambiar tipo de agente/ });
     elegirTipoEnElModal(/Agendo citas/);
     const frase = screen.getByLabelText(/Cuéntanos en una frase/) as HTMLTextAreaElement;
     expect(frase.value).toBe(fraseDelTipo("agenda"));
-    expect(screen.getByText(/1 cambio/)).toBeTruthy();
+    expect(screen.queryByText(/1 cambio/)).toBeNull();
     fireEvent.change(frase, { target: { value: "Clases de panadería con cita previa" } });
     elegirTipoEnElModal(/Cobro cartera/);
     expect(frase.value).toBe("Clases de panadería con cita previa");
     fireEvent.click(screen.getByRole("radio", { name: /Profesional/ }));
     fireEvent.click(screen.getByRole("radio", { name: /Cortas/ }));
-    expect(screen.getByText(/4 cambios/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Usar lo recomendado/ }));
-    expect(screen.getByRole("region", { name: /Selecciona el tipo de agente/ }).textContent).toContain("Vendo productos");
-    expect(frase.value).toBe(fraseDelTipo("ventas"));
-    expect((screen.getByRole("radio", { name: /Cercano/ }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole("radio", { name: /Normales/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByText(/4 cambios/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
+    expect(screen.getByRole("region", { name: /Selecciona el tipo de agente/ }).textContent).toContain("Cobro cartera");
   });
 
   it("«Cambiar» reabre una respondida con lo elegido y conserva las demás respuestas", async () => {

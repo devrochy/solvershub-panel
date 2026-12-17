@@ -339,7 +339,6 @@ export function useDatosParaProbar({
 
   const { prueba, plantilla, metodos } = disponible;
   const soloDespues = metodos.length === 1;
-  const recomendado = metodoRecomendado(metodos);
   const delTipo = cargadosDelTipo(deTipo, cargados);
   const metodoElegido = metodo;
 
@@ -366,7 +365,6 @@ export function useDatosParaProbar({
               ayuda={ayudaDelMetodo(m, varios)}
               icono={ICONO[m]}
               baldosa
-              etiqueta={!soloDespues && m === recomendado ? "Recomendado" : undefined}
               className="w-full"
             />
           ))}
