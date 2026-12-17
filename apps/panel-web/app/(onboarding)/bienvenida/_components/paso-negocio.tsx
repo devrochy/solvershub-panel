@@ -15,9 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { habilidadLabel } from "@/lib/labels";
 import {
   DESCRIPCION_MAX,
-  ESTADO_INICIAL,
   LARGOS,
-  TIPO_RECOMENDADO,
   TONOS,
   TIPOS_DE_AGENTE,
   fraseDelTipo,
@@ -167,7 +165,6 @@ export function PasoNegocio({
               onElegir={(v) => onCambiar({ largo: v as Largo })}
               titulo={l.titulo}
               ayuda={l.ayuda}
-              etiqueta={l.id === ESTADO_INICIAL.largo ? "Recomendado" : undefined}
               className="w-full"
             />
           ))}
@@ -188,7 +185,6 @@ export function PasoNegocio({
               onElegir={(v) => onCambiar({ tono: v as Tono })}
               titulo={t.titulo}
               ayuda={`«${t.muestra}»`}
-              etiqueta={t.id === ESTADO_INICIAL.tono ? "Recomendado" : undefined}
               className="w-full"
             />
           ))}
@@ -197,9 +193,6 @@ export function PasoNegocio({
         <div className="flex flex-col gap-1.5">
           <label htmlFor="onb-descripcion" className="flex items-center gap-2 text-sh-label text-headline">
             Cuéntanos en una frase a qué se dedica
-            {fraseRecomendada && (
-              <span className="rounded-full border border-focus px-2 text-xs font-semibold leading-5 text-link">Recomendado</span>
-            )}
           </label>
           <Textarea
             id="onb-descripcion"
@@ -287,7 +280,6 @@ function SelectorDeTipo({
                 ayuda={t.ayuda}
                 icono={<Ico className="h-5 w-5" />}
                 baldosa
-                etiqueta={t.id === TIPO_RECOMENDADO ? "Recomendado" : undefined}
                 className="w-full"
               />
             );

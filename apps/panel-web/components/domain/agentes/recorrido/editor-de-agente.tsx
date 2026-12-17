@@ -48,12 +48,10 @@ import { AvisoSinCanal } from "@/components/domain/agentes/aviso-sin-canal";
 import { elegidasIniciales, esAsistentePersonal } from "@/lib/asistente-personal";
 import {
   alPorDefecto,
-  cambiosDeLaEstacion3,
   conCuantoPregunta,
   conMetodo,
   conNivel,
   cuerpoParaGuardar,
-  datosRecomendadosEnLaRuta,
   estadoInicial,
   METODOS_ENTREGA,
   operacionesEnLaRuta,
@@ -65,7 +63,6 @@ import {
   type EstadoDatos,
   type MetodoEntrega,
   type NivelDato,
-  type RecomendadoDeDatos,
 } from "@/lib/datos-cliente";
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import type {
@@ -90,7 +87,6 @@ import { ReglasDelAgenteEditable } from "@/components/domain/agentes/reglas-del-
 import { ToolsHttpDelAgenteEditable } from "@/components/domain/agentes/tools-http-del-agente";
 import { SemaforoListo } from "@/components/domain/agentes/semaforo-listo";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
-import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-recomendado";
 import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opciones-avanzadas";
 import { FrasesDeLosPoderes, LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
 import { AjustesDeDatos, AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
@@ -375,11 +371,6 @@ export function EditorDeAgente({
   const [errorDeFormas, setErrorDeFormas] = useState<string | null>(null);
   // La pregunta abierta de la estación 2: al volver a ella desde otra estación, llega todo respondido.
   const [abiertaDeHabilidades, setAbiertaDeHabilidades] = useState(() => (paso === "habilidades" ? 0 : 99));
-  // Lo recomendado de la estación 2 es lo que el agente trajo al crearse (`from-script`): sus superpoderes y formas.
-  const [recomendadoDeHabilidades] = useState(() => ({
-    superpoderes: Object.fromEntries(superpoderes.map((p) => [p.id, Boolean(guardado.superpoderes[p.id]?.activo)])),
-    formas: formasDePago ? elegidasDe(formasDePago) : ({} as FormasElegidas),
-  }));
   const [errores, setErrores] = useState<Errores>({});
   const [limite, setLimite] = useState<string | null>(null);
   // HU-PERS-09: un asistente personal solo se publica en una conexión restringida.
@@ -405,8 +396,6 @@ export function EditorDeAgente({
   const [metodosGuardado, setMetodosGuardado] = useState<MetodoEntrega[]>(metodos);
   // Estación 3 de la ruta (HU-UX-29): la pregunta abierta; `null` = aún no se llegó a la estación.
   const [abiertaDeDatos, setAbiertaDeDatos] = useState<number | null>(() => (paso === "datos-cliente" ? 0 : null));
-  // Lo recomendado de la estación 3: los niveles por defecto y las entregas y la memoria con que llegó el agente.
-  const [recomendadoDeDatos] = useState<RecomendadoDeDatos>(() => ({ metodos, herramientas }));
   // Estación 5 de la ruta (HU-UX-31): la pregunta abierta, el aviso del celular y cómo quedó al publicar en Nuevo agente.
   const [abiertaDeRevisar, setAbiertaDeRevisar] = useState(0);
   const [avisoCerrado, setAvisoCerrado] = useState(false);
@@ -1006,27 +995,11 @@ export function EditorDeAgente({
     onConectarWompi: () => setAjuste("pagos"),
   });
   const faltanDeLaEstacion2 = preguntasDeLaEstacion2.length - Math.min(abiertaDeHabilidades, preguntasDeLaEstacion2.length);
-  const cambiosDeLaEstacion2 =
-    superpoderes.filter((p) => Boolean(estado.superpoderes[p.id]?.activo) !== recomendadoDeHabilidades.superpoderes[p.id]).length +
-    (formas
-      ? formas.forms.filter(
-          (f) => (formasElegidas[f.method] ?? f.enabled) !== (recomendadoDeHabilidades.formas[f.method] ?? f.enabled),
-        ).length
-      : 0);
-  function usarLoRecomendadoEnHabilidades() {
-    cambiar({
-      superpoderes: Object.fromEntries(
-        Object.entries(estado.superpoderes).map(([id, p]) => [id, { ...p, activo: recomendadoDeHabilidades.superpoderes[id] ?? p.activo }]),
-      ),
-    });
-    setFormasElegidas(recomendadoDeHabilidades.formas);
-  }
   // Las frases van en «Opciones avanzadas» (HU-UX-34): se abren solas si falta alguna o hay un error en ellas.
   const conErrorDeFrases = Object.keys(porPoder).length > 0 || Object.keys(avisosPorPoder).length > 0;
   const conErrorDeAcciones = erroresDeLasAcciones.length > 0 || Object.keys(porAccion).length > 0 || conErrorDeFrases;
   const habilidadesEnLaRuta = (
     <div className="flex flex-col gap-6">
-      <BarraRecomendado cambios={cambiosDeLaEstacion2} onUsar={usarLoRecomendadoEnHabilidades} />
       <ListaDePreguntas
         preguntas={preguntasDeLaEstacion2}
         abierta={abiertaDeHabilidades}
@@ -1083,22 +1056,8 @@ export function EditorDeAgente({
     : [];
   const abiertaEnDatos = Math.min(abiertaDeDatos ?? 0, preguntasDeLaEstacion3.length);
   const faltanDeLaEstacion3 = preguntasDeLaEstacion3.length - abiertaEnDatos;
-  const cambiosEnDatos = datosCliente
-    ? cambiosDeLaEstacion3(datosCliente, datos, metodos, herramientas, recomendadoDeDatos)
-    : 0;
-  function usarLoRecomendadoEnDatos() {
-    if (!datosCliente) return;
-    setDatos((actual) => datosRecomendadosEnLaRuta(datosCliente, actual, recomendadoDeDatos.metodos));
-    setHerramientas(recomendadoDeDatos.herramientas);
-    if (JSON.stringify(metodos) !== JSON.stringify(recomendadoDeDatos.metodos)) {
-      // Con otras entregas cambian las preguntas: se vuelve a la primera.
-      setMetodos(recomendadoDeDatos.metodos);
-      setAbiertaDeDatos(0);
-    }
-  }
   const datosEnLaRuta = datosCliente ? (
     <div className="flex flex-col gap-6">
-      {puedeEditarDatos && <BarraRecomendado cambios={cambiosEnDatos} onUsar={usarLoRecomendadoEnDatos} />}
       {!puedeEditarDatos && (
         <p role="note" className="text-sm text-text-soft">
           Solo puedes ver esta configuración. Para cambiarla, pídele acceso a quien administra el negocio.

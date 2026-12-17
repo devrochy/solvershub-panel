@@ -255,12 +255,13 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
     expect(cuerpoDelPut().herramientas_del_agente).toBe(true);
   });
 
-  it("«Usar lo recomendado» vuelve los niveles y las entregas a lo recomendado", () => {
+  it("en la creación no hay «Usar lo recomendado»: cada cambio se deshace en su propia pregunta", () => {
     abrir();
+    expect(entrega(/A domicilio/).checked).toBe(true);
     fireEvent.click(entrega(/A domicilio/));
-    expect(screen.getByText(/1 cambio/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Usar lo recomendado" }));
-    expect(screen.queryByRole("button", { name: "Usar lo recomendado" })).toBeNull();
+    expect(screen.queryByText(/1 cambio/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
+    fireEvent.click(entrega(/A domicilio/));
     expect(entrega(/A domicilio/).checked).toBe(true);
   });
 

@@ -241,10 +241,8 @@ describe("Estación 2 · Habilidades una pregunta a la vez (HU-UX-28)", () => {
     continuar();
     expect((screen.getByRole("checkbox", { name: /Transferencia/ }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Qué hará Laura por tus clientes?" }));
-    // «Usar lo recomendado» vuelve a encender lo que trajo el agente y a las formas guardadas.
-    expect(screen.getByText(/2 cambios/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Usar lo recomendado/ }));
-    expect((screen.getByRole("checkbox", { name: /Comprobar transferencias/ }) as HTMLInputElement).checked).toBe(true);
+    // En la creación ya no hay «Usar lo recomendado» ni el conteo de cambios.
+    expect(screen.queryByText(/2 cambios/)).toBeNull();
     expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
   });
 

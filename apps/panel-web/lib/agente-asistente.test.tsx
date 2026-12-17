@@ -187,37 +187,46 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     );
   }
 
+  /** Abre el modal con la lista de tipos (HU-UX-34: «Selecciona el tipo de agente»). */
+  function abrirTipos() {
+    fireEvent.click(screen.getByRole("button", { name: /(Cambiar|Seleccionar) tipo de agente/ }));
+  }
+
   /** Responde las dos preguntas con lo que haya. */
   function responderTodo() {
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     fireEvent.click(screen.getByRole("button", { name: "Listo" }));
   }
 
-  it("es la estación 1 de 5, con dos preguntas y todo recomendado: Agenda, «Tomás» con ideas y el guion en avanzadas", async () => {
+  it("es la estación 1 de 5, con dos preguntas y sin «Recomendado»: Agenda, «Tomás» con ideas y el guion en avanzadas", async () => {
     const { container } = abrir();
     expect(screen.getAllByText("Paso 1 de 5 · Tipo").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { level: 1, name: "Nuevo agente" })).toBeTruthy();
-    expect(screen.getByText("Dos preguntas. Lo demás viene recomendado por SolversHub.")).toBeTruthy();
+    expect(screen.getByText("Dos preguntas.")).toBeTruthy();
     const ruta = screen.getByRole("navigation", { name: "Pasos para crear el agente" });
     for (const estacion of ["Tipo", "Habilidades", "Datos del cliente", "Datos para probar", "Revisar y publicar"]) {
       expect(ruta.textContent).toContain(estacion);
     }
     // Dos preguntas, sin la del negocio.
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "¿Qué hará tu agente?",
+      "Selecciona el tipo de agente",
       expect.stringContaining("¿Cómo se llama?"),
     ]);
     expect(screen.queryByText(/tu negocio\?/)).toBeNull();
     expect(screen.getByText("Pregunta 1 de 2")).toBeTruthy();
     expect(screen.getByText("Faltan 2 preguntas")).toBeTruthy();
+    // El tipo elegido se ve en la pregunta y la lista completa está en un modal.
+    expect(screen.getByText("Cambiar tipo de agente")).toBeTruthy();
+    abrirTipos();
     const agenda = screen.getByRole("radio", { name: /Agenda/ }) as HTMLInputElement;
     expect(agenda.checked).toBe(true);
-    expect(agenda.closest("label")?.textContent).toContain("Recomendado");
-    // En «Opciones avanzadas»: el guion con su recomendado, el tono del negocio con su enlace y «Para qué sirve».
+    expect(agenda.closest("label")?.textContent).not.toContain("Recomendado");
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    // En «Opciones avanzadas»: el guion, sin etiqueta de recomendado, el tono del negocio con su enlace y «Para qué sirve».
     expect(screen.getByText("Largo de las respuestas, tono de voz y para qué sirve el agente.")).toBeTruthy();
     const normales = screen.getByRole("radio", { name: /Normales/ }) as HTMLInputElement;
     expect(normales.checked).toBe(true);
-    expect(normales.closest("label")?.textContent).toContain("Recomendado");
+    expect(normales.closest("label")?.textContent).not.toContain("Recomendado");
     // HU-UX-34: la voz se cambia en un panel lateral, no en otra página.
     expect(screen.getByRole("button", { name: "Cambiar el tono de voz del negocio" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Cambiar en Configuración" })).toBeNull();
@@ -232,6 +241,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
 
   it("Ventas ocupada por Laura: deshabilitada, con el texto y «Editar a Laura» hacia Personalizar", () => {
     abrir();
+    abrirTipos();
     const ventas = screen.getByRole("radio", { name: /Ventas/ }) as HTMLInputElement;
     expect(ventas.disabled).toBe(true);
     expect(document.getElementById(ventas.getAttribute("aria-describedby")?.split(" ")[0] ?? "")?.textContent).toBe(
@@ -243,6 +253,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
   it("ocupada por un archivado: lo dice y «Desarchívalo» lo reactiva y lleva a su ficha", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));
     abrir([{ ...laura, status: "archived" }]);
+    abrirTipos();
     expect(screen.getByText("Ya tienes un agente «Ventas», pero está archivado.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Desarchívalo" }));
     fireEvent.click(await screen.findByRole("button", { name: "Desarchivar" }));
@@ -256,13 +267,14 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
   it("si desarchivar falla, muestra el mensaje de la API y no navega", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: "No se puede reactivar ahora." }), { status: 409 }));
     abrir([{ ...laura, status: "archived" }]);
+    abrirTipos();
     fireEvent.click(screen.getByRole("button", { name: "Desarchívalo" }));
     fireEvent.click(await screen.findByRole("button", { name: "Desarchivar" }));
     expect(await screen.findByText("No se puede reactivar ahora.")).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("no crea mientras falten preguntas; respondidas, crea el borrador con lo recomendado y sigue en Habilidades", async () => {
+  it("no crea mientras falten preguntas; respondidas, crea el borrador y sigue en Habilidades", async () => {
     fetchMock.mockImplementation(async (url: string) =>
       url === "/api/agent-editor/from-script"
         ? new Response(JSON.stringify({ agentId: "a-1" }), { status: 201 })
@@ -272,7 +284,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     const crear = screen.getByRole("button", { name: /Crear a Tomás y seguir/ }) as HTMLButtonElement;
     expect(crear.disabled).toBe(true);
     responderTodo();
-    expect(screen.getByRole("region", { name: /¿Qué hará tu agente\?, respondida/ }).textContent).toContain("Agenda");
+    expect(screen.getByRole("region", { name: /Selecciona el tipo de agente, respondida/ }).textContent).toContain("Agenda");
     expect(crear.disabled).toBe(false);
     fireEvent.click(crear);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/agentes/a-1/personalizar?paso=habilidades&modo=crear"));
@@ -298,18 +310,19 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ name: "Tomás", description: "Citas de la sede norte" });
   });
 
-  it("cambiar de tipo trae su nombre sugerido si no se tocó, y «Usar lo recomendado» vuelve a todo", () => {
+  it("cambiar de tipo en el modal trae su nombre sugerido si no se tocó; ya no hay «Usar lo recomendado»", () => {
     abrir([]);
-    // Sin agentes, lo recomendado es el primero: Ventas con «Laura».
+    // Sin agentes, el primero libre llega elegido: Ventas con «Laura».
+    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
+    abrirTipos();
     fireEvent.click(screen.getByRole("radio", { name: /Agenda/ }));
+    // Elegir un tipo cierra el modal.
+    expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /Cortas/ }));
-    expect(screen.getByText(/2 cambios/)).toBeTruthy();
+    expect(screen.queryByText(/2 cambios/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect((screen.getByLabelText(/Nombre del agente/) as HTMLInputElement).value).toBe("Tomás");
-    fireEvent.click(screen.getByRole("button", { name: /Usar lo recomendado/ }));
-    expect((screen.getByLabelText(/Nombre del agente/) as HTMLInputElement).value).toBe("Laura");
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Qué hará tu agente?" }));
-    expect((screen.getByRole("radio", { name: /Ventas/ }) as HTMLInputElement).checked).toBe(true);
   });
 
   it("«Cambiar» reabre el tipo con lo elegido y conserva el nombre que el dueño escribió", () => {
@@ -317,7 +330,8 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     fireEvent.change(screen.getByLabelText(/Nombre del agente/), { target: { value: "Rosa" } });
     fireEvent.click(screen.getByRole("button", { name: "Listo" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Qué hará tu agente?" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar: Selecciona el tipo de agente" }));
+    abrirTipos();
     expect((screen.getByRole("radio", { name: /Agenda/ }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByRole("radio", { name: /Cobranza/ }));
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));

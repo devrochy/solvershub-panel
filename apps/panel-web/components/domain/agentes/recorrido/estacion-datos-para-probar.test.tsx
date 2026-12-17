@@ -188,7 +188,7 @@ async function subirCsv() {
 }
 
 describe("Estación 4 · Datos para probar como carga guiada (HU-UX-30)", () => {
-  it("en test, un agente de Ventas ve las cuatro formas, con IA recomendada y elegida", async () => {
+  it("en test, un agente de Ventas ve las cuatro formas, con IA elegida y sin etiqueta de recomendado", async () => {
     const { container } = abrir();
     expect(await screen.findByRole("heading", { level: 2, name: "¿Cómo le damos productos para probar?" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "¿Con qué productos probamos a Laura?" })).toBeTruthy();
@@ -197,7 +197,7 @@ describe("Estación 4 · Datos para probar como carga guiada (HU-UX-30)", () => 
     expect(radio(/Subir un archivo \(CSV\)/)).toBeTruthy();
     expect(radio(/Desde fotos/)).toBeTruthy();
     expect(radio(/Lo hago después/)).toBeTruthy();
-    expect(screen.getByText("Recomendado").closest("label")?.textContent).toContain("Generar con IA");
+    expect(screen.queryByText("Recomendado")).toBeNull();
     expect(screen.getByText("Faltan 3 preguntas")).toBeTruthy();
     expect(seguir().disabled).toBe(true);
     expect(await violacionesGraves(container)).toEqual([]);
@@ -221,7 +221,7 @@ describe("Estación 4 · Datos para probar como carga guiada (HU-UX-30)", () => 
     expect(screen.queryByRole("radio", { name: /Generar con IA/ })).toBeNull();
     expect(screen.getAllByRole("radio")).toHaveLength(3);
     expect(radio(/Subir un archivo \(CSV\)/).checked).toBe(true);
-    expect(screen.getByText("Recomendado").closest("label")?.textContent).toContain("Subir un archivo");
+    expect(screen.queryByText("Recomendado")).toBeNull();
   });
 
   it("«Lo hago después» deja una sola pregunta; con «Listo» la estación queda terminada y pasa a Revisar y publicar", async () => {
