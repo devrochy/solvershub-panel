@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
@@ -329,6 +329,7 @@ export function EditorDeAgente({
   const activarAccion = useAction();
   const datosAccion = useAction({ refresh: false });
   const formasAccion = useAction({ refresh: false });
+  const chatWebAccion = useAction({ refresh: false });
 
   const [base, setBase] = useState<Contenido>(agente.draft.content);
   const [lock, setLock] = useState(agente.draft.lock_version);
@@ -377,6 +378,30 @@ export function EditorDeAgente({
   const personal = esAsistentePersonal(agente.key);
   // Al crear (HU-AOS-86) «Dónde atiende» llega con lo recomendado: si nada viene marcado, la primera que sirve.
   const [elegidas, setElegidas] = useState<string[]>(() => elegidasIniciales(destinos, modo === "crear" ? "crear" : "editar", personal));
+  // Un chat web recién encendido llega en `destinos` tras refrescar: queda elegido sin pedir otro toque.
+  const conocidas = useRef(new Set(destinos.map((d) => d.connection_id)));
+  useEffect(() => {
+    const nuevas = destinos.filter((d) => !conocidas.current.has(d.connection_id));
+    if (nuevas.length === 0) return;
+    for (const d of nuevas) conocidas.current.add(d.connection_id);
+    const web = nuevas.filter((d) => d.channel === "web" && d.covers_skills).map((d) => d.connection_id);
+    if (web.length > 0) setElegidas((e) => [...new Set([...e, ...web])]);
+  }, [destinos]);
+  async function encenderChatWeb() {
+    await chatWebAccion.run(async () => {
+      const res = await fetch("/api/settings/web-chat", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: true, allowed_origins: [] }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      if (!res.ok) {
+        return { ok: false, status: res.status, error: json.error ?? "No se pudo encender el chat web.", code: json.code };
+      }
+      router.refresh();
+      return { ok: true, success: "Chat web encendido." };
+    });
+  }
   const [notas, setNotas] = useState("");
   const [publicado, setPublicado] = useState<EditorPublishOut | null>(null);
   const [activadas, setActivadas] = useState<Set<string>>(new Set());
@@ -1191,6 +1216,8 @@ export function EditorDeAgente({
           personal,
           alternar: (id, activo) => setElegidas((e) => (activo ? [...new Set([...e, id])] : e.filter((x) => x !== id))),
           error: errores.connection_ids,
+          encenderChatWeb: () => void encenderChatWeb(),
+          encendiendoChatWeb: chatWebAccion.pending,
         },
   });
   const faltanDeLaEstacion5 = preguntasDeLaEstacion5.length - Math.min(abiertaDeRevisar, preguntasDeLaEstacion5.length);
