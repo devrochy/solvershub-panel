@@ -34,7 +34,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const PEDIDO: Superpower = {
-  id: "pack_commerce.tomar_pedido",
+  id: "pack_commerce.consultar_catalogo",
   version: "1.2.0",
   skill: "pack_commerce",
   title: "Tomar un pedido",

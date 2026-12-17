@@ -5,7 +5,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 
 import type { Superpower } from "@/lib/api/types";
+import { formasDesde } from "@/lib/formas-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
+import type { TipoDePago } from "@/lib/tipos-de-pago";
 
 import { SuperpoderesDelAgente } from "./superpoderes-del-agente";
 
@@ -18,7 +20,7 @@ const ID = "11111111-1111-4111-8111-111111111111";
 
 const CATALOGO: Superpower[] = [
   {
-    id: "pack_commerce.tomar_pedido",
+    id: "pack_commerce.consultar_catalogo",
     version: "1.2.0",
     skill: "pack_commerce",
     title: "Tomar pedidos",
@@ -49,7 +51,7 @@ function agente() {
     name: "Ventas",
     description: "Vende por WhatsApp",
     draft: {
-      content: { procedures: [{ id: "pack_commerce.tomar_pedido", version: "^1.0" }], guardrails: { x: 1 } },
+      content: { procedures: [{ id: "pack_commerce.consultar_catalogo", version: "^1.0" }], guardrails: { x: 1 } },
       lock_version: 4,
       base_version_id: null,
       updated_at: "2026-11-01T00:00:00Z",
@@ -101,7 +103,7 @@ describe("pestaña Superpoderes del agente (HU-UX-09)", () => {
     expect(body.lock_version).toBe(4);
     // Encenderlo lo suma al borrador con el rango compatible y conserva el resto del contenido.
     expect(body.content.procedures).toEqual([
-      { id: "pack_commerce.tomar_pedido", version: "^1.0" },
+      { id: "pack_commerce.consultar_catalogo", version: "^1.0" },
       { id: "pack_calendar.agendar", version: "^2.0" },
     ]);
     expect(body.content.guardrails).toEqual({ x: 1 });
@@ -150,5 +152,23 @@ describe("pestaña Superpoderes del agente (HU-UX-09)", () => {
     await waitFor(() => expect(screen.getByRole("switch", { name: "Agendar citas" }).getAttribute("aria-checked")).toBe("false"));
     expect(screen.queryByRole("link", { name: "Publicar cambios" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Guardar frases" })).toBeNull();
+  });
+  it("los de pago y «Tomar un pedido» se activan solos: no llevan interruptor y se explican en «Lo que se activa solo»", async () => {
+    const catalogo: Superpower[] = [
+      ...CATALOGO,
+      { ...CATALOGO[0], id: "pack_commerce.tomar_pedido", title: "Tomar un pedido", phrases: ["a", "b", "c"].map((x) => `pedir ${x}`) },
+      { ...CATALOGO[0], id: "pack_commerce.pago_en_linea", title: "Cobrar en línea con Wompi", phrases: ["a", "b", "c"].map((x) => `pagar ${x}`) },
+    ];
+    const contraEntrega = { id: "t1", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, config: {} } as unknown as TipoDePago;
+    const { container } = montar({ catalogo, formas: formasDesde([contraEntrega], ["t1"]) });
+    expect(screen.queryByRole("switch", { name: "Tomar un pedido" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Cobrar en línea con Wompi" })).toBeNull();
+    expect(screen.getByRole("switch", { name: "Agendar citas" })).toBeTruthy();
+    const siempre = container.querySelector('[data-automatico="pack_commerce.tomar_pedido"]');
+    expect(siempre?.textContent).toContain("Activo");
+    expect(siempre?.textContent).toContain("Siempre activo");
+    const enLinea = container.querySelector('[data-automatico="pack_commerce.pago_en_linea"]');
+    expect(enLinea?.textContent).toContain("Sin activar");
+    expect(enLinea?.textContent).toContain("no ofrece pago en línea");
   });
 });

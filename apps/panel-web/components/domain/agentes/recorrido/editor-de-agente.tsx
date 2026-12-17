@@ -116,6 +116,7 @@ import type { NivelIa } from "@/lib/nivel-ia";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ReglasDelAgente, ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
+import { automaticosDe, conAutomaticos } from "@/lib/superpoderes-automaticos";
 import { formasDesde, guardarSeleccion, idsDeLasElegidas, sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
 import {
   AVANZADAS_DE_HABILIDADES,
@@ -443,7 +444,16 @@ export function EditorDeAgente({
     JSON.stringify(metodos) !== JSON.stringify(metodosGuardado);
   useAvisarCambios("datos-cliente-agente", datosSinGuardar);
   useAvisarCambios("editor-de-agente", cambios);
-  const contenido = useMemo(() => contenidoDesdeEstado(base, estado, superpoderes), [base, estado, superpoderes]);
+  // Fase 3: los superpoderes de pago y «Tomar un pedido» los activa el sistema según lo que el agente cobra.
+  // La ruta de creación tiene su propia pregunta de superpoderes y el servidor corrige al publicar: ahí no se pisa.
+  const automaticos = useMemo(
+    () => (comoCreacionRapida ? {} : automaticosDe(superpoderes, formas)),
+    [comoCreacionRapida, superpoderes, formas],
+  );
+  const contenido = useMemo(
+    () => contenidoDesdeEstado(base, conAutomaticos(estado, automaticos), superpoderes),
+    [base, estado, superpoderes, automaticos],
+  );
   // Lo retirado que está en el borrador se señala junto al superpoder (los índices `procedures[i]` son los del
   // contenido guardado, igual que los errores de la API); lo de versiones publicadas va solo en el aviso.
   const avisosDeBorrador = useMemo(() => avisosDelBorrador(retiradas?.notices ?? []), [retiradas]);
@@ -534,7 +544,7 @@ export function EditorDeAgente({
   }
 
   function validar(id: PasoId, actual: EstadoDelEditor = estado): Errores {
-    return erroresDelPaso(id, actual, superpoderes, {
+    return erroresDelPaso(id, conAutomaticos(actual, automaticos), superpoderes, {
       minFrases,
       conexiones: elegidas,
       ...(datosCliente ? { metodosDeEntrega: metodos } : {}),
@@ -587,7 +597,7 @@ export function EditorDeAgente({
       const res = await fetch(`/api/agent-editor/${agente.id}/draft`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: contenidoDesdeEstado(base, actual, superpoderes), lock_version: lock }),
+        body: JSON.stringify({ content: contenidoDesdeEstado(base, conAutomaticos(actual, automaticos), superpoderes), lock_version: lock }),
       });
       const json = (await res.json().catch(() => ({}))) as Respuesta & { lockVersion?: number; content?: Contenido };
       if (!res.ok) {
@@ -1319,6 +1329,7 @@ export function EditorDeAgente({
             nombreDeHabilidad={(skill) => nombresDeHabilidades[skill] ?? habilidadLabel(skill)}
             interruptor
             soloLectura={!puedeEditar}
+            automaticos={automaticos}
           />
         </section>
         {formasDePago && (

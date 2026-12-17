@@ -52,7 +52,7 @@ function Avisos({ avisos }: { avisos: string[] }) {
  * (hasta 3 avisos) y una línea con dónde atiende y con qué cobra. El resumen completo y la descarga viven en un panel
  * lateral, para no repetir aquí lo que ya muestran los interruptores. Solo lectura: se calcula, no guarda nada.
  */
-export function FichaDeConfiguracion({ ficha }: { ficha: Ficha }) {
+export function FichaDeConfiguracion({ ficha, puedeDescargar = false }: { ficha: Ficha; puedeDescargar?: boolean }) {
   const linea = [ficha.resumen.atiende, ficha.resumen.cobra].filter(Boolean).join(" · ");
   if (!linea && ficha.revisar.length === 0 && ficha.secciones.length === 0) return null;
   const visibles = ficha.revisar.slice(0, AVISOS_VISIBLES);
@@ -78,10 +78,13 @@ export function FichaDeConfiguracion({ ficha }: { ficha: Ficha }) {
               title={`Cómo está configurado ${ficha.nombre}`}
               description="Se calcula desde la configuración actual. Puede incluir cambios que tus clientes todavía no ven."
               footer={
-                <Button type="button" variant="outline" size="sm" onClick={() => descargar(ficha)}>
-                  <Download aria-hidden className="mr-2 h-4 w-4" />
-                  Descargar como .md
-                </Button>
+                // Solo el dueño del negocio descarga la ficha (decisión de la fase 3).
+                puedeDescargar ? (
+                  <Button type="button" variant="outline" size="sm" onClick={() => descargar(ficha)}>
+                    <Download aria-hidden className="mr-2 h-4 w-4" />
+                    Descargar como .md
+                  </Button>
+                ) : undefined
               }
             >
               <div className="flex flex-col gap-5">

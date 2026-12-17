@@ -204,7 +204,7 @@ describe("ficha del agente (HU-UX-09)", () => {
     latest_version: 3,
     created_at: "2026-10-01T00:00:00Z",
     draft: {
-      content: { procedures: [{ id: "pack_commerce.tomar_pedido", version: "^1.0" }] },
+      content: { procedures: [{ id: "pack_commerce.consultar_catalogo", version: "^1.0" }] },
       lock_version: 2,
       base_version_id: null,
       updated_at: "2026-10-01T00:00:00Z",
@@ -287,7 +287,7 @@ describe("ficha del agente (HU-UX-09)", () => {
       },
       "/admin/agent-superpowers": {
         items: [
-          { id: "pack_commerce.tomar_pedido", version: "1.0.0", skill: "pack_commerce", title: "Tomar pedidos", description: "", phrases: ["a", "b", "c"] },
+          { id: "pack_commerce.consultar_catalogo", version: "1.0.0", skill: "pack_commerce", title: "Tomar pedidos", description: "", phrases: ["a", "b", "c"] },
         ],
         total: 1,
         page: 1,

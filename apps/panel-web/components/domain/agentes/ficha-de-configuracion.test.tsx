@@ -77,13 +77,19 @@ describe("ficha de configuración", () => {
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
       nombres.push(this.download);
     });
-    render(<FichaDeConfiguracion ficha={CON_AVISO} />);
+    render(<FichaDeConfiguracion ficha={CON_AVISO} puedeDescargar />);
     fireEvent.click(screen.getByRole("button", { name: "Ver resumen completo" }));
     fireEvent.click(screen.getByRole("button", { name: /Descargar como \.md/ }));
     expect(crear).toHaveBeenCalledTimes(1);
     expect(nombres).toEqual(["configuracion-laura.md"]);
     await vi.waitFor(() => expect(contenido).toContain("# Configuración de Laura"));
     expect(contenido).toContain("- ✓ Contra entrega · lo ofrece");
+  });
+
+  it("sin ser el dueño del negocio no ofrece descargar el .md", () => {
+    render(<FichaDeConfiguracion ficha={CON_AVISO} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver resumen completo" }));
+    expect(screen.queryByRole("button", { name: /Descargar como \.md/ })).toBeNull();
   });
 
   it("cada línea dice su estado también sin ver el ícono y no tiene fallos graves de accesibilidad", async () => {

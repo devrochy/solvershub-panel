@@ -15,7 +15,9 @@ import {
   type EstadoDelEditor,
 } from "@/lib/agentes-editor";
 import type { AgentDetail, Requirement, Superpower } from "@/lib/api/types";
+import type { FormasDePago } from "@/lib/formas-de-pago";
 import { habilidadLabel } from "@/lib/labels";
+import { automaticosDe, conAutomaticos } from "@/lib/superpoderes-automaticos";
 import { useAction } from "@/lib/use-action";
 
 type Respuesta = { error?: string; code?: string; fields?: Errores; lockVersion?: number; content?: Contenido };
@@ -43,6 +45,7 @@ export function SuperpoderesDelAgente({
   requisitos = [],
   puedeEditar,
   cambiosSinPublicar,
+  formas = null,
 }: {
   agente: Pick<AgentDetail, "id" | "name" | "description" | "draft">;
   catalogo: Superpower[];
@@ -52,6 +55,8 @@ export function SuperpoderesDelAgente({
   puedeEditar: boolean;
   /** El borrador ya traía cambios sin publicar al abrir la ficha. */
   cambiosSinPublicar: boolean;
+  /** Lo que el agente cobra hoy: de aquí salen los superpoderes de pago que se activan solos. */
+  formas?: FormasDePago | null;
 }) {
   const guardarAccion = useAction({ refresh: false });
   const [base, setBase] = useState<Contenido>(agente.draft.content);
@@ -61,19 +66,23 @@ export function SuperpoderesDelAgente({
   const [errores, setErrores] = useState<Errores>({});
   const [sinPublicar, setSinPublicar] = useState(cambiosSinPublicar);
 
-  const contenido = useMemo(() => contenidoDesdeEstado(base, estado, catalogo), [base, estado, catalogo]);
+  const automaticos = useMemo(() => automaticosDe(catalogo, formas), [catalogo, formas]);
+  const contenido = useMemo(
+    () => contenidoDesdeEstado(base, conAutomaticos(estado, automaticos), catalogo),
+    [base, estado, catalogo, automaticos],
+  );
   const porPoder = useMemo(() => erroresPorSuperpoder(errores, contenido), [errores, contenido]);
   const pendiente = JSON.stringify(estado) !== JSON.stringify(guardado);
 
   async function guardar(nuevo: EstadoDelEditor) {
-    const propios = erroresDelPaso("habilidades", nuevo, catalogo, { minFrases });
+    const propios = erroresDelPaso("habilidades", conAutomaticos(nuevo, automaticos), catalogo, { minFrases });
     setErrores(propios);
     if (Object.keys(propios).length > 0) return;
     await guardarAccion.run(async () => {
       const res = await fetch(`/api/agent-editor/${agente.id}/draft`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: contenidoDesdeEstado(base, nuevo, catalogo), lock_version: lock }),
+        body: JSON.stringify({ content: contenidoDesdeEstado(base, conAutomaticos(nuevo, automaticos), catalogo), lock_version: lock }),
       });
       const json = (await res.json().catch(() => ({}))) as Respuesta;
       if (!res.ok) {
@@ -139,6 +148,7 @@ export function SuperpoderesDelAgente({
         nombreDeHabilidad={(skill) => nombreDeHabilidad[skill] ?? habilidadLabel(skill)}
         interruptor
         soloLectura={!puedeEditar}
+        automaticos={automaticos}
       />
     </section>
   );
