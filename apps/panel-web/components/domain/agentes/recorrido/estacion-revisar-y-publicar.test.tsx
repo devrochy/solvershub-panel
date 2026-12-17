@@ -86,6 +86,7 @@ beforeEach(() => {
       const cuerpo = JSON.parse(String(init.body));
       return cuerpo.action === "message" ? json({ text: "Con gusto. ¿Qué día te sirve?" }) : json({ ok: true });
     }
+    if (String(url) === "/api/settings/web-chat") return json({ enabled: true });
     if (String(url).endsWith("/publish")) {
       return json({
         version: { version: 1 },
@@ -104,8 +105,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function abrir(props: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {
-  return render(
+function editor(props: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {
+  return (
     <FeedbackProviders>
       <EditorDeAgente
         agente={agente}
@@ -118,8 +119,12 @@ function abrir(props: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {
         pasoInicial="probar"
         {...props}
       />
-    </FeedbackProviders>,
+    </FeedbackProviders>
   );
+}
+
+function abrir(props: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {
+  return render(editor(props));
 }
 
 /** La bienvenida con su recorrido: `probado` cambia con la respuesta por la conexión de pruebas. */
@@ -308,6 +313,30 @@ describe("estación 5: dónde atiende", () => {
     fireEvent.click(web);
     fireEvent.click(screen.getByRole("button", { name: "Listo" }));
     expect(screen.getAllByText("Chat web").length).toBeGreaterThan(0);
+  });
+
+  it("sin chat web en el negocio ofrece encenderlo, lo enciende cerrado al público y lo deja elegido", async () => {
+    const vista = abrir({ destinos: [] });
+    continuar();
+    continuar();
+    expect(screen.queryByText("Conecta un canal en Conexiones y vuelve aquí para publicar.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Encender chat web" }));
+    await waitFor(() => {
+      const llamada = fetchMock.mock.calls.find((c) => String(c[0]) === "/api/settings/web-chat");
+      expect(llamada).toBeTruthy();
+      expect(JSON.parse((llamada![1] as RequestInit).body as string)).toEqual({ enabled: true, allowed_origins: [] });
+    });
+    // Al refrescar, el servidor entrega el chat web entre los destinos y queda elegido.
+    vista.rerender(editor({ destinos: [WEB] }));
+    expect(screen.getByRole("switch", { name: "Atiende en Chat web" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Encender chat web" })).toBeNull();
+  });
+
+  it("con un chat web ya existente no ofrece encenderlo", () => {
+    abrir({ destinos: [WEB] });
+    continuar();
+    continuar();
+    expect(screen.queryByRole("button", { name: "Encender chat web" })).toBeNull();
   });
 
   it("con WhatsApp conectado no ofrece conectarlo", () => {

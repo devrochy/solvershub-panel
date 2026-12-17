@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import Link from "next/link";
 
 import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { PublishTarget } from "@/lib/api/types";
 import {
@@ -110,6 +111,9 @@ export type CanalesDeLaRevision =
       /** HU-PERS-09: un asistente personal solo atiende en una conexión restringida. */
       personal?: boolean;
       alternar: (id: string, activo: boolean) => void;
+      /** Sin chat web en el negocio: lo enciende (cerrado al público, sin dominios) y vuelve a cargar los canales. */
+      encenderChatWeb?: () => void;
+      encendiendoChatWeb?: boolean;
       error?: string;
     }
   | {
@@ -190,10 +194,12 @@ export function preguntasDeRevisar({
       ),
     };
   } else {
-    const { destinos, destinosError, elegidas, alternar, error, personal = false } = canales;
+    const { destinos, destinosError, elegidas, alternar, error, personal = false, encenderChatWeb, encendiendoChatWeb } = canales;
     const sinRestringida = sinConexionRestringida(destinos, personal);
     const elegidosVisibles = destinos.filter((d) => elegidas.includes(d.connection_id)).map(nombreDeLaConexion);
     const conWhatsApp = destinos.some((d) => d.channel === "whatsapp");
+    // Un asistente personal solo atiende en una conexión restringida: el chat web es público.
+    const ofrecerChatWeb = !!encenderChatWeb && !personal && !destinosError && !destinos.some((d) => d.channel === "web");
     deLosCanales = {
       id: "canales",
       titulo: `¿Dónde atiende ${nombre}?`,
@@ -259,6 +265,17 @@ export function preguntasDeRevisar({
                 />
               );
             })}
+            {ofrecerChatWeb && (
+              <FilaDeCanal
+                titulo="Chat web"
+                descripcion="Aún no está encendido. Queda cerrado al público hasta que le pongas dominios."
+                control={
+                  <Button type="button" size="sm" variant="outline" onClick={encenderChatWeb} disabled={encendiendoChatWeb}>
+                    Encender chat web
+                  </Button>
+                }
+              />
+            )}
             {!conWhatsApp && (
               <FilaDeCanal
                 titulo="WhatsApp"
@@ -271,7 +288,7 @@ export function preguntasDeRevisar({
               />
             )}
           </ul>
-          {destinos.length === 0 && !destinosError && (
+          {destinos.length === 0 && !destinosError && !ofrecerChatWeb && (
             <p className="text-sm text-body">Conecta un canal en Conexiones y vuelve aquí para publicar.</p>
           )}
           {error && (
