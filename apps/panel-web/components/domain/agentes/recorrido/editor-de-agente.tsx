@@ -131,6 +131,7 @@ import {
   respuestaDePrueba,
   saludoDePrueba,
   sugerenciasPorEstacion,
+  tipoDeChatDe,
 } from "@/lib/vista-previa";
 
 /**
@@ -1481,7 +1482,7 @@ export function EditorDeAgente({
   const activos = superpoderes.filter((p) => estado.superpoderes[p.id]?.activo);
   const probado = superpoderes.find((p) => p.phrases[0] === frasePrueba) ?? activos[0] ?? superpoderes[0];
   // «Datos del cliente»: el chat simulado de la estación 3 (D-SPEC-49-4), sin modelo ni precios.
-  const tipoDelChat = tipoDeLaRuta;
+  const tipoDelChat = tipoDeChatDe(agente.key) ?? tipoDeLaRuta;
   const pruebaDeDatos = paso === "datos-cliente" && tipoDelChat ? sugerenciasPorEstacion(tipoDelChat, "datos-cliente") : [];
   const pruebaElegida = pruebaDeDatos.find((s) => s.id === pruebaDeDatosId);
   const mensajesDelPaso =

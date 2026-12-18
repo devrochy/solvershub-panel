@@ -30,10 +30,10 @@ import {
   elegirTipo,
   estadoRecomendado,
   nombreSugeridoDe,
+  tipoDeLaPlantilla,
   ocupadoDe,
   sePuedeElegir,
   textoDeOcupado,
-  tipoDeLaPlantilla,
   type AgenteDelNegocio,
   type EstadoDelAsistente,
   type Ocupado,
@@ -44,6 +44,7 @@ import { esLimiteDePlan } from "@/lib/plan-limite";
 import { ESTACIONES_DE_NUEVO_AGENTE, errorDelNombre, ideasDeNombre } from "@/lib/ruta-de-lanzamiento";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { useAction } from "@/lib/use-action";
+import { tipoDeChatDe } from "@/lib/vista-previa";
 
 /** Ids de pasos del guion que no son preguntas de opción (los toma el propio recorrido). */
 const PROPIOS = new Set(["tipo", "nombre", "contenido", "revisar", "datos", "cargado", "probar"]);
@@ -324,7 +325,7 @@ export function NuevoAgente({
         cargando: pending,
         deshabilitado: pending || faltan > 0,
       }}
-      celular={<CelularDeVistaPrevia tipo={tipo} estacion="tipo" agente={quien} negocio={negocio.nombre} />}
+      celular={<CelularDeVistaPrevia tipo={tipoDeChatDe(plantilla?.key)} estacion="tipo" agente={quien} negocio={negocio.nombre} />}
     >
       <div className="flex flex-col gap-6">
         <ListaDePreguntas preguntas={lista} abierta={abierta} onAbrir={setAbierta} />
