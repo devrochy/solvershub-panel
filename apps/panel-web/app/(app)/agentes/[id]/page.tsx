@@ -93,6 +93,7 @@ import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { usaConocimiento } from "@/lib/conocimiento";
 import { fichaDeConfiguracion } from "@/lib/ficha-de-configuracion";
 import { formasDeSeleccion } from "@/lib/formas-de-pago";
+import { automaticosDe, conAutomaticos } from "@/lib/superpoderes-automaticos";
 import type { SeleccionDePagos, TiposDePago } from "@/lib/tipos-de-pago";
 
 export const metadata = { title: "Agente" };
@@ -292,13 +293,18 @@ export default async function AgentePage({
     const borrador = detalle?.draft?.content as Record<string, unknown> | undefined;
     // Ficha de configuración: solo lectura, calculada desde lo que ya se cargó. Si algo no cargó, esa parte se omite.
     const catalogo = superpoderes?.ok ? superpoderes.data.items : null;
-    const activosEnElBorrador = catalogo && borrador && detalle ? estadoDesdeBorrador(detalle, borrador, catalogo).superpoderes : null;
+    const formas = tiposDePago?.ok && seleccionDePagos?.ok ? formasDeSeleccion(tiposDePago.data.items, seleccionDePagos.data) : null;
+    // El servidor activa los superpoderes de pago al publicar: la ficha muestra cómo quedarán, no el borrador a secas.
+    const activosEnElBorrador =
+      catalogo && borrador && detalle
+        ? conAutomaticos(estadoDesdeBorrador(detalle, borrador, catalogo), automaticosDe(catalogo, formas)).superpoderes
+        : null;
     const ficha = fichaDeConfiguracion({
       nombre: agente.name,
       conexiones: consolaItems ? filasDeConexiones.map((f) => ({ label: f.label, atiende: f.atiende })) : null,
       superpoderes: catalogo && activosEnElBorrador ? catalogo.map((p) => ({ id: p.id, titulo: p.title, activo: activosEnElBorrador[p.id]?.activo ?? false })) : null,
       habilidades: habilidades?.ok ? habilidades.data.items : null,
-      formas: tiposDePago?.ok && seleccionDePagos?.ok ? formasDeSeleccion(tiposDePago.data.items, seleccionDePagos.data) : null,
+      formas,
       documentos: docs?.ok ? docs.data.length : null,
       busquedaEnDocumentos: borrador ? usaConocimiento(borrador) : null,
       sinPublicar: detalle ? hayCambiosSinPublicar(detalle) : false,
