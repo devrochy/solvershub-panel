@@ -245,6 +245,8 @@ export const NAV_GROUPS: NavGroupDef[] = [
           { label: "Pagos", href: "/cobranza/pagos", section: "pack_cobranza:cobros", icon: Banknote, sub: "Actividad", ready: true },
           { label: "Promesas", href: "/cobranza/promesas", section: "pack_cobranza:promesas", icon: Handshake, sub: "Actividad", ready: true },
           { label: "Reportes", href: "/cobranza/reportes", section: "pack_cobranza:reportes", icon: BarChart3, sub: "Actividad", ready: true },
+          // Mismo permiso que la Ruta del día, que ya muestra el recorrido del gestor (HU-COB-11).
+          { label: "En campo", href: "/cobranza/en-campo", section: "pack_cobranza:carteras", icon: MapPinned, sub: "Equipo", ready: true },
           { label: "Gestores", href: "/cobranza/gestores", section: "pack_cobranza:gestores", icon: UserCog, sub: "Equipo", ready: true },
           { label: "Auditoría", href: "/cobranza/auditoria", section: "pack_cobranza:auditoria", icon: ScrollText, sub: "Equipo", ready: true },
           { label: "Actividad del agente", href: "/cobranza/monitoreo", section: "pack_cobranza:monitoreo", icon: Activity, sub: "Asistente", ready: true },

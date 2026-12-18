@@ -19,6 +19,8 @@ export type RutaOut = {
   clientes: RutaCliente[];
   plan: { orden: string[]; distancia_km: number; tiempo_min: number; fecha: string; trayectos?: string[][] } | null;
   real?: { fecha: string; km: number; puntos: { lat: number; lng: number }[] } | null;
+  /** Gestor de la cartera con la jornada abierta (HU-COB-11); falta en una API vieja. */
+  gestor?: components["schemas"]["CollectorLive"] | null;
 };
 
 export type CheckIns = components["schemas"]["CheckIns"];

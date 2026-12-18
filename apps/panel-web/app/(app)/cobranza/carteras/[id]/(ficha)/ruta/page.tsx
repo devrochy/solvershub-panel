@@ -9,6 +9,7 @@ import { fechaDeHoy } from "@/lib/cobranza/agenda";
 import { MapaRuta } from "@/components/domain/cobranza/mapa-ruta";
 import { comparacionConLoReal, paradasDelPlan, trayectosDelPlan } from "@/lib/cobranza/mapa-ruta";
 import { ETIQUETA_ZONA, resumenDeCheckins, textoDeDistancia } from "@/lib/cobranza/checkins";
+import { ETIQUETA_ESTADO, enElMapa, haceCuanto } from "@/lib/cobranza/en-campo";
 import { RIESGO_STATUS, cifrasDelCierre, diasDeMora, etiquetaDeRiesgo } from "@/lib/cobranza/presentacion";
 import { formatCop, formatDate, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -56,6 +57,8 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
   const trayectos = trayectosDelPlan(ruta.plan);
   const paradas = paradasDelPlan(trayectos, ruta.clientes.map((r) => ({ id: r.id, cliente: r.cliente, lat: r.lat ?? null, lng: r.lng ?? null })));
   const real = "real" in ruta ? ruta.real : null;
+  // Gestor con la jornada abierta (HU-COB-11); una API vieja no lo manda.
+  const gestor = "gestor" in ruta && ruta.gestor ? (enElMapa([ruta.gestor])[0] ?? null) : null;
   const frasePlanVsReal = ruta.plan ? comparacionConLoReal(ruta.plan.distancia_km, real?.km) : null;
 
   const resumenDelPlan = ruta.plan
@@ -138,12 +141,18 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
           </div>
           <RouteOptimizeButton portfolioId={c.id} />
         </div>
-        {paradas.length > 0 && (
+        {(paradas.length > 0 || gestor) && (
           <MapaRuta
             paradas={paradas}
             recorridoReal={real?.puntos}
+            gestor={gestor}
             className="print:hidden"
           />
+        )}
+        {gestor && (
+          <p className="text-sm text-body">
+            {gestor.nombre}: {ETIQUETA_ESTADO[gestor.estado].toLowerCase()}, último reporte {haceCuanto(gestor.reportado_en, new Date())}.
+          </p>
         )}
         {frasePlanVsReal && <p className="text-sm text-body">{frasePlanVsReal} La línea punteada es el recorrido real.</p>}
         <TablaResponsiva
