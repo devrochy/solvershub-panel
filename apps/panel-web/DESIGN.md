@@ -184,7 +184,7 @@ locales de carga/éxito/error en las páginas migradas.
 
 | Pieza | Regla |
 |---|---|
-| `components/ui/toaster.tsx` + `lib/toast-store.ts` | `toast.success()` (`role="status"`, se cierra a los 5 s y pausa con hover) y `toast.error()` (`role="alert"`, queda hasta cerrarlo). Animación ≤200 ms, sin animación con `prefers-reduced-motion` |
+| `components/ui/toaster.tsx` + `lib/toast-store.ts` | `toast.success()` (`role="status"`, se cierra a los 5 s) y `toast.error()` (`role="alert"`, a los 8 s). Arriba a la derecha bajo la barra superior (en celular, a todo el ancho), el más nuevo arriba. Una barra inferior muestra el tiempo que falta; hover o foco dentro la pausan junto con el cierre, que retoma con lo que quedaba. Entra bajando 8 px (250 ms) y sale con fundido hacia la derecha mientras su hueco se cierra (260 ms, `sh-toast-*` en `globals.css`). Con `prefers-reduced-motion` no hay entrada ni salida animadas, pero la barra sigue corriendo |
 | `components/ui/confirm.tsx` · `useConfirm()` | Diálogo `alertdialog` con título, **consecuencia** y botón `danger` para lo destructivo. Devuelve `Promise<boolean>`; Escape/Cancelar = `false`. Al cerrar, el foco vuelve a quien la pidió, o al botón del menú si se pidió desde un ítem (`lib/foco.ts`) |
 | `lib/use-action.ts` · `useAction()` | Ejecuta el fetch al BFF, muestra el toast, refresca (`router.refresh`) y ejecuta `rollback` de lo optimista si falla |
 | `lib/labels.ts` | Estados, canales, roles, motivos de escalación y claves de permiso en español claro; **nunca** se muestra el enum crudo |
