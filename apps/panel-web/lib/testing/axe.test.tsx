@@ -35,3 +35,38 @@ describe("violacionesGraves", () => {
     expect(await violacionesGraves(container)).toEqual([]);
   });
 });
+
+// Si un test se corta con su corrida de axe viva, el siguiente no debe caer con «Axe is already running».
+describe("violacionesGraves: una corrida a la vez", () => {
+  it("encola las revisiones solapadas en vez de chocar", async () => {
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    const { container } = render(<img src="/logo.png" />);
+    const [a, b] = await Promise.all([violacionesGraves(container), violacionesGraves(container)]);
+    expect(a.join("\n")).toMatch(/image-alt/);
+    expect(b).toEqual(a);
+  });
+
+  it("una revisión que falla no bloquea las siguientes", async () => {
+    // eslint-disable-next-line @next/next/no-img-element
+    const { container } = render(<img src="/logo.png" alt="" />);
+    const fallida = violacionesGraves(container, {
+      preparar: () => {
+        throw new Error("preparar falló");
+      },
+    });
+    const siguiente = violacionesGraves(container);
+    await expect(fallida).rejects.toThrow("preparar falló");
+    await expect(siguiente).resolves.toEqual([]);
+  });
+
+  it("`preparar` corre en su turno, cuando terminó la revisión anterior", async () => {
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    const { container } = render(<img src="/logo.png" />);
+    const primera = violacionesGraves(container);
+    const segunda = violacionesGraves(container, {
+      preparar: () => container.querySelector("img")?.setAttribute("alt", "Logo"),
+    });
+    expect((await primera).join("\n")).toMatch(/image-alt/);
+    expect(await segunda).toEqual([]);
+  });
+});
