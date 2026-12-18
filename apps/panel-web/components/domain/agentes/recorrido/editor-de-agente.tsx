@@ -47,7 +47,6 @@ import { erroresPorAccion, erroresSueltosDeAcciones } from "@/lib/acciones-del-a
 import { AvisoSinCanal } from "@/components/domain/agentes/aviso-sin-canal";
 import { elegidasIniciales, esAsistentePersonal } from "@/lib/asistente-personal";
 import {
-  alPorDefecto,
   conCuantoPregunta,
   conMetodo,
   conNivel,
@@ -538,11 +537,6 @@ export function EditorDeAgente({
     setDatos((actual) => conCuantoPregunta(datosCliente, actual, nivel));
   }
 
-  function usarDatosRecomendados() {
-    if (!datosCliente) return;
-    setDatos((actual) => alPorDefecto(datosCliente, actual));
-  }
-
   function validar(id: PasoId, actual: EstadoDelEditor = estado): Errores {
     return erroresDelPaso(id, conAutomaticos(actual, automaticos), superpoderes, {
       minFrases,
@@ -928,7 +922,6 @@ export function EditorDeAgente({
       onHerramientas={cambiarHerramientas}
       onMetodo={cambiarMetodo}
       onCuantoPregunta={elegirCuantoPregunta}
-      onUsarRecomendado={usarDatosRecomendados}
       comoPaso
       errorDeMetodos={errores["datos.metodos_entrega"]}
     />
