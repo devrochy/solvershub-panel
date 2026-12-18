@@ -314,7 +314,7 @@ export default async function AgentePage({
             </Link>
           </p>
         )}
-        <FichaDeConfiguracion ficha={ficha} />
+        <FichaDeConfiguracion ficha={ficha} puedeDescargar={esMaster} />
         <div className="grid items-start gap-6 xl:grid-cols-2">
           {/* Los superpoderes traen su propio título («Qué sabe hacer Ventas»). */}
           {superpoderes && (
@@ -333,6 +333,7 @@ export default async function AgentePage({
                   requisitos={requisitos.ok ? requisitos.data.items : []}
                   puedeEditar={puedeEditar}
                   cambiosSinPublicar={hayCambiosSinPublicar(detalle)}
+                  formas={tiposDePago?.ok && seleccionDePagos?.ok ? formasDeSeleccion(tiposDePago.data.items, seleccionDePagos.data) : null}
                 />
               )}
             </div>

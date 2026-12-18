@@ -41,6 +41,7 @@ import type { Pendiente } from "@/lib/frases-pendientes";
 import { canalLabel, habilidadLabel } from "@/lib/labels";
 import { nombreDeAccion } from "@/lib/grupos-de-acciones";
 import { ETIQUETA_DE_BLOQUE, type BloqueConEstado } from "@/lib/guion-reglas";
+import type { Automaticos } from "@/lib/superpoderes-automaticos";
 import { agruparPorDominio } from "@/lib/superpoderes-por-dominio";
 import { cn } from "@/lib/utils";
 
@@ -219,6 +220,7 @@ export function PasoSuperpoderes({
   nombreDeHabilidad = habilidadLabel,
   interruptor = false,
   soloLectura = false,
+  automaticos = {},
 }: {
   estado: EstadoDelEditor;
   cambiar: Cambiar;
@@ -234,12 +236,16 @@ export function PasoSuperpoderes({
   interruptor?: boolean;
   /** Sin permiso de edición: se ve qué tiene, sin cambiarlo. */
   soloLectura?: boolean;
+  /** Los que activa el servidor (fase 3): no llevan interruptor, se listan en «Avanzado» con su estado. */
+  automaticos?: Automaticos;
 }) {
   function poner(id: string, cambio: Partial<{ activo: boolean; frases: string[] }>) {
     const actual = estado.superpoderes[id] ?? { activo: false, frases: [] };
     cambiar({ superpoderes: { ...estado.superpoderes, [id]: { ...actual, ...cambio } } });
   }
   const fuera = superpoderesFueraDelEnfoque(estado, catalogo);
+  const manuales = catalogo.filter((p) => !automaticos[p.id]);
+  const delServidor = catalogo.filter((p) => automaticos[p.id]);
   if (catalogo.length === 0 && fuera.length === 0) {
     return <p className="text-sm text-body">Tu negocio no tiene habilidades con superpoderes activas todavía.</p>;
   }
@@ -274,7 +280,7 @@ export function PasoSuperpoderes({
       )}
       {/* SPEC-48, HU-AOS-83: una tarjeta por dominio («Ventas», «Formas de pago»…), no poderes sueltos. */}
       <div className="flex flex-col gap-5">
-        {agruparPorDominio(catalogo).map((dominio) => (
+        {agruparPorDominio(manuales).map((dominio) => (
           <section
             key={dominio.key}
             aria-labelledby={`dominio-${dominio.key}`}
@@ -368,6 +374,26 @@ export function PasoSuperpoderes({
           </section>
         ))}
       </div>
+      {delServidor.length > 0 && (
+        <Avanzado titulo="Lo que se activa solo">
+          <p className="text-sm text-body">
+            Estos los activa el sistema según cómo cobra este agente. No hay nada que marcar.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {delServidor.map((poder) => (
+              <li key={poder.id} className="rounded-md border border-border-soft p-4" data-automatico={poder.id}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-medium text-headline">{poder.title}</p>
+                  <Badge variant={automaticos[poder.id].activo ? "success" : "neutral"}>
+                    {automaticos[poder.id].activo ? "Activo" : "Sin activar"}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-sm text-text-soft">{automaticos[poder.id].linea}</p>
+              </li>
+            ))}
+          </ul>
+        </Avanzado>
+      )}
     </div>
   );
 }
