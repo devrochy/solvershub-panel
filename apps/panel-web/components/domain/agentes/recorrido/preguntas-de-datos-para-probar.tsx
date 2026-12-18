@@ -44,6 +44,7 @@ import {
 } from "@/lib/carga-de-datos";
 import {
   LO_DEL_TIPO,
+  type TipoDeDatos,
   asignacionDelMapeo,
   cabecerasSinAsignar,
   cargadosDelTipo,
@@ -62,7 +63,6 @@ import {
   type PreguntaDeCarga,
 } from "@/lib/carga-de-prueba";
 import { IR_A_IDENTIDAD, conteoLegible, llamarDatosDePrueba, resumenDelLote } from "@/lib/datos-de-prueba";
-import type { TipoDeNegocio } from "@/lib/onboarding";
 
 /** Lo que se cargó en esta visita: el resumen largo (pregunta abierta) y el corto (respondida). */
 type Hecho = { resumen: string; corto: string };
@@ -113,7 +113,7 @@ export function useDatosParaProbar({
   onCargados,
 }: {
   agenteId: string;
-  tipo: TipoDeNegocio | null;
+  tipo: TipoDeDatos | null;
   /** Se pide a la API solo al llegar a la estación (y una vez). */
   activo: boolean;
   sinEnlaces?: boolean;

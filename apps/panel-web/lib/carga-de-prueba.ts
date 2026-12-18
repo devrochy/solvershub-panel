@@ -48,29 +48,39 @@ export function preguntasDelMetodo(metodo: MetodoDeCarga): PreguntaDeCarga[] {
   return ["metodo", "archivo", "revision", "prueba"];
 }
 
+/** Los tipos con datos de prueba: los 4 de negocio y Inmobiliaria (sus inmuebles). Personal no tiene datos que cargar. */
+export type TipoDeDatos = TipoDeNegocio | "inmobiliaria";
+
+/** El tipo de datos de prueba de un agente: Inmobiliaria por su clave; los demás, el tipo de negocio que ya se conocía. */
+export function tipoDeDatosDe(key: string | null | undefined, delNegocio: TipoDeNegocio | null): TipoDeDatos | null {
+  return key === "inmobiliaria" ? "inmobiliaria" : delNegocio;
+}
+
 /** Cómo se llama lo que se carga en cada tipo: «¿Cómo le damos productos para probar?». */
-export const LO_DEL_TIPO: Record<TipoDeNegocio, { uno: string; varios: string }> = {
+export const LO_DEL_TIPO: Record<TipoDeDatos, { uno: string; varios: string }> = {
   ventas: { uno: "producto", varios: "productos" },
   agenda: { uno: "servicio", varios: "servicios" },
   cobranza: { uno: "cliente", varios: "clientes" },
   suscripciones: { uno: "plan", varios: "planes" },
+  inmobiliaria: { uno: "inmueble", varios: "inmuebles" },
 };
 
 /** El `tipo` de los registros que se muestran en «Pruébalo con tus {…}», por tipo de agente. */
-const KIND_DEL_TIPO: Record<TipoDeNegocio, string> = {
+const KIND_DEL_TIPO: Record<TipoDeDatos, string> = {
   ventas: "producto",
   agenda: "tipo",
   cobranza: "cliente",
   suscripciones: "plan",
+  inmobiliaria: "inmueble",
 };
 
-/** Lo cargado que se nombra en la prueba: los productos, tipos de cita, clientes o planes (sin categorías ni cuotas). */
-export function cargadosDelTipo(tipo: TipoDeNegocio, registros: readonly RegistroDePrueba[]): RegistroDePrueba[] {
+/** Lo cargado que se nombra en la prueba: los productos, tipos de cita, clientes, planes o inmuebles (sin categorías ni cuotas). */
+export function cargadosDelTipo(tipo: TipoDeDatos, registros: readonly RegistroDePrueba[]): RegistroDePrueba[] {
   return registros.filter((r) => r.tipo === KIND_DEL_TIPO[tipo] && r.nombre.trim());
 }
 
 /** «3 productos», «1 servicio». */
-export function cuantos(tipo: TipoDeNegocio, n: number): string {
+export function cuantos(tipo: TipoDeDatos, n: number): string {
   const { uno, varios } = LO_DEL_TIPO[tipo];
   return `${n} ${n === 1 ? uno : varios}`;
 }

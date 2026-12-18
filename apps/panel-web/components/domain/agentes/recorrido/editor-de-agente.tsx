@@ -90,7 +90,7 @@ import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opcione
 import { FrasesDeLosPoderes, LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
 import { AjustesDeDatos, AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
 import { useDatosParaProbar } from "@/components/domain/agentes/recorrido/preguntas-de-datos-para-probar";
-import { LO_DEL_TIPO } from "@/lib/carga-de-prueba";
+import { LO_DEL_TIPO, tipoDeDatosDe } from "@/lib/carga-de-prueba";
 import { ListaDePreguntas, textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
 import { ResumenDeEstaciones } from "@/components/domain/agentes/recorrido/resumen-de-estaciones";
 import type { EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
@@ -353,7 +353,7 @@ export function EditorDeAgente({
   // Estación 4 de la ruta (HU-UX-30): la carga guiada lleva su estado y lo conserva al ir y volver.
   const cargaGuiada = useDatosParaProbar({
     agenteId: agente.id,
-    tipo: tipoDelAgente(agente.key, datosCliente),
+    tipo: tipoDeDatosDe(agente.key, tipoDelAgente(agente.key, datosCliente)),
     activo: comoCreacionRapida && paso === "conocimiento",
     sinEnlaces: enBienvenida,
     onCargados: setCargados,
@@ -1622,7 +1622,7 @@ export function EditorDeAgente({
   const pregunta = alPublicar
     ? `${nombreVisible || "Tu agente"} ${alPublicar.atiende ? "ya está atendiendo" : "quedó publicado"}`
     : preguntaDeLaRuta
-    ? preguntaDeLaRuta.replace("{nombre}", nombreVisible || "tu agente").replace("{lo}", LO_DEL_TIPO[tipoDeLaRuta ?? "ventas"].varios)
+    ? preguntaDeLaRuta.replace("{nombre}", nombreVisible || "tu agente").replace("{lo}", LO_DEL_TIPO[tipoDeDatosDe(agente.key, tipoDeLaRuta) ?? "ventas"].varios)
     : preguntaDelPaso(paso, estado.nombre);
 
   // «Seguir después» guarda lo de la estación (sin las reglas de publicar) antes de salir.
