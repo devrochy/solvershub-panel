@@ -8,6 +8,16 @@
  */
 
 import { muestraDeVoz, type Emojis, type Largo, type TipoDeNegocio, type Tono } from "@/lib/onboarding";
+
+/** Los tipos con chat simulado: los 4 de negocio y, sin catálogo de prueba, Inmobiliaria y el asistente Personal. */
+export type TipoDeChat = TipoDeNegocio | "inmobiliaria" | "personal";
+
+const TIPOS_DE_CHAT: readonly TipoDeChat[] = ["ventas", "agenda", "cobranza", "suscripciones", "inmobiliaria", "personal"];
+
+/** El tipo de chat de una clave de plantilla, o `null` si no tiene chat simulado. */
+export function tipoDeChatDe(key: string | null | undefined): TipoDeChat | null {
+  return TIPOS_DE_CHAT.find((t) => t === key) ?? null;
+}
 import { numeroDeEstacion, tituloDeEstacion, type EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
 
 /** Una fila de una tarjeta de lista del chat: el nombre y su detalle tal como lo cargó el dueño. */
@@ -148,12 +158,18 @@ type Respuesta =
   | "saldo"
   | "planes"
   | "cambiar-plan"
+  | "inmuebles"
+  | "visita"
+  | "arriendo"
+  | "recordatorio"
+  | "mi-agenda"
+  | "mis-pagos"
   | "persona";
 
 type Guion = Record<"inicio" | "habilidades" | "datos-cliente" | "datos-probar" | "revisar", readonly [string, Respuesta][]>;
 
 /** Los mensajes de prueba de cada estación, por tipo. La estación 4 suma los que salen de lo cargado. */
-const GUIONES: Record<TipoDeNegocio, Guion> = {
+const GUIONES: Record<TipoDeChat, Guion> = {
   ventas: {
     inicio: [["¿Quién eres?", "quien"], ["¿Qué venden?", "que-hace"], ["¿Dónde están?", "donde"]],
     habilidades: [["Quiero hacer un pedido", "pedido"], ["¿Cómo puedo pagar?", "pagos"], ["Un encargo para el sábado", "encargo"]],
@@ -182,14 +198,30 @@ const GUIONES: Record<TipoDeNegocio, Guion> = {
     "datos-probar": [["¿Qué planes tienen?", "catalogo"]],
     revisar: [["Quiero cambiar mi plan", "cambiar-plan"], ["¿Cómo puedo pagar?", "pagos"], ["Quiero hablar con una persona", "persona"]],
   },
+  inmobiliaria: {
+    inicio: [["¿Quién eres?", "quien"], ["¿Dónde están?", "donde"]],
+    habilidades: [["Busco un apartamento", "inmuebles"], ["Quiero agendar una visita", "visita"], ["¿Lo tienen en arriendo?", "arriendo"]],
+    "datos-cliente": [["Quiero agendar una visita", "visita"], ["Busco un apartamento", "inmuebles"]],
+    "datos-probar": [["¿Qué inmuebles tienen?", "catalogo"]],
+    revisar: [["Busco un apartamento", "inmuebles"], ["Quiero agendar una visita", "visita"], ["Quiero hablar con una persona", "persona"]],
+  },
+  personal: {
+    inicio: [["¿Quién eres?", "quien"], ["¿Qué puedes hacer por mí?", "que-hace"]],
+    habilidades: [["Recuérdame llamar al médico", "recordatorio"], ["¿Qué tengo mañana?", "mi-agenda"], ["¿Qué pagos tengo pendientes?", "mis-pagos"]],
+    "datos-cliente": [["Recuérdame llamar al médico", "recordatorio"], ["¿Qué tengo mañana?", "mi-agenda"]],
+    "datos-probar": [["¿Qué tengo mañana?", "mi-agenda"]],
+    revisar: [["Recuérdame llamar al médico", "recordatorio"], ["¿Qué pagos tengo pendientes?", "mis-pagos"], ["¿Qué tengo mañana?", "mi-agenda"]],
+  },
 };
 
 /** El `kind` de lo cargado que muestra cada tipo en su catálogo de prueba. */
-const KIND_DEL_TIPO: Record<TipoDeNegocio, string> = {
+const KIND_DEL_TIPO: Record<TipoDeChat, string> = {
   ventas: "producto",
   agenda: "tipo",
   cobranza: "cliente",
   suscripciones: "plan",
+  inmobiliaria: "inmueble",
+  personal: "",
 };
 
 function claveDelGuion(estacion: EstacionDeLaRuta): keyof Guion {
@@ -197,7 +229,7 @@ function claveDelGuion(estacion: EstacionDeLaRuta): keyof Guion {
 }
 
 /** Lo cargado solo cuenta desde la estación 4; antes el chat no sabe de productos ni de precios. */
-function cargadosVisibles(tipo: TipoDeNegocio, estacion: EstacionDeLaRuta, cargados: readonly CargadoDeVistaPrevia[]) {
+function cargadosVisibles(tipo: TipoDeChat, estacion: EstacionDeLaRuta, cargados: readonly CargadoDeVistaPrevia[]) {
   if (numeroDeEstacion(estacion) < 4) return [];
   const kind = KIND_DEL_TIPO[tipo];
   return cargados.filter((c) => c.tipo === kind && c.nombre.trim());
@@ -208,7 +240,7 @@ function cargadosVisibles(tipo: TipoDeNegocio, estacion: EstacionDeLaRuta, carga
  * (por ejemplo «¿Cuánto vale Torta de zanahoria?»); en la 1 a la 3, lo cargado no se usa.
  */
 export function sugerenciasPorEstacion(
-  tipo: TipoDeNegocio,
+  tipo: TipoDeChat,
   estacion: EstacionDeLaRuta,
   cargados: readonly CargadoDeVistaPrevia[] = [],
 ): SugerenciaDePrueba[] {
@@ -221,10 +253,11 @@ export function sugerenciasPorEstacion(
   return [...base, ...extra];
 }
 
-function preguntaPorElPrecio(tipo: TipoDeNegocio, nombre: string): string {
+function preguntaPorElPrecio(tipo: TipoDeChat, nombre: string): string {
   if (tipo === "agenda") return `¿Cuánto vale ${nombre}?`;
   if (tipo === "cobranza") return `Hola, soy ${nombre}. ¿Cuánto debo?`;
   if (tipo === "suscripciones") return `¿Qué incluye el plan ${nombre}?`;
+  if (tipo === "inmobiliaria") return `¿Cómo es ${nombre}?`;
   return `¿Cuánto vale ${nombre}?`;
 }
 
@@ -237,13 +270,15 @@ export function rotuloDePruebas(estacion: EstacionDeLaRuta): string {
 export const LEYENDA_DEL_CHAT = "Es una vista previa: no le escribe a nadie";
 
 /** El primer mensaje del agente en el teléfono. */
-export function saludoDePrueba(tipo: TipoDeNegocio, agente: string, negocio: string): MensajeDeVistaPrevia {
+export function saludoDePrueba(tipo: TipoDeChat, agente: string, negocio: string): MensajeDeVistaPrevia {
   const quien = `Hola, soy ${agente || "tu agente"}, de ${negocio || "tu negocio"}.`;
-  const pregunta: Record<TipoDeNegocio, string> = {
+  const pregunta: Record<TipoDeChat, string> = {
     ventas: "¿Qué se te antoja hoy?",
     agenda: "¿Te ayudo a agendar una cita?",
     cobranza: "Te escribo por el saldo de tu cuenta.",
     suscripciones: "¿Buscas un plan o ya eres socio?",
+    inmobiliaria: "¿Buscas comprar o arrendar?",
+    personal: "¿En qué te ayudo hoy?",
   };
   return { tipo: "agente", texto: `${quien} ${pregunta[tipo]}` };
 }
@@ -259,7 +294,7 @@ export type ContextoDePrueba = {
  * estaciones 1 a 3 nunca lleva cifras; en la 4 y la 5, las tarjetas muestran el detalle cargado tal cual.
  */
 export function respuestaDePrueba(
-  tipo: TipoDeNegocio,
+  tipo: TipoDeChat,
   estacion: EstacionDeLaRuta,
   id: string,
   { agente, negocio, cargados = [] }: ContextoDePrueba,
@@ -323,6 +358,18 @@ export function respuestaDePrueba(
       return visibles.length > 0 ? catalogo() : [di("Te cuento los planes que tenemos y qué incluye cada uno. ¿Buscas algo en especial?")];
     case "cambiar-plan":
       return [di("Claro. ¿A qué plan quieres pasar? Te cuento qué cambia antes de hacerlo.")];
+    case "inmuebles":
+      return visibles.length > 0 ? catalogo() : [di("Claro. ¿Qué buscas, en qué zona y con qué presupuesto? Te muestro lo que hay disponible en el inventario.")];
+    case "visita":
+      return [di("Con gusto. ¿Qué inmueble te interesa y qué día te queda mejor para la visita?")];
+    case "arriendo":
+      return [di("Te cuento si está disponible para arriendo y bajo qué condiciones. ¿Cuál inmueble te interesa?")];
+    case "recordatorio":
+      return [di("Listo. ¿Para qué día y a qué hora quieres que te lo recuerde?")];
+    case "mi-agenda":
+      return [di("Te leo lo que tienes en tu agenda y te aviso si algo se cruza.")];
+    case "mis-pagos":
+      return [di("Te muestro tus pagos pendientes y cuándo vence cada uno. No pago nada sin que me lo confirmes.")];
     case "persona":
       return [di(`Te paso con alguien del equipo de ${neg} para que siga contigo por aquí.`)];
     default:
@@ -330,26 +377,32 @@ export function respuestaDePrueba(
   }
 }
 
-const QUIEN: Record<TipoDeNegocio, (agente: string, negocio: string) => string> = {
+const QUIEN: Record<TipoDeChat, (agente: string, negocio: string) => string> = {
   ventas: (a, n) => `Soy ${a}, de ${n}. Te ayudo con pedidos, precios y domicilios.`,
   agenda: (a, n) => `Soy ${a}, de ${n}. Agendo, cambio y confirmo citas.`,
   cobranza: (a, n) => `Soy ${a}, de ${n}. Te doy el saldo de tu cuenta y acordamos una fecha de pago.`,
   suscripciones: (a, n) => `Soy ${a}, de ${n}. Te ayudo con planes, pagos y cambios de plan.`,
+  inmobiliaria: (a, n) => `Soy ${a}, de ${n}. Te muestro inmuebles y coordino tu visita.`,
+  personal: (a) => `Soy ${a}, tu asistente personal. Te ayudo con tu agenda, tus pagos y tus recordatorios.`,
 };
 
-const TITULO_DEL_CATALOGO: Record<TipoDeNegocio, { intro: string; titulo: string }> = {
+const TITULO_DEL_CATALOGO: Record<TipoDeChat, { intro: string; titulo: string }> = {
   ventas: { intro: "Esto es lo que tenemos:", titulo: "Productos" },
   agenda: { intro: "Esto es lo que puedes agendar:", titulo: "Servicios" },
   cobranza: { intro: "Este es tu estado de cuenta:", titulo: "Estado de cuenta" },
   suscripciones: { intro: "Estos son los planes:", titulo: "Planes" },
+  inmobiliaria: { intro: "Esto es lo que tenemos:", titulo: "Inmuebles" },
+  personal: { intro: "Esto es lo que tienes:", titulo: "Tu agenda" },
 };
 
 /** Lo que dice cuando todavía no hay nada cargado: invita a cargar, sin inventar. */
-const SIN_CARGADOS: Record<TipoDeNegocio, string> = {
+const SIN_CARGADOS: Record<TipoDeChat, string> = {
   ventas: "Cuando cargues tus productos, aquí los muestro con el precio que les pongas.",
   agenda: "Cuando cargues tus servicios, aquí los muestro con su duración y su precio.",
   cobranza: "Cuando cargues tu cartera, aquí muestro el saldo de cada cliente.",
   suscripciones: "Cuando cargues tus planes, aquí los muestro con lo que incluyen.",
+  inmobiliaria: "Cuando cargues tu inventario, aquí muestro los inmuebles con lo que registres de cada uno.",
+  personal: "Cuando conectes tu agenda, aquí te la leo.",
 };
 
 function tarjetaDe(titulo: string, cargados: readonly CargadoDeVistaPrevia[]): MensajeDeVistaPrevia {

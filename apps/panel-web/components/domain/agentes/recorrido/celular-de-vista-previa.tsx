@@ -3,10 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 
-import type { TipoDeNegocio } from "@/lib/onboarding";
 import type { EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
 import { cn } from "@/lib/utils";
-import type { CargadoDeVistaPrevia, FrasePropiaDePrueba } from "@/lib/vista-previa";
+import type { CargadoDeVistaPrevia, FrasePropiaDePrueba, TipoDeChat } from "@/lib/vista-previa";
 
 import { CajaSinEscribir, ChatDeVistaPrevia } from "./vista-previa-whatsapp";
 
@@ -43,7 +42,7 @@ export function CelularDeVistaPrevia({
   pantalla,
   className,
 }: {
-  tipo: TipoDeNegocio | null | undefined;
+  tipo: TipoDeChat | null | undefined;
   estacion?: EstacionDeLaRuta;
   agente: string;
   negocio: string;

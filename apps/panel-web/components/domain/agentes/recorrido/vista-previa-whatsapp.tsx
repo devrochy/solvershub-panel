@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import type { TipoDeNegocio } from "@/lib/onboarding";
 import type { EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
 import { cn } from "@/lib/utils";
 import {
@@ -18,6 +17,7 @@ import {
   type CargadoDeVistaPrevia,
   type FrasePropiaDePrueba,
   type MensajeDeVistaPrevia,
+  type TipoDeChat,
 } from "@/lib/vista-previa";
 
 export type SugerenciaDeVistaPrevia = { id: string; texto: string; activa: boolean; onUsar: () => void };
@@ -145,7 +145,7 @@ export function Cabecera({
  * escribe (el chat es simulado, D-SPEC-52-7): solo se prueba con las frases.
  */
 export function ChatDeVistaPrevia(props: {
-  tipo: TipoDeNegocio;
+  tipo: TipoDeChat;
   estacion: EstacionDeLaRuta;
   agente: string;
   negocio: string;
@@ -175,7 +175,7 @@ function Conversacion({
   frasesPropias = [],
   className,
 }: {
-  tipo: TipoDeNegocio;
+  tipo: TipoDeChat;
   estacion: EstacionDeLaRuta;
   agente: string;
   negocio: string;
