@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   cabecerasSinAsignar,
   cargadosDelTipo,
+  cuantos,
+  LO_DEL_TIPO,
+  tipoDeDatosDe,
   filasConAsignacion,
   leerCsv,
   metodoRecomendado,
@@ -121,5 +124,20 @@ describe("costo y lo cargado", () => {
     ];
     expect(cargadosDelTipo("ventas", registros).map((r) => r.nombre)).toEqual(["Pan"]);
     expect(cargadosDelTipo("agenda", registros).map((r) => r.nombre)).toEqual(["Asesoría"]);
+  });
+  it("Inmobiliaria nombra sus inmuebles, no productos", () => {
+    const registros = [
+      { tipo: "producto", nombre: "Pan", origen: "llm" as const },
+      { tipo: "inmueble", nombre: "Casa en Envigado", origen: "llm" as const },
+    ];
+    expect(cargadosDelTipo("inmobiliaria", registros).map((r) => r.nombre)).toEqual(["Casa en Envigado"]);
+    expect(LO_DEL_TIPO.inmobiliaria.varios).toBe("inmuebles");
+    expect(cuantos("inmobiliaria", 1)).toBe("1 inmueble");
+    expect(cuantos("inmobiliaria", 5)).toBe("5 inmuebles");
+  });
+  it("el tipo de datos sigue a la clave de Inmobiliaria y respeta los demás; Personal no tiene", () => {
+    expect(tipoDeDatosDe("inmobiliaria", null)).toBe("inmobiliaria");
+    expect(tipoDeDatosDe("agenda", "agenda")).toBe("agenda");
+    expect(tipoDeDatosDe("personal", null)).toBeNull();
   });
 });
