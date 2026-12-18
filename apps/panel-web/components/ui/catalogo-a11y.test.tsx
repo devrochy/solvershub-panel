@@ -13,32 +13,59 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+const PIEZAS = GRUPOS.flatMap((g) => g.piezas.map((p) => ({ ...p, grupo: g.titulo })));
+
 /*
- * axe sobre el catálogo entero en un solo `it` tardaba 10–20 s en el runner con cobertura y a
- * veces pasaba de 30 s. Se reparte por grupo del índice, más un `it` con lo que queda fuera de
- * las piezas (índice, cabecera y títulos de grupo): cada nodo del catálogo se revisa una vez,
- * igual que antes, y cada parte cabe en el tiempo por defecto.
+ * Cada `axe.run` recorre el documento entero aunque solo revise una parte: con el catálogo completo montado
+ * (~4.500 nodos) pagaba ~600 ms fijos por corrida con cobertura, y los grupos tardaban 1–4,5 s. En el runner
+ * cargado eso pasaba de 15 s y cortaba el primer test (2026-12-18). Ahora cada pieza se revisa en su propio `it`
+ * con las demás piezas fuera del DOM: la más cara tarda <1 s con cobertura y el archivo, la mitad que antes.
+ *
+ * Lo que se pierde al aislar: las reglas que cruzan piezas (ids duplicados entre dos piezas, `aria-*` que apunta a
+ * otra pieza, orden de títulos). Comparado nodo a nodo el 2026-12-18, aislado y completo dan los mismos 56
+ * hallazgos salvo un `heading-order` moderado en «vistas», que este test no cuenta.
  */
 describe("catálogo: sin violaciones graves de accesibilidad", () => {
   let contenedor: HTMLElement;
+  // Cada pieza con un ancla (comentario) en su sitio, para sacarla y volverla a montar donde estaba.
+  const secciones = new Map<string, { el: HTMLElement; ancla: Comment }>();
 
   beforeAll(() => {
     contenedor = render(<Catalogo />).container;
+    for (const { id } of PIEZAS) {
+      const el = contenedor.querySelector<HTMLElement>(`section[id="${id}"]`);
+      if (!el) continue; // lo reporta su `it`
+      const ancla = document.createComment(`pieza ${id}`);
+      el.before(ancla);
+      secciones.set(id, { el, ancla });
+    }
   });
-  afterAll(cleanup);
 
-  const pieza = (id: string) => {
-    const el = contenedor.querySelector<HTMLElement>(`section[id="${id}"]`);
-    expect(el, `la pieza «${id}» del índice no está en el catálogo`).toBeTruthy();
-    return el as HTMLElement;
+  /*
+   * Deja montadas solo las piezas pedidas. Fija el estado completo (no restaura después): así, si un test se corta
+   * con su corrida aún viva, el siguiente no depende de lo que aquel dejó. Va dentro del turno de axe (`preparar`).
+   */
+  const montarSolo = (ids: readonly string[] | "todas") => () => {
+    for (const [id, { el, ancla }] of secciones) {
+      const montar = ids === "todas" || ids.includes(id);
+      if (montar && !el.isConnected) ancla.after(el);
+      if (!montar && el.isConnected) el.remove();
+    }
   };
 
-  it.each(GRUPOS)("grupo $titulo", async (grupo) => {
-    expect(await violacionesGraves({ include: grupo.piezas.map((p) => pieza(p.id)) })).toEqual([]);
+  afterAll(() => {
+    montarSolo("todas")();
+    cleanup();
   });
 
+  it.each(PIEZAS)("$grupo › $titulo", async ({ id }) => {
+    const pieza = secciones.get(id);
+    expect(pieza, `la pieza «${id}» del índice no está en el catálogo`).toBeTruthy();
+    expect(await violacionesGraves(pieza!.el, { preparar: montarSolo([id]) })).toEqual([]);
+  });
+
+  // Lo que queda fuera de las piezas, también sin ellas montadas (2,4 s → 0,3 s con cobertura, mismos hallazgos).
   it("índice, cabecera y títulos de grupo", async () => {
-    const piezas = GRUPOS.flatMap((g) => g.piezas.map((p) => pieza(p.id)));
-    expect(await violacionesGraves({ include: [contenedor], exclude: piezas })).toEqual([]);
+    expect(await violacionesGraves(contenedor, { preparar: montarSolo([]) })).toEqual([]);
   });
 });

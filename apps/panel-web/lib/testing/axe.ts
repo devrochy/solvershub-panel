@@ -1,6 +1,22 @@
 import axe from "axe-core";
 
 /**
+ * axe no admite dos corridas a la vez («Axe is already running»). Si un test pasa de su timeout, vitest sigue con
+ * el siguiente, pero la corrida del cortado sigue viva: sin esta cola, todos los `violacionesGraves` que vienen
+ * detrás en el mismo archivo caían en cadena (catalogo-a11y, 2026-12-18). Cada llamada espera a que termine la
+ * anterior, haya fallado o no.
+ */
+let cola: Promise<unknown> = Promise.resolve();
+
+export interface OpcionesDeRevision {
+  /**
+   * Se ejecuta en el turno de esta revisión, justo antes de axe: para dejar el DOM como lo necesita (p. ej. montar
+   * solo las piezas que se revisan). Al ir en la cola, no pisa el DOM de una corrida anterior que siga viva.
+   */
+  preparar?: () => void;
+}
+
+/**
  * Violaciones de accesibilidad graves (`serious` o `critical`) de un fragmento del DOM,
  * en un formato legible para el mensaje del test (HU-UI-04).
  *
@@ -10,7 +26,19 @@ import axe from "axe-core";
  *
  * Acepta un contexto de axe (`include`/`exclude`) para revisar una página grande por partes.
  */
-export async function violacionesGraves(contenedor: Element | axe.ElementContext): Promise<string[]> {
+export function violacionesGraves(
+  contenedor: Element | axe.ElementContext,
+  { preparar }: OpcionesDeRevision = {},
+): Promise<string[]> {
+  const turno = cola.then(async () => {
+    preparar?.();
+    return revisar(contenedor);
+  });
+  cola = turno.catch(() => undefined);
+  return turno;
+}
+
+async function revisar(contenedor: Element | axe.ElementContext): Promise<string[]> {
   const resultado = await axe.run(contenedor, {
     resultTypes: ["violations"],
     rules: {
