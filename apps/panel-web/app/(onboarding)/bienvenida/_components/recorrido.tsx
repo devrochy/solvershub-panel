@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useRouter } from "next/navigation";
 
 import { ResultadoConPlan } from "@/components/domain/aviso-limite-de-plan";
+import { tipoDeChatDe } from "@/lib/vista-previa";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
 import { MarcoDeBienvenida } from "@/components/domain/agentes/recorrido/marco-de-bienvenida";
 import { textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
@@ -24,7 +25,6 @@ import {
   estadoDesdeIdentidad,
   fraseDelTipo,
   pasoDeCinco,
-  tipoDeNegocioDe,
   type EstadoDelAsistente,
   type Recorrido,
   type TipoDeAgente,
@@ -282,7 +282,7 @@ function Asistente({
         estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
         celular={
           <CelularDeVistaPrevia
-            tipo={tipoDeNegocioDe(tipo?.id)}
+            tipo={tipoDeChatDe(tipo?.id)}
             estacion="negocio"
             // Sin nombre, el chat dice «Hola, soy tu agente» (no «Tu agente», que es para el inicio de frase).
             agente={nombre}
