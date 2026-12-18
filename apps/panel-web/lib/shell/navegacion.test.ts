@@ -26,6 +26,8 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   ["/cobranza/reportes", "pack_cobranza:reportes", false],
   ["/cobranza/monitoreo", "pack_cobranza:monitoreo", false], ["/cobranza/reglas", "pack_cobranza:reglas", false],
   ["/cobranza/auditoria", "pack_cobranza:auditoria", false], ["/comercio", "pack_commerce", false],
+  // HU-COB-11: gestores en campo; mismo permiso que la Ruta del día.
+  ["/cobranza/en-campo", "pack_cobranza:carteras", false],
   ["/comercio/productos", "pack_commerce", false], ["/comercio/categorias", "pack_commerce", false],
   ["/comercio/promociones", "pack_commerce", false], ["/comercio/pedidos", "pack_commerce", false],
   // HU-CAL-08: Agenda es una sola vista; las rutas viejas (`/calendario/citas|tipos|horario|bloqueos`)
@@ -242,7 +244,7 @@ describe("navegación del shell (HU-DS-04)", () => {
   it("Seguridad es del negocio: sale de Cobranza y se ve con sus propias secciones (HU-ACC-04)", () => {
     const cobranza = pestanasPara("/cobranza/gestores", grupos);
     expect(cobranza.subgrupos.map((s) => s.label)).toEqual(["Resumen", "Carteras", "Actividad", "Equipo", "Asistente"]);
-    expect(cobranza.pestanas.map((p) => p.label)).toEqual(["Gestores", "Auditoría"]);
+    expect(cobranza.pestanas.map((p) => p.label)).toEqual(["Gestores", "En campo", "Auditoría"]);
     const sesion = (permisos: Record<string, string>) => ({ permisos, esMaster: false, negocioId: "t" });
     const soloAlertas = gruposVisibles({ access_alerts: "read" });
     expect(puedeVerRuta("/seguridad/alertas", sesion({ access_alerts: "read" }))).toBe(true);
