@@ -28,6 +28,13 @@ export const PLUGIN_STATUS: StatusMap = {
   detected: { label: "Disponible", variant: "neutral" },
 };
 
+/** Gestor en campo (HU-COB-11). */
+export const EN_CAMPO_STATUS: StatusMap = {
+  en_linea: { label: "En línea", variant: "success" },
+  sin_senal: { label: "Sin señal", variant: "warning" },
+  sin_jornada: { label: "Sin jornada", variant: "neutral" },
+};
+
 export const TENANT_STATUS: StatusMap = {
   active: { label: "Activo", variant: "success" },
   suspended: { label: "Suspendido", variant: "warning" },

@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map } from "leaflet";
 
+import { COLOR_ESTADO, ETIQUETA_ESTADO, iniciales, type GestorEnElMapa } from "@/lib/cobranza/en-campo";
 import { colorDeTrayecto, type ParadaDelMapa } from "@/lib/cobranza/mapa-ruta";
 import { cn } from "@/lib/utils";
 
@@ -12,16 +13,19 @@ type Punto = { lat: number; lng: number };
 
 /**
  * Mapa de la ruta del día (Leaflet + OpenStreetMap): paradas numeradas en el orden del plan, un color por
- * trayecto y, si existe, el recorrido real del gestor en línea punteada (HU-COB-04, SPEC-56).
+ * trayecto y, si existe, el recorrido real del gestor en línea punteada (HU-COB-04, SPEC-56). Con la
+ * jornada abierta, el pin del gestor en su última posición (HU-COB-11).
  */
 export function MapaRuta({
   paradas,
   recorridoReal,
+  gestor,
   alto = 360,
   className,
 }: {
   paradas: ParadaDelMapa[];
   recorridoReal?: Punto[];
+  gestor?: GestorEnElMapa | null;
   alto?: number;
   className?: string;
 }) {
@@ -67,6 +71,16 @@ export function MapaRuta({
           L.polyline(linea, { color: "#334155", weight: 3, dashArray: "6 6" }).addTo(mapa);
           todos.push(...linea);
         }
+        if (gestor) {
+          const icono = L.divIcon({
+            className: "",
+            html: `<span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9999px;background:${COLOR_ESTADO[gestor.estado]};color:#fff;font:600 12px/1 system-ui;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.55)">${iniciales(gestor.nombre).replace(/[&<>"']/g, "")}</span>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+          });
+          L.marker([gestor.lat, gestor.lng], { icon: icono, zIndexOffset: 1000, title: `${gestor.nombre}: ${ETIQUETA_ESTADO[gestor.estado]}` }).addTo(mapa);
+          todos.push([gestor.lat, gestor.lng]);
+        }
         if (todos.length > 0) mapa.fitBounds(L.latLngBounds(todos), { padding: [24, 24], maxZoom: 16 });
         else mapa.setView([4.65, -74.1], 11);
         setListo(true);
@@ -79,7 +93,7 @@ export function MapaRuta({
       cancelado = true;
       mapa?.remove();
     };
-  }, [paradas, recorridoReal]);
+  }, [paradas, recorridoReal, gestor]);
 
   if (error) {
     return (

@@ -10893,9 +10893,29 @@ export interface paths {
         };
         /**
          * Get Route
-         * @description Clientes del día (mora desc), el último plan con sus trayectos y el recorrido real de hoy.
+         * @description Clientes del día (mora desc), el último plan con sus trayectos, el recorrido de hoy y el gestor en campo.
          */
         get: operations["get_route_api_v1_pack_cobranza_portfolios__cartera_id__route_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/cobranza/collectors/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Collectors Live
+         * @description Gestores activos con su última posición de hoy y su estado (HU-COB-11). Lo sondea el panel.
+         */
+        get: operations["collectors_live_api_v1_pack_cobranza_collectors_live_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -14986,6 +15006,34 @@ export interface components {
              * @default
              */
             password: string;
+        };
+        /**
+         * CollectorLive
+         * @description Gestor en campo (HU-COB-11): su última posición de hoy y el estado que se deduce de ella.
+         */
+        CollectorLive: {
+            /**
+             * Gestor Id
+             * Format: uuid
+             */
+            gestor_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Cartera Id */
+            cartera_id?: string | null;
+            /** Cartera Nombre */
+            cartera_nombre?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Reportado En */
+            reportado_en?: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_linea" | "sin_senal" | "sin_jornada";
         };
         /** CollectorPermissions */
         CollectorPermissions: {
@@ -26453,6 +26501,7 @@ export interface components {
             clientes: components["schemas"]["RouteClient"][];
             plan: components["schemas"]["RoutePlan"] | null;
             real?: components["schemas"]["RouteReal"] | null;
+            gestor?: components["schemas"]["CollectorLive"] | null;
         };
         /** RoutePlan */
         RoutePlan: {
@@ -55214,6 +55263,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RouteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collectors_live_api_v1_pack_cobranza_collectors_live_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectorLive"][];
                 };
             };
             /** @description Validation Error */

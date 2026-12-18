@@ -120,6 +120,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
       },
       {
+        source: "/cobranza/en-campo",
+        headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
+      },
+      {
         source: "/inmobiliario/captaciones/:id",
         headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
       },

@@ -25,13 +25,14 @@ const imgSrc = (csp: string | undefined) => csp?.split(";").map((p) => p.trim())
 describe("CSP de las páginas con mapa", () => {
   it.each([
     "/cobranza/carteras/eadfce97-1e66-4425-ae97-0d65c9deda5a/ruta",
+    "/cobranza/en-campo",
     "/inmobiliario/captaciones/123",
     "/inmobiliario/inventario/123",
   ])("%s deja cargar los mosaicos de OpenStreetMap", async (ruta) => {
     expect(imgSrc(await cspDe(ruta))).toBe(`img-src 'self' data: blob: ${MOSAICOS}`);
   });
 
-  it.each(["/cobranza/carteras/abc", "/cobranza/carteras/abc/caja", "/agenda"])(
+  it.each(["/cobranza/carteras/abc", "/cobranza/carteras/abc/caja", "/cobranza/gestores", "/agenda"])(
     "%s sigue solo con imágenes propias",
     async (ruta) => {
       expect(imgSrc(await cspDe(ruta))).toBe("img-src 'self' data: blob:");
