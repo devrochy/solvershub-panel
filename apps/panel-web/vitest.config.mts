@@ -14,7 +14,13 @@ export default defineConfig({
     env: { NEXT_PUBLIC_XMAS_DOODLE: "off" },
     // Las fichas con muchas pestañas tardan 2–3 s aisladas; con cobertura y la suite en paralelo en el runner
     // self-hosted pasaban de los 5 s por defecto (agentes-conocimiento, ayuda-pagina, qa/pantallas en main y PRs).
-    testTimeout: 15_000,
+    // Con 15 s volvían a cortarse: /ayuda con axe sobre la página entera tardó 16,5 s (3 s en local) y el `beforeAll`
+    // del catálogo, que monta el catálogo entero, pasó de los 10 s de hook (2026-12-08 a 2026-12-18). El tope solo
+    // cuenta cuando un test se cuelga: los que pasan no tardan más.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
+    // `findBy*`/`waitFor` con más espera que el segundo por defecto (ver el archivo).
+    setupFiles: ["./lib/testing/setup.ts"],
     // Cobertura (HU-UI-04): `npm run test:coverage`. El CI la publica como artefacto.
     coverage: {
       provider: "v8",
