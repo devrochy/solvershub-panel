@@ -767,12 +767,12 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     expect((screen.getByRole("switch", { name: "Ofrecer recoger en tienda" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("«Lo justo» viene elegido con «Recomendado»; «Completo» sube los ajustables y «Usar lo recomendado» los devuelve", () => {
+  it("«Lo justo» viene elegido sin etiqueta; «Completo» sube los ajustables y no hay «Usar lo recomendado»", () => {
     abrir({ pasoInicial: "datos-cliente" });
     const cuanto = screen.getByRole("radiogroup", { name: "Cuánto pregunta" });
     const justo = within(cuanto).getByRole("radio", { name: /Lo justo/ }) as HTMLInputElement;
     expect(justo.checked).toBe(true);
-    expect(justo.closest("label")?.textContent).toContain("Recomendado");
+    expect(justo.closest("label")?.textContent).not.toContain("Recomendado");
     expect(nivelDe("Correo")).toBe("recomendado");
     expect(nivelDe("Notas del pedido")).toBe("no_pedir");
 
@@ -780,14 +780,12 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     expect(nivelDe("Nombre")).toBe("requerido");
     expect(nivelDe("Correo")).toBe("requerido");
     expect(nivelDe("Notas del pedido")).toBe("requerido");
-    expect(screen.getByText(/2 cambios/)).toBeTruthy();
     expect(enLaBarra("Datos del cliente")).toContain("con cambios");
+    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /Usar lo recomendado/ }));
+    fireEvent.click(within(cuanto).getByRole("radio", { name: /Lo justo/ }));
     expect(nivelDe("Correo")).toBe("recomendado");
     expect(nivelDe("Notas del pedido")).toBe("no_pedir");
-    expect(justo.checked).toBe(true);
-    expect(screen.queryByRole("button", { name: /Usar lo recomendado/ })).toBeNull();
   });
 
   it("los pisos técnicos no bajan con «Lo mínimo» y dicen para qué se necesitan", () => {

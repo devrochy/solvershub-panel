@@ -107,7 +107,6 @@ describe("DatosDelAgente", () => {
           onHerramientas={vi.fn()}
           onMetodo={vi.fn()}
           onCuantoPregunta={vi.fn()}
-          onUsarRecomendado={vi.fn()}
           comoPaso
         />
       </div>,
@@ -116,8 +115,7 @@ describe("DatosDelAgente", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Ventas" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 3, name: "Tipos de pedido" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 4, name: /Crear un pedido/ })).toBeTruthy();
-    // El fixture trae «Dirección» ajustada: la barra lo cuenta frente a lo recomendado.
-    expect(screen.getByText(/1 cambio/)).toBeTruthy();
+    expect(screen.queryByText(/Usar lo recomendado/)).toBeNull();
     // Todo es requerido por defecto: ningún nivel de «Cuánto pregunta» separa nada, así que no se ofrece.
     expect(screen.queryByRole("radiogroup", { name: "Cuánto pregunta" })).toBeNull();
     expect(await violacionesGraves(container)).toEqual([]);

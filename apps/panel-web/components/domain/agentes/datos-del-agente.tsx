@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { Ban, Check, CircleAlert, ClipboardList, Hand, Lock, MessageSquareText, UserRound } from "lucide-react";
 
-import { BarraRecomendado } from "@/components/domain/agentes/recorrido/barra-recomendado";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
@@ -12,9 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   agruparPorModulo,
   cambiosDeAccion,
-  cambiosFrenteAPorDefecto,
   CUANTO_PREGUNTA,
-  CUANTO_PREGUNTA_RECOMENDADO,
   cuantoPreguntaActual,
   estaAjustada,
   METODOS_ENTREGA,
@@ -41,7 +38,7 @@ const ICONO_DE_CUANTO: Record<CuantoPregunta, ReactNode> = {
 
 /**
  * Ícono de cada nivel de un dato (HU-AOS-85). El nivel «Recomendado» lleva su ícono; la etiqueta
- * «Recomendado» de «Cuánto pregunta» es otra cosa (el valor por defecto) y va como insignia.
+ *
  */
 const ICONO_DE_NIVEL: Record<NivelDato, ReactNode> = {
   requerido: <CircleAlert aria-hidden className="h-3.5 w-3.5" />,
@@ -74,7 +71,6 @@ export function DatosDelAgente({
   onMetodo,
   onGuardar,
   onCuantoPregunta,
-  onUsarRecomendado,
   comoPaso = false,
   errorDeMetodos,
 }: {
@@ -93,8 +89,6 @@ export function DatosDelAgente({
   onGuardar?: () => void;
   /** Elige «Lo mínimo», «Lo justo» o «Completo» para todas las operaciones. */
   onCuantoPregunta?: (nivel: CuantoPregunta) => void;
-  /** «Usar lo recomendado»: todos los datos a su valor por defecto. */
-  onUsarRecomendado?: () => void;
   comoPaso?: boolean;
   /** Error de «Tipos de pedido» (por ejemplo, ninguno encendido). */
   errorDeMetodos?: string;
@@ -105,7 +99,6 @@ export function DatosDelAgente({
   const bloqueado = !puedeEditar || guardando;
   const opciones = opcionesDeCuantoPregunta(politica);
   const cuanto = cuantoPreguntaActual(politica, estado);
-  const cambiosFrenteAlRecomendado = cambiosFrenteAPorDefecto(politica, estado);
   // Títulos: el paso trae su pregunta (h2); como sección, la sección ya tiene su h3.
   const Modulo = comoPaso ? "h3" : "h4";
   const Bloque = comoPaso ? "h3" : "h4";
@@ -115,10 +108,6 @@ export function DatosDelAgente({
         Elige, para cada operación de este agente, qué datos son imprescindibles, cuáles conviene pedir y cuáles no
         hace falta pedir. Se aplica a las próximas conversaciones de este agente, sin publicar una versión nueva.
       </p>
-
-      {grupos.length > 0 && puedeEditar && onUsarRecomendado && (
-        <BarraRecomendado cambios={cambiosFrenteAlRecomendado} onUsar={onUsarRecomendado} />
-      )}
 
       {opciones.length > 1 && onCuantoPregunta && (
         <GrupoDeOpciones
@@ -138,7 +127,6 @@ export function DatosDelAgente({
               ayuda={resumenDeCuantoPregunta(politica, nivel.id)}
               icono={ICONO_DE_CUANTO[nivel.id]}
               baldosa
-              etiqueta={nivel.id === CUANTO_PREGUNTA_RECOMENDADO ? "Recomendado" : undefined}
               deshabilitada={bloqueado}
             />
           ))}
