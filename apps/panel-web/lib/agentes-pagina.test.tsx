@@ -311,6 +311,32 @@ describe("ficha del agente (HU-UX-09)", () => {
     expect(await violacionesGraves(container)).toEqual([]);
   }, 15_000);
 
+  it("Lo que sabe: si el agente ofrece transferencia, la ficha no avisa que «Comprobar transferencia» está apagada (la activa el servidor al publicar)", async () => {
+    base();
+    const contraEntrega = { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false };
+    const transferencia = { id: "tr", kind: "transferencia", nombre: "Cuenta de prueba", enabled: true, is_default: false, position: 1, instructions: "", config: { entity: "Banco de prueba" }, tiene_qr: false };
+    Object.assign(respuestas, {
+      [`/pack/pack_knowledge/agents/${ID}/documents`]: [],
+      [`/admin/agents/${ID}/skills`]: { items: [], total: 0, page: 1, has_more: false },
+      "/admin/agent-superpowers": {
+        items: [
+          { id: "pack_commerce.comprobar_transferencia", version: "1.0.0", skill: "pack_commerce", title: "Comprobar transferencia", description: "", phrases: ["a", "b", "c"] },
+        ],
+        total: 1,
+        page: 1,
+        page_size: 100,
+        has_more: false,
+      },
+      "/admin/plugins": [{ id: "pack_commerce", display_name: "Comercio" }],
+      "/pack/payments/types": { items: [contraEntrega, transferencia], kinds: [], uso: { usados: 1, tope: 8 } },
+      [`/pack/commerce/agents/${ID}/payment-types`]: { personalizada: false, items: [contraEntrega, transferencia] },
+    });
+    await abrir(ID, { tab: "sabe" });
+    // El borrador no declara «Comprobar transferencia», pero el servidor la activará: no hay nada que «revisar».
+    expect(screen.queryByText(/está apagada/)).toBeNull();
+    expect(document.querySelector('[data-automatico="pack_commerce.comprobar_transferencia"]')?.textContent).toContain("Activo");
+  }, 15_000);
+
   it("?tab=probar abre el cajón de prueba por la conexión principal del agente", async () => {
     base();
     await abrir(ID, { tab: "probar" });
