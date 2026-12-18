@@ -40,6 +40,11 @@ const CSP_FOTOS_DE_PRODUCTOS = CSP.replace("img-src 'self' data: blob:", "img-sr
 // (tiles de OpenStreetMap). Son imágenes: no ejecutan código.
 const CSP_FICHA_CLIENTE = CSP.replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https: http:");
 
+// Páginas con mapa (Leaflet): solo se suman los mosaicos de OpenStreetMap. Sin esto el mapa
+// dibuja pines y líneas sobre un fondo gris (Ruta del día de Cobranza, fichas de Inmobiliario).
+const MOSAICOS_OSM = "https://*.tile.openstreetmap.org";
+const CSP_MAPAS = CSP.replace("img-src 'self' data: blob:", `img-src 'self' data: blob: ${MOSAICOS_OSM}`);
+
 // Adjunto de un reporte de cliente servido por el BFF (SPEC-54, HU-FB-06): la bandeja lo muestra en un
 // iframe del mismo origen (vista previa del PDF). El archivo no ejecuta nada: sin scripts ni recursos.
 const CSP_ADJUNTO_DE_REPORTE = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'";
@@ -109,6 +114,18 @@ const nextConfig: NextConfig = {
       {
         source: "/configuracion",
         headers: [{ key: "Content-Security-Policy", value: CSP_FICHA_CLIENTE }],
+      },
+      {
+        source: "/cobranza/carteras/:id/ruta",
+        headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
+      },
+      {
+        source: "/inmobiliario/captaciones/:id",
+        headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
+      },
+      {
+        source: "/inmobiliario/inventario/:id",
+        headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
       },
       {
         source: "/reportes/:id",
