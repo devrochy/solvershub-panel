@@ -64,7 +64,11 @@ describe("quién ofrece «Aceptó recibir promociones» (D-SPEC-33-9)", () => {
   ] as const)("sin registro: %s", async (_nombre, me, visible) => {
     fetchMock.mockResolvedValue(responde(sinRegistro));
     montar(esPropietarioOPlataforma(me));
-    expect(await screen.findByText("Sin consentimiento")).toBeTruthy();
+    // «Sin consentimiento» se pinta también antes de que lleguen los datos (es el estado por defecto): se espera algo
+    // que solo sale con los datos cargados. Sin esto, con el runner cargado el botón aún no estaba (2026-12-05).
+    if (visible) expect(await screen.findByRole("button", ACEPTO)).toBeTruthy();
+    else expect(await screen.findByText(AVISO_SOLO_PROPIETARIO)).toBeTruthy();
+    expect(screen.getByText("Sin consentimiento")).toBeTruthy();
     expect(Boolean(screen.queryByRole("button", ACEPTO))).toBe(visible);
     expect(Boolean(screen.queryByText(AVISO_SOLO_PROPIETARIO))).toBe(!visible);
   });
@@ -72,7 +76,8 @@ describe("quién ofrece «Aceptó recibir promociones» (D-SPEC-33-9)", () => {
   it("sin la prop, por defecto no se ofrece (cerrado ante la duda)", async () => {
     fetchMock.mockResolvedValue(responde(sinRegistro));
     montar();
-    expect(await screen.findByText("Sin consentimiento")).toBeTruthy();
+    // Con los datos cargados (el aviso solo sale con ellos): antes miraba el botón antes del fetch y pasaba sin probar.
+    expect(await screen.findByText(AVISO_SOLO_PROPIETARIO)).toBeTruthy();
     expect(screen.queryByRole("button", ACEPTO)).toBeNull();
   });
 

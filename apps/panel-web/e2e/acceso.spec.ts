@@ -24,9 +24,9 @@ test("el login no tiene problemas graves de accesibilidad", async ({ page }) => 
   // La portada entra con animaciones de opacidad (`sh-acceso-sube`, hasta ~1,9 s con sus retrasos). Si axe mide a
   // mitad de camino, el texto aún semitransparente da `color-contrast` (falló así en 4 runs entre el 11 y el 18 de
   // dic., en los dos intentos de Playwright). Se mide el estado final, el que ve la persona.
-  // Solo las finitas: una infinita (un spinner) nunca termina y colgaría el test.
+  // Solo las finitas: una infinita (un spinner) nunca termina y colgaría el test. `allSettled`: una cancelada rechaza.
   await page.evaluate(() =>
-    Promise.all(
+    Promise.allSettled(
       document
         .getAnimations()
         .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
