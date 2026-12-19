@@ -2,7 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { CLAVE, USUARIO } from "./api-falsa.mjs";
 
-type ResultadoAxe = { violations: { id: string; impact: string | null; help: string }[] };
+type ResultadoAxe = {
+  violations: { id: string; impact: string | null; help: string; nodes: { target: string[] }[] }[];
+};
 
 async function entrar(page: Page, usuario: string, clave: string) {
   await page.goto("/login");
@@ -19,12 +21,24 @@ test("sin sesión, la wiki manda al login y recuerda a dónde volver", async ({ 
 
 test("el login no tiene problemas graves de accesibilidad", async ({ page }) => {
   await page.goto("/login");
+  // La portada entra con animaciones de opacidad (`sh-acceso-sube`, hasta ~1,9 s con sus retrasos). Si axe mide a
+  // mitad de camino, el texto aún semitransparente da `color-contrast` (falló así en 4 runs entre el 11 y el 18 de
+  // dic., en los dos intentos de Playwright). Se mide el estado final, el que ve la persona.
+  // Solo las finitas: una infinita (un spinner) nunca termina y colgaría el test. `allSettled`: una cancelada rechaza.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
   const resultado = await page.evaluate(
     () => (window as unknown as { axe: { run: () => Promise<ResultadoAxe> } }).axe.run(),
   );
   const graves = resultado.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(graves.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  expect(graves.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 });
 
 test("con credenciales erróneas muestra el motivo y no entra", async ({ page, context }) => {
