@@ -198,13 +198,13 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Listo" }));
   }
 
-  it("es la estación 1 de 5, con dos preguntas y sin «Recomendado»: Agenda, «Tomás» con ideas y el guion en avanzadas", async () => {
+  it("es la estación 1 de 3 (Agenda no pasa por Cobros ni Datos para probar), con dos preguntas y sin «Recomendado»: Agenda, «Tomás» con ideas y el guion en avanzadas", async () => {
     const { container } = abrir();
-    expect(screen.getAllByText("Paso 1 de 5 · Tipo").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Paso 1 de 3 · Tipo").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { level: 1, name: "Nuevo agente" })).toBeTruthy();
     expect(screen.getByText("Dos preguntas.")).toBeTruthy();
     const ruta = screen.getByRole("navigation", { name: "Pasos para crear el agente" });
-    for (const estacion of ["Tipo", "Habilidades", "Datos del cliente", "Datos para probar", "Revisar y publicar"]) {
+    for (const estacion of ["Tipo", "Datos del cliente", "Revisar y publicar"]) {
       expect(ruta.textContent).toContain(estacion);
     }
     // Dos preguntas, sin la del negocio.

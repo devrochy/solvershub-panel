@@ -114,7 +114,7 @@ export function useDatosParaProbar({
 }: {
   agenteId: string;
   tipo: TipoDeDatos | null;
-  /** Se pide a la API solo al llegar a la estación (y una vez). */
+  /** Mientras sea `false` no se pide nada a la API; al pasar a `true`, una vez. */
   activo: boolean;
   sinEnlaces?: boolean;
   /** Lo cargado, para el celular y el resumen de la estación 5. */
@@ -329,6 +329,8 @@ export function useDatosParaProbar({
   if (!disponible) {
     return {
       listo: false,
+      // Mientras llega la respuesta: lo que se le anunció a cada tipo (`estacionesDelTipo`).
+      hayQueElegir: tipo === "ventas",
       preguntas: [] as PreguntaDeLaLista[],
       abierta: 0,
       onAbrir: setAbierta,
@@ -717,6 +719,8 @@ export function useDatosParaProbar({
 
   return {
     listo: true,
+    /** Hay alguna forma de cargar datos además de «Lo hago después». */
+    hayQueElegir: disponible.metodos.length > 1,
     preguntas,
     abierta: enLista,
     onAbrir: setAbierta,

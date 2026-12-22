@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 import { FeedbackProviders } from "@/components/ui/providers";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -40,7 +40,9 @@ vi.mock("next/navigation", () => ({
 
 // El chat de prueba pide su historial al montar: aquí basta con saber por qué conexión se abrió.
 vi.mock("@/app/(app)/asistente/_components/chat-prueba", () => ({
-  ChatPrueba: ({ conexionId }: { conexionId?: string }) => <div data-testid="chat">{conexionId}</div>,
+  ChatPrueba: ({ conexionId, agenteId }: { conexionId?: string; agenteId?: string }) => (
+    <div data-testid="chat">{conexionId ?? agenteId}</div>
+  ),
 }));
 
 type Pagina = (props: {
@@ -337,10 +339,12 @@ describe("ficha del agente (HU-UX-09)", () => {
     expect(document.querySelector('[data-automatico="pack_commerce.comprobar_transferencia"]')?.textContent).toContain("Activo");
   }, 15_000);
 
-  it("?tab=probar abre el cajón de prueba por la conexión principal del agente", async () => {
+  it("?tab=probar abre el cajón hablándole al agente; la prueba por la conexión queda como segunda opción", async () => {
     base();
     await abrir(ID, { tab: "probar" });
     expect(screen.getByRole("dialog", { name: "Probar a Ventas" })).toBeTruthy();
+    expect(screen.getByTestId("chat").textContent).toBe(ID);
+    fireEvent.click(screen.getByRole("button", { name: /^Como en/ }));
     expect(screen.getByTestId("chat").textContent).toBe("test-conn-1");
   });
 

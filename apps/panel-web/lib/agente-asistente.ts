@@ -1,5 +1,5 @@
 import type { AgentOverviewItem, AgentTemplate } from "@/lib/api/types";
-import type { TipoDeNegocio } from "@/lib/onboarding";
+import { TIPOS_DE_AGENTE, type TipoDeAgente, type TipoDeNegocio } from "@/lib/onboarding";
 import { nombreSugeridoDelTipo } from "@/lib/ruta-de-lanzamiento";
 
 /**
@@ -92,9 +92,14 @@ export function tipoDeLaPlantilla(key: string | null | undefined): TipoDeNegocio
   return key && TIPOS.has(key as TipoDeNegocio) ? (key as TipoDeNegocio) : null;
 }
 
-/** El nombre sugerido de una plantilla: el primero del tipo («Tomás» en Agenda) o, si no es uno de los 4, su nombre. */
+/** El tipo de agente de una plantilla (los 4 de negocio, Inmobiliaria y Asistente personal), o `null` si es otra. */
+export function tipoDeAgenteDe(key: string | null | undefined): TipoDeAgente | null {
+  return TIPOS_DE_AGENTE.find((t) => t.id === key)?.id ?? null;
+}
+
+/** El nombre sugerido de una plantilla: el primero del tipo («Tomás» en Agenda) o, si no es un tipo conocido, su nombre. */
 export function nombreSugeridoDe(plantilla: AgentTemplate): string {
-  const tipo = tipoDeLaPlantilla(plantilla.key);
+  const tipo = tipoDeAgenteDe(plantilla.key);
   return tipo ? nombreSugeridoDelTipo(tipo) : plantilla.name;
 }
 

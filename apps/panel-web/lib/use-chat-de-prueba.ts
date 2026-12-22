@@ -5,7 +5,20 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import type { InteractivoLeido } from "@/lib/playground-opciones";
 
 /** Un turno del chat de prueba: lo del cliente (`user`) o lo del agente (`assistant`). */
-export type TurnoDePrueba = { role?: string; text?: string; content?: string; interactivo?: InteractivoLeido; simulado?: boolean };
+export type TurnoDePrueba = { role?: string; text?: string; content?: string; interactivo?: InteractivoLeido; simulado?: boolean; sinRespuesta?: boolean };
+
+/** Lo que ve el dueño cuando falla el servicio: nunca «Error 500». Lo que explica la API (límites, permisos) se muestra tal cual. */
+export const SIN_RESPUESTA_AHORA = "No pudimos responder en este momento. Vuelve a intentarlo.";
+
+export function errorDeLaPrueba(status: number | undefined, mensaje: string | undefined): string {
+  if (!status || status >= 500 || !mensaje || /^error\s*\d+/i.test(mensaje)) return SIN_RESPUESTA_AHORA;
+  return mensaje;
+}
+
+/** Los mensajes del cliente que el agente sí contestó: un error no cuenta como prueba. */
+export function mensajesContestados(turnos: readonly TurnoDePrueba[]): number {
+  return turnos.filter((t) => t.role === "user" && !t.sinRespuesta).length;
+}
 
 export function textoDelTurno(t: TurnoDePrueba): string {
   return t.text ?? t.content ?? JSON.stringify(t);
@@ -86,7 +99,11 @@ export function useChatDePrueba({
       | { text?: string; image_url?: string | null; escalated?: boolean; simulado?: boolean; error?: string }
       | undefined;
     if (!res?.ok) {
-      setEstado({ loading: false, error: json?.error ?? "No se pudo procesar el mensaje." });
+      setEstado({ loading: false, error: errorDeLaPrueba(res?.status, json?.error) });
+      setTurnos((previos) => {
+        const i = previos.findLastIndex((t) => t.role === "user" && t.text === limpio);
+        return previos.map((t, j) => (j === i ? { ...t, sinRespuesta: true } : t));
+      });
       return false;
     }
     setEstado({ loading: false });

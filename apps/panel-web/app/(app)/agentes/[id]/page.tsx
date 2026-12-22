@@ -470,6 +470,7 @@ export default async function AgentePage({
             {tieneConexiones(agente) && (
               <ProbarAgente
                 nombre={agente.name}
+                agenteId={puedeEditar && agente.id && agente.kind === "specialist" && !archivado ? agente.id : undefined}
                 conexiones={filasDeConexiones}
                 inicial={conexionParaProbar(filasDeConexiones, filtros.conexion)}
                 asignarHref={asignarHref}

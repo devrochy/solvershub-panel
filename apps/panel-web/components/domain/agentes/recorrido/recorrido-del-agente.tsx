@@ -174,7 +174,7 @@ export function RecorridoDelAgente({
             conCelular ? "xl:grid-cols-[minmax(0,1fr)_clamp(560px,47vw,760px)]" : !ruta && vistaPrevia && "lg:grid-cols-[minmax(0,1fr)_21rem]",
           )}
         >
-          <div className={cn("flex min-w-0 flex-col pb-6", ruta ? "mx-auto w-full max-w-[60rem] gap-6" : "gap-8")}>
+          <div className={cn("flex min-w-0 flex-col", conCelular ? "pb-20 xl:pb-6" : "pb-6", ruta ? "mx-auto w-full max-w-[60rem] gap-6" : "gap-8")}>
             {ruta ? (
               <div className="flex flex-col gap-2">
                 <p className="hidden text-sm font-semibold text-link md:block">{eyebrow}</p>
@@ -207,6 +207,7 @@ export function RecorridoDelAgente({
           dentroDelPanel && "-bottom-6 -mb-6 md:-bottom-8 md:-mb-8",
         )}
       >
+        {conCelular && <BurbujaDePrueba conAviso={avisoEnLaBurbuja}>{celular}</BurbujaDePrueba>}
         {!ruta && vistaPrevia && <HojaDeVistaPrevia {...vistaPrevia} className="lg:hidden" />}
         <footer className="flex items-center justify-between gap-2 border-t border-border-soft bg-surface px-4 py-3 sm:gap-3 md:px-6">
           <div className="shrink-0">
@@ -257,7 +258,6 @@ export function RecorridoDelAgente({
           </div>
         </footer>
       </div>
-      {conCelular && <BurbujaDePrueba conAviso={avisoEnLaBurbuja}>{celular}</BurbujaDePrueba>}
     </div>
   );
 }

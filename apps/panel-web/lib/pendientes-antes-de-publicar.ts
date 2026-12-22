@@ -8,7 +8,9 @@
  *   ADR-0155, decisión del dueño 2026-12-11, opción B).
  * - **Opcional**: lo demás (los requisitos de las habilidades y las formas de pago a medias). Solo avisa.
  *
- * HU-UX-35: es el único lugar que detalla lo ámbar; el semáforo «Listo para responder» ya no lo repite.
+ * Es el único lugar que lo dice (dueño, 2026-12-22: avisos limpios y sin repetir): el semáforo «Listo para responder»
+ * se retiró. Lo que el agente necesita para su propio trabajo (el horario o los tipos de cita en Agenda, los productos en Ventas) va marcado como
+ * `necesario`: no bloquea «Publicar», pero la línea lo dice y la lista sale abierta.
  */
 import type { Requirement } from "@/lib/api/types";
 import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
@@ -24,6 +26,8 @@ export interface PendienteDePublicar {
   ajuste?: AjusteDelPendiente;
   /** Si no, a dónde lleva «Configurar» (se abre en otra pestaña para no perder el recorrido). */
   href?: string;
+  /** Sin esto el agente responde, pero no puede hacer su trabajo principal. */
+  necesario?: boolean;
 }
 
 export interface PendientesDePublicar {
@@ -37,6 +41,15 @@ export function pendientesAntesDePublicar(
   requisitos: readonly Requirement[],
   formas: FormasDePago | null,
   elegidas: Partial<Record<Metodo, boolean>>,
+  {
+    conDatos = false,
+    propias = new Set(),
+  }: {
+    /** Ya cargó datos: «Carga tu catálogo» y parecidos dejan de ser un pendiente. */
+    conDatos?: boolean;
+    /** Las habilidades de este tipo de agente; las demás (Agenda en Inmobiliaria) son complementos. */
+    propias?: ReadonlySet<string>;
+  } = {},
 ): PendientesDePublicar {
   const obligatorios: PendienteDePublicar[] = [];
   const enLinea = formas?.forms.find((f) => f.method === "pago_en_linea");
@@ -48,13 +61,18 @@ export function pendientesAntesDePublicar(
       ajuste: "pagos",
     });
   }
-  const opcionales = requisitos.map((r): PendienteDePublicar => {
+  const sinPagoEnLinea = formas !== null && !(elegidas.pago_en_linea ?? enLinea?.enabled);
+  const vigentes = requisitos.filter(
+    (r) => !(conDatos && r.kind === "sin_contenido") && !(sinPagoEnLinea && r.skill === "pack_payments"),
+  );
+  const opcionales = vigentes.map((r): PendienteDePublicar => {
     const copia = copiaDelRequisito(r);
     const deLosPagos = copia.href === RUTA_DE_PAGOS;
     return {
       id: `${r.skill}-${r.kind}`,
       titulo: copia.titulo,
       descripcion: copia.descripcion,
+      ...(propias.has(r.skill) ? { necesario: true } : {}),
       ...(deLosPagos ? { ajuste: "pagos" as const } : { href: copia.href }),
     };
   });
@@ -67,6 +85,13 @@ export function pendientesAntesDePublicar(
     opcionales.push({ id: `forma-${f.method}`, titulo: f.label, descripcion: f.falta, ajuste: "pagos" });
   }
   return { obligatorios, opcionales };
+}
+
+/** La línea del aviso: lo obligatorio manda, luego lo necesario; lo opcional solo invita, sin tono de alarma. */
+export function textoDePendientes(obligatorios: number, opcionales: number, necesarioPara?: string): string {
+  if (obligatorios > 0) return `Antes de publicar: ${obligatorios === 1 ? "falta 1 cosa" : `faltan ${obligatorios} cosas`}`;
+  if (necesarioPara) return `Completa esto para que ${necesarioPara} pueda hacer su trabajo`;
+  return `Puedes completar ${opcionales} ${opcionales === 1 ? "cosa" : "cosas"} después`;
 }
 
 /** «Publicar necesita 1 cosa obligatoria» / «… 2 cosas obligatorias». */

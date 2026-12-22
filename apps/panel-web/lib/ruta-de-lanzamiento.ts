@@ -6,7 +6,7 @@
  * Las estaciones son nuevas constantes: la bienvenida y Nuevo agente las adoptan en HU-UX-25 y HU-AOS-86.
  */
 
-import { NOMBRE_AGENTE_MAX, NOMBRE_SUGERIDO_DE_LA_BIENVENIDA, TIPOS_DE_NEGOCIO, type TipoDeNegocio } from "@/lib/onboarding";
+import { NOMBRE_AGENTE_MAX, NOMBRE_SUGERIDO_DE_LA_BIENVENIDA, TIPOS_DE_AGENTE, type TipoDeAgente } from "@/lib/onboarding";
 
 /** Las estaciones de las dos rutas. «tipo» (Nuevo agente) y «negocio» (bienvenida) son la estación 1. */
 export type EstacionDeLaRuta = "negocio" | "tipo" | "habilidades" | "datos-cliente" | "datos-probar" | "revisar";
@@ -14,17 +14,34 @@ export type EstacionDeLaRuta = "negocio" | "tipo" | "habilidades" | "datos-clien
 export type Estacion = { id: EstacionDeLaRuta; titulo: string; corto?: string };
 
 const COMUNES: readonly Estacion[] = [
-  { id: "habilidades", titulo: "Habilidades" },
+  { id: "habilidades", titulo: "Cobros" },
   { id: "datos-cliente", titulo: "Datos del cliente" },
   { id: "datos-probar", titulo: "Datos para probar" },
   { id: "revisar", titulo: "Revisar y publicar" },
 ];
 
-/** Bienvenida: 1 Tu negocio · 2 Habilidades · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
+/** Bienvenida: 1 Tu negocio · 2 Cobros · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
 export const ESTACIONES_DE_LA_BIENVENIDA: readonly Estacion[] = [{ id: "negocio", titulo: "Tu negocio" }, ...COMUNES];
 
-/** Nuevo agente: 1 Tipo · 2 Habilidades · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
+/** Nuevo agente: 1 Tipo · 2 Cobros · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
 export const ESTACIONES_DE_NUEVO_AGENTE: readonly Estacion[] = [{ id: "tipo", titulo: "Tipo" }, ...COMUNES];
+
+/** Lo que no aplica a cada tipo: una estación sin nada que decidir no se muestra (dueño, 2026-12-22).
+ * «Datos para probar» solo se anuncia en Ventas: fuera del entorno de pruebas la API solo carga productos. Si aquí hay
+ * otra forma de cargar, el editor la suma al abrir. */
+const SIN_NADA_QUE_DECIDIR: Record<TipoDeAgente, readonly EstacionDeLaRuta[]> = {
+  ventas: [],
+  agenda: ["habilidades", "datos-probar"],
+  cobranza: ["habilidades", "datos-probar"],
+  suscripciones: ["habilidades", "datos-probar"],
+  inmobiliaria: ["habilidades", "datos-cliente", "datos-probar"],
+  personal: ["habilidades", "datos-cliente", "datos-probar"],
+};
+
+/** Las estaciones que verá este tipo de agente, antes de crearlo. Sin tipo elegido, todas. */
+export function estacionesDelTipo(estaciones: readonly Estacion[], tipo: TipoDeAgente | null): readonly Estacion[] {
+  return tipo ? estaciones.filter((e) => !SIN_NADA_QUE_DECIDIR[tipo].includes(e.id)) : estaciones;
+}
 
 /** El número de la estación (1 a 5), igual en las dos rutas. */
 export function numeroDeEstacion(estacion: EstacionDeLaRuta): number {
@@ -74,14 +91,16 @@ export function textoDeCambios(cuantos: number): string {
 export { NOMBRE_SUGERIDO_DE_LA_BIENVENIDA };
 
 /** Nombres por tipo para Nuevo agente: el primero es el sugerido («Tomás» en Agenda, como en `rn1`). */
-const NOMBRES_DE_NUEVO_AGENTE: Record<TipoDeNegocio, readonly string[]> = {
+const NOMBRES_DE_NUEVO_AGENTE: Record<TipoDeAgente, readonly string[]> = {
   ventas: ["Laura", "Sofía", "Mateo"],
   agenda: ["Tomás", "Sofía", "Mateo"],
   cobranza: ["Clara", "Nico", "Sofía"],
   suscripciones: ["Alma", "Leo", "Sofía"],
+  inmobiliaria: ["Valentina", "Camila", "Andrés"],
+  personal: ["Nora", "Alma", "Max"],
 };
 
-export function nombreSugeridoDelTipo(tipo: TipoDeNegocio): string {
+export function nombreSugeridoDelTipo(tipo: TipoDeAgente): string {
   return NOMBRES_DE_NUEVO_AGENTE[tipo][0];
 }
 
@@ -89,8 +108,8 @@ export function nombreSugeridoDelTipo(tipo: TipoDeNegocio): string {
  * Ideas de nombre: el sugerido primero y luego las del tipo, sin repetir y sin nombres de función
  * («Agenda», «Cobros», «Planes») que no suenan a persona. Hasta `cuantas`.
  */
-export function ideasDeNombre(sugerido: string, tipo: TipoDeNegocio | null, cuantas = 4): string[] {
-  const delTipo = tipo ? [...NOMBRES_DE_NUEVO_AGENTE[tipo], ...(TIPOS_DE_NEGOCIO.find((t) => t.id === tipo)?.nombres ?? [])] : [];
+export function ideasDeNombre(sugerido: string, tipo: TipoDeAgente | null, cuantas = 4): string[] {
+  const delTipo = tipo ? [...NOMBRES_DE_NUEVO_AGENTE[tipo], ...(TIPOS_DE_AGENTE.find((t) => t.id === tipo)?.nombres ?? [])] : [];
   const funciones = new Set(["Agenda", "Cobros", "Planes"]);
   const todas = [sugerido, ...delTipo].map((n) => n.trim()).filter((n) => n && !funciones.has(n));
   return [...new Set(todas)].slice(0, cuantas);

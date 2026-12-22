@@ -16,6 +16,8 @@ const TIPOS: [string, string, string][] = [
   ["prestamo", "préstamo", "préstamos"],
   ["suscripcion", "suscripción", "suscripciones"],
   ["cargo", "cargo", "cargos"],
+  ["plan", "plan", "planes"],
+  ["inmueble", "inmueble", "inmuebles"],
 ];
 
 export type ModuloDatosDePrueba = "ventas" | "agenda" | "cobranza" | "suscripciones";

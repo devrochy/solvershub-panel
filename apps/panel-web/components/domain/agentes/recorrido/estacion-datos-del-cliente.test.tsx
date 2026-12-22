@@ -142,10 +142,9 @@ function abrir(props: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {
   );
 }
 
-const listo = () => fireEvent.click(screen.getByRole("button", { name: "Listo" }));
 const titulos = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 const entrega = (nombre: RegExp) => screen.getByRole("checkbox", { name: nombre }) as HTMLInputElement;
-const seguir = () => screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }) as HTMLButtonElement;
+const seguir = () => screen.getByRole("button", { name: /^Guardar y seguir/ }) as HTMLButtonElement;
 const cuerpoDelPut = () => {
   const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/datos-cliente"));
   return put ? JSON.parse(put[1].body) : null;
@@ -194,7 +193,6 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
     // Correo de la entrega a domicilio (el primero) a «Siempre».
     fireEvent.click(within(within(d).getAllByRole("group", { name: "Correo: cuándo lo pide" })[0]).getByRole("button", { name: "Siempre" }));
     fireEvent.click(within(within(d).getAllByRole("group", { name: "Correo: cuándo lo pide" })[1]).getByRole("button", { name: "Si se puede" }));
-    listo();
     fireEvent.click(seguir());
     await waitFor(() => expect(cuerpoDelPut()).not.toBeNull());
     expect(cuerpoDelPut()).toEqual({
@@ -217,7 +215,6 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
     expect(within(within(d).getAllByRole("group", { name: "Correo: cuándo lo pide" })[0]).getByRole("button", { name: "Si se puede" }).getAttribute("aria-pressed")).toBe("true");
     // Apagada, se guarda igual con su ajuste.
     fireEvent.click(entrega(/A domicilio/));
-    listo();
     fireEvent.click(seguir());
     await waitFor(() => expect(cuerpoDelPut()).not.toBeNull());
     expect(cuerpoDelPut()).toEqual({
@@ -240,7 +237,6 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
     const d = avanzadas();
     expect((within(d).getByRole("radio", { name: /Sí, que lo recuerde/ }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(within(d).getByRole("radio", { name: /No por ahora/ }));
-    listo();
     fireEvent.click(seguir());
     // La API ya traía false: no se llama a `PUT /datos-cliente`.
     await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(0));
@@ -249,7 +245,6 @@ describe("Estación 3 · Datos del cliente por tipo de entrega (HU-UX-29, HU-UX-
 
   it("con «Recuerda» en Sí (por defecto) se guarda herramientas_del_agente=true aunque la API traiga false", async () => {
     abrir({ agente: { ...agente, key: "agenda", name: "Tomás" }, datosCliente: DE_AGENDA });
-    listo();
     fireEvent.click(seguir());
     await waitFor(() => expect(cuerpoDelPut()).not.toBeNull());
     expect(cuerpoDelPut().herramientas_del_agente).toBe(true);

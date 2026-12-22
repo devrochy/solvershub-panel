@@ -320,7 +320,7 @@ const ENTREGA_POR_ACCION = new Map(
  */
 export const NIVELES_EN_LA_RUTA: { id: NivelDato; etiqueta: string; ayuda: string }[] = [
   { id: "requerido", etiqueta: "Siempre", ayuda: "Lo pide antes de seguir." },
-  { id: "recomendado", etiqueta: "Si se puede", ayuda: "Lo pide, pero no frena la venta." },
+  { id: "recomendado", etiqueta: "Si se puede", ayuda: "Lo pide, pero sigue aunque no lo den." },
   { id: "no_pedir", etiqueta: "No", ayuda: "No lo pide." },
 ];
 

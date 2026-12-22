@@ -18,8 +18,8 @@ import { FRASES_DE_PRUEBA, type TipoDeNegocio } from "@/lib/onboarding";
 
 import type { PreguntaDeLaLista } from "./pregunta-del-recorrido";
 
-/** La línea de «Opciones avanzadas» de la estación 5 (decisión del dueño, 2026-11-27): solo el nivel de IA. */
-export const AVANZADAS_DE_REVISAR = "El nivel de IA con que responde.";
+/** La línea de «Opciones avanzadas» de la estación 5 (dueño, 2026-11-27 y 2026-12-22): el horario, que antes iba en Habilidades, y el nivel de IA. */
+export const AVANZADAS_DE_REVISAR = "Horario y nivel de IA con que responde.";
 
 /** «Escribe aquí para probar a Laura»: el aviso del celular en la última prueba (tablero `E5S`). */
 export function avisoDeLaPrueba(nombre: string): string {
@@ -110,6 +110,8 @@ export type CanalesDeLaRevision =
       elegidas: readonly string[];
       /** HU-PERS-09: un asistente personal solo atiende en una conexión restringida. */
       personal?: boolean;
+      /** Cobranza: el chat web no confirma quién escribe, así que no puede decirle su saldo. */
+      necesitaSaberQuienEscribe?: boolean;
       alternar: (id: string, activo: boolean) => void;
       /** Sin chat web en el negocio: lo enciende (cerrado al público, sin dominios) y vuelve a cargar los canales. */
       encenderChatWeb?: () => void;
@@ -194,7 +196,7 @@ export function preguntasDeRevisar({
       ),
     };
   } else {
-    const { destinos, destinosError, elegidas, alternar, error, personal = false, encenderChatWeb, encendiendoChatWeb } = canales;
+    const { destinos, destinosError, elegidas, alternar, error, personal = false, necesitaSaberQuienEscribe = false, encenderChatWeb, encendiendoChatWeb } = canales;
     const sinRestringida = sinConexionRestringida(destinos, personal);
     const elegidosVisibles = destinos.filter((d) => elegidas.includes(d.connection_id)).map(nombreDeLaConexion);
     const conWhatsApp = destinos.some((d) => d.channel === "whatsapp");
@@ -242,6 +244,8 @@ export function preguntasDeRevisar({
                           </>
                         )}
                       </>
+                    ) : d.covers_skills && d.channel === "web" && necesitaSaberQuienEscribe ? (
+                      "Por aquí no sabe quién escribe: responde dudas, pero no da saldos. Para cobrar, usa WhatsApp."
                     ) : d.covers_skills ? (
                       d.label ? (
                         canalLabel(d.channel)

@@ -2,12 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { formasDesde } from "@/lib/formas-de-pago";
 import {
-  AVANZADAS_DE_HABILIDADES,
-  bajadaDeHabilidades,
+  bajadaDeCobros,
   elegidasDe,
   formasCambiaron,
   lineaDelHorario,
-  tituloDeLasFrases,
 } from "@/lib/habilidades-de-la-ruta";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import { lugarDeLaRuta } from "@/lib/requisitos-de-agente";
@@ -22,16 +20,9 @@ const FORMAS = formasDesde(
 );
 
 describe("estación 2 de la ruta (HU-UX-28)", () => {
-  it("la línea de «Opciones avanzadas» ya no nombra las tools HTTP", () => {
-    expect(AVANZADAS_DE_HABILIDADES).toBe("Frases, acciones, límites por acción y horario.");
-  });
-
-  it("la pregunta de frases y la bajada siguen al tipo y al número de preguntas", () => {
-    expect(tituloDeLasFrases("agenda")).toBe("¿Así te piden una cita?");
-    expect(tituloDeLasFrases("ventas")).toBe("¿Así te escriben tus clientes?");
-    expect(tituloDeLasFrases(null)).toBe("¿Así te escriben tus clientes?");
-    expect(bajadaDeHabilidades(1)).toBe("Una pregunta. Lo técnico queda para después.");
-    expect(bajadaDeHabilidades(2)).toBe("Dos preguntas. Lo técnico queda para después.");
+  it("la bajada dice cuántas preguntas quedan", () => {
+    expect(bajadaDeCobros(1)).toBe("Una pregunta. Lo demás ya lo sabe hacer.");
+    expect(bajadaDeCobros(2)).toBe("Dos preguntas. Lo demás ya lo sabe hacer.");
   });
 
   it("el horario: el propio si lo tiene, si no el del negocio, y sin API el de Configuración", () => {
