@@ -94,6 +94,9 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
 
   const nombre = nombresDeHabilidades(plugins.ok ? plugins.data : []);
   const puedeEditar = me.ok && puedeEditarConfiguracion(me.data);
+  // `payment-types` responde para cualquier agente si el negocio tiene Comercio, pero solo Ventas usa esa selección:
+  // en los demás tipos la pregunta no cambiaría nada.
+  const esDeVentas = superpoderes.data.items.some((p) => p.skill === "pack_commerce");
   // El modelo solo lo ve el master (ADR-0210 §5); al gestor la API ya lo manda vacío.
   const efectivo = me.ok && me.data.role === "master" && modelos.data.effective_model
     ? {
@@ -119,7 +122,8 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
       datosClienteError: datosCliente.ok ? undefined : datosCliente.error,
       puedeEditarDatos: puedeEditar,
       avisoDeDatos: aviso.ok ? aviso.data : null,
-      formasDePago: tiposDePago.ok && seleccion.ok ? formasDeSeleccion(tiposDePago.data.items, seleccion.data) : null,
+      formasDePago: esDeVentas && tiposDePago.ok && seleccion.ok ? formasDeSeleccion(tiposDePago.data.items, seleccion.data) : null,
+      errorDeFormasDePago: esDeVentas && !(tiposDePago.ok && seleccion.ok),
       horarioDelAgente: horario.ok ? horario.data : null,
       reglasDelAgente: reglas.ok ? reglas.data : null,
       toolsHttpDelAgente: toolsHttp.ok ? toolsHttp.data : null,

@@ -14,7 +14,6 @@ import { crearYDejarListo } from "@/lib/onboarding-agente";
 import {
   ESTADO_INICIAL,
   PARTES_DEL_PASO_1,
-  PASOS,
   PASOS_DEL_NEGOCIO,
   TIPO_RECOMENDADO,
   TIPOS_DE_AGENTE,
@@ -29,7 +28,7 @@ import {
   type Recorrido,
   type TipoDeAgente,
 } from "@/lib/onboarding";
-import { ESTACIONES_DE_LA_BIENVENIDA } from "@/lib/ruta-de-lanzamiento";
+import { ESTACIONES_DE_LA_BIENVENIDA, estacionesDelTipo, numeroDeEstacion } from "@/lib/ruta-de-lanzamiento";
 
 import { PasoNegocio, totalDePreguntas } from "./paso-negocio";
 import { SeguirDespues } from "./seguir-despues";
@@ -245,23 +244,25 @@ function Asistente({
         return;
       }
     }
-    // Al salir de la estación 1 nace el agente y queda listo para probar; sigue «Habilidades».
+    // Al salir de la estación 1 nace el agente y queda listo para probar; sigue su primera estación.
     const creado = await crearYDejarListo(estado, recorrido.agente_id ?? null);
     if (!creado.ok) {
       setOcupado(false);
       setError(creado);
       return;
     }
-    // Sigue en «Habilidades», o donde iba si volvió desde una estación posterior («Cambiar nombre», «Editar»).
+    // Sigue en la primera estación, o donde iba si volvió desde una estación posterior («Cambiar nombre», «Editar»).
     await post<Recorrido>("/api/onboarding/avanzar", { paso: destino });
     router.push(`/bienvenida/agente/${creado.agenteId}`);
   }
 
-  // La estación a la que se sigue: «Habilidades», o donde iba si volvió desde una posterior.
+  // La estación a la que se sigue: la primera del agente, o donde iba si volvió desde una posterior.
   const destino = Math.max(PASOS_DEL_NEGOCIO + 1, pasoDeCinco(recorrido));
   const nombre = estado.nombreDelAgente.trim();
   const negocio = estado.negocio.trim();
   const tipo = TIPOS_DE_AGENTE.find((t) => t.id === estado.tipo);
+  const estaciones = estacionesDelTipo(ESTACIONES_DE_LA_BIENVENIDA, estado.tipo);
+  const proxima = estaciones.find((e) => numeroDeEstacion(e.id) >= destino) ?? estaciones[estaciones.length - 1];
 
   // Cuántas preguntas faltan va en el pie; el chat simulado, en el celular (D-SPEC-49-4). Mientras falten, no se crea.
   // Cada tipo trae su guion; si se cambia el tipo a uno con menos preguntas, no quedan «negativas».
@@ -272,13 +273,13 @@ function Asistente({
     <MarcoDeBienvenida extremo={<SeguirDespues nombreDelAgente={nombre} guardar={guardarAlSalir} ocupado={ocupado} />}>
       <RecorridoDelAgente
         disposicion="ruta"
-        pasos={ESTACIONES_DE_LA_BIENVENIDA}
+        pasos={estaciones}
         actual="negocio"
         modo="en-orden"
         etiquetaDePasos="Estaciones de la bienvenida"
         pregunta="Arma a tu primer agente"
         bajada={`${total === 2 ? "Dos" : "Tres"} preguntas.`}
-        queSigue={error ? "Completa lo que falta arriba para seguir." : `Sigue: ${PASOS[destino - 1].corto}.`}
+        queSigue={error ? "Completa lo que falta arriba para seguir." : `Sigue: ${proxima.titulo}.`}
         estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
         celular={
           <CelularDeVistaPrevia

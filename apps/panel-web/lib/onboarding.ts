@@ -22,7 +22,7 @@ export const TOTAL_PASOS = 5;
 
 export const PASOS = [
   { id: "negocio", titulo: "Cuéntanos de tu negocio", corto: "Tu negocio" },
-  { id: "habilidades", titulo: "¿Qué sabe hacer tu agente?", corto: "Habilidades" },
+  { id: "habilidades", titulo: "¿Cómo cobra tu agente?", corto: "Cobros" },
   { id: "datos-cliente", titulo: "¿Qué datos pide tu agente?", corto: "Datos del cliente" },
   { id: "conocimiento", titulo: "Datos para probar", corto: "Datos para probar" },
   { id: "probar", titulo: "Revisar y publicar", corto: "Revisar y publicar" },
@@ -58,7 +58,7 @@ export function pasoDeCinco(recorrido: Pick<Recorrido, "paso" | "total_pasos">):
   return Math.min(paso, TOTAL_PASOS);
 }
 
-/** La estación del editor con la que se retoma: antes de la 2 se empieza por «Habilidades». */
+/** La estación del editor con la que se retoma: antes de la 2 se empieza por la primera que tenga algo que decidir. */
 export function pasoDelEditorEnLaBienvenida(recorrido: Pick<Recorrido, "paso" | "total_pasos">): PasoDelEditorEnLaBienvenida {
   const paso = Math.max(pasoDeCinco(recorrido), PASOS_DEL_NEGOCIO + 1);
   return PASOS[paso - 1].id as PasoDelEditorEnLaBienvenida;

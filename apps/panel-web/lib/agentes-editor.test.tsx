@@ -8,6 +8,7 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import { AvisoAlSalir } from "@/lib/cambios-sin-guardar";
 import type { AgentDetail, LlmModelCatalog, PublishTarget, Superpower } from "@/lib/api/types";
 import type { AgenteDatos } from "@/lib/datos-cliente";
+import { formasDesde } from "@/lib/formas-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
 
 import {
@@ -32,6 +33,12 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push }),
 }));
+
+/** Con formas de pago la ruta tiene las 5 estaciones; sin ellas, «Cobros» no sale. */
+const FORMAS = formasDesde(
+  [{ id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false }],
+  ["ce"],
+);
 
 const PEDIDO: Superpower = {
   id: "pack_commerce.consultar_catalogo",
@@ -381,17 +388,17 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
   it("al crear (HU-AOS-86) son las estaciones 2 a 5 de 5, en orden, con «Guardar y seguir» y sin «Guardar cambios»", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ lockVersion: 2, content: BASE }), { status: 200 }));
     // Un enlace viejo con `?paso=voz` arranca igual en la primera estación del editor.
-    abrir({ modo: "crear", pasoInicial: "voz" });
+    abrir({ formasDePago: FORMAS, modo: "crear", pasoInicial: "voz" });
     expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull();
-    expect(screen.getAllByText("Paso 2 de 5 · Habilidades").length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { level: 1, name: "¿Qué sabe hacer Ventas?" })).toBeTruthy();
+    expect(screen.getAllByText("Paso 2 de 5 · Cobros").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1, name: "¿Cómo cobra Ventas?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Atrás/ }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("link", { name: "Terminar después" }).getAttribute("href")).toBe(`/agentes/${agente.id}`);
     // «Datos del cliente» ya no es sección de Habilidades: es la estación 3.
     expect(screen.queryByRole("heading", { level: 3, name: "Datos del cliente" })).toBeNull();
     expect(screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ })).toBeTruthy();
     cleanup();
-    abrir({ modo: "crear", pasoInicial: "conocimiento" });
+    abrir({ formasDePago: FORMAS, modo: "crear", pasoInicial: "conocimiento" });
     expect(screen.getAllByText("Paso 4 de 5 · Datos para probar").length).toBeGreaterThan(0);
     // En la creación este paso es solo «Datos para probar»: sin memoria.
     expect(screen.queryByText(/Lo que sabe del cliente/)).toBeNull();
@@ -404,12 +411,11 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
   it("la estación 5 resume lo hecho con «Cambiar» y «Guardar como borrador» no publica", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ lockVersion: 2, content: BASE }), { status: 200 }));
     push.mockReset();
-    abrir({ modo: "crear", pasoInicial: "probar", destinos: [conexionDeCrear] });
+    abrir({ formasDePago: FORMAS, modo: "crear", pasoInicial: "probar", destinos: [conexionDeCrear] });
     expect(screen.getByRole("heading", { level: 1, name: "Revisa y publica a Ventas" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /Listo para responder|le falta algo|Todavía no puede responder/ })).toBeTruthy();
     const resumen = screen.getByRole("list", { name: "Lo que ya está listo" });
     expect(within(resumen).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      expect.stringContaining("Habilidades"),
+      expect.stringContaining("Cobros"),
       expect.stringContaining("Datos del cliente"),
       expect.stringContaining("Datos para probar"),
     ]);
@@ -419,7 +425,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     fireEvent.click(within(resumen).getByRole("button", { name: "Cambiar Datos del cliente" }));
     expect(screen.getAllByText("Paso 3 de 5 · Datos del cliente").length).toBeGreaterThan(0);
     cleanup();
-    abrir({ modo: "crear", pasoInicial: "probar", destinos: [conexionDeCrear] });
+    abrir({ formasDePago: FORMAS, modo: "crear", pasoInicial: "probar", destinos: [conexionDeCrear] });
     fireEvent.click(screen.getByRole("button", { name: "Guardar como borrador" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith(`/agentes/${agente.id}`));
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/publish"))).toBe(false);
@@ -487,10 +493,10 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
       }
       return new Response(JSON.stringify({ lockVersion: 2, content: BASE }), { status: 200 });
     });
-    abrir({ modo: "crear", pasoInicial: "probar", destinos: [conexionDeCrear], modelos: { ...modelos, min_phrases: 1 } });
+    abrir({ formasDePago: FORMAS, modo: "crear", pasoInicial: "probar", destinos: [conexionDeCrear], modelos: { ...modelos, min_phrases: 1 } });
     responderLaEstacion5();
     fireEvent.click(screen.getByRole("button", { name: "Publicar a Ventas" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Ventas quedó publicado" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Publicaste a Ventas" })).toBeTruthy();
     expect(fetchMock.mock.calls.some(([u]) => u === "/api/agent-editor/activate")).toBe(false);
   });
 
@@ -519,9 +525,9 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
       terminar,
       terminando: false,
     };
-    abrir({ modo: "bienvenida", pasoInicial: "habilidades", bienvenida });
-    expect(screen.getAllByText("Paso 2 de 5 · Habilidades").length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { level: 1, name: "¿Qué sabe hacer Ventas?" })).toBeTruthy();
+    abrir({ formasDePago: FORMAS, modo: "bienvenida", pasoInicial: "habilidades", bienvenida });
+    expect(screen.getAllByText("Paso 2 de 5 · Cobros").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1, name: "¿Cómo cobra Ventas?" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull();
     expect(screen.getByRole("button", { name: "Seguir después" })).toBeTruthy();
     // El logo arriba y el celular a la derecha con el chat simulado (HU-UX-26); «Tu negocio» se retoma desde el
@@ -536,7 +542,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     expect(volverA).toHaveBeenCalledTimes(2);
 
     cleanup();
-    abrir({ modo: "bienvenida", pasoInicial: "conocimiento", bienvenida });
+    abrir({ formasDePago: FORMAS, modo: "bienvenida", pasoInicial: "conocimiento", bienvenida });
     expect(screen.getAllByText("Paso 4 de 5 · Datos para probar").length).toBeGreaterThan(0);
     fireEvent.click(await screen.findByRole("button", { name: "Listo" }));
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Revisar y publicar/ }));
@@ -576,7 +582,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Revisar y publicar/ }));
     await waitFor(() => expect(avanzar).toHaveBeenCalledWith(5));
     expect(prepararPrueba).toHaveBeenCalled();
-    expect(screen.getAllByText("Paso 5 de 5 · Revisar y publicar").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Paso 4 de 4 · Revisar y publicar").length).toBeGreaterThan(0);
   });
 
   it("en la bienvenida «Publicar a {nombre}» espera la prueba por la conexión y «Cambiar» vuelve a cada estación", () => {
@@ -595,7 +601,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
       terminar,
       terminando: false,
     };
-    abrir({ modo: "bienvenida", pasoInicial: "probar", bienvenida: { ...bienvenida, conexionDePrueba: "c-1" } });
+    abrir({ formasDePago: FORMAS, modo: "bienvenida", pasoInicial: "probar", bienvenida: { ...bienvenida, conexionDePrueba: "c-1" } });
     expect((screen.getByRole("button", { name: "Publicar a Ventas" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole("heading", { level: 1, name: "Revisa y publica a Ventas" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
@@ -609,7 +615,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     expect(screen.getAllByText("Paso 3 de 5 · Datos del cliente").length).toBeGreaterThan(0);
 
     cleanup();
-    abrir({ modo: "bienvenida", pasoInicial: "probar", bienvenida: { ...bienvenida, conexionDePrueba: "c-1", probado: true } });
+    abrir({ formasDePago: FORMAS, modo: "bienvenida", pasoInicial: "probar", bienvenida: { ...bienvenida, conexionDePrueba: "c-1", probado: true } });
     const publicar = screen.getByRole("button", { name: "Publicar a Ventas" }) as HTMLButtonElement;
     expect(publicar.disabled).toBe(true);
     responderLaEstacion5();
@@ -809,12 +815,11 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
 
   it("al crear (HU-AOS-86) es la estación 3: «Guardar y seguir: Datos para probar» guarda política, herramientas y métodos", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));
-    abrir({ modo: "crear", pasoInicial: "datos-cliente" });
+    abrir({ formasDePago: FORMAS, modo: "crear", pasoInicial: "datos-cliente" });
     expect(screen.getAllByText("Paso 3 de 5 · Datos del cliente").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Guardar datos del cliente" })).toBeNull();
-    // HU-UX-29: una pregunta a la vez; «Guardar y seguir» espera a que estén todas respondidas.
+    // Una sola pregunta, ya respondida con lo que trae: se sigue sin «Listo».
     // HU-UX-34: «Recuerda» (en Sí por defecto en agentes nuevos) va en «Opciones avanzadas».
-    fireEvent.click(screen.getByRole("button", { name: "Listo" }));
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }));
     await waitFor(() => expect(screen.getAllByText("Paso 4 de 5 · Datos para probar").length).toBeGreaterThan(0));
     const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/datos-cliente"));
@@ -826,7 +831,9 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
   });
 
   it("en la bienvenida (HU-UX-25) es la estación 3: guarda política, herramientas y métodos y deja el recorrido en el paso 4 de 5", async () => {
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));
+    fetchMock.mockImplementation(async (url: string) =>
+      new Response(JSON.stringify(String(url).endsWith("/importar-datos") ? { disponible: true, plantilla: { id: "productos", titulo: "Productos", ayuda: "", columna_clave: "sku", columnas: [], importa_fotos: false } } : {}), { status: 200 }),
+    );
     const avanzar = vi.fn();
     const bienvenida = {
       pasosDelNegocio: [{ id: "negocio-negocio", titulo: "Tu negocio" }],
@@ -840,7 +847,7 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
       terminar: vi.fn(async () => {}),
       terminando: false,
     };
-    const { container } = abrir({ modo: "bienvenida", pasoInicial: "datos-cliente", bienvenida });
+    const { container } = abrir({ formasDePago: FORMAS, modo: "bienvenida", pasoInicial: "datos-cliente", bienvenida });
     expect(screen.getAllByText("Paso 3 de 5 · Datos del cliente").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { level: 1, name: "¿Qué datos pide Laura?" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Guardar datos del cliente" })).toBeNull();
@@ -849,7 +856,6 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     expect(await violacionesGraves(container)).toEqual([]);
     // HU-UX-29: el correo, de «Si se puede» a «Siempre».
     fireEvent.click(within(screen.getByRole("group", { name: "Correo: cuándo lo pide" })).getByRole("button", { name: "Siempre" }));
-    fireEvent.click(screen.getByRole("button", { name: "Listo" }));
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }));
     await waitFor(() => expect(avanzar).toHaveBeenCalledWith(4));
     const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/datos-cliente"));

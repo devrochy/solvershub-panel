@@ -10,19 +10,26 @@ import { Select } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import type { ConexionDelAgente } from "@/lib/agentes-ficha";
 
+/** La opción que le habla directo al agente, sin pasar por la recepción de una conexión. */
+const SOLO_EL_AGENTE = "agente";
+
 /**
- * «Probar» de la ficha del agente (HU-UX-09, AGT-10): un botón que abre el chat de prueba en un
- * cajón, por una conexión donde está el agente. Responde la versión ACTIVA de esa conexión y es su
- * Coordinador quien elige qué agente contesta, igual que con un cliente: el borrador no entra.
+ * «Probar» de la ficha del agente (HU-UX-09, AGT-10): un botón que abre el chat de prueba en un cajón. «Probar a
+ * Clara» le habla a Clara: con `agenteId` abre con ella y lo último que se le guardó (HU-AOS-72). La prueba por una
+ * conexión queda como segunda opción: responde la versión ACTIVA y la recepción elige qué agente contesta, igual que
+ * con un cliente. Sin `agenteId` (quien solo puede ver, el Coordinador) la prueba va por la conexión, como antes.
  */
 export function ProbarAgente({
   nombre,
+  agenteId,
   conexiones,
   inicial,
   asignarHref,
   abierto = false,
 }: {
   nombre: string;
+  /** El agente especialista que se prueba solo, si el usuario puede editarlo. */
+  agenteId?: string;
   conexiones: ConexionDelAgente[];
   /** La conexión con la que abre: la principal donde atiende, si no la primera. */
   inicial: ConexionDelAgente | null;
@@ -30,8 +37,13 @@ export function ProbarAgente({
   /** `?tab=probar` (enlaces de antes): abre con el cajón abierto. */
   abierto?: boolean;
 }) {
-  const [elegida, setElegida] = useState(inicial?.id ?? "");
-  const conexion = conexiones.find((c) => c.id === elegida) ?? inicial;
+  const [elegida, setElegida] = useState(agenteId ? SOLO_EL_AGENTE : (inicial?.id ?? ""));
+  const solo = Boolean(agenteId) && elegida === SOLO_EL_AGENTE;
+  const conexion = solo ? null : (conexiones.find((c) => c.id === elegida) ?? inicial);
+  const opciones = [
+    ...(agenteId ? [{ value: SOLO_EL_AGENTE, label: `Solo ${nombre}` }] : []),
+    ...conexiones.map((c) => ({ value: c.id, label: agenteId ? `Como en ${c.label}` : c.label })),
+  ];
   return (
     <Sheet defaultOpen={abierto}>
       <SheetTrigger asChild>
@@ -42,13 +54,15 @@ export function ProbarAgente({
       <SheetContent
         title={`Probar a ${nombre}`}
         description={
-          conexion
+          solo
+            ? `Responde ${nombre} con lo último que guardaste. No se envía nada ni se crean datos reales.`
+            : conexion
             ? "Escribe como lo haría un cliente. Responde lo que está publicado en la conexión; no se envía nada por el canal ni se crea data real (las acciones se simulan)."
             : undefined
         }
         className="sm:max-w-xl"
       >
-        {!conexion ? (
+        {!conexion && !solo ? (
           <div role="status" className="flex flex-col gap-3 rounded-md border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-fg">
             <p>
               Para probar a {nombre} tiene que estar en una conexión: la prueba corre por la conexión, como con un cliente real.
@@ -63,34 +77,38 @@ export function ProbarAgente({
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            {conexiones.length > 1 &&
-              (conexiones.length <= 3 ? (
+            {opciones.length > 1 &&
+              (opciones.length <= 3 ? (
                 <SegmentedControl
-                  label="Conexión de la prueba"
-                  value={conexion.id}
+                  label="Quién responde la prueba"
+                  value={conexion?.id ?? SOLO_EL_AGENTE}
                   onChange={setElegida}
-                  options={conexiones.map((c) => ({ value: c.id, label: c.label }))}
+                  options={opciones}
                 />
               ) : (
-                <Select aria-label="Conexión de la prueba" value={conexion.id} onChange={(e) => setElegida(e.target.value)}>
-                  {conexiones.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
+                <Select aria-label="Quién responde la prueba" value={conexion?.id ?? SOLO_EL_AGENTE} onChange={(e) => setElegida(e.target.value)}>
+                  {opciones.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
                     </option>
                   ))}
                 </Select>
               ))}
-            {!conexion.atiende && (
+            {conexion && !conexion.atiende && (
               <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
                 {nombre} no está atendiendo en {conexion.label} ({conexion.estado.label.toLowerCase()}): la prueba la responde otro agente.
               </p>
             )}
-            {conexion.atiende && conexion.version === null && (
+            {conexion?.atiende && conexion.version === null && (
               <p role="status" className="rounded-md bg-status-info-bg px-3 py-2 text-sm text-status-info-fg">
                 {nombre} todavía no está publicado en {conexion.label}: publícalo para que entre en la prueba.
               </p>
             )}
-            <ChatPrueba key={conexion.id} conexionId={conexion.id} />
+            {conexion ? (
+              <ChatPrueba key={conexion.id} conexionId={conexion.id} />
+            ) : (
+              <ChatPrueba key={SOLO_EL_AGENTE} agenteId={agenteId} />
+            )}
           </div>
         )}
       </SheetContent>

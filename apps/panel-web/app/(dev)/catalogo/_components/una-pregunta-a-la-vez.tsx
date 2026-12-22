@@ -39,7 +39,7 @@ export function DemoListaDePreguntas() {
           {
             id: "tipo",
             titulo: "¿Qué hará tu agente?",
-            ayuda: "Su trabajo principal. Las habilidades las ajustas en el siguiente paso.",
+            ayuda: "Cada tipo ya sabe hacer su trabajo. Solo te preguntamos lo que cambia en tu negocio.",
             respuesta: tipoElegido?.titulo,
             contenido: (
               <GrupoDeOpciones titulo="Tipo de agente" unica className="grid gap-3 sm:grid-cols-2">

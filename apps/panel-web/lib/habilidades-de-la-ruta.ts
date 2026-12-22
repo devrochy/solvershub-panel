@@ -1,23 +1,14 @@
 /**
- * Estación 2 · Habilidades de la ruta de lanzamiento, una pregunta a la vez (HU-UX-28, SPEC-52, tablero `E2-H`):
- * lógica pura de las tres preguntas («¿Qué hará…?», «¿Cómo te pagan…?» y las frases) y de sus «Opciones
- * avanzadas». Las tools HTTP no entran a la ruta: viven solo en Personalizar (decisión del dueño, 2026-11-26).
+ * Estación «Cobros» de la ruta de lanzamiento (antes «Habilidades», HU-UX-28): lógica pura de sus preguntas. Lo que el
+ * agente ya sabe hacer por su tipo no se pregunta ni se lista (dueño, 2026-12-22); las frases, las acciones y las
+ * tools HTTP viven solo en Personalizar.
  */
 import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
 import { enPalabras, type HorarioDelAgente } from "@/lib/horario-del-agente";
-import type { TipoDeNegocio } from "@/lib/onboarding";
 
-/** La línea visible de «Opciones avanzadas» de la estación 2 (decisión del dueño, 2026-11-26). */
-export const AVANZADAS_DE_HABILIDADES = "Frases, acciones, límites por acción y horario.";
-
-/** La pregunta de las frases: en Agenda los clientes piden una cita. */
-export function tituloDeLasFrases(tipo: TipoDeNegocio | null | undefined): string {
-  return tipo === "agenda" ? "¿Así te piden una cita?" : "¿Así te escriben tus clientes?";
-}
-
-/** La bajada de la estación: cuántas preguntas tiene (una sin Comercio, dos con él; HU-UX-34 sacó las frases). */
-export function bajadaDeHabilidades(preguntas: number): string {
-  return `${preguntas === 1 ? "Una pregunta" : "Dos preguntas"}. Lo técnico queda para después.`;
+/** La bajada de la estación: cuántas preguntas tiene. */
+export function bajadaDeCobros(preguntas: number): string {
+  return `${preguntas === 1 ? "Una pregunta" : "Dos preguntas"}. Lo demás ya lo sabe hacer.`;
 }
 
 /**

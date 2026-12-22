@@ -21,6 +21,8 @@ export interface UseActionOptions {
   refresh?: boolean;
   /** Reversa del estado optimista si la acción falla. */
   rollback?: () => void;
+  /** Sin toast de éxito: la pantalla ya muestra el resultado (p. ej. avanza al paso siguiente). El error sí avisa. */
+  exitoSilencioso?: boolean;
 }
 
 export const MENSAJE_SESION_TERMINADA = "Tu sesión terminó. Vuelve a iniciar sesión.";
@@ -30,7 +32,7 @@ export const MENSAJE_SESION_TERMINADA = "Tu sesión terminó. Vuelve a iniciar s
  * toast (éxito/error), refresca la vista y revierte lo optimista si falla.
  * Reemplaza los estados locales de carga/éxito/error de las páginas.
  */
-export function useAction({ refresh = true, rollback }: UseActionOptions = {}) {
+export function useAction({ refresh = true, rollback, exitoSilencioso = false }: UseActionOptions = {}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -57,7 +59,7 @@ export function useAction({ refresh = true, rollback }: UseActionOptions = {}) {
           );
           return false;
         }
-        toast.success(result.success ?? "Listo.");
+        if (!exitoSilencioso) toast.success(result.success ?? "Listo.");
         if (refresh) router.refresh();
         return true;
       } catch {
@@ -68,7 +70,7 @@ export function useAction({ refresh = true, rollback }: UseActionOptions = {}) {
         setPending(false);
       }
     },
-    [refresh, rollback, router],
+    [exitoSilencioso, refresh, rollback, router],
   );
 
   return { run, pending };

@@ -16,7 +16,6 @@ import {
   type PreguntaDeLaLista,
 } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
 import { RecorridoDelAgente } from "@/components/domain/agentes/recorrido/recorrido-del-agente";
-import { AvisoDeRequisitos } from "@/components/domain/aviso-de-requisitos";
 import { AvisoLimiteDePlan } from "@/components/domain/aviso-limite-de-plan";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -30,7 +29,7 @@ import {
   elegirTipo,
   estadoRecomendado,
   nombreSugeridoDe,
-  tipoDeLaPlantilla,
+  tipoDeAgenteDe,
   ocupadoDe,
   sePuedeElegir,
   textoDeOcupado,
@@ -41,7 +40,7 @@ import {
 import { negocioDesdeIdentidad, type NegocioDelEditor } from "@/lib/agentes-editor";
 import type { AgentTemplate } from "@/lib/api/types";
 import { esLimiteDePlan } from "@/lib/plan-limite";
-import { ESTACIONES_DE_NUEVO_AGENTE, errorDelNombre, ideasDeNombre } from "@/lib/ruta-de-lanzamiento";
+import { ESTACIONES_DE_NUEVO_AGENTE, errorDelNombre, estacionesDelTipo, ideasDeNombre } from "@/lib/ruta-de-lanzamiento";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { useAction } from "@/lib/use-action";
 import { tipoDeChatDe } from "@/lib/vista-previa";
@@ -59,7 +58,7 @@ export const AVANZADAS_DE_NUEVO_AGENTE = "Largo de las respuestas, tono de voz y
  * avanzadas» van las preguntas de opción del guion (hoy, el largo de las respuestas), el tono de voz del negocio
  * (solo se ve: se cambia en Configuración, porque es de todos los agentes) y «Para qué sirve». Los tipos que el negocio ya tiene se avisan en la tarjeta antes de crear: con
  * un agente activo, «Editar a {nombre}»; con uno archivado, «Desarchívalo». «Crear a {nombre} y seguir»
- * crea el borrador con `from-script` y sigue en Habilidades (estación 2, en el editor en modo crear).
+ * crea el borrador con `from-script` y sigue en el editor en modo crear, en la primera estación que ese tipo tenga.
  * El 409 `key_taken` queda como red de seguridad por si otro usuario creó el tipo mientras tanto.
  */
 export function NuevoAgente({
@@ -101,7 +100,8 @@ export function NuevoAgente({
 
   const plantilla = plantillas.find((p) => p.key === estado.plantilla) ?? null;
   const preguntas = (plantilla?.questions ?? []).filter((q) => q.type === "option" && !PROPIOS.has(q.id));
-  const tipo = tipoDeLaPlantilla(plantilla?.key);
+  const tipo = tipoDeAgenteDe(plantilla?.key);
+  const estaciones = estacionesDelTipo(ESTACIONES_DE_NUEVO_AGENTE, tipo);
   const nombre = estado.nombre.trim();
   const sugerido = plantilla ? nombreSugeridoDe(plantilla) : "";
 
@@ -172,9 +172,9 @@ export function NuevoAgente({
           body: JSON.stringify({ name: nombre, description: descripcion.trim() }),
         }).catch(() => null);
       }
-      // Estación 2 de 5: Habilidades, en el editor en modo crear.
+      // Sigue en el editor en modo crear, que abre en la primera estación que este tipo tenga.
       router.push(rutaDePersonalizar(json.agentId, { paso: "habilidades", modo: "crear" }));
-      return { ok: true, success: `Borrador de ${nombre} creado. Sigue con sus habilidades.` };
+      return { ok: true, success: `Borrador de ${nombre} creado.` };
     });
   }
 
@@ -257,7 +257,7 @@ export function NuevoAgente({
     {
       id: "tipo",
       titulo: "Selecciona el tipo de agente",
-      ayuda: "Cada tipo trae su propio guion y activa las habilidades que necesita; las ajustas en el siguiente paso.",
+      ayuda: "Cada tipo ya sabe hacer su trabajo. Solo te preguntamos lo que cambia en tu negocio.",
       respuesta: plantilla?.name ?? "Sin elegir",
       puedeContinuar: Boolean(plantilla?.available),
       contenido: (
@@ -309,14 +309,14 @@ export function NuevoAgente({
   return (
     <RecorridoDelAgente
       disposicion="ruta"
-      pasos={ESTACIONES_DE_NUEVO_AGENTE}
+      pasos={estaciones}
       actual="tipo"
       modo="en-orden"
       etiquetaDePasos="Pasos para crear el agente"
       pregunta="Nuevo agente"
       nivelDePregunta="h1"
       bajada="Dos preguntas."
-      queSigue="Sigue: Habilidades."
+      queSigue={`Sigue: ${estaciones[1].titulo}.`}
       estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
       dentroDelPanel
       principal={{
@@ -329,12 +329,6 @@ export function NuevoAgente({
     >
       <div className="flex flex-col gap-6">
         <ListaDePreguntas preguntas={lista} abierta={abierta} onAbrir={setAbierta} />
-        {plantilla && (
-          <AvisoDeRequisitos
-            requisitos={plantilla.requirements}
-            titulo="Puedes crearlo, pero tu agente no funcionará del todo hasta que configures:"
-          />
-        )}
         <OpcionesAvanzadas descripcion={AVANZADAS_DE_NUEVO_AGENTE} abierta={avanzadasAbiertas}>
           {preguntas.map((q) => (
             <GrupoDeOpciones key={q.id} titulo={q.text} ayuda={q.help || undefined} unica className="grid gap-3 sm:grid-cols-3">

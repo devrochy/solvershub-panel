@@ -101,9 +101,11 @@ export function PreguntaDelRecorrido({
       className={cn("flex flex-col gap-5 rounded-lg border border-focus/40 bg-surface p-5 sm:p-6", className)}
     >
       <div className="flex flex-col gap-1.5">
-        <p className="text-[0.8125rem] font-medium text-link">
-          Pregunta {numero} de {total}
-        </p>
+        {total > 1 && (
+          <p className="text-[0.8125rem] font-medium text-link">
+            Pregunta {numero} de {total}
+          </p>
+        )}
         <Titulo
           ref={tituloRef}
           id={idTitulo}
@@ -143,6 +145,15 @@ export function textoDeFaltan(faltan: number): string {
 }
 
 /**
+ * Cuántas preguntas faltan en una estación con `sinPasosSiEsUnica`: una pregunta sola ya está respondida con lo que
+ * trae marcado, salvo que le falte algo.
+ */
+export function faltanEn(preguntas: readonly PreguntaDeLaLista[], abierta: number): number {
+  if (preguntas.length === 1) return preguntas[0].puedeContinuar === false ? 1 : 0;
+  return preguntas.length - Math.min(abierta, preguntas.length);
+}
+
+/**
  * Las preguntas de una estación, una a la vez (HU-UX-26). Solo lleva cuál está abierta: las anteriores quedan
  * respondidas y las siguientes pendientes. «Continuar» abre la siguiente («Listo» cierra la última y avisa con
  * `onTerminar`); «Cambiar» reabre una respondida y las demás conservan lo que tenían, porque las respuestas
@@ -151,6 +162,8 @@ export function textoDeFaltan(faltan: number): string {
  *
  * Puede ir sola (`abiertaInicial`) o controlada (`abierta` + `onAbrir`), por ejemplo para que el pie diga
  * cuántas faltan con `textoDeFaltan(preguntas.length - abierta)`.
+ *
+ * Con `sinPasosSiEsUnica`, una pregunta sola queda siempre abierta y sin «Listo»: se sigue con el botón del pie.
  */
 export function ListaDePreguntas({
   preguntas,
@@ -159,6 +172,7 @@ export function ListaDePreguntas({
   abiertaInicial = 0,
   onTerminar,
   textoDeLaUltima = "Listo",
+  sinPasosSiEsUnica = false,
   nivel = "h2",
   className,
 }: {
@@ -169,11 +183,13 @@ export function ListaDePreguntas({
   abiertaInicial?: number;
   onTerminar?: () => void;
   textoDeLaUltima?: string;
+  sinPasosSiEsUnica?: boolean;
   nivel?: "h2" | "h3";
   className?: string;
 }) {
   const [abiertaPropia, setAbiertaPropia] = useState(abiertaInicial);
   const abierta = Math.min(abiertaControlada ?? abiertaPropia, preguntas.length);
+  const unica = sinPasosSiEsUnica && preguntas.length === 1;
   const titulos = useRef<(HTMLHeadingElement | null)[]>([]);
   const enfocar = useRef<number | null>(null);
 
@@ -194,7 +210,7 @@ export function ListaDePreguntas({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {preguntas.map((p, i) => {
-        const estado: EstadoDeLaPregunta = i < abierta ? "respondida" : i === abierta ? "abierta" : "pendiente";
+        const estado: EstadoDeLaPregunta = unica ? "abierta" : i < abierta ? "respondida" : i === abierta ? "abierta" : "pendiente";
         const ultima = i === preguntas.length - 1;
         return (
           <PreguntaDelRecorrido
@@ -207,7 +223,7 @@ export function ListaDePreguntas({
             respuesta={p.respuesta}
             puedeContinuar={p.puedeContinuar}
             textoContinuar={ultima ? textoDeLaUltima : "Continuar"}
-            onContinuar={() => abrir(i + 1)}
+            onContinuar={unica ? undefined : () => abrir(i + 1)}
             onCambiar={() => abrir(i)}
             nivel={nivel}
             tituloRef={(el) => {

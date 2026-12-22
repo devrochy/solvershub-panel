@@ -57,9 +57,9 @@ describe("pasos del asistente", () => {
     expect(errorDelPaso("identidad", listo)).toBeUndefined();
   });
 
-  it("cinco estaciones (HU-UX-25): Tu negocio, Habilidades, Datos del cliente, Datos para probar y Revisar y publicar", () => {
+  it("cinco estaciones (HU-UX-25): Tu negocio, Cobros, Datos del cliente, Datos para probar y Revisar y publicar", () => {
     expect(PASOS.map((p) => p.id)).toEqual(["negocio", "habilidades", "datos-cliente", "conocimiento", "probar"]);
-    expect(PASOS.map((p) => p.corto)).toEqual(["Tu negocio", "Habilidades", "Datos del cliente", "Datos para probar", "Revisar y publicar"]);
+    expect(PASOS.map((p) => p.corto)).toEqual(["Tu negocio", "Cobros", "Datos del cliente", "Datos para probar", "Revisar y publicar"]);
     expect(TOTAL_PASOS).toBe(5);
     expect(textoDeAvance(3)).toBe("Paso 3 de 5");
     expect(PASOS_DEL_NEGOCIO).toBe(1);

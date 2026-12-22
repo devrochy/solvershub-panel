@@ -29,7 +29,11 @@ const AYUDA_DE_ENTREGA: Record<MetodoEntrega, string> = {
 };
 
 /** La línea de «Opciones avanzadas» de la estación 3 (decisión del dueño, 2026-11-26). */
-export const AVANZADAS_DE_DATOS = "Qué datos pide por entrega, si recuerda a quien ya escribió y el aviso de datos.";
+export function avanzadasDeDatos(porEntregas: boolean): string {
+  return porEntregas
+    ? "Qué datos pide por entrega, si recuerda a quien ya escribió y el aviso de datos."
+    : "Si recuerda a quien ya escribió y el aviso de datos.";
+}
 
 const RECUERDA = [
   { id: "si", titulo: "Sí, que lo recuerde", ayuda: "Consulta sus datos e historial: no vuelve a pedir lo que ya sabe." },

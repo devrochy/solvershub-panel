@@ -270,11 +270,11 @@ describe("BurbujaDePrueba", () => {
     );
   }
 
-  it("es un botón fijo abajo a la derecha, solo por debajo de 1280 px", () => {
+  it("va abajo a la derecha, encima de la barra del pie, solo por debajo de 1280 px", () => {
     render(<Pagina />);
     const burbuja = screen.getByRole("button", { name: "Probar el chat" });
-    expect(burbuja.className).toContain("fixed");
-    expect(burbuja.className).toContain("bottom-[92px]");
+    expect(burbuja.className).toContain("absolute");
+    expect(burbuja.className).toContain("bottom-full");
     expect(burbuja.className).toContain("right-5");
     expect(burbuja.className).toContain("xl:hidden");
     expect(burbuja.getAttribute("aria-haspopup")).toBe("dialog");
@@ -313,12 +313,12 @@ describe("BurbujaDePrueba", () => {
     expect(screen.getByRole("button", { name: "Probar el chat, tiene un aviso" })).toBeTruthy();
   });
 
-  it("`enLinea` (catálogo) no es fija", () => {
+  it("`enLinea` (catálogo) queda en su lugar", () => {
     render(
       <BurbujaDePrueba enLinea>
         <p>celular</p>
       </BurbujaDePrueba>,
     );
-    expect(screen.getByRole("button", { name: "Probar el chat" }).className).not.toContain("fixed");
+    expect(screen.getByRole("button", { name: "Probar el chat" }).className).not.toContain("absolute");
   });
 });

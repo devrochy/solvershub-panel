@@ -79,19 +79,19 @@ import { usePendientes } from "@/lib/frases-pendientes";
 import { habilidadLabel } from "@/lib/labels";
 import { esLimiteDePlan } from "@/lib/plan-limite";
 import { avisosDelBorrador, referenciasDelError } from "@/lib/referencias-retiradas";
+import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
 import { FormasDePagoDelAgente } from "@/components/domain/agentes/formas-de-pago-del-agente";
 import { HorarioDelAgenteEditable } from "@/components/domain/agentes/horario-del-agente";
 import { ReglasDelAgenteEditable } from "@/components/domain/agentes/reglas-del-agente";
 import { ToolsHttpDelAgenteEditable } from "@/components/domain/agentes/tools-http-del-agente";
-import { SemaforoListo } from "@/components/domain/agentes/semaforo-listo";
 import { CelularDeVistaPrevia } from "@/components/domain/agentes/recorrido/celular-de-vista-previa";
 import { OpcionesAvanzadas } from "@/components/domain/agentes/recorrido/opciones-avanzadas";
-import { FrasesDeLosPoderes, LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
-import { AjustesDeDatos, AVANZADAS_DE_DATOS, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
+import { LineaDelHorario, preguntasDeHabilidades } from "@/components/domain/agentes/recorrido/preguntas-de-habilidades";
+import { AjustesDeDatos, avanzadasDeDatos, LineaDelAviso, preguntasDeDatos } from "@/components/domain/agentes/recorrido/preguntas-de-datos";
 import { useDatosParaProbar } from "@/components/domain/agentes/recorrido/preguntas-de-datos-para-probar";
 import { LO_DEL_TIPO, tipoDeDatosDe } from "@/lib/carga-de-prueba";
-import { ListaDePreguntas, textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
+import { faltanEn, ListaDePreguntas, textoDeFaltan } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
 import { ResumenDeEstaciones } from "@/components/domain/agentes/recorrido/resumen-de-estaciones";
 import type { EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
 import { TIPOS_DE_NEGOCIO } from "@/lib/onboarding";
@@ -105,8 +105,7 @@ import {
   nombreDeLaConexion,
   preguntasDeRevisar,
 } from "@/components/domain/agentes/recorrido/preguntas-de-revisar";
-import { useChatDePrueba } from "@/lib/use-chat-de-prueba";
-import { semaforo } from "@/lib/listo-para-responder";
+import { mensajesContestados, useChatDePrueba } from "@/lib/use-chat-de-prueba";
 import { PanelDeAjuste, cargarAjuste, type Ajuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import { negocioDesdeIdentidad } from "@/lib/agentes-editor";
 import { PendientesAntesDePublicar } from "@/components/domain/agentes/recorrido/pendientes-antes-de-publicar";
@@ -115,11 +114,10 @@ import type { NivelIa } from "@/lib/nivel-ia";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ReglasDelAgente, ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
-import { automaticosDe, conAutomaticos } from "@/lib/superpoderes-automaticos";
+import { automaticosAlCrear, automaticosDe, conAutomaticos, esOpcional } from "@/lib/superpoderes-automaticos";
 import { formasDesde, guardarSeleccion, idsDeLasElegidas, sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
 import {
-  AVANZADAS_DE_HABILIDADES,
-  bajadaDeHabilidades,
+  bajadaDeCobros,
   elegidasDe,
   formasCambiaron,
   type FormasElegidas,
@@ -135,19 +133,15 @@ import {
 } from "@/lib/vista-previa";
 
 /**
- * Las estaciones 2 a 5 de la bienvenida (SPEC-49, HU-UX-25): la 1 («Tu negocio») vive en `/bienvenida` y escribe
- * en el negocio. Son las mismas de Nuevo agente; la 5 deja listo y termina el recorrido (`bienvenida.terminar`).
+ * Las estaciones que siguen a la primera en Nuevo agente y en la bienvenida (SPEC-49, HU-UX-25, HU-AOS-86): Cobros,
+ * Datos del cliente, Datos para probar y Revisar y publicar. La primera («Tipo» o «Tu negocio») vive en su propia
+ * página. Una estación sin nada que decidir para este agente no se muestra (dueño, 2026-12-22): ver `deLaRuta`. Lo
+ * demás (voz, frases, acciones, flujo) queda para Personalizar.
  */
-const PASOS_DE_LA_BIENVENIDA: PasoId[] = ["habilidades", "datos-cliente", "conocimiento", "probar"];
-/**
- * Nuevo agente en 5 estaciones (SPEC-49, HU-AOS-86, D-SPEC-49-1): la 1 (Tipo) es `/agentes/nuevo`; aquí
- * van Habilidades, Datos del cliente, Datos para probar y Revisar y publicar. La 5 publica (D-SPEC-49-9).
- * Lo demás (voz, horario, flujo) queda para Personalizar, con sus pasos libres.
- */
-const PASOS_DE_LA_CREACION: PasoId[] = ["habilidades", "datos-cliente", "conocimiento", "probar"];
+const PASOS_DE_LA_RUTA: PasoId[] = ["habilidades", "datos-cliente", "conocimiento", "probar"];
 /** Los nombres de las estaciones de la ruta de lanzamiento (`ESTACIONES_DE_NUEVO_AGENTE`). */
 const EN_LA_RUTA: Partial<Record<PasoId, { titulo: string; corto: string }>> = {
-  habilidades: { titulo: "Habilidades", corto: "Habilidades" },
+  habilidades: { titulo: "Cobros", corto: "Cobros" },
   "datos-cliente": { titulo: "Datos del cliente", corto: "Datos del cliente" },
   conocimiento: { titulo: "Datos para probar", corto: "Datos para probar" },
   probar: { titulo: "Revisar y publicar", corto: "Revisar y publicar" },
@@ -161,7 +155,7 @@ const ESTACION_DEL_PASO: Partial<Record<PasoId, EstacionDeLaRuta>> = {
 };
 /** La pregunta de cada estación en la ruta (las demás, la de `PASOS`). */
 const PREGUNTA_EN_LA_RUTA: Partial<Record<PasoId, string>> = {
-  habilidades: "¿Qué sabe hacer {nombre}?",
+  habilidades: "¿Cómo cobra {nombre}?",
   "datos-cliente": "¿Qué datos pide {nombre}?",
   // «¿Con qué servicios probamos a Tomás?» (tablero `E4-M-nuevo`): `{lo}` va por tipo.
   conocimiento: "¿Con qué {lo} probamos a {nombre}?",
@@ -171,7 +165,7 @@ const PREGUNTA_EN_LA_RUTA: Partial<Record<PasoId, string>> = {
 const BAJADA_DE_REVISAR = "Revisa, pruébalo una vez y elige dónde atiende.";
 /** La pregunta de cada estación en la bienvenida (tableros `rb2`–`rb5`); «Datos para probar» va por tipo. */
 const PREGUNTA_EN_LA_BIENVENIDA: Partial<Record<PasoId, string>> = {
-  habilidades: "¿Qué sabe hacer {nombre}?",
+  habilidades: "¿Cómo cobra {nombre}?",
   "datos-cliente": "¿Qué datos pide {nombre}?",
   probar: "Revisa y publica a {nombre}",
 };
@@ -225,6 +219,12 @@ export type BienvenidaDelEditor = {
   terminando: boolean;
 };
 
+/** Lo que la API no mide como pendiente: aquí no se afirma que ya puede atender, se dice de dónde saca lo que ofrece. */
+const DE_DONDE_SALE: Partial<Record<string, string>> = {
+  suscripciones: "Ofrece los planes que tengas en Suscripciones › Planes. Revisa que estén creados.",
+  inmobiliaria: "Ofrece los inmuebles que tengas en Inmobiliaria › Inventario. Revisa que estén cargados.",
+};
+
 /**
  * Editor de un agente especialista con el recorrido común (HU-AOS-78, SPEC-47): los nueve pasos de
  * Personalizar (con «Datos del cliente», HU-AOS-85), libres, con el teléfono de la vista previa. Cambiar
@@ -252,6 +252,7 @@ export function EditorDeAgente({
   puedeEditarDatos = true,
   avisoDeDatos: avisoInicial = null,
   formasDePago = null,
+  errorDeFormasDePago = false,
   semillaDelFlujo = null,
   horarioDelAgente: horarioInicial = null,
   reglasDelAgente = null,
@@ -291,6 +292,8 @@ export function EditorDeAgente({
   avisoDeDatos?: AvisoDatos | null;
   /** Formas de pago del agente (SPEC-48, HU-COM-21); `null` si el agente no tiene Comercio. */
   formasDePago?: FormasDePago | null;
+  /** El agente es de Ventas pero sus formas de pago no cargaron: la estación «Cobros» lo dice en vez de desaparecer. */
+  errorDeFormasDePago?: boolean;
   /** Semilla del flujo de sus habilidades, para «Restaurar guion sugerido» (HU-COM-25). */
   semillaDelFlujo?: FlujoDelAgente | null;
   /** Horario propio del agente (HU-AOS-82); `null` si no se pudo leer. */
@@ -321,15 +324,15 @@ export function EditorDeAgente({
   const creacionRapida = modo === "crear";
   // Las estaciones de la ruta de lanzamiento: Nuevo agente y la bienvenida (SPEC-49) tienen las mismas cuatro.
   const comoCreacionRapida = creacionRapida || enBienvenida;
-  const deLaRuta: PasoId[] = creacionRapida ? PASOS_DE_LA_CREACION : PASOS_DE_LA_BIENVENIDA;
   const [preparando, setPreparando] = useState(false);
   const [errorDeBienvenida, setErrorDeBienvenida] = useState<string | null>(null);
   const confirm = useConfirm();
-  const guardarAccion = useAction({ refresh: false });
-  const publicarAccion = useAction({ refresh: false });
+  // Al crear, avanzar de estación (o ver «ya está atendiendo») ya dice que se guardó: sin un toast por cada guardado.
+  const guardarAccion = useAction({ refresh: false, exitoSilencioso: comoCreacionRapida });
+  const publicarAccion = useAction({ refresh: false, exitoSilencioso: comoCreacionRapida });
   const activarAccion = useAction();
-  const datosAccion = useAction({ refresh: false });
-  const formasAccion = useAction({ refresh: false });
+  const datosAccion = useAction({ refresh: false, exitoSilencioso: comoCreacionRapida });
+  const formasAccion = useAction({ refresh: false, exitoSilencioso: comoCreacionRapida });
   const chatWebAccion = useAction({ refresh: false });
 
   const [base, setBase] = useState<Contenido>(agente.draft.content);
@@ -337,27 +340,43 @@ export function EditorDeAgente({
   const [guardado, setGuardado] = useState(() => estadoDesdeBorrador(agente, agente.draft.content, superpoderes, flujoInicial));
   const [estado, setEstado] = useState<EstadoDelEditor>(guardado);
   const router = useRouter();
-  // La creación rápida arranca en su primer paso aunque el enlace traiga otro.
-  const [paso, setPaso] = useState<PasoId>(() => {
+  const [pasoElegido, setPaso] = useState<PasoId>(() => {
     // La creación rápida y la bienvenida arrancan en uno de sus pasos aunque el enlace traiga otro
     // (un enlace viejo a «Publicar» o «Flujo» cae en el más cercano).
-    const subconjunto = modo === "crear" ? PASOS_DE_LA_CREACION : modo === "bienvenida" ? PASOS_DE_LA_BIENVENIDA : null;
-    if (!subconjunto || subconjunto.includes(pasoInicial)) return pasoInicial;
-    return pasoInicial === "publicar" ? "probar" : subconjunto[0];
+    if (modo === "editar" || PASOS_DE_LA_RUTA.includes(pasoInicial)) return pasoInicial;
+    return pasoInicial === "publicar" ? "probar" : PASOS_DE_LA_RUTA[0];
   });
+  const [vioDatosParaProbar, setVioDatosParaProbar] = useState(pasoInicial === "conocimiento");
   const [frasePrueba, setFrasePrueba] = useState<string | null>(null);
   const [pruebaDeDatosId, setPruebaDeDatosId] = useState<string | null>(null);
   // Datos cargados en «Conocimiento y datos» (SPEC-45): null = nada en esta visita.
   const [cargado, setCargado] = useState<Cargado | null>(null);
   const [cargados, setCargados] = useState<RegistroDePrueba[]>([]);
   // Estación 4 de la ruta (HU-UX-30): la carga guiada lleva su estado y lo conserva al ir y volver.
+  // Se pide desde el principio: así se sabe si la estación aplica y qué tenía cargado un agente que se retoma.
+  const tipoDeDatos = tipoDeDatosDe(agente.key, tipoDelAgente(agente.key, datosCliente));
+  const personal = esAsistentePersonal(agente.key);
   const cargaGuiada = useDatosParaProbar({
     agenteId: agente.id,
-    tipo: tipoDeDatosDe(agente.key, tipoDelAgente(agente.key, datosCliente)),
-    activo: comoCreacionRapida && paso === "conocimiento",
+    tipo: tipoDeDatos,
+    activo: comoCreacionRapida && !personal,
     sinEnlaces: enBienvenida,
     onCargados: setCargados,
   });
+  const aplica: Partial<Record<PasoId, boolean>> = {
+    habilidades: formasDePago !== null || errorDeFormasDePago || superpoderes.some((p) => esOpcional(p.id)),
+    // Sin la política (no cargó) la estación se queda, para decirlo.
+    "datos-cliente": datosCliente === null || datosCliente.acciones.length > 0,
+    // Si lo único posible es «Lo hago después», no hay nada que decidir. Una vez vista no se quita: el número de paso
+    // retrocedería al salir de ella.
+    conocimiento: !personal && (cargaGuiada.hayQueElegir || vioDatosParaProbar),
+  };
+  const deLaRuta = PASOS_DE_LA_RUTA.filter((p) => aplica[p] ?? true);
+  // El paso guardado o del enlace puede ser de una estación que este agente no tiene: se sigue en la próxima.
+  const paso =
+    comoCreacionRapida && !deLaRuta.includes(pasoElegido)
+      ? (PASOS_DE_LA_RUTA.slice(PASOS_DE_LA_RUTA.indexOf(pasoElegido)).find((p) => deLaRuta.includes(p)) ?? "probar")
+      : pasoElegido;
   // Si el flujo que se ve es la semilla, se persiste en el primer guardado (aunque no se edite).
   const [flujoPersistido, setFlujoPersistido] = useState(!flujoSeeded);
   // SPEC-48, HU-COM-25: las formas de pago vigentes deciden los bloques de pago del guion.
@@ -376,7 +395,6 @@ export function EditorDeAgente({
   const [errores, setErrores] = useState<Errores>({});
   const [limite, setLimite] = useState<string | null>(null);
   // HU-PERS-09: un asistente personal solo se publica en una conexión restringida.
-  const personal = esAsistentePersonal(agente.key);
   // Al crear (HU-AOS-86) «Dónde atiende» llega con lo recomendado: si nada viene marcado, la primera que sirve.
   const [elegidas, setElegidas] = useState<string[]>(() => elegidasIniciales(destinos, modo === "crear" ? "crear" : "editar", personal));
   // Un chat web recién encendido llega en `destinos` tras refrescar: queda elegido sin pedir otro toque.
@@ -445,10 +463,13 @@ export function EditorDeAgente({
   useAvisarCambios("datos-cliente-agente", datosSinGuardar);
   useAvisarCambios("editor-de-agente", cambios);
   // Fase 3: los superpoderes de pago y «Tomar un pedido» los activa el sistema según lo que el agente cobra.
-  // La ruta de creación tiene su propia pregunta de superpoderes y el servidor corrige al publicar: ahí no se pisa.
+  // Al crear siguen lo marcado en «¿Cómo te pagan?», aunque aún no se haya guardado.
   const automaticos = useMemo(
-    () => (comoCreacionRapida ? {} : automaticosDe(superpoderes, formas)),
-    [comoCreacionRapida, superpoderes, formas],
+    () =>
+      comoCreacionRapida
+        ? automaticosAlCrear(superpoderes, formas, formasElegidas, guardado.superpoderes)
+        : automaticosDe(superpoderes, formas),
+    [comoCreacionRapida, superpoderes, formas, formasElegidas, guardado],
   );
   const contenido = useMemo(
     () => contenidoDesdeEstado(base, conAutomaticos(estado, automaticos), superpoderes),
@@ -646,11 +667,16 @@ export function EditorDeAgente({
     const primero = Object.keys(campos)[0];
     if (!primero) return;
     const destino = pasoDelCampo(primero);
-    if (destino === "habilidades" && comoCreacionRapida) abrirLaDelError(campos);
+    if (!comoCreacionRapida || seCorrigeEnLaRuta(destino)) return irA(destino);
+    // En la ruta solo se ven sus estaciones: lo de otro paso se avisa en «Revisar y publicar».
+    irA("probar");
     // Lo de las conexiones se ve en «¿Dónde atiende?»; lo de otro paso, en la revisión.
-    if (comoCreacionRapida && !deLaRuta.includes(destino)) setAbiertaDeRevisar(destino === "publicar" ? 2 : 0);
-    // En la ruta solo se ven 4 estaciones del editor: lo de otro paso se avisa en «Revisar y publicar».
-    irA(comoCreacionRapida && !deLaRuta.includes(destino) ? "probar" : destino);
+    setAbiertaDeRevisar(destino === "publicar" ? 2 : 0);
+  }
+
+  /** Los errores de «Cobros» que nombra la API son de superpoderes y acciones, que se editan en Personalizar. */
+  function seCorrigeEnLaRuta(p: PasoId): boolean {
+    return p !== "habilidades" && deLaRuta.includes(p);
   }
 
   /**
@@ -661,38 +687,27 @@ export function EditorDeAgente({
     if (id === "datos-cliente") setAbiertaDeDatos((a) => a ?? (haciaAdelante ? 0 : Number.MAX_SAFE_INTEGER));
     // La estación 5 abre siempre en su primera pregunta: la revisión de lo que se acaba de cambiar.
     if (id === "probar" && paso !== "probar") setAbiertaDeRevisar(0);
+    if (id === "conocimiento") setVioDatosParaProbar(true);
     setPaso(id);
   }
 
   /** Cambiar de paso no guarda: lo cambiado queda marcado hasta «Guardar cambios». */
   function mover(delta: 1 | -1) {
-    if (creacionRapida) {
-      const j = PASOS_DE_LA_CREACION.indexOf(paso);
-      const siguiente = PASOS_DE_LA_CREACION[j + delta];
+    if (comoCreacionRapida) {
+      const siguiente = deLaRuta[deLaRuta.indexOf(paso) + delta];
       if (siguiente) irA(siguiente, delta > 0);
-      return;
-    }
-    if (enBienvenida) {
-      // Antes de «Habilidades» va el paso del negocio, que vive en `/bienvenida`.
-      const j = PASOS_DE_LA_BIENVENIDA.indexOf(paso);
-      const siguiente = PASOS_DE_LA_BIENVENIDA[j + delta];
-      if (siguiente) irA(siguiente, delta > 0);
-      else if (delta < 0) bienvenida.volverA(bienvenida.pasosDelNegocio.length);
+      // En la bienvenida, antes va el paso del negocio, que vive en `/bienvenida`.
+      else if (enBienvenida && delta < 0) bienvenida.volverA(bienvenida.pasosDelNegocio.length);
       return;
     }
     const i = PASOS.findIndex((p) => p.id === paso);
     const destino = PASOS[i + delta];
-    // En la bienvenida, antes de «Habilidades» van los pasos del negocio, que viven en `/bienvenida`.
-    if (enBienvenida && (!destino || PASOS_DE_LA_BIENVENIDA.indexOf(destino.id) < 0)) {
-      if (delta < 0) bienvenida.volverA(bienvenida.pasosDelNegocio.length);
-      return;
-    }
     if (destino) irA(destino.id);
   }
 
-  /** Número (1 a 9) de un paso del editor en la bienvenida. */
+  /** Número (2 a 5) de una estación en el recorrido guardado: siempre el mismo, aunque este agente se salte alguna. */
   function numeroEnBienvenida(id: PasoId): number {
-    return (bienvenida?.pasosDelNegocio.length ?? 0) + PASOS_DE_LA_BIENVENIDA.indexOf(id) + 1;
+    return (bienvenida?.pasosDelNegocio.length ?? 0) + PASOS_DE_LA_RUTA.indexOf(id) + 1;
   }
 
   /** Guarda todo lo cambiado sin publicar. Las reglas de publicación (frases mínimas) no frenan un borrador. */
@@ -707,18 +722,17 @@ export function EditorDeAgente({
   /** «Guardar como borrador» (estación 5): guarda lo que falte, sin publicar, y va a la ficha del agente. */
   async function guardarComoBorrador() {
     if (!(await guardarCambios())) return;
+    toast.success("Borrador guardado.");
     router.push(`/agentes/${agente.id}`);
   }
 
   async function siguienteAlCrear() {
     let completo = plegarPendientes();
     if (!completo) return;
-    const propios = validar(paso, completo);
+    // Lo que ya sabe hacer no se edita aquí: si le faltara algo (frases), se dice en «Revisar y publicar».
+    const propios = paso === "habilidades" ? {} : validar(paso, completo);
     setErrores(propios);
-    if (Object.keys(propios).length > 0) {
-      if (paso === "habilidades") abrirLaDelError(propios);
-      return;
-    }
+    if (Object.keys(propios).length > 0) return;
     // Solo con Comercio (`formas`): sin formas de pago no hay nada que guardar y `guardarFormas` devuelve
     // `null`, que aquí significa «falló»; sin este filtro, Cobranza, Agenda y Suscripciones no podían seguir.
     if (paso === "habilidades" && comoCreacionRapida && formas) {
@@ -733,10 +747,12 @@ export function EditorDeAgente({
         }
       }
     }
+    // Los superpoderes que dependen de lo elegido quedan en el borrador: la prueba y la revisión hablan de lo mismo.
+    completo = conAutomaticos(completo, automaticos);
+    setEstado(completo);
     if (!(await guardarCambios(completo))) return;
     if (enBienvenida) {
-      const i = PASOS_DE_LA_BIENVENIDA.indexOf(paso);
-      const destino = PASOS_DE_LA_BIENVENIDA[i + 1];
+      const destino = deLaRuta[deLaRuta.indexOf(paso) + 1];
       if (!destino) return;
       if (destino === "probar") {
         // La prueba tiene que hablar con lo que el dueño acaba de configurar.
@@ -772,20 +788,15 @@ export function EditorDeAgente({
       setFormas(resultado);
       setFormasElegidas(elegidasDe(resultado));
     } else {
-      setAbiertaDeHabilidades(1);
+      setAbiertaDeHabilidades(0);
     }
     return resultado;
   }
 
-  /** Reabre la pregunta de la estación 2 que tiene el error: ningún superpoder (1) o las frases (la última). */
-  function abrirLaDelError(campos: Errores) {
-    // Las frases (`procedures[i]`) están en «Opciones avanzadas», que se abre sola con el error.
-    if (campos.procedures) setAbiertaDeHabilidades(0);
-  }
-
   async function publicar(): Promise<EditorPublishOut | null> {
-    const completo = plegarPendientes();
-    if (!completo) return null;
+    const plegado = plegarPendientes();
+    if (!plegado) return null;
+    const completo = comoCreacionRapida ? conAutomaticos(plegado, automaticos) : plegado;
     const todos = PASOS.reduce<Errores>((acc, p) => ({ ...acc, ...validar(p.id, completo) }), {});
     if (Object.keys(todos).length > 0) {
       mostrarErrores(todos);
@@ -826,10 +837,8 @@ export function EditorDeAgente({
       resultado = json as EditorPublishOut;
       if (creacionRapida) {
         // Al crear, «Publicar» ya es la decisión del dueño: se activa enseguida donde atiende (D-SPEC-49-9).
-        const activado = await activarAlCrear(resultado);
-        setAlPublicar(activado);
-        const nombre = estado.nombre.trim() || "Tu agente";
-        return { ok: true, success: activado.atiende ? `${nombre} quedó publicado y ya atiende.` : activado.texto };
+        setAlPublicar(await activarAlCrear(resultado));
+        return { ok: true };
       }
       setPublicado(resultado);
       void recargarAvisos();
@@ -843,11 +852,11 @@ export function EditorDeAgente({
    * «Dónde atiende» (si el usuario puede activar) y dice cómo quedó. Un fallo no deshace la publicación.
    */
   async function activarAlCrear(hecho: EditorPublishOut): Promise<{ atiende: boolean; texto: string }> {
-    const nombre = estado.nombre.trim() || "Tu agente";
+    const nombre = estado.nombre.trim() || "tu agente";
     const listas = hecho.connections.filter((c) => c.release_id && !c.error);
-    if (!puedeActivar) return { atiende: false, texto: `${nombre} quedó publicado. Lo activa el propietario del negocio desde su ficha.` };
+    if (!puedeActivar) return { atiende: false, texto: `Falta que el propietario del negocio active a ${nombre} desde su ficha.` };
     if (listas.length === 0) {
-      return { atiende: false, texto: `${nombre} quedó publicado, pero ninguna conexión quedó lista para activarlo: revísalo desde su ficha.` };
+      return { atiende: false, texto: `Ninguna conexión quedó lista para que ${nombre} atienda. Revisa sus conexiones desde su ficha.` };
     }
     const fallidas: string[] = [];
     const activas: string[] = [];
@@ -859,11 +868,13 @@ export function EditorDeAgente({
       }).catch(() => null);
       const destino = destinos.find((d) => d.connection_id === c.connection_id);
       const visible = destino ? nombreDeLaConexion(destino) : "una conexión";
-      if (res?.ok) activas.push(visible);
+      // Si el negocio no tenía a nadie en esa conexión, publicar ya la dejó activa: el 409 `ya_activa` es que está hecho.
+      const yaActiva = res?.status === 409 && ((await res.json().catch(() => ({}))) as Respuesta).code === "ya_activa";
+      if (res?.ok || yaActiva) activas.push(visible);
       else fallidas.push(visible);
     }
     if (fallidas.length > 0) {
-      return { atiende: false, texto: `${nombre} quedó publicado, pero no se activó en ${fallidas.join(", ")}: actívalo desde su ficha.` };
+      return { atiende: false, texto: `Falta activar a ${nombre} en ${fallidas.join(", ")}. Hazlo desde su ficha.` };
     }
     // «Atiende en Chat web y WhatsApp.» (tablero `E5S`); sin WhatsApp, cómo sumarlo.
     const conWhatsApp = destinos.some((d) => d.channel === "whatsapp" && activas.includes(nombreDeLaConexion(d)));
@@ -938,8 +949,7 @@ export function EditorDeAgente({
   /** Lo que quedó en cada estación, para «Revisar y publicar» (HU-AOS-86). */
   function resumenDeEstacion(id: PasoId): string {
     if (id === "habilidades") {
-      const encendidas = superpoderes.filter((p) => estado.superpoderes[p.id]?.activo).length;
-      return `${encendidas} de ${superpoderes.length} encendidas`;
+      return preguntasDeLaEstacion2.map((p) => (p.id === "extras" && p.respuesta === "Nada más" ? "" : p.respuesta)).filter(Boolean).join(" · ") || "Sin cambios";
     }
     if (id === "datos-cliente") {
       // Sin los atajos de «Cuánto pregunta» en la ruta (HU-UX-29): las entregas y cuántos datos pide siempre.
@@ -951,9 +961,11 @@ export function EditorDeAgente({
       const entregas = preguntaPorEntregas(datosCliente)
         ? METODOS_ENTREGA.filter((m) => metodos.includes(m.id)).map((m) => m.etiqueta).join(" y ")
         : "";
-      return [entregas, `${siempre} ${siempre === 1 ? "dato" : "datos"} siempre`].filter(Boolean).join(" · ");
+      const obligatoriosDelCliente = siempre === 0 ? (entregas ? "" : "Ningún dato obligatorio") : `${siempre} ${siempre === 1 ? "dato" : "datos"} siempre`;
+      return [entregas, obligatoriosDelCliente].filter(Boolean).join(" · ");
     }
     if (id === "conocimiento") {
+      if (!cargaGuiada.listo) return "Revisando…";
       return cargados.length > 0 ? `${cargados.length} ${cargados.length === 1 ? "registro cargado" : "registros cargados"}` : "Sin datos de prueba";
     }
     return "";
@@ -969,7 +981,7 @@ export function EditorDeAgente({
     .join(" · ");
   // Errores de pasos que la ruta no muestra (voz, flujo…): se avisan en la estación 5 con un enlace.
   const fueraDeLaRuta = comoCreacionRapida
-    ? [...new Set(Object.keys(errores).map(pasoDelCampo))].filter((p) => p !== "publicar" && !deLaRuta.includes(p))
+    ? [...new Set(Object.keys(errores).map(pasoDelCampo))].filter((p) => p !== "publicar" && !seCorrigeEnLaRuta(p))
     : [];
 
   /**
@@ -1001,7 +1013,7 @@ export function EditorDeAgente({
     }
   }
 
-  // Estación 2 de la ruta (HU-UX-28): tres preguntas una a la vez (dos sin Comercio); lo técnico, en avanzadas.
+  // Estación «Cobros»: solo lo que el dueño decide. Lo que el agente ya sabe hacer no se lista.
   const tipoDeLaRuta = tipoDelAgente(agente.key, datosCliente);
   const preguntasDeLaEstacion2 = preguntasDeHabilidades({
     nombre: estado.nombre.trim(),
@@ -1017,58 +1029,27 @@ export function EditorDeAgente({
       setFormasElegidas((e) => ({ ...e, [metodo]: encendida }));
       setErrorDeFormas(null);
     },
-    errores: { procedures: sinAcciones({ ...avisosDeBorrador, ...errores }).procedures, formas: errorDeFormas ?? undefined },
+    errores: { formas: errorDeFormas ?? undefined },
     soloLectura: !puedeEditar,
     // En la bienvenida el panel no se abre hasta terminar: lo que se hace después va como texto (dueño, 2026-11-26).
     sinEnlaces: enBienvenida,
     onConectarWompi: () => setAjuste("pagos"),
   });
-  const faltanDeLaEstacion2 = preguntasDeLaEstacion2.length - Math.min(abiertaDeHabilidades, preguntasDeLaEstacion2.length);
-  // Las frases van en «Opciones avanzadas» (HU-UX-34): se abren solas si falta alguna o hay un error en ellas.
-  const conErrorDeFrases = Object.keys(porPoder).length > 0 || Object.keys(avisosPorPoder).length > 0;
-  const conErrorDeAcciones = erroresDeLasAcciones.length > 0 || Object.keys(porAccion).length > 0 || conErrorDeFrases;
+  const faltanDeLaEstacion2 = faltanEn(preguntasDeLaEstacion2, abiertaDeHabilidades);
   const habilidadesEnLaRuta = (
     <div className="flex flex-col gap-6">
+      {errorDeFormasDePago && (
+        <p role="alert" className="text-sm text-status-danger-fg">
+          No pudimos cargar tus formas de pago. Recarga la página para elegirlas, o sigue y las eliges después en
+          Personalizar.
+        </p>
+      )}
       <ListaDePreguntas
         preguntas={preguntasDeLaEstacion2}
         abierta={abiertaDeHabilidades}
         onAbrir={setAbiertaDeHabilidades}
+        sinPasosSiEsUnica
       />
-      <OpcionesAvanzadas descripcion={AVANZADAS_DE_HABILIDADES} abierta={conErrorDeAcciones}>
-        <FrasesDeLosPoderes
-          tipo={tipoDeLaRuta}
-          catalogo={superpoderes}
-          estado={estado}
-          onSuperpoder={(id, cambio) => {
-            const actual = estado.superpoderes[id] ?? { activo: false, frases: [] };
-            cambiar({ superpoderes: { ...estado.superpoderes, [id]: { ...actual, ...cambio } } });
-          }}
-          minFrases={minFrases}
-          erroresPorPoder={{ ...porPoder, ...avisosPorPoder }}
-          registrarPendiente={pendientes.registrar}
-          soloLectura={!puedeEditar}
-        />
-        <section aria-labelledby="habilidades-acciones" className="flex flex-col gap-3">
-          <h3 id="habilidades-acciones" className="font-display text-base font-semibold text-headline">
-            Acciones y límites por acción
-          </h3>
-          <AccionesDelAgente
-            acciones={estado.acciones}
-            cambiar={(acciones) => cambiar({ acciones })}
-            erroresPorAccion={porAccion}
-            errores={erroresDeLasAcciones}
-            conConocimiento={estado.conocimiento.activo}
-            gruposDeLaApi={gruposDeAcciones}
-            soloLectura={!puedeEditar}
-          />
-        </section>
-        <LineaDelHorario
-          horario={horarioDelAgente}
-          delNegocio={negocio.horario}
-          hrefCambiar={enBienvenida ? undefined : rutaDePersonalizar(agente.id, { paso: "reglas" })}
-          onCambiarDelNegocio={() => setAjuste("horario")}
-        />
-      </OpcionesAvanzadas>
     </div>
   );
 
@@ -1084,7 +1065,7 @@ export function EditorDeAgente({
       })
     : [];
   const abiertaEnDatos = Math.min(abiertaDeDatos ?? 0, preguntasDeLaEstacion3.length);
-  const faltanDeLaEstacion3 = preguntasDeLaEstacion3.length - abiertaEnDatos;
+  const faltanDeLaEstacion3 = faltanEn(preguntasDeLaEstacion3, abiertaEnDatos);
   const datosEnLaRuta = datosCliente ? (
     <div className="flex flex-col gap-6">
       {!puedeEditarDatos && (
@@ -1095,10 +1076,10 @@ export function EditorDeAgente({
       <fieldset disabled={!puedeEditarDatos} className="min-w-0">
         <legend className="sr-only">Datos del cliente</legend>
         {preguntasDeLaEstacion3.length > 0 && (
-          <ListaDePreguntas preguntas={preguntasDeLaEstacion3} abierta={abiertaEnDatos} onAbrir={setAbiertaDeDatos} />
+          <ListaDePreguntas preguntas={preguntasDeLaEstacion3} sinPasosSiEsUnica abierta={abiertaEnDatos} onAbrir={setAbiertaDeDatos} />
         )}
       </fieldset>
-      <OpcionesAvanzadas descripcion={AVANZADAS_DE_DATOS}>
+      <OpcionesAvanzadas descripcion={avanzadasDeDatos(preguntaPorEntregas(datosCliente))}>
         <fieldset disabled={!puedeEditarDatos} className="min-w-0">
           <legend className="sr-only">Ajustes de los datos del cliente</legend>
           <AjustesDeDatos
@@ -1120,39 +1101,34 @@ export function EditorDeAgente({
 
   // Estación 5 de la ruta (HU-UX-31): la revisión, la última prueba en el celular y dónde atiende, una a la vez.
   const nombreEnLaRuta = estado.nombre.trim() || "tu agente";
-  const mensajesDePrueba = prueba.turnos.filter((t) => t.role === "user").length;
+  const mensajesDePrueba = mensajesContestados(prueba.turnos);
   // En la bienvenida lo recuerda el recorrido (`probado_en`); en Nuevo agente, la respuesta de esta visita.
   const probadoEnLaRuta = enBienvenida ? bienvenida.probado : prueba.turnos.some((t) => t.role === "assistant");
   const sinConexionDePrueba = enBienvenida && !conexionDePrueba;
   const estacionesHechas = enBienvenida
     ? [
         { id: "negocio" as const, titulo: "Tu negocio", resumen: resumenDelNegocio },
-        ...PASOS_DE_LA_BIENVENIDA.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) })),
+        ...deLaRuta.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) })),
       ]
-    : PASOS_DE_LA_CREACION.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) }));
+    : deLaRuta.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) }));
   // HU-UX-34 (parte 3): lo pendiente en un solo lugar; lo obligatorio desactiva «Publicar» (solo en el panel).
-  const pendientesDePublicar = pendientesAntesDePublicar(requisitos, formas, formasElegidas);
+  const pendientesDePublicar = pendientesAntesDePublicar(requisitos, formas, formasElegidas, {
+    conDatos: cargados.length > 0,
+    propias: new Set(superpoderes.map((p) => p.skill)),
+  });
   const obligatorios = pendientesDePublicar.obligatorios.length;
   const preguntasDeLaEstacion5 = preguntasDeRevisar({
     nombre: nombreEnLaRuta,
     pendientes: pendientesDePublicar.opcionales.length + fueraDeLaRuta.length,
     revision: (
       <div className="flex flex-col gap-4">
-        {creacionRapida && (
-          <SemaforoListo
-            semaforo={semaforo({
-              requisitos,
-              formas,
-              superpoderesActivos: Object.values(estado.superpoderes).filter((p) => p.activo).length,
-              conDatos: cargados.length > 0,
-            })}
+        {estacionesHechas.length > 0 && (
+          <ResumenDeEstaciones<PasoId | "negocio">
+            estaciones={estacionesHechas}
+            onEditar={(id) => (id === "negocio" ? bienvenida?.volverA(1) : irA(id))}
           />
         )}
-        <ResumenDeEstaciones<PasoId | "negocio">
-          estaciones={estacionesHechas}
-          onEditar={(id) => (id === "negocio" ? bienvenida?.volverA(1) : irA(id))}
-        />
-        <PendientesAntesDePublicar pendientes={pendientesDePublicar} onAbrir={setAjuste} />
+        <PendientesAntesDePublicar nombre={nombreEnLaRuta} pendientes={pendientesDePublicar} onAbrir={setAjuste} />
         {fueraDeLaRuta.length > 0 && (
           <p role="alert" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
             Hay algo por revisar en {fueraDeLaRuta.map((p) => `«${PASOS.find((x) => x.id === p)?.titulo ?? p}»`).join(", ")}.{" "}
@@ -1169,7 +1145,11 @@ export function EditorDeAgente({
           </p>
         )}
         {pendientesDePublicar.obligatorios.length + pendientesDePublicar.opcionales.length === 0 && fueraDeLaRuta.length === 0 && (
-          <p className="text-sm text-body">No queda nada por configurar: {nombreEnLaRuta} ya puede atender.</p>
+          <p className="text-sm text-body">
+            {enBienvenida || elegidas.length > 0
+              ? DE_DONDE_SALE[agente.key] ?? `No queda nada por configurar: ${nombreEnLaRuta} ya puede atender.`
+              : DE_DONDE_SALE[agente.key] ?? "No queda nada por configurar. Solo falta elegir dónde atiende."}
+          </p>
         )}
       </div>
     ),
@@ -1179,7 +1159,7 @@ export function EditorDeAgente({
       exigida: enBienvenida,
       contenido: sinConexionDePrueba ? (
         <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-          {nombreEnLaRuta} todavía no está listo para probar. Vuelve a «Datos para probar» y sigue otra vez.
+          {nombreEnLaRuta} todavía no está listo para probar. Vuelve a la estación anterior y sigue otra vez.
         </p>
       ) : (
         <div className="flex flex-col gap-2">
@@ -1218,6 +1198,7 @@ export function EditorDeAgente({
           destinosError,
           elegidas,
           personal,
+          necesitaSaberQuienEscribe: tipoDeLaRuta === "cobranza",
           alternar: (id, activo) => setElegidas((e) => (activo ? [...new Set([...e, id])] : e.filter((x) => x !== id))),
           error: errores.connection_ids,
           encenderChatWeb: () => void encenderChatWeb(),
@@ -1242,6 +1223,12 @@ export function EditorDeAgente({
     <div className="flex flex-col gap-6">
       <ListaDePreguntas preguntas={preguntasDeLaEstacion5} abierta={abiertaDeRevisar} onAbrir={setAbiertaDeRevisar} />
       <OpcionesAvanzadas descripcion={AVANZADAS_DE_REVISAR}>
+        <LineaDelHorario
+          horario={horarioDelAgente}
+          delNegocio={negocio.horario}
+          hrefCambiar={enBienvenida ? undefined : rutaDePersonalizar(agente.id, { paso: "reglas" })}
+          onCambiarDelNegocio={() => setAjuste("horario")}
+        />
         <LineaDelNivelDeIa
           nivel={nivelIa}
           incluyeAvanzado={incluyeAvanzado}
@@ -1541,11 +1528,7 @@ export function EditorDeAgente({
   // Los datos del cliente marcan su propio paso.
   const conCambios = pasosConCambios(estado, guardado, { datosCliente: datosSinGuardar });
   const conError = new Set(Object.keys(errores).map(pasoDelCampo));
-  const visibles = enBienvenida
-    ? PASOS.filter((p) => PASOS_DE_LA_BIENVENIDA.includes(p.id))
-    : creacionRapida
-      ? PASOS.filter((p) => PASOS_DE_LA_CREACION.includes(p.id))
-      : PASOS;
+  const visibles = comoCreacionRapida ? PASOS.filter((p) => deLaRuta.includes(p.id)) : PASOS;
   const pasosDelEditor: PasoDeLaBarra[] = visibles.map(
     (p) => ({
       id: p.id,
@@ -1560,12 +1543,8 @@ export function EditorDeAgente({
       ? [PASO_UNO_DE_LA_CREACION, ...pasosDelEditor]
       : pasosDelEditor;
   const indice = PASOS.findIndex((p) => p.id === paso);
-  const ultimo = creacionRapida
-    ? paso === PASOS_DE_LA_CREACION[PASOS_DE_LA_CREACION.length - 1]
-    : enBienvenida
-      ? paso === PASOS_DE_LA_BIENVENIDA[PASOS_DE_LA_BIENVENIDA.length - 1]
-      : indice === PASOS.length - 1;
-  const primeroDeLaCreacion = creacionRapida && paso === PASOS_DE_LA_CREACION[0];
+  const ultimo = comoCreacionRapida ? paso === "probar" : indice === PASOS.length - 1;
+  const primeroDeLaCreacion = creacionRapida && paso === deLaRuta[0];
   const hayCambios = cambios || datosSinGuardar;
 
   // Ruta de lanzamiento (HU-AOS-86): la estación siguiente, la pregunta y el celular.
@@ -1620,9 +1599,11 @@ export function EditorDeAgente({
       : undefined;
   // Al publicar en Nuevo agente, la estación dice cómo quedó (tablero `E5S`): «Tomás ya está atendiendo».
   const pregunta = alPublicar
-    ? `${nombreVisible || "Tu agente"} ${alPublicar.atiende ? "ya está atendiendo" : "quedó publicado"}`
+    ? alPublicar.atiende
+      ? `${nombreVisible || "Tu agente"} ya está atendiendo`
+      : `Publicaste a ${nombreVisible || "tu agente"}`
     : preguntaDeLaRuta
-    ? preguntaDeLaRuta.replace("{nombre}", nombreVisible || "tu agente").replace("{lo}", LO_DEL_TIPO[tipoDeDatosDe(agente.key, tipoDeLaRuta) ?? "ventas"].varios)
+    ? preguntaDeLaRuta.replace("{nombre}", nombreVisible || "tu agente").replace("{lo}", LO_DEL_TIPO[tipoDeDatos ?? "ventas"].varios)
     : preguntaDelPaso(paso, estado.nombre);
 
   // «Seguir después» guarda lo de la estación (sin las reglas de publicar) antes de salir.
@@ -1648,11 +1629,11 @@ export function EditorDeAgente({
         disposicion={comoCreacionRapida ? "ruta" : "pasos"}
         bajada={
           comoCreacionRapida && paso === "habilidades"
-            ? bajadaDeHabilidades(preguntasDeLaEstacion2.length)
+            ? bajadaDeCobros(preguntasDeLaEstacion2.length)
             : comoCreacionRapida && paso === "datos-cliente"
               ? datosCliente && preguntaPorEntregas(datosCliente)
                 ? "Cada forma de entrega pide sus propios datos. Viene con lo justo, como lo recomienda SolversHub."
-                : "Cada operación pide sus propios datos. Viene con lo justo, como lo recomienda SolversHub."
+                : "Viene con lo justo, como lo recomienda SolversHub."
             : creacionRapida && paso === "conocimiento"
               ? "Datos de ejemplo para probar cómo responde. Puedes seguir sin cargar nada."
             : comoCreacionRapida && paso === "probar"

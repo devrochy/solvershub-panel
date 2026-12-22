@@ -83,7 +83,7 @@ export function PasoNegocio({
     {
       id: "tipo",
       titulo: "Selecciona el tipo de agente",
-      ayuda: "Su trabajo principal. Activa las habilidades que necesita; las ajustas en el siguiente paso.",
+      ayuda: "Cada tipo ya sabe hacer su trabajo. Solo te preguntamos lo que cambia en tu negocio.",
       respuesta: tipo?.titulo ?? "Sin elegir",
       puedeContinuar: Boolean(tipo),
       contenido: (

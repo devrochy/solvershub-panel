@@ -5,16 +5,13 @@ import { AlertCircle } from "lucide-react";
 
 import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import type { PreguntaDeLaLista } from "@/components/domain/agentes/recorrido/pregunta-del-recorrido";
-import { Badge } from "@/components/ui/badge";
 import { GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
-import { ListaDeFrases } from "@/components/ui/lista-de-frases";
-import { frasesDistintas, MAX_FRASES_PROPIAS, type EstadoDelEditor, type SuperpoderEnEditor } from "@/lib/agentes-editor";
+import type { EstadoDelEditor, SuperpoderEnEditor } from "@/lib/agentes-editor";
 import type { Superpower } from "@/lib/api/types";
 import { sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de-pago";
-import type { Pendiente } from "@/lib/frases-pendientes";
-import { lineaDelHorario, tituloDeLasFrases, type FormasElegidas } from "@/lib/habilidades-de-la-ruta";
+import { lineaDelHorario, type FormasElegidas } from "@/lib/habilidades-de-la-ruta";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
-import type { TipoDeNegocio } from "@/lib/onboarding";
+import { esOpcional } from "@/lib/superpoderes-automaticos";
 
 /** Los títulos cortos de las formas de pago en la pregunta (tablero `E2-H`). */
 const TITULO_DE_FORMA: Record<Metodo, string> = {
@@ -34,14 +31,13 @@ function ErrorDeLaPregunta({ id, mensaje }: { id: string; mensaje?: string }) {
 }
 
 /**
- * Las preguntas de la estación 2 · Habilidades de la ruta (HU-UX-28, tablero `E2-H`), para `ListaDePreguntas`:
- * 1. «¿Qué hará {nombre} por tus clientes?»: los superpoderes del tipo, como tarjetas de casilla, con lo que le
- *    falta a cada uno para funcionar del todo;
- * 2. «¿Cómo te pagan tus clientes?»: solo con Comercio (`formas`), Contra entrega, Transferencia y Pago en
- *    línea, que avisa si falta Wompi;
- * Las frases ya no son una pregunta del camino: viven en «Opciones avanzadas» (`FrasesDeLosPoderes`).
+ * Las preguntas de la estación «Cobros», para `ListaDePreguntas`. Solo lo que el dueño decide de verdad (2026-12-22):
+ * 1. «¿Cómo te pagan tus clientes?»: solo en Ventas (`formas`), Contra entrega, Transferencia y Pago en línea, que
+ *    avisa si falta Wompi. De aquí salen solos los superpoderes de pago (`automaticosAlCrear`);
+ * 2. «¿Qué más quieres que haga?»: solo si el catálogo trae algo optativo (hoy, la factura electrónica).
  *
- * Lo que se elige lo guarda el editor al continuar (`/draft`, `payment-types` y `/flow` si cambia el guion).
+ * Lo que el agente sabe hacer por su tipo («Tomar un pedido», «Agendar una cita»…) no se muestra: siempre va
+ * encendido. Sin preguntas, la estación no sale. Lo elegido lo guarda el editor al continuar.
  */
 export function preguntasDeHabilidades({
   nombre,
@@ -64,7 +60,7 @@ export function preguntasDeHabilidades({
   formas: FormasDePago | null;
   elegidas: FormasElegidas;
   onForma: (metodo: Metodo, encendida: boolean) => void;
-  /** `procedures` (ningún superpoder) y los de las formas de pago (`formas`). */
+  /** El de las formas de pago (`formas`). */
   errores: Record<string, string | undefined>;
   soloLectura?: boolean;
   /** En la bienvenida: «Conectar Wompi» va como texto, porque el panel no se abre hasta terminar el recorrido. */
@@ -72,41 +68,39 @@ export function preguntasDeHabilidades({
   /** En Nuevo agente «Conectar Wompi» abre el panel lateral de pagos (HU-UX-34) en lugar de salir de la pantalla. */
   onConectarWompi?: () => void;
 }): PreguntaDeLaLista[] {
-  const activos = catalogo.filter((p) => estado.superpoderes[p.id]?.activo);
   const quien = nombre || "tu agente";
+  const optativos = catalogo.filter((p) => esOpcional(p.id));
+  const sumados = optativos.filter((p) => estado.superpoderes[p.id]?.activo);
 
-  const superpoderes: PreguntaDeLaLista = {
-    id: "superpoderes",
-    titulo: `¿Qué hará ${quien} por tus clientes?`,
-    ayuda: "Marca lo que quieres que haga. Viene con lo que recomienda SolversHub para tu tipo de negocio.",
-    respuesta: activos.map((p) => p.title).join(" · ") || "Nada marcado",
-    puedeContinuar: activos.length > 0,
-    contenido: (
-      <div className="flex flex-col gap-3">
-        <GrupoDeOpciones titulo="Lo que hará tu agente" tituloOculto className="grid gap-3 sm:grid-cols-2">
-          {catalogo.map((poder) => {
-            const encendido = Boolean(estado.superpoderes[poder.id]?.activo);
-            return (
-              <TarjetaElegible
-                key={poder.id}
-                multiple
-                nombre={`poder-${poder.id}`}
-                valor={poder.id}
-                elegida={encendido}
-                onElegir={() => onSuperpoder(poder.id, { activo: !encendido })}
-                deshabilitada={soloLectura}
-                titulo={poder.title}
-                ayuda={poder.description || undefined}
-                razon={poder.phrases[0] ? `«${poder.phrases[0]}»` : undefined}
-                className="w-full"
-              />
-            );
-          })}
-        </GrupoDeOpciones>
-        <ErrorDeLaPregunta id="habilidades-superpoderes-error" mensaje={errores.procedures} />
-      </div>
-    ),
-  };
+  const extras: PreguntaDeLaLista | null = optativos.length > 0
+    ? {
+        id: "extras",
+        titulo: `¿Qué más quieres que haga ${quien}?`,
+        ayuda: "Es opcional: puedes seguir sin marcar nada.",
+        respuesta: sumados.map((p) => p.title).join(" · ") || "Nada más",
+        contenido: (
+          <GrupoDeOpciones titulo="Además de lo suyo" tituloOculto className="grid gap-3 sm:grid-cols-2">
+            {optativos.map((poder) => {
+              const encendido = Boolean(estado.superpoderes[poder.id]?.activo);
+              return (
+                <TarjetaElegible
+                  key={poder.id}
+                  multiple
+                  nombre={`poder-${poder.id}`}
+                  valor={poder.id}
+                  elegida={encendido}
+                  onElegir={() => onSuperpoder(poder.id, { activo: !encendido })}
+                  deshabilitada={soloLectura}
+                  titulo={poder.title}
+                  ayuda={poder.description || undefined}
+                  className="w-full"
+                />
+              );
+            })}
+          </GrupoDeOpciones>
+        ),
+      }
+    : null;
 
   const encendidas = formas ? formas.forms.filter((f) => elegidas[f.method] ?? f.enabled) : [];
   const pagos: PreguntaDeLaLista | null = formas
@@ -161,14 +155,13 @@ export function preguntasDeHabilidades({
       }
     : null;
 
-  return pagos ? [superpoderes, pagos] : [superpoderes];
+  return [pagos, extras].filter((p) => p !== null);
 }
 
 /**
- * La línea del horario en «Opciones avanzadas» de la estación 2 (decisión del dueño, 2026-11-26): solo se lee.
- * Hoy ni la bienvenida ni Nuevo agente preguntan el horario; el agente hereda el del negocio. En Nuevo agente,
- * «Cambiar» lleva a Personalizar › Horario y reglas; en la bienvenida (sin `hrefCambiar`) va como texto, porque el
- * panel no se abre hasta terminar el recorrido (decisión del dueño, 2026-11-26).
+ * La línea del horario en «Opciones avanzadas» de «Revisar y publicar»: solo se lee. El agente hereda el del negocio.
+ * «Cambiar» abre el panel lateral del horario del negocio; con horario propio, va a Personalizar › Horario y reglas. En
+ * la bienvenida (sin `hrefCambiar`) va como texto, porque el panel no se abre hasta terminar el recorrido.
  */
 export function LineaDelHorario({
   horario,
@@ -205,112 +198,5 @@ export function LineaDelHorario({
         )}
       </p>
     </div>
-  );
-}
-
-/** Si algún superpoder encendido no llega al mínimo de frases (sugeridas más propias). */
-export function faltanFrasesEn(
-  catalogo: readonly Superpower[],
-  estado: EstadoDelEditor,
-  minFrases: number,
-): boolean {
-  return catalogo
-    .filter((p) => estado.superpoderes[p.id]?.activo)
-    .some((p) => frasesDistintas(p, estado.superpoderes[p.id]?.frases ?? []) < minFrases);
-}
-
-/**
- * Las frases con que el agente reconoce lo que pide el cliente, en «Opciones avanzadas» de la estación 2
- * (HU-UX-34): ya vienen sugeridas, así que no son una pregunta del camino. La insignia «N frases (mínimo M)» solo
- * sale si faltan. Las propias usan el id `poder-{id}-frase`, que `plegarPendientes` del editor reconoce para sumar
- * lo escrito y no agregado.
- */
-export function FrasesDeLosPoderes({
-  tipo,
-  catalogo,
-  estado,
-  onSuperpoder,
-  minFrases,
-  erroresPorPoder,
-  registrarPendiente,
-  soloLectura = false,
-}: {
-  tipo: TipoDeNegocio | null | undefined;
-  catalogo: readonly Superpower[];
-  estado: EstadoDelEditor;
-  onSuperpoder: (id: string, cambio: Partial<SuperpoderEnEditor>) => void;
-  minFrases: number;
-  /** El error de cada superpoder (sus frases), por id. */
-  erroresPorPoder: Record<string, string>;
-  registrarPendiente?: (id: string) => (pendiente: Pendiente | null) => void;
-  soloLectura?: boolean;
-}) {
-  const activos = catalogo.filter((p) => estado.superpoderes[p.id]?.activo);
-  if (activos.length === 0) return null;
-  return (
-    <section aria-labelledby="habilidades-frases" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h3 id="habilidades-frases" className="font-display text-base font-semibold text-headline">
-          {tituloDeLasFrases(tipo)}
-        </h3>
-        <p className="text-sm text-body">Con estas frases reconoce lo que quiere el cliente. Ya vienen sugeridas; suma las tuyas si quieres.</p>
-      </div>
-        {activos.map((poder) => {
-          const propiasDelPoder = estado.superpoderes[poder.id]?.frases ?? [];
-          const total = frasesDistintas(poder, propiasDelPoder);
-          const idLista = `poder-${poder.id}-frase`;
-          const idTitulo = `${idLista}-titulo`;
-          const idError = `poder-${poder.id}-error`;
-          const error = erroresPorPoder[poder.id];
-          return (
-            <section
-              key={poder.id}
-              aria-labelledby={idTitulo}
-              className="flex flex-col gap-3 rounded-md border border-border-soft bg-bg-deep/40 p-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 id={idTitulo} className="font-display text-base font-semibold text-headline">
-                  {poder.title}
-                </h3>
-                {total < minFrases && (
-                  <Badge variant="warning">
-                    {total} frases (mínimo {minFrases})
-                  </Badge>
-                )}
-              </div>
-              {poder.phrases.length > 0 && (
-                <ul className="flex flex-wrap gap-2" aria-label={`Frases sugeridas de ${poder.title}`}>
-                  {poder.phrases.map((frase) => (
-                    <li key={frase} className="rounded-sm border border-border-soft px-2 py-1 text-sm text-body">
-                      {frase}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {soloLectura ? (
-                propiasDelPoder.length > 0 && <p className="text-sm text-body">Tuyas: {propiasDelPoder.join(" · ")}</p>
-              ) : (
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor={idLista} className="text-sm font-medium text-headline">
-                    Tus frases
-                  </label>
-                  <ListaDeFrases
-                    id={idLista}
-                    frases={propiasDelPoder}
-                    onChange={(lista) => onSuperpoder(poder.id, { frases: lista })}
-                    placeholder="Cómo lo pide un cliente tuyo"
-                    agregarLabel="Agregar frase"
-                    max={MAX_FRASES_PROPIAS}
-                    onPendiente={registrarPendiente?.(idLista)}
-                    invalido={Boolean(error)}
-                    describedBy={error ? idError : undefined}
-                  />
-                </div>
-              )}
-              <ErrorDeLaPregunta id={idError} mensaje={error} />
-            </section>
-          );
-        })}
-    </section>
   );
 }

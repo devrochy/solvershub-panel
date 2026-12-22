@@ -3,34 +3,36 @@
 import { AlertCircle } from "lucide-react";
 
 import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
-import type { PendienteDePublicar, PendientesDePublicar } from "@/lib/pendientes-antes-de-publicar";
+import { textoDePendientes, type PendienteDePublicar, type PendientesDePublicar } from "@/lib/pendientes-antes-de-publicar";
 
 /**
- * «Antes de publicar: N obligatorios · M opcionales» (HU-UX-34, parte 3): una línea plegada con el contador; al
+ * «Antes de publicar: falta 1 cosa» o «Puedes completar 2 cosas después» (HU-UX-34, parte 3): una línea plegada; al
  * tocarla se despliega la lista en «Obligatorio para publicar» y «Opcional», cada pendiente con su «Configurar».
- * Los obligatorios dejan abierta la lista. `onAbrir` abre el panel lateral del ajuste; lo que no tiene panel
+ * Los obligatorios, y lo que el agente necesita para su trabajo, dejan abierta la lista. `onAbrir` abre el panel lateral del ajuste; lo que no tiene panel
  * (por ejemplo Productos o Conexiones) se abre en otra pestaña para no perder lo respondido.
  */
 export function PendientesAntesDePublicar({
+  nombre,
   pendientes,
   onAbrir,
 }: {
+  nombre: string;
   pendientes: PendientesDePublicar;
   onAbrir: (ajuste: NonNullable<PendienteDePublicar["ajuste"]>) => void;
 }) {
   const { obligatorios, opcionales } = pendientes;
   if (obligatorios.length + opcionales.length === 0) return null;
   const obligatorio = obligatorios.length > 0;
+  const necesario = opcionales.some((p) => p.necesario);
   return (
-    <details open={obligatorio} className="group rounded-md border border-border-soft bg-surface">
+    <details open={obligatorio || necesario} className="group rounded-md border border-border-soft bg-surface">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium text-headline [&::-webkit-details-marker]:hidden">
-        <AlertCircle aria-hidden className={`h-4 w-4 shrink-0 ${obligatorio ? "text-status-danger-fg" : "text-status-warning-fg"}`} />
-        Antes de publicar: {obligatorios.length} {obligatorios.length === 1 ? "obligatorio" : "obligatorios"} · {opcionales.length}{" "}
-        {opcionales.length === 1 ? "opcional" : "opcionales"}
+        <AlertCircle aria-hidden className={`h-4 w-4 shrink-0 ${obligatorio ? "text-status-danger-fg" : "text-text-soft"}`} />
+        {textoDePendientes(obligatorios.length, opcionales.length, necesario ? nombre : undefined)}
       </summary>
       <div className="flex flex-col gap-4 border-t border-border-soft p-3">
         <Grupo titulo="Obligatorio para publicar" items={obligatorios} onAbrir={onAbrir} />
-        <Grupo titulo="Opcional" items={opcionales} onAbrir={onAbrir} />
+        <Grupo titulo={necesario ? "Por configurar" : "Opcional"} items={opcionales} onAbrir={onAbrir} />
       </div>
     </details>
   );

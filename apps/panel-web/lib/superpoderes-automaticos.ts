@@ -20,6 +20,17 @@ const METODO_DE_PODER: Record<string, Metodo> = {
   "pack_commerce.comprobar_transferencia": "transferencia",
 };
 
+/**
+ * Lo único que el dueño decide además de lo que el agente ya sabe hacer. Lo demás del catálogo es su oficio («Tomar
+ * un pedido», «Agendar una cita», «Promesa de pago»…) y no se pregunta al crearlo (dueño, 2026-12-22). Un superpoder
+ * nuevo que sea optativo se suma aquí para que la creación lo pregunte.
+ */
+const OPCIONALES: ReadonlySet<string> = new Set(["pack_invoicing.facturacion"]);
+
+export function esOpcional(id: string): boolean {
+  return OPCIONALES.has(id);
+}
+
 export type Automatico = {
   /** Cómo debe quedar el superpoder en el borrador. */
   activo: boolean;
@@ -48,6 +59,28 @@ export function automaticosDe(catalogo: Pick<Superpower, "id">[], formas: Formas
           linea: `Sin activar: este agente no ofrece ${nombre}.${forma.falta ? ` ${forma.falta}` : ""}`,
         };
   }
+  return salida;
+}
+
+/**
+ * Lo automático mientras se crea el agente: como `automaticosDe`, pero con las formas de pago marcadas en la pantalla
+ * (aún sin guardar). Si el borrador llega sin ninguno de sus superpoderes propios, se encienden todos: la creación ya
+ * no los muestra y sin ellos no se podría publicar. Si tiene alguno, lo que se apagó a mano en Personalizar se respeta.
+ */
+export function automaticosAlCrear(
+  catalogo: Pick<Superpower, "id">[],
+  formas: FormasDePago | null,
+  elegidas: Partial<Record<Metodo, boolean>>,
+  superpoderes: Record<string, { activo: boolean } | undefined>,
+): Automaticos {
+  const marcadas = formas && {
+    ...formas,
+    forms: formas.forms.map((f) => ({ ...f, enabled: elegidas[f.method] ?? f.enabled })),
+  };
+  const salida = automaticosDe(catalogo, marcadas);
+  const propios = catalogo.filter(({ id }) => !esOpcional(id) && !(id in METODO_DE_PODER));
+  if (propios.some(({ id }) => superpoderes[id]?.activo)) return salida;
+  for (const { id } of propios) salida[id] ??= { activo: true, linea: "Viene con este tipo de agente." };
   return salida;
 }
 
