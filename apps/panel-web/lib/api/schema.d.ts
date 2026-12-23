@@ -743,8 +743,8 @@ export interface paths {
         put?: never;
         /**
          * Dejar Listo
-         * @description Deja el agente del asistente listo para probar, de una vez y sin abrirlo a clientes: prepara un
-         *     chat web cerrado, publica el agente ahí y activa su versión. Es idempotente y se puede
+         * @description Deja el agente del asistente listo para probar, de una vez y sin abrirlo a clientes: prepara el
+         *     chat web (activo, sin dominios: nadie de fuera le escribe), publica el agente ahí y activa su versión. Es idempotente y se puede
          *     reintentar. Si el gate de pass^k del negocio está cerrado, la activación queda
          *     `pendiente_de_revision` (no es un error: el agente queda publicado). Dueño o master.
          */
@@ -12001,6 +12001,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/tienda/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subir Logo
+         * @description Sube un logo (PNG, JPEG o WebP). No cambia la tienda: hay que guardarlo en el borrador y publicar.
+         */
+        post: operations["subir_logo_api_v1_pack_commerce_tienda_logo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13510,6 +13530,8 @@ export interface components {
             asignado_admin_id?: string | null;
             /** Calendar Id */
             calendar_id?: string | null;
+            /** Referencia */
+            referencia?: string | null;
         };
         /** AppointmentPatch */
         AppointmentPatch: {
@@ -13894,6 +13916,11 @@ export interface components {
             horario?: string | null;
             /** Telefono */
             telefono?: string | null;
+            /**
+             * Whatsapp
+             * @description Con indicativo, por ejemplo `+573001234567`.
+             */
+            whatsapp?: string | null;
             /** Correo */
             correo?: string | null;
             /**
@@ -14894,6 +14921,11 @@ export interface components {
              * @enum {string}
              */
             orden: "recientes" | "nombre" | "precio_asc" | "precio_desc";
+            /**
+             * Mensaje Vacio
+             * @description Lo que se lee cuando no hay productos.
+             */
+            mensaje_vacio?: string | null;
         };
         /** CategoryOut */
         CategoryOut: {
@@ -20825,6 +20857,11 @@ export interface components {
             nombre: string;
             /** Eslogan */
             eslogan?: string | null;
+            /**
+             * Logo
+             * @description El `logo` que devuelve `POST …/tienda/logo`.
+             */
+            logo?: string | null;
         };
         /** MarkReadRequest */
         MarkReadRequest: {
@@ -29136,6 +29173,11 @@ export interface components {
              * @default
              */
             codigo: string;
+            /**
+             * Correo Obligatorio
+             * @default true
+             */
+            correo_obligatorio: boolean;
         };
         /** TypeSave */
         TypeSave: {
@@ -29162,6 +29204,8 @@ export interface components {
             color?: ("cat-1" | "cat-2" | "cat-3" | "cat-4") | null;
             /** Codigo */
             codigo?: string | null;
+            /** Correo Obligatorio */
+            correo_obligatorio?: boolean | null;
         };
         /** UnlinkRequest */
         UnlinkRequest: {
@@ -31418,6 +31462,24 @@ export interface components {
             page_size: number;
             /** Has More */
             has_more: boolean;
+        };
+        /** Body_subir_logo_api_v1_pack_commerce_tienda_logo_post */
+        Body_subir_logo_api_v1_pack_commerce_tienda_logo_post: {
+            /** Archivo */
+            archivo: string;
+        };
+        /** TiendaLogoOut */
+        TiendaLogoOut: {
+            /**
+             * Logo
+             * @description Va en `config.marca.logo`.
+             */
+            logo: string;
+            /**
+             * Url
+             * @description Enlace firmado de vida corta, para verlo en el editor.
+             */
+            url: string;
         };
     };
     responses: never;
@@ -58425,6 +58487,63 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AjusteOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_logo_api_v1_pack_commerce_tienda_logo_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_logo_api_v1_pack_commerce_tienda_logo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaLogoOut"];
+                };
+            };
+            /** @description La imagen no sirve: tipo, tamaño (2 MB) o archivo dañado. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
