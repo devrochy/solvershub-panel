@@ -13660,6 +13660,28 @@ export interface components {
             };
         };
         /**
+         * AsistenteTienda
+         * @description El botón que abre el chat web del negocio. Solo se muestra si ese chat está encendido.
+         */
+        AsistenteTienda: {
+            /**
+             * Activo
+             * @description Al publicar, el chat web queda abierto a los visitantes de la tienda.
+             * @default false
+             */
+            activo: boolean;
+            /**
+             * Etiqueta
+             * @description Texto del botón.
+             */
+            etiqueta?: string | null;
+            /**
+             * Color
+             * @description Fondo del botón. Vacío: el primario del tema.
+             */
+            color?: string | null;
+        };
+        /**
          * AttemptOut
          * @description Valor de un solo uso que el panel devuelve con el `code` del popup.
          */
@@ -15805,6 +15827,7 @@ export interface components {
             catalogo?: components["schemas"]["CatalogoTienda"];
             politicas?: components["schemas"]["PoliticasTienda"];
             buscadores?: components["schemas"]["BuscadoresTienda"];
+            asistente?: components["schemas"]["AsistenteTienda"] | null;
         };
         /**
          * ConfiguredSecret
@@ -28279,6 +28302,12 @@ export interface components {
              * @description Dirección pública de la tienda.
              */
             url?: string | null;
+            /**
+             * Asistente Visible
+             * @description La tienda publicada muestra el botón del chat. `false` con el asistente encendido: el chat web está apagado o no admite la tienda, o la suscripción no está al día.
+             * @default false
+             */
+            asistente_visible: boolean;
             /**
              * Ineligible Since
              * @description Desde cuándo el plan o la suscripción no dan derecho a la tienda. A los 30 días se retira.
