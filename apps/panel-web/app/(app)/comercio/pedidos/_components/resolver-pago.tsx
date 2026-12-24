@@ -34,7 +34,7 @@ export function ResolverPago({ pedido }: { pedido: PagoPorResolver & { id: strin
       });
       if (!res.ok) {
         const cuerpo = await res.json().catch(() => null);
-        setError(cuerpo?.error?.message ?? "No pudimos guardar la decisión. Inténtalo de nuevo.");
+        setError(cuerpo?.error ?? "No pudimos guardar la decisión. Inténtalo de nuevo.");
         return;
       }
       toast.success(DECISIONES_DE_PAGO[accion].hecho);

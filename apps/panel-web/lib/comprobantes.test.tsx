@@ -113,7 +113,7 @@ describe("bloque Comprobante", () => {
   });
 
   it("si no carga, lo dice y deja reintentar", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => respuesta({ error: { message: "caído" } }, 500)));
+    vi.stubGlobal("fetch", vi.fn(async () => respuesta({ error: "caído", code: null, details: null }, 500)));
     montar();
     expect(await screen.findByText("No pudimos cargar el comprobante")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();

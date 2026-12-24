@@ -66,6 +66,7 @@ export function FichaDeProducto({
   const [subiendo, setSubiendo] = useState(false);
   const [precio, setPrecio] = useState(producto?.price ?? 0);
   const [stock, setStock] = useState(principal?.stock ?? 0);
+  const [visto, setVisto] = useState(principal?.stock ?? 0);
   const [avanzado, setAvanzado] = useState(false);
   const [estado, setEstado] = useState<{ guardando?: boolean; error?: string }>({});
   const fotoInvalida = foto.trim() !== "" && !esFotoValida(foto);
@@ -115,13 +116,20 @@ export function FichaDeProducto({
         sku: String(data.get("sku") ?? principal?.sku ?? ""),
         price: precio,
         stock,
+        // Lo que se vendió mientras la ficha estaba abierta no se pisa (ADR-0235): el servidor compara con lo que mostró.
+        ...(producto ? { stock_visto: visto } : {}),
         // "" quita el link externo (HU-CRM-01); `image_key` (HU-CRM-05) gana si está.
         image_url: foto.trim(),
         image_key: imageKey,
       }),
     });
-    const json = (await res.json().catch(() => ({}))) as { error?: string };
+    const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string; details?: { stock?: number } };
     if (!res.ok) {
+      const ahora = json.code === "stock_changed" ? json.details?.stock : undefined;
+      if (typeof ahora === "number") {
+        setVisto(ahora);
+        setStock(ahora);
+      }
       setEstado({ error: json.error ?? "No se pudo guardar el producto." });
       return;
     }

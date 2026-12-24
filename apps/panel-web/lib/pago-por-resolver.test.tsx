@@ -70,7 +70,7 @@ describe("bloque para resolver el pago", () => {
   });
 
   it("si el servidor lo rechaza, dice por qué y conserva el motivo", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { message: "Ya no está en revisión." } }), { status: 409 })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "Ya no está en revisión.", code: "conflict", details: null }), { status: 409 })));
     montar(pedido("abierto", "en_revision"));
     fireEvent.click(screen.getByRole("button", { name: "Aceptar el pago" }));
     fireEvent.change(screen.getByLabelText("Motivo"), { target: { value: "Coincide" } });
