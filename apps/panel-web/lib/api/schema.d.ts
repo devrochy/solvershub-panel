@@ -9737,7 +9737,8 @@ export interface paths {
          * Cambiar Estado De Pago
          * @description Revisión manual del pago. Queda quién, cuándo y la nota. Un pedido pagado no se vuelve a
          *     rechazar desde aquí (un reembolso no es un rechazo); rechazar un comprobante deja el pedido
-         *     `rechazado` y el agente deja de presentarlo como pagado.
+         *     `rechazado` y el agente deja de presentarlo como pagado. Un pago en revisión se acepta, se registra
+         *     como devuelto o se marca que no llegó (ADR-0235 §7). 409 si el pedido no admite la acción.
          */
         post: operations["cambiar_estado_de_pago_api_v1_pack_commerce_orders__order_id__payment_status_post"];
         delete?: never;
@@ -17982,10 +17983,10 @@ export interface components {
         EstadoDePagoIn: {
             /**
              * Accion
-             * @description `confirmar`: el comprobante en revisión es válido. `rechazar`: no lo es. `marcar_pagado`: el pago se verificó por fuera (sin comprobante).
+             * @description `confirmar`: el comprobante en revisión es válido. `rechazar`: no lo es. `marcar_pagado`: el pago se verificó por fuera (sin comprobante). Para un pago en revisión, con `nota` obligatoria: `aceptar_pago` lo da por bueno y reabre el pedido si estaba cerrado; `registrar_devolucion` anota que el dinero se devolvió (también en un pedido pagado y cancelado) y cancela el pedido abierto; `no_llego` deja el pago rechazado.
              * @enum {string}
              */
-            accion: "confirmar" | "rechazar" | "marcar_pagado";
+            accion: "confirmar" | "rechazar" | "marcar_pagado" | "aceptar_pago" | "registrar_devolucion" | "no_llego";
             /**
              * Proof Id
              * @description Comprobante que se confirma o rechaza.
@@ -24180,6 +24181,11 @@ export interface components {
              * @default 0
              */
             stock: number;
+            /**
+             * Stock Visto
+             * @description El stock que mostraba la pantalla al abrir el producto. Si es igual a `stock`, el inventario no se toca; si cambió mientras tanto, 409 `stock_changed` con el valor vigente. Sin él, `stock` se escribe tal cual.
+             */
+            stock_visto?: number | null;
             /** Image Url */
             image_url?: string | null;
             /** Image Key */
@@ -53067,7 +53073,7 @@ export interface operations {
             query?: {
                 /** @description Estado del pedido. */
                 estado?: string | null;
-                /** @description Estado del pago: pendiente, en_revision, pagado o rechazado. */
+                /** @description Estado del pago: pendiente, en_revision, pagado, rechazado o devuelto. */
                 pago?: string | null;
                 /** @description Número de pedido o nombre del cliente. */
                 q?: string | null;

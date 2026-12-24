@@ -120,7 +120,7 @@ export function ComprobanteDelPedido({
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-text-soft">
-          {pagado ? "El pago se marcó a mano, sin comprobante." : "Aún no llega un comprobante. El agente lo pide cuando el cliente dice que transfirió."}
+          {datos.payment_status === "devuelto" ? "El pago se devolvió. No hay comprobante." : pagado ? "El pago se marcó a mano, sin comprobante." : "Aún no llega un comprobante. El agente lo pide cuando el cliente dice que transfirió."}
         </p>
         {puedeEditar && !pagado && (
           <div>
