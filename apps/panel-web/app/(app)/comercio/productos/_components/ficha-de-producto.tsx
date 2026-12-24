@@ -15,19 +15,18 @@ import { InputNumero } from "@/components/ui/input-numero";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { FOTO_URL_MAX, esFotoValida } from "@/lib/foto-producto";
+import { FOTO_URL_MAX, esFotoValida, fotoGrande, type FotosDeProducto } from "@/lib/foto-producto";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { inventarioEnPalabras, nombreDeVariante, POCAS_UNIDADES, type Variante } from "@/lib/ventas";
 
-export type ProductoVenta = {
+export type ProductoVenta = FotosDeProducto & {
   id: string;
   name: string;
   description: string;
   category_id: string | null;
   ally_id?: string | null;
   price: number;
-  image_url?: string | null;
   image_url_externa?: string | null;
   image_key?: string | null;
   variants: (Variante & { id?: string })[];
@@ -63,7 +62,7 @@ export function FichaDeProducto({
   const nombrePrincipal = principal ? nombreDeVariante(principal.attributes) : "";
   const [foto, setFoto] = useState(producto?.image_url_externa ?? "");
   const [imageKey, setImageKey] = useState(producto?.image_key ?? "");
-  const [preview, setPreview] = useState(producto?.image_url ?? producto?.image_url_externa ?? "");
+  const [preview, setPreview] = useState((producto && fotoGrande(producto)) || producto?.image_url_externa || "");
   const [subiendo, setSubiendo] = useState(false);
   const [precio, setPrecio] = useState(producto?.price ?? 0);
   const [stock, setStock] = useState(principal?.stock ?? 0);

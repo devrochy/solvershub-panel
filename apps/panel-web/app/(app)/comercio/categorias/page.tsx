@@ -12,13 +12,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { apiFetch } from "@/lib/api/server";
+import { fotoMini, type FotosDeProducto } from "@/lib/foto-producto";
 import { cn } from "@/lib/utils";
 import { arbolDeCategorias, conSubcategorias, cuantosProductos, hrefCategoria, hrefProductos, type Categoria } from "@/lib/ventas";
 import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
 
 export const metadata = { title: "Categorías" };
 
-type Producto = { id: string; name: string; category_id: string | null; image_url?: string | null };
+type Producto = FotosDeProducto & { id: string; name: string; category_id: string | null };
 
 /**
  * Categorías (VEN-10 y 13): el árbol con cuántos productos tiene cada una, flechas para ordenarlas y
@@ -100,7 +101,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                   <div className="grid grid-cols-4 gap-1.5" aria-hidden>
                     {Array.from({ length: 4 }, (_, i) =>
                       fotos[i] ? (
-                        <FotoProducto key={fotos[i].id} url={fotos[i].image_url} nombre={fotos[i].name} size="vitrina" />
+                        <FotoProducto key={fotos[i].id} url={fotoMini(fotos[i])} nombre={fotos[i].name} size="vitrina" />
                       ) : (
                         <span key={i} className="aspect-[4/3] w-full rounded-lg bg-surface-raised" />
                       ),
