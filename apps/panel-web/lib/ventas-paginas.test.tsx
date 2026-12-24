@@ -157,6 +157,39 @@ describe("Productos: lista o vitrina (VEN-06/08)", () => {
   });
 });
 
+describe("Fotos livianas (HU-CRM-30)", () => {
+  const FOTOS = { image_url: "https://x/original", image_url_mini: "https://x/mini", image_url_grande: "https://x/grande" };
+  const base = (fotos: Partial<typeof FOTOS>) => {
+    respuestas["/pack/commerce/modulos"] = { data: { aliados: false } };
+    respuestas["/pack/commerce/products"] = { data: [{ ...PRODUCTOS[0], ...fotos }] };
+    respuestas["/pack/commerce/categories"] = { data: CATEGORIAS };
+    respuestas["/pack/commerce/promotions"] = { data: [] };
+  };
+  const fuentes = () => [...new Set([...document.querySelectorAll('img[alt="Foto de Camiseta básica"]')].map((i) => i.getAttribute("src")))];
+
+  it.each([
+    ["la lista", "/productos", {}, "https://x/mini"],
+    ["la vitrina", "/productos", { vista: "vitrina" }, "https://x/grande"],
+    ["la vitrina de categorías", "/categorias", { vista: "vitrina" }, "https://x/mini"],
+  ])("%s baja su versión y no la original", async (_, ruta, sp, esperada) => {
+    base(FOTOS);
+    await pintar(ruta, sp);
+    expect(fuentes()).toEqual([esperada]);
+  });
+
+  it("la ficha abre la versión grande", async () => {
+    base(FOTOS);
+    await pintar("/productos", { producto: "p1" });
+    expect(within(screen.getByRole("dialog")).getByAltText("Foto de Camiseta básica").getAttribute("src")).toBe("https://x/grande");
+  });
+
+  it("con una API sin versiones muestra la original", async () => {
+    base({ image_url: FOTOS.image_url });
+    await pintar("/productos");
+    expect(fuentes()).toEqual(["https://x/original"]);
+  });
+});
+
 describe("Promociones en palabras (VEN-11)", () => {
   it("cada promoción es una frase con un solo estado y su interruptor", async () => {
     respuestas["/pack/commerce/promotions"] = { data: PROMOS };
