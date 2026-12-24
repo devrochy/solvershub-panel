@@ -24181,6 +24181,11 @@ export interface components {
              * @default 0
              */
             stock: number;
+            /**
+             * Stock Visto
+             * @description El stock que mostraba la pantalla al abrir el producto. Si es igual a `stock`, el inventario no se toca; si cambió mientras tanto, 409 `stock_changed` con el valor vigente. Sin él, `stock` se escribe tal cual.
+             */
+            stock_visto?: number | null;
             /** Image Url */
             image_url?: string | null;
             /** Image Key */
