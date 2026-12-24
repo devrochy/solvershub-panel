@@ -24139,6 +24139,10 @@ export interface components {
             price: number;
             /** Image Url */
             image_url?: string | null;
+            /** Image Url Mini */
+            image_url_mini?: string | null;
+            /** Image Url Grande */
+            image_url_grande?: string | null;
             /** Image Url Externa */
             image_url_externa?: string | null;
             /** Image Key */

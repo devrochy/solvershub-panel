@@ -17,6 +17,7 @@ import { filtroDeAliado, nombreDelAliado, type Aliado, type ModulosComercio } fr
 import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
 import type { AgentSummary, EstadoDatosDePruebaModulo } from "@/lib/api/types";
 import { formatMoney } from "@/lib/format";
+import { fotoGrande, fotoMini } from "@/lib/foto-producto";
 import {
   coincide,
   conSubcategorias,
@@ -111,7 +112,7 @@ export default async function ProductsPage({
       header: "Producto",
       cell: (p) => (
         <div className="flex min-w-0 items-center gap-3">
-          <FotoProducto url={p.image_url} nombre={p.name} />
+          <FotoProducto url={fotoMini(p)} nombre={p.name} />
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-headline">{p.name}</span>
             <span className="truncate text-xs text-text-soft">{detalle(p)}</span>
@@ -168,7 +169,7 @@ export default async function ProductsPage({
               const promo = promoDelProducto(p, promos, categorias);
               return (
                 <li key={p.id} className="relative flex flex-col gap-2.5 rounded-lg border border-border-soft bg-surface p-2.5 transition-colors hover:border-border sm:p-3">
-                  <FotoProducto url={p.image_url} nombre={p.name} size="vitrina" />
+                  <FotoProducto url={fotoGrande(p)} nombre={p.name} size="vitrina" />
                   <div className="flex min-w-0 flex-col gap-0.5 px-1">
                     <Link
                       href={hrefDe(p)}
@@ -221,7 +222,7 @@ export default async function ProductsPage({
           filaCelular={(p) => {
             const inventario = inventarioEnPalabras(p.variants);
             return {
-              inicio: <FotoProducto url={p.image_url} nombre={p.name} />,
+              inicio: <FotoProducto url={fotoMini(p)} nombre={p.name} />,
               titulo: p.name,
               detalle: [inventario.texto, inventario.aviso?.label].filter(Boolean).join(" · "),
               fin: formatMoney(p.price, moneda),
