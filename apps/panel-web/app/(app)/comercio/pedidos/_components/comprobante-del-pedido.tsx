@@ -48,7 +48,7 @@ export function ComprobanteDelPedido({
           setCarga(
             res.ok
               ? { estado: "ok", datos: cuerpo as Comprobantes }
-              : { estado: "error", detalle: cuerpo?.error?.message ?? "El servidor no respondió." },
+              : { estado: "error", detalle: cuerpo?.error ?? "El servidor no respondió." },
           );
         })
         .catch(() => setCarga({ estado: "error", detalle: "No hay conexión con el servidor." })),
@@ -75,7 +75,7 @@ export function ComprobanteDelPedido({
       });
       const cuerpo = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(cuerpo?.error?.message ?? "No pudimos cambiar el pago. Inténtalo de nuevo.");
+        setError(cuerpo?.error ?? "No pudimos cambiar el pago. Inténtalo de nuevo.");
         return;
       }
       setCarga({ estado: "ok", datos: cuerpo as Comprobantes });
