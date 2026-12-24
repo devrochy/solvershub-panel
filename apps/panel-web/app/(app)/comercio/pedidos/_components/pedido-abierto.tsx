@@ -112,7 +112,7 @@ export function PedidoAbierto({
 
           {pedido.payment_method === "transferencia" && (
             <Bloque titulo="Comprobante">
-              <ComprobanteDelPedido pedidoId={pedido.id} moneda={moneda} puedeEditar={Boolean(puedeRevisarPagos) && !pedidoCerrado(pedido.status) && pedido.payment_status !== "devuelto"} />
+              <ComprobanteDelPedido key={`${pedido.status}-${pedido.payment_status}`} pedidoId={pedido.id} moneda={moneda} puedeEditar={Boolean(puedeRevisarPagos) && !pedidoCerrado(pedido.status) && pedido.payment_status !== "devuelto"} />
             </Bloque>
           )}
 

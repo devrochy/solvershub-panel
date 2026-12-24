@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 import { ResolverPago } from "@/app/(app)/comercio/pedidos/_components/resolver-pago";
 import { FeedbackProviders } from "@/components/ui/providers";
-import { decisionesDePago } from "@/lib/pago-por-resolver";
+import { decisionesDePago, efectoDeLaDecision } from "@/lib/pago-por-resolver";
 import { ESTADOS_DE_PAGO } from "@/lib/pedidos";
 import { violacionesGraves } from "@/lib/testing/axe";
 import { pagoDePedido } from "@/lib/ventas";
@@ -41,6 +41,11 @@ describe("qué se puede decidir de un pago", () => {
     expect(decisionesDePago(pedido("cancelado", "pagado"))).toEqual(["registrar_devolucion"]);
     expect(decisionesDePago(pedido("abierto", "pagado"))).toEqual([]);
     expect(decisionesDePago(pedido("cancelado", "devuelto"))).toEqual([]);
+  });
+
+  it("avisa que devolver el dinero de un pedido abierto lo cancela", () => {
+    expect(efectoDeLaDecision("registrar_devolucion", pedido("abierto", "en_revision"))).toContain("queda cancelado");
+    expect(efectoDeLaDecision("registrar_devolucion", pedido("entregado", "en_revision"))).not.toContain("queda cancelado");
   });
 
   it("«devuelto» se lee en palabras en la lista y en el filtro", () => {

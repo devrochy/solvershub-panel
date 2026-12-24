@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Textarea } from "@/components/ui/textarea";
-import { DECISIONES_DE_PAGO, decisionesDePago, explicacionDelPago, type DecisionDePago, type PagoPorResolver } from "@/lib/pago-por-resolver";
+import { DECISIONES_DE_PAGO, decisionesDePago, efectoDeLaDecision, explicacionDelPago, type DecisionDePago, type PagoPorResolver } from "@/lib/pago-por-resolver";
 import { toast } from "@/lib/toast-store";
 
 /**
@@ -61,7 +61,7 @@ export function ResolverPago({ pedido }: { pedido: PagoPorResolver & { id: strin
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-text-soft">{DECISIONES_DE_PAGO[decision].efecto}</p>
+          <p className="text-sm text-text-soft">{efectoDeLaDecision(decision, pedido)}</p>
           <label htmlFor={idMotivo} className="text-sm font-medium text-headline">
             Motivo
           </label>

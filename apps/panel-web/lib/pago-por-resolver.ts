@@ -6,6 +6,12 @@ export type DecisionDePago = Extract<
   components["schemas"]["EstadoDePagoIn"]["accion"],
   "aceptar_pago" | "registrar_devolucion" | "no_llego"
 >;
+/** Lo que hace cada decisión, según el pedido: devolver el dinero de un pedido abierto también lo cancela. */
+export function efectoDeLaDecision(d: DecisionDePago, p: PagoPorResolver): string {
+  const cancela = d === "registrar_devolucion" && (p.status === "abierto" || p.status === "despachado");
+  return cancela ? `${DECISIONES_DE_PAGO[d].efecto} El pedido queda cancelado.` : DECISIONES_DE_PAGO[d].efecto;
+}
+
 export type PagoPorResolver = { status: string; payment_status: string; payment_method: string };
 
 export const DECISIONES_DE_PAGO: Record<DecisionDePago, { label: string; efecto: string; ejemplo: string; hecho: string }> = {
@@ -17,7 +23,7 @@ export const DECISIONES_DE_PAGO: Record<DecisionDePago, { label: string; efecto:
   },
   registrar_devolucion: {
     label: "Registrar la devolución",
-    efecto: "Devuelve primero el dinero en tu pasarela o tu banco. Aquí solo queda anotado, y no se puede deshacer.",
+    efecto: "Devuelve primero el dinero en tu pasarela o tu banco. Aquí queda registrado y no se puede deshacer.",
     ejemplo: "Por ejemplo: devuelto por la pasarela, no había unidades.",
     hecho: "Devolución registrada.",
   },
