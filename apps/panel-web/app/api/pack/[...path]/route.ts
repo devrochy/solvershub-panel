@@ -24,7 +24,11 @@ async function proxy(request: Request, ctx: { params: Promise<{ path: string[] }
     });
   }
   if (!res.ok) {
-    return NextResponse.json({ error: res.error }, { status: res.status });
+    // `code` y `details`: la pantalla decide con ellos (p. ej. `stock_changed` trae el stock vigente).
+    return NextResponse.json(
+      { error: res.error, code: res.code ?? null, details: res.details ?? null },
+      { status: res.status },
+    );
   }
   // Se propaga el status de la API (201 al crear, 204 sin cuerpo).
   if (res.status === 204) {

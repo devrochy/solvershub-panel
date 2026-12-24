@@ -24140,6 +24140,10 @@ export interface components {
             price: number;
             /** Image Url */
             image_url?: string | null;
+            /** Image Url Mini */
+            image_url_mini?: string | null;
+            /** Image Url Grande */
+            image_url_grande?: string | null;
             /** Image Url Externa */
             image_url_externa?: string | null;
             /** Image Key */
@@ -24177,6 +24181,11 @@ export interface components {
              * @default 0
              */
             stock: number;
+            /**
+             * Stock Visto
+             * @description El stock que mostraba la pantalla al abrir el producto. Si es igual a `stock`, el inventario no se toca; si cambió mientras tanto, 409 `stock_changed` con el valor vigente. Sin él, `stock` se escribe tal cual.
+             */
+            stock_visto?: number | null;
             /** Image Url */
             image_url?: string | null;
             /** Image Key */
