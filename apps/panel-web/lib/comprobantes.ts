@@ -28,6 +28,7 @@ const MOTIVOS: Record<string, string> = {
   lectura_dudosa: "La foto no se lee bien",
   ilegible: "No se pudo leer la foto",
   lectura_apagada: "La lectura automática está apagada",
+  pedido_no_abierto: "El pedido ya estaba cancelado o vencido",
 };
 
 export function motivosEnPalabras(match: Record<string, unknown>): string[] {

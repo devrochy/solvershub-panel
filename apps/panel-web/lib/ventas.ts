@@ -73,6 +73,8 @@ export function pagoDePedido(estado: string | null | undefined): Etiqueta {
       return { label: "Pago en revisión", tono: "info" };
     case "rechazado":
       return { label: "Pago rechazado", tono: "danger" };
+    case "devuelto":
+      return { label: "Pago devuelto", tono: "neutral" };
     default:
       return { label: "Sin dato de pago", tono: "neutral" };
   }

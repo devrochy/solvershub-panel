@@ -17,6 +17,7 @@ export const ESTADOS_DE_PAGO: Record<string, string> = {
   en_revision: "En revisión",
   pagado: "Pagado",
   rechazado: "Rechazado",
+  devuelto: "Devuelto",
 };
 
 export function etiquetaDeEstado(estado: string): string {
@@ -31,7 +32,7 @@ export const PEDIDOS_POR_PAGINA = 25;
 
 export type FiltrosPedidos = {
   estado?: string;
-  /** Estado del pago (`pagado`, `pendiente`, `en_revision`, `rechazado`). */
+  /** Estado del pago (`pagado`, `pendiente`, `en_revision`, `rechazado`, `devuelto`). */
   pago?: string;
   q?: string;
   /** Id del cliente (viene de «Ver sus pedidos» en su ficha). */

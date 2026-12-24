@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 
 import { BotonSiguientePaso, MasAccionesDePedido } from "@/app/(app)/comercio/pedidos/_components/cambiar-estado";
 import { ComprobanteDelPedido } from "@/app/(app)/comercio/pedidos/_components/comprobante-del-pedido";
+import { ResolverPago } from "@/app/(app)/comercio/pedidos/_components/resolver-pago";
+import { pedidoCerrado } from "@/lib/pago-por-resolver";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { Order } from "@/lib/api/types";
@@ -105,11 +107,12 @@ export function PedidoAbierto({
             <p className="text-sm text-body">
               {metodoDePago(pedido.payment_method)} · {pago.label.toLowerCase()}
             </p>
+            {puedeRevisarPagos && <ResolverPago pedido={pedido} />}
           </Bloque>
 
           {pedido.payment_method === "transferencia" && (
             <Bloque titulo="Comprobante">
-              <ComprobanteDelPedido pedidoId={pedido.id} moneda={moneda} puedeEditar={puedeRevisarPagos} />
+              <ComprobanteDelPedido pedidoId={pedido.id} moneda={moneda} puedeEditar={Boolean(puedeRevisarPagos) && !pedidoCerrado(pedido.status) && pedido.payment_status !== "devuelto"} />
             </Bloque>
           )}
 
