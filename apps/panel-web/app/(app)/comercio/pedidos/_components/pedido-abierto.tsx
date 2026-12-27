@@ -75,7 +75,7 @@ export function PedidoAbierto({
               <PorConfirmar pedido={pedido} />
             </Bloque>
           )}
-          {pedido.confirmed_at && <p className="text-sm text-text-soft">Pedido confirmado: {cuandoFue(pedido.confirmed_at).toLowerCase()}.</p>}
+          {pedido.confirmed_at && !pedidoCerrado(pedido.status) && <p className="text-sm text-text-soft">Pedido confirmado: {cuandoFue(pedido.confirmed_at).toLowerCase()}.</p>}
           {pedidoCerrado(pedido.status) && pedido.status_reason && (
             <p className="text-sm text-body">Motivo del cierre: {pedido.status_reason}</p>
           )}
