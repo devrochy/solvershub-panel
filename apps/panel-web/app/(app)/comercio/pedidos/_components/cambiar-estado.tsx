@@ -1,11 +1,14 @@
 "use client";
 
+import { BotonConfirmar } from "@/app/(app)/comercio/pedidos/_components/confirmar-pedido";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { MenuDeFila } from "@/components/domain/menu-de-fila";
 import { useAction } from "@/lib/use-action";
-import { estadoDePedido, otrosCambios, siguientePaso, type CambioDeEstado } from "@/lib/ventas";
+import type { Order } from "@/lib/api/types";
+import { cambiosDelPedido, esperaConfirmacion, sePuedeDespachar } from "@/lib/confirmar-pedido";
+import { estadoDePedido, siguientePaso, type CambioDeEstado } from "@/lib/ventas";
 
 /** Cambia el estado de un pedido; cancelar pide confirmación porque el cliente ya no lo recibirá. */
 export function useCambiarEstado(pedido: { id: string; public_order_number: string }) {
@@ -40,19 +43,25 @@ export function useCambiarEstado(pedido: { id: string; public_order_number: stri
   return { cambiar, pending };
 }
 
-/** El botón del siguiente paso («Marcar como despachado»); un pedido cerrado no lo tiene. */
+/** El botón del siguiente paso («Marcar como despachado», o confirmarlo si es de la tienda); un pedido cerrado no lo tiene. */
 export function BotonSiguientePaso({
   pedido,
   variant = "accent",
   className,
+  puedeConfirmar = false,
 }: {
-  pedido: { id: string; public_order_number: string; status: string };
+  pedido: Order;
   variant?: "accent" | "outline";
   className?: string;
+  /** Confirmar un pedido de la tienda es escribir en Comercio (HU-TDA-13). */
+  puedeConfirmar?: boolean;
 }) {
   const { cambiar, pending } = useCambiarEstado(pedido);
   const paso = siguientePaso(pedido.status);
-  if (!paso) return null;
+  if (esperaConfirmacion(pedido)) {
+    return puedeConfirmar ? <BotonConfirmar pedido={pedido} variant={variant} className={className} /> : null;
+  }
+  if (!paso || !sePuedeDespachar(pedido)) return null;
   return (
     <Button
       type="button"
@@ -69,11 +78,13 @@ export function BotonSiguientePaso({
 }
 
 /** Los demás cambios de estado del pedido, en «Más acciones». */
-export function MasAccionesDePedido({ pedido }: { pedido: { id: string; public_order_number: string; status: string } }) {
+export function MasAccionesDePedido({ pedido }: { pedido: Order }) {
   const { cambiar } = useCambiarEstado(pedido);
+  const cambios = cambiosDelPedido(pedido);
+  if (cambios.length === 0) return null;
   return (
     <MenuDeFila etiqueta={`Más acciones del pedido ${pedido.public_order_number}`}>
-      {otrosCambios(pedido.status).map((c) => (
+      {cambios.map((c) => (
         <DropdownMenuItem key={c.estado} tone={c.destructivo ? "danger" : "default"} onSelect={() => void cambiar(c)}>
           {c.label}
         </DropdownMenuItem>
