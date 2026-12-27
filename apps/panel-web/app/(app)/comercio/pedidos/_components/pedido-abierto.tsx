@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 
 import { BotonSiguientePaso, MasAccionesDePedido } from "@/app/(app)/comercio/pedidos/_components/cambiar-estado";
 import { ComprobanteDelPedido } from "@/app/(app)/comercio/pedidos/_components/comprobante-del-pedido";
+import { PorConfirmar } from "@/app/(app)/comercio/pedidos/_components/confirmar-pedido";
 import { ResolverPago } from "@/app/(app)/comercio/pedidos/_components/resolver-pago";
+import { esperaConfirmacion, etiquetaDelPedido } from "@/lib/confirmar-pedido";
 import { pedidoCerrado } from "@/lib/pago-por-resolver";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { Order } from "@/lib/api/types";
 import { formatMoney } from "@/lib/format";
-import { cuandoFue, estadoDePedido, formaDeEntrega, metodoDePago, pagoDePedido } from "@/lib/ventas";
+import { cuandoFue, formaDeEntrega, metodoDePago, pagoDePedido } from "@/lib/ventas";
 
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -38,12 +40,12 @@ export function PedidoAbierto({
   /** Ficha del cliente en Clientes; `null` si la sesión no ve Clientes (HU-CRM-20). */
   hrefFicha: string | null;
   alCerrar: string;
-  /** Confirmar o rechazar comprobantes (SPEC-48, HU-COM-22). */
+  /** Escribir en Comercio: comprobantes (HU-COM-22) y confirmar pedidos de la tienda (HU-TDA-13). */
   puedeRevisarPagos?: boolean;
 }) {
   const router = useRouter();
   const nombre = pedido.customer_name ?? pedido.delivery_full_name ?? "Cliente sin nombre";
-  const estado = estadoDePedido(pedido.status);
+  const estado = etiquetaDelPedido(pedido);
   const pago = pagoDePedido(pedido.payment_status);
   const subtotal = pedido.line_items.reduce((suma, l) => suma + l.quantity * l.unit_price, 0);
   const otros = pedido.total - subtotal;
@@ -62,12 +64,22 @@ export function PedidoAbierto({
         footer={
           <div className="flex w-full items-center justify-between gap-2">
             <MasAccionesDePedido pedido={pedido} />
-            <BotonSiguientePaso pedido={pedido} />
+            <BotonSiguientePaso pedido={pedido} puedeConfirmar={puedeRevisarPagos} className="ml-auto" />
           </div>
         }
         className="sm:max-w-lg"
       >
         <div className="flex flex-col gap-6">
+          {puedeRevisarPagos && esperaConfirmacion(pedido) && (
+            <Bloque titulo="Confirmación">
+              <PorConfirmar pedido={pedido} />
+            </Bloque>
+          )}
+          {pedido.confirmed_at && !pedidoCerrado(pedido.status) && <p className="text-sm text-text-soft">Pedido confirmado: {cuandoFue(pedido.confirmed_at).toLowerCase()}.</p>}
+          {pedidoCerrado(pedido.status) && pedido.status_reason && (
+            <p className="text-sm text-body">Motivo del cierre: {pedido.status_reason}</p>
+          )}
+
           <Bloque titulo="Productos">
             <ul className="flex flex-col gap-2 text-sm">
               {pedido.line_items.length === 0 && <li className="text-text-soft">El pedido no tiene productos.</li>}

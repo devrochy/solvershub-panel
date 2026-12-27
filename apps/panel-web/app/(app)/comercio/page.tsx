@@ -11,9 +11,10 @@ import { BotonAjustesModulo } from "@/components/domain/boton-ajustes-modulo";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
 import type { Order } from "@/lib/api/types";
+import { etiquetaDelPedido } from "@/lib/confirmar-pedido";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { hrefPedidos } from "@/lib/pedidos";
-import { agotadas, cuandoFue, estadoDePedido, pagoDePedido, productosDelPedido, vendidoEnElMes, type Variante } from "@/lib/ventas";
+import { agotadas, cuandoFue, pagoDePedido, productosDelPedido, vendidoEnElMes, type Variante } from "@/lib/ventas";
 
 export const metadata = { title: "Ventas" };
 
@@ -95,7 +96,7 @@ export default async function VentasPage() {
       key: "estado",
       header: "Estado",
       cell: (o) => {
-        const e = estadoDePedido(o.status);
+        const e = etiquetaDelPedido(o);
         return <Badge variant={e.tono}>{e.label}</Badge>;
       },
     },
@@ -163,7 +164,7 @@ export default async function VentasPage() {
           emptyDescription="Cuando el asistente cierre una venta por WhatsApp, el pedido llega aquí."
           filaCelular={(o) => ({
             titulo: nombreDe(o),
-            detalle: `${cuandoFue(o.created_at)} · ${pagoDePedido(o.payment_status).label} · ${estadoDePedido(o.status).label}`,
+            detalle: `${cuandoFue(o.created_at)} · ${pagoDePedido(o.payment_status).label} · ${etiquetaDelPedido(o).label}`,
             fin: formatMoney(o.total, moneda),
             href: hrefPedidos({ pedido: o.id }),
           })}

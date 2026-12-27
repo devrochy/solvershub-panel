@@ -53,6 +53,8 @@ const PEDIDO: Order = {
   status: "despachado",
   payment_status: "pagado",
   origin: "agente",
+      awaiting_confirmation: false,
+      can_reopen_and_confirm: false,
     payment_method: "transferencia",
   delivery_method: "domicilio",
   delivery_full_name: "Ana P.",

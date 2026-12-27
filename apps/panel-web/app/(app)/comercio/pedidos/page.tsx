@@ -14,10 +14,11 @@ import { Pagination } from "@/components/ui/pagination";
 import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
 import type { Me, Order } from "@/lib/api/types";
 import { hrefFicha, puedeVerClientes } from "@/lib/clientes";
+import { etiquetaDelPedido } from "@/lib/confirmar-pedido";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { variantesVendibles } from "@/lib/pedido-de-mostrador";
 import { consultaPedidos, filtrosLimpios, hrefPedidos, paginaDe, PEDIDOS_POR_PAGINA, type FiltrosPedidos } from "@/lib/pedidos";
-import { cuandoFue, ETAPAS, estadoDePedido, nombreDeVariante, pagoDePedido, productosDelPedido } from "@/lib/ventas";
+import { cuandoFue, ETAPAS, nombreDeVariante, pagoDePedido, productosDelPedido } from "@/lib/ventas";
 
 export const metadata = { title: "Pedidos" };
 
@@ -112,7 +113,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       key: "estado",
       header: "Estado",
       cell: (o) => {
-        const estado = estadoDePedido(o.status);
+        const estado = etiquetaDelPedido(o);
         return <Badge variant={estado.tono}>{estado.label}</Badge>;
       },
     },
@@ -130,7 +131,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <PedidosFilters filtros={filtros} nombreDelCliente={nombreDelCliente} />
 
       {porEtapa ? (
-        <TableroPorEtapa pedidos={res.data} moneda={moneda} hrefDe={hrefDe} filtros={filtros} recortado={total > res.data.length} />
+        <TableroPorEtapa pedidos={res.data} moneda={moneda} hrefDe={hrefDe} filtros={filtros} recortado={total > res.data.length} puedeConfirmar={puedeVender} />
       ) : (
         <>
           <TablaResponsiva
@@ -149,7 +150,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             }
             filaCelular={(o) => ({
               titulo: nombreDe(o),
-              detalle: `${o.public_order_number} · ${cuandoFue(o.created_at)} · ${pagoDePedido(o.payment_status).label} · ${estadoDePedido(o.status).label}`,
+              detalle: `${o.public_order_number} · ${cuandoFue(o.created_at)} · ${pagoDePedido(o.payment_status).label} · ${etiquetaDelPedido(o).label}`,
               fin: formatMoney(o.total, moneda),
               href: hrefDe(o),
             })}
@@ -168,7 +169,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
       {abierto && (
         <PedidoAbierto
-          key={`${abierto.id}-${abierto.status}`}
+          key={`${abierto.id}-${abierto.status}-${abierto.confirmed_at ?? ""}`}
           pedido={abierto}
           moneda={moneda}
           hrefFicha={puedeAbrirFicha ? hrefFicha(abierto.customer_id, { agente: "ventas" }) : null}
@@ -190,12 +191,14 @@ function TableroPorEtapa({
   hrefDe,
   filtros,
   recortado,
+  puedeConfirmar,
 }: {
   pedidos: Order[];
   moneda: string;
   hrefDe: (o: Order) => string;
   filtros: ReturnType<typeof filtrosLimpios>;
   recortado: boolean;
+  puedeConfirmar: boolean;
 }) {
   const cerrados = [
     { estado: "cancelado", titulo: "Cancelados" },
@@ -236,7 +239,7 @@ function TableroPorEtapa({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge variant={pago.tono}>{pago.label}</Badge>
                       <div className="relative z-10">
-                        <BotonSiguientePaso pedido={o} variant="outline" />
+                        <BotonSiguientePaso pedido={o} variant="outline" puedeConfirmar={puedeConfirmar} />
                       </div>
                     </div>
                   </article>

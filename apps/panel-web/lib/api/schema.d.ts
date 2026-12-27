@@ -9660,6 +9660,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/orders/{order_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar Pedido
+         * @description El negocio acepta un pedido contra entrega de la tienda: ya no vence y se puede despachar (HU-TDA-13).
+         *     Repetirlo no cambia quién lo confirmó. Uno vencido responde 409 `order_expired`; con `reabrir` vuelve a tomar su
+         *     stock y queda confirmado, o responde 409 `out_of_stock` sin cambiar nada.
+         */
+        post: operations["confirmar_pedido_api_v1_pack_commerce_orders__order_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/commerce/leads/{customer_id}/seguimiento/hecho": {
         parameters: {
             query?: never;
@@ -15847,6 +15869,15 @@ export interface components {
              * @description Número del comprobante o referencia del pago.
              */
             referencia: string;
+        };
+        /** ConfirmarPedidoIn */
+        ConfirmarPedidoIn: {
+            /**
+             * Reabrir
+             * @description Si el pedido venció, volver a tomar su stock y confirmarlo.
+             * @default false
+             */
+            reabrir: boolean;
         };
         /** ConnectIn */
         ConnectIn: {
@@ -22536,11 +22567,42 @@ export interface components {
             origin: string;
             /** Created By */
             created_by?: string | null;
+            /**
+             * Awaiting Confirmation
+             * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
+             * @default false
+             */
+            awaiting_confirmation: boolean;
+            /**
+             * Can Reopen And Confirm
+             * @description Venció sin confirmarse: `POST /orders/{id}/confirm` con `reabrir` lo recupera si hay stock.
+             * @default false
+             */
+            can_reopen_and_confirm: boolean;
+            /**
+             * Expires At
+             * @description Hasta cuándo aparta stock un pedido de la tienda.
+             */
+            expires_at?: string | null;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Confirmed By */
+            confirmed_by?: string | null;
+            /**
+             * Status Reason
+             * @description Por qué se canceló o venció.
+             */
+            status_reason?: string | null;
         };
         /** OrderStatusUpdate */
         OrderStatusUpdate: {
             /** Status */
             status: string;
+            /**
+             * Motivo
+             * @description Por qué se cancela. Queda en `status_reason`.
+             */
+            motivo?: string | null;
         };
         /** OtherChanges */
         OtherChanges: {
@@ -53193,6 +53255,51 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmar_pedido_api_v1_pack_commerce_orders__order_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmarPedidoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description `order_expired`, `order_closed`, `out_of_stock`, `already_refunded` o `confirmation_not_needed`. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
