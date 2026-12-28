@@ -84,6 +84,7 @@ export function PedidoAbierto({
           <div className="flex flex-wrap gap-1.5">
             <Badge variant={pago.tono}>{pago.label}</Badge>
             <Badge variant={estado.tono}>{estado.label}</Badge>
+            {pedido.origin === "tienda" && <Badge>Tienda</Badge>}
           </div>
         }
         footer={

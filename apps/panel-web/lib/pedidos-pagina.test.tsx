@@ -119,6 +119,8 @@ describe("/comercio/pedidos", () => {
       expect(cajon.getByRole("link", { name: "Llamar" }).getAttribute("href")).toBe("tel:+573000000000");
       expect(cajon.getByRole("link", { name: "Escribir por WhatsApp" }).getAttribute("href")).toBe("https://wa.me/573000000000");
       expect(cajon.getByText("ana@example.com")).toBeTruthy();
+      expect(cajon.getByText("Tienda")).toBeTruthy();
+      expect(screen.getAllByText(/^OC-0007 · Tienda · /).length).toBeGreaterThan(0);
       expect(cajon.getByText(/Calle 1, Manizales/)).toBeTruthy();
       expect(cajon.queryByRole("link", { name: /Ver la ficha/ })).toBeNull();
     });

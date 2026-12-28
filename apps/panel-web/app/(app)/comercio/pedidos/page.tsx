@@ -27,6 +27,8 @@ const TOPE_POR_ETAPA = 200;
 
 type ProductoVendible = Parameters<typeof variantesVendibles>[0][number];
 
+/** Número, de dónde vino (solo si fue la tienda, HU-TDA-07) y cuándo. */
+const referencia = (o: Order) => [o.public_order_number, o.origin === "tienda" && "Tienda", cuandoFue(o.created_at)].filter(Boolean).join(" · ");
 const nombreDe = (o: Order) => o.customer_name ?? o.delivery_full_name ?? "Cliente sin nombre";
 
 /**
@@ -54,7 +56,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const header = (
     <PageHeader
       title="Pedidos"
-      description="Lo que vendieron el asistente y tu tienda virtual, y tus ventas de mostrador. Toca un pedido para verlo y pasarlo al siguiente paso."
+      description="Lo que vendió el asistente y tus ventas de mostrador. Toca un pedido para verlo y pasarlo al siguiente paso."
       helpSection="ventas"
       actions={
         puedeVender ? (
@@ -98,7 +100,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{nombreDe(o)}</span>
           <span className="text-xs text-text-soft">
-            {o.public_order_number} · {cuandoFue(o.created_at)}
+            {referencia(o)}
           </span>
         </div>
       ),
@@ -153,7 +155,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             }
             filaCelular={(o) => ({
               titulo: nombreDe(o),
-              detalle: `${o.public_order_number} · ${cuandoFue(o.created_at)} · ${pagoDePedido(o.payment_status).label} · ${etiquetaDelPedido(o).label}`,
+              detalle: `${referencia(o)} · ${pagoDePedido(o.payment_status).label} · ${etiquetaDelPedido(o).label}`,
               fin: formatMoney(o.total, moneda),
               href: hrefDe(o),
             })}
@@ -237,7 +239,7 @@ function TableroPorEtapa({
                       <span className="shrink-0 font-semibold tabular-nums text-headline">{formatMoney(o.total, moneda)}</span>
                     </div>
                     <span className="text-xs text-text-soft">
-                      {o.public_order_number} · {cuandoFue(o.created_at)}
+                      {referencia(o)}
                     </span>
                     <span className="text-sm text-body">{productosDelPedido(o.line_items)}</span>
                     <div className="flex flex-wrap items-center justify-between gap-2">
