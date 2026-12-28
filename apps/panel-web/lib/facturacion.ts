@@ -42,6 +42,7 @@ export const ENTREGA_DE_COMPROBANTE: StatusMap = {
   reintentar: { label: "Reintentando", variant: "warning" },
   entregada: { label: "Enviada", variant: "success" },
   fallida: { label: "No se pudo enviar", variant: "danger" },
+  en_pagina: { label: "Disponible en la página del pedido", variant: "success" },
 };
 
 export const TIPOS_DE_DOCUMENTO = [
