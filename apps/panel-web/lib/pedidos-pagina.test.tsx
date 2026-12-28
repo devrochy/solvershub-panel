@@ -104,6 +104,46 @@ describe("/comercio/pedidos", () => {
     expect(within(cajon).queryByRole("link", { name: /Ver la ficha/ })).toBeNull();
   });
 
+  describe("pedido de la tienda (HU-TDA-07)", () => {
+    const TIENDA = { ...PEDIDO, origin: "tienda", status: "abierto", payment_status: "pendiente", payment_method: "efectivo_contraentrega", awaiting_confirmation: true };
+    const abrir = async (detalle?: object) => {
+      respuestas["/pack/commerce/orders"] = { data: [TIENDA], total: 1 };
+      respuestas["/admin/me"] = { data: sesionDueno };
+      if (detalle) respuestas["/pack/commerce/orders/ped-1"] = { data: { ...TIENDA, ...detalle } };
+      await pintar(await pedidos(), { pedido: "ped-1" });
+      return within(await screen.findByRole("dialog"));
+    };
+
+    it("muestra el contacto y no enlaza una ficha que todavía no existe", async () => {
+      const cajon = await abrir({ buyer_phone: "+573000000000", buyer_email: "ana@example.com", delivery_city: "Manizales", customer_visible: false });
+      expect(cajon.getByRole("link", { name: "Llamar" }).getAttribute("href")).toBe("tel:+573000000000");
+      expect(cajon.getByRole("link", { name: "Escribir por WhatsApp" }).getAttribute("href")).toBe("https://wa.me/573000000000");
+      expect(cajon.getByText("ana@example.com")).toBeTruthy();
+      expect(cajon.getByText("Tienda")).toBeTruthy();
+      expect(screen.getAllByText(/^OC-0007 · Tienda · /).length).toBeGreaterThan(0);
+      expect(cajon.getByText(/Calle 1, Manizales/)).toBeTruthy();
+      expect(cajon.queryByRole("link", { name: /Ver la ficha/ })).toBeNull();
+    });
+
+    it("ya confirmado, enlaza la ficha", async () => {
+      const cajon = await abrir({ buyer_phone: "+573000000000", customer_visible: true });
+      expect(cajon.getByRole("link", { name: "Ver la ficha de Ana Prueba" })).toBeTruthy();
+    });
+
+    it("si el contacto no carga o ya se borró, lo dice y el pedido se abre igual", async () => {
+      expect((await abrir()).getByText(/No pudimos cargar el contacto/)).toBeTruthy();
+      cleanup();
+      expect((await abrir({ buyer_phone: null, buyer_email: null, customer_visible: false })).getByText(/ya no guarda los datos del comprador/)).toBeTruthy();
+    });
+
+    it("uno del asistente no pide el detalle", async () => {
+      respuestas["/pack/commerce/orders"] = { data: [PEDIDO], total: 1 };
+      respuestas["/admin/me"] = { data: sesionDueno };
+      await pintar(await pedidos(), { pedido: "ped-1" });
+      expect(llamadas).not.toContain("/pack/commerce/orders/ped-1");
+    });
+  });
+
   it("marcar como entregado manda el estado nuevo al servidor", async () => {
     respuestas["/pack/commerce/orders"] = { data: [PEDIDO], total: 1 };
     respuestas["/admin/me"] = { data: sesionDueno };

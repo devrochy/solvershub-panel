@@ -22,6 +22,11 @@ describe("ajustes por módulo (HU-CFG-14)", () => {
     expect(curado.required).toEqual(["umbral_mora_dias"]);
   });
 
+  it("Ventas deja elegir las unidades por compra de la tienda (HU-TDA-07)", () => {
+    const curado = esquemaCurado("pack_commerce", { properties: { tienda_max_unidades: { type: "integer" }, order_prefix: { type: "string" } } });
+    expect(Object.keys((curado as { properties: object }).properties)).toEqual(["tienda_max_unidades"]);
+  });
+
   it("un pack sin lista conserva su formulario completo", () => {
     expect(esquemaCurado("pack_payments", esquema)).toBe(esquema);
   });

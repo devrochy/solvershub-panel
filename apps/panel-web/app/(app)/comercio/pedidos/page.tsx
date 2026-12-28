@@ -12,7 +12,7 @@ import type { Column } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
-import type { Me, Order } from "@/lib/api/types";
+import type { Me, Order, OrderDetail } from "@/lib/api/types";
 import { hrefFicha, puedeVerClientes } from "@/lib/clientes";
 import { etiquetaDelPedido } from "@/lib/confirmar-pedido";
 import { formatMoney, formatNumber } from "@/lib/format";
@@ -27,6 +27,8 @@ const TOPE_POR_ETAPA = 200;
 
 type ProductoVendible = Parameters<typeof variantesVendibles>[0][number];
 
+/** Número, de dónde vino (solo si fue la tienda, HU-TDA-07) y cuándo. */
+const referencia = (o: Order) => [o.public_order_number, o.origin === "tienda" && "Tienda", cuandoFue(o.created_at)].filter(Boolean).join(" · ");
 const nombreDe = (o: Order) => o.customer_name ?? o.delivery_full_name ?? "Cliente sin nombre";
 
 /**
@@ -86,6 +88,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const nombreDelCliente = filtros.cliente ? (res.data.find((o) => o.customer_id === filtros.cliente)?.customer_name ?? null) : null;
   const hrefDe = (o: Order) => hrefPedidos({ ...filtros, pedido: o.id }, page);
   const abierto = filtros.pedido ? res.data.find((o) => o.id === filtros.pedido) : undefined;
+  // HU-TDA-07: el contacto del comprador no viene en la lista. Mientras su compra no se confirme tampoco tiene ficha.
+  const detalle = abierto?.origin === "tienda" ? await apiFetch<OrderDetail>(`/pack/commerce/orders/${abierto.id}`) : null;
+  const tieneFicha = !detalle || (detalle.ok && detalle.data.customer_visible);
 
   const columns: Column<Order>[] = [
     {
@@ -95,7 +100,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{nombreDe(o)}</span>
           <span className="text-xs text-text-soft">
-            {o.public_order_number} · {cuandoFue(o.created_at)}
+            {referencia(o)}
           </span>
         </div>
       ),
@@ -150,7 +155,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             }
             filaCelular={(o) => ({
               titulo: nombreDe(o),
-              detalle: `${o.public_order_number} · ${cuandoFue(o.created_at)} · ${pagoDePedido(o.payment_status).label} · ${etiquetaDelPedido(o).label}`,
+              detalle: `${referencia(o)} · ${pagoDePedido(o.payment_status).label} · ${etiquetaDelPedido(o).label}`,
               fin: formatMoney(o.total, moneda),
               href: hrefDe(o),
             })}
@@ -172,7 +177,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           key={`${abierto.id}-${abierto.status}-${abierto.confirmed_at ?? ""}`}
           pedido={abierto}
           moneda={moneda}
-          hrefFicha={puedeAbrirFicha ? hrefFicha(abierto.customer_id, { agente: "ventas" }) : null}
+          comprador={detalle ? (detalle.ok ? detalle.data : "sin-cargar") : null}
+          hrefFicha={puedeAbrirFicha && tieneFicha ? hrefFicha(abierto.customer_id, { agente: "ventas" }) : null}
           alCerrar={hrefPedidos({ ...filtros, pedido: "" }, page)}
           puedeRevisarPagos={puedeRevisarPagos}
         />
@@ -233,7 +239,7 @@ function TableroPorEtapa({
                       <span className="shrink-0 font-semibold tabular-nums text-headline">{formatMoney(o.total, moneda)}</span>
                     </div>
                     <span className="text-xs text-text-soft">
-                      {o.public_order_number} · {cuandoFue(o.created_at)}
+                      {referencia(o)}
                     </span>
                     <span className="text-sm text-body">{productosDelPedido(o.line_items)}</span>
                     <div className="flex flex-wrap items-center justify-between gap-2">

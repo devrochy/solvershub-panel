@@ -46,6 +46,8 @@ export type SubscriptionProviderSettings = components["schemas"]["SubscriptionPr
 export type EscalationItem = components["schemas"]["EscalationItem"];
 export type EscalationPage = components["schemas"]["Page_EscalationItem_"];
 export type Order = components["schemas"]["OrderOut"];
+/** Un pedido con el contacto del comprador de la tienda, que la lista no lleva (HU-TDA-07). */
+export type OrderDetail = components["schemas"]["OrderDetailOut"];
 export type LeadsResponse = components["schemas"]["LeadsResponse"];
 export type LeadPerfil = components["schemas"]["LeadPerfilOut"];
 export type LeadAgent = components["schemas"]["LeadAgentOut"];
