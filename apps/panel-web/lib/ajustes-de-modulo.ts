@@ -75,6 +75,7 @@ export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = {
       "customer_fiel_min_pedidos",
       "customer_inactivo_dias_sin_comprar",
       "monto_alto_threshold",
+      "tienda_max_unidades",
     ],
     conValidaciones: false,
   },
