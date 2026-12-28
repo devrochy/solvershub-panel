@@ -19,7 +19,7 @@ type Carga = { estado: "cargando" } | { estado: "error"; detalle: string } | { e
 /**
  * Bloque «Comprobante» del pedido por transferencia (SPEC-48, HU-COM-22): la foto, lo que leyó la
  * visión, el resultado y, si está en revisión, «Confirmar pago» y «Rechazar» (con motivo). Sin
- * comprobante, «Marcar pagado» para el pago que se verificó por fuera.
+ * comprobante, «Marcar pagado» para el pago que se verificó por fuera (con motivo si está en revisión).
  */
 export function ComprobanteDelPedido({
   pedidoId,
@@ -34,6 +34,7 @@ export function ComprobanteDelPedido({
   const confirmar = useConfirm();
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [rechazando, setRechazando] = useState(false);
+  const [marcando, setMarcando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,14 +65,14 @@ export function ComprobanteDelPedido({
     void leer();
   }
 
-  async function enviar(accion: "confirmar" | "rechazar" | "marcar_pagado", proofId?: string) {
+  async function enviar(accion: "confirmar" | "rechazar" | "marcar_pagado", { proofId, nota = "" }: { proofId?: string; nota?: string } = {}) {
     setError(null);
     setEnviando(true);
     try {
       const res = await fetch(`${ruta}/payment-status`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ accion, proof_id: proofId ?? null, nota: accion === "rechazar" ? motivo.trim() : "" }),
+        body: JSON.stringify({ accion, proof_id: proofId ?? null, nota }),
       });
       const cuerpo = await res.json().catch(() => null);
       if (!res.ok) {
@@ -80,6 +81,7 @@ export function ComprobanteDelPedido({
       }
       setCarga({ estado: "ok", datos: cuerpo as Comprobantes });
       setRechazando(false);
+      setMarcando(false);
       setMotivo("");
       toast.success(accion === "rechazar" ? "Comprobante rechazado." : "Pago confirmado.");
       router.refresh();
@@ -113,8 +115,9 @@ export function ComprobanteDelPedido({
     );
   }
   const { datos } = carga;
-  const [ultimo] = datos.items;
   const pagado = datos.payment_status === "pagado";
+  // Manda el que espera decisión, aunque después llegara otro que no sirvió. Ya pagado, no queda nada por decidir.
+  const ultimo = (pagado ? undefined : datos.items.find((c) => c.status === "en_revision")) ?? datos.items[0];
 
   if (!ultimo) {
     return (
@@ -122,7 +125,24 @@ export function ComprobanteDelPedido({
         <p className="text-sm text-text-soft">
           {datos.payment_status === "devuelto" ? "El pago se devolvió. No hay comprobante." : pagado ? "El pago se marcó a mano, sin comprobante." : "Aún no llega un comprobante. El agente lo pide cuando el cliente dice que transfirió."}
         </p>
-        {puedeEditar && !pagado && (
+        {puedeEditar && !pagado && marcando && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-text-soft">El pago está en revisión: escribe cómo lo verificaste. El agente le podrá decir al cliente que quedó confirmado.</p>
+            <label htmlFor={idMotivo} className="text-sm font-medium text-headline">
+              Motivo
+            </label>
+            <Textarea id={idMotivo} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} placeholder="Por ejemplo: la transferencia aparece en el banco." />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" className="min-h-11" loading={enviando} disabled={!motivo.trim()} onClick={() => void enviar("marcar_pagado", { nota: motivo.trim() })}>
+                Marcar pagado
+              </Button>
+              <Button type="button" variant="ghost" className="min-h-11" disabled={enviando} onClick={() => setMarcando(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        )}
+        {puedeEditar && !pagado && !marcando && (
           <div>
             <Button
               type="button"
@@ -130,6 +150,8 @@ export function ComprobanteDelPedido({
               className="min-h-11"
               loading={enviando}
               onClick={async () => {
+                // Con el pago en revisión el servidor exige el motivo.
+                if (datos.payment_status === "en_revision") return setMarcando(true);
                 const ok = await confirmar({
                   title: "¿Marcar el pedido como pagado?",
                   description: "Úsalo si verificaste la transferencia en tu banco. El agente le podrá decir al cliente que su pago quedó confirmado.",
@@ -193,7 +215,7 @@ export function ComprobanteDelPedido({
       </div>
       {puedeEditar && enRevision && !rechazando && (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" className="min-h-11" loading={enviando} onClick={() => void enviar("confirmar", ultimo.id)}>
+          <Button type="button" className="min-h-11" loading={enviando} onClick={() => void enviar("confirmar", { proofId: ultimo.id })}>
             Confirmar pago
           </Button>
           <Button type="button" variant="outline" className="min-h-11" disabled={enviando} onClick={() => setRechazando(true)}>
@@ -214,7 +236,7 @@ export function ComprobanteDelPedido({
               className="min-h-11"
               loading={enviando}
               disabled={!motivo.trim()}
-              onClick={() => void enviar("rechazar", ultimo.id)}
+              onClick={() => void enviar("rechazar", { proofId: ultimo.id, nota: motivo.trim() })}
             >
               Rechazar comprobante
             </Button>

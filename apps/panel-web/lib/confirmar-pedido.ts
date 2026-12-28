@@ -1,4 +1,5 @@
 import type { Order } from "@/lib/api/types";
+import { pedidoCerrado } from "@/lib/pago-por-resolver";
 import { cuandoFue, estadoDePedido, otrosCambios, type CambioDeEstado, type Etiqueta } from "@/lib/ventas";
 
 /** Pedidos contra entrega de la tienda que esperan al negocio (HU-TDA-13, ADR-0235 §7). El servidor decide cuáles son. */
@@ -41,10 +42,13 @@ export function sePuedeDespachar(p: PedidoPorConfirmar): boolean {
   return p.origin !== "tienda" || p.payment_status === "pagado" || Boolean(p.confirmed_at);
 }
 
-/** Los cambios de «Más acciones». La tienda tiene una tabla cerrada: lo que el servidor rechazaría no se ofrece. */
+/** Los cambios de «Más acciones»: lo que el servidor rechazaría no se ofrece. La tienda tiene una tabla cerrada. */
 export function cambiosDelPedido(p: PedidoPorConfirmar): CambioDeEstado[] {
   const todos = otrosCambios(p.status);
-  if (p.origin !== "tienda") return todos;
+  if (p.origin !== "tienda") {
+    // Con el pago devuelto no se reabre: el servidor pide un pedido nuevo.
+    return pedidoCerrado(p.status) && p.payment_status === "devuelto" ? todos.filter((c) => pedidoCerrado(c.estado)) : todos;
+  }
   const permitidos: Record<string, string[]> = {
     // Sin confirmar no se cancela desde aquí: se rechaza con su motivo.
     abierto: p.awaiting_confirmation ? [] : sePuedeDespachar(p) ? ["entregado", "cancelado"] : ["cancelado"],
