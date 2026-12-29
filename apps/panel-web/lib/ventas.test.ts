@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { explicacionDeConfirmar, type PedidoPorConfirmar } from "@/lib/confirmar-pedido";
 import {
   agotadas,
   arbolDeCategorias,
@@ -28,11 +29,23 @@ const AHORA = new Date(2026, 10, 10, 18, 0);
 
 describe("fechas de Ventas (VEN-05)", () => {
   it("hoy y ayer con la hora; antes, el día y el mes", () => {
-    expect(cuandoFue(new Date(2026, 10, 10, 17, 30), AHORA)).toMatch(/^Hoy, 5:30/);
-    expect(cuandoFue(new Date(2026, 10, 9, 15, 30), AHORA)).toMatch(/^Ayer, 3:30/);
+    expect(cuandoFue("2026-11-10T17:30:00-05:00", AHORA)).toMatch(/^Hoy, 5:30/);
+    expect(cuandoFue("2026-11-09T15:30:00-05:00", AHORA)).toMatch(/^Ayer, 3:30/);
     expect(cuandoFue(new Date(2026, 10, 7, 9, 0), AHORA)).toBe("7 nov.");
     expect(cuandoFue(new Date(2025, 11, 24, 9, 0), AHORA)).toBe("24 dic. 2025");
     expect(cuandoFue(null, AHORA)).toBe("Sin fecha");
+  });
+
+  it("el día es el del negocio aunque el servidor esté en UTC", () => {
+    const noche = new Date("2026-12-29T00:20:00Z"); // 28 de diciembre, 7:20 p. m. en Colombia
+    expect(cuandoFue("2026-12-28T17:49:00Z", noche)).toMatch(/^Hoy, 12:49/);
+    expect(cuandoFue("2026-12-28T04:30:00Z", noche)).toMatch(/^Ayer, 11:30/);
+    expect(cuandoFue("2026-12-21T02:00:00Z", noche)).toBe("20 dic.");
+    expect(vendidoEnElMes([{ total: 10, payment_status: "pagado", status: "abierto", created_at: "sin fecha" }], noche).pedidos).toBe(0);
+    const pedido = { total: 10, payment_status: "pagado", status: "abierto", created_at: "2026-12-30T00:00:00Z" };
+    expect(vendidoEnElMes([pedido], new Date("2027-01-01T02:00:00Z")).pedidos).toBe(1); // aún es 31 de diciembre
+    expect(explicacionDeConfirmar({ expires_at: "2026-12-29T03:00:00Z" } as PedidoPorConfirmar, noche)).toContain("hoy a las 10:00");
+    expect(explicacionDeConfirmar({ expires_at: "2026-12-29T17:00:00Z" } as PedidoPorConfirmar, noche)).toContain("mañana a las 12:00");
   });
 });
 
