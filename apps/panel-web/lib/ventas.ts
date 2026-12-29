@@ -4,7 +4,7 @@
  * Lógica pura: las páginas solo pintan lo que devuelve.
  */
 
-import { ZONA_POR_DEFECTO } from "@/lib/fechas";
+import { diaEnZona, ZONA_POR_DEFECTO } from "@/lib/fechas";
 import { formatNumber } from "@/lib/format";
 
 export type TonoVenta = "neutral" | "info" | "success" | "warning" | "danger";
@@ -32,10 +32,12 @@ export function cuandoFue(valor: string | Date | null | undefined, ahora: Date =
   if (!valor) return "Sin fecha";
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return "Sin fecha";
-  const dias = Math.round((inicioDelDia(ahora) - inicioDelDia(fecha)) / 86_400_000);
+  // El servidor corre en UTC: el día se saca en la zona del negocio, como la hora.
+  const [dia, hoy] = [diaEnZona(fecha), diaEnZona(ahora)];
+  const dias = Math.round((hoy.getTime() - dia.getTime()) / 86_400_000);
   if (dias === 0) return `Hoy, ${HORA.format(fecha)}`;
   if (dias === 1) return `Ayer, ${HORA.format(fecha)}`;
-  return diaCorto(fecha, ahora);
+  return diaCorto(dia, hoy);
 }
 
 /**
@@ -150,10 +152,11 @@ export function vendidoEnElMes<T extends { total: number; payment_status: string
   pedidos: readonly T[],
   ahora: Date = new Date(),
 ): { total: number; pedidos: number } {
+  const hoy = diaEnZona(ahora);
   const delMes = pedidos.filter((p) => {
     if (!p.created_at || p.payment_status !== "pagado" || p.status === "cancelado") return false;
-    const f = new Date(p.created_at);
-    return f.getFullYear() === ahora.getFullYear() && f.getMonth() === ahora.getMonth();
+    const f = diaEnZona(p.created_at);
+    return f.getFullYear() === hoy.getFullYear() && f.getMonth() === hoy.getMonth();
   });
   return { total: delMes.reduce((suma, p) => suma + p.total, 0), pedidos: delMes.length };
 }

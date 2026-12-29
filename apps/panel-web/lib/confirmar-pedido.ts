@@ -1,5 +1,6 @@
 import type { Order } from "@/lib/api/types";
 import { pedidoCerrado } from "@/lib/pago-por-resolver";
+import { diaEnZona } from "@/lib/fechas";
 import { cuandoFue, estadoDePedido, otrosCambios, type CambioDeEstado, type Etiqueta } from "@/lib/ventas";
 
 /** Pedidos contra entrega de la tienda que esperan al negocio (HU-TDA-13, ADR-0235 §7). El servidor decide cuáles son. */
@@ -29,11 +30,10 @@ export function explicacionDeConfirmar(p: PedidoPorConfirmar, ahora: Date = new 
 }
 
 function hasta(vence: Date, ahora: Date): string {
-  const manana = new Date(ahora);
-  manana.setDate(manana.getDate() + 1);
+  const dias = Math.round((diaEnZona(vence).getTime() - diaEnZona(ahora).getTime()) / 86_400_000);
   const hora = cuandoFue(vence, vence).replace("Hoy, ", "");
-  if (vence.toDateString() === ahora.toDateString()) return `hoy a las ${hora}`;
-  if (vence.toDateString() === manana.toDateString()) return `mañana a las ${hora}`;
+  if (dias === 0) return `hoy a las ${hora}`;
+  if (dias === 1) return `mañana a las ${hora}`;
   return `el ${cuandoFue(vence, ahora)} a las ${hora}`;
 }
 
