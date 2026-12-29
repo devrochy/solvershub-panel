@@ -54,7 +54,9 @@ function zonaValida(timeZone: string | null | undefined): string {
 
 /** El día de calendario de un instante en `timeZone`, como fecha local a medianoche: sirve para comparar días y leer día, mes y año. */
 export function diaEnZona(value: string | Date, timeZone: string = ZONA_POR_DEFECTO): Date {
-  const p = partes(new Date(value), zonaValida(timeZone), { day: "numeric", month: "numeric", year: "numeric" });
+  const fecha = instante(value);
+  if (!fecha) return new Date(NaN);
+  const p = partes(fecha, zonaValida(timeZone), { day: "numeric", month: "numeric", year: "numeric" });
   return new Date(Number(p.year), Number(p.month) - 1, Number(p.day));
 }
 

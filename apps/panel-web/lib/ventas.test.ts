@@ -41,6 +41,7 @@ describe("fechas de Ventas (VEN-05)", () => {
     expect(cuandoFue("2026-12-28T17:49:00Z", noche)).toMatch(/^Hoy, 12:49/);
     expect(cuandoFue("2026-12-28T04:30:00Z", noche)).toMatch(/^Ayer, 11:30/);
     expect(cuandoFue("2026-12-21T02:00:00Z", noche)).toBe("20 dic.");
+    expect(vendidoEnElMes([{ total: 10, payment_status: "pagado", status: "abierto", created_at: "sin fecha" }], noche).pedidos).toBe(0);
     const pedido = { total: 10, payment_status: "pagado", status: "abierto", created_at: "2026-12-30T00:00:00Z" };
     expect(vendidoEnElMes([pedido], new Date("2027-01-01T02:00:00Z")).pedidos).toBe(1); // aún es 31 de diciembre
     expect(explicacionDeConfirmar({ expires_at: "2026-12-29T03:00:00Z" } as PedidoPorConfirmar, noche)).toContain("hoy a las 10:00");
