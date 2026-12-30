@@ -27,6 +27,14 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   return NextResponse.json(res.data);
 }
 
+/** BFF: eliminar el cliente con su lead y sus conversaciones. Solo propietario o plataforma. */
+export async function DELETE(_request: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  const res = await apiFetch(`/admin/leads/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
+  return new Response(null, { status: 204 });
+}
+
 /** BFF: pausar o reanudar el agente para este cliente. */
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;

@@ -1337,7 +1337,15 @@ export interface paths {
         get: operations["get_lead_api_v1_admin_leads__lead_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Lead
+         * @description Elimina (lógico) un cliente con su lead, sus conversaciones y sus escalaciones (ADR-0236).
+         *
+         *     Solo el propietario del negocio o un admin de plataforma. Responde 409 `cliente_con_datos_activos` si un módulo
+         *     tiene algo vivo con él (suscripción, pedido sin entregar, cita agendada…). Si la persona vuelve a escribir, entra
+         *     como un cliente nuevo.
+         */
+        delete: operations["delete_lead_api_v1_admin_leads__lead_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -34637,6 +34645,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LeadDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lead_api_v1_admin_leads__lead_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
