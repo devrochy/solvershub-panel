@@ -191,6 +191,8 @@ export const NAV_GROUPS: NavGroupDef[] = [
           // HU-CRM-03: los aliados son opcionales por negocio. VEN-14: salen como pestaña solo con el
           // módulo encendido (`comercio/layout.tsx` lo consulta); apagado, la ruta da 404.
           { section: "pack_commerce", label: "Aliados", href: "/comercio/aliados", icon: Handshake, ready: true, oculta: true, mostrarCon: "aliados" },
+          // HU-TDA-11: la tienda virtual sale solo si la plataforma la tiene encendida; apagada, la ruta da 404.
+          { section: "pack_commerce", label: "Tienda", href: "/comercio/tienda", icon: Store, ready: true, oculta: true, mostrarCon: "tienda" },
           // HU-CRM-12: clientes con datos de Ventas; la lista exige la sección `leads`.
           { section: "leads", label: "Clientes", href: "/comercio/clientes", icon: Users, ready: true },
         ],

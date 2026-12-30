@@ -43,6 +43,8 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   ["/plataforma/referidos", "tenants", true],
   // Nuevas después del menú v2.
   ["/comercio/aliados", "pack_commerce", false],
+  // HU-TDA-11: la tienda virtual.
+  ["/comercio/tienda", "pack_commerce", false],
   // SPEC-35 (D-43): entrada propia «Suscripciones».
   ["/suscripciones", "pack_subscriptions:suscripciones", false], ["/suscripciones/lista", "pack_subscriptions:suscripciones", false],
   ["/suscripciones/clientes", "pack_subscriptions:suscripciones", false], ["/suscripciones/pagos", "pack_subscriptions:suscripciones", false],
@@ -298,7 +300,7 @@ describe("Agenda en una sola vista (HU-CAL-08)", () => {
   it("en /comercio/aliados (oculta, HU-CRM-03) se ven las pestañas de Ventas sin «Aliados»", () => {
     const ventas = pestanasPara("/comercio/aliados", grupos);
     expect(ventas.pestanas.map((p) => p.label)).toEqual(["Resumen", "Pedidos", "Productos", "Categorías", "Promociones", "Clientes"]);
-    expect(ventas.ocultas).toEqual(["/comercio/aliados"]);
+    expect(ventas.ocultas).toEqual(["/comercio/aliados", "/comercio/tienda"]);
     expect(migasPara("/comercio/aliados", grupos)).toEqual([
       { label: "Negocio" },
       { label: "Ventas", href: "/comercio" },
@@ -309,9 +311,14 @@ describe("Agenda en una sola vista (HU-CAL-08)", () => {
   it("con el módulo de aliados encendido (VEN-14), Aliados es una pestaña antes de Clientes", () => {
     const ventas = pestanasPara("/comercio/aliados", grupos, ["aliados"]);
     expect(ventas.pestanas.map((p) => p.label)).toEqual(["Resumen", "Pedidos", "Productos", "Categorías", "Promociones", "Aliados", "Clientes"]);
-    expect(ventas.ocultas).toEqual([]);
+    expect(ventas.ocultas).toEqual(["/comercio/tienda"]);
     // Un módulo que no es el suyo no la muestra.
     expect(pestanasPara("/comercio", grupos, ["otro"]).pestanas.map((p) => p.label)).not.toContain("Aliados");
+  });
+
+  it("con la tienda encendida, Tienda es una pestaña de Ventas (HU-TDA-11)", () => {
+    expect(pestanasPara("/comercio", grupos, ["tienda"]).pestanas.map((p) => p.label)).toContain("Tienda");
+    expect(pestanasPara("/comercio", grupos).pestanas.map((p) => p.label)).not.toContain("Tienda");
   });
 });
 
