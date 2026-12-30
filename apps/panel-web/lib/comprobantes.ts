@@ -29,11 +29,18 @@ const MOTIVOS: Record<string, string> = {
   ilegible: "No se pudo leer la foto",
   lectura_apagada: "La lectura automática está apagada",
   pedido_no_abierto: "El pedido ya estaba cancelado o vencido",
+  sin_cuota: "No quedaban créditos para leer la foto",
+  vision_no_disponible: "La lectura automática no está disponible",
+  vision_no_respondio: "La lectura automática no respondió",
+  muchas_fotos: "Llegaron muchas fotos de este pedido: esta no se leyó",
+  pago_en_partes: "Puede ser un pago en partes: mira los demás comprobantes",
+  otro_comprobante_en_duda: "Otro comprobante de este pedido está en duda y puede ser la misma transferencia",
 };
 
 export function motivosEnPalabras(match: Record<string, unknown>): string[] {
   const motivos = Array.isArray(match.motivos) ? match.motivos : [];
-  return motivos.filter((m): m is string => typeof m === "string").map((m) => MOTIVOS[m] ?? "Otro motivo");
+  const textos = motivos.filter((m): m is string => typeof m === "string").map((m) => MOTIVOS[m] ?? "Otro motivo");
+  return [...new Set(textos)];
 }
 
 export type DatoLeido = { label: string; valor: string };

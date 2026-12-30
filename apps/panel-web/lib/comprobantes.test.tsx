@@ -56,6 +56,9 @@ describe("comprobantes en palabras", () => {
 
   it("los motivos y los datos leídos no se muestran crudos", () => {
     expect(motivosEnPalabras({ motivos: ["monto_menor", "x"] })).toEqual(["El monto es menor que el total", "Otro motivo"]);
+    expect(motivosEnPalabras({ motivos: ["x", "y"] })).toEqual(["Otro motivo"]);
+    const deTransferencia = ["sin_cuota", "vision_no_disponible", "vision_no_respondio", "muchas_fotos", "pago_en_partes", "otro_comprobante_en_duda"];
+    expect(new Set(motivosEnPalabras({ motivos: [...deTransferencia, "x"] })).size).toBe(7); // cada uno con su texto
     const datos = datosLeidos({ monto: 85000, cuenta_destino: "8901", estado: "exitoso" }, (n) => `$ ${n}`);
     expect(datos).toContainEqual({ label: "Cuenta", valor: "terminada en 8901" });
     expect(datos).toContainEqual({ label: "Estado", valor: "Exitosa" });
