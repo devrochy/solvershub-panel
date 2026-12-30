@@ -26,7 +26,7 @@ async function proxy(request: Request, ctx: { params: Promise<{ path: string[] }
   if (!res.ok) {
     // `code` y `details`: la pantalla decide con ellos (p. ej. `stock_changed` trae el stock vigente).
     return NextResponse.json(
-      { error: res.error, code: res.code ?? null, details: res.details ?? null },
+      { error: res.error, code: res.code ?? null, details: res.details ?? null, ...(res.fields ? { fields: res.fields } : {}) },
       { status: res.status },
     );
   }
