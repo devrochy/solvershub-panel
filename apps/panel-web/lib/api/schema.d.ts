@@ -1337,7 +1337,15 @@ export interface paths {
         get: operations["get_lead_api_v1_admin_leads__lead_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Lead
+         * @description Elimina (lógico) un cliente con su lead, sus conversaciones y sus escalaciones (ADR-0236).
+         *
+         *     Solo el propietario del negocio o un admin de plataforma. Responde 409 `cliente_con_datos_activos` si un módulo
+         *     tiene algo vivo con él (suscripción, pedido sin entregar, cita agendada…). Si la persona vuelve a escribir, entra
+         *     como un cliente nuevo.
+         */
+        delete: operations["delete_lead_api_v1_admin_leads__lead_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -9877,6 +9885,26 @@ export interface paths {
         get: operations["ver_version_api_v1_pack_commerce_tienda_versiones__version_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/versiones/{version_id}/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crear Vista Previa
+         * @description Un enlace de una hora para ver esa versión en la tienda, publicada o no. No cambia nada.
+         */
+        post: operations["crear_vista_previa_api_v1_pack_commerce_tienda_versiones__version_id__vista_previa_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -28461,6 +28489,11 @@ export interface components {
             /** First Published At */
             first_published_at: string | null;
             config: components["schemas"]["ConfigTienda"];
+            /**
+             * Logo Url
+             * @description Enlace firmado de vida corta del logo de esta versión.
+             */
+            logo_url?: string | null;
         };
         /** TiendaVersionOut */
         TiendaVersionOut: {
@@ -28497,6 +28530,19 @@ export interface components {
              * @description Valor de `before` para la página siguiente.
              */
             next_before?: number | null;
+        };
+        /** TiendaVistaPreviaOut */
+        TiendaVistaPreviaOut: {
+            /**
+             * Url
+             * @description Abre esa versión en la tienda, sin compra ni chat. Quien tenga el enlace puede verla.
+             */
+            url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
         };
         /** TimelineItem */
         TimelineItem: {
@@ -34599,6 +34645,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LeadDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lead_api_v1_admin_leads__lead_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -53727,6 +53805,8 @@ export interface operations {
                 limit?: number;
                 /** @description Solo versiones con número menor. */
                 before?: number | null;
+                /** @description Solo las que se publicaron alguna vez. */
+                publicadas?: boolean;
             };
             header?: {
                 "X-Tenant-Id"?: string | null;
@@ -53782,6 +53862,54 @@ export interface operations {
             };
             /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_vista_previa_api_v1_pack_commerce_tienda_versiones__version_id__vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaVistaPreviaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `comercio_inactivo`: el negocio no tiene Comercio. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -34,6 +34,7 @@ import {
   ORDENES_CLIENTES,
   ORDENES_DE_VALOR,
   textoDeValor,
+  esPropietarioOPlataforma,
   puedeEditarClientes,
   puedeEnviarPlantilla,
   TONO_DE_ETAPA,
@@ -260,6 +261,7 @@ export async function ClientesDeModulo({
     (columna) => !columnasOcultas.includes(columna.key),
   );
   const puedeEnviar = me ? puedeEnviarPlantilla(me) : false;
+  const puedeEliminar = me ? esPropietarioOPlataforma(me) : false;
   const puedeCambiarEtapa = Boolean(operable?.pluginDeEtapa) && (me ? puedeEditarClientes(me) : false);
 
   // — Etapas (pestañas) y filtros declarados por el pack —
@@ -472,7 +474,7 @@ export async function ClientesDeModulo({
 
   const accionesDeFila = (lead: Fila) => (
     <div className="relative z-10 flex items-center justify-end">
-      <AccionesDeFila lead={lead} puedeEnviar={puedeEnviar} />
+      <AccionesDeFila lead={lead} puedeEnviar={puedeEnviar} puedeEliminar={puedeEliminar} />
     </div>
   );
 
