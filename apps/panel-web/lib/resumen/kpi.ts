@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import type { KpiDelta } from "@/components/ui/kpi-tile";
 import type { KpiResumen } from "@/lib/api/types";
 import { formatLatency, formatMoney, formatNumber, formatUsd } from "@/lib/format";
@@ -17,7 +18,7 @@ export function valorDeKpi(k: Pick<KpiResumen, "valor" | "unidad">): string {
   if (k.valor === null || k.valor === undefined) return SIN_DATO;
   switch (k.unidad) {
     case "pct":
-      return `${k.valor.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
+      return `${k.valor.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${signoPct()}`;
     case "usd":
       return formatUsd(k.valor, 2);
     case "money":

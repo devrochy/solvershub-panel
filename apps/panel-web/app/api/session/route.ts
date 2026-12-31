@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
     | null;
   if (!res.ok || !json?.token) {
     return NextResponse.json(
-      { error: json?.error?.message ?? t("Couldn't sign in.") },
+      { error: textoDeLaApi(json?.error?.message ?? t("Couldn't sign in.")) },
       { status: res.status },
     );
   }

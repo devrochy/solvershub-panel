@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   if (!res.ok) {
     const error = json?.error as { message?: string } | string | undefined;
     return NextResponse.json(
-      { error: typeof error === "string" ? error : (error?.message ?? t("Couldn't import the file.")) },
+      { error: typeof error === "string" ? textoDeLaApi(error) : (error?.message ? textoDeLaApi(error.message) : t("Couldn't import the file.")) },
       { status: res.status },
     );
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { pct as signoPct } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -227,7 +228,7 @@ function Avance({ informe }: { informe: PruebasInforme }) {
         value={hechos}
         max={Math.max(total, 1)}
         label={texto("Run progress")}
-        valueText={`${porcentajeDeAvance(informe)} %`}
+        valueText={`${porcentajeDeAvance(informe)}${signoPct()}`}
       />
       <p className="text-xs text-text-soft">
         {texto("You can leave this page: the run continues and the progress waits for you here. It stops on its own if it goes over {number} credits.", { number: formatNumber(Math.round(informe.tope_creditos)) })}
@@ -294,7 +295,7 @@ function Resumen({ informe }: { informe: PruebasInforme }) {
         <Cifra etiqueta={texto("Passed||pasaron")} tono="success">
           {formatNumber(pasan)}{" "}
           <span className="text-sm font-normal text-body">
-            {texto("of {number}{value}", { number: formatNumber(juzgadas), value: porcentaje !== null ? ` · ${formatNumber(porcentaje)} %` : "" })}
+            {texto("of {number}{value}", { number: formatNumber(juzgadas), value: porcentaje !== null ? ` · ${formatNumber(porcentaje)}${signoPct()}` : "" })}
           </span>
         </Cifra>
         <Cifra etiqueta={texto("Failed||fallaron")} tono={fallan > 0 ? "danger" : undefined}>

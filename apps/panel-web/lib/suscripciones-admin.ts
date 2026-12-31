@@ -7,6 +7,7 @@
  * - Pagos = cobros de la suscripción: `pendiente`, `pagado` o `anulado`.
  * - El MRR cuenta solo suscripciones activas de pago (trimestral ÷ 3, anual ÷ 12).
  */
+import { pct as signoPct } from "@/lib/i18n";
 import type { PagoConfirmadoOut, PlanOut, SuscripcionDetalle } from "@/lib/api/types";
 import { formatDate, formatMoney } from "@/lib/format";
 import { diaEnPalabras } from "@/lib/plataforma";
@@ -200,7 +201,7 @@ export function variacion(actual: number, anterior: number): number | null {
 /** Fracción 0–1 como porcentaje legible («16,7 %»); "—" si no hay dato. */
 export function porcentaje(valor: number | null | undefined): string {
   if (valor == null) return "—";
-  return `${(valor * 100).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
+  return `${(valor * 100).toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${signoPct()}`;
 }
 
 // ----------------------------------------------------------------------------- acciones

@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
   if (!res.ok) {
     const cuerpo = (await res.json().catch(() => ({}))) as { error?: { message?: string } | string };
     const mensaje = typeof cuerpo.error === "string" ? cuerpo.error : cuerpo.error?.message;
-    return NextResponse.json({ error: mensaje ?? t("Couldn't export.") }, { status: res.status });
+    return NextResponse.json({ error: textoDeLaApi(mensaje ?? t("Couldn't export.")) }, { status: res.status });
   }
   return new NextResponse(await res.text(), {
     status: 200,

@@ -201,7 +201,7 @@ export function ToolsHttpDelAgenteEditable({
                   id={`${id}-t${i}-url`}
                   value={t.url}
                   maxLength={2000}
-                  placeholder="https://api.tu-sistema.com/v1/guias/{guia}"
+                  placeholder="https://api.your-system.com/v1/shipments/{shipment}"
                   disabled={deshabilitado}
                   onChange={(e) => cambiar(i, { url: e.target.value })}
                 />
@@ -214,7 +214,7 @@ export function ToolsHttpDelAgenteEditable({
                 <Input
                   id={`${id}-t${i}-dominios`}
                   value={t.dominios}
-                  placeholder="api.tu-sistema.com"
+                  placeholder="api.your-system.com"
                   disabled={deshabilitado}
                   onChange={(e) => cambiar(i, { dominios: e.target.value })}
                 />

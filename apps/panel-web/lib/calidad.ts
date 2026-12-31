@@ -4,6 +4,7 @@
  * y `/admin/evals/runs`.
  */
 
+import { pct as signoPct } from "@/lib/i18n";
 import { diasValidos, puedeEscribirConocimiento } from "@/lib/agentes";
 import { localeTag, localized, t } from "@/lib/i18n";
 
@@ -26,7 +27,7 @@ export function queryDeCalidad(f: FiltrosDeCalidad, ahora: Date = new Date()): s
 /** Fracción de 0 a 1 en porcentaje con un decimal; `null` («sin datos suficientes») es «—». */
 export function porcentaje(fraccion: number | null | undefined): string {
   if (fraccion === null || fraccion === undefined) return "—";
-  return `${(Math.round(fraccion * 1000) / 10).toLocaleString(localeTag())} %`;
+  return `${(Math.round(fraccion * 1000) / 10).toLocaleString(localeTag())}${signoPct()}`;
 }
 
 /** «1 turno» / «3 turnos»: el número con su palabra en singular o plural. */

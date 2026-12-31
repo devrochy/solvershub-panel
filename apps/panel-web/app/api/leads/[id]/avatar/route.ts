@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -29,7 +30,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const json = (await res.json().catch(() => null)) as { error?: string | { message?: string } } | null;
   if (!res.ok) {
     const error = typeof json?.error === "string" ? json.error : json?.error?.message;
-    return NextResponse.json({ error: error ?? t("Couldn't upload the photo.") }, { status: res.status });
+    return NextResponse.json({ error: textoDeLaApi(error ?? t("Couldn't upload the photo.")) }, { status: res.status });
   }
   return NextResponse.json(json ?? {});
 }

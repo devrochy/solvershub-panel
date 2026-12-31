@@ -4,6 +4,7 @@
  * Lógica pura: las páginas solo pintan lo que devuelve.
  */
 
+import { pct as signoPct } from "@/lib/i18n";
 import { diaEnZona, ZONA_POR_DEFECTO } from "@/lib/fechas";
 import { formatNumber } from "@/lib/format";
 import { joinList, localeTag, localized, localizedList, t as i18nT } from "@/lib/i18n";
@@ -238,7 +239,7 @@ const SEGMENTO: Record<string, string> = localized(() => ({
   inactivo: i18nT("inactive||inactivos"),
 }));
 
-const pct = (n: unknown) => `${formatNumber(Number(n))} %`;
+const pct = (n: unknown) => `${formatNumber(Number(n))}${signoPct()}`;
 
 type Escalon = { min?: unknown; discount_pct?: unknown; free_item_sku?: unknown };
 

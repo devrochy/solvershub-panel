@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
@@ -40,7 +41,7 @@ export async function reenviar(
   const error = json?.error && typeof json.error === "object" ? (json.error as Record<string, unknown>) : {};
   const mensaje =
     typeof error.message === "string"
-      ? error.message
+      ? textoDeLaApi(error.message)
       : res.status === 422
         ? mensajeDeValidacion(json?.detail)
         : t("Couldn't complete the action.");

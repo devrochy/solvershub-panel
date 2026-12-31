@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import Link from "next/link";
 
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
@@ -120,7 +121,7 @@ export default async function CobranzaPage() {
         <KpiTile
           label={t("Past due||mora")}
           value={formatCop(mora)}
-          hint={saldo > 0 ? `${((mora / saldo) * 100).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} % del saldo` : undefined}
+          hint={saldo > 0 ? `${((mora / saldo) * 100).toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${signoPct()} del saldo` : undefined}
           tone={mora > 0 ? "danger" : "default"}
           size="hero"
           href={destino("pack_cobranza:reportes", "/collections/reports")}

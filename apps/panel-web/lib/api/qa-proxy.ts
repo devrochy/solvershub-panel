@@ -4,6 +4,7 @@
  * devuelve binarios (capturas, informe en Markdown) sin tocarlos. El token sale de la cookie
  * `httpOnly` y el negocio activo va como `X-Tenant-Id`, igual que `apiFetch`.
  */
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { cookies } from "next/headers";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
@@ -81,7 +82,7 @@ export async function reenviarQa(request: Request, segmentos: string[]): Promise
   if (!res.ok && tipoDeVuelta.includes("application/json")) {
     // Mismo formato de error que el resto del BFF: `{error: "<mensaje>"}`.
     const json = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-    return Response.json({ error: json?.error?.message ?? `Error ${res.status}` }, { status: res.status });
+    return Response.json({ error: textoDeLaApi(json?.error?.message ?? `Error ${res.status}`) }, { status: res.status });
   }
   const salida = new Headers();
   for (const nombre of CABECERAS_DE_VUELTA) {

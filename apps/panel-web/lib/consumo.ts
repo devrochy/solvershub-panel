@@ -4,6 +4,7 @@
  * pinta lo que devuelve.
  */
 
+import { pct as signoPct } from "@/lib/i18n";
 import type { PlanResponse } from "@/lib/api/types";
 import { formatCop, formatNumber } from "@/lib/format";
 import { CONCEPTOS_DE_CREDITO, METRICAS_DEL_PLAN } from "@/lib/plan-limite";
@@ -168,7 +169,7 @@ export function recargaEnPalabras(paquete: Recarga): { creditos: string; precio:
     creditos: creditos(paquete.creditos),
     precio: formatCop(paquete.precio_cop),
     lista: conDescuento ? formatCop(paquete.precio_lista_cop) : null,
-    descuento: conDescuento ? `−${paquete.descuento_pct} %` : null,
+    descuento: conDescuento ? `−${paquete.descuento_pct}${signoPct()}` : null,
   };
 }
 

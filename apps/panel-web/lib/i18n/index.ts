@@ -137,3 +137,6 @@ export function joinList(partes: readonly string[]): string {
 
 /** Un nombre entre comillas: «Ventas» / “Sales”. */
 export const quoted = (texto: string): string => (locale() === "es" ? `«${texto}»` : `“${texto}”`);
+
+/** Signo de porcentaje tras una cifra: «12 %» en español, “12%” en inglés. */
+export const pct = (): string => (locale() === "es" ? " %" : "%");

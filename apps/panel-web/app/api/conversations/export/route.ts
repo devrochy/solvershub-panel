@@ -1,3 +1,4 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -30,7 +31,7 @@ export async function GET() {
     const error = cuerpo?.error;
     return NextResponse.json(
       {
-        error: error?.message ?? `Error ${res.status}`,
+        error: textoDeLaApi(error?.message ?? `Error ${res.status}`),
         ...(typeof error?.code === "string" ? { code: error.code } : {}),
         ...(error?.details && typeof error.details === "object" ? { details: error.details } : {}),
       },

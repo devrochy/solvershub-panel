@@ -382,7 +382,7 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
               <p className="text-body">
                 {t("We'll set a new two-step verification PIN and register the number with it.")}
               </p>
-              <Field label="PIN nuevo" htmlFor="es_pin_nuevo" className="sm:max-w-xs">
+              <Field label={t("New PIN")} htmlFor="es_pin_nuevo" className="sm:max-w-xs">
                 <InputPassword etiqueta="PIN" id="es_pin_nuevo" name="pin" inputMode="numeric" autoComplete="off" maxLength={6} />
               </Field>
               <div>

@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import { scaleBand, scaleLinear, type ScaleBand, type ScaleLinear } from "d3-scale";
 import { area, line } from "d3-shape";
 import { localeTag, localized, t as texto } from "@/lib/i18n";
@@ -245,7 +246,7 @@ export type FormatoY = "number" | "currency" | "percent" | ((v: number) => strin
  */
 export function formateadorY(formato: FormatoY = "number", { compacto = false } = {}): (v: number) => string {
   if (typeof formato === "function") return formato;
-  if (formato === "percent") return (v) => `${numeroCorto.format(v)} %`;
+  if (formato === "percent") return (v) => `${numeroCorto.format(v)}${signoPct()}`;
   if (formato === "currency") {
     return compacto ? (v) => `$ ${formatoCompacto(v)}` : (v) => `$ ${numero.format(Math.round(v))}`;
   }

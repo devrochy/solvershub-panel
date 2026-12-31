@@ -7,6 +7,7 @@
  */
 import { cookies } from "next/headers";
 
+import { respuestaDeLaApi, textoDeLaApi } from "@/lib/api/idioma";
 import { mensajeDeValidacion } from "@/lib/api/validacion";
 import { t } from "@/lib/i18n";
 
@@ -82,7 +83,8 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
     const error = cuerpo?.error;
     // 422 de FastAPI: `detail` con mensajes en inglés; se traduce a qué campos revisar.
     const message =
-      error?.message ?? (res.status === 422 ? mensajeDeValidacion(cuerpo?.detail) : `Error ${res.status}`);
+      (error?.message ? textoDeLaApi(error.message) : null) ??
+      (res.status === 422 ? mensajeDeValidacion(cuerpo?.detail) : `Error ${res.status}`);
     return {
       ok: false,
       status: res.status,
@@ -97,7 +99,7 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
   return {
     ok: true,
     status: res.status,
-    data: json as T,
+    data: respuestaDeLaApi(path, json as T),
     ...(res.headers.get("X-Total-Count") !== null && Number.isInteger(total) && total >= 0 ? { total } : {}),
   };
 }
@@ -110,7 +112,9 @@ function esObjeto(valor: unknown): valor is Record<string, unknown> {
 function camposDeError(fields: unknown): Record<string, string> | undefined {
   if (!fields || typeof fields !== "object" || Array.isArray(fields)) return undefined;
   const salida = Object.fromEntries(
-    Object.entries(fields as Record<string, unknown>).filter(([, v]) => typeof v === "string"),
+    Object.entries(fields as Record<string, unknown>).flatMap(([k, v]) =>
+      typeof v === "string" ? [[k, textoDeLaApi(v)]] : [],
+    ),
   ) as Record<string, string>;
   return Object.keys(salida).length > 0 ? salida : undefined;
 }

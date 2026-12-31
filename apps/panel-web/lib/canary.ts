@@ -3,6 +3,7 @@
  * Versiones. Cómo va la muestra, la comparación entre la versión actual y la nueva, el veredicto y
  * por qué todavía no se puede publicar, en lenguaje claro.
  */
+import { pct as signoPct } from "@/lib/i18n";
 import type { CanaryLane, CanaryState } from "@/lib/api/types";
 import { formatDate, formatLatency, formatUsd } from "@/lib/format";
 import { joinList, localeTag, localized, t } from "@/lib/i18n";
@@ -156,7 +157,7 @@ function puntos(actual: number | null | undefined, nueva: number | null | undefi
 function relativa(actual: number | null | undefined, nueva: number | null | undefined) {
   if (!actual || nueva == null) return { diferencia: null, peor: false };
   const r = (nueva - actual) / actual;
-  return { diferencia: `${PP.format(r * 100)} %`, peor: r > 0 };
+  return { diferencia: `${PP.format(r * 100)}${signoPct()}`, peor: r > 0 };
 }
 
 /** La tabla comparativa: actual (carril estable) contra nueva (carril de prueba). */

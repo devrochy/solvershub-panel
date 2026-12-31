@@ -1,5 +1,6 @@
 "use client";
 
+import { pct as signoPct } from "@/lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { EyeOff } from "lucide-react";
 
@@ -117,7 +118,7 @@ function Contenido({ t }: { t: TurnDetail }) {
               <li key={`${c.procedure_id}-${i}`}>
                 <Badge variant="neutral">
                   {humanizar(c.procedure_id)}
-                  {c.score != null ? ` · ${Math.round(c.score * 100)} %` : ""}
+                  {c.score != null ? ` · ${Math.round(c.score * 100)}${signoPct()}` : ""}
                 </Badge>
               </li>
             ))}

@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { localeTag, localized, t } from "@/lib/i18n";
 
@@ -54,7 +55,7 @@ export function ProgressRing({
   const radio = (size - grosor) / 2;
   const circunferencia = 2 * Math.PI * radio;
   const lleno = (circunferencia * Math.min(Math.max(porcentaje, 0), 100)) / 100;
-  const texto = `${numero.format(porcentaje)} %`;
+  const texto = `${numero.format(porcentaje)}${signoPct()}`;
 
   return (
     <div className={cn("inline-flex flex-col items-center gap-2", className)}>

@@ -46,4 +46,13 @@ describe("rutas en inglés y redirecciones de las de antes", () => {
     expect(destino("/plataforma/feedback/r-1")).toBe("/platform/feedback/:id");
     expect(destino("/invitacion")).toBe("/invitation");
   });
+
+  it("ninguna ruta usa un segmento en español de los que ya se tradujeron", () => {
+    const partes = (r: string) => r.split("/").filter((p) => p && !p.startsWith(":"));
+    const nuevas = new Set(REDIRECCIONES_A_INGLES.flatMap((r) => partes(r.destination)));
+    const viejas = new Set(REDIRECCIONES_A_INGLES.flatMap((r) => partes(r.source)).filter((p) => !nuevas.has(p)));
+    // `/api/pack/*` refleja las rutas de la API del backend, que siguen como están.
+    const malas = [...rutas].filter((r) => !r.startsWith("/api/pack/") && partes(r).some((p) => viejas.has(p)));
+    expect(malas).toEqual([]);
+  });
 });

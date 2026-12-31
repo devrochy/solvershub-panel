@@ -3,6 +3,7 @@
  * frase». Los permisos son los enlaces del grafo A2A del negocio (ADR-0116, adenda HU-AOS-18):
  * quién puede pasar la conversación, encargar o consultar a quién.
  */
+import { pct as signoPct } from "@/lib/i18n";
 import type { Link, RoutePreview } from "@/lib/api/types";
 import { localizedList, t } from "@/lib/i18n";
 
@@ -165,7 +166,7 @@ export interface Explicacion {
 }
 
 function porcentaje(valor: number | null | undefined): string {
-  return valor == null ? "" : `${Math.round(valor * 100)} %`;
+  return valor == null ? "" : `${Math.round(valor * 100)}${signoPct()}`;
 }
 
 /** El resultado de «Probar una frase» en lenguaje claro. */

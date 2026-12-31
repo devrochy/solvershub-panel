@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import { creditos } from "@/lib/consumo";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { localeTag, t, tr } from "@/lib/i18n";
@@ -6,7 +7,7 @@ import { localeTag, t, tr } from "@/lib/i18n";
 export type Indicador<T> = { valor: T } | { error: string } | null;
 
 function porcentaje(n: number): string {
-  return `${n.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
+  return `${n.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${signoPct()}`;
 }
 
 /**

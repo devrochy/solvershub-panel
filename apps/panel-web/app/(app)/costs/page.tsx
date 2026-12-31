@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -24,7 +25,7 @@ type ConversationRow = CostsResponse["by_conversation"][number];
 type AgentRow = CostsResponse["by_agent"][number];
 type MetaRow = NonNullable<CostsResponse["meta"]>["by_category_country"][number];
 
-const pct = (n: number) => `${n.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
+const pct = (n: number) => `${n.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${signoPct()}`;
 
 /**
  * Plataforma › Costos técnicos (rediseño B de Consumo y plan, CYP-07 a 10): lo que el negocio activo

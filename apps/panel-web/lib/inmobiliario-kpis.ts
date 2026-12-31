@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import type { components } from "@/lib/api/schema";
 import { formatCop } from "@/lib/format";
 import { localeTag, localized, t } from "@/lib/i18n";
@@ -32,7 +33,7 @@ export function mesEnPalabras(mes: string): string {
 /** El valor de un KPI tal como se lee: «—» sin base, porcentaje, cantidad o pesos. */
 export function valorKpi(k: Pick<KpiInmo, "valor" | "unidad">): string {
   if (k.valor === null || k.valor === undefined) return "—";
-  if (k.unidad === "pct") return `${k.valor.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
+  if (k.unidad === "pct") return `${k.valor.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${signoPct()}`;
   if (k.unidad === "money") return formatCop(k.valor);
   return k.valor.toLocaleString(localeTag());
 }

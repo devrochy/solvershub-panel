@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import { SinDatos } from "@/app/(app)/agents/_components/sin-datos";
 import { BarChart } from "@/components/dataviz";
 import { TablaResponsiva } from "@/components/domain/tabla-responsiva";
@@ -254,7 +255,7 @@ export function ConsumoDelAgente({
         )}
         <KpiTile
           label={t("Replies the same in tests")}
-          value={actual === null ? "—" : `${actual.toLocaleString(localeTag())} %`}
+          value={actual === null ? "—" : `${actual.toLocaleString(localeTag())}${signoPct()}`}
           hint={
             actual === null
               ? t("Appears once your assistant's replies are tested before publishing.")

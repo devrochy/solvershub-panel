@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import type { components } from "@/lib/api/schema";
 import { formatCop } from "@/lib/format";
 import { localeTag, localized, localizedList, t } from "@/lib/i18n";
@@ -30,7 +31,7 @@ export function dias(valor: number | null | undefined): string {
 export function variacion(pct: number | null | undefined): string {
   if (pct === null || pct === undefined) return "—";
   const signo = pct > 0 ? "+" : pct < 0 ? "−" : "";
-  return `${signo}${Math.abs(pct).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
+  return `${signo}${Math.abs(pct).toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${signoPct()}`;
 }
 
 /** «2026-10» → «oct 26». */

@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import Link from "next/link";
 
 import { CajonDePagos, CajonDePlanes, CajonDeRecargas } from "@/app/(app)/plan/_components/cajones";
@@ -39,7 +40,7 @@ function Reparto({ titulo, partes, enlace }: { titulo: string; partes: Parte[]; 
   return (
     <section className="flex flex-col gap-3" aria-label={titulo}>
       <h3 className="text-sm font-medium text-headline">{titulo}</h3>
-      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-hover" role="img" aria-label={`${titulo}: ${partes.map((p) => `${p.nombre} ${p.porcentaje} %`).join(", ")}`}>
+      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-hover" role="img" aria-label={`${titulo}: ${partes.map((p) => `${p.nombre} ${p.porcentaje}${signoPct()}`).join(", ")}`}>
         {partes.map((p, i) => (
           <span key={p.nombre} className={cn("h-full", SERIES[i % SERIES.length])} style={{ width: `${p.porcentaje}%` }} />
         ))}
