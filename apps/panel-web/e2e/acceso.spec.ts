@@ -43,7 +43,7 @@ test("el login no tiene problemas graves de accesibilidad", async ({ page }) => 
 
 test("con credenciales erróneas muestra el motivo y no entra", async ({ page, context }) => {
   await entrar(page, USUARIO, "clave-equivocada");
-  await expect(page.getByText("Correo o contraseña incorrectos.")).toBeVisible();
+  await expect(page.getByText("Incorrect email or password.")).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
   expect((await context.cookies()).some((c) => c.name === "panel_session")).toBe(false);
 });

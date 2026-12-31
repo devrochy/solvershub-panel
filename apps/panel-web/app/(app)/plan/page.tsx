@@ -255,7 +255,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                     {a.nombre}
                   </span>
                 )}
-                <Progress label={texto("{nombre}'s credit", { nombre: a.nombre })} value={a.porcentaje} valueText={texto("{porcentaje}% of credit used", { porcentaje: a.porcentaje })} size="sm" className="max-sm:order-last max-sm:col-span-2" />
+                <Progress label={texto("Credit: {nombre}", { nombre: a.nombre })} value={a.porcentaje} valueText={texto("{porcentaje}% of credit used", { porcentaje: a.porcentaje })} size="sm" className="max-sm:order-last max-sm:col-span-2" />
                 <span className="text-sm tabular-nums text-text-soft">
                   {texto("{number} credits · {porcentaje}%", { number: formatNumber(Math.round(a.usado)), porcentaje: a.porcentaje })}
                 </span>
