@@ -349,6 +349,22 @@ describe("Crear la tienda con IA (HU-TDA-14)", () => {
     expect(c.confirmo_creditos).toBe(4);
   });
 
+  it("tras un corte del servidor, con otras respuestas pide de nuevo y no recibe lo anterior", async () => {
+    await abrir(BORRADOR, "write", DATOS);
+    fireEvent.click(boton("Proponer con IA"));
+    const d = within(await screen.findByRole("dialog"));
+    const generar = d.getByRole("button", { name: "Generar las propuestas" });
+    fetchMock.mockResolvedValue(json({ error: "Sin respuesta." }, 502));
+    for (const otra of [false, false, true]) {
+      if (otra) fireEvent.change(d.getByLabelText(/^¿A quién le vendes/), { target: { value: "Oficinas" } });
+      fireEvent.click(generar);
+      await waitFor(() => expect(generar).toHaveProperty("disabled", false));
+    }
+    const [x, y, z] = fetchMock.mock.calls.filter(([, i]) => i?.method === "POST").map(([, i]) => JSON.parse(i.body).clave);
+    expect(x).toBe(y);
+    expect(z).not.toBe(y);
+  });
+
   it("sin créditos o sin cupo hoy no se puede generar", async () => {
     await abrir(BORRADOR, "write", { ...DATOS, estimado: { creditos: 2, disponibles: 1, alcanza: false, restantes_hoy: 5 } });
     fireEvent.click(boton("Proponer con IA"));

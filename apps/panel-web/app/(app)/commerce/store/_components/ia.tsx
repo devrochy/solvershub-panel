@@ -143,8 +143,8 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
   const [logo, setLogo] = useState<string | null>(!conLogo && !datos.ultima?.elegida ? (antes?.logo ?? null) : null);
   const [subida, setSubida] = useState<{ subiendo?: boolean; error?: string }>({});
   const [error, setError] = useState<string | null>(null);
-  // Una por intento: si se corta la red, repetir el clic no cobra otra vez.
-  const clave = useRef<string | null>(null);
+  // Una por intento: si se corta la red, repetir el clic no cobra otra vez. Con otras respuestas ya es otro pedido.
+  const intento = useRef<{ clave: string; respuestas: string } | null>(null);
   const { run, pending } = useAction({ refresh: false, exitoSilencioso: true });
   const { creditos, disponibles, alcanza, restantes_hoy } = datos.estimado;
   const puede = alcanza && restantes_hoy > 0;
@@ -165,14 +165,16 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
       document.getElementById("ia-vende")?.focus();
       return { ok: false, error: t("Tell us what you sell.") };
     }
-    clave.current ??= crypto.randomUUID();
+    const respuestas = { que_vende: queVende.trim(), a_quien: aQuien.trim(), estilo, destacar: destacar.trim(), logo, colores };
+    const texto = JSON.stringify(respuestas);
+    if (intento.current?.respuestas !== texto) intento.current = { clave: crypto.randomUUID(), respuestas: texto };
     const r = await pedir<Generacion>("POST", "/generaciones", {
-      respuestas: { que_vende: queVende.trim(), a_quien: aQuien.trim(), estilo, destacar: destacar.trim(), logo, colores },
-      clave: clave.current,
+      respuestas,
+      clave: intento.current.clave,
       confirmo_creditos: creditos,
     });
     // Un 5xx puede llegar con el pedido ya aceptado: se conserva la clave.
-    if (r.ok || (r.status > 0 && r.status < 500)) clave.current = null;
+    if (r.ok || (r.status > 0 && r.status < 500)) intento.current = null;
     if (r.ok) alEmpezar(r.data);
     else if (r.code && CAMBIO_EL_ESTADO.has(r.code)) await alCambiarCosto();
     return r;
