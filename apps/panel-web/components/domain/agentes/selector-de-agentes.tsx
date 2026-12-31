@@ -23,7 +23,7 @@ export function SelectorDeAgentes({ agentes, actual }: { agentes: AgenteDelSelec
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         {agentes.map((a) => (
-          <DropdownMenuLinkItem key={a.ref} href={`/agentes/${a.ref}`} current={a.ref === actual}>
+          <DropdownMenuLinkItem key={a.ref} href={`/agents/${a.ref}`} current={a.ref === actual}>
             <span className="flex items-center gap-2">
               <AgentIcon agentKey={a.key} name={a.name} />
               {a.name}

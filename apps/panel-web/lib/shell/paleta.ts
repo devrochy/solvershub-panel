@@ -145,21 +145,21 @@ export function rutaDeResultado(item: ItemBusqueda): string | null {
   const q = encodeURIComponent(item.titulo);
   switch (item.tipo) {
     case "conversacion":
-      return `/conversaciones?c=${item.id}`;
+      return `/conversations?c=${item.id}`;
     case "cliente":
       return `/leads?q=${q}`;
     case "cliente_cobranza":
-      return `/cobranza/clientes/${item.id}`;
+      return `/collections/customers/${item.id}`;
     case "promesa": {
       const cliente = item.extra?.clienteId;
-      return typeof cliente === "string" ? `/cobranza/clientes/${cliente}` : "/cobranza/promesas";
+      return typeof cliente === "string" ? `/collections/customers/${cliente}` : "/collections/promises";
     }
     case "producto":
-      return "/comercio/productos";
+      return "/commerce/products";
     case "pedido":
-      return "/comercio/pedidos";
+      return "/commerce/orders";
     case "cita":
-      return "/calendario";
+      return "/calendar";
     default:
       return null;
   }
@@ -171,9 +171,9 @@ export function rutaDeResultado(item: ItemBusqueda): string | null {
  */
 export const ATAJOS_IR: { tecla: string; label: string; hrefs: string[] }[] = [
   { tecla: "i", label: "Resumen", hrefs: ["/dashboard"] },
-  { tecla: "a", label: "Escalaciones", hrefs: ["/escalaciones"] },
-  { tecla: "c", label: "Conversaciones", hrefs: ["/conversaciones"] },
-  { tecla: "v", label: "Cobranza o Ventas", hrefs: ["/cobranza", "/comercio"] },
+  { tecla: "a", label: "Escalaciones", hrefs: ["/escalations"] },
+  { tecla: "c", label: "Conversaciones", hrefs: ["/conversations"] },
+  { tecla: "v", label: "Cobranza o Ventas", hrefs: ["/collections", "/commerce"] },
 ];
 
 export function destinoDeAtajo(tecla: string, secciones: EntradaSeccion[]): string | null {

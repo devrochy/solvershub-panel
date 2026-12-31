@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
-import { ConocimientoDelAgente } from "@/app/(app)/agentes/_components/conocimiento";
+import { ConocimientoDelAgente } from "@/app/(app)/agents/_components/conocimiento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
@@ -214,7 +214,7 @@ export function HabilidadesDelAgente({
                   </Button>
                 ) : p.id === "responde" && p.sinPublicar && puedeEditar ? (
                   <Button asChild size="sm" variant="accent">
-                    <Link href={`/agentes/${agenteId}/personalizar?paso=publicar`}>Publicar cambios</Link>
+                    <Link href={`/agents/${agenteId}/customize?paso=publicar`}>Publicar cambios</Link>
                   </Button>
                 ) : null
               }
@@ -241,7 +241,7 @@ export function HabilidadesDelAgente({
                   <p className="text-sm text-text-soft">No pudimos cargar los documentos. Recarga la página.</p>
                 )}
                 {puedeEditar && (
-                  <Link className="text-sm text-link underline underline-offset-2" href={`/agentes/${agenteId}/personalizar`}>
+                  <Link className="text-sm text-link underline underline-offset-2" href={`/agents/${agenteId}/customize`}>
                     Ajustes avanzados de búsqueda
                   </Link>
                 )}
@@ -385,7 +385,7 @@ function CuentaDePagos({
       {cuentas.length === 0 ? (
         <p className="text-sm text-text-soft">
           Todavía no tienes cuentas.{" "}
-          <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
+          <Link className="text-link underline underline-offset-2" href="/settings?seccion=pagos">
             Agrega una en Configuración › Pagos
           </Link>
           .
@@ -400,7 +400,7 @@ function CuentaDePagos({
               </option>
             ))}
           </Select>
-          <Link className="text-sm text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
+          <Link className="text-sm text-link underline underline-offset-2" href="/settings?seccion=pagos">
             Agregar o editar cuentas
           </Link>
         </>

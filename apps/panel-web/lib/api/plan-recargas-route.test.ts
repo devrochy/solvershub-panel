@@ -7,7 +7,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (n: string) => (n === "panel_session" ? { value: "token-de-prueba" } : undefined) }),
 }));
 
-import { POST } from "@/app/api/plan/recargas/route";
+import { POST } from "@/app/api/plan/top-ups/route";
 
 const pedir = (cuerpo: unknown) => new Request("http://panel.test/api/plan/recargas", { method: "POST", body: JSON.stringify(cuerpo) });
 

@@ -122,7 +122,7 @@ export function hrefDeAgente(
   const cambiaLaVista = cambios.tab || cambios.ver || cambios.dias || "conexion" in cambios || "estado" in cambios;
   const page = cambios.page ?? (cambiaLaVista ? 1 : actual.pagina);
   if (page > 1) qs.set("page", String(page));
-  return `/agentes/${ref}${qs.size ? `?${qs.toString()}` : ""}`;
+  return `/agents/${ref}${qs.size ? `?${qs.toString()}` : ""}`;
 }
 
 const TAREA: Record<string, string> = {

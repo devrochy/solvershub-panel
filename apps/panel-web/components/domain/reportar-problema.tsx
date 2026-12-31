@@ -142,7 +142,7 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
         <FormFeedback success="Recibimos tu reporte. Te avisaremos cuando lo revisemos." />
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" asChild>
-            <Link href={`/reportes/${enviado.id}`} onClick={onCerrar}>
+            <Link href={`/reports/${enviado.id}`} onClick={onCerrar}>
               Ver el reporte
             </Link>
           </Button>

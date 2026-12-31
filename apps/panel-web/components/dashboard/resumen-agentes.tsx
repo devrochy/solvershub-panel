@@ -153,7 +153,7 @@ function TarjetaDeAgente({ agente, dias, abierta, timezone = ZONA_POR_DEFECTO }:
       <div className="flex flex-col gap-6 border-t border-border-soft px-5 py-5">
         {/* Fuera del `<summary>`: un enlace dentro de un control que pliega no es accesible. */}
         <Link
-          href={`/agentes/${encodeURIComponent(agente.ref)}`}
+          href={`/agents/${encodeURIComponent(agente.ref)}`}
           aria-label={`Ver el agente ${agente.name}`}
           className="self-start text-sm text-link hover:underline"
         >

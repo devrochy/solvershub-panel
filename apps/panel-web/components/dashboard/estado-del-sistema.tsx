@@ -20,23 +20,23 @@ export function EstadoDelSistema({ d, esPlataforma = false }: { d: Dashboard; es
         <CardTitle as="h2">Tu asistente</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-1 text-sm">
-        <Link href="/agentes" className={FILA}>
+        <Link href="/agents" className={FILA}>
           <span className="text-body">Agente</span>
           <Badge variant={d.bot_paused ? "danger" : "success"}>{d.bot_paused ? "Pausado" : "Activo"}</Badge>
         </Link>
         {esPlataforma && (
-          <Link href="/configuracion?tab=advanced" className={FILA}>
+          <Link href="/settings?tab=advanced" className={FILA}>
             <span className="text-body">Proveedor LLM</span>
             <span className="font-mono text-xs tabular-nums text-headline">{d.llm_label}</span>
           </Link>
         )}
-        <Link href="/agentes" className={FILA}>
+        <Link href="/agents" className={FILA}>
           <span className="text-body">Habilidades activas</span>
           <Badge variant="accent">{d.kpi.active_plugins}</Badge>
         </Link>
         {/* Los costos en dólares son del equipo de SolversHub (rediseño B de Consumo y plan). */}
         {esPlataforma && (
-          <Link href="/costos" className={FILA}>
+          <Link href="/costs" className={FILA}>
             <span className="text-body">Costo IA, 30 días</span>
             <span className="font-medium tabular-nums text-headline">{formatUsd(d.kpi.cost_30d, 2)}</span>
           </Link>

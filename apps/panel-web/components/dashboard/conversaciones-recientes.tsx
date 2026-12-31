@@ -20,7 +20,7 @@ export function ConversacionesRecientes({ recientes, ahora }: { recientes: Recie
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-3">
         <CardTitle as="h2">Conversaciones recientes</CardTitle>
-        <Link href="/conversaciones" className="text-sm text-link hover:underline">
+        <Link href="/conversations" className="text-sm text-link hover:underline">
           Ver todas
         </Link>
       </CardHeader>
@@ -34,7 +34,7 @@ export function ConversacionesRecientes({ recientes, ahora }: { recientes: Recie
               return (
                 <li key={conv.id}>
                   <Link
-                    href={`/conversaciones/${encodeURIComponent(conv.id)}`}
+                    href={`/conversations/${encodeURIComponent(conv.id)}`}
                     className="-mx-2 flex items-center gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-hover"
                   >
                     {conv.customer_name ? <Avatar name={nombre} size="sm" /> : <ChannelIcon id={conv.channel} />}

@@ -91,7 +91,7 @@ export function PaletaDeComandos({
     const control = new AbortController();
     const temporizador = window.setTimeout(async () => {
       try {
-        const res = await fetch(`/api/buscar?q=${encodeURIComponent(q)}`, { signal: control.signal });
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: control.signal });
         const json = (await res.json().catch(() => ({}))) as { resultados?: SeccionBusqueda[] };
         setBusqueda({ q, estado: res.ok ? "listo" : "error", secciones: res.ok ? (json.resultados ?? []) : [] });
       } catch {

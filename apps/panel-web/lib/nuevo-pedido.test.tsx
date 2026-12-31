@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { NuevoPedido } from "@/app/(app)/comercio/pedidos/_components/nuevo-pedido";
+import { NuevoPedido } from "@/app/(app)/commerce/orders/_components/nuevo-pedido";
 import { FeedbackProviders } from "@/components/ui/providers";
 
 // HU-MOS-01: el cajón «Nuevo pedido» manda la clave de idempotencia, nunca precios, y ofrece «Vender igual» solo tras un sin_stock.
@@ -10,7 +10,7 @@ import { FeedbackProviders } from "@/components/ui/providers";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace, refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/comercio/pedidos",
+  usePathname: () => "/commerce/orders",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -40,7 +40,7 @@ afterEach(() => {
 const abrir = () =>
   render(
     <FeedbackProviders>
-      <NuevoPedido catalogo={CATALOGO} moneda="COP" alCerrar="/comercio/pedidos" />
+      <NuevoPedido catalogo={CATALOGO} moneda="COP" alCerrar="/commerce/orders" />
     </FeedbackProviders>,
   );
 
@@ -65,7 +65,7 @@ describe("Nuevo pedido de mostrador", () => {
     expect((init.headers as Record<string, string>)["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/);
     const cuerpo = JSON.parse(String(init.body));
     expect(cuerpo).toEqual({ items: [{ variant_id: "v1", quantity: 1 }], payment_method: "efectivo", discount: "0" });
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/comercio/pedidos?pedido=p1", { scroll: false }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/commerce/orders?pedido=p1", { scroll: false }));
   });
 
   it("tras un sin_stock ofrece «Vender igual» con una clave nueva", async () => {

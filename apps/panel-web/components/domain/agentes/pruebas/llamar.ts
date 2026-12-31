@@ -49,4 +49,4 @@ export async function llamar<T>(
 }
 
 export const rutaDePruebas = (agenteId: string, resto = "") =>
-  `/api/agentes/${agenteId}/pruebas${resto}`;
+  `/api/agents/${agenteId}/testing${resto}`;

@@ -72,7 +72,7 @@ export function EnviarPlantilla({
     setVista(null);
     setEnvio(null);
     setError(null);
-    const res = await fetch("/api/leads/acciones/plantilla");
+    const res = await fetch("/api/leads/actions/template");
     const json = (await res.json().catch(() => null)) as ConexionDeEnvio[] | { error?: string } | null;
     if (!res.ok || !Array.isArray(json)) {
       setError((json as { error?: string } | null)?.error ?? "No se pudieron cargar las conexiones.");
@@ -110,7 +110,7 @@ export function EnviarPlantilla({
     }
     setCargando(true);
     setError(null);
-    const res = await fetch(`/api/leads/acciones/plantilla${consulta ? `?${consulta}` : ""}`, {
+    const res = await fetch(`/api/leads/actions/template${consulta ? `?${consulta}` : ""}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -135,7 +135,7 @@ export function EnviarPlantilla({
     if (!vista?.envio_id) return;
     setCargando(true);
     setError(null);
-    const res = await fetch(`/api/leads/acciones/plantilla/${vista.envio_id}`, {
+    const res = await fetch(`/api/leads/actions/template/${vista.envio_id}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ clave }),
@@ -153,7 +153,7 @@ export function EnviarPlantilla({
   async function actualizar() {
     if (!envio) return;
     setCargando(true);
-    const res = await fetch(`/api/leads/acciones/plantilla/${envio.id}`);
+    const res = await fetch(`/api/leads/actions/template/${envio.id}`);
     const json = (await res.json().catch(() => null)) as EnvioSegmento | null;
     setCargando(false);
     if (res.ok && json) setEnvio(json);

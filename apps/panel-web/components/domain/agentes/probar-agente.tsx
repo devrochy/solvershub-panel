@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { ChatPrueba } from "@/app/(app)/asistente/_components/chat-prueba";
+import { ChatPrueba } from "@/app/(app)/assistant/_components/chat-prueba";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";

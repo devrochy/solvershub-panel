@@ -17,7 +17,7 @@ import {
   type SesionRenderizada,
 } from "./sesion";
 
-let ruta = "/colaboradores";
+let ruta = "/collaborators";
 const refresh = vi.fn();
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -32,7 +32,7 @@ const respuesta = (status: number, body: unknown) =>
   Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
 
 beforeEach(() => {
-  ruta = "/colaboradores";
+  ruta = "/collaborators";
   refresh.mockReset();
   replace.mockReset();
   resetToasts();
@@ -64,23 +64,23 @@ describe("sesión vigente (lógica pura)", () => {
   });
 
   it("resuelve la sección de una ruta y si la sesión puede verla", () => {
-    expect(itemDeRuta("/colaboradores")?.section).toBe("collaborators");
-    expect(itemDeRuta("/cobranza/pagos")?.section).toBe("pack_cobranza:cobros");
-    expect(itemDeRuta("/habilidades/pack_commerce")?.section).toBe("plugins");
-    expect(itemDeRuta("/catalogo")).toBeNull();
-    expect(puedeVerRuta("/colaboradores", DUENO)).toBe(true);
-    expect(puedeVerRuta("/colaboradores", { ...DUENO, permisos: { dashboard: "write" } })).toBe(false);
-    expect(puedeVerRuta("/catalogo", { ...DUENO, permisos: {} })).toBe(true);
+    expect(itemDeRuta("/collaborators")?.section).toBe("collaborators");
+    expect(itemDeRuta("/collections/payments")?.section).toBe("pack_cobranza:cobros");
+    expect(itemDeRuta("/skills/pack_commerce")?.section).toBe("plugins");
+    expect(itemDeRuta("/catalog")).toBeNull();
+    expect(puedeVerRuta("/collaborators", DUENO)).toBe(true);
+    expect(puedeVerRuta("/collaborators", { ...DUENO, permisos: { dashboard: "write" } })).toBe(false);
+    expect(puedeVerRuta("/catalog", { ...DUENO, permisos: {} })).toBe(true);
     // Alta automática es solo del master aunque la sección `tenants` esté en los permisos.
     const tester = { permisos: { tenants: "write", qa: "write" }, esMaster: false, negocioId: null };
-    expect(puedeVerRuta("/tenants/alta-automatica", tester)).toBe(false);
+    expect(puedeVerRuta("/tenants/auto-signup", tester)).toBe(false);
     expect(puedeVerRuta("/tenants", tester)).toBe(true);
-    expect(puedeVerRuta("/tenants/alta-automatica", { ...tester, esMaster: true })).toBe(true);
+    expect(puedeVerRuta("/tenants/auto-signup", { ...tester, esMaster: true })).toBe(true);
   });
 
   it("la primera sección visible y la clave del negocio", () => {
     expect(primeraSeccionVisible(DUENO)?.href).toBe("/dashboard");
-    expect(primeraSeccionVisible({ ...DUENO, permisos: { conversations: "read" } })?.href).toBe("/conversaciones");
+    expect(primeraSeccionVisible({ ...DUENO, permisos: { conversations: "read" } })?.href).toBe("/conversations");
     expect(primeraSeccionVisible({ ...DUENO, permisos: {} })).toBeNull();
     expect(claveDeNegocio({ tenant: { id: "t-9", name: "x", role: "owner", active: true } })).toBe("t-9");
     expect(claveDeNegocio({ tenant: null })).toBe("sin-negocio");
@@ -160,7 +160,7 @@ describe("GuardiaDeSeccion", () => {
   });
 
   it("Alta automática queda bloqueada para quien no es master", () => {
-    ruta = "/tenants/alta-automatica";
+    ruta = "/tenants/auto-signup";
     montar({ permisos: { tenants: "write" }, esMaster: false, negocioId: null });
     expect(screen.getByRole("alert")).toBeTruthy();
     cleanup();

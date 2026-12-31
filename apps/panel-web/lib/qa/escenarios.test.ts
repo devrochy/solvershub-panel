@@ -9,10 +9,10 @@ describe("escenarios de datos de prueba", () => {
   });
 
   it("Abrir solo lleva a rutas del propio panel", () => {
-    expect(rutaDeAbrir("/conversaciones/8f2b9a3c-1d4e-4f5a-9b6c-7d8e9f0a1b2c")).toBe(
-      "/conversaciones/8f2b9a3c-1d4e-4f5a-9b6c-7d8e9f0a1b2c",
+    expect(rutaDeAbrir("/conversations/8f2b9a3c-1d4e-4f5a-9b6c-7d8e9f0a1b2c")).toBe(
+      "/conversations/8f2b9a3c-1d4e-4f5a-9b6c-7d8e9f0a1b2c",
     );
-    expect(rutaDeAbrir("/agentes/calidad")).toBe("/agentes/calidad");
+    expect(rutaDeAbrir("/agents/quality")).toBe("/agents/quality");
     expect(rutaDeAbrir("//evil.example/x")).toBeNull();
     expect(rutaDeAbrir("https://evil.example")).toBeNull();
     expect(rutaDeAbrir("javascript:alert(1)")).toBeNull();

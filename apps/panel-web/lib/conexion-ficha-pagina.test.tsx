@@ -26,7 +26,7 @@ const INST_COORD = "00000000-0000-4000-8000-0000000000f1";
 const INST_VENTAS = "00000000-0000-4000-8000-0000000000f2";
 
 const respuestas: Record<string, unknown> = {};
-let ruta = `/conexiones/${WA}/salud`;
+let ruta = `/connections/${WA}/health`;
 
 vi.mock("@/lib/api/server", async (original) => ({
   ...(await original<typeof import("@/lib/api/server")>()),
@@ -119,7 +119,7 @@ async function destino(modulo: Promise<{ default: unknown }>, props: Props): Pro
 }
 
 async function ficha(id: string, contenido: ReactNode = null) {
-  const arbol = await pagina(import("@/app/(app)/conexiones/[id]/(ficha)/layout"), {
+  const arbol = await pagina(import("@/app/(app)/connections/[id]/(ficha)/layout"), {
     params: Promise.resolve({ id }),
     children: contenido,
   });
@@ -134,13 +134,13 @@ const pestanas = () =>
 describe("cabecera y pestañas de la ficha por tipo", () => {
   it("WhatsApp oficial: migas, tipo · detalle con sus números, un estado, Pausar y las pestañas con Avanzado; accesible", async () => {
     preparar();
-    ruta = `/conexiones/${WA}/salud`;
+    ruta = `/connections/${WA}/health`;
     const { container } = await ficha(WA);
     expect(screen.getByRole("heading", { level: 1, name: "WhatsApp ventas" })).toBeTruthy();
     expect(screen.getByText("WhatsApp oficial · +57 300 000 0001 · Cuenta de Meta con 2 números")).toBeTruthy();
     expect(screen.getByText("Funciona")).toBeTruthy();
     const migas = within(screen.getByRole("navigation", { name: "Migas de pan" }));
-    expect(migas.getAllByRole("link", { name: "Conexiones" })[0].getAttribute("href")).toBe("/conexiones");
+    expect(migas.getAllByRole("link", { name: "Conexiones" })[0].getAttribute("href")).toBe("/connections");
     expect(screen.getByRole("button", { name: /Pausar/ })).toBeTruthy();
     expect(pestanas()).toEqual(["Salud", "Agentes", "Acceso", "Números", "Plantillas", "Costos"]);
     expect(screen.getByRole("button", { name: "Avanzado" })).toBeTruthy();
@@ -151,14 +151,14 @@ describe("cabecera y pestañas de la ficha por tipo", () => {
 
   it("una subruta deja activa su pestaña, también dentro de Avanzado (Datos de la cuenta → Webhook)", async () => {
     preparar();
-    ruta = `/conexiones/${WA}/webhook/credenciales`;
+    ruta = `/connections/${WA}/webhook/credentials`;
     await ficha(WA);
     expect(screen.getByRole("button", { name: "Avanzado: Webhook" }).getAttribute("aria-current")).toBe("page");
   });
 
   it("WhatsApp con QR: Estado, Agentes y Versiones, sin Avanzado ni cuenta de Meta", async () => {
     preparar();
-    ruta = `/conexiones/${QR}/estado`;
+    ruta = `/connections/${QR}/status`;
     await ficha(QR);
     expect(pestanas()).toEqual(["Estado", "Agentes", "Acceso", "Versiones"]);
     expect(screen.queryByRole("button", { name: /Avanzado/ })).toBeNull();
@@ -167,7 +167,7 @@ describe("cabecera y pestañas de la ficha por tipo", () => {
 
   it("Google Calendar: Cuenta y Agenda, sin Agentes ni Pausar", async () => {
     preparar();
-    ruta = `/conexiones/${GOOGLE}/cuenta`;
+    ruta = `/connections/${GOOGLE}/account`;
     await ficha(GOOGLE);
     expect(pestanas()).toEqual(["Cuenta", "Agenda"]);
     expect(screen.queryByRole("button", { name: /Pausar/ })).toBeNull();
@@ -181,10 +181,10 @@ describe("cabecera y pestañas de la ficha por tipo", () => {
   it("una pestaña que no es del tipo es 404: Agentes en Google, Plantillas en WhatsApp Web", async () => {
     preparar();
     await expect(
-      pagina(import("@/app/(app)/conexiones/[id]/(ficha)/agentes/page"), { params: Promise.resolve({ id: GOOGLE }) }),
+      pagina(import("@/app/(app)/connections/[id]/(ficha)/agents/page"), { params: Promise.resolve({ id: GOOGLE }) }),
     ).rejects.toThrow("NOT_FOUND");
     await expect(
-      pagina(import("@/app/(app)/conexiones/[id]/(ficha)/plantillas/page"), { params: Promise.resolve({ id: QR }) }),
+      pagina(import("@/app/(app)/connections/[id]/(ficha)/templates/page"), { params: Promise.resolve({ id: QR }) }),
     ).rejects.toThrow("NOT_FOUND");
   });
 });
@@ -202,15 +202,15 @@ describe("pestaña Agentes", () => {
 
   async function abrir(extra: Record<string, unknown> = {}) {
     preparar({ [`/admin/connections/${WA}/agents`]: instancias, "/admin/agents": agentes, ...extra });
-    const arbol = await pagina(import("@/app/(app)/conexiones/[id]/(ficha)/agentes/page"), { params: Promise.resolve({ id: WA }) });
+    const arbol = await pagina(import("@/app/(app)/connections/[id]/(ficha)/agents/page"), { params: Promise.resolve({ id: WA }) });
     return render(<FeedbackProviders>{arbol}</FeedbackProviders>);
   }
 
   it("tabla con enlace a la ficha del agente, rol, un estado, prioridad y versión; acciones en un menú; accesible", async () => {
     const { container } = await abrir();
     const tabla = screen.getByRole("table");
-    expect(within(tabla).getByRole("link", { name: "Ventas" }).getAttribute("href")).toBe(`/agentes/${AG_VENTAS}`);
-    expect(within(tabla).getByRole("link", { name: "General" }).getAttribute("href")).toBe(`/agentes/${AG_COORD}`);
+    expect(within(tabla).getByRole("link", { name: "Ventas" }).getAttribute("href")).toBe(`/agents/${AG_VENTAS}`);
+    expect(within(tabla).getByRole("link", { name: "General" }).getAttribute("href")).toBe(`/agents/${AG_COORD}`);
     expect(within(tabla).getByText("Coordinador")).toBeTruthy();
     expect(within(tabla).getByText("Principal")).toBeTruthy();
     expect(within(tabla).getByText("v3 (hay v4)")).toBeTruthy();
@@ -237,7 +237,7 @@ describe("pestaña Agentes", () => {
     expect(screen.getByText("Atendiendo con el Coordinador (recepción y captura de leads)")).toBeTruthy();
     expect(screen.getByText("Recepción")).toBeTruthy();
     expect(screen.getByText("capturar_lead")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Crear agente especialista" }).getAttribute("href")).toBe("/agentes/nuevo");
+    expect(screen.getByRole("link", { name: "Crear agente especialista" }).getAttribute("href")).toBe("/agents/new");
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
@@ -258,7 +258,7 @@ describe("pestaña Agentes", () => {
 
 describe("lista de conexiones", () => {
   it("una fila clicable por conexión con un solo estado (la salud solo en las Meta) y quién atiende; accesible", async () => {
-    const { ConsolaConexiones } = await import("@/app/(app)/conexiones/_components/consola-conexiones");
+    const { ConsolaConexiones } = await import("@/app/(app)/connections/_components/consola-conexiones");
     const { container } = render(
       <FeedbackProviders>
         <ConsolaConexiones consola={CONSOLA} webhookUrl="https://api.test/webhook/abc" />
@@ -266,13 +266,13 @@ describe("lista de conexiones", () => {
     );
     const filas = within(screen.getByRole("list", { name: "Conexiones del negocio" })).getAllByRole("listitem");
     expect(filas).toHaveLength(ITEMS.length);
-    expect(within(filas[0]).getByRole("link", { name: "WhatsApp ventas" }).getAttribute("href")).toBe(`/conexiones/${WA}`);
+    expect(within(filas[0]).getByRole("link", { name: "WhatsApp ventas" }).getAttribute("href")).toBe(`/connections/${WA}`);
     expect(within(filas[0]).getByText(/^Funciona · /)).toBeTruthy();
     expect(within(filas[1]).getByText(/^Con avisos/)).toBeTruthy();
     // La salud de Google (error) no se muestra: no es una conexión de Meta.
     expect(within(filas[4]).getByText("Funciona · Integración")).toBeTruthy();
     // Arriba, lo que pide atención: solo la de Meta con avisos.
-    expect(screen.getByRole("link", { name: /WhatsApp soporte tiene un aviso de Meta/ }).getAttribute("href")).toBe(`/conexiones/${WA2}`);
+    expect(screen.getByRole("link", { name: /WhatsApp soporte tiene un aviso de Meta/ }).getAttribute("href")).toBe(`/connections/${WA2}`);
     expect(screen.queryByText(/no está funcionando/)).toBeNull();
     // Los datos técnicos del negocio solo los ve la plataforma.
     expect(screen.queryByText("https://api.test/webhook/abc")).toBeNull();
@@ -282,44 +282,44 @@ describe("lista de conexiones", () => {
 });
 
 describe("redirecciones", () => {
-  it("/conexiones/[id] abre la primera pestaña del tipo y conserva la query", async () => {
+  it("/connections/[id] abre la primera pestaña del tipo y conserva la query", async () => {
     preparar();
     const abrir = (id: string, query: Record<string, string> = {}) =>
-      destino(import("@/app/(app)/conexiones/[id]/page"), {
+      destino(import("@/app/(app)/connections/[id]/page"), {
         params: Promise.resolve({ id }),
         searchParams: Promise.resolve(query),
       });
-    expect(await abrir(WA)).toBe(`/conexiones/${WA}/salud`);
-    expect(await abrir(QR)).toBe(`/conexiones/${QR}/estado`);
-    expect(await abrir(WEB)).toBe(`/conexiones/${WEB}/apariencia`);
-    expect(await abrir(GOOGLE, { google: "ok" })).toBe(`/conexiones/${GOOGLE}/cuenta?google=ok`);
+    expect(await abrir(WA)).toBe(`/connections/${WA}/health`);
+    expect(await abrir(QR)).toBe(`/connections/${QR}/status`);
+    expect(await abrir(WEB)).toBe(`/connections/${WEB}/appearance`);
+    expect(await abrir(GOOGLE, { google: "ok" })).toBe(`/connections/${GOOGLE}/account?google=ok`);
   });
 
-  it("/conexiones/meta/[metaId]/** va a la pestaña del número principal de la cuenta", async () => {
+  it("/connections/meta/[metaId]/** va a la pestaña del número principal de la cuenta", async () => {
     preparar();
     const ir = (resto: string[] | undefined, query: Record<string, string> = {}, metaId = META) =>
-      destino(import("@/app/(app)/conexiones/meta/[connectionId]/[[...resto]]/page"), {
+      destino(import("@/app/(app)/connections/meta/[connectionId]/[[...resto]]/page"), {
         params: Promise.resolve({ connectionId: metaId, resto }),
         searchParams: Promise.resolve(query),
       });
-    expect(await ir(undefined, { alta: "1" })).toBe(`/conexiones/${WA}/salud?alta=1`);
-    expect(await ir(["plantillas"])).toBe(`/conexiones/${WA}/plantillas`);
-    expect(await ir(["numeros", "negocio"])).toBe(`/conexiones/${WA}/numeros/negocio`);
-    expect(await ir(["pasar-a-produccion"])).toBe(`/conexiones/${WA}/produccion/pasar`);
-    expect(await ir(["credenciales"])).toBe(`/conexiones/${WA}/webhook/credenciales`);
-    expect(await ir(["salud"], {}, "00000000-0000-4000-8000-0000000000a9")).toBe("/conexiones");
+    expect(await ir(undefined, { alta: "1" })).toBe(`/connections/${WA}/health?alta=1`);
+    expect(await ir(["plantillas"])).toBe(`/connections/${WA}/templates`);
+    expect(await ir(["numeros", "negocio"])).toBe(`/connections/${WA}/numbers/business`);
+    expect(await ir(["pasar-a-produccion"])).toBe(`/connections/${WA}/production/go-live`);
+    expect(await ir(["credenciales"])).toBe(`/connections/${WA}/webhook/credentials`);
+    expect(await ir(["salud"], {}, "00000000-0000-4000-8000-0000000000a9")).toBe("/connections");
   });
 
   it("la «Salud de Meta» global va a la lista", async () => {
-    expect(await destino(import("@/app/(app)/conexiones/meta/page"), { params: Promise.resolve({}) })).toBe("/conexiones");
+    expect(await destino(import("@/app/(app)/connections/meta/page"), { params: Promise.resolve({}) })).toBe("/connections");
   });
 
   it("Producción global: a la ficha si hay un solo WhatsApp oficial, si no a la lista", async () => {
     preparar();
-    expect(await destino(import("@/app/(app)/conexiones/produccion/page"), { params: Promise.resolve({}) })).toBe("/conexiones");
+    expect(await destino(import("@/app/(app)/connections/production/page"), { params: Promise.resolve({}) })).toBe("/connections");
     preparar({ "/admin/connections/console": { ...CONSOLA, items: [ITEMS[0], ITEMS[2]] } });
-    expect(await destino(import("@/app/(app)/conexiones/produccion/page"), { params: Promise.resolve({}) })).toBe(
-      `/conexiones/${WA}/produccion`,
+    expect(await destino(import("@/app/(app)/connections/production/page"), { params: Promise.resolve({}) })).toBe(
+      `/connections/${WA}/production`,
     );
   });
 
@@ -337,7 +337,7 @@ describe("redirecciones", () => {
         avisos_faltantes: [{ evento: "appointment.reminder", nombre: "recordatorio_cita", idioma: "es", conexion: twilio.clave, estado: "falta" }],
       },
     });
-    const arbol = await pagina(import("@/app/(app)/plantillas/page"), { params: Promise.resolve({}) });
+    const arbol = await pagina(import("@/app/(app)/templates/page"), { params: Promise.resolve({}) });
     render(<FeedbackProviders>{arbol}</FeedbackProviders>);
     expect(screen.getByRole("heading", { level: 1, name: "Plantillas de WhatsApp" })).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("Twilio principal");
@@ -349,17 +349,17 @@ describe("redirecciones", () => {
 
   it("WhatsApp Web y chat web: a la ficha si la conexión existe; si no, el alta", async () => {
     preparar();
-    expect(await destino(import("@/app/(app)/conexiones/waweb/page"), { params: Promise.resolve({}) })).toBe(
-      `/conexiones/${QR}/estado`,
+    expect(await destino(import("@/app/(app)/connections/waweb/page"), { params: Promise.resolve({}) })).toBe(
+      `/connections/${QR}/status`,
     );
-    expect(await destino(import("@/app/(app)/conexiones/chat-web/page"), { params: Promise.resolve({}) })).toBe(
-      `/conexiones/${WEB}/apariencia`,
+    expect(await destino(import("@/app/(app)/connections/web-chat/page"), { params: Promise.resolve({}) })).toBe(
+      `/connections/${WEB}/appearance`,
     );
     preparar({
       "/admin/connections/console": { ...CONSOLA, items: [ITEMS[0]] },
       "/admin/meta/waweb": { status: "", risk_ok: false, jid: null, qr_image: null, last_error: null },
     });
-    const arbol = await pagina(import("@/app/(app)/conexiones/waweb/page"), { params: Promise.resolve({}) });
+    const arbol = await pagina(import("@/app/(app)/connections/waweb/page"), { params: Promise.resolve({}) });
     render(<FeedbackProviders>{arbol}</FeedbackProviders>);
     expect(screen.getByRole("heading", { level: 1, name: "Conectar WhatsApp con QR" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Acepto el riesgo" })).toBeTruthy();

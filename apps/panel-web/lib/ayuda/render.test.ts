@@ -14,14 +14,14 @@ describe("frontmatter", () => {
   });
 });
 
-describe("enlaces relativos .md → /ayuda/...", () => {
+describe("enlaces relativos .md → /help/...", () => {
   it("resuelve contra la página, conserva el fragmento y lo anota", async () => {
     const r = await render("[a](02-otra.md) [b](../04-tec/05-x.md#sec) [c](../../index.md) [d](#local)", {
       paginas: new Set(["02-guia/03-modulos/02-otra.md", "02-guia/04-tec/05-x.md", "index.md"]),
     });
-    expect(r.html).toContain('href="/ayuda/02-guia/03-modulos/02-otra"');
-    expect(r.html).toContain('href="/ayuda/02-guia/04-tec/05-x#sec"');
-    expect(r.html).toContain('href="/ayuda"');
+    expect(r.html).toContain('href="/help/02-guia/03-modulos/02-otra"');
+    expect(r.html).toContain('href="/help/02-guia/04-tec/05-x#sec"');
+    expect(r.html).toContain('href="/help"');
     expect(r.html).toContain('href="#local"');
     expect(r.enlaces.sort()).toEqual(["02-guia/03-modulos/02-otra.md", "02-guia/04-tec/05-x.md", "index.md"]);
     expect(r.avisos).toEqual([]);
@@ -40,8 +40,8 @@ describe("enlaces relativos .md → /ayuda/...", () => {
   });
 
   it("rutaDePagina", () => {
-    expect(rutaDePagina("index.md")).toBe("/ayuda");
-    expect(rutaDePagina("a/b.md")).toBe("/ayuda/a/b");
+    expect(rutaDePagina("index.md")).toBe("/help");
+    expect(rutaDePagina("a/b.md")).toBe("/help/a/b");
   });
 });
 
@@ -83,7 +83,7 @@ describe("tablas y código", () => {
 
   it("los enlaces dentro de una tabla también se reescriben", async () => {
     const { html } = await render("| A |\n|---|\n| [x](02-otra.md) |\n");
-    expect(html).toContain('href="/ayuda/02-guia/03-modulos/02-otra"');
+    expect(html).toContain('href="/help/02-guia/03-modulos/02-otra"');
   });
 
   it("los bloques de código conservan el lenguaje y se enfocan con teclado", async () => {

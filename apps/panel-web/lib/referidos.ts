@@ -107,5 +107,5 @@ export function enlaceDeReferidos(sp: FiltrosDeReferidos, cambios: Partial<Recor
   if (estado) q.set("estado", estado);
   if (siguiente.cursor) q.set("cursor", siguiente.cursor);
   const qs = q.toString();
-  return qs ? `/referidos?${qs}` : "/referidos";
+  return qs ? `/referrals?${qs}` : "/referrals";
 }

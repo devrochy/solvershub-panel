@@ -202,7 +202,7 @@ export function leerJson<T>(url: string): Promise<Respuesta<T>> {
 export function mapearArchivo(agenteId: string, archivo: File): Promise<Respuesta<MapeoPropuesto>> {
   const cuerpo = new FormData();
   cuerpo.set("archivo", archivo, archivo.name);
-  return llamar(`/api/agentes/${agenteId}/importar-datos/mapear`, { method: "POST", body: cuerpo });
+  return llamar(`/api/agents/${agenteId}/import-data/map`, { method: "POST", body: cuerpo });
 }
 
 export function enviarPrecarga<T extends VistaPreviaImportacion | ImportacionHecha>(
@@ -211,8 +211,8 @@ export function enviarPrecarga<T extends VistaPreviaImportacion | ImportacionHec
   filas: FilaEditable[],
   soloValidas = false,
 ): Promise<Respuesta<T>> {
-  const ruta = paso === "validar" ? "importar-datos/filas/validar" : "importar-datos/filas";
-  return llamar(`/api/agentes/${agenteId}/${ruta}`, {
+  const ruta = paso === "validar" ? "import-data/rows/validate" : "import-data/rows";
+  return llamar(`/api/agents/${agenteId}/${ruta}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(cuerpoDePrecarga(filas, soloValidas)),
@@ -221,17 +221,17 @@ export function enviarPrecarga<T extends VistaPreviaImportacion | ImportacionHec
 
 /** Retira lo importado para el agente (lo generado y lo creado a mano no cambian). */
 export function borrarImportacion(agenteId: string): Promise<Respuesta<unknown>> {
-  return llamar(`/api/agentes/${agenteId}/importar-datos`, { method: "DELETE" });
+  return llamar(`/api/agents/${agenteId}/import-data`, { method: "DELETE" });
 }
 
 export function cotizarFotos(agenteId: string, fotos: number): Promise<Respuesta<CotizacionFotos>> {
-  return llamar(`/api/agentes/${agenteId}/importar-datos/fotos/cotizacion?fotos=${fotos}`);
+  return llamar(`/api/agents/${agenteId}/import-data/photos/quote?fotos=${fotos}`);
 }
 
 export function subirFoto(agenteId: string, foto: File): Promise<Respuesta<FilaDeFoto>> {
   const cuerpo = new FormData();
   cuerpo.set("archivo", foto, foto.name);
-  return llamar(`/api/agentes/${agenteId}/importar-datos/fotos`, { method: "POST", body: cuerpo });
+  return llamar(`/api/agents/${agenteId}/import-data/photos`, { method: "POST", body: cuerpo });
 }
 
 /**
@@ -272,7 +272,7 @@ export async function agenteQueImportaProductos(
   agentes: string[],
 ): Promise<{ agenteId: string; plantilla: PlantillaImportacion } | null> {
   for (const agenteId of agentes) {
-    const r = await leerJson<EstadoImportacion>(`/api/agentes/${agenteId}/importar-datos`);
+    const r = await leerJson<EstadoImportacion>(`/api/agents/${agenteId}/import-data`);
     if (r.ok && r.data.disponible && r.data.plantilla?.id === "productos") return { agenteId, plantilla: r.data.plantilla };
   }
   return null;

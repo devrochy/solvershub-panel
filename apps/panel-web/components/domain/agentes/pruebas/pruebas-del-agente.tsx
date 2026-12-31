@@ -73,7 +73,7 @@ export function PruebasDelAgente({
     if (!ok) return;
     await run(async () => {
       const res = await llamar<EscenariosPropuestos>(
-        rutaDePruebas(agenteId, "/proponer"),
+        rutaDePruebas(agenteId, "/suggest"),
         "POST",
       );
       if (!res.ok)
@@ -183,7 +183,7 @@ export function PruebasDelAgente({
           puedeComprar={puedeComprar}
           onLanzada={async (corrida) => {
             const res = await llamar<PruebasInforme>(
-              rutaDePruebas(agenteId, `/corridas/${corrida.id}`),
+              rutaDePruebas(agenteId, `/runs/${corrida.id}`),
             );
             if (res.ok) setVista({ tipo: "corrida", informe: res.data });
           }}

@@ -41,7 +41,7 @@ export function anclaFacturacion(connectionId: string): string {
 export function reparacion(action: string | null | undefined, connectionId: string): Reparacion | null {
   switch (action) {
     case "reauthorize":
-      return { tipo: "enlace", href: "/conexiones/whatsapp", label: "Reconectar" };
+      return { tipo: "enlace", href: "/connections/whatsapp", label: "Reconectar" };
     case "refresh_token":
       return { tipo: "accion", accion: "extend_token", label: "Renovar el permiso" };
     case "subscribe_waba":
@@ -49,7 +49,7 @@ export function reparacion(action: string | null | undefined, connectionId: stri
     case "resubscribe_app":
       return { tipo: "enlace", href: `#${ANCLA_WEBHOOKS}`, label: "Registrar la recepción" };
     case "sync_templates":
-      return { tipo: "enlace", href: `/conexiones/meta/${connectionId}/plantillas`, label: "Ver plantillas" };
+      return { tipo: "enlace", href: `/connections/meta/${connectionId}/templates`, label: "Ver plantillas" };
     case "configure_billing":
       return { tipo: "enlace", href: `#${anclaFacturacion(connectionId)}`, label: "Marcar el pago" };
     default:

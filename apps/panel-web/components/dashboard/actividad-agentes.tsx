@@ -140,7 +140,7 @@ export function ActividadDeAgentes({ datos }: { datos: ResumenPorAgente }) {
               title="Sin actividad en este período"
               description="Cuando tus agentes atiendan conversaciones, aquí verás su actividad por día."
               action={
-                <Link href="/agentes" className="text-sm text-link hover:underline">
+                <Link href="/agents" className="text-sm text-link hover:underline">
                   Ver agentes
                 </Link>
               }

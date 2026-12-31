@@ -35,7 +35,7 @@ export interface PendientesDePublicar {
   opcionales: PendienteDePublicar[];
 }
 
-const RUTA_DE_PAGOS = "/configuracion?seccion=pagos";
+const RUTA_DE_PAGOS = "/settings?seccion=pagos";
 
 export function pendientesAntesDePublicar(
   requisitos: readonly Requirement[],

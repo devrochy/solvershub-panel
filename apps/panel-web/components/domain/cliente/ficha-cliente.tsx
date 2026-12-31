@@ -67,10 +67,10 @@ const TITULO_DEL_PACK: Record<string, string> = {
 };
 
 const ENLACE_DEL_AGENTE: Record<string, string> = {
-  ventas: "/comercio/pedidos",
-  leads: "/leads/captados",
-  cobranza: "/cobranza/clientes",
-  agenda: "/calendario",
+  ventas: "/commerce/orders",
+  leads: "/leads/captured",
+  cobranza: "/collections/customers",
+  agenda: "/calendar",
 };
 
 const GRUPOS: Record<string, string> = {
@@ -214,7 +214,7 @@ export function FichaCliente({
               </dl>
               {detalle.ultima_conversacion_id && (
                 <Link
-                  href={`/conversaciones?c=${detalle.ultima_conversacion_id}`}
+                  href={`/conversations?c=${detalle.ultima_conversacion_id}`}
                   className="inline-block text-sm text-link hover:underline"
                 >
                   Abrir su última conversación
@@ -639,7 +639,7 @@ function GeocodificarBoton({ leadId, tieneCoords }: { leadId: string; tieneCoord
 
   async function onClick() {
     const ok = await accion.run(async () => {
-      const res = await fetch(`/api/leads/${leadId}/geocodificar`, { method: "POST" });
+      const res = await fetch(`/api/leads/${leadId}/geocode`, { method: "POST" });
       const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
       return {
         ok: res.ok,
@@ -753,7 +753,7 @@ function PerfilForm({
     setBuscandoDireccion(true);
     setErrorMapa(null);
     try {
-      const res = await fetch(`/api/leads/${detalle.id}/geocodificar/reverso`, {
+      const res = await fetch(`/api/leads/${detalle.id}/geocode/reverse`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ latitud, longitud }),
@@ -831,7 +831,7 @@ function PerfilForm({
     const tocaDireccion = ["address", "municipio", "departamento"].some((k) => k in cambios);
     const tocaCoordenadas = "latitud" in cambios || "longitud" in cambios;
     const ok = await guardar.run(async () => {
-      const res = await fetch(`/api/leads/${detalle.id}/perfil`, {
+      const res = await fetch(`/api/leads/${detalle.id}/profile`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ valores: cambios, otros }),
@@ -842,7 +842,7 @@ function PerfilForm({
         return { ok: false, status: res.status, error: json.error };
       }
       if (tocaDireccion && !tocaCoordenadas) {
-        await fetch(`/api/leads/${detalle.id}/geocodificar`, { method: "POST" }).catch(() => undefined);
+        await fetch(`/api/leads/${detalle.id}/geocode`, { method: "POST" }).catch(() => undefined);
       }
       return { ok: true, status: res.status, success: "Datos guardados. El agente los usará desde ya." };
     });

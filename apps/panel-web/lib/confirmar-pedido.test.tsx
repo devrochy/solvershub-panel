@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { PedidoAbierto } from "@/app/(app)/comercio/pedidos/_components/pedido-abierto";
+import { PedidoAbierto } from "@/app/(app)/commerce/orders/_components/pedido-abierto";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { Order } from "@/lib/api/types";
 import { cambiosDelPedido, etiquetaDelPedido, explicacionDeConfirmar, sePuedeDespachar } from "@/lib/confirmar-pedido";
@@ -41,7 +41,7 @@ const vencido = { status: "expirado", awaiting_confirmation: false, can_reopen_a
 function montar(p: Order, puede = true) {
   return render(
     <FeedbackProviders>
-      <PedidoAbierto pedido={p} moneda="COP" hrefFicha={null} alCerrar="/comercio/pedidos" puedeRevisarPagos={puede} />
+      <PedidoAbierto pedido={p} moneda="COP" hrefFicha={null} alCerrar="/commerce/orders" puedeRevisarPagos={puede} />
     </FeedbackProviders>,
   );
 }

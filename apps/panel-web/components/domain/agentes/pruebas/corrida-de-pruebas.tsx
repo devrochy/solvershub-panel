@@ -99,7 +99,7 @@ export function CorridaDePruebas({
 
   const recargar = useCallback(async () => {
     const res = await llamar<PruebasInforme>(
-      rutaDePruebas(agenteId, `/corridas/${inicial.id}`),
+      rutaDePruebas(agenteId, `/runs/${inicial.id}`),
     );
     if (res.ok) {
       setInforme(res.data);
@@ -135,7 +135,7 @@ export function CorridaDePruebas({
     if (!ok) return;
     await run(async () => {
       const res = await llamar(
-        rutaDePruebas(agenteId, `/corridas/${informe.id}/cancelar`),
+        rutaDePruebas(agenteId, `/runs/${informe.id}/cancel`),
         "POST",
       );
       if (!res.ok)
@@ -574,7 +574,7 @@ function ArregloSugerido({
     if (!ok) return;
     await run(async () => {
       const res = await llamar(
-        rutaDePruebas(agenteId, `/resultados/${intento.result_id}/aplicar`),
+        rutaDePruebas(agenteId, `/results/${intento.result_id}/apply`),
         "POST",
         { confirmo: true, lock_version: lock },
       );
@@ -613,7 +613,7 @@ function ArregloSugerido({
       const res = await llamar(
         rutaDePruebas(
           agenteId,
-          `/resultados/${intento.result_id}/juez-equivocado`,
+          `/results/${intento.result_id}/wrong-judge`,
         ),
         "POST",
         { juez_equivocado: equivocado },

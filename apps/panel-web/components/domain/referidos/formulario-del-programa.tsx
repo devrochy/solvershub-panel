@@ -49,7 +49,7 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
     setEnviando(true);
     setError(null);
     setCampos({});
-    const res = await fetch("/api/platform/referidos/programa", {
+    const res = await fetch("/api/platform/referrals/program", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(cambios),

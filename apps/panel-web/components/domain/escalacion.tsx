@@ -56,7 +56,7 @@ function hrefDeFiltros(motivo?: string, estado?: string): string {
   const qs = new URLSearchParams();
   if (motivo) qs.set("reason_code", motivo);
   if (estado) qs.set("estado", estado);
-  return `/escalaciones${qs.size ? `?${qs}` : ""}`;
+  return `/escalations${qs.size ? `?${qs}` : ""}`;
 }
 
 /** Filtros de Escalaciones: el estado con el mismo control de la bandeja y el motivo en un selector. */

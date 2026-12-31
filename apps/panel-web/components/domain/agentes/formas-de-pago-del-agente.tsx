@@ -18,7 +18,7 @@ import {
   type TiposDePago,
 } from "@/lib/tipos-de-pago";
 
-const RUTA_PAGOS = "/configuracion?seccion=pagos";
+const RUTA_PAGOS = "/settings?seccion=pagos";
 
 /**
  * Formas de pago del agente (ADR-0220), dentro de Personalizar › Habilidades: el agente ofrece algunos de los tipos de

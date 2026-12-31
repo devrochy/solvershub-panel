@@ -153,7 +153,7 @@ export function useDatosParaProbar({
   }, [cargados]);
 
   async function refrescarRegistros() {
-    const r = await leerJson<RegistrosDePrueba>(`/api/agentes/${agenteId}/datos-de-prueba/registros`);
+    const r = await leerJson<RegistrosDePrueba>(`/api/agents/${agenteId}/test-data/records`);
     setRegistros(r.ok && Array.isArray(r.data?.registros) ? r.data.registros : null);
   }
 
@@ -163,9 +163,9 @@ export function useDatosParaProbar({
     if (!activo || yaDisponible) return;
     let vivo = true;
     void Promise.all([
-      leerJson<EstadoDatosDePrueba>(`/api/agentes/${agenteId}/datos-de-prueba`),
-      leerJson<EstadoImportacion>(`/api/agentes/${agenteId}/importar-datos`),
-      leerJson<RegistrosDePrueba>(`/api/agentes/${agenteId}/datos-de-prueba/registros`),
+      leerJson<EstadoDatosDePrueba>(`/api/agents/${agenteId}/test-data`),
+      leerJson<EstadoImportacion>(`/api/agents/${agenteId}/import-data`),
+      leerJson<RegistrosDePrueba>(`/api/agents/${agenteId}/test-data/records`),
     ]).then(([p, i, r]) => {
       if (!vivo) return;
       // Un 404 quiere decir que la forma no existe aquí (p. ej. generar fuera de test): no se ofrece.
@@ -635,7 +635,7 @@ export function useDatosParaProbar({
                 </ul>
                 <div>
                   <Button asChild variant="outline" size="sm">
-                    <a href={`/api/agentes/${agenteId}/importar-datos/plantilla.csv`} download={`plantilla-${plantilla.id}.csv`}>
+                    <a href={`/api/agents/${agenteId}/import-data/template.csv`} download={`plantilla-${plantilla.id}.csv`}>
                       <Download aria-hidden /> Descargar la plantilla
                     </a>
                   </Button>

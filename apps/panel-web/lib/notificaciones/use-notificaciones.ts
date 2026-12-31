@@ -63,7 +63,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
     if (p === "no_leidas") qs.set("unread", "true");
     if (c) qs.set("category", c);
     if (cursor) qs.set("cursor", cursor);
-    return `/api/notificaciones?${qs}`;
+    return `/api/notifications?${qs}`;
   }, []);
 
   /** Primera página con los filtros vigentes; reemplaza la lista (o la une si `unirConActuales`). */
@@ -88,7 +88,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
 
   // Contador de la campana: siempre, con la pestaña visible.
   const consultarContador = useCallback(async () => {
-    const r = await pedir<{ unread_count: number }>("/api/notificaciones/unread-count");
+    const r = await pedir<{ unread_count: number }>("/api/notifications/unread-count");
     if (r) setNoLeidas(r.unread_count);
   }, []);
   usePolling(consultarContador, INTERVALO_NOTIFICACIONES_MS);
@@ -137,7 +137,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
     if (itemsRef.current.find((n) => n.id === id)?.read !== false) return;
     setItems((actuales) => actuales.map((n) => (n.id === id ? { ...n, read: true } : n)));
     setNoLeidas((n) => Math.max(0, n - 1));
-    const r = await pedir<{ unread_count: number }>("/api/notificaciones/read", {
+    const r = await pedir<{ unread_count: number }>("/api/notifications/read", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids: [id] }),
@@ -153,7 +153,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
     const antes = { items, noLeidas };
     setItems((actuales) => actuales.map((n) => ({ ...n, read: true })));
     setNoLeidas(0);
-    const r = await pedir<{ unread_count: number }>("/api/notificaciones/read", {
+    const r = await pedir<{ unread_count: number }>("/api/notifications/read", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ all: true }),
@@ -175,7 +175,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
       const eraNoLeida = items.find((n) => n.id === id)?.read === false;
       setItems((actuales) => actuales.filter((n) => n.id !== id));
       if (eraNoLeida) setNoLeidas((n) => Math.max(0, n - 1));
-      const r = await pedir<object>(`/api/notificaciones/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const r = await pedir<object>(`/api/notifications/${encodeURIComponent(id)}`, { method: "DELETE" });
       if (!r) {
         setItems(previas);
         if (eraNoLeida) setNoLeidas((n) => n + 1);
@@ -186,7 +186,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
   );
 
   const cargarPreferencias = useCallback(async () => {
-    const p = await pedir<NotificacionPreferencias>("/api/notificaciones/preferences");
+    const p = await pedir<NotificacionPreferencias>("/api/notifications/preferences");
     if (p) setPreferencias(p);
   }, []);
 
@@ -194,7 +194,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
     async (apagadas: string[]) => {
       const previas = preferencias;
       setPreferencias((p) => (p ? { ...p, push_off_categories: apagadas } : p));
-      const r = await pedir<NotificacionPreferencias>("/api/notificaciones/preferences", {
+      const r = await pedir<NotificacionPreferencias>("/api/notifications/preferences", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ push_off_categories: apagadas }),
@@ -209,7 +209,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
   );
 
   const silenciar = useCallback(async (minutos: number | null) => {
-    const r = await pedir<NotificacionPreferencias>("/api/notificaciones/mute", {
+    const r = await pedir<NotificacionPreferencias>("/api/notifications/mute", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ minutes: minutos }),

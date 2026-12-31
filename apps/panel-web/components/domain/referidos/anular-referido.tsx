@@ -34,7 +34,7 @@ export function AnularReferido({ id, referido, referidor }: { id: string; referi
     enCurso.current = true;
     setEnviando(true);
     setError(null);
-    const res = await fetch(`/api/platform/referidos/${id}/anular`, {
+    const res = await fetch(`/api/platform/referrals/${id}/void`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ motivo: motivo.trim() }),

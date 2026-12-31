@@ -11,7 +11,7 @@ import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 export function CoordinadorEnLaLista({ id, nombre, puedeEditar }: { id: string; nombre: string; puedeEditar: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
-      <Link href={`/agentes/${id}`} className="flex min-w-0 items-center gap-3">
+      <Link href={`/agents/${id}`} className="flex min-w-0 items-center gap-3">
         <AgentIcon agentKey="coordinador" name={nombre} />
         <span className="flex min-w-0 flex-col">
           <span className="font-medium text-headline">{nombre}</span>

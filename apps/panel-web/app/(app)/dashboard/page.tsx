@@ -149,13 +149,13 @@ export default async function DashboardPage({
             <ResumenAgentes datos={agentesRes.data} despuesDelGeneral={bienvenida} ocultarEscalaciones={esperanRes.ok} timezone={zona} />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <KpiTile label="Conversaciones (7 días)" value={formatNumber(d.kpi.conversations_7d)} href="/conversaciones" />
-              <KpiTile label="Mensajes (7 días)" value={formatNumber(d.kpi.messages_7d)} href="/conversaciones" />
+              <KpiTile label="Conversaciones (7 días)" value={formatNumber(d.kpi.conversations_7d)} href="/conversations" />
+              <KpiTile label="Mensajes (7 días)" value={formatNumber(d.kpi.messages_7d)} href="/conversations" />
               <KpiTile
                 label="Escalaciones pendientes"
                 value={formatNumber(d.kpi.pending_escalations)}
                 tone={d.kpi.pending_escalations > 0 ? "warning" : "default"}
-                href="/escalaciones?estado=pendiente"
+                href="/escalations?estado=pendiente"
               />
               {/* Rediseño B de Consumo y plan: los costos en dólares son del equipo de SolversHub. */}
               {esPlataforma ? (
@@ -164,7 +164,7 @@ export default async function DashboardPage({
                   value={formatUsd(d.kpi.cost_30d)}
                   tone="accent"
                   hint={planHint}
-                  href="/costos"
+                  href="/costs"
                 />
               ) : (
                 <KpiTile label="Plan" value={d.billing?.plan_name ?? "Sin plan"} hint={planHint} href="/plan" />

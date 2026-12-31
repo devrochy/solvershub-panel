@@ -66,9 +66,9 @@ export function itemDeRuta(pathname: string, grupos: NavGroupDef[] = NAV_GROUPS)
  * necesitando su clave de RBAC. Sin esto, `puedeVerRuta` las dejaría pasar a cualquier sesión.
  */
 const SECCION_FUERA_DEL_MENU: Record<string, string> = {
-  "/plantillas": "connections",
+  "/templates": "connections",
   // Plantillas con opciones (SPEC-40): se llega desde las plantillas de la conexión, como las de eventos.
-  "/plantillas-opciones": "connections",
+  "/option-templates": "connections",
 };
 
 /**
@@ -78,11 +78,11 @@ const SECCION_FUERA_DEL_MENU: Record<string, string> = {
  * «sin acceso» en vez de llegar a Seguridad. Se quitan junto con los redirects.
  */
 const RUTAS_MOVIDAS = new Set([
-  "/cobranza/dispositivos",
-  "/cobranza/alertas",
+  "/collections/devices",
+  "/collections/alerts",
   // Costos pasó de Consumo y plan a Plataforma (solo master, rediseño B): la página manda a quien no es
   // master de vuelta a Consumo y plan en vez de mostrarle «sin acceso».
-  "/costos",
+  "/costs",
 ]);
 
 function seccionFueraDelMenu(pathname: string): string | null {

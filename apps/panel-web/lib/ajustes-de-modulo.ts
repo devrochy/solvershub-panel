@@ -82,7 +82,7 @@ export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = {
 };
 
 /** Dónde abre el botón «Ajustes» de un módulo. */
-export const rutaDeAjustes = (pack: string): string => `/habilidades/${encodeURIComponent(pack)}`;
+export const rutaDeAjustes = (pack: string): string => `/skills/${encodeURIComponent(pack)}`;
 
 type Esquema = { properties?: Record<string, unknown>; required?: string[]; [clave: string]: unknown };
 

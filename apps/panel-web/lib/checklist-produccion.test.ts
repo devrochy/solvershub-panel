@@ -35,11 +35,11 @@ describe("checklist de producción (HU-CONN-07)", () => {
   });
 
   it("traduce la reparación a una ruta de la conexión", () => {
-    expect(enlaceReparacion("add_number", "c1")?.href).toBe("/conexiones/meta/c1/numeros");
-    expect(enlaceReparacion("manage_templates", "c1")?.href).toBe("/conexiones/meta/c1/plantillas");
-    expect(enlaceReparacion("reauthorize", "c1")?.href).toBe("/conexiones/whatsapp");
+    expect(enlaceReparacion("add_number", "c1")?.href).toBe("/connections/meta/c1/numbers");
+    expect(enlaceReparacion("manage_templates", "c1")?.href).toBe("/connections/meta/c1/templates");
+    expect(enlaceReparacion("reauthorize", "c1")?.href).toBe("/connections/whatsapp");
     // HU-UX-09: sin «Salud de Meta» global; la salud es la pestaña de la ficha del número.
-    expect(enlaceReparacion("refresh_token", "c1")?.href).toBe("/conexiones/meta/c1/salud");
+    expect(enlaceReparacion("refresh_token", "c1")?.href).toBe("/connections/meta/c1/health");
     expect(enlaceReparacion(null, "c1")).toBeNull();
     expect(enlaceReparacion("desconocida", "c1")).toBeNull();
   });

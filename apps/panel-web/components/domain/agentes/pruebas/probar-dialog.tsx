@@ -66,14 +66,14 @@ export function ProbarDialog({
     () =>
       que.tipo === "escenarios"
         ? llamar<PruebasEstimado>(
-            rutaDePruebas(agenteId, "/estimado"),
+            rutaDePruebas(agenteId, "/estimate"),
             "POST",
             { case_ids: que.caseIds },
           )
         : llamar<PruebasEstimado>(
             rutaDePruebas(
               agenteId,
-              `/corridas/${que.runId}/volver-a-probar/estimado`,
+              `/runs/${que.runId}/retest/estimate`,
             ),
             "POST",
           ),
@@ -131,12 +131,12 @@ export function ProbarDialog({
       const res =
         que.tipo === "escenarios"
           ? await llamar<PruebasCorrida>(
-              rutaDePruebas(agenteId, "/corridas"),
+              rutaDePruebas(agenteId, "/runs"),
               "POST",
               { case_ids: que.caseIds, ...cuerpo },
             )
           : await llamar<PruebasCorrida>(
-              rutaDePruebas(agenteId, `/corridas/${que.runId}/volver-a-probar`),
+              rutaDePruebas(agenteId, `/runs/${que.runId}/retest`),
               "POST",
               cuerpo,
             );

@@ -29,7 +29,7 @@ export async function MissingTemplatesBanner({ enLaPagina }: { enLaPagina?: "eve
             </p>
             {enLaPagina !== "eventos" && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/plantillas/eventos">Revisar los avisos por evento</Link>
+                <Link href="/templates/events">Revisar los avisos por evento</Link>
               </Button>
             )}
           </div>
@@ -47,7 +47,7 @@ export async function MissingTemplatesBanner({ enLaPagina }: { enLaPagina?: "eve
             </p>
             {enLaPagina !== "opciones" && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/plantillas-opciones">Ver las plantillas con opciones</Link>
+                <Link href="/option-templates">Ver las plantillas con opciones</Link>
               </Button>
             )}
           </div>

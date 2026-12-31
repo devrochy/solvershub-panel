@@ -65,12 +65,12 @@ export function enlaceReparacion(
 ): { href: string; label: string } | null {
   switch (action) {
     case "reauthorize":
-      return { href: "/conexiones/whatsapp", label: "Reconectar" };
+      return { href: "/connections/whatsapp", label: "Reconectar" };
     case "add_number":
-      return { href: `/conexiones/meta/${connectionId}/numeros`, label: "Ver números" };
+      return { href: `/connections/meta/${connectionId}/numbers`, label: "Ver números" };
     case "manage_templates":
     case "sync_templates":
-      return { href: `/conexiones/meta/${connectionId}/plantillas`, label: "Ver plantillas" };
+      return { href: `/connections/meta/${connectionId}/templates`, label: "Ver plantillas" };
     case "refresh_token":
     case "subscribe_waba":
     case "resubscribe_app":

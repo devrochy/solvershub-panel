@@ -77,7 +77,7 @@ export function resumenDelLote(lote: {
   return `Listo: ${que}, con la plantilla de ejemplo porque ${porque}.`;
 }
 
-export const IR_A_IDENTIDAD = "/configuracion?tab=identidad";
+export const IR_A_IDENTIDAD = "/settings?tab=identidad";
 
 export type Respuesta<T> = { ok: true; data: T } | { ok: false; error: string; code?: string; status: number };
 
@@ -86,7 +86,7 @@ export async function llamarDatosDePruebaDeModulo<T>(
   method: "GET" | "POST" | "DELETE",
 ): Promise<Respuesta<T>> {
   try {
-    const res = await fetch(`/api/modulos/${modulo}/datos-de-prueba`, { method });
+    const res = await fetch(`/api/modules/${modulo}/test-data`, { method });
     const json = (await res.json().catch(() => null)) as (T & { error?: unknown; code?: unknown }) | null;
     if (!res.ok) {
       return {
@@ -107,7 +107,7 @@ export async function llamarDatosDePrueba<T>(
   method: "GET" | "POST" | "DELETE",
 ): Promise<Respuesta<T>> {
   try {
-    const res = await fetch(`/api/agentes/${agenteId}/datos-de-prueba`, { method });
+    const res = await fetch(`/api/agents/${agenteId}/test-data`, { method });
     const json = (await res.json().catch(() => null)) as (T & { error?: unknown; code?: unknown }) | null;
     if (!res.ok) {
       return {

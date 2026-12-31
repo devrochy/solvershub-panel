@@ -40,7 +40,7 @@ export function PasoLoCargado({
 
   useEffect(() => {
     let vivo = true;
-    void leerJson<RegistrosDePrueba>(`/api/agentes/${agenteId}/datos-de-prueba/registros`).then((r) => {
+    void leerJson<RegistrosDePrueba>(`/api/agents/${agenteId}/test-data/records`).then((r) => {
       if (!vivo) return;
       const lista = r.ok && r.data.registros.length > 0 ? r.data.registros : locales;
       setRegistros(lista);

@@ -31,12 +31,12 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/configuracion",
+  usePathname: () => "/settings",
   useSearchParams: () => new URLSearchParams(),
 }));
 
 async function montarPagina(seccion: string) {
-  const Pagina = (await import("@/app/(app)/configuracion/page")).default;
+  const Pagina = (await import("@/app/(app)/settings/page")).default;
   const arbol: ReactNode = await resolverServidor(await Pagina({ searchParams: Promise.resolve({ seccion }) }));
   return render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }

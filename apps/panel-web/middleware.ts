@@ -23,7 +23,7 @@ export function middleware(request: NextRequest): NextResponse {
   // layout lo detectan con `/admin/me` y también mandan al login. Qué páginas ve cada rol lo
   // decide la página (404 para las que su nivel no alcanza).
   const { pathname, search } = request.nextUrl;
-  if (pathname === "/ayuda" || pathname.startsWith("/ayuda/")) {
+  if (pathname === "/help" || pathname.startsWith("/help/")) {
     if (request.cookies.has(COOKIE_DE_SESION)) return NextResponse.next();
     return NextResponse.redirect(publicUrl(request, rutaDeLogin(pathname + search)));
   }
@@ -39,5 +39,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/ayuda/:path*"],
+  matcher: ["/api/:path*", "/help/:path*"],
 };

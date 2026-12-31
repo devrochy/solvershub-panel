@@ -108,7 +108,7 @@ export function SeguimientoDelLead({
     }
     setErrores({});
     const ok = await hecho.run(async () => {
-      const res = await fetch(`/api/leads/${leadId}/seguimiento/hecho`, {
+      const res = await fetch(`/api/leads/${leadId}/follow-up/done`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(siguienteFecha ? { siguiente_en: siguienteFecha, siguiente_nota: siguienteNota } : {}),

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { ChatPrueba } from "@/app/(app)/asistente/_components/chat-prueba";
+import { ChatPrueba } from "@/app/(app)/assistant/_components/chat-prueba";
 
 // «Probar plantilla con opciones» en el chat del playground (SPEC-40, pista B2): selector de plantillas
 // publicadas, botones tocables, resultado del toque y errores del backend a la vista.
@@ -29,7 +29,7 @@ const error = (status: number, code: string, message = "Mensaje de la API.") => 
 /** Respuestas por ruta; cada prueba sobreescribe las de `/options` y `/tap`. */
 function rutas(extra: { options?: () => Response; tap?: () => Response } = {}) {
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
-    if (url.startsWith("/api/plantillas-opciones")) return json({ plantillas: PLANTILLAS });
+    if (url.startsWith("/api/option-templates")) return json({ plantillas: PLANTILLAS });
     if (url === "/api/playground/options") return extra.options?.() ?? json({ enviado: true, ya_enviado: false, via: "interactivo", ejecucion_directa: true, degradado: false, send_id: "s1", mensajes: [MENSAJE_BOTONES] });
     if (url === "/api/playground/tap") return extra.tap?.() ?? json({ outcome: "ok", mensajes: [{ id: "m2", direction: "outbound", content: "Tienes 2 citas.", interactive: null, created_at: "x" }] });
     if (url.startsWith("/api/playground")) return json({ turns: [] });
@@ -62,7 +62,7 @@ describe("Probar plantilla con opciones", () => {
     render(<ChatPrueba />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(screen.queryByText("Probar plantilla con opciones")).toBeNull();
-    expect(llamadasA("/api/plantillas-opciones")).toHaveLength(0);
+    expect(llamadasA("/api/option-templates")).toHaveLength(0);
   });
 
   it("lista solo las plantillas publicadas y siempre avisa que la acción se ejecuta de verdad", async () => {

@@ -146,7 +146,7 @@ const titulos = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.
 const entrega = (nombre: RegExp) => screen.getByRole("checkbox", { name: nombre }) as HTMLInputElement;
 const seguir = () => screen.getByRole("button", { name: /^Guardar y seguir/ }) as HTMLButtonElement;
 const cuerpoDelPut = () => {
-  const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/datos-cliente"));
+  const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/customer-data"));
   return put ? JSON.parse(put[1].body) : null;
 };
 

@@ -121,7 +121,7 @@ describe("ResumenAgentes (ADR-0171)", () => {
     render(<ResumenAgentes datos={DATOS} />);
     const ventas = screen.getByRole("link", { name: "Ver el agente Ventas" }).closest("details") as HTMLElement;
     expect(ventas.getAttribute("open")).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Ver el agente Ventas" }).getAttribute("href")).toBe("/agentes/id-ventas");
+    expect(screen.getByRole("link", { name: "Ver el agente Ventas" }).getAttribute("href")).toBe("/agents/id-ventas");
     expect(within(ventas).getByRole("region", { name: "Módulo Ventas" })).toBeTruthy();
     // «Pedidos» aparece en el título plegado y en el módulo.
     expect(within(ventas).getAllByText("Pedidos").length).toBeGreaterThan(0);
@@ -132,13 +132,13 @@ describe("ResumenAgentes (ADR-0171)", () => {
     const general = screen.getByRole("region", { name: "Todo el negocio" });
     const hrefDe = (contenedor: HTMLElement, texto: string) =>
       within(contenedor).getByText(texto).closest("a")?.getAttribute("href");
-    expect(hrefDe(general, "Conversaciones")).toBe("/conversaciones");
-    expect(hrefDe(general, "Escalaciones pendientes")).toBe("/escalaciones");
+    expect(hrefDe(general, "Conversaciones")).toBe("/conversations");
+    expect(hrefDe(general, "Escalaciones pendientes")).toBe("/escalations");
     const agentes = screen.getByRole("region", { name: "Agentes" });
-    expect(hrefDe(agentes, "Tareas abiertas")).toBe("/agentes/id-ventas?ver=tareas");
+    expect(hrefDe(agentes, "Tareas abiertas")).toBe("/agents/id-ventas?ver=tareas");
     expect(
       within(screen.getByRole("region", { name: "Módulo Ventas" })).getByText("Pedidos").closest("a")?.getAttribute("href"),
-    ).toBe("/comercio/pedidos");
+    ).toBe("/commerce/orders");
   });
 
   it("dice «Sin actividad» en el agente que no tuvo y muestra la última actividad del que sí", () => {

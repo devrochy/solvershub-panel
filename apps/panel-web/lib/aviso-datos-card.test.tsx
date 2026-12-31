@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { AvisoDatosCard } from "@/app/(app)/configuracion/_components/aviso-datos-card";
+import { AvisoDatosCard } from "@/app/(app)/settings/_components/aviso-datos-card";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { avisoDatos } from "@/lib/testing/fixtures";
 
@@ -55,7 +55,7 @@ describe("AvisoDatosCard", () => {
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/datos-cliente/aviso");
+    expect(url).toBe("/api/customer-data/notice");
     // El borrador sin tocar se manda vacío: sigue siendo el borrador del sistema.
     expect(JSON.parse(init.body)).toEqual({ activo: true, texto: "", confirmo_revision_legal: true });
   });

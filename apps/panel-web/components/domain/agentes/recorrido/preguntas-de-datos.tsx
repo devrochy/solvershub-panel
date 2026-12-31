@@ -249,7 +249,7 @@ export function LineaDelAviso({ aviso, conEnlace, onCambiar }: { aviso: AvisoDat
           </BotonDeAjuste>
         ) : conEnlace ? (
           <Link
-            href="/configuracion?seccion=datos-cliente"
+            href="/settings?seccion=datos-cliente"
             className="text-link underline-offset-2 hover:underline"
             aria-label="Cambiar el aviso de tratamiento de datos en Configuración"
           >

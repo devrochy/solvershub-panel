@@ -68,7 +68,7 @@ vi.mock("@/lib/api/server", async (original) => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/cobranza",
+  usePathname: () => "/collections",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(),
@@ -82,7 +82,7 @@ afterEach(cleanup);
 
 describe("pantallas de Cobranza", () => {
   it("si una lista no carga, la cabecera sigue y se puede reintentar", async () => {
-    const { default: Pagos } = await import("@/app/(app)/cobranza/pagos/page");
+    const { default: Pagos } = await import("@/app/(app)/collections/payments/page");
     await pintar(await Pagos());
     expect(screen.getByRole("heading", { level: 1, name: "Pagos de clientes" })).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("No se pudieron cargar los pagos");
@@ -90,7 +90,7 @@ describe("pantallas de Cobranza", () => {
   });
 
   it("la agenda agrupa las promesas y deja decidirlas de un toque", async () => {
-    const { default: Promesas } = await import("@/app/(app)/cobranza/promesas/page");
+    const { default: Promesas } = await import("@/app/(app)/collections/promises/page");
     const { container } = await pintar(await Promesas({ searchParams: Promise.resolve({}) }));
     expect(screen.getByRole("heading", { name: "Vencidas" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Hoy" })).toBeTruthy();
@@ -102,7 +102,7 @@ describe("pantallas de Cobranza", () => {
   });
 
   it("la ruta se lista en el orden del plan", async () => {
-    const { default: Ruta } = await import("@/app/(app)/cobranza/carteras/[id]/(ficha)/ruta/page");
+    const { default: Ruta } = await import("@/app/(app)/collections/portfolios/[id]/(ficha)/route/page");
     const { container } = await pintar(await Ruta({ params: Promise.resolve({ id: "c1" }) }));
     const clientes = within(screen.getByRole("list", { name: "Clientes de la ruta" })).getAllByRole("listitem");
     expect(clientes.map((c) => c.textContent?.includes("Luis"))).toEqual([true, false]);
@@ -112,7 +112,7 @@ describe("pantallas de Cobranza", () => {
   });
 
   it("la ficha del cliente dice el riesgo con palabras y conserva el día del préstamo", async () => {
-    const { default: Cliente } = await import("@/app/(app)/cobranza/carteras/[id]/clientes/[cid]/page");
+    const { default: Cliente } = await import("@/app/(app)/collections/portfolios/[id]/customers/[cid]/page");
     const { container } = await pintar(await Cliente({ params: Promise.resolve({ id: "c1", cid: "k1" }) }));
     expect(screen.getByText("Riesgo alto")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Préstamo del 10 de enero de 2026" })).toBeTruthy();
@@ -121,7 +121,7 @@ describe("pantallas de Cobranza", () => {
   });
 
   it("una cartera activa se ve activa en su ficha", async () => {
-    const { default: Layout } = await import("@/app/(app)/cobranza/carteras/[id]/(ficha)/layout");
+    const { default: Layout } = await import("@/app/(app)/collections/portfolios/[id]/(ficha)/layout");
     await pintar(await Layout({ children: null, params: Promise.resolve({ id: "c1" }) }));
     expect(screen.getByText("Activa")).toBeTruthy();
   });

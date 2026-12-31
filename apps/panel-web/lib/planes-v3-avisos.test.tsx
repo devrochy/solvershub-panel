@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { InstagramLogin } from "@/app/(app)/conexiones/instagram/_components/instagram-login";
+import { InstagramLogin } from "@/app/(app)/connections/instagram/_components/instagram-login";
 import { ResultadoConPlan } from "@/components/domain/aviso-limite-de-plan";
 import { motivoDe } from "@/components/domain/escalacion";
 import { FeedbackProviders } from "@/components/ui/providers";
@@ -17,7 +17,7 @@ import { useAction } from "@/lib/use-action";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/conexiones",
+  usePathname: () => "/connections",
 }));
 
 afterEach(() => {

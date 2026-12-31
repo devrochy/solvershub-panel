@@ -9,8 +9,8 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (nombre: string) => (cookies.has(nombre) ? { value: cookies.get(nombre) } : undefined) }),
 }));
 
-import { POST as aplicar } from "@/app/api/settings/asistente/[seccion]/aplicar/route";
-import { POST as vistaPrevia } from "@/app/api/settings/asistente/[seccion]/vista-previa/route";
+import { POST as aplicar } from "@/app/api/settings/assistant/[seccion]/apply/route";
+import { POST as vistaPrevia } from "@/app/api/settings/assistant/[seccion]/preview/route";
 
 const peticion = (json: unknown) =>
   new Request("http://panel.test/x", { method: "POST", body: JSON.stringify(json), headers: { "Content-Type": "application/json" } });

@@ -131,7 +131,7 @@ export function UserCard({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuLinkItem href="/perfil" current={pathname === "/perfil"} onClick={onNavigate}>
+        <DropdownMenuLinkItem href="/profile" current={pathname === "/profile"} onClick={onNavigate}>
           <UserRound className="h-4 w-4 text-text-soft" aria-hidden />
           Editar perfil
         </DropdownMenuLinkItem>
@@ -157,7 +157,7 @@ export function UserCard({
             >
               {REPORTES.reportar}
             </DropdownMenuItem>
-            <DropdownMenuLinkItem href="/reportes" current={pathname?.startsWith("/reportes")} onClick={onNavigate}>
+            <DropdownMenuLinkItem href="/reports" current={pathname?.startsWith("/reports")} onClick={onNavigate}>
               <ClipboardList className="h-4 w-4 text-text-soft" aria-hidden />
               {REPORTES.misReportes}
             </DropdownMenuLinkItem>

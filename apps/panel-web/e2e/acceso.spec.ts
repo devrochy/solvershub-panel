@@ -14,7 +14,7 @@ async function entrar(page: Page, usuario: string, clave: string) {
 }
 
 test("sin sesión, la wiki manda al login y recuerda a dónde volver", async ({ page }) => {
-  await page.goto("/ayuda");
+  await page.goto("/help");
   await expect(page).toHaveURL(/\/login\?volver=%2Fayuda/);
   await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible();
 });

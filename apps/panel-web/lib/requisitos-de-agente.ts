@@ -26,18 +26,18 @@ export function copiaDelRequisito(r: Requirement): CopiaDeRequisito {
     titulo: `Configura ${r.title}`,
     descripcion: r.explanation || "Completa sus datos para que tu agente la pueda usar.",
     accion: "Configurar",
-    href: `/habilidades/${encodeURIComponent(r.skill)}`,
+    href: `/skills/${encodeURIComponent(r.skill)}`,
   };
 }
 
 /** Dónde se hace cada salida del panel, en palabras («Comercio › Productos»), para la bienvenida sin enlaces. */
 const LUGARES: readonly [string, string][] = [
-  ["/comercio/productos", "Comercio › Productos"],
-  ["/calendario", "Calendario"],
-  ["/cobranza/clientes", "Cobranza › Clientes"],
-  ["/configuracion?seccion=pagos", "Configuración › Pagos"],
-  ["/conexiones", "Conexiones"],
-  ["/habilidades", "Habilidades"],
+  ["/commerce/products", "Comercio › Productos"],
+  ["/calendar", "Calendario"],
+  ["/collections/customers", "Cobranza › Clientes"],
+  ["/settings?seccion=pagos", "Configuración › Pagos"],
+  ["/connections", "Conexiones"],
+  ["/skills", "Habilidades"],
 ];
 
 /**

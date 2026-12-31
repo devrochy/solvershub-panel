@@ -446,7 +446,7 @@ export function hrefProductos(f: FiltrosProductos): string {
   if (f.q?.trim()) qs.set("q", f.q.trim());
   if (f.vista) qs.set("vista", f.vista);
   if (f.producto) qs.set("producto", f.producto);
-  return `/comercio/productos${qs.size ? `?${qs.toString()}` : ""}`;
+  return `/commerce/products${qs.size ? `?${qs.toString()}` : ""}`;
 }
 
 /** Busca sin tildes ni mayúsculas: «camiseta» encuentra «Camiseta básica». */
@@ -459,10 +459,10 @@ export function coincide(texto: string, busqueda: string): boolean {
 export function hrefCategoria(id: string, vista = ""): string {
   const qs = new URLSearchParams({ categoria: id });
   if (vista) qs.set("vista", vista);
-  return `/comercio/categorias?${qs.toString()}`;
+  return `/commerce/categories?${qs.toString()}`;
 }
 
 /** Editor de un aliado (`nuevo` para crearlo). */
 export function hrefAliado(id: string): string {
-  return `/comercio/aliados?aliado=${encodeURIComponent(id)}`;
+  return `/commerce/partners?aliado=${encodeURIComponent(id)}`;
 }

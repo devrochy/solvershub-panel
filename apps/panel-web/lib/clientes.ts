@@ -130,9 +130,9 @@ export function normalizarClave(texto: string): string {
 /** Ruta del panel a la que lleva un evento de la línea de tiempo, o null. */
 export function enlaceDeEvento(linkKind?: string | null, linkId?: string | null): string | null {
   if (!linkKind || !linkId) return null;
-  if (linkKind === "conversation") return `/conversaciones?c=${encodeURIComponent(linkId)}`;
-  if (linkKind === "order") return "/comercio/pedidos";
-  if (linkKind === "appointment") return "/calendario";
+  if (linkKind === "conversation") return `/conversations?c=${encodeURIComponent(linkId)}`;
+  if (linkKind === "order") return "/commerce/orders";
+  if (linkKind === "appointment") return "/calendar";
   return null;
 }
 
@@ -460,6 +460,6 @@ export function puedeEditarClientes(
  */
 export function enlaceDelLead(conVentas: boolean): { href: string; etiqueta: string } {
   return conVentas
-    ? { href: "/comercio/clientes", etiqueta: "Ver en Clientes de Ventas" }
-    : { href: "/leads/captados", etiqueta: "Ver en Leads" };
+    ? { href: "/commerce/customers", etiqueta: "Ver en Clientes de Ventas" }
+    : { href: "/leads/captured", etiqueta: "Ver en Leads" };
 }

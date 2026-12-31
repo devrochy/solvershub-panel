@@ -6,7 +6,7 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import type { QaDatos, QaEscenario, QaEscenarios, QaItem } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
 
-import { DatosDePrueba } from "@/app/(app)/pruebas/_components/datos-de-prueba";
+import { DatosDePrueba } from "@/app/(app)/testing/_components/datos-de-prueba";
 
 // Escenarios de datos de prueba (HU-QA-13): tarjetas, «Crear» / «Crear otro» y «Abrir».
 
@@ -14,7 +14,7 @@ const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn(), refresh, prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/pruebas/datos",
+  usePathname: () => "/testing/data",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -44,7 +44,7 @@ const ESCENARIOS: QaEscenarios = {
         sufijo: "A1B2C3",
         detalle: ["Conversación de «Ana Pérez · A1B2C3» en el chat web con 3 turnos"],
         conteos: { turnos: 3 },
-        ruta: `/conversaciones/${NEGOCIO}`,
+        ruta: `/conversations/${NEGOCIO}`,
         creado_en: "2026-10-26T15:00:00Z",
       },
     }),
@@ -153,7 +153,7 @@ describe("Escenarios de datos de prueba", () => {
     montar(ESCENARIOS);
     const tarjeta = screen.getByRole("article", { name: "Conversación con turnos" });
     fireEvent.click(within(tarjeta).getByRole("button", { name: /Abrir/ }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith(`/conversaciones/${NEGOCIO}`));
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/conversations/${NEGOCIO}`));
     expect(llamadas[0]).toEqual({ url: "/api/tenant", method: "POST", body: JSON.stringify({ tenantId: NEGOCIO }) });
   });
 

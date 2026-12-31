@@ -124,7 +124,7 @@ export function AtajosProvider({
       if (!ok) return;
     }
     try {
-      const res = await fetch("/api/settings/asistente", {
+      const res = await fetch("/api/settings/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pausado }),

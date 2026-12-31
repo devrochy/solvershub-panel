@@ -164,7 +164,7 @@ export function OpcionesDelCoordinador({
         </p>
         <div>
           <Button asChild variant="outline" className="min-h-11">
-            <Link href="/configuracion?seccion=horario">Editar el horario del negocio</Link>
+            <Link href="/settings?seccion=horario">Editar el horario del negocio</Link>
           </Button>
         </div>
       </section>

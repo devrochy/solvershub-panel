@@ -154,7 +154,7 @@ describe("pestaña Pruebas", () => {
 
   it("aprobar el costo y elegir k: cambia al instante con `por_k`, sin otra llamada, y confirma con el estimado de ese k", async () => {
     fetchMock.mockImplementation(async (url: string) =>
-      String(url).endsWith("/estimado")
+      String(url).endsWith("/estimate")
         ? json(ESTIMADO)
         : json({ id: "run", estado: "en_cola" }, 202),
     );
@@ -247,7 +247,7 @@ describe("pestaña Pruebas", () => {
   it("si el costo cambió (409), muestra el estimado nuevo y pide confirmar otra vez", async () => {
     let estimados = 0;
     fetchMock.mockImplementation(async (url: string) => {
-      if (String(url).endsWith("/estimado")) {
+      if (String(url).endsWith("/estimate")) {
         estimados += 1;
         return json(
           estimados === 1
@@ -434,7 +434,7 @@ describe("pestaña Pruebas", () => {
 
   it("aplicar pide confirmación, manda el lock_version del informe y nunca publica", async () => {
     fetchMock.mockImplementation(async (url: string) =>
-      String(url).includes("/aplicar")
+      String(url).includes("/apply")
         ? json({ result_id: "f1", publicado: false, cambios: [] })
         : json(informe()),
     );
@@ -450,12 +450,12 @@ describe("pestaña Pruebas", () => {
     await waitFor(() =>
       expect(
         fetchMock.mock.calls.some(([u]) =>
-          String(u).includes("/resultados/f1/aplicar"),
+          String(u).includes("/results/f1/apply"),
         ),
       ).toBe(true),
     );
     const [, init] = fetchMock.mock.calls.find(([u]) =>
-      String(u).includes("/aplicar"),
+      String(u).includes("/apply"),
     ) as [string, RequestInit];
     expect(JSON.parse(init.body as string)).toEqual({
       confirmo: true,

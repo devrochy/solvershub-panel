@@ -77,8 +77,8 @@ describe("matriz", () => {
   it("estados y enlaces en palabras", () => {
     expect(estadoDeCelda("falta")).toEqual({ label: "Falta", tono: "info" });
     expect(estadoDeCelda("raro").label).toBe("raro");
-    expect(enlaceAPlantillasDeConexion(META)).toBe("/conexiones/meta/m1/plantillas");
-    expect(enlaceAPlantillasDeConexion(TWILIO)).toBe("/conexiones/t1/plantillas");
+    expect(enlaceAPlantillasDeConexion(META)).toBe("/connections/meta/m1/templates");
+    expect(enlaceAPlantillasDeConexion(TWILIO)).toBe("/connections/t1/templates");
   });
 
   it("agrupa los avisos que no saldrán por conexión", () => {

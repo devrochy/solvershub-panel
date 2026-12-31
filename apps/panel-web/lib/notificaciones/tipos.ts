@@ -126,9 +126,9 @@ export function candidatasDeDestino(destino: NotificacionDestino): { href: strin
   const ruta = (base: string, href = base) => ({ href, base });
   switch (destino.entity) {
     case "conversacion":
-      return [id ? ruta("/conversaciones", `/conversaciones?c=${id}`) : ruta("/conversaciones"), ruta("/escalaciones")];
+      return [id ? ruta("/conversations", `/conversations?c=${id}`) : ruta("/conversations"), ruta("/escalations")];
     case "escalacion":
-      return [ruta("/escalaciones")];
+      return [ruta("/escalations")];
     case "lead":
     case "cliente": {
       // Con id (aviso de un cliente en concreto: lead nuevo, seguimiento vencido) abre su ficha.
@@ -136,25 +136,25 @@ export function candidatasDeDestino(destino: NotificacionDestino): { href: strin
       // Con `filtro` (resumen diario de Ventas, HU-CRM-22) abre la lista de Ventas ya filtrada; quien no
       // la ve en su menú cae en Clientes, sin filtro. Solo pasa `clave:valor` simple, nunca texto libre.
       if (destino.filtro && FILTRO_DE_DESTINO.test(destino.filtro)) {
-        return [ruta("/comercio/clientes", `/comercio/clientes?filtro=${encodeURIComponent(destino.filtro)}`), ruta("/leads")];
+        return [ruta("/commerce/customers", `/commerce/customers?filtro=${encodeURIComponent(destino.filtro)}`), ruta("/leads")];
       }
       return [ruta("/leads")];
     }
     case "pedido":
     case "pago":
-      return [ruta("/comercio/pedidos")];
+      return [ruta("/commerce/orders")];
     case "suscripcion":
-      return [id ? ruta("/suscripciones/lista", `/suscripciones/lista/${id}`) : ruta("/suscripciones/lista")];
+      return [id ? ruta("/subscriptions/list", `/subscriptions/list/${id}`) : ruta("/subscriptions/list")];
     case "cobro":
-      return [ruta("/suscripciones/pagos")];
+      return [ruta("/subscriptions/payments")];
     case "cita":
-      return [ruta("/calendario")];
+      return [ruta("/calendar")];
     case "conexion":
-      return [ruta("/conexiones")];
+      return [ruta("/connections")];
     case "mensaje_fallido":
       return [ruta("/dlq")];
     case "cobranza":
-      return [ruta("/cobranza")];
+      return [ruta("/collections")];
     case "plan":
       return [ruta("/plan")];
     default:
@@ -187,7 +187,7 @@ export function rutaDeNotificacion(
   if (!destino) return null;
   // Un reporte propio (SPEC-54) no es una sección del menú: cualquier rol del negocio ve los suyos.
   if (destino.entity === "feedback_reporte") {
-    return destino.id && UUID_DE_REPORTE.test(destino.id) ? `/reportes/${destino.id}` : "/reportes";
+    return destino.id && UUID_DE_REPORTE.test(destino.id) ? `/reports/${destino.id}` : "/reports";
   }
   const visibles = new Set(seccionesDePaleta(permisos, packs, NAV_GROUPS, esMaster).map((s) => s.href));
   for (const { href, base } of candidatasDeDestino(destino)) {

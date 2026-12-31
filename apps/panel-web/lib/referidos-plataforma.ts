@@ -159,7 +159,7 @@ export function enlaceDeBandeja(sp: FiltrosDeBandeja, cambios: Partial<Record<ke
   if (esUuid(siguiente.tenant_id)) q.set("tenant_id", siguiente.tenant_id);
   if (siguiente.cursor) q.set("cursor", siguiente.cursor);
   const qs = q.toString();
-  return qs ? `/plataforma/referidos?${qs}` : "/plataforma/referidos";
+  return qs ? `/platform/referrals?${qs}` : "/platform/referrals";
 }
 
 export const puedeAnular = (f: Pick<ReferidoFila, "estado" | "puede_anular">) => f.puede_anular === true && (f.estado === "atribuido" || f.estado === "en_espera");

@@ -66,6 +66,28 @@ const ETIQUETAS: Record<Pestana, string> = {
   acceso: "Acceso",
 };
 
+/** Segmento de la URL de cada pestaña (rutas en inglés). La clave interna no cambia. */
+export const SEGMENTO_DE_PESTANA: Record<Pestana, string> = {
+  salud: "health",
+  resumen: "summary",
+  prueba: "test",
+  numeros: "numbers",
+  plantillas: "templates",
+  webhook: "webhook",
+  produccion: "production",
+  costos: "costs",
+  agentes: "agents",
+  versiones: "versions",
+  vinculacion: "linking",
+  estado: "status",
+  apariencia: "appearance",
+  instalacion: "installation",
+  cuenta: "account",
+  agenda: "schedule",
+  credenciales: "credentials",
+  acceso: "access",
+};
+
 /** Pestañas por tipo, en orden. La primera es la que abre `/conexiones/[id]`. */
 export const PESTANAS_POR_TIPO: Record<TipoDeFicha, Pestana[]> = {
   whatsapp_meta: ["salud", "agentes", "acceso", "numeros", "plantillas", "costos", "webhook", "produccion", "versiones"],
@@ -130,7 +152,7 @@ export function pestanasDeFicha(
 ): { slug: Pestana; href: string; label: string; avanzada: boolean }[] {
   return PESTANAS_POR_TIPO[tipo].map((slug) => ({
     slug,
-    href: `/conexiones/${id}/${slug}`,
+    href: `/connections/${id}/${SEGMENTO_DE_PESTANA[slug]}`,
     label: ETIQUETAS[slug],
     avanzada: tipo === "whatsapp_meta" && PESTANAS_AVANZADAS.has(slug),
   }));
@@ -142,7 +164,7 @@ export function tienePestana(tipo: TipoDeFicha, pestana: Pestana): boolean {
 
 /** Ruta de la ficha (abre su primera pestaña). */
 export function rutaDeFicha(c: Pick<ConexionConsola, "id">): string {
-  return `/conexiones/${c.id}`;
+  return `/connections/${c.id}`;
 }
 
 const TIPO_LEGIBLE: Record<TipoDeFicha, string> = {
@@ -250,26 +272,33 @@ export function numerosDeLaCuenta(items: ConexionConsola[], metaId: string | nul
 }
 
 /**
- * Rutas viejas del hub de Meta (`/conexiones/meta/[metaId]/**`) → pestaña de la ficha. La parte
- * que sigue a la pestaña se conserva (`numeros/negocio`). `pasar-a-produccion` es un paso de
- * Producción.
+ * Rutas del hub de Meta (`/connections/meta/[metaId]/**`) → pestaña de la ficha. La parte que sigue a
+ * la pestaña se conserva (`numbers/business`). `go-live` es un paso de Producción. Las claves en
+ * español son las de los enlaces de antes: llegan por la redirección de `/conexiones/meta/**`.
  */
-const SECCIONES_VIEJAS: Record<string, string> = {
-  "": "salud",
-  salud: "salud",
-  credenciales: "webhook/credenciales",
-  numeros: "numeros",
-  plantillas: "plantillas",
-  produccion: "produccion",
-  "pasar-a-produccion": "produccion/pasar",
+const SECCIONES_DE_META: Record<string, string> = {
+  "": "health",
+  health: "health",
+  credentials: "webhook/credentials",
+  numbers: "numbers",
+  templates: "templates",
+  production: "production",
+  "go-live": "production/go-live",
   webhook: "webhook",
+  salud: "health",
+  credenciales: "webhook/credentials",
+  numeros: "numbers",
+  plantillas: "templates",
+  produccion: "production",
+  "pasar-a-produccion": "production/go-live",
 };
+const SUBSECCIONES_DE_META: Record<string, string> = { negocio: "business", pasar: "go-live", credenciales: "credentials" };
 
 export function destinoDeRutaMeta(resto: string[]): string {
   const [primera = "", ...demas] = resto;
-  const base = SECCIONES_VIEJAS[primera];
-  if (base === undefined) return "salud";
-  return [base, ...demas].join("/");
+  const base = SECCIONES_DE_META[primera];
+  if (base === undefined) return "health";
+  return [base, ...demas.map((s) => SUBSECCIONES_DE_META[s] ?? s)].join("/");
 }
 
 /**
@@ -346,7 +375,7 @@ export function costosDeLaCuenta<T extends { phone_number: string }>(filas: T[],
  */
 export function enlaceSaludMeta(metaIds: string[]): string {
   const unicas = [...new Set(metaIds)];
-  return unicas.length === 1 ? `/conexiones/meta/${encodeURIComponent(unicas[0])}/salud` : "/conexiones";
+  return unicas.length === 1 ? `/connections/meta/${encodeURIComponent(unicas[0])}/health` : "/connections";
 }
 
 /** Id de `ChannelIcon` para la conexión (el catálogo de íconos no conoce `whatsapp_meta`). */

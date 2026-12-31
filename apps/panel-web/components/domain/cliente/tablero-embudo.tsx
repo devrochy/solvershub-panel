@@ -98,7 +98,7 @@ export function TableroEmbudo({
       if (consulta.q) qs.set("q", consulta.q);
       for (const f of consulta.filtros) qs.append("filtro", f);
       if (consulta.orden) qs.set("orden", consulta.orden);
-      const res = await fetch(`/api/leads/embudo?${qs.toString()}`);
+      const res = await fetch(`/api/leads/funnel?${qs.toString()}`);
       const json = (await res.json().catch(() => ({}))) as {
         tarjetas?: TarjetaDeEmbudo[];
         hay_mas?: boolean;

@@ -59,7 +59,7 @@ describe("asistente personal en el recorrido (HU-PERS-09)", () => {
     const m = motivoNoElegible(publico, true);
     expect(m?.texto).toMatch(/pública/);
     expect(m?.texto).toMatch(/cualquiera/);
-    expect(m?.href).toBe("/conexiones/p1/acceso");
+    expect(m?.href).toBe("/connections/p1/access");
     expect(m?.enlace).toMatch(/Restringir/);
   });
 

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { ComprobanteDelPedido } from "@/app/(app)/comercio/pedidos/_components/comprobante-del-pedido";
+import { ComprobanteDelPedido } from "@/app/(app)/commerce/orders/_components/comprobante-del-pedido";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { datosLeidos, motivosEnPalabras, type Comprobantes } from "@/lib/comprobantes";
 import { pagoDePedido } from "@/lib/ventas";

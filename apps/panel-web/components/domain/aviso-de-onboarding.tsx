@@ -22,7 +22,7 @@ export function AvisoDeOnboarding({ recorrido }: { recorrido: Recorrido | null |
         <p className="text-sm text-body">Termina la configuración inicial para probarlo y empezar a operar.</p>
       </div>
       <Button asChild size="sm" variant="accent">
-        <Link href="/bienvenida">{accionDelAviso(recorrido)}</Link>
+        <Link href="/welcome">{accionDelAviso(recorrido)}</Link>
       </Button>
     </div>
   );

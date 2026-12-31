@@ -92,8 +92,8 @@ export function nombreDeConexion(c: Pick<HealthConnectionMeta, "id" | "environme
 /** Enlace a las plantillas de Meta de la conexión; con varias (o ninguna elegida) lleva al selector. */
 export function enlacePlantillasMeta(conexiones: readonly Pick<HealthConnectionMeta, "id" | "channel">[], elegida?: string | null): string {
   const whatsapp = conexiones.filter((c) => c.channel === "whatsapp");
-  if (elegida && whatsapp.some((c) => c.id === elegida)) return `/conexiones/meta/${elegida}/plantillas`;
-  return whatsapp.length === 1 ? `/conexiones/meta/${whatsapp[0].id}/plantillas` : "/plantillas";
+  if (elegida && whatsapp.some((c) => c.id === elegida)) return `/connections/meta/${elegida}/templates`;
+  return whatsapp.length === 1 ? `/connections/meta/${whatsapp[0].id}/templates` : "/templates";
 }
 
 // ------------------------------------------------------------------ estado de la plantilla en Meta

@@ -63,10 +63,10 @@ describe("estación 2 de la ruta (HU-UX-28)", () => {
   });
 
   it("dice dónde se hace después cada salida del panel (bienvenida sin enlaces)", () => {
-    expect(lugarDeLaRuta("/comercio/productos")).toBe("Comercio › Productos");
-    expect(lugarDeLaRuta("/calendario?ajustes=tipos")).toBe("Calendario");
-    expect(lugarDeLaRuta("/configuracion?seccion=pagos")).toBe("Configuración › Pagos");
-    expect(lugarDeLaRuta("/habilidades/pack_commerce")).toBe("Habilidades");
+    expect(lugarDeLaRuta("/commerce/products")).toBe("Comercio › Productos");
+    expect(lugarDeLaRuta("/calendar?ajustes=tipos")).toBe("Calendario");
+    expect(lugarDeLaRuta("/settings?seccion=pagos")).toBe("Configuración › Pagos");
+    expect(lugarDeLaRuta("/skills/pack_commerce")).toBe("Habilidades");
     expect(lugarDeLaRuta("/otra")).toBe("el panel");
   });
 });

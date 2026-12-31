@@ -102,9 +102,9 @@ describe("ficha", () => {
 describe("línea de tiempo", () => {
   it("enlaza cada tipo de evento a su sección", async () => {
     const { enlaceDeEvento } = await import("./clientes");
-    expect(enlaceDeEvento("conversation", "c 1")).toBe("/conversaciones?c=c%201");
-    expect(enlaceDeEvento("order", "o1")).toBe("/comercio/pedidos");
-    expect(enlaceDeEvento("appointment", "a1")).toBe("/calendario");
+    expect(enlaceDeEvento("conversation", "c 1")).toBe("/conversations?c=c%201");
+    expect(enlaceDeEvento("order", "o1")).toBe("/commerce/orders");
+    expect(enlaceDeEvento("appointment", "a1")).toBe("/calendar");
     expect(enlaceDeEvento("otro", "x")).toBeNull();
     expect(enlaceDeEvento(null, "x")).toBeNull();
   });
@@ -348,7 +348,7 @@ describe("motivo de pérdida y valor estimado (HU-CRM-23)", () => {
 
 describe("enlaceDelLead (HU-AOS-70)", () => {
   it("con Ventas lleva a Clientes de Ventas; sin comercio, a Clientes › Leads", () => {
-    expect(enlaceDelLead(true)).toEqual({ href: "/comercio/clientes", etiqueta: "Ver en Clientes de Ventas" });
-    expect(enlaceDelLead(false)).toEqual({ href: "/leads/captados", etiqueta: "Ver en Leads" });
+    expect(enlaceDelLead(true)).toEqual({ href: "/commerce/customers", etiqueta: "Ver en Clientes de Ventas" });
+    expect(enlaceDelLead(false)).toEqual({ href: "/leads/captured", etiqueta: "Ver en Leads" });
   });
 });

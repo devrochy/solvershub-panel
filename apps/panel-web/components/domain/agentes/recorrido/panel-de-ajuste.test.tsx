@@ -8,7 +8,7 @@ import { FeedbackProviders } from "@/components/ui/providers";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/agentes/nuevo",
+  usePathname: () => "/agents/new",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -18,10 +18,10 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (url: string) => {
-    if (String(url).startsWith("/api/ajustes/aviso-datos")) {
+    if (String(url).startsWith("/api/business-settings/aviso-datos")) {
       return new Response(JSON.stringify({ aviso: AVISO, puedeEditar: true }), { status: 200 });
     }
-    if (String(url).startsWith("/api/ajustes/pagos")) {
+    if (String(url).startsWith("/api/business-settings/pagos")) {
       return new Response(JSON.stringify({ error: "No pudimos cargar los pagos." }), { status: 500 });
     }
     return new Response("{}", { status: 404 });
@@ -57,7 +57,7 @@ describe("Panel lateral de ajustes (HU-UX-34, parte 2)", () => {
     const panel = await screen.findByRole("dialog", { name: "Aviso de tratamiento de datos" });
     expect(panel).toBeTruthy();
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/ajustes/aviso-datos");
+    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/business-settings/aviso-datos");
     expect(await screen.findByText(/Usamos tus datos para atenderte/)).toBeTruthy();
     // La pantalla de abajo sigue montada (el panel es modal, por eso queda oculta a los lectores).
     expect(screen.getByText("Conectar Wompi")).toBeTruthy();

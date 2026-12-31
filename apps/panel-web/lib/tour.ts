@@ -26,27 +26,27 @@ export const PASOS_DEL_TOUR: readonly PasoDelTour[] = [
     id: "conexiones",
     titulo: "Conecta tu WhatsApp",
     texto: "En Conexiones vinculas el WhatsApp de tu negocio: tu asistente atiende a tus clientes por ahí.",
-    objetivo: "/conexiones",
+    objetivo: "/connections",
   },
   {
     id: "habilidades",
     titulo: "Lo que sabe hacer tu asistente",
     texto: "En Configuración › Habilidades activas y configuras lo que hace: vender, agendar o cobrar.",
-    objetivo: "/configuracion",
+    objetivo: "/settings",
   },
   {
     id: "probar",
     titulo: "Pruébalo antes de abrirlo",
     texto:
       "En Agentes › Probar asistente conversas con él como si fueras un cliente, sin enviar nada por WhatsApp.",
-    objetivo: "/agentes",
+    objetivo: "/agents",
   },
   {
     id: "conversaciones",
     titulo: "Atiende cuando haga falta",
     texto:
       "En Conversaciones ves cada chat y puedes tomar el control. Si una sección no es clara, toca el icono de información junto al título.",
-    objetivo: "/conversaciones",
+    objetivo: "/conversations",
   },
 ];
 

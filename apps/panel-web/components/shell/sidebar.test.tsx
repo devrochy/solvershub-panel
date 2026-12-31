@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ShellProvider } from "./shell-context";
 import { Sidebar } from "./sidebar";
 
-let ruta = "/cobranza/carteras";
+let ruta = "/collections/portfolios";
 vi.mock("next/navigation", () => ({ usePathname: () => ruta, useRouter: () => ({ refresh: vi.fn() }) }));
 
 const PACKS = { pack_cobranza: { enabled: true }, pack_calendar: { enabled: true } };
@@ -33,7 +33,7 @@ function contenedores(container: HTMLElement) {
 }
 
 beforeEach(() => {
-  ruta = "/cobranza/carteras";
+  ruta = "/collections/portfolios";
   mediaQuery(false);
   document.cookie = "panel_sidebar=; path=/; max-age=0";
 });
@@ -145,7 +145,7 @@ describe("Sidebar adaptativo (HU-DS-04)", () => {
     expect(within(expandida).queryByRole("link", { name: "Cobranza" })).toBeNull();
 
     // Navegar dentro de la misma sección la vuelve a abrir.
-    ruta = "/cobranza/promesas";
+    ruta = "/collections/promises";
     rerender(<Sidebar me={me} packs={PACKS} modo="expandida" />);
     expect(within(contenedores(container).expandida).getByRole("link", { name: "Cobranza" })).toBeTruthy();
   });
@@ -161,7 +161,7 @@ describe("Sidebar adaptativo (HU-DS-04)", () => {
     );
     const { expandida } = contenedores(container);
     const cobranza = within(expandida).getByRole("link", { name: /Cobranza \(Mejora tu plan/ });
-    expect(cobranza.getAttribute("href")).toBe("/cobranza");
+    expect(cobranza.getAttribute("href")).toBe("/collections");
     expect(within(expandida).getByText("Plan")).toBeTruthy();
     // Agenda sí tiene agente: se ve normal, sin el sufijo de bloqueo.
     expect(within(expandida).getByRole("link", { name: "Agenda" })).toBeTruthy();
@@ -193,7 +193,7 @@ describe("migas y pestañas automáticas del PageHeader (HU-DS-04)", () => {
   const TODO = { ...me.permissions };
 
   it("en una pestaña: migas grupo › entrada › pestaña y pestañas con la actual marcada", () => {
-    ruta = "/cobranza/promesas";
+    ruta = "/collections/promises";
     render(
       <ShellProvider permisos={TODO}>
         <PageHeader title="Promesas" />
@@ -201,7 +201,7 @@ describe("migas y pestañas automáticas del PageHeader (HU-DS-04)", () => {
     );
     const migas = screen.getByRole("navigation", { name: "Migas de pan" });
     expect(within(migas).getByText("Promesas").getAttribute("aria-current")).toBe("page");
-    expect(within(migas).getAllByRole("link", { name: "Cobranza" })[0].getAttribute("href")).toBe("/cobranza");
+    expect(within(migas).getAllByRole("link", { name: "Cobranza" })[0].getAttribute("href")).toBe("/collections");
     const areas = screen.getByRole("navigation", { name: "Grupos de la sección" });
     expect(within(areas).getByRole("link", { name: "Actividad" }).getAttribute("aria-current")).toBe("page");
     const pestanas = screen.getByRole("navigation", { name: "Secciones" });
@@ -210,7 +210,7 @@ describe("migas y pestañas automáticas del PageHeader (HU-DS-04)", () => {
   });
 
   it("Carteras es un área de una sola sección: sin segunda fila de pestañas", () => {
-    ruta = "/cobranza/carteras";
+    ruta = "/collections/portfolios";
     render(
       <ShellProvider permisos={TODO}>
         <PageHeader title="Carteras" />
@@ -222,14 +222,14 @@ describe("migas y pestañas automáticas del PageHeader (HU-DS-04)", () => {
   });
 
   it("la ficha de un cliente cuelga de su cartera en las migas", () => {
-    ruta = "/cobranza/carteras/7/clientes/42";
+    ruta = "/collections/portfolios/7/customers/42";
     render(
       <ShellProvider permisos={TODO}>
         <PageHeader
           title="Ana Pérez"
           migasIntermedias={[
-            { label: "Cartera Norte", href: "/cobranza/carteras/7" },
-            { label: "Clientes", href: "/cobranza/carteras/7/clientes" },
+            { label: "Cartera Norte", href: "/collections/portfolios/7" },
+            { label: "Clientes", href: "/collections/portfolios/7/customers" },
           ]}
         />
       </ShellProvider>,
@@ -243,24 +243,24 @@ describe("migas y pestañas automáticas del PageHeader (HU-DS-04)", () => {
       "Clientes",
       "Ana Pérez",
     ]);
-    expect(within(migas).getByRole("link", { name: "Cartera Norte" }).getAttribute("href")).toBe("/cobranza/carteras/7");
+    expect(within(migas).getByRole("link", { name: "Cartera Norte" }).getAttribute("href")).toBe("/collections/portfolios/7");
     expect(within(migas).getByText("Ana Pérez").getAttribute("aria-current")).toBe("page");
   });
 
   it("en un detalle, el título es el último nivel y la sección enlaza", () => {
-    ruta = "/cobranza/carteras/7";
+    ruta = "/collections/portfolios/7";
     render(
       <ShellProvider permisos={TODO}>
         <PageHeader title="Cartera Norte" />
       </ShellProvider>,
     );
     const migas = screen.getByRole("navigation", { name: "Migas de pan" });
-    expect(within(migas).getAllByRole("link", { name: "Carteras" })[0].getAttribute("href")).toBe("/cobranza/carteras");
+    expect(within(migas).getAllByRole("link", { name: "Carteras" })[0].getAttribute("href")).toBe("/collections/portfolios");
     expect(within(migas).getByText("Cartera Norte").getAttribute("aria-current")).toBe("page");
   });
 
   it("sin shell (catálogo, tests) no inventa migas ni pestañas", () => {
-    ruta = "/cobranza/carteras";
+    ruta = "/collections/portfolios";
     render(<PageHeader title="Carteras" />);
     expect(screen.queryByRole("navigation")).toBeNull();
   });

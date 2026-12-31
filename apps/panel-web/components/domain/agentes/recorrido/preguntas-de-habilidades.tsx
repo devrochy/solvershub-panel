@@ -143,7 +143,7 @@ export function preguntasDeHabilidades({
                 ) : sinEnlaces ? (
                   "Lo haces después en Configuración › Pagos."
                 ) : (
-                  <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
+                  <Link className="text-link underline underline-offset-2" href="/settings?seccion=pagos">
                     Conectar Wompi
                   </Link>
                 )}

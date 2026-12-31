@@ -52,8 +52,8 @@ export function PasoDatos({
   useEffect(() => {
     let vivo = true;
     void Promise.all([
-      leerJson<EstadoDatosDePrueba>(`/api/agentes/${agenteId}/datos-de-prueba`),
-      leerJson<EstadoImportacion>(`/api/agentes/${agenteId}/importar-datos`),
+      leerJson<EstadoDatosDePrueba>(`/api/agents/${agenteId}/test-data`),
+      leerJson<EstadoImportacion>(`/api/agents/${agenteId}/import-data`),
     ]).then(([p, i]) => {
       if (!vivo) return;
       // Un 404 quiere decir que la opción no existe aquí (p. ej. generar fuera de test): se oculta.

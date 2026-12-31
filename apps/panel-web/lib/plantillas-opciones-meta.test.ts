@@ -199,10 +199,10 @@ describe("conexiones", () => {
   });
 
   it("enlaza a las plantillas de la conexión única; con varias, al selector", () => {
-    expect(enlacePlantillasMeta([todas[0]])).toBe(`/conexiones/meta/${todas[0].id}/plantillas`);
-    expect(enlacePlantillasMeta(todas)).toBe("/plantillas");
-    expect(enlacePlantillasMeta(todas, todas[1].id)).toBe(`/conexiones/meta/${todas[1].id}/plantillas`);
-    expect(enlacePlantillasMeta([])).toBe("/plantillas");
+    expect(enlacePlantillasMeta([todas[0]])).toBe(`/connections/meta/${todas[0].id}/templates`);
+    expect(enlacePlantillasMeta(todas)).toBe("/templates");
+    expect(enlacePlantillasMeta(todas, todas[1].id)).toBe(`/connections/meta/${todas[1].id}/templates`);
+    expect(enlacePlantillasMeta([])).toBe("/templates");
   });
 });
 

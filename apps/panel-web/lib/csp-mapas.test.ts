@@ -24,15 +24,15 @@ const imgSrc = (csp: string | undefined) => csp?.split(";").map((p) => p.trim())
 
 describe("CSP de las páginas con mapa", () => {
   it.each([
-    "/cobranza/carteras/eadfce97-1e66-4425-ae97-0d65c9deda5a/ruta",
-    "/cobranza/en-campo",
-    "/inmobiliario/captaciones/123",
-    "/inmobiliario/inventario/123",
+    "/collections/portfolios/eadfce97-1e66-4425-ae97-0d65c9deda5a/route",
+    "/collections/in-field",
+    "/real-estate/listings-intake/123",
+    "/real-estate/inventory/123",
   ])("%s deja cargar los mosaicos de OpenStreetMap", async (ruta) => {
     expect(imgSrc(await cspDe(ruta))).toBe(`img-src 'self' data: blob: ${MOSAICOS}`);
   });
 
-  it.each(["/cobranza/carteras/abc", "/cobranza/carteras/abc/caja", "/cobranza/gestores", "/agenda"])(
+  it.each(["/collections/portfolios/abc", "/collections/portfolios/abc/cash", "/collections/collectors", "/agenda"])(
     "%s sigue solo con imágenes propias",
     async (ruta) => {
       expect(imgSrc(await cspDe(ruta))).toBe("img-src 'self' data: blob:");
@@ -40,7 +40,7 @@ describe("CSP de las páginas con mapa", () => {
   );
 
   it("solo cambia img-src: scripts y conexiones siguen en 'self'", async () => {
-    const csp = await cspDe("/cobranza/carteras/abc/ruta");
+    const csp = await cspDe("/collections/portfolios/abc/route");
     expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("default-src 'self'");
     expect(csp).not.toContain("https:;");

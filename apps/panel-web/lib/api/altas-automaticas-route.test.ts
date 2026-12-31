@@ -4,7 +4,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined, set: () => undefined, delete: () => undefined }),
 }));
 
-import { POST } from "@/app/api/platform/altas-automaticas/[vendedor]/route";
+import { POST } from "@/app/api/platform/auto-signups/[vendedor]/route";
 
 const VENDEDOR = "0b6f6d3e-6a43-4c39-9a52-4b6c1c1e2f10";
 

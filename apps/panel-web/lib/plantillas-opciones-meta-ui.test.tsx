@@ -3,9 +3,9 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { EditorDePlantilla } from "@/app/(app)/plantillas-opciones/_components/editor";
-import { PublicarEnMeta } from "@/app/(app)/plantillas-opciones/_components/meta/publicar-en-meta";
-import { VersionesYMeta } from "@/app/(app)/plantillas-opciones/_components/meta/versiones-y-meta";
+import { EditorDePlantilla } from "@/app/(app)/option-templates/_components/editor";
+import { PublicarEnMeta } from "@/app/(app)/option-templates/_components/meta/publicar-en-meta";
+import { VersionesYMeta } from "@/app/(app)/option-templates/_components/meta/versiones-y-meta";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { HealthConnectionMeta, OpcionesDefinicion, OpcionesMetaResultado, OpcionesPlantilla } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -13,7 +13,7 @@ import { accionesDeOpciones, definicionDeOpciones, metaDeVersion, plantillaDeOpc
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/plantillas-opciones/confirmar_cita",
+  usePathname: () => "/option-templates/confirmar_cita",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -195,7 +195,7 @@ describe("diálogo «Publicar en Meta»", () => {
     await llenarYEnviar(/^Marketing/);
     await screen.findByText("Enviada a Meta");
     expect(publicaciones()).toHaveLength(1);
-    expect(publicaciones()[0].ruta).toBe("plantillas-opciones/confirmar_cita/versiones/2/publicar-en-meta");
+    expect(publicaciones()[0].ruta).toBe("option-templates/confirmar_cita/versiones/2/publicar-en-meta");
     expect(publicaciones()[0].cuerpo).toEqual({
       connection_id: CONEXIONES[0].id,
       categoria: "MARKETING",
@@ -299,7 +299,7 @@ describe("diálogo «Publicar en Meta»", () => {
       pintarDialogo({ conexiones: [] });
       abrir();
       expect(screen.getByText(/todavía no tiene una conexión de WhatsApp con Meta/)).toBeTruthy();
-      expect(screen.getByRole("link", { name: "Conectar WhatsApp" }).getAttribute("href")).toBe("/conexiones/whatsapp");
+      expect(screen.getByRole("link", { name: "Conectar WhatsApp" }).getAttribute("href")).toBe("/connections/whatsapp");
       expect(screen.queryByRole("button", { name: /Crear plantilla en Meta/ })).toBeNull();
     });
 
@@ -310,7 +310,7 @@ describe("diálogo «Publicar en Meta»", () => {
       expect(screen.getByText(/Tiene un error/)).toBeTruthy();
       // HU-UX-09: una sola cuenta → su pestaña Salud (la ruta de la cuenta resuelve el número).
       expect(screen.getByRole("link", { name: /Revisar la salud/ }).getAttribute("href")).toBe(
-        `/conexiones/meta/${CONEXIONES[2].id}/salud`,
+        `/connections/meta/${CONEXIONES[2].id}/health`,
       );
     });
   });
@@ -389,7 +389,7 @@ describe("versiones y estado de Meta", () => {
     pintar(demo());
     const enlaces = screen.getAllByRole("link", { name: /Ver en las plantillas de Meta/ });
     expect(enlaces).toHaveLength(5);
-    expect(enlaces[0].getAttribute("href")).toBe("/plantillas"); // 3 conexiones de WhatsApp → selector
+    expect(enlaces[0].getAttribute("href")).toBe("/templates"); // 3 conexiones de WhatsApp → selector
   });
 
   it("sin versiones publicadas explica que podrá enviarla a Meta", () => {

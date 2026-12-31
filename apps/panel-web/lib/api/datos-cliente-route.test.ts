@@ -8,7 +8,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (nombre: string) => (cookies.has(nombre) ? { value: cookies.get(nombre) } : undefined) }),
 }));
 
-import { PUT } from "@/app/api/agent-editor/[id]/datos-cliente/route";
+import { PUT } from "@/app/api/agent-editor/[id]/customer-data/route";
 
 const AGENTE = "11111111-1111-1111-1111-111111111111";
 const ctx = { params: Promise.resolve({ id: AGENTE }) };

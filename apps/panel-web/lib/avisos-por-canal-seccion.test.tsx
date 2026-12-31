@@ -20,7 +20,7 @@ import { AvisosPorCanalSection } from "@/app/(app)/tenants/_components/avisos-po
 import { FichaDeNegocio } from "@/app/(app)/tenants/_components/tenant-actions";
 
 const ID = "0b6f6d3e-6a43-4c39-9a52-4b6c1c1e2f10";
-const URL_BANDERA = `/api/platform/tenants/${ID}/avisos-por-canal`;
+const URL_BANDERA = `/api/platform/tenants/${ID}/channel-notices`;
 const NEGOCIO: PlatformTenant = {
   id: ID,
   name: "Café Aurora",
@@ -46,8 +46,8 @@ function simular() {
     vi.fn(async (url: string, init?: RequestInit) => {
       const metodo = init?.method ?? "GET";
       // El otro interruptor (opciones directas) vive en el mismo diálogo: responde apagado, sin contar.
-      if (String(url).endsWith("/opciones-directas")) return json({ status: 200, cuerpo: { habilitada: false } });
-      if (!String(url).endsWith("/avisos-por-canal")) return json({ status: 404, cuerpo: { error: "otra" } });
+      if (String(url).endsWith("/direct-options")) return json({ status: 200, cuerpo: { habilitada: false } });
+      if (!String(url).endsWith("/channel-notices")) return json({ status: 404, cuerpo: { error: "otra" } });
       llamadas.push({ metodo, url: String(url), cuerpo: init?.body ? JSON.parse(String(init.body)) : undefined });
       const cola = metodo === "GET" ? lecturas : escrituras;
       const siguiente = cola.shift();

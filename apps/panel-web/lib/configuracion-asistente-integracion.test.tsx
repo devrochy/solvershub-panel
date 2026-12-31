@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { SettingsTabs } from "@/app/(app)/configuracion/_components/settings-tabs";
+import { SettingsTabs } from "@/app/(app)/settings/_components/settings-tabs";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { CatalogoConfig } from "@/lib/api/types";
 import { CATALOGO_CON_ASISTENTE, PROPUESTA_DE_ATENCION } from "@/lib/testing/asistente-config";
@@ -15,7 +15,7 @@ import { ajustes, ajustesAvanzados, ajustesMultimedia, chatWeb } from "@/lib/tes
 vi.mock("@/components/domain/automatizaciones-del-ajuste", () => ({ AutomatizacionesDelAjuste: () => null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/configuracion",
+  usePathname: () => "/settings",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -64,7 +64,7 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   fetchMock.mockReset();
   window.localStorage.clear();
-  window.history.replaceState(null, "", "/configuracion");
+  window.history.replaceState(null, "", "/settings");
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => {

@@ -125,7 +125,7 @@ async function pintar(sp: Parameters<typeof ClientesDeModulo>[0]["sp"] = {}) {
   const arbol = await resolverServidor(
     await ClientesDeModulo({
       agente: "ventas",
-      basePath: "/comercio/clientes",
+      basePath: "/commerce/customers",
       titulo: "Clientes de Ventas",
       descripcion: "Descripción",
       sp,
@@ -162,7 +162,7 @@ describe("Ventas › Clientes › Embudo", () => {
 
     const vista = within(screen.getByRole("navigation", { name: "Vista de los clientes" }));
     expect(vista.getByRole("link", { name: "Embudo" }).getAttribute("aria-current")).toBe("page");
-    expect(vista.getByRole("link", { name: "Lista" }).getAttribute("href")).toBe("/comercio/clientes");
+    expect(vista.getByRole("link", { name: "Lista" }).getAttribute("href")).toBe("/commerce/customers");
 
     const nuevo = within(screen.getByRole("region", { name: "Nuevo" }));
     expect(nuevo.getByText("120")).toBeTruthy(); // el contador real, no las 50 tarjetas cargadas
@@ -205,7 +205,7 @@ describe("Ventas › Clientes › Embudo", () => {
 
     const vista = within(screen.getByRole("navigation", { name: "Vista de los clientes" }));
     expect(vista.getByRole("link", { name: "Lista" }).getAttribute("href")).toBe(
-      "/comercio/clientes?q=ana&filtro=clasificacion%3Afiel",
+      "/commerce/customers?q=ana&filtro=clasificacion%3Afiel",
     );
     expect(container.querySelector('input[type="hidden"][name="vista"][value="embudo"]')).toBeTruthy();
     expect(screen.getByRole("link", { name: "Quitar el filtro Clasificación: Fiel" }).getAttribute("href")).toContain("vista=embudo");
@@ -216,7 +216,7 @@ describe("Ventas › Clientes › Embudo", () => {
     await pintar({});
     const vista = within(screen.getByRole("navigation", { name: "Vista de los clientes" }));
     expect(vista.getByRole("link", { name: "Lista" }).getAttribute("aria-current")).toBe("page");
-    expect(vista.getByRole("link", { name: "Embudo" }).getAttribute("href")).toBe("/comercio/clientes?vista=embudo");
+    expect(vista.getByRole("link", { name: "Embudo" }).getAttribute("href")).toBe("/commerce/customers?vista=embudo");
     expect(consultas()).toHaveLength(1);
     expect(consultas()[0].has("resumen")).toBe(false);
   });

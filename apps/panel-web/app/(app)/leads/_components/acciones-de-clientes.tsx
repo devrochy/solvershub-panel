@@ -106,10 +106,10 @@ export function AccionesDeClientes({
             </p>
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="accent">
-                <Link href="/habilidades/captar-leads">Abrir configuración</Link>
+                <Link href="/skills/lead-capture">Abrir configuración</Link>
               </Button>
               <Button asChild variant="outline">
-                <Link href="/habilidades">Ver habilidades</Link>
+                <Link href="/skills">Ver habilidades</Link>
               </Button>
             </div>
           </div>

@@ -128,7 +128,7 @@ describe("gestión y alta de conexiones", () => {
   it("el alta de Messenger navega a su pantalla cuando el tipo está disponible", () => {
     expect(
       destinoDeAlta({ id: "messenger_meta", available: true, setup_kind: "wizard", has_schema: false }),
-    ).toEqual({ tipo: "navegar", href: "/conexiones/messenger" });
+    ).toEqual({ tipo: "navegar", href: "/connections/messenger" });
     expect(
       destinoDeAlta({ id: "messenger_meta", available: false, setup_kind: "wizard", has_schema: false }),
     ).toBeNull();
@@ -153,7 +153,7 @@ describe("gestión y alta de conexiones", () => {
   it("Wompi (categoría Pagos) lleva a la pantalla de cuentas, solo si el catálogo lo marca disponible", () => {
     expect(destinoDeAlta({ id: "wompi_payments", available: true, setup_kind: "wizard", has_schema: false })).toEqual({
       tipo: "navegar",
-      href: "/configuracion?seccion=pagos",
+      href: "/settings?seccion=pagos",
     });
     expect(destinoDeAlta({ id: "wompi_payments", available: false, setup_kind: "wizard", has_schema: false })).toBeNull();
   });
@@ -161,7 +161,7 @@ describe("gestión y alta de conexiones", () => {
   it("Instagram se conecta en su propia pantalla", () => {
     expect(
       destinoDeAlta({ id: "instagram_meta", available: true, setup_kind: "wizard", has_schema: false }),
-    ).toEqual({ tipo: "navegar", href: "/conexiones/instagram" });
+    ).toEqual({ tipo: "navegar", href: "/connections/instagram" });
     expect(
       destinoDeAlta({ id: "instagram_meta", available: false, setup_kind: "wizard", has_schema: false }),
     ).toBeNull();
@@ -170,10 +170,10 @@ describe("gestión y alta de conexiones", () => {
   it("el alta navega según el tipo y deja sin destino las no disponibles", () => {
     expect(
       destinoDeAlta({ id: "whatsapp_meta", available: true, setup_kind: "wizard", has_schema: true }),
-    ).toEqual({ tipo: "navegar", href: "/conexiones/whatsapp" });
+    ).toEqual({ tipo: "navegar", href: "/connections/whatsapp" });
     expect(
       destinoDeAlta({ id: "whatsapp_waweb", available: true, setup_kind: "wizard", has_schema: false }),
-    ).toEqual({ tipo: "navegar", href: "/conexiones/waweb" });
+    ).toEqual({ tipo: "navegar", href: "/connections/waweb" });
     expect(
       destinoDeAlta({ id: "email_smtp", available: true, setup_kind: "manual", has_schema: true }),
     ).toEqual({ tipo: "correo" });
@@ -181,7 +181,7 @@ describe("gestión y alta de conexiones", () => {
       destinoDeAlta({ id: "google_calendar", available: true, setup_kind: "wizard", has_schema: true }),
     ).toEqual({
       tipo: "externo",
-      href: "/api/calendar/oauth?next=%2Fcalendario%3Fajustes%3Dagendas",
+      href: "/api/calendar/oauth?next=%2Fcalendar%3Fajustes%3Dagendas",
     });
     expect(
       destinoDeAlta({ id: "instagram_meta", available: false, setup_kind: "wizard", has_schema: false }),
@@ -190,12 +190,12 @@ describe("gestión y alta de conexiones", () => {
 
   it("cada tipo lleva a su flujo del panel nuevo, incluido el chat web (HU-UX-09)", () => {
     const alta = (id: string) => destinoDeAlta({ id, available: true, setup_kind: "wizard", has_schema: false });
-    expect(alta("webchat")).toEqual({ tipo: "navegar", href: "/conexiones/chat-web" });
+    expect(alta("webchat")).toEqual({ tipo: "navegar", href: "/connections/web-chat" });
     for (const [id, href] of Object.entries(RUTA_DE_ALTA)) expect(alta(id)).toEqual({ tipo: "navegar", href });
     // Ninguna ruta es del panel clásico (`setup_url()` del backend devuelve `/admin/...`).
     // Wompi no es un canal: sus cuentas viven en Configuración › Pagos (ADR-0220).
     for (const [id, href] of Object.entries(RUTA_DE_ALTA)) {
-      expect(href.startsWith(id === "wompi_payments" ? "/configuracion?seccion=pagos" : "/conexiones/")).toBe(true);
+      expect(href.startsWith(id === "wompi_payments" ? "/settings?seccion=pagos" : "/connections/")).toBe(true);
     }
     expect(alta("playground")).toBeNull();
   });

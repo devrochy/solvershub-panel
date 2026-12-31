@@ -70,7 +70,7 @@ export function proveedorLabel(proveedor: string): string {
 /** Enlace a la pestaña Plantillas de la conexión (Meta va por la cuenta; Twilio por la conexión). */
 export function enlaceAPlantillasDeConexion(c: Pick<ConexionDePlantillas, "proveedor" | "id">): string {
   const id = encodeURIComponent(c.id);
-  return c.proveedor === "twilio" ? `/conexiones/${id}/plantillas` : `/conexiones/meta/${id}/plantillas`;
+  return c.proveedor === "twilio" ? `/connections/${id}/templates` : `/connections/meta/${id}/templates`;
 }
 
 export function refDe(c: Pick<ConexionDePlantillas, "proveedor" | "id">): ConexionRef {

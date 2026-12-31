@@ -125,7 +125,7 @@ export function CajonDeRecargas({ paquetes }: { paquetes: Recarga[] }) {
 
   async function comprar(paquete: string) {
     setEstado({ abriendo: paquete });
-    const res = await fetch("/api/plan/recargas", {
+    const res = await fetch("/api/plan/top-ups", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ paquete }),

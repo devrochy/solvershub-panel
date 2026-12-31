@@ -11,15 +11,15 @@ vi.mock("@/lib/api/server", () => ({ apiFetch: (...a: unknown[]) => apiFetch(...
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
-  usePathname: () => "/plantillas-opciones",
+  usePathname: () => "/option-templates",
   useSearchParams: () => new URLSearchParams(),
   notFound: vi.fn(() => {
     throw new Error("NOT_FOUND");
   }),
 }));
 
-import EditorPage from "@/app/(app)/plantillas-opciones/[clave]/page";
-import ListaPage from "@/app/(app)/plantillas-opciones/page";
+import EditorPage from "@/app/(app)/option-templates/[clave]/page";
+import ListaPage from "@/app/(app)/option-templates/page";
 
 const BANDERA = { ok: false, status: 404, error: "No habilitadas.", code: "opciones_directas_no_habilitadas" };
 
@@ -90,7 +90,7 @@ describe("lista de plantillas con opciones", () => {
     expect(screen.getByText("Versión 2")).toBeTruthy();
     expect(screen.getByText("Cambios sin publicar")).toBeTruthy();
     // La fila entera abre la plantilla (PLA-11) y la clave no se muestra (PLA-04), salvo si no tiene nombre.
-    expect(screen.getAllByRole("link", { name: /Confirmar cita/ })[0].getAttribute("href")).toBe("/plantillas-opciones/confirmar_cita");
+    expect(screen.getAllByRole("link", { name: /Confirmar cita/ })[0].getAttribute("href")).toBe("/option-templates/confirmar_cita");
     expect(screen.queryByText("confirmar_cita")).toBeNull();
     expect(screen.getAllByRole("link", { name: /recordar_pago/ }).length).toBeGreaterThan(0);
     // En el celular, una fila de un toque con el estado y la versión.

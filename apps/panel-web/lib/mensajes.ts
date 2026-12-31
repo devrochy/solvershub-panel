@@ -188,13 +188,13 @@ export function nombreDeMensaje(m: Pick<MensajeDelCatalogo, "tipo" | "nombre" | 
 export function enlaceAlEditor(fuente: FuenteDeMensaje): string | null {
   switch (fuente.editor) {
     case "meta":
-      return fuente.connection_id ? `/conexiones/meta/${encodeURIComponent(fuente.connection_id)}/plantillas` : null;
+      return fuente.connection_id ? `/connections/meta/${encodeURIComponent(fuente.connection_id)}/templates` : null;
     case "evento":
-      return "/plantillas/eventos";
+      return "/templates/events";
     case "opciones":
-      return fuente.clave ? `/plantillas-opciones/${encodeURIComponent(fuente.clave)}` : null;
+      return fuente.clave ? `/option-templates/${encodeURIComponent(fuente.clave)}` : null;
     case "texto_pack":
-      return fuente.plugin_id ? `/habilidades/${encodeURIComponent(fuente.plugin_id)}` : null;
+      return fuente.plugin_id ? `/skills/${encodeURIComponent(fuente.plugin_id)}` : null;
     default:
       // `guardado` todavía no tiene pantalla de edición en el panel: la fila queda sin enlace.
       return null;

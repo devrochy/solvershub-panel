@@ -509,7 +509,7 @@ export function EditorDeAgente({
       JSON.stringify(metodos) !== JSON.stringify(metodosGuardado);
     if (!sucio) return true;
     const ok = await datosAccion.run(async () => {
-      const res = await fetch(`/api/agent-editor/${agente.id}/datos-cliente`, {
+      const res = await fetch(`/api/agent-editor/${agente.id}/customer-data`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -723,7 +723,7 @@ export function EditorDeAgente({
   async function guardarComoBorrador() {
     if (!(await guardarCambios())) return;
     toast.success("Borrador guardado.");
-    router.push(`/agentes/${agente.id}`);
+    router.push(`/agents/${agente.id}`);
   }
 
   async function siguienteAlCrear() {
@@ -1232,7 +1232,7 @@ export function EditorDeAgente({
         <LineaDelNivelDeIa
           nivel={nivelIa}
           incluyeAvanzado={incluyeAvanzado}
-          hrefCambiar={enBienvenida ? undefined : `/agentes/${agente.id}?tab=consumo`}
+          hrefCambiar={enBienvenida ? undefined : `/agents/${agente.id}?tab=consumo`}
           onCambiar={() => setAjuste("nivel-ia")}
         />
       </OpcionesAvanzadas>
@@ -1431,7 +1431,7 @@ export function EditorDeAgente({
         </p>
         <div>
           <Button asChild variant="outline">
-            <Link href={`/agentes/${agente.id}?tab=probar`}>Abrir el chat de prueba</Link>
+            <Link href={`/agents/${agente.id}?tab=probar`}>Abrir el chat de prueba</Link>
           </Button>
         </div>
       </div>
@@ -1674,7 +1674,7 @@ export function EditorDeAgente({
         extremo={
           creacionRapida && !alPublicar ? (
             <Button asChild variant="outline" size="sm">
-              <Link href={`/agentes/${agente.id}`}>Terminar después</Link>
+              <Link href={`/agents/${agente.id}`}>Terminar después</Link>
             </Button>
           ) : undefined
         }
@@ -1709,7 +1709,7 @@ export function EditorDeAgente({
         }
         principal={
           alPublicar
-            ? { texto: `Ir a la ficha de ${nombreVisible || "tu agente"}`, onClick: () => router.push(`/agentes/${agente.id}`) }
+            ? { texto: `Ir a la ficha de ${nombreVisible || "tu agente"}`, onClick: () => router.push(`/agents/${agente.id}`) }
             : ultimo && enBienvenida
             ? {
                 // La prueba por la conexión de pruebas es lo que deja terminar (`finalizar`).
@@ -1779,7 +1779,7 @@ export function EditorDeAgente({
           {creando && (
             <p className="text-sm text-body">
               Tu agente quedó creado. Actívalo en una conexión para que tus clientes hablen con él, o{" "}
-              <Link href={`/agentes/${agente.id}`} className="text-link underline-offset-2 hover:underline">
+              <Link href={`/agents/${agente.id}`} className="text-link underline-offset-2 hover:underline">
                 ve a su ficha
               </Link>
               .

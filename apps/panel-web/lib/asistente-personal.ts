@@ -51,7 +51,7 @@ export function motivoNoElegible(
   return {
     texto:
       "Es una conexión pública: cualquiera podría escribirle a tu asistente personal.",
-    href: `/conexiones/${d.connection_id}/acceso`,
+    href: `/connections/${d.connection_id}/access`,
     enlace: "Restringir en Acceso",
   };
 }

@@ -64,7 +64,7 @@ describe("anular un referido", () => {
     fireEvent.click(screen.getByRole("button", { name: "Anular referido" }));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`/api/platform/referidos/${ID}/anular`);
+    expect(url).toBe(`/api/platform/referrals/${ID}/void`);
     expect(JSON.parse(String(init.body))).toEqual({ motivo: "Cuenta duplicada" });
   });
 
@@ -90,7 +90,7 @@ describe("interruptor del programa", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apagar" }));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("/api/platform/referidos/programa/apagar");
+    expect(url).toBe("/api/platform/referrals/program/apagar");
     expect(JSON.parse(String(init.body))).toEqual({ motivo: "Pausa por revisión" });
   });
 
@@ -120,7 +120,7 @@ describe("formulario del programa", () => {
     fireEvent.click(guardar);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("/api/platform/referidos/programa");
+    expect(url).toBe("/api/platform/referrals/program");
     expect(init.method).toBe("PUT");
     expect(JSON.parse(String(init.body))).toEqual({ espera_dias: 20 });
     await waitFor(() => expect(refresh).toHaveBeenCalled());

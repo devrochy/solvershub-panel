@@ -123,7 +123,7 @@ export function PasoVoz({
         <p className="text-sm font-medium text-headline">La voz de tu negocio</p>
         <p className="text-sm text-body">
           {vozDelNegocio ?? "No pudimos leer la voz de tu negocio."}{" "}
-          <Link href="/configuracion?seccion=voz" className="text-link underline-offset-2 hover:underline">
+          <Link href="/settings?seccion=voz" className="text-link underline-offset-2 hover:underline">
             Cambiar en Configuración
           </Link>
         </p>
@@ -199,7 +199,7 @@ export function PasoReglas({
       </dl>
       <p className="text-sm text-text-soft">
         Tu agente responde las 24 horas; el horario le dice cuándo te pueden atender.{" "}
-        <Link href="/configuracion?seccion=horario" className="text-link underline-offset-2 hover:underline">
+        <Link href="/settings?seccion=horario" className="text-link underline-offset-2 hover:underline">
           Cambiar en Configuración
         </Link>
       </p>
@@ -487,7 +487,7 @@ function SeccionConocimiento({
           <p id="conocimiento-ayuda" className="text-sm text-text-soft">
             Busca en tus preguntas frecuentes, catálogos y políticas antes de responder, y cita de dónde sale el dato.
             Los documentos se suben en{" "}
-            <Link href={`/agentes/${agenteId}?tab=sabe`} className="text-link underline underline-offset-2">
+            <Link href={`/agents/${agenteId}?tab=sabe`} className="text-link underline underline-offset-2">
               Lo que sabe › Conocimiento
             </Link>
             .
@@ -593,7 +593,7 @@ export function PasoPublicar({
         <p className="text-sm text-body">
           {modelo.origen === "negocio" ? "Usa el modelo de tu negocio: " : "Usa el modelo fijado para este agente: "}
           <span className="font-medium text-headline">{modelo.nombre}</span>.{" "}
-          <Link href="/configuracion" className="text-link underline-offset-2 hover:underline">
+          <Link href="/settings" className="text-link underline-offset-2 hover:underline">
             Cambiar en Configuración
           </Link>
         </p>

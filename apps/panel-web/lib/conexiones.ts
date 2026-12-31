@@ -104,17 +104,17 @@ export type DestinoAlta =
   | { tipo: "externo"; href: string };
 
 /** Alta de una cuenta de Google Calendar: vuelve a la Agenda con sus agendas abiertas (HU-CAL-08). */
-export const ALTA_GOOGLE_CALENDAR = `/api/calendar/oauth?next=${encodeURIComponent("/calendario?ajustes=agendas")}`;
+export const ALTA_GOOGLE_CALENDAR = `/api/calendar/oauth?next=${encodeURIComponent("/calendar?ajustes=agendas")}`;
 
 /** Flujo de alta del panel nuevo por tipo (los manuales con formulario no necesitan ruta). */
 export const RUTA_DE_ALTA: Record<string, string> = {
-  whatsapp_meta: "/conexiones/whatsapp",
-  whatsapp_waweb: "/conexiones/waweb",
-  messenger_meta: "/conexiones/messenger",
-  instagram_meta: "/conexiones/instagram",
-  webchat: "/conexiones/chat-web",
+  whatsapp_meta: "/connections/whatsapp",
+  whatsapp_waweb: "/connections/waweb",
+  messenger_meta: "/connections/messenger",
+  instagram_meta: "/connections/instagram",
+  webchat: "/connections/web-chat",
   // Cuentas Wompi del negocio (ADR-0190): no es un canal, es la pantalla donde se guardan las llaves.
-  wompi_payments: "/configuracion?seccion=pagos",
+  wompi_payments: "/settings?seccion=pagos",
 };
 
 export function destinoDeAlta(type: {

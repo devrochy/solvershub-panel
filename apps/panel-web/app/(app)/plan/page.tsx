@@ -244,7 +244,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
             {agentes.map((a) => (
               <li key={a.agentId ?? "otros"} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-4 border-b border-border-soft px-4 py-3 last:border-b-0 max-sm:grid-cols-[minmax(0,1fr)_auto]">
                 {a.agentId ? (
-                  <Link href={`/agentes/${a.agentId}`} className="truncate font-medium text-headline hover:underline">
+                  <Link href={`/agents/${a.agentId}`} className="truncate font-medium text-headline hover:underline">
                     {a.nombre}
                   </Link>
                 ) : (
@@ -316,7 +316,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       {esMaster && (
         <p className="text-xs text-text-soft">
           Equipo de SolversHub: los costos en dólares de este negocio (IA y WhatsApp) están en{" "}
-          <Link href="/costos" className="text-link hover:underline">
+          <Link href="/costs" className="text-link hover:underline">
             Costos técnicos
           </Link>
           .

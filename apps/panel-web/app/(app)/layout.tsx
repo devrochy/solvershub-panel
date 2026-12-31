@@ -47,7 +47,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!res.ok) {
     // Negocio suspendido (403 `tenant_suspended`) o cuenta desactivada (401): la sesión ya no
     // vale; se cierra en el navegador (cookies) y se vuelve a /login.
-    if (res.status === 401 || res.code === "tenant_suspended") redirect("/api/session/cerrar");
+    if (res.status === 401 || res.code === "tenant_suspended") redirect("/api/session/close");
     // El negocio guardado ya no es de esta cuenta (se desvinculó): se olvida y se vuelve a
     // entrar con el que la API elija, en vez de rebotar a /login en bucle.
     if (res.status === 403 && store.get(TENANT_COOKIE)?.value) redirect("/api/tenant/reset");
@@ -67,7 +67,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // consulta es el dueño) o si falta terminarlo (aviso permanente). Si la consulta falla, no se muestra nada.
   const primerUso = me.tenant ? await apiFetch<PrimerosPasos>("/admin/onboarding") : null;
   const recorrido = primerUso?.ok ? primerUso.data.recorrido : null;
-  if (recorrido?.abrir) redirect("/bienvenida");
+  if (recorrido?.abrir) redirect("/welcome");
   const puedeTerminarPrimerUso = me.tenant?.role === "owner" || me.role === "master";
   // Packs habilitados del tenant para el gating del menú (ADR-0019). Si la
   // consulta falla, no se bloquea nada (el menú se comporta como antes).

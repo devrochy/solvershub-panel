@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-import { AvisoDatosCard } from "@/app/(app)/configuracion/_components/aviso-datos-card";
-import { IdentityForm } from "@/app/(app)/configuracion/_components/identity-form";
+import { AvisoDatosCard } from "@/app/(app)/settings/_components/aviso-datos-card";
+import { IdentityForm } from "@/app/(app)/settings/_components/identity-form";
 import { NivelDeIa } from "@/components/domain/agentes/nivel-de-ia";
 import { CuentasWompi } from "@/components/domain/pagos/cuentas-wompi";
 import { TiposDePagoDelNegocio } from "@/components/domain/pagos/tipos-de-pago";
@@ -33,7 +33,7 @@ type Datos =
 /** Pide a `/api/ajustes/{ajuste}` solo los datos de ese ajuste. */
 export async function cargarAjuste(ajuste: Exclude<Ajuste, "nivel-ia">, agenteId?: string): Promise<Datos> {
   const consulta = agenteId ? `?agente=${encodeURIComponent(agenteId)}` : "";
-  const res = await fetch(`/api/ajustes/${ajuste}${consulta}`, { cache: "no-store" });
+  const res = await fetch(`/api/business-settings/${ajuste}${consulta}`, { cache: "no-store" });
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: string };
   if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : "No pudimos cargar este ajuste.");
   return { ...json, ajuste } as unknown as Datos;

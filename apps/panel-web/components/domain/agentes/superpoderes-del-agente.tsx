@@ -124,7 +124,7 @@ export function SuperpoderesDelAgente({
           )}
           {puedeEditar && sinPublicar && !pendiente && (
             <Button asChild variant="accent">
-              <Link href={`/agentes/${agente.id}/personalizar?paso=publicar`}>Publicar cambios</Link>
+              <Link href={`/agents/${agente.id}/customize?paso=publicar`}>Publicar cambios</Link>
             </Button>
           )}
         </div>

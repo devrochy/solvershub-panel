@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <TarjetaDeAcceso titulo="Inicia sesión">
       <LoginForm destino={destino} />
       <Link
-        href="/recuperar"
+        href="/recover"
         className="mt-6 block text-center text-sm font-medium text-link underline-offset-4 hover:underline"
       >
         ¿Olvidaste tu contraseña?

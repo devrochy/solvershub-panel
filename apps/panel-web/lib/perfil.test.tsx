@@ -2,14 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { PerfilForm } from "@/app/(app)/perfil/_components/perfil-form";
+import { PerfilForm } from "@/app/(app)/profile/_components/perfil-form";
 import type { Me } from "@/lib/api/types";
 import { me as meBase } from "@/lib/testing/fixtures";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/perfil",
+  usePathname: () => "/profile",
 }));
 
 const fetchMock = vi.fn();
@@ -49,7 +49,7 @@ describe("perfil propio", () => {
 
     await waitFor(() => {
       const llamada = fetchMock.mock.calls.find(
-        ([url, init]) => String(url).includes("/api/perfil") && init?.method === "PATCH",
+        ([url, init]) => String(url).includes("/api/profile") && init?.method === "PATCH",
       );
       expect(llamada).toBeTruthy();
       const body = JSON.parse(String(llamada?.[1]?.body));
@@ -76,7 +76,7 @@ describe("perfil propio", () => {
 
     await waitFor(() => {
       const llamada = fetchMock.mock.calls.find(
-        ([url, init]) => String(url).includes("/api/perfil/password") && init?.method === "POST",
+        ([url, init]) => String(url).includes("/api/profile/password") && init?.method === "POST",
       );
       expect(llamada).toBeTruthy();
       const body = JSON.parse(String(llamada?.[1]?.body));
@@ -89,7 +89,7 @@ describe("Acceso en el perfil (ACP-05)", () => {
   it("«Tus equipos» lleva a Seguridad solo a quien puede verla", () => {
     const dueno = { ...ME, role: "admin", tenant: { ...ME.tenant!, role: "owner" }, permissions: {} } as Me;
     const { unmount } = render(<PerfilForm me={dueno} />);
-    expect(screen.getByRole("link", { name: "Ver en Seguridad" }).getAttribute("href")).toBe("/seguridad");
+    expect(screen.getByRole("link", { name: "Ver en Seguridad" }).getAttribute("href")).toBe("/security");
     unmount();
     const colaborador = { ...ME, role: "admin", tenant: { ...ME.tenant!, role: "colaborador" }, permissions: { conversations: "write" } } as Me;
     render(<PerfilForm me={colaborador} />);

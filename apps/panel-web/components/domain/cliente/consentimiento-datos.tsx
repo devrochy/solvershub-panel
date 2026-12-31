@@ -38,7 +38,7 @@ export function ConsentimientoDatosDelCliente({
   const accion = useAction({ refresh: false });
 
   const cargar = useCallback(async () => {
-    const res = await fetch(`/api/leads/${leadId}/consentimiento-datos`);
+    const res = await fetch(`/api/leads/${leadId}/data-consent`);
     if (res.ok) setDatos((await res.json()) as ConsentimientoDatos);
   }, [leadId]);
 
@@ -57,7 +57,7 @@ export function ConsentimientoDatosDelCliente({
     });
     if (!ok) return;
     const hecho = await accion.run(async () => {
-      const res = await fetch(`/api/leads/${leadId}/consentimiento-datos/revocar`, { method: "POST" });
+      const res = await fetch(`/api/leads/${leadId}/data-consent/revoke`, { method: "POST" });
       const json = (await res.json().catch(() => ({}))) as { error?: string; datos_retirados?: string[] };
       if (res.ok) setRetirados(json.datos_retirados ?? []);
       return {

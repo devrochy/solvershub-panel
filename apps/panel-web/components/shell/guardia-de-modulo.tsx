@@ -111,7 +111,7 @@ function ModuloBloqueado({
           </Button>
         ) : (
           <Button asChild variant="accent">
-            <Link href="/agentes">Ir a Agentes</Link>
+            <Link href="/agents">Ir a Agentes</Link>
           </Button>
         )}
         <Button asChild variant="outline">

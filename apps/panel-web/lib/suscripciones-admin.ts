@@ -11,7 +11,7 @@ import type { PagoConfirmadoOut, PlanOut, SuscripcionDetalle } from "@/lib/api/t
 import { formatDate, formatMoney } from "@/lib/format";
 import { diaEnPalabras } from "@/lib/plataforma";
 
-export const RUTA = "/suscripciones";
+export const RUTA = "/subscriptions";
 
 // ----------------------------------------------------------------------------- filtros
 export type FiltrosSuscripciones = {

@@ -3,13 +3,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 // `pure`: sin el cleanup automático tras cada `it`, para renderizar el catálogo una sola vez.
 import { cleanup, render } from "@testing-library/react/pure";
 
-import { Catalogo, GRUPOS } from "@/app/(dev)/catalogo/_components/catalogo";
+import { Catalogo, GRUPOS } from "@/app/(dev)/catalog/_components/catalogo";
 import { violacionesGraves } from "@/lib/testing/axe";
 
 // El catálogo muestra `ErrorDeCarga`, cuyo «Reintentar» usa el router.
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
-  usePathname: () => "/catalogo",
+  usePathname: () => "/catalog",
   useSearchParams: () => new URLSearchParams(),
 }));
 

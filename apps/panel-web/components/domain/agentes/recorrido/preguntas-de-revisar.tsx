@@ -213,7 +213,7 @@ export function preguntasDeRevisar({
           {sinRestringida && !destinosError && (
             <div role="status" className="flex flex-col gap-1 rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
               <p>{TEXTO_SIN_CONEXION_RESTRINGIDA}</p>
-              <Link href="/conexiones" className="font-medium underline underline-offset-2">
+              <Link href="/connections" className="font-medium underline underline-offset-2">
                 Ir a Conexiones
               </Link>
             </div>
@@ -285,7 +285,7 @@ export function preguntasDeRevisar({
                 titulo="WhatsApp"
                 descripcion="Aún no hay un número conectado."
                 control={
-                  <Link href="/conexiones" className="shrink-0 text-sm font-medium text-link underline-offset-2 hover:underline">
+                  <Link href="/connections" className="shrink-0 text-sm font-medium text-link underline-offset-2 hover:underline">
                     Conectar en Conexiones
                   </Link>
                 }

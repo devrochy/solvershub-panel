@@ -30,7 +30,7 @@ export function TarjetaDeCodigo({ codigo, enlace, programaActivo }: { codigo: st
     if (!ok) return;
     clave.current ??= crypto.randomUUID();
     await run(async () => {
-      const res = await fetch("/api/referidos/mi-codigo/regenerar", { method: "POST", headers: { "Idempotency-Key": clave.current as string } }).catch(() => null);
+      const res = await fetch("/api/referrals/my-code/regenerate", { method: "POST", headers: { "Idempotency-Key": clave.current as string } }).catch(() => null);
       if (!res) return { ok: false, error: "No se pudo contactar el servidor." };
       if (res.ok) {
         clave.current = null;

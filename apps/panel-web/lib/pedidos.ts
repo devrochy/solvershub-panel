@@ -91,5 +91,5 @@ export function hrefPedidos(sp: FiltrosPedidos, page = 1): string {
   if (vista) qs.set("vista", vista);
   if (pedido) qs.set("pedido", pedido);
   if (page > 1) qs.set("page", String(page));
-  return `/comercio/pedidos${qs.size ? `?${qs.toString()}` : ""}`;
+  return `/commerce/orders${qs.size ? `?${qs.toString()}` : ""}`;
 }

@@ -29,8 +29,8 @@ async function entrar(destino?: string) {
 
 describe("LoginForm: a dónde se va al entrar", () => {
   it("vuelve a la página de la Wiki que se pedía", async () => {
-    await entrar("/ayuda/02-guia-de-usuario/01-interfaz-y-navegacion");
-    expect(replace).toHaveBeenCalledWith("/ayuda/02-guia-de-usuario/01-interfaz-y-navegacion");
+    await entrar("/help/02-guia-de-usuario/01-interfaz-y-navegacion");
+    expect(replace).toHaveBeenCalledWith("/help/02-guia-de-usuario/01-interfaz-y-navegacion");
   });
 
   it("sin destino va al Resumen", async () => {

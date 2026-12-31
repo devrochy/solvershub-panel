@@ -41,7 +41,7 @@ export function OpcionesDirectasSection({
       tenantId={tenantId}
       negocio={negocio}
       enfocar={enfocar}
-      url={`/api/platform/tenants/${tenantId}/opciones-directas`}
+      url={`/api/platform/tenants/${tenantId}/direct-options`}
       textos={TEXTOS}
     />
   );

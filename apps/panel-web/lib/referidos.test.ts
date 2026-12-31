@@ -63,8 +63,8 @@ describe("referidos del owner", () => {
   });
 
   it("cambiar el filtro vuelve a la primera página", () => {
-    expect(enlaceDeReferidos({ estado: "otorgado", cursor: "c1" }, { estado: "en_espera" })).toBe("/referidos?estado=en_espera");
-    expect(enlaceDeReferidos({ estado: "otorgado", cursor: "c1" }, { cursor: "c2" })).toBe("/referidos?estado=otorgado&cursor=c2");
-    expect(enlaceDeReferidos({ estado: "otorgado" }, { estado: undefined })).toBe("/referidos");
+    expect(enlaceDeReferidos({ estado: "otorgado", cursor: "c1" }, { estado: "en_espera" })).toBe("/referrals?estado=en_espera");
+    expect(enlaceDeReferidos({ estado: "otorgado", cursor: "c1" }, { cursor: "c2" })).toBe("/referrals?estado=otorgado&cursor=c2");
+    expect(enlaceDeReferidos({ estado: "otorgado" }, { estado: undefined })).toBe("/referrals");
   });
 });

@@ -49,7 +49,7 @@ export function ConsentimientoDelCliente({
   const accion = useAction({ refresh: false });
 
   const cargar = useCallback(async () => {
-    const res = await fetch(`/api/leads/${leadId}/consentimiento`);
+    const res = await fetch(`/api/leads/${leadId}/consent`);
     if (res.ok) setDatos((await res.json()) as Consentimiento);
   }, [leadId]);
 
@@ -60,7 +60,7 @@ export function ConsentimientoDelCliente({
 
   async function guardar(estado: "otorgado" | "revocado") {
     const ok = await accion.run(async () => {
-      const res = await fetch(`/api/leads/${leadId}/consentimiento`, {
+      const res = await fetch(`/api/leads/${leadId}/consent`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ estado, como: estado === "revocado" ? "otro" : como, evidencia }),

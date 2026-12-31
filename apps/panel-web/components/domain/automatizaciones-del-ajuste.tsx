@@ -3,7 +3,7 @@
 import { ChevronRight, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { ListaAutomatizaciones } from "@/app/(app)/configuracion/automatizaciones/_components/lista";
+import { ListaAutomatizaciones } from "@/app/(app)/settings/automations/_components/lista";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import type { AutomatizacionesResponse } from "@/lib/api/types";
@@ -38,7 +38,7 @@ export function AutomatizacionesDelAjuste({
     let vigente = true;
     void (async () => {
       try {
-        const res = await fetch(`/api/automatizaciones?modulo=${encodeURIComponent(ajuste)}`, { cache: "no-store" });
+        const res = await fetch(`/api/automations?modulo=${encodeURIComponent(ajuste)}`, { cache: "no-store" });
         if (!res?.ok) return;
         const cuerpo = (await res.json()) as AutomatizacionesResponse;
         if (vigente && Array.isArray(cuerpo?.items) && cuerpo.resumen) setDatos(cuerpo);

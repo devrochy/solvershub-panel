@@ -37,7 +37,7 @@ export function AvisosPorCanalSection({
     <BanderaDeNegocioSection
       tenantId={tenantId}
       negocio={negocio}
-      url={`/api/platform/tenants/${tenantId}/avisos-por-canal`}
+      url={`/api/platform/tenants/${tenantId}/channel-notices`}
       textos={TEXTOS}
     />
   );

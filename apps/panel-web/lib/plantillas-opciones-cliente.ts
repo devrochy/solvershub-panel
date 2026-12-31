@@ -21,7 +21,7 @@ import { leerError, type ErrorDeApi } from "@/lib/plantillas-opciones";
 
 export type Resultado<T> = { ok: true; status: number; data: T } | ({ ok: false } & ErrorDeApi);
 
-const BASE = "/api/plantillas-opciones";
+const BASE = "/api/option-templates";
 
 /** Llamada al BFF con el resultado ya normalizado; la usan también otros clientes de la misma API (playground). */
 export async function pedir<T>(metodo: "GET" | "POST" | "PUT" | "DELETE", url: string, cuerpo?: unknown, senal?: AbortSignal): Promise<Resultado<T>> {

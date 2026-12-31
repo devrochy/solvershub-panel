@@ -34,7 +34,7 @@ export function TeEsperan({
           {total > 0 && <Contador valor={total} tono="alerta" etiqueta={total === 1 ? "1 persona" : `${total} personas`} />}
         </div>
         {total > 0 && (
-          <Link href="/escalaciones?estado=pendiente" className="text-sm text-link hover:underline">
+          <Link href="/escalations?estado=pendiente" className="text-sm text-link hover:underline">
             Ver todas
           </Link>
         )}
@@ -49,7 +49,7 @@ export function TeEsperan({
               return (
                 <li key={esc.conversation_id}>
                   <Link
-                    href={`/conversaciones?c=${esc.conversation_id}`}
+                    href={`/conversations?c=${esc.conversation_id}`}
                     className="-mx-2 flex min-h-11 items-center gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-hover"
                   >
                     {esc.customer_name ? (

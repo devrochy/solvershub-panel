@@ -78,7 +78,7 @@ export function ConexionesDelAgente({
         <ul className="flex flex-col gap-1 text-sm" aria-label={`Conexiones de ${nombre}`}>
           {respaldo.map((c) => (
             <li key={c.id}>
-              <Link href={`/conexiones/${c.id}`} className="text-link hover:underline">
+              <Link href={`/connections/${c.id}`} className="text-link hover:underline">
                 {c.label}
               </Link>
             </li>
@@ -105,14 +105,14 @@ export function ConexionesDelAgente({
             columns={columnas}
             rows={filas}
             getRowKey={(f) => f.id}
-            getRowHref={(f) => `/conexiones/${f.id}`}
+            getRowHref={(f) => `/connections/${f.id}`}
             getRowLabel={(f) => `Abrir la conexión ${f.label}`}
             caption={`Conexiones donde atiende ${nombre}`}
             filaCelular={(f) => ({
               titulo: f.label,
               detalle: `${f.tipo} · ${cuandoAtiende(f)}`,
               fin: <Estado fila={f} />,
-              href: `/conexiones/${f.id}`,
+              href: `/connections/${f.id}`,
             })}
           />
         )

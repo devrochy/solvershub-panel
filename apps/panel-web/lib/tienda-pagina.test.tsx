@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import PaginaTienda from "@/app/(app)/comercio/tienda/page";
+import PaginaTienda from "@/app/(app)/commerce/store/page";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { violacionesGraves } from "@/lib/testing/axe";
 import { RESPUESTAS } from "@/lib/testing/fixtures";
@@ -27,7 +27,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/comercio/tienda",
+  usePathname: () => "/commerce/store",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: () => {

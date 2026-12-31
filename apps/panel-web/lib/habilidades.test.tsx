@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { PluginActions } from "@/app/(app)/habilidades/_components/plugin-actions";
+import { PluginActions } from "@/app/(app)/skills/_components/plugin-actions";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { getToasts, resetToasts } from "@/lib/toast-store";
 
@@ -44,7 +44,7 @@ describe("acciones de una habilidad", () => {
   it("sin habilitar explica que se instala en el agente y enlaza a Agentes", () => {
     montar(false, false);
     expect(screen.getByText(/Se instala en el agente que la usa/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Ir a Agentes" }).getAttribute("href")).toBe("/agentes");
+    expect(screen.getByRole("link", { name: "Ir a Agentes" }).getAttribute("href")).toBe("/agents");
   });
 
   it("habilitada y sana no muestra nada", () => {

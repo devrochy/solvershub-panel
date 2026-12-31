@@ -60,7 +60,7 @@ export const MIMES_DE_ADJUNTO = new Set(["image/png", "image/jpeg", "image/webp"
 
 /** Adjunto servido por el BFF desde el mismo origen (la URL firmada del backend no sale al navegador). */
 export function urlDeAdjunto(reporteId: string, adjuntoId: string): string {
-  return `/api/platform/feedback/reports/${reporteId}/adjuntos/${adjuntoId}`;
+  return `/api/platform/feedback/reports/${reporteId}/attachments/${adjuntoId}`;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -93,7 +93,7 @@ export function enlaceDeBandeja(sp: FiltrosDeBandeja, cambio: Partial<FiltrosDeB
     const v = todo[clave];
     if (v) qs.set(clave, v);
   }
-  return `/plataforma/feedback${qs.size ? `?${qs.toString()}` : ""}`;
+  return `/platform/feedback${qs.size ? `?${qs.toString()}` : ""}`;
 }
 
 // ------------------------------------------------------------------------------- cuerpos del BFF

@@ -35,7 +35,7 @@ export function InterruptorDelPrograma({ activo }: { activo: boolean }) {
     }
     setEnviando(true);
     setError(null);
-    const res = await fetch(`/api/platform/referidos/programa/${accion}`, {
+    const res = await fetch(`/api/platform/referrals/program/${accion}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ motivo: motivo.trim() }),

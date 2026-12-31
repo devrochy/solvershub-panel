@@ -41,7 +41,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/conversaciones",
+  usePathname: () => "/conversations",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(),
@@ -209,7 +209,7 @@ describe("botón «Exportar conversaciones»", () => {
 });
 
 async function renderBandeja(searchParams: Record<string, string>) {
-  const { default: Pagina } = await import("@/app/(app)/conversaciones/page");
+  const { default: Pagina } = await import("@/app/(app)/conversations/page");
   const arbol = await resolverServidor(await Pagina({ searchParams: Promise.resolve(searchParams) }));
   return render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }
