@@ -9,9 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ENTREGAS, POLITICAS, type Config, type Entrega } from "@/lib/tienda";
+import { esDeLaIA } from "@/lib/tienda-ia";
 import { t } from "@/lib/i18n";
 
-export function Ajustes({ config, cambiar, errores, chatSinAbrir, direccion }: ParteProps & {
+export function Ajustes({ config, cambiar, errores, textosIA, chatSinAbrir, direccion }: ParteProps & {
   /** El asistente está publicado y encendido, pero el chat web del negocio no responde. */
   chatSinAbrir: boolean;
   direccion: ReactNode;
@@ -20,6 +21,7 @@ export function Ajustes({ config, cambiar, errores, chatSinAbrir, direccion }: P
   // Sin configurar se ofrecen las dos, y siempre queda al menos una.
   const entregas = config.compra?.entregas ?? ENTREGAS.map((e) => e.clave);
   const ponerAsistente = (a: Partial<NonNullable<Config["asistente"]>>) => cambiar({ ...config, asistente: { ...asistente, ...a } });
+  const ponerBuscadores = (b: Partial<NonNullable<Config["buscadores"]>>) => cambiar({ ...config, buscadores: { ...config.buscadores, ...b } });
   const ponerEntrega = (clave: Entrega, si: boolean) =>
     cambiar({ ...config, compra: { ...config.compra, entregas: ENTREGAS.map((e) => e.clave).filter((e) => (e === clave ? si : entregas.includes(e))) } });
 
@@ -47,6 +49,20 @@ export function Ajustes({ config, cambiar, errores, chatSinAbrir, direccion }: P
           {POLITICAS.map(({ clave, nombre, ayuda }) => (
             <Field key={clave} label={nombre} htmlFor={`t-${clave}`} help={ayuda} error={errores[`politicas.${clave}`]}>
               <Textarea id={`t-${clave}`} maxLength={5000} value={config.politicas?.[clave] ?? ""} onChange={(e) => cambiar({ ...config, politicas: { ...config.politicas, [clave]: e.target.value } })} />
+            </Field>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle as="h2">{t("Search engines")}</CardTitle>
+          <CardDescription>{t("How your store appears in Google and when you share its link. Empty uses your name and slogan.")}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {([["titulo", t("Title"), 60], ["descripcion", t("Description"), 160]] as const).map(([clave, nombre, max]) => (
+            <Field key={clave} label={nombre} htmlFor={`t-buscadores-${clave}`} help={esDeLaIA(textosIA, `buscadores.${clave}`, config.buscadores?.[clave]) ? t("Suggested by AI.") : undefined} error={errores[`buscadores.${clave}`]}>
+              <Input id={`t-buscadores-${clave}`} maxLength={max} value={config.buscadores?.[clave] ?? ""} onChange={(e) => ponerBuscadores({ [clave]: e.target.value })} />
             </Field>
           ))}
         </CardContent>

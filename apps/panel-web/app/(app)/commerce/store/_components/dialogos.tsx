@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { CampoDireccion } from "@/app/(app)/commerce/store/_components/direccion";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { Tienda } from "@/lib/tienda";
 import { t } from "@/lib/i18n";
@@ -14,10 +15,14 @@ type Comun = { tienda: Tienda; pendiente: boolean; alCerrar: () => void };
 export function DialogoPublicar({ tienda, pendiente, alCerrar, marca, alVerPrevia, alPublicar }: Comun & {
   marca: string;
   alVerPrevia: () => void;
-  alPublicar: (direccion?: string) => void;
+  alPublicar: (direccion: string | undefined, confirmo: boolean) => void;
 }) {
   const primera = !tienda.subdominio;
   const [direccion, setDireccion] = useState<string | null>(null);
+  const [confirmo, setConfirmo] = useState(false);
+  // Lo que escribió la IA se publica solo después de verlo y de aceptarlo (HU-TDA-14).
+  const faltaVer = !!tienda.draft?.falta_ver;
+  const faltaAceptar = !!tienda.draft?.falta_aceptar;
   return (
     <Dialog open onOpenChange={(si) => !si && alCerrar()}>
       <DialogContent
@@ -35,9 +40,15 @@ export function DialogoPublicar({ tienda, pendiente, alCerrar, marca, alVerPrevi
               <p className="text-sm text-body">{t("This address is reserved for your business. You can change it and the previous one will keep leading to your store.")}</p>
             </>
           )}
+          {(faltaVer || faltaAceptar) && (
+            <div className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
+              <p role="status" className="text-sm text-body">{faltaVer ? t("Part of this store was written by the AI. Open the preview to see how it looks before publishing.") : t("Part of this store was written by the AI. You've already seen it in the preview.")}</p>
+              {faltaAceptar && <Checkbox id="t-confirmo" label={t("I reviewed the store and I can use this brand")} checked={confirmo} onCheckedChange={setConfirmo} />}
+            </div>
+          )}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={alVerPrevia}>{t("Preview")}</Button>
-            <Button type="button" variant="accent" loading={pendiente} disabled={primera && !direccion} onClick={() => alPublicar(direccion ?? undefined)}>{t("Publish")}</Button>
+            <Button type="button" variant={faltaVer ? "accent" : "outline"} onClick={alVerPrevia}>{t("Preview")}</Button>
+            <Button type="button" variant={faltaVer ? "outline" : "accent"} loading={pendiente} disabled={(primera && !direccion) || faltaVer || (faltaAceptar && !confirmo)} onClick={() => alPublicar(direccion ?? undefined, faltaAceptar && confirmo)}>{t("Publish")}</Button>
           </div>
         </div>
       </DialogContent>

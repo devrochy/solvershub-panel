@@ -10005,6 +10005,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/tienda/generaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Generaciones
+         * @description Costo, saldo, cuántas quedan hoy y en qué va la última. Con una en marcha se consulta por su id.
+         */
+        get: operations["ver_generaciones_api_v1_pack_commerce_tienda_generaciones_get"];
+        put?: never;
+        /**
+         * Generar Tienda
+         * @description Pide dos propuestas a la IA. No cambia el borrador ni lo publicado.
+         */
+        post: operations["generar_tienda_api_v1_pack_commerce_tienda_generaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/generaciones/{generacion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Generacion */
+        get: operations["ver_generacion_api_v1_pack_commerce_tienda_generaciones__generacion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/generaciones/{generacion_id}/elegir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Elegir Propuesta
+         * @description Pone una propuesta en el borrador. Conserva lo que es del dueño; lo publicado no cambia.
+         */
+        post: operations["elegir_propuesta_api_v1_pack_commerce_tienda_generaciones__generacion_id__elegir_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/generaciones/{generacion_id}/volver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Volver A Lo Anterior
+         * @description Deja el borrador como estaba antes de elegir la propuesta.
+         */
+        post: operations["volver_a_lo_anterior_api_v1_pack_commerce_tienda_generaciones__generacion_id__volver_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/calendar/status": {
         parameters: {
             query?: never;
@@ -26928,6 +27009,44 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * RespuestasTienda
+         * @description Las cuatro preguntas y la marca. Son datos para la IA, no instrucciones.
+         */
+        RespuestasTienda: {
+            /**
+             * Que Vende
+             * @description Qué vende el negocio.
+             */
+            que_vende: string;
+            /**
+             * A Quien
+             * @description A quién le vende.
+             * @default
+             */
+            a_quien: string;
+            /**
+             * Estilo
+             * @enum {string}
+             */
+            estilo: "sobrio" | "alegre" | "elegante" | "natural";
+            /**
+             * Destacar
+             * @description Qué quiere que se vea primero.
+             * @default
+             */
+            destacar: string;
+            /**
+             * Logo
+             * @description Un logo subido con `POST …/tienda/logo`. Vacío: el de la tienda.
+             */
+            logo?: string | null;
+            /**
+             * Colores
+             * @description Colores de la marca, el principal primero.
+             */
+            colores?: string[];
+        };
         /** ResultOut */
         ResultOut: {
             /** Status */
@@ -28393,6 +28512,106 @@ export interface components {
             /** Lock Version */
             lock_version: number;
         };
+        /** TiendaElegirIn */
+        TiendaElegirIn: {
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Lock Version */
+            lock_version: number;
+        };
+        /** TiendaEstimadoOut */
+        TiendaEstimadoOut: {
+            /**
+             * Creditos
+             * @description Lo que cuesta cerca de una generación. Se devuelve en `confirmo_creditos`.
+             */
+            creditos: number;
+            /**
+             * Disponibles
+             * @description Créditos que quedan en el ciclo. Vacío: el plan no tiene tope.
+             */
+            disponibles: number | null;
+            /** Alcanza */
+            alcanza: boolean;
+            /**
+             * Restantes Hoy
+             * @description Cuántas se pueden pedir hoy. El tope es 5 al día.
+             */
+            restantes_hoy: number;
+        };
+        /** TiendaGeneracionOut */
+        TiendaGeneracionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "en_cola" | "corriendo" | "lista" | "fallida";
+            /**
+             * Error Code
+             * @description `proveedor` (la IA no respondió; no se cobró) · `formato` · `sin_creditos` · `sin_derecho` · `cola` · `vencida` · `interno`.
+             */
+            error_code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Creditos
+             * @description Lo que costó de verdad.
+             */
+            creditos: number | null;
+            respuestas: components["schemas"]["RespuestasTienda"] | null;
+            /** Propuestas */
+            propuestas: components["schemas"]["TiendaPropuestaOut"][];
+            /**
+             * Elegida
+             * @description El `version_id` de la propuesta que está en el borrador.
+             */
+            elegida: string | null;
+        };
+        /** TiendaGeneracionesOut */
+        TiendaGeneracionesOut: {
+            estimado: components["schemas"]["TiendaEstimadoOut"];
+            ultima: components["schemas"]["TiendaGeneracionOut"] | null;
+            /** @description La que dio el borrador actual y todavía se puede deshacer con `volver`. Puede ser la misma `ultima`. */
+            en_uso: components["schemas"]["TiendaGeneracionOut"] | null;
+            /**
+             * Que Vende
+             * @description Para prellenar la primera pregunta: la descripción del negocio.
+             */
+            que_vende: string;
+            /**
+             * Colores
+             * @description Los del logo actual, el principal primero. Vacío sin logo.
+             */
+            colores: string[];
+        };
+        /** TiendaGenerarIn */
+        TiendaGenerarIn: {
+            respuestas: components["schemas"]["RespuestasTienda"];
+            /**
+             * Clave
+             * Format: uuid
+             * @description Una por intento. Repetirla devuelve la misma generación, sin cobrar otra vez.
+             */
+            clave: string;
+            /**
+             * Confirmo Creditos
+             * @description El `estimado.creditos` que se mostró. Si cambió, 409 `estimado_cambio`.
+             */
+            confirmo_creditos: number;
+        };
         /** TiendaOut */
         TiendaOut: {
             /**
@@ -28443,6 +28662,30 @@ export interface components {
              */
             ineligible_since?: string | null;
         };
+        /** TiendaPropuestaOut */
+        TiendaPropuestaOut: {
+            /**
+             * Version Id
+             * Format: uuid
+             * @description Sirve para la vista previa y para elegirla. No se puede publicar.
+             */
+            version_id: string;
+            /** Nombre */
+            nombre: string;
+            /**
+             * Reemplazos
+             * @description Textos de la IA que afirmaban algo sin comprobar y se cambiaron por los de la plantilla, como `portada.titulo`.
+             */
+            reemplazos: string[];
+            /**
+             * Textos
+             * @description Lo que escribió la IA, con los mismos nombres de campo. El panel lo marca hasta que el dueño lo cambie.
+             */
+            textos: {
+                [key: string]: string;
+            };
+            config: components["schemas"]["ConfigTienda"];
+        };
         /** TiendaPublicarIn */
         TiendaPublicarIn: {
             /**
@@ -28458,6 +28701,12 @@ export interface components {
              * @description Dirección para la primera publicación. Sin él, sale del nombre de la marca.
              */
             subdominio?: string | null;
+            /**
+             * Confirmo Revision
+             * @description «Revisé la tienda y puedo usar esta marca». Obligatorio si la versión tiene `falta_aceptar`.
+             * @default false
+             */
+            confirmo_revision: boolean;
         };
         /** TiendaValidarIn */
         TiendaValidarIn: {
@@ -28488,6 +28737,18 @@ export interface components {
             created_at: string;
             /** First Published At */
             first_published_at: string | null;
+            /**
+             * Falta Ver
+             * @description Tiene contenido de la IA y nadie la abrió en la vista previa.
+             * @default false
+             */
+            falta_ver: boolean;
+            /**
+             * Falta Aceptar
+             * @description Al publicarla hay que mandar `confirmo_revision`.
+             * @default false
+             */
+            falta_aceptar: boolean;
             config: components["schemas"]["ConfigTienda"];
             /**
              * Logo Url
@@ -28520,6 +28781,18 @@ export interface components {
             created_at: string;
             /** First Published At */
             first_published_at: string | null;
+            /**
+             * Falta Ver
+             * @description Tiene contenido de la IA y nadie la abrió en la vista previa.
+             * @default false
+             */
+            falta_ver: boolean;
+            /**
+             * Falta Aceptar
+             * @description Al publicarla hay que mandar `confirmo_revision`.
+             * @default false
+             */
+            falta_aceptar: boolean;
         };
         /** TiendaVersionesOut */
         TiendaVersionesOut: {
@@ -28543,6 +28816,11 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+        };
+        /** TiendaVolverIn */
+        TiendaVolverIn: {
+            /** Lock Version */
+            lock_version: number;
         };
         /** TimelineItem */
         TimelineItem: {
@@ -31797,6 +32075,11 @@ export interface components {
              * @description Enlace firmado de vida corta, para verlo en el editor.
              */
             url: string;
+            /**
+             * Colores
+             * @description Los de la imagen, el principal primero. Vacío si no se pudieron leer.
+             */
+            colores?: string[];
         };
         /** TiendaSubdominioDisponibleOut */
         TiendaSubdominioDisponibleOut: {
@@ -54056,7 +54339,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la dirección: `subdominio_no_disponible` (`error.details.alternativas`) · `direcciones_al_tope` · `ya_tiene_direccion`. */
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la dirección: `subdominio_no_disponible` (`error.details.alternativas`) · `direcciones_al_tope` · `ya_tiene_direccion`. Con contenido de la IA: `propuesta_sin_elegir` · `falta_vista_previa` · `falta_confirmar`. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -54144,6 +54427,245 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TiendaCambioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_generaciones_api_v1_pack_commerce_tienda_generaciones_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaGeneracionesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generar_tienda_api_v1_pack_commerce_tienda_generaciones_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaGenerarIn"];
+            };
+        };
+        responses: {
+            /** @description Ya había una en marcha o se repitió la clave: es la misma y no se cobra otra vez. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaGeneracionOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la IA: `sin_tienda` · `estimado_cambio` (`error.details.estimado`) · `plan_limit_creditos` · `generacion_en_curso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `generaciones_al_tope`: ya se usaron las de hoy. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_generacion_api_v1_pack_commerce_tienda_generaciones__generacion_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                generacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaGeneracionOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    elegir_propuesta_api_v1_pack_commerce_tienda_generaciones__generacion_id__elegir_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                generacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaElegirIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    volver_a_lo_anterior_api_v1_pack_commerce_tienda_generaciones__generacion_id__volver_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                generacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaVolverIn"];
             };
         };
         responses: {

@@ -7,6 +7,7 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import { violacionesGraves } from "@/lib/testing/axe";
 import { RESPUESTAS } from "@/lib/testing/fixtures";
 import { resolverServidor } from "@/lib/testing/servidor";
+import type { Generacion, Generaciones } from "@/lib/tienda-ia";
 import { tiendaInicial, type Config, type DetalleDeVersion, type Tienda } from "@/lib/tienda";
 import { resetToasts } from "@/lib/toast-store";
 import { conTextos } from "@/lib/testing/textos";
@@ -29,7 +30,7 @@ vi.mock("next/headers", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/commerce/store",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(window.location.search),
   redirect: vi.fn(),
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
@@ -38,7 +39,7 @@ vi.mock("next/navigation", () => ({
 
 const version = (n: number, config: Config, publicada: string | null = null): DetalleDeVersion => ({
   id: `0000000${n}-1111-4111-8111-111111111111`, number: n, origin: "manual", base_version_id: null, created_by: null,
-  created_at: "2026-12-01T15:00:00Z", first_published_at: publicada, config,
+  created_at: "2026-12-01T15:00:00Z", first_published_at: publicada, falta_ver: false, falta_aceptar: false, config,
 });
 const CONFIG: Config = conTextos(() => ({
   ...tiendaInicial("Alba Café"),
@@ -61,13 +62,14 @@ const llamada = (metodo: string, ruta: string) => {
   return c && { url: String(c[0]), cuerpo: c[1]?.body ? JSON.parse(c[1].body) : undefined };
 };
 
-async function abrir(tienda: Tienda, permiso: "write" | "read" = "write") {
+async function abrir(tienda: Tienda, permiso: "write" | "read" = "write", generaciones?: Generaciones) {
   const me = RESPUESTAS["/admin/me"] as Record<string, unknown>;
   respuestas = {
     ...RESPUESTAS,
     "/admin/me": { ...me, role: "colaborador", permissions: { pack_commerce: permiso } },
     "/pack/commerce/tienda": tienda,
     "/pack/commerce/tienda/versiones": { items: [version(2, CONFIG, "2026-12-10T15:00:00Z"), version(1, CONFIG, "2026-12-02T15:00:00Z")], next_before: null },
+    ...(generaciones ? { "/pack/commerce/tienda/generaciones": generaciones } : {}),
   };
   return render(<FeedbackProviders>{await resolverServidor(await PaginaTienda())}</FeedbackProviders>);
 }
@@ -86,6 +88,7 @@ beforeAll(() => {
   };
 });
 beforeEach(() => {
+  window.history.replaceState(null, "", "/commerce/store");
   refresh.mockClear();
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
@@ -105,7 +108,7 @@ describe("Ventas › Tienda (HU-TDA-11)", () => {
   it("sin tienda, la crea con lo mínimo", async () => {
     await abrir({ ...BORRADOR, status: "sin_crear", lock_version: 0, draft: null });
     fetchMock.mockResolvedValue(json(BORRADOR));
-    fireEvent.click(boton("Crear mi tienda"));
+    fireEvent.click(boton("Empezar con la plantilla"));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     const { cuerpo } = llamada("PUT", "/borrador")!;
     expect(cuerpo.lock_version).toBe(0);
@@ -246,6 +249,15 @@ describe("Ventas › Tienda (HU-TDA-11)", () => {
     expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
   });
 
+  it("los textos para buscadores se editan y, en blanco, viajan vacíos", async () => {
+    await abrir({ ...PUBLICADA, published: version(2, { ...CONFIG, buscadores: { titulo: "Café", descripcion: "Rico" } }) });
+    parte("Ajustes");
+    fireEvent.change(screen.getByLabelText("Descripción"), { target: { value: " " } });
+    fetchMock.mockResolvedValue(json(PUBLICADA));
+    fireEvent.click(boton("Guardar"));
+    await waitFor(() => expect(llamada("PUT", "/borrador")!.cuerpo.config.buscadores).toEqual({ titulo: "Café", descripcion: null }));
+  });
+
   it("sin problemas graves de accesibilidad en cada parte", async () => {
     const { container } = await abrir(PUBLICADA);
     for (const p of ["Marca", "Secciones", "Ajustes", "Anteriores"]) {
@@ -253,4 +265,170 @@ describe("Ventas › Tienda (HU-TDA-11)", () => {
       expect(await violacionesGraves(container)).toEqual([]);
     }
   }, 20_000);
+});
+
+describe("Crear la tienda con IA (HU-TDA-14)", () => {
+  const G = "aaaaaaaa-1111-4111-8111-111111111111";
+  const DE_LA_IA: Config = { ...CONFIG, marca: { nombre: "Alba Café", eslogan: "Café para madrugar" }, bloques: [{ tipo: "portada", visible: true, titulo: "Café recién tostado" }, CONFIG.bloques[1]] };
+  const propuesta = (n: number, nombre: string, reemplazos: string[] = []) => ({
+    version_id: version(n, CONFIG).id, nombre, reemplazos, textos: { eslogan: "Café para madrugar", "portada.titulo": "Café recién tostado" }, config: DE_LA_IA,
+  });
+  const LISTA: Generacion = {
+    id: G, status: "lista", error_code: null, created_at: "2026-12-31T15:00:00Z", finished_at: "2026-12-31T15:01:00Z", creditos: 1.8, elegida: null,
+    respuestas: { que_vende: "Café", a_quien: "", estilo: "natural", destacar: "", logo: null, colores: ["#6b3f1d"] },
+    propuestas: [propuesta(7, "Cálida", ["portada.texto", "algo_nuevo"]), propuesta(8, "Nocturna")],
+  };
+  const EN_COLA: Generacion = { ...LISTA, status: "en_cola", finished_at: null, creditos: null, propuestas: [] };
+  const DATOS: Generaciones = { estimado: { creditos: 2, disponibles: 300, alcanza: true, restantes_hoy: 5 }, ultima: null, en_uso: null, que_vende: "Café de origen", colores: ["#6b3f1d"] };
+  const ELEGIDA: Tienda = { ...BORRADOR, lock_version: 2, draft: { ...version(9, DE_LA_IA), origin: "ia", falta_ver: true, falta_aceptar: true } };
+  const EN_USO: Generaciones = { ...DATOS, ultima: { ...LISTA, elegida: version(7, CONFIG).id }, en_uso: { ...LISTA, elegida: version(7, CONFIG).id } };
+
+  it("sin tienda, primero crea la plantilla y luego abre las preguntas", async () => {
+    await abrir({ ...BORRADOR, status: "sin_crear", lock_version: 0, draft: null }, "write", DATOS);
+    fetchMock.mockResolvedValue(json(BORRADOR));
+    fireEvent.click(boton("Crear con IA"));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(llamada("PUT", "/borrador")!.cuerpo.config.marca.nombre).toBeTruthy();
+    cleanup();
+    await abrir(BORRADOR, "write", DATOS);
+    expect(await screen.findByRole("dialog", { name: "Crear con IA" })).toBeTruthy();
+  });
+
+  it("sin plan ofrece mejorarlo; si la IA no está disponible, solo la plantilla", async () => {
+    await abrir({ ...BORRADOR, status: "sin_crear", included_in_plan: false, draft: null }, "write", DATOS);
+    expect(screen.queryByRole("button", { name: "Crear con IA" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Mejorar mi plan" })).toBeTruthy();
+    cleanup();
+    await abrir({ ...BORRADOR, status: "sin_crear", draft: null });
+    expect(screen.queryByRole("button", { name: "Crear con IA" })).toBeNull();
+  });
+
+  it("en solo lectura no se ofrece", async () => {
+    await abrir(BORRADOR, "read", DATOS);
+    expect(screen.queryByRole("button", { name: "Proponer con IA" })).toBeNull();
+  });
+
+  it("dice cuánto cuesta y no gasta nada hasta confirmar", async () => {
+    const { container } = await abrir(BORRADOR, "write", DATOS);
+    fireEvent.click(boton("Proponer con IA"));
+    const d = within(await screen.findByRole("dialog"));
+    expect(d.getByText("Cuesta cerca de 2 créditos. Te quedan 300.")).toBeTruthy();
+    expect(d.getByText("Hoy puedes pedir propuestas 5 veces más.")).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await violacionesGraves(container.ownerDocument.body)).toEqual([]);
+    fireEvent.click(d.getByRole("radio", { name: /^Natural/ }));
+    fetchMock.mockResolvedValue(json(EN_COLA, 202));
+    fireEvent.click(d.getByRole("button", { name: "Generar las propuestas" }));
+    await screen.findByText("Preparando tus dos propuestas");
+    expect(llamada("POST", "/generaciones")!.cuerpo).toEqual({
+      respuestas: { que_vende: "Café de origen", a_quien: "", estilo: "natural", destacar: "", logo: null, colores: ["#6b3f1d"] },
+      clave: expect.stringMatching(/^[0-9a-f-]{36}$/), confirmo_creditos: 2,
+    });
+  }, 15_000);
+
+  it("si se corta la red, repetir usa la misma clave; con otra respuesta, una nueva", async () => {
+    await abrir(BORRADOR, "write", DATOS);
+    fireEvent.click(boton("Proponer con IA"));
+    const generar = within(await screen.findByRole("dialog")).getByRole("button", { name: "Generar las propuestas" });
+    fetchMock.mockRejectedValueOnce(new Error("sin red"));
+    fireEvent.click(generar);
+    await waitFor(() => expect(generar).toHaveProperty("disabled", false));
+    fetchMock.mockResolvedValueOnce(json({ error: "El costo cambió. Revísalo y confirma otra vez.", code: "estimado_cambio" }, 409));
+    fetchMock.mockResolvedValueOnce(json({ ...DATOS, estimado: { ...DATOS.estimado, creditos: 4 } }));
+    fireEvent.click(generar);
+    await screen.findByText("Cuesta cerca de 4 créditos. Te quedan 300.");
+    await waitFor(() => expect(generar).toHaveProperty("disabled", false));
+    fetchMock.mockResolvedValueOnce(json(EN_COLA, 202));
+    fireEvent.click(generar);
+    await screen.findByText("Preparando tus dos propuestas");
+    const [a, b, c] = fetchMock.mock.calls.filter(([, i]) => i?.method === "POST").map(([, i]) => JSON.parse(i.body));
+    expect(a.clave).toBe(b.clave);
+    expect(c.clave).not.toBe(b.clave);
+    expect(c.confirmo_creditos).toBe(4);
+  });
+
+  it("sin créditos o sin cupo hoy no se puede generar", async () => {
+    await abrir(BORRADOR, "write", { ...DATOS, estimado: { creditos: 2, disponibles: 1, alcanza: false, restantes_hoy: 5 } });
+    fireEvent.click(boton("Proponer con IA"));
+    let d = within(await screen.findByRole("dialog"));
+    expect(d.queryByRole("button", { name: "Generar las propuestas" })).toBeNull();
+    expect(d.getByRole("link", { name: "Mejorar mi plan" })).toBeTruthy();
+    cleanup();
+    await abrir(BORRADOR, "write", { ...DATOS, estimado: { ...DATOS.estimado, restantes_hoy: 0 } });
+    fireEvent.click(boton("Proponer con IA"));
+    d = within(await screen.findByRole("dialog"));
+    expect(d.getByRole("button", { name: "Generar las propuestas" })).toHaveProperty("disabled", true);
+  });
+
+  it("consulta sola hasta que estén listas", async () => {
+    await abrir(BORRADOR, "write", { ...DATOS, ultima: EN_COLA });
+    fetchMock.mockImplementation(async (u: string) => (u.endsWith(G) ? json(LISTA) : json({ ...DATOS, ultima: LISTA })));
+    expect(await screen.findByRole("button", { name: "Ver las propuestas" }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText("Tus dos propuestas están listas.")).toBeTruthy();
+  }, 10_000);
+
+  it("si falla, dice que nada cambió y deja reintentar con lo ya escrito", async () => {
+    await abrir(BORRADOR, "write", { ...DATOS, ultima: { ...LISTA, status: "fallida", error_code: "proveedor", propuestas: [] } });
+    expect(screen.getByText("La IA no respondió. No se te cobró y tu tienda no cambió.")).toBeTruthy();
+    fireEvent.click(boton("Intentar de nuevo"));
+    await screen.findByRole("dialog");
+    expect(screen.getByLabelText(/^¿Qué vendes/)).toHaveProperty("value", "Café");
+    expect(screen.getByRole("radio", { name: /^Natural/ }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("compara, avisa lo que se cambió y elige con la versión leída", async () => {
+    const { container } = await abrir(BORRADOR, "write", { ...DATOS, ultima: LISTA });
+    fireEvent.click(boton("Ver las propuestas"));
+    const d = within(await screen.findByRole("dialog"));
+    expect(d.getByText(/nadie ha comprobado: Texto de la portada\.$/)).toBeTruthy();
+    expect(await violacionesGraves(container.ownerDocument.body)).toEqual([]);
+    fetchMock.mockImplementation(async (u: string) => (u.endsWith("/elegir") ? json(ELEGIDA) : json(EN_USO)));
+    fireEvent.click(d.getByRole("button", { name: "Usar Cálida" }));
+    await screen.findByText("Estás usando la propuesta Cálida");
+    expect(llamada("POST", `/generaciones/${G}/elegir`)!.cuerpo).toEqual({ version_id: version(7, CONFIG).id, lock_version: 1 });
+  }, 15_000);
+
+  it("con cambios sin guardar primero se guardan o se descartan", async () => {
+    await abrir(BORRADOR, "write", { ...DATOS, ultima: LISTA });
+    fireEvent.change(screen.getByLabelText(/^Nombre/), { target: { value: "Otro" } });
+    fireEvent.click(boton("Ver las propuestas"));
+    const d = within(await screen.findByRole("dialog"));
+    expect(d.getByRole("button", { name: "Usar Cálida" })).toHaveProperty("disabled", true);
+    fireEvent.click(d.getByRole("button", { name: "Descartar" }));
+    expect(d.getByRole("button", { name: "Usar Cálida" })).toHaveProperty("disabled", false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("marca lo que escribió la IA hasta que el dueño lo cambia, y se puede volver", async () => {
+    await abrir(ELEGIDA, "write", EN_USO);
+    expect(screen.getByText("Propuesto por IA.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Eslogan/), { target: { value: "El mío" } });
+    expect(screen.queryByText("Propuesto por IA.")).toBeNull();
+    expect(boton("Volver a lo que tenía")).toHaveProperty("disabled", true);
+    fireEvent.change(screen.getByLabelText(/^Eslogan/), { target: { value: "Café para madrugar" } });
+    parte("Secciones");
+    expect(screen.getAllByText("Propuesto por IA")).toHaveLength(1);
+    fetchMock.mockImplementation(async (u: string) => (u.endsWith("/volver") ? json({ ...BORRADOR, lock_version: 3 }) : json({ ...DATOS, ultima: LISTA })));
+    fireEvent.click(boton("Volver a lo que tenía"));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Volver" }));
+    await waitFor(() => expect(screen.queryByText("Estás usando la propuesta Cálida")).toBeNull());
+    expect(llamada("POST", `/generaciones/${G}/volver`)!.cuerpo).toEqual({ lock_version: 2 });
+  });
+
+  it("para publicar hay que verla y aceptarla", async () => {
+    await abrir({ ...ELEGIDA, subdominio: "alba-cafe" }, "write", EN_USO);
+    let vista = false;
+    fetchMock.mockImplementation(async (u: string) =>
+      u.endsWith("/publicar") ? json(PUBLICADA) : u.includes("generaciones") ? json(DATOS) : json({ ...ELEGIDA, subdominio: "alba-cafe", draft: { ...ELEGIDA.draft, falta_ver: !vista } }),
+    );
+    fireEvent.click(boton("Publicar"));
+    const d = within(await screen.findByRole("dialog"));
+    const publicar = d.getByRole("button", { name: "Publicar" });
+    fireEvent.click(d.getByRole("checkbox", { name: "Revisé la tienda y puedo usar esta marca" }));
+    expect(publicar).toHaveProperty("disabled", true);
+    vista = true;
+    await waitFor(() => expect(publicar).toHaveProperty("disabled", false), { timeout: 5000 });
+    fireEvent.click(publicar);
+    await waitFor(() => expect(llamada("POST", "/publicar")!.cuerpo).toEqual({ version_id: ELEGIDA.draft!.id, confirmo_revision: true, lock_version: 2 }));
+  }, 10_000);
 });

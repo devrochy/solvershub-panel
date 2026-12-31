@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 
 import type { ParteProps } from "@/app/(app)/commerce/store/_components/editor";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -12,9 +13,10 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cambiarCampo, leerCampo, mover, SECCIONES, type Bloque, type Campo, type Errores } from "@/lib/tienda";
+import { esDeLaIA, tieneTextoDeLaIA, type TextosDeLaIA } from "@/lib/tienda-ia";
 import { localized, t } from "@/lib/i18n";
 
-export function Secciones({ config, cambiar, errores, soloLectura }: ParteProps) {
+export function Secciones({ config, cambiar, errores, textosIA, soloLectura }: ParteProps) {
   const { bloques } = config;
   // La identidad de cada sección mientras se edita: al moverla, el foco y lo abierto van con ella.
   const [ids, setIds] = useState(() => bloques.map((_, i) => i));
@@ -47,8 +49,9 @@ export function Secciones({ config, cambiar, errores, soloLectura }: ParteProps)
                 <summary className="cursor-pointer rounded-sm py-1.5 text-sm focus-visible:outline-2">
                   <span className="font-medium text-headline">{nombre}</span>
                   <span className="ml-2 text-text-soft">{visible ? leerCampo(b, b.tipo === "anuncio" || b.tipo === "pie" ? "texto" : "titulo") : t("Hidden||oculta")}</span>
+                  {tieneTextoDeLaIA(textosIA, b, leerCampo) && <Badge variant="neutral" className="ml-2">{t("Suggested by AI")}</Badge>}
                 </summary>
-                <CamposDeSeccion bloque={b} id={`s${id}`} errores={suyos} soloLectura={soloLectura} alCambiar={(x) => poner(i, x)} />
+                <CamposDeSeccion bloque={b} id={`s${id}`} errores={suyos} textosIA={textosIA} soloLectura={soloLectura} alCambiar={(x) => poner(i, x)} />
               </Plegable>
               {!soloLectura && (
                 <>
@@ -76,11 +79,11 @@ function Plegable({ conErrores, children }: { conErrores: boolean; children: Rea
   return <details className="min-w-0 flex-1" open={abierto} onToggle={(e) => setAbierto(e.currentTarget.open)}>{children}</details>;
 }
 
-function CamposDeSeccion({ bloque, id, errores, soloLectura, alCambiar }: { bloque: Bloque; id: string; errores: Errores; soloLectura: boolean; alCambiar: (b: Bloque) => void }) {
+function CamposDeSeccion({ bloque, id, errores, textosIA, soloLectura, alCambiar }: { bloque: Bloque; id: string; errores: Errores; textosIA: TextosDeLaIA; soloLectura: boolean; alCambiar: (b: Bloque) => void }) {
   return (
     <div className="grid gap-4 py-3 sm:grid-cols-2">
       {SECCIONES[bloque.tipo].campos.map((c) => (
-        <CampoDeTexto key={c.clave} campo={c} id={`${id}-${c.clave.replace(".", "-")}`} valor={leerCampo(bloque, c.clave)} error={errores[c.clave]} alCambiar={(v) => alCambiar(cambiarCampo(bloque, c.clave, v))} />
+        <CampoDeTexto key={c.clave} campo={c} id={`${id}-${c.clave.replace(".", "-")}`} valor={leerCampo(bloque, c.clave)} deLaIA={!c.opciones && esDeLaIA(textosIA, `${bloque.tipo}.${c.clave}`, leerCampo(bloque, c.clave))} error={errores[c.clave]} alCambiar={(v) => alCambiar(cambiarCampo(bloque, c.clave, v))} />
       ))}
       {bloque.tipo === "preguntas" && <Preguntas bloque={bloque} id={id} errores={errores} soloLectura={soloLectura} alCambiar={alCambiar} />}
       {bloque.tipo === "destacados" && <p className="text-sm text-text-soft sm:col-span-2">{bloque.producto_ids.length === 1 ? t("Shows 1 product. For now they can't be changed here.") : t("Shows {length} products. For now they can't be changed here.", { length: bloque.producto_ids.length })}</p>}
@@ -88,10 +91,10 @@ function CamposDeSeccion({ bloque, id, errores, soloLectura, alCambiar }: { bloq
   );
 }
 
-function CampoDeTexto({ campo, id, valor, error, alCambiar }: { campo: Campo; id: string; valor: string; error?: string; alCambiar: (v: string) => void }) {
+function CampoDeTexto({ campo, id, valor, deLaIA, error, alCambiar }: { campo: Campo; id: string; valor: string; deLaIA?: boolean; error?: string; alCambiar: (v: string) => void }) {
   const comun = { id, value: valor, onChange: (e: { target: { value: string } }) => alCambiar(e.target.value) };
   return (
-    <Field label={campo.nombre} htmlFor={id} help={campo.ayuda} error={error} required={campo.obligatorio} className={campo.forma === "largo" ? "sm:col-span-2" : undefined}>
+    <Field label={campo.nombre} htmlFor={id} help={deLaIA ? [t("Suggested by AI."), campo.ayuda].filter(Boolean).join(" ") : campo.ayuda} error={error} required={campo.obligatorio} className={campo.forma === "largo" ? "sm:col-span-2" : undefined}>
       {campo.opciones ? (
         <Select {...comun} value={valor || campo.opciones[0].value}>
           {campo.opciones.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

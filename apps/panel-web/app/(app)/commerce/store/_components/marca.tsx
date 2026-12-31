@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { subirLogo } from "@/app/(app)/commerce/store/_components/api";
 import type { ParteProps } from "@/app/(app)/commerce/store/_components/editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,12 +13,13 @@ import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { BORDES, COLORES, COLORES_BASE, TIPOGRAFIAS, type Color, type Config } from "@/lib/tienda";
+import { esDeLaIA } from "@/lib/tienda-ia";
 import { t as texto, tr } from "@/lib/i18n";
 
 type Tema = NonNullable<Config["tema"]>;
 const HEX = /^#[0-9a-f]{6}$/i;
 
-export function Marca({ config, cambiar, errores, propuestos, alCorregir, soloLectura, version, logoGuardado }: ParteProps & {
+export function Marca({ config, cambiar, errores, textosIA, propuestos, alCorregir, soloLectura, version, logoGuardado }: ParteProps & {
   propuestos: Partial<Record<Color, string>>;
   alCorregir: (campo: string) => void;
   version: string;
@@ -43,7 +45,7 @@ export function Marca({ config, cambiar, errores, propuestos, alCorregir, soloLe
             <Field label={texto("Name")} htmlFor="t-nombre" required error={errores["marca.nombre"]}>
               <Input id="t-nombre" maxLength={60} value={marca.nombre} onChange={(e) => ponerMarca({ nombre: e.target.value })} />
             </Field>
-            <Field label={texto("Slogan")} htmlFor="t-eslogan" error={errores["marca.eslogan"]}>
+            <Field label={texto("Slogan")} htmlFor="t-eslogan" help={esDeLaIA(textosIA, "eslogan", marca.eslogan) ? texto("Suggested by AI.") : undefined} error={errores["marca.eslogan"]}>
               <Input id="t-eslogan" maxLength={160} value={marca.eslogan ?? ""} onChange={(e) => ponerMarca({ eslogan: e.target.value })} />
             </Field>
           </div>
@@ -129,18 +131,11 @@ function Logo({ logo, guardado, nombre, error, soloLectura, alCambiar }: {
   async function subir([archivo]: File[]) {
     if (!archivo) return;
     setEstado({ subiendo: true });
-    const form = new FormData();
-    form.append("archivo", archivo);
-    const res = await fetch("/api/pack/commerce/tienda/logo", { method: "POST", body: form }).catch(() => null);
-    const json = await res?.json().catch(() => null);
-    if (!res?.ok || !json?.logo) {
-      const e = json?.error;
-      setEstado({ error: (typeof e === "string" ? e : e?.message) ?? texto("Couldn't upload the logo.") });
-      return;
-    }
+    const r = await subirLogo(archivo);
+    if (!r.ok) return setEstado({ error: r.error });
     setEstado({});
-    setSubido({ logo: json.logo, url: URL.createObjectURL(archivo) });
-    alCambiar(json.logo);
+    setSubido({ logo: r.data.logo, url: URL.createObjectURL(archivo) });
+    alCambiar(r.data.logo);
   }
 
   const src = logo && subido?.logo === logo ? subido.url : guardado;

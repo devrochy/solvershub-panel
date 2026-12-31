@@ -140,6 +140,7 @@ export function paraGuardar(c: Config): Config {
     ...c,
     marca: sinVacios(c.marca, ["nombre"]),
     politicas: c.politicas && sinVacios(c.politicas),
+    buscadores: c.buscadores && sinVacios(c.buscadores),
     asistente: c.asistente && sinVacios(c.asistente),
     bloques: c.bloques.map((b) => {
       const obligatorios = SECCIONES[b.tipo].campos.filter((x) => x.obligatorio).map((x) => x.clave);

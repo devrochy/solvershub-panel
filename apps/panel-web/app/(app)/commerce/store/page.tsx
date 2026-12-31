@@ -8,6 +8,7 @@ import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 import { AvisoAlSalir } from "@/lib/cambios-sin-guardar";
 import type { Tienda, Versiones } from "@/lib/tienda";
+import type { Generaciones } from "@/lib/tienda-ia";
 import { t } from "@/lib/i18n";
 
 export function generateMetadata() {
@@ -30,11 +31,14 @@ export default async function PaginaTienda() {
     );
   }
   const puedeEditar = me.ok && (me.data.role === "master" || me.data.permissions?.pack_commerce === "write");
+  // Si no responde, la página sigue igual, sin la parte de la IA.
+  const generaciones = puedeEditar ? await apiFetch<Generaciones>("/pack/commerce/tienda/generaciones") : null;
+  const ia = generaciones?.ok ? generaciones.data : null;
   if (tienda.data.status === "sin_crear") {
     return (
       <div className="flex flex-col gap-6">
         {cabecera}
-        <CrearTienda nombre={me.ok ? (me.data.tenant?.name ?? "") : ""} puedeEditar={puedeEditar} incluida={tienda.data.included_in_plan} />
+        <CrearTienda nombre={me.ok ? (me.data.tenant?.name ?? "") : ""} puedeEditar={puedeEditar} incluida={tienda.data.included_in_plan} conIA={!!ia} />
       </div>
     );
   }
@@ -43,7 +47,7 @@ export default async function PaginaTienda() {
     <div className="flex flex-col gap-6">
       {cabecera}
       <AvisoAlSalir>
-        <EditorDeTienda inicial={tienda.data} versiones={versiones.ok ? versiones.data : null} puedeEditar={puedeEditar} zona={zona} />
+        <EditorDeTienda inicial={tienda.data} versiones={versiones.ok ? versiones.data : null} generaciones={ia} puedeEditar={puedeEditar} zona={zona} />
       </AvisoAlSalir>
     </div>
   );
