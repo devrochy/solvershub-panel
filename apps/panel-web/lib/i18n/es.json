@@ -9307,6 +9307,7 @@
   "{nombre}'s field permissions": "Permisos de campo de {nombre}",
   "{nombre}'s permissions": "Permisos de {nombre}",
   "{nombre}, now in position {hasta} of {length}.": "{nombre}, ahora en el lugar {hasta} de {length}.",
+  "{nombre}, section {lugar} of the page": "{nombre}, sección {lugar} de la página",
   "{nombre}: another version.": "{nombre}: otra versión.",
   "{nombre}: closes": "{nombre}: cierra",
   "{nombre}: from": "{nombre}: desde",

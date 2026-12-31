@@ -520,10 +520,47 @@ describe("Ajustar la tienda hablando (HU-TDA-17)", () => {
   it("si la diferencia ya no es la misma, muestra la nueva y no la aplica", async () => {
     await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: PENDIENTE });
     const nueva = { ...PENDIENTE, huella: "h2", diferencia: [cambio({ campo: "tema.bordes", antes: ["suaves"], despues: ["rectos"] })] };
-    fetchMock.mockImplementation(async (u: string) => (u.endsWith("/aplicar") ? json({ error: "Tu tienda cambió.", code: "ajuste_cambio" }, 409) : json({ ...DATOS, ultimo: nueva })));
+    fetchMock.mockImplementation(async (u: string) => (u.endsWith("/aplicar") ? json({ error: "Tu tienda cambió.", code: "ajuste_cambio" }, 409) : json(u.endsWith("/generaciones") ? GENERACIONES : { ...DATOS, ultimo: nueva })));
     fireEvent.click(boton("Aplicar"));
     expect(await screen.findByText("Rectos")).toBeTruthy();
     expect(screen.queryByText("#26313f")).toBeNull();
+  });
+
+  it("dos secciones sin título no se confunden: ni entre ellas ni con la que se quita", async () => {
+    const seccion = (lugar: number | null) => ({ tipo: "cuadricula", titulo: null, lugar });
+    await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: { ...PENDIENTE, diferencia: [
+      cambio({ campo: "columnas", seccion: seccion(2), antes: ["3"], despues: ["2"] }),
+      cambio({ campo: "columnas", seccion: seccion(3), antes: ["3"], despues: ["4"] }),
+      cambio({ campo: "quitada", seccion: seccion(4) }),
+    ] } });
+    const filas = within(screen.getByRole("list", { name: "Qué cambiaría" })).getAllByRole("listitem").map((x) => x.textContent!);
+    expect(filas).toHaveLength(3);
+    expect(filas[0]).toMatch(/sección 2 de la página.*Antes:3.*2$/);
+    expect(filas[1]).toMatch(/sección 3 de la página.*4$/);
+    expect(filas[2]).toMatch(/sección 4 de la página \(se quita\)$/);
+  });
+
+  it("si otra pestaña cambió la tienda, deja de ofrecer lo que ya no se puede deshacer", async () => {
+    await abrir(BORRADOR, "write", conAjuste, DATOS);
+    fetchMock.mockImplementation(async (u: string) => (u.endsWith("/volver")
+      ? json({ error: "Otra persona cambió la tienda.", code: "tienda_cambio" }, 409) : json(u.endsWith("/generaciones") ? GENERACIONES : DATOS)));
+    fireEvent.click(boton("Deshacer el último cambio"));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Deshacer" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Deshacer el último cambio" })).toBeNull());
+  });
+
+  it("un corte no cobra dos veces y un pedido que no sirve lo dice junto al campo", async () => {
+    await abrir(BORRADOR, "write", GENERACIONES, DATOS);
+    fireEvent.change(campo(), { target: { value: "más sobria" } });
+    fetchMock.mockResolvedValue(json({ error: "Sin respuesta." }, 502));
+    fireEvent.click(boton("Ver qué cambiaría"));
+    await waitFor(() => expect(boton("Ver qué cambiaría")).toHaveProperty("disabled", false));
+    fetchMock.mockResolvedValue(json({ error: "Revisa los campos marcados.", code: "validation_error", fields: { pedido: "Tiene caracteres invisibles que no se admiten." } }, 422));
+    fireEvent.click(boton("Ver qué cambiaría"));
+    expect(await screen.findByText("Tiene caracteres invisibles que no se admiten.")).toBeTruthy();
+    const claves = fetchMock.mock.calls.filter(([, o]) => o?.method === "POST").map(([, o]) => JSON.parse(o.body).clave);
+    expect(claves).toHaveLength(2);
+    expect(claves[0]).toBe(claves[1]);
   });
 
   it("descartar no toca la tienda y deja el pedido escrito para corregirlo", async () => {

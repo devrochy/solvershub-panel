@@ -148,7 +148,9 @@ function Pedir({ datos, sucio, ocupado, esperandoPropuestas, recargar, alCambiar
     }
     clave.current ??= crypto.randomUUID();
     const r = await pedir<Ajuste>("POST", "/ajustes", { pedido: pedido.trim(), clave: clave.current, confirmo_creditos: creditos });
-    if (r.ok || r.status !== 0) clave.current = null;
+    // Un 5xx puede llegar con el pedido ya aceptado: se conserva la clave.
+    if (r.ok || (r.status > 0 && r.status < 500)) clave.current = null;
+    if (!r.ok && r.fields?.pedido) setError(r.fields.pedido);
     if (r.ok) alCambiar(r.data);
     else if (r.code && AJUSTE_VIEJO.has(r.code)) await recargar();
     return r;
@@ -200,14 +202,14 @@ function NoSeHizo({ ajuste }: { ajuste: Ajuste }) {
 function Cambios({ diferencia }: { diferencia: readonly Diferencia[] }) {
   return (
     <ul aria-label={t("What would change")} className="flex flex-col divide-y divide-border-soft border-y border-border-soft">
-      {porSeccion(diferencia).map(({ seccion, filas }, i) => {
+      {porSeccion(diferencia).map(({ nombre, filas }, i) => {
         const orden = filas.find((f) => f.campo === "orden");
         const suelta = filas.find((f) => f.campo === "agregada" || f.campo === "quitada");
         const campos = filas.filter((f) => f !== orden && f !== suelta);
         return (
           <li key={i} className="flex flex-col gap-3 py-4">
             <p className="text-sm font-medium text-headline">
-              {seccion ? nombreDeSeccion(seccion) : t("The whole page")}
+              {nombre ?? t("The whole page")}
               {suelta && <span className="font-normal text-body"> {suelta.campo === "agregada" ? t("(new section)") : t("(removed)||seccion")}</span>}
             </p>
             {campos.length > 0 && (

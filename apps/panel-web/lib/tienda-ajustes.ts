@@ -60,8 +60,11 @@ export function valorEnPalabras(campo: string, valores: Valores): string {
   return valores.map((v) => v ?? t("One that's no longer available")).join(", ");
 }
 
-/** Las filas de una misma sección, juntas. Lo de toda la página va sin sección. */
-export function porSeccion(diferencia: readonly Diferencia[]): { seccion: Seccion | null; filas: Diferencia[] }[] {
+/** Solo puede haber una por página: con su nombre basta. */
+const UNICAS = new Set(["anuncio", "portada", "contacto", "pie"]);
+
+/** Las filas de una misma sección, juntas y con su nombre. Lo de toda la página va sin sección. */
+export function porSeccion(diferencia: readonly Diferencia[]): { nombre: string | null; filas: Diferencia[] }[] {
   const grupos: { seccion: Seccion | null; filas: Diferencia[] }[] = [];
   for (const d of diferencia) {
     const ultimo = grupos.at(-1);
@@ -69,5 +72,11 @@ export function porSeccion(diferencia: readonly Diferencia[]): { seccion: Seccio
     if (ultimo && d.campo !== "agregada" && JSON.stringify(ultimo.seccion) === JSON.stringify(seccion)) ultimo.filas.push(d);
     else grupos.push({ seccion, filas: [d] });
   }
-  return grupos;
+  const nombres = grupos.map(({ seccion }) => seccion && nombreDeSeccion(seccion));
+  return grupos.map(({ seccion, filas }, i) => {
+    const nombre = nombres[i];
+    // Sin título, o con el mismo que otra, el nombre no dice cuál es.
+    const dudosa = seccion?.lugar && !UNICAS.has(seccion.tipo) && (!seccion.titulo || nombres.filter((n) => n === nombre).length > 1);
+    return { nombre: nombre && dudosa ? t("{nombre}, section {lugar} of the page", { nombre, lugar: seccion.lugar! }) : nombre, filas };
+  });
 }

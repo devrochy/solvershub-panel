@@ -115,11 +115,16 @@ export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajus
     return r.ok ? { ok: true, success: texto("Saved. The public won't see these changes until you publish.") } : r;
   });
 
+  /** Las propuestas y los ajustes comparten la cola y lo que se puede deshacer: se leen juntos. */
+  const releerIA = async () => {
+    await Promise.all([ia.datos && ia.recargar(), ajustes.datos && ajustes.recargar()]);
+  };
+
   /** Una escritura que devuelve la tienda. `base` puede cambiar: por eso no se llama con cambios sin guardar. */
   const escribir = (metodo: "POST" | "PUT", ruta: string, cuerpo: object, exito: string) => accion.run(async () => {
     const r = await pedir<Tienda>(metodo, ruta, { ...cuerpo, lock_version: tienda.lock_version });
     if (!r.ok) {
-      if (ajustes.datos && r.code && AJUSTE_VIEJO.has(r.code)) void ajustes.recargar();
+      if (r.code && AJUSTE_VIEJO.has(r.code)) void releerIA();
       return anotar(r);
     }
     recibir(r.data);
@@ -206,6 +211,7 @@ export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajus
     const r = await pedir<Tienda>("GET", "");
     if (!r.ok) return r;
     recibir(r.data);
+    void releerIA();
     return { ok: true, success: texto("You're seeing the latest now.") };
   });
 
@@ -266,7 +272,7 @@ export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajus
           sucio={sucio}
           ocupado={ocupado}
           esperandoPropuestas={enMarcha(ia.datos?.ultima)}
-          recargar={ajustes.recargar}
+          recargar={releerIA}
           alCambiar={ajustes.ponerUltimo}
           alAplicar={async (a) => {
             const si = await escribir("POST", `/ajustes/${a.id}/aplicar`, { huella: a.huella }, texto("Applied. No one sees it until you publish."));
@@ -351,7 +357,7 @@ export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajus
           datos={ia.datos}
           conLogo={!!base.config.marca.logo}
           alCerrar={cerrarPreguntas}
-          alCambiarCosto={ia.recargar}
+          alCambiarCosto={releerIA}
           alEmpezar={(g) => {
             ia.ponerUltima(g);
             cerrarPreguntas();

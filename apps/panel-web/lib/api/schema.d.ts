@@ -32240,7 +32240,7 @@ export interface components {
              * Codigo
              * @enum {string}
              */
-            codigo: "precios" | "existencias" | "productos" | "politicas" | "contacto" | "entregas" | "asistente" | "nombre" | "logo" | "direccion" | "preguntas" | "publicar" | "no_visto" | "no_existe" | "limite" | "no_entendido";
+            codigo: "precios" | "existencias" | "productos" | "politicas" | "contacto" | "entregas" | "asistente" | "nombre" | "logo" | "direccion" | "preguntas" | "publicar" | "no_visto" | "no_existe" | "limite" | "no_entendido" | "sin_foto";
             /**
              * Mensaje
              * @description Qué parte no se hizo y dónde se cambia.
@@ -32362,6 +32362,11 @@ export interface components {
             tipo: string;
             /** Titulo */
             titulo?: string | null;
+            /**
+             * Lugar
+             * @description Su puesto en la página antes del cambio, desde 1: distingue dos iguales. Vacío: es nueva.
+             */
+            lugar?: number | null;
         };
     };
     responses: never;

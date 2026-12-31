@@ -171,7 +171,8 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
       clave: clave.current,
       confirmo_creditos: creditos,
     });
-    if (r.ok || r.status !== 0) clave.current = null;
+    // Un 5xx puede llegar con el pedido ya aceptado: se conserva la clave.
+    if (r.ok || (r.status > 0 && r.status < 500)) clave.current = null;
     if (r.ok) alEmpezar(r.data);
     else if (r.code && CAMBIO_EL_ESTADO.has(r.code)) await alCambiarCosto();
     return r;
