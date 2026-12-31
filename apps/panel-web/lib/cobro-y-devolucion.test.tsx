@@ -171,6 +171,15 @@ describe("registrar el pago", () => {
     expect(screen.queryByLabelText(/Valor recibido/)).toBeNull();
   });
 
+  it("una transferencia pendiente se cobra en un solo sitio", async () => {
+    servidor([200, { order_id: "o-1", payment_status: "pendiente", payment_method: "transferencia", payment_status_changed_at: null, payment_status_reason: null, items: [] }]);
+    montar(pedido({ payment_method: "transferencia" }));
+    await screen.findByText(/Aún no llega un comprobante/);
+    expect(screen.queryByRole("button", { name: "Marcar pagado" })).toBeNull();
+    fireEvent.click(boton("Registrar pago"));
+    expect((screen.getByLabelText("Cómo pagó") as HTMLSelectElement).value).toBe("transferencia");
+  });
+
   it("muestra cómo se pagó", () => {
     montar(pedido({ ...pagado, payment_method: "transferencia", paid_method: "efectivo", cash_received: 50_000, cash_change: 12_000, paid_at: "2026-12-27T16:00:00Z" }));
     expect(screen.getByText(/Efectivo · pagado/)).toBeTruthy();
