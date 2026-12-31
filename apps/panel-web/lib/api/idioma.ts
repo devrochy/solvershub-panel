@@ -47,6 +47,7 @@ const ROTULOS: readonly (readonly [RegExp, readonly string[]])[] = [
   ],
   [/^\/admin\/agent-superpowers$/, ["title", "description", "group_label"]],
   [/^\/admin\/agents\/[^/]+\/requirements$/, ["title", "explanation"]],
+  [/^\/admin\/agents\/[^/]+\/posibles$/, ["name", "label", "description"]],
   [/^\/admin\/skill-catalog$/, ["name", "description"]],
   [/^\/admin\/plugins$/, ["display_name", "description"]],
   [/^\/admin\/onboarding$/, ["titulo", "explicacion"]],

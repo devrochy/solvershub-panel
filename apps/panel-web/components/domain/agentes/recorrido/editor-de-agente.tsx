@@ -66,6 +66,7 @@ import {
 import type { AvisoDatos } from "@/lib/aviso-datos";
 import type {
   AgentDetail,
+  AgentPosibles,
   AgentRetiredNotices,
   EditorPublishOut,
   RegistroDePrueba,
@@ -248,6 +249,7 @@ export function EditorDeAgente({
   avisosRetirados = null,
   nombresDeHabilidades = {},
   gruposDeAcciones = {},
+  posibles = null,
   datosCliente = null,
   datosClienteError,
   puedeEditarDatos = true,
@@ -284,6 +286,8 @@ export function EditorDeAgente({
   nombresDeHabilidades?: Record<string, string>;
   /** Grupo de cada acción según la API (ADR-0190); sin respuesta se agrupan por su nombre. */
   gruposDeAcciones?: Record<string, string>;
+  /** Las habilidades de su tipo con sus acciones (HU-AOS-95); `null` si no se pudieron leer. */
+  posibles?: AgentPosibles | null;
   /** Política de datos de ESTE agente (HU-CRM-28): `null` si no se pudo cargar. */
   datosCliente?: AgenteDatos | null;
   datosClienteError?: string;
@@ -1357,6 +1361,9 @@ export function EditorDeAgente({
             errores={erroresDeLasAcciones}
             conConocimiento={estado.conocimiento.activo}
             gruposDeLaApi={gruposDeAcciones}
+            posibles={posibles}
+            porSuperpoder={accionesDelFlujo.filter((a) => a.by_superpower).map((a) => a.tool)}
+            soloLectura={!puedeEditar}
           />
         </section>
       </div>

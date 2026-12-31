@@ -9,6 +9,7 @@ import type {
   AgentDetail,
   AgentFlowOptionsOut,
   AgentFlowOut,
+  AgentPosibles,
   AgentRetiredNotices,
   LlmModelCatalog,
   Me,
@@ -53,7 +54,7 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
   if (agente.data.kind !== "specialist") {
     return { estado: "no_especialista", nombre: agente.data.name, coordinador: agente.data.kind === "core" };
   }
-  const [superpoderes, modelos, destinos, me, requisitos, retiradas, plugins, acciones, datosCliente, flujo, opcionesDeFlujo, ajustes, tiposDePago, seleccion, horario, reglas, toolsHttp, aviso, plan] =
+  const [superpoderes, modelos, destinos, me, requisitos, retiradas, plugins, acciones, datosCliente, flujo, opcionesDeFlujo, ajustes, tiposDePago, seleccion, horario, reglas, toolsHttp, aviso, plan, posibles] =
     await Promise.all([
       apiFetch<SuperpowerPage>(`/admin/agent-superpowers?agent_id=${id}&page_size=100`),
       // Con `agent_id`, el modelo con el que atenderá este agente (HU-AOS-79), para la línea de Publicar.
@@ -86,6 +87,8 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
       apiFetch<AvisoDatos>("/admin/datos-cliente/aviso"),
       // El plan, para decir en la estación 5 si trae el nivel de IA Avanzado (HU-UX-31); sin respuesta no se dice.
       apiFetch<PlanResponse>("/admin/plan"),
+      // Las acciones de cada habilidad (HU-AOS-95); sin respuesta, Acciones agrupa por lo que hacen.
+      apiFetch<AgentPosibles>(`/admin/agents/${id}/posibles`),
     ]);
   if (!superpoderes.ok || !modelos.ok) {
     const falla = [superpoderes, modelos].find((r) => !r.ok);
@@ -118,6 +121,7 @@ export async function cargarEditorDeAgente(id: string): Promise<CargaDelEditor> 
       avisosRetirados: retiradas.ok ? retiradas.data : null,
       nombresDeHabilidades: Object.fromEntries(superpoderes.data.items.map((p) => [p.skill, nombre(p.skill)])),
       gruposDeAcciones: acciones.ok ? Object.fromEntries(acciones.data.items.map((a) => [a.tool, a.group])) : {},
+      posibles: posibles.ok ? posibles.data : null,
       datosCliente: datosCliente.ok ? datosCliente.data : null,
       datosClienteError: datosCliente.ok ? undefined : datosCliente.error,
       puedeEditarDatos: puedeEditar,

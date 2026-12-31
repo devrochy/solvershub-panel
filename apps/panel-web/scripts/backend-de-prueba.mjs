@@ -1083,6 +1083,36 @@ if (process.env.AGENTES === "1") {
     { pack_id: "pack_invoicing", installed: true, status: "active", config: {} },
     { pack_id: "pack_voice", installed: true, status: "active", config: {} },
   ]);
+  // HU-AOS-95: las habilidades de su tipo con las acciones que trae cada una.
+  const accionDe = (group) => (name) => ({ name, group, description: "", side_effect: "read", scopes: [], requires_confirmation_default: false });
+  respuestas[`/admin/agents/${VENTAS_ID}/posibles`] = {
+    type_key: "ventas",
+    specialty: {
+      id: "pack_commerce", name: "Comercio", description: "Catálogo, cotizaciones y pedidos.", kind: "especialidad",
+      tools: [
+        ...["consultar_inventario", "recomendar_producto", "aplicar_promocion"].map(accionDe("catalogo")),
+        ...["crear_pedido", "consultar_estado_pedido"].map(accionDe("pedidos")),
+        ...["verificar_pago_pedido"].map(accionDe("pagos")),
+      ],
+    },
+    customer_data: [
+      { id: "ventas.pedido_domicilio", module: "ventas", pack: "pack_commerce", label: "Pedido a domicilio", fields: [
+        { key: "name", label: "Nombre completo", adjustable: true }, { key: "phone", label: "Teléfono", adjustable: true }, { key: "address", label: "Dirección", adjustable: false },
+      ] },
+    ],
+    transversal: [
+      { pack_id: "pack_knowledge", status: "lista", tools: ["buscar_conocimiento"].map(accionDe("conocimiento")) },
+      { pack_id: "pack_invoicing", status: "lista", tools: ["registrar_datos_fiscales_cliente", "consultar_factura", "reenviar_factura"].map(accionDe("facturacion")) },
+      { pack_id: "pack_voice", status: "lista", tools: [] },
+    ],
+  };
+  respuestas[`/admin/agents/${VENTAS_ID}/actions`] = pagina([
+    { tool: "recomendar_producto", pack_id: "pack_commerce", group: "catalogo", enabled: false, in_agent: false, by_superpower: true, max_calls_per_conversation: null, requires_confirmation: false },
+  ]);
+  respuestas[`/admin/agents/${VENTAS_ID}`].draft.content.tools ??= [
+    { tool: "consultar_inventario" }, { tool: "crear_pedido", requiresConfirmation: true }, { tool: "consultar_estado_pedido", maxCallsPerConversation: 3 },
+    { tool: "verificar_pago_pedido", enabled: false }, { tool: "get_customer_profile" }, { tool: "escalate_to_human" },
+  ];
   // LAURA_PAGOS=1 (ficha de configuración): el caso de Laura en producción. Solo contra entrega, «Comprobar
   // transferencia» encendida y «Pago en línea» apagada, sin cuenta de transferencia ni Wompi.
   if (process.env.LAURA_PAGOS === "1") {
