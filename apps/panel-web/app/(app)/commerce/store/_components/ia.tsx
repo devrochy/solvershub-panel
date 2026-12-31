@@ -27,6 +27,8 @@ import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
 
 const CADA_MS = 3000;
+/** Rechazos que dejan viejo lo que muestra el diálogo: el costo, el saldo, lo que queda hoy o la que está en marcha. */
+const CAMBIO_EL_ESTADO = new Set(["estimado_cambio", "generaciones_al_tope", "plan_limit_creditos", "generacion_en_curso"]);
 
 /** En qué va la IA. Mientras trabaja se consulta sola; salir de la página no la detiene. */
 export function useGeneraciones(inicial: Generaciones | null) {
@@ -167,7 +169,7 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
     });
     if (r.ok || r.status !== 0) clave.current = null;
     if (r.ok) alEmpezar(r.data);
-    else if (r.code === "estimado_cambio" || r.code === "generaciones_al_tope") await alCambiarCosto();
+    else if (r.code && CAMBIO_EL_ESTADO.has(r.code)) await alCambiarCosto();
     return r;
   });
 

@@ -54517,7 +54517,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TiendaGeneracionOut"];
+                };
             };
             /** @description Successful Response */
             202: {
@@ -54542,7 +54544,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description `validation_error`: qué respuesta corregir · `logo_inexistente`: hay que subirlo otra vez. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -54642,7 +54644,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. · `logo_inexistente`: el logo ya no está; hay que subirlo otra vez. */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -360,6 +360,17 @@ describe("Crear la tienda con IA (HU-TDA-14)", () => {
     expect(d.getByRole("button", { name: "Generar las propuestas" })).toHaveProperty("disabled", true);
   });
 
+  it("si los créditos se acabaron mientras respondía, el diálogo se pone al día", async () => {
+    await abrir(BORRADOR, "write", DATOS);
+    fireEvent.click(boton("Proponer con IA"));
+    const d = within(await screen.findByRole("dialog"));
+    fetchMock.mockResolvedValueOnce(json({ error: "Tu plan llegó al tope de créditos.", code: "plan_limit_creditos" }, 409));
+    fetchMock.mockResolvedValueOnce(json({ ...DATOS, estimado: { creditos: 2, disponibles: 0, alcanza: false, restantes_hoy: 5 } }));
+    fireEvent.click(d.getByRole("button", { name: "Generar las propuestas" }));
+    expect(await d.findByRole("link", { name: "Mejorar mi plan" })).toBeTruthy();
+    expect(d.queryByRole("button", { name: "Generar las propuestas" })).toBeNull();
+  });
+
   it("consulta sola hasta que estén listas", async () => {
     await abrir(BORRADOR, "write", { ...DATOS, ultima: EN_COLA });
     fetchMock.mockImplementation(async (u: string) => (u.endsWith(G) ? json(LISTA) : json({ ...DATOS, ultima: LISTA })));
