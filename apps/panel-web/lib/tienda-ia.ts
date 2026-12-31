@@ -21,6 +21,9 @@ export const ESTILOS: { value: Estilo; label: string; description: string }[] = 
 /** Los textos que puede escribir la IA, como los nombra la API. */
 const CAMPOS: Record<string, string> = localized(() => ({
   eslogan: t("Slogan"),
+  "anuncio.texto": t("Announcement text"),
+  "contacto.titulo": t("Contact title"),
+  "preguntas.titulo": t("FAQ title"),
   "portada.titulo": t("Hero title"),
   "portada.texto": t("Hero text"),
   "portada.boton": t("Hero button"),
@@ -66,6 +69,6 @@ export function motivoDeFalla(codigo: string | null | undefined): string {
     case "formato":
       return t("The AI answered something we couldn't use. Your store didn't change.");
     default:
-      return t("We couldn't finish the proposals. Your store didn't change.");
+      return t("We couldn't finish it. Your store didn't change.");
   }
 }

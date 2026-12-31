@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
+import { Ajustar, useAjustes } from "@/app/(app)/commerce/store/_components/ajustar";
 import { Ajustes } from "@/app/(app)/commerce/store/_components/ajustes";
 import { Anteriores } from "@/app/(app)/commerce/store/_components/anteriores";
 import { pedir, type Respuesta } from "@/app/(app)/commerce/store/_components/api";
@@ -25,7 +26,8 @@ import {
   coloresPropuestos, erroresPorCampo, estadoEnPalabras, hayCambios, paraGuardar, parteDelError,
   type Color, type Config, type Errores, type Parte, type Tienda, type Version, type Versiones, type VistaPrevia,
 } from "@/lib/tienda";
-import { propuestaEnUso, type Generaciones, type TextosDeLaIA } from "@/lib/tienda-ia";
+import { AJUSTE_VIEJO, type Ajustes as DatosDeAjustes } from "@/lib/tienda-ajustes";
+import { enMarcha, propuestaEnUso, type Generaciones, type TextosDeLaIA } from "@/lib/tienda-ia";
 import { useAction } from "@/lib/use-action";
 import { localizedList, t as texto } from "@/lib/i18n";
 
@@ -33,7 +35,7 @@ export interface ParteProps {
   config: Config;
   cambiar: (config: Config) => void;
   errores: Errores;
-  /** Lo que escribió la IA en la propuesta que está en uso. */
+  /** Lo que escribió la IA en el borrador. */
   textosIA: TextosDeLaIA;
   soloLectura: boolean;
 }
@@ -46,7 +48,7 @@ const DIAS_DE_GRACIA = 30;
 const CADA_MS = 3000;
 
 /** El editor trabaja sobre lo guardado sin publicar; si no hay, sobre lo publicado. Guardar nunca cambia lo público. */
-export function EditorDeTienda({ inicial, versiones, generaciones, puedeEditar, zona }: { inicial: Tienda; versiones: Versiones | null; generaciones: Generaciones | null; puedeEditar: boolean; zona: string }) {
+export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajustesIniciales, puedeEditar, zona }: { inicial: Tienda; versiones: Versiones | null; generaciones: Generaciones | null; ajustes: DatosDeAjustes | null; puedeEditar: boolean; zona: string }) {
   const [tienda, setTienda] = useState(inicial);
   const base = (tienda.draft ?? tienda.published)!;
   const [config, setConfig] = useState(base.config);
@@ -55,6 +57,7 @@ export function EditorDeTienda({ inicial, versiones, generaciones, puedeEditar, 
   const [choque, setChoque] = useState(false);
   const [previaBloqueada, setPreviaBloqueada] = useState<string | null>(null);
   const ia = useGeneraciones(puedeEditar ? generaciones : null);
+  const ajustes = useAjustes(puedeEditar ? ajustesIniciales : null, tienda.lock_version);
   const direccionDeLaPagina = useSearchParams();
   const [dialogo, setDialogo] = useState<"publicar" | "direccion" | "preguntas" | "propuestas" | null>(
     direccionDeLaPagina.has("ia") && ia.datos && inicial.included_in_plan ? "preguntas" : null,
@@ -115,7 +118,10 @@ export function EditorDeTienda({ inicial, versiones, generaciones, puedeEditar, 
   /** Una escritura que devuelve la tienda. `base` puede cambiar: por eso no se llama con cambios sin guardar. */
   const escribir = (metodo: "POST" | "PUT", ruta: string, cuerpo: object, exito: string) => accion.run(async () => {
     const r = await pedir<Tienda>(metodo, ruta, { ...cuerpo, lock_version: tienda.lock_version });
-    if (!r.ok) return anotar(r);
+    if (!r.ok) {
+      if (ajustes.datos && r.code && AJUSTE_VIEJO.has(r.code)) void ajustes.recargar();
+      return anotar(r);
+    }
     recibir(r.data);
     setDialogo(null);
     if (ia.datos) void ia.recargar();
@@ -169,8 +175,12 @@ export function EditorDeTienda({ inicial, versiones, generaciones, puedeEditar, 
     irA(parte);
   }
 
-  async function deshacer(id: string) {
-    const si = await confirm({
+  async function deshacer(id: string, ajuste = false) {
+    const si = await confirm(ajuste ? {
+      title: texto("Undo the last change?"),
+      description: texto("Your store goes back to how it was before applying it. What you edited by hand afterwards is undone too."),
+      confirmLabel: texto("Undo"),
+    } : {
       title: texto("Go back to what you had?"),
       description: texto("Your store goes back to how it was before choosing the proposal. What you changed afterwards is undone."),
       confirmLabel: texto("Go back"),
@@ -200,7 +210,8 @@ export function EditorDeTienda({ inicial, versiones, generaciones, puedeEditar, 
   });
 
   const usada = propuestaEnUso(ia.datos);
-  const comunes: ParteProps = { config, cambiar: setConfig, errores, textosIA: usada?.textos ?? {}, soloLectura: !puedeEditar };
+  const ultimoAjuste = ia.datos?.deshacer?.kind === "ajustar" ? ia.datos.deshacer.id : null;
+  const comunes: ParteProps = { config, cambiar: setConfig, errores, textosIA: ia.datos?.textos ?? {}, soloLectura: !puedeEditar };
 
   return (
     <div className="flex flex-col gap-6">
@@ -241,10 +252,26 @@ export function EditorDeTienda({ inicial, versiones, generaciones, puedeEditar, 
           datos={ia.datos}
           conDerecho={conDerecho}
           ocupado={ocupado}
+          ajustando={ajustes.activo}
           sucio={sucio}
           alPedir={() => setDialogo("preguntas")}
           alComparar={() => setDialogo("propuestas")}
           alVolver={(g) => void deshacer(g.id)}
+        />
+      )}
+
+      {ajustes.datos && conDerecho && (
+        <Ajustar
+          datos={ajustes.datos}
+          sucio={sucio}
+          ocupado={ocupado}
+          esperandoPropuestas={enMarcha(ia.datos?.ultima)}
+          recargar={ajustes.recargar}
+          alCambiar={ajustes.ponerUltimo}
+          alAplicar={(a) => void escribir("POST", `/ajustes/${a.id}/aplicar`, { huella: a.huella }, texto("Applied. No one sees it until you publish."))}
+          alDeshacer={ultimoAjuste ? () => void deshacer(ultimoAjuste, true) : undefined}
+          alGuardar={() => void alGuardar()}
+          alDescartarCambios={() => recibir(tienda)}
         />
       )}
 
@@ -331,6 +358,7 @@ export function EditorDeTienda({ inicial, versiones, generaciones, puedeEditar, 
         <DialogoPropuestas
           generacion={ia.datos.ultima}
           enUso={usada?.version_id ?? null}
+          conAjustes={!!ultimoAjuste && ia.datos.en_uso?.id === ia.datos.ultima.id}
           sucio={sucio}
           ocupado={ocupado}
           alCerrar={() => setDialogo(null)}

@@ -10077,7 +10077,7 @@ export interface paths {
         put?: never;
         /**
          * Volver A Lo Anterior
-         * @description Deja el borrador como estaba antes de elegir la propuesta.
+         * @description Deja el borrador como estaba antes de elegir la propuesta o de aplicar el ajuste. Solo lo último.
          */
         post: operations["volver_a_lo_anterior_api_v1_pack_commerce_tienda_generaciones__generacion_id__volver_post"];
         delete?: never;
@@ -12207,6 +12207,87 @@ export interface paths {
          * @description Sube un logo (PNG, JPEG o WebP). No cambia la tienda: hay que guardarlo en el borrador y publicar.
          */
         post: operations["subir_logo_api_v1_pack_commerce_tienda_logo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/ajustes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Ajustes
+         * @description Costo, saldo, cuántos quedan hoy y en qué va el último.
+         */
+        get: operations["ver_ajustes_api_v1_pack_commerce_tienda_ajustes_get"];
+        put?: never;
+        /**
+         * Pedir Ajuste
+         * @description Pide un cambio a la IA. No toca el borrador: hay que ver la diferencia y aplicarla.
+         */
+        post: operations["pedir_ajuste_api_v1_pack_commerce_tienda_ajustes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Ajuste */
+        get: operations["ver_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}/aplicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aplicar Ajuste
+         * @description Pone en el borrador la diferencia que se vio. Lo publicado no cambia.
+         */
+        post: operations["aplicar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__aplicar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}/descartar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Descartar Ajuste
+         * @description Cierra un ajuste pendiente sin tocar la tienda.
+         */
+        post: operations["descartar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__descartar_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -28584,8 +28665,17 @@ export interface components {
         TiendaGeneracionesOut: {
             estimado: components["schemas"]["TiendaEstimadoOut"];
             ultima: components["schemas"]["TiendaGeneracionOut"] | null;
-            /** @description La que dio el borrador actual y todavía se puede deshacer con `volver`. Puede ser la misma `ultima`. */
+            /** @description La que dio el aspecto del borrador y no se ha publicado, aunque tenga ajustes encima. Puede ser la misma `ultima`. */
             en_uso: components["schemas"]["TiendaGeneracionOut"] | null;
+            /** @description Lo último que se aplicó: lo único que admite `volver`. */
+            deshacer: components["schemas"]["TiendaDeshacerOut"] | null;
+            /**
+             * Textos
+             * @description Los que escribió la IA en el borrador, de la propuesta y de los ajustes.
+             */
+            textos: {
+                [key: string]: string;
+            };
             /**
              * Que Vende
              * @description Para prellenar la primera pregunta: la descripción del negocio.
@@ -32104,6 +32194,174 @@ export interface components {
             subdominio: string;
             /** Lock Version */
             lock_version: number;
+        };
+        /** TiendaAjustarIn */
+        TiendaAjustarIn: {
+            /**
+             * Pedido
+             * @description Qué cambiar, con sus palabras.
+             */
+            pedido: string;
+            /**
+             * Clave
+             * Format: uuid
+             * @description Una por intento. Repetirla devuelve el mismo ajuste, sin cobrar otra vez.
+             */
+            clave: string;
+            /**
+             * Confirmo Creditos
+             * @description El `estimado.creditos` que se mostró. Si cambió, 409 `estimado_cambio`.
+             */
+            confirmo_creditos: number;
+        };
+        /** TiendaAjusteEstimadoOut */
+        TiendaAjusteEstimadoOut: {
+            /**
+             * Creditos
+             * @description Lo que cuesta cerca de un ajuste. Se devuelve en `confirmo_creditos`.
+             */
+            creditos: number;
+            /**
+             * Disponibles
+             * @description Créditos que quedan en el ciclo. Vacío: el plan no tiene tope.
+             */
+            disponibles: number | null;
+            /** Alcanza */
+            alcanza: boolean;
+            /**
+             * Restantes Hoy
+             * @description Cuántos se pueden pedir hoy. El tope es 20 al día.
+             */
+            restantes_hoy: number;
+        };
+        /** TiendaAjusteMotivoOut */
+        TiendaAjusteMotivoOut: {
+            /**
+             * Codigo
+             * @enum {string}
+             */
+            codigo: "precios" | "existencias" | "productos" | "politicas" | "contacto" | "entregas" | "asistente" | "nombre" | "logo" | "direccion" | "preguntas" | "publicar" | "no_visto" | "no_existe" | "limite" | "no_entendido";
+            /**
+             * Mensaje
+             * @description Qué parte no se hizo y dónde se cambia.
+             */
+            mensaje: string;
+        };
+        /** TiendaAjusteOut */
+        TiendaAjusteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Situacion
+             * @description `pendiente`: se puede aplicar o descartar · `sin_cambios`: nada de lo pedido cambia la tienda · `no_aplica`: el borrador cambió justo esa parte · `reemplazado`: se pidió otro después · `aplicado` · `descartado` · `deshecho` · `en_marcha` · `fallido`.
+             * @enum {string}
+             */
+            situacion: "en_marcha" | "fallido" | "pendiente" | "sin_cambios" | "no_aplica" | "aplicado" | "descartado" | "deshecho" | "reemplazado";
+            /**
+             * Error Code
+             * @description Los mismos de `…/tienda/generaciones`.
+             */
+            error_code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Creditos
+             * @description Lo que costó de verdad.
+             */
+            creditos: number | null;
+            /** Pedido */
+            pedido: string;
+            /** Diferencia */
+            diferencia: components["schemas"]["TiendaDiferencia"][];
+            /** No Se Puede */
+            no_se_puede: components["schemas"]["TiendaAjusteMotivoOut"][];
+            /**
+             * Rechazados
+             * @description Textos que la IA escribió afirmando algo sin comprobar, como `portada.titulo`: se quedó el que había.
+             */
+            rechazados: string[];
+            /**
+             * Huella
+             * @description Se devuelve al aplicar. Solo en `pendiente`.
+             */
+            huella: string | null;
+        };
+        /** TiendaAjustesOut */
+        TiendaAjustesOut: {
+            estimado: components["schemas"]["TiendaAjusteEstimadoOut"];
+            ultimo: components["schemas"]["TiendaAjusteOut"] | null;
+        };
+        /** TiendaAplicarAjusteIn */
+        TiendaAplicarAjusteIn: {
+            /**
+             * Huella
+             * @description La de la diferencia que se vio.
+             */
+            huella: string;
+            /** Lock Version */
+            lock_version: number;
+        };
+        /** TiendaDeshacerOut */
+        TiendaDeshacerOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "crear" | "ajustar";
+        };
+        /** TiendaDiferencia */
+        TiendaDiferencia: {
+            /**
+             * Campo
+             * @description Un color (`tema.colores.primario`), `tema.tipografia_titulos`, `tema.tipografia_textos`, `tema.bordes`, `marca.eslogan`, `buscadores.titulo`, `buscadores.descripcion`, un campo de una sección (`titulo`, `texto`, `boton`, `visible`, `producto_id`, `producto_ids`, `categoria_id`, `categoria_ids`, `columnas`, `imagen_a_la`), o `agregada`, `quitada` y `orden`.
+             */
+            campo: string;
+            /** @description Vacía: es de toda la página. */
+            seccion?: components["schemas"]["TiendaSeccionRef"] | null;
+            /**
+             * Antes
+             * @description Vacía: no había. Productos y categorías van por su nombre; `null` si ya no se muestran.
+             */
+            antes: (string | null)[];
+            /**
+             * Despues
+             * @description Vacía: se quita.
+             */
+            despues: (string | null)[];
+            /**
+             * Orden Antes
+             * @description Solo en `orden`.
+             */
+            orden_antes?: components["schemas"]["TiendaSeccionRef"][];
+            /**
+             * Orden Despues
+             * @description Solo en `orden`.
+             */
+            orden_despues?: components["schemas"]["TiendaSeccionRef"][];
+            /**
+             * Dictado
+             * @description Es una cita del pedido: el dueño debe confirmar que es cierto.
+             * @default false
+             */
+            dictado: boolean;
+        };
+        /** TiendaSeccionRef */
+        TiendaSeccionRef: {
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo?: string | null;
         };
     };
     responses: never;
@@ -54637,7 +54895,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. · `ajustes_encima`: primero hay que deshacer los ajustes hechos sobre ella. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -59661,6 +59919,245 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_ajustes_api_v1_pack_commerce_tienda_ajustes_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjustesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pedir_ajuste_api_v1_pack_commerce_tienda_ajustes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaAjustarIn"];
+            };
+        };
+        responses: {
+            /** @description Se repitió la clave: es el mismo y no se cobra otra vez. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la IA: `sin_tienda` · `estimado_cambio` (`error.details.estimado`) · `plan_limit_creditos` · `generacion_en_curso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: el pedido está vacío o es muy largo. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `generaciones_al_tope`: ya se usaron los de hoy. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aplicar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__aplicar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaAplicarAjusteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. Del ajuste: `ajuste_cambio`: hay que ver la diferencia otra vez · `ajuste_no_aplica`: hay que pedirlo de nuevo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descartar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__descartar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
             };
             /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
             404: {

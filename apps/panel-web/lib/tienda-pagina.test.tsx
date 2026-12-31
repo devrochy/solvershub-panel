@@ -7,6 +7,7 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import { violacionesGraves } from "@/lib/testing/axe";
 import { RESPUESTAS } from "@/lib/testing/fixtures";
 import { resolverServidor } from "@/lib/testing/servidor";
+import type { Ajuste, Ajustes, Diferencia } from "@/lib/tienda-ajustes";
 import type { Generacion, Generaciones } from "@/lib/tienda-ia";
 import { tiendaInicial, type Config, type DetalleDeVersion, type Tienda } from "@/lib/tienda";
 import { resetToasts } from "@/lib/toast-store";
@@ -62,7 +63,7 @@ const llamada = (metodo: string, ruta: string) => {
   return c && { url: String(c[0]), cuerpo: c[1]?.body ? JSON.parse(c[1].body) : undefined };
 };
 
-async function abrir(tienda: Tienda, permiso: "write" | "read" = "write", generaciones?: Generaciones) {
+async function abrir(tienda: Tienda, permiso: "write" | "read" = "write", generaciones?: Generaciones, ajustes?: Ajustes) {
   const me = RESPUESTAS["/admin/me"] as Record<string, unknown>;
   respuestas = {
     ...RESPUESTAS,
@@ -70,6 +71,7 @@ async function abrir(tienda: Tienda, permiso: "write" | "read" = "write", genera
     "/pack/commerce/tienda": tienda,
     "/pack/commerce/tienda/versiones": { items: [version(2, CONFIG, "2026-12-10T15:00:00Z"), version(1, CONFIG, "2026-12-02T15:00:00Z")], next_before: null },
     ...(generaciones ? { "/pack/commerce/tienda/generaciones": generaciones } : {}),
+    ...(ajustes ? { "/pack/commerce/tienda/ajustes": ajustes } : {}),
   };
   return render(<FeedbackProviders>{await resolverServidor(await PaginaTienda())}</FeedbackProviders>);
 }
@@ -279,9 +281,9 @@ describe("Crear la tienda con IA (HU-TDA-14)", () => {
     propuestas: [propuesta(7, "Cálida", ["portada.texto", "algo_nuevo"]), propuesta(8, "Nocturna")],
   };
   const EN_COLA: Generacion = { ...LISTA, status: "en_cola", finished_at: null, creditos: null, propuestas: [] };
-  const DATOS: Generaciones = { estimado: { creditos: 2, disponibles: 300, alcanza: true, restantes_hoy: 5 }, ultima: null, en_uso: null, que_vende: "Café de origen", colores: ["#6b3f1d"] };
+  const DATOS: Generaciones = { estimado: { creditos: 2, disponibles: 300, alcanza: true, restantes_hoy: 5 }, ultima: null, en_uso: null, deshacer: null, textos: {}, que_vende: "Café de origen", colores: ["#6b3f1d"] };
   const ELEGIDA: Tienda = { ...BORRADOR, lock_version: 2, draft: { ...version(9, DE_LA_IA), origin: "ia", falta_ver: true, falta_aceptar: true } };
-  const EN_USO: Generaciones = { ...DATOS, ultima: { ...LISTA, elegida: version(7, CONFIG).id }, en_uso: { ...LISTA, elegida: version(7, CONFIG).id } };
+  const EN_USO: Generaciones = { ...DATOS, ultima: { ...LISTA, elegida: version(7, CONFIG).id }, en_uso: { ...LISTA, elegida: version(7, CONFIG).id }, deshacer: { id: G, kind: "crear" }, textos: LISTA.propuestas[0].textos };
 
   it("sin tienda, primero crea la plantilla y luego abre las preguntas", async () => {
     await abrir({ ...BORRADOR, status: "sin_crear", lock_version: 0, draft: null }, "write", DATOS);
@@ -442,4 +444,135 @@ describe("Crear la tienda con IA (HU-TDA-14)", () => {
     fireEvent.click(publicar);
     await waitFor(() => expect(llamada("POST", "/publicar")!.cuerpo).toEqual({ version_id: ELEGIDA.draft!.id, confirmo_revision: true, lock_version: 2 }));
   }, 10_000);
+});
+
+describe("Ajustar la tienda hablando (HU-TDA-17)", () => {
+  const A = "bbbbbbbb-1111-4111-8111-111111111111";
+  const G = "aaaaaaaa-1111-4111-8111-111111111111";
+  const GENERACIONES: Generaciones = {
+    estimado: { creditos: 2, disponibles: 300, alcanza: true, restantes_hoy: 5 }, ultima: null, en_uso: null, deshacer: null, textos: {}, que_vende: "", colores: [],
+  };
+  const cambio = (d: Partial<Diferencia> & { campo: string }): Diferencia => ({ seccion: null, antes: [], despues: [], orden_antes: [], orden_despues: [], dictado: false, ...d });
+  const PENDIENTE: Ajuste = {
+    id: A, situacion: "pendiente", error_code: null, created_at: "2026-12-31T15:00:00Z", creditos: 0.8, pedido: "portada más sobria y primero los postres", huella: "h1",
+    diferencia: [
+      cambio({ campo: "tema.colores.primario", antes: ["#1f3a8a"], despues: ["#26313f"] }),
+      cambio({ campo: "titulo", seccion: { tipo: "portada", titulo: "Café de origen" }, antes: ["Café de origen"], despues: ["Envío gratis"], dictado: true }),
+      cambio({ campo: "categoria_ids", seccion: { tipo: "categorias", titulo: null }, despues: ["Postres", null] }),
+      cambio({ campo: "agregada", seccion: { tipo: "cuadricula", titulo: "Postres" } }),
+      cambio({ campo: "columnas", seccion: { tipo: "cuadricula", titulo: "Postres" }, despues: ["2"] }),
+      cambio({ campo: "orden", orden_antes: [{ tipo: "portada", titulo: null }], orden_despues: [{ tipo: "portada", titulo: null }, { tipo: "cuadricula", titulo: "Postres" }] }),
+    ],
+    no_se_puede: [{ codigo: "precios", mensaje: "Los precios se cambian en el catálogo." }], rechazados: ["portada.texto"],
+  };
+  const DATOS: Ajustes = { estimado: { creditos: 2, disponibles: 300, alcanza: true, restantes_hoy: 20 }, ultimo: null };
+  const EN_MARCHA: Ajuste = { ...PENDIENTE, situacion: "en_marcha", creditos: null, diferencia: [], no_se_puede: [], rechazados: [], huella: null };
+  const APLICADA: Tienda = { ...BORRADOR, lock_version: 2, draft: { ...version(9, CONFIG), origin: "ia", falta_ver: true, falta_aceptar: true } };
+  const conAjuste: Generaciones = { ...GENERACIONES, deshacer: { id: A, kind: "ajustar" }, textos: { "portada.titulo": "Café de origen" } };
+  const campo = () => screen.getByLabelText(/^¿Qué quieres cambiar/) as HTMLTextAreaElement;
+
+  it("escribe o parte de un ejemplo, ve el costo y pide el cambio sin tocar la tienda", async () => {
+    const { container } = await abrir(BORRADOR, "write", GENERACIONES, DATOS);
+    expect(screen.getByText("Hoy puedes pedir 20 cambios más.")).toBeTruthy();
+    expect(within(screen.getByRole("group", { name: "Ejemplos" })).getAllByRole("button")).toHaveLength(3);
+    fireEvent.click(boton("Ver qué cambiaría"));
+    expect((await screen.findAllByText("Cuéntanos qué quieres cambiar.")).length).toBeGreaterThan(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.click(boton("Portada más sobria y primero los postres"));
+    expect(campo().value).toBe("Portada más sobria y primero los postres");
+    expect(await violacionesGraves(container)).toEqual([]);
+    await waitFor(() => expect(boton("Ver qué cambiaría")).toHaveProperty("disabled", false));
+    fetchMock.mockResolvedValue(json(EN_MARCHA, 202));
+    fireEvent.click(boton("Ver qué cambiaría"));
+    await screen.findByText("Preparando tu cambio");
+    expect(boton("Proponer con IA")).toHaveProperty("disabled", true);
+    expect(llamada("POST", "/ajustes")!.cuerpo).toEqual({ pedido: "Portada más sobria y primero los postres", clave: expect.stringMatching(/^[0-9a-f-]{36}$/), confirmo_creditos: 2 });
+  }, 15_000);
+
+  it("muestra qué cambiaría, qué no se hizo y lo que hay que confirmar", async () => {
+    const { container } = await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: PENDIENTE });
+    const lista = within(screen.getByRole("list", { name: "Qué cambiaría" }));
+    for (const texto of ["Color: Botones", "#1f3a8a", "#26313f", "Portada «Café de origen»", "Envío gratis", "Todas", "Postres, Uno que ya no está"]) expect(lista.getByText(texto)).toBeTruthy();
+    expect(lista.getAllByText("Lo escribiste tú; confirma que es cierto.")).toHaveLength(1);
+    expect(lista.getByText("(sección nueva)")).toBeTruthy();
+    expect(within(lista.getByRole("list")).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["Portada", "Productos «Postres»"]);
+    expect(screen.getByText("Los precios se cambian en el catálogo.")).toBeTruthy();
+    expect(screen.getByText(/nadie ha comprobado: Texto de la portada\./)).toBeTruthy();
+    expect(await violacionesGraves(container)).toEqual([]);
+  }, 15_000);
+
+  it("aplica lo que se vio, con la versión leída, y luego se puede deshacer", async () => {
+    await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: PENDIENTE });
+    fetchMock.mockImplementation(async (u: string) =>
+      json(u.endsWith("/aplicar") ? APLICADA : u.endsWith("/volver") ? { ...BORRADOR, lock_version: 3 } : u.endsWith("/ajustes") ? { ...DATOS, ultimo: { ...PENDIENTE, situacion: "aplicado", huella: null } } : conAjuste));
+    fireEvent.click(boton("Aplicar"));
+    const deshacer = await screen.findByRole("button", { name: "Deshacer el último cambio" });
+    expect(llamada("POST", `/ajustes/${A}/aplicar`)!.cuerpo).toEqual({ huella: "h1", lock_version: 1 });
+    await waitFor(() => expect(campo().value).toBe(""));
+    await waitFor(() => expect(deshacer).toHaveProperty("disabled", false));
+    fireEvent.click(deshacer);
+    const d = within(await screen.findByRole("alertdialog"));
+    expect(d.getByText(/También se deshace lo que editaste a mano después\./)).toBeTruthy();
+    fireEvent.click(d.getByRole("button", { name: "Deshacer" }));
+    await waitFor(() => expect(llamada("POST", `/generaciones/${A}/volver`)!.cuerpo).toEqual({ lock_version: 2 }));
+  });
+
+  it("si la diferencia ya no es la misma, muestra la nueva y no la aplica", async () => {
+    await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: PENDIENTE });
+    const nueva = { ...PENDIENTE, huella: "h2", diferencia: [cambio({ campo: "tema.bordes", antes: ["suaves"], despues: ["rectos"] })] };
+    fetchMock.mockImplementation(async (u: string) => (u.endsWith("/aplicar") ? json({ error: "Tu tienda cambió.", code: "ajuste_cambio" }, 409) : json({ ...DATOS, ultimo: nueva })));
+    fireEvent.click(boton("Aplicar"));
+    expect(await screen.findByText("Rectos")).toBeTruthy();
+    expect(screen.queryByText("#26313f")).toBeNull();
+  });
+
+  it("descartar no toca la tienda y deja el pedido escrito para corregirlo", async () => {
+    await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: PENDIENTE });
+    fetchMock.mockResolvedValue(json({ ...PENDIENTE, situacion: "descartado", huella: null }));
+    fireEvent.click(boton("Descartar"));
+    await waitFor(() => expect(campo().value).toBe(PENDIENTE.pedido));
+    expect(fetchMock.mock.calls.map(([u]) => u)).toEqual([`/api/pack/commerce/tienda/ajustes/${A}/descartar`]);
+  });
+
+  it("fuera de alcance dice dónde se cambia; si falla, que nada cambió", async () => {
+    await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: { ...PENDIENTE, situacion: "sin_cambios", diferencia: [], rechazados: [], huella: null } });
+    expect(screen.getByText("Tu tienda sigue igual.")).toBeTruthy();
+    expect(screen.getByText("Los precios se cambian en el catálogo.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Aplicar" })).toBeNull();
+    cleanup();
+    await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, ultimo: { ...EN_MARCHA, situacion: "fallido", error_code: "proveedor" } });
+    expect(screen.getByText("La IA no respondió. No se te cobró y tu tienda no cambió.")).toBeTruthy();
+    expect(campo().value).toBe(PENDIENTE.pedido);
+  });
+
+  it("con cambios sin guardar no pide ni aplica", async () => {
+    await abrir(BORRADOR, "write", conAjuste, { ...DATOS, ultimo: PENDIENTE });
+    fireEvent.change(screen.getByLabelText(/^Nombre/), { target: { value: "Otro" } });
+    expect(boton("Aplicar")).toHaveProperty("disabled", true);
+    expect(boton("Deshacer el último cambio")).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getAllByRole("button", { name: "Descartar" })[0]);
+    expect(boton("Aplicar")).toHaveProperty("disabled", false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sin cupo o mientras la IA prepara propuestas no se puede pedir", async () => {
+    await abrir(BORRADOR, "write", GENERACIONES, { ...DATOS, estimado: { ...DATOS.estimado, restantes_hoy: 0 } });
+    expect(boton("Ver qué cambiaría")).toHaveProperty("disabled", true);
+    cleanup();
+    const enCola = { id: G, status: "en_cola", error_code: null, created_at: "2026-12-31T15:00:00Z", finished_at: null, creditos: null, elegida: null, propuestas: [], respuestas: { que_vende: "Café", estilo: "natural" } } as unknown as Generacion;
+    await abrir(BORRADOR, "write", { ...GENERACIONES, ultima: enCola }, DATOS);
+    expect(boton("Ver qué cambiaría")).toHaveProperty("disabled", true);
+    expect(screen.getByText("La IA está preparando tus propuestas. Podrás pedir cambios cuando termine.")).toBeTruthy();
+  });
+
+  it("en solo lectura, sin plan o si la API no lo trae, no aparece", async () => {
+    await abrir(BORRADOR, "read", GENERACIONES, DATOS);
+    expect(screen.queryByText("Pide un cambio con tus palabras")).toBeNull();
+    cleanup();
+    await abrir({ ...BORRADOR, included_in_plan: false }, "write", GENERACIONES, DATOS);
+    expect(screen.queryByText("Pide un cambio con tus palabras")).toBeNull();
+    cleanup();
+    await abrir(BORRADOR, "write", GENERACIONES);
+    expect(screen.queryByText("Pide un cambio con tus palabras")).toBeNull();
+  });
 });

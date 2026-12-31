@@ -64,10 +64,12 @@ export function useGeneraciones(inicial: Generaciones | null) {
 }
 
 /** Lo que se ve en el editor: pedir, esperar, comparar o deshacer. */
-export function TarjetaIA({ datos, conDerecho, ocupado, sucio, alPedir, alComparar, alVolver }: {
+export function TarjetaIA({ datos, conDerecho, ocupado, ajustando, sucio, alPedir, alComparar, alVolver }: {
   datos: Generaciones;
   conDerecho: boolean;
   ocupado: boolean;
+  /** La IA está haciendo un ajuste: solo trabaja en una cosa a la vez. */
+  ajustando: boolean;
   sucio: boolean;
   alPedir: () => void;
   alComparar: () => void;
@@ -96,6 +98,8 @@ export function TarjetaIA({ datos, conDerecho, ocupado, sucio, alPedir, alCompar
   }
   const comparable = lista && !esperando && (usada ? ultima.id === en_uso?.id : true);
   const porElegir = lista && !ultima.elegida;
+  // Con ajustes encima, lo primero que se deshace es el último ajuste, en su tarjeta.
+  const deshacible = usada && en_uso && datos.deshacer?.id === en_uso.id;
 
   return (
     <Card>
@@ -107,14 +111,14 @@ export function TarjetaIA({ datos, conDerecho, ocupado, sucio, alPedir, alCompar
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm font-medium text-headline">{titulo}</p>
             <p className="text-sm text-body">{detalle}</p>
-            {usada && sucio && <p className="text-sm text-text-soft">{t("To go back to what you had, save or undo your changes first.")}</p>}
+            {deshacible && sucio && <p className="text-sm text-text-soft">{t("To go back to what you had, save or undo your changes first.")}</p>}
           </div>
         </div>
         {!esperando && (
           <div className="flex flex-wrap gap-2">
             {comparable && <Button type="button" variant={porElegir ? "accent" : "outline"} disabled={ocupado} onClick={alComparar}>{t("View the proposals")}</Button>}
-            {conDerecho && <Button type="button" variant={comparable || usada ? "ghost" : "outline"} disabled={ocupado} onClick={alPedir}>{ultima?.status === "fallida" ? t("Try again") : ultima ? t("Ask for others") : t("Propose with AI")}</Button>}
-            {usada && en_uso && <Button type="button" variant="ghost" disabled={ocupado || sucio} onClick={() => alVolver(en_uso)}>{t("Go back to what I had")}</Button>}
+            {conDerecho && <Button type="button" variant={comparable || usada ? "ghost" : "outline"} disabled={ocupado || ajustando} onClick={alPedir}>{ultima?.status === "fallida" ? t("Try again") : ultima ? t("Ask for others") : t("Propose with AI")}</Button>}
+            {deshacible && <Button type="button" variant="ghost" disabled={ocupado || sucio} onClick={() => alVolver(en_uso)}>{t("Go back to what I had")}</Button>}
           </div>
         )}
       </CardContent>
@@ -230,6 +234,7 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
             </div>
             <p className="text-sh-label text-text-soft">{colores.length ? t("The first one is the main color.") : t("Without colors, we use ones that match the style.")}</p>
           </fieldset>
+          {datos.deshacer?.kind === "ajustar" && <p className="text-sm text-body">{t("If you choose a new proposal, it replaces the changes you applied to the look, the hero and the catalog sections. You'll be able to go back.")}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-4">
             <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm text-body">
               <p>{disponibles == null ? t("It costs about {creditos} credits.", { creditos }) : t("It costs about {creditos} credits. You have {disponibles} left.", { creditos, disponibles: formatNumber(disponibles) })}</p>
@@ -246,9 +251,11 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
 }
 
 /** Las dos propuestas, lado a lado. Elegir ninguna es cerrar. */
-export function DialogoPropuestas({ generacion, enUso, sucio, ocupado, alCerrar, alVer, alElegir, alGuardar, alDescartar }: {
+export function DialogoPropuestas({ generacion, enUso, conAjustes, sucio, ocupado, alCerrar, alVer, alElegir, alGuardar, alDescartar }: {
   generacion: Generacion;
   enUso: string | null;
+  /** Hay ajustes aplicados sobre una de estas: cambiar a la otra perdería el punto al que volver. */
+  conAjustes: boolean;
   sucio: boolean;
   ocupado: boolean;
   alCerrar: () => void;
@@ -262,14 +269,9 @@ export function DialogoPropuestas({ generacion, enUso, sucio, ocupado, alCerrar,
       <DialogContent className="max-w-4xl" title={t("Compare the proposals")} description={t("When you choose one, the look, the cover and the slogan change. Your contact, policies, deliveries and what you wrote about your business are kept.")}>
         <div className="flex flex-col gap-5">
           {sucio && (
-            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
-              <p className="min-w-0 flex-1 basis-60">{t("You have unsaved changes. Save or discard them before choosing.")}</p>
-              <span className="flex flex-wrap gap-2">
-                <Button type="button" size="sm" variant="outline" disabled={ocupado} onClick={alGuardar}>{t("Save")}</Button>
-                <Button type="button" size="sm" variant="ghost" disabled={ocupado} onClick={alDescartar}>{t("Discard")}</Button>
-              </span>
-            </div>
+            <CambiosSinGuardar ocupado={ocupado} alGuardar={alGuardar} alDescartar={alDescartar}>{t("You have unsaved changes. Save or discard them before choosing.")}</CambiosSinGuardar>
           )}
+          {conAjustes && <p role="status" className="text-sm text-headline">{t("To switch to the other proposal, first undo the changes you applied on top of this one.")}</p>}
           <ul className="grid gap-6 md:grid-cols-2">
             {generacion.propuestas.map((p) => (
               <li key={p.version_id} className="flex flex-col gap-3">
@@ -281,7 +283,7 @@ export function DialogoPropuestas({ generacion, enUso, sucio, ocupado, alCerrar,
                 <Cambiados campos={p.reemplazos} />
                 <div className="mt-auto flex flex-wrap gap-2">
                   <Button type="button" variant="outline" disabled={ocupado} aria-label={t("Preview {nombre}", { nombre: p.nombre })} onClick={() => alVer(p.version_id)}><Eye className="h-4 w-4" aria-hidden /> {t("Preview")}</Button>
-                  {p.version_id !== enUso && <Button type="button" variant="accent" disabled={ocupado || sucio} aria-label={t("Use {nombre}", { nombre: p.nombre })} onClick={() => alElegir(p)}>{t("Use this one")}</Button>}
+                  {p.version_id !== enUso && <Button type="button" variant="accent" disabled={ocupado || sucio || conAjustes} aria-label={t("Use {nombre}", { nombre: p.nombre })} onClick={() => alElegir(p)}>{t("Use this one")}</Button>}
                 </div>
               </li>
             ))}
@@ -290,6 +292,19 @@ export function DialogoPropuestas({ generacion, enUso, sucio, ocupado, alCerrar,
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Lo que hace la IA parte de lo guardado: antes hay que decidir qué pasa con lo que no lo está. */
+export function CambiosSinGuardar({ children, ocupado, alGuardar, alDescartar }: { children: React.ReactNode; ocupado: boolean; alGuardar: () => void; alDescartar: () => void }) {
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
+      <p className="min-w-0 flex-1 basis-60">{children}</p>
+      <span className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" variant="outline" disabled={ocupado} onClick={alGuardar}>{t("Save")}</Button>
+        <Button type="button" size="sm" variant="ghost" disabled={ocupado} onClick={alDescartar}>{t("Discard")}</Button>
+      </span>
+    </div>
   );
 }
 
