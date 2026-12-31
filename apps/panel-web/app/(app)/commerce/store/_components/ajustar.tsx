@@ -69,7 +69,7 @@ interface Props {
   esperandoPropuestas: boolean;
   recargar: () => Promise<void>;
   alCambiar: (ajuste: Ajuste) => void;
-  alAplicar: (ajuste: Ajuste) => void;
+  alAplicar: (ajuste: Ajuste) => Promise<void>;
   /** Vacío: lo último que se aplicó no fue un ajuste. */
   alDeshacer?: () => void;
   alGuardar: () => void;
@@ -114,7 +114,7 @@ export function Ajustar(props: Props) {
             <blockquote className="border-l-2 border-border-soft pl-3 text-sm text-body">{ultimo.pedido}</blockquote>
             <Cambios diferencia={ultimo.diferencia} />
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="accent" disabled={quieto || sucio} onClick={() => alAplicar(ultimo)}>{t("Apply||ajuste")}</Button>
+              <Button type="button" variant="accent" disabled={quieto || sucio} onClick={() => void alAplicar(ultimo)}>{t("Apply||ajuste")}</Button>
               <Button type="button" variant="ghost" disabled={quieto} onClick={() => void descartar(ultimo)}>{t("Discard")}</Button>
             </div>
           </>

@@ -268,7 +268,11 @@ export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajus
           esperandoPropuestas={enMarcha(ia.datos?.ultima)}
           recargar={ajustes.recargar}
           alCambiar={ajustes.ponerUltimo}
-          alAplicar={(a) => void escribir("POST", `/ajustes/${a.id}/aplicar`, { huella: a.huella }, texto("Applied. No one sees it until you publish."))}
+          alAplicar={async (a) => {
+            const si = await escribir("POST", `/ajustes/${a.id}/aplicar`, { huella: a.huella }, texto("Applied. No one sees it until you publish."));
+            // Sin esperar la recarga: mientras llega no se puede aplicar otra vez.
+            if (si) ajustes.ponerUltimo({ ...a, situacion: "aplicado", huella: null });
+          }}
           alDeshacer={ultimoAjuste ? () => void deshacer(ultimoAjuste, true) : undefined}
           alGuardar={() => void alGuardar()}
           alDescartarCambios={() => recibir(tienda)}
