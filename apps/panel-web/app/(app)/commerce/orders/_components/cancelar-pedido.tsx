@@ -13,9 +13,10 @@ import {
 import type { Order } from "@/lib/api/types";
 import { MOTIVOS_DE_CANCELACION, type MotivoDeCancelacion } from "@/lib/cobro-y-devolucion";
 import { t } from "@/lib/i18n";
+import type { ClaveDeIntento } from "@/lib/use-clave-de-intento";
 
 /** Cancelar un pedido sin entregar, con su motivo (HU-MOS-03). */
-export function CancelarPedido({ pedido, conFactura, alCerrar }: { pedido: Order; conFactura: boolean; alCerrar: () => void }) {
+export function CancelarPedido({ pedido, conFactura, clave, alCerrar }: { pedido: Order; conFactura: boolean; clave: ClaveDeIntento; alCerrar: () => void }) {
   const [motivo, setMotivo] = useState<Motivo<MotivoDeCancelacion>>({ motivo: "", nota: "" });
   return (
     <FormularioDePedido
@@ -31,6 +32,7 @@ export function CancelarPedido({ pedido, conFactura, alCerrar }: { pedido: Order
       enviar={t("Cancel the order")}
       destructivo
       hecho={t("{public_order_number}: canceled. Its products went back to stock.", { public_order_number: pedido.public_order_number })}
+      clave={clave}
       alCerrar={alCerrar}
     >
       <CamposDeMotivo id="cp" motivos={MOTIVOS_DE_CANCELACION} valor={motivo} onChange={setMotivo} />

@@ -16,27 +16,29 @@ import type { OrderDetail } from "@/lib/api/types";
 import { avisoDeInventario, MOTIVOS_DE_DEVOLUCION, porDevolver, type MotivoDeDevolucion } from "@/lib/cobro-y-devolucion";
 import { formatMoney } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { useClaveDeIntento, type ClaveDeIntento } from "@/lib/use-clave-de-intento";
 import { cuandoFue } from "@/lib/ventas";
 
 /** Devolver parte de un pedido ya cobrado (HU-MOS-03). El dinero se devuelve por fuera. */
 export function DevolverProductos({ pedido }: { pedido: OrderDetail }) {
   const [abierto, setAbierto] = useState(false);
+  const clave = useClaveDeIntento();
   return (
     <>
       <Button type="button" variant="outline" className="min-h-11 self-start" onClick={() => setAbierto(true)}>
         {t("Return products")}
       </Button>
-      {abierto && <Formulario pedido={pedido} alCerrar={() => setAbierto(false)} />}
+      {abierto && <Formulario pedido={pedido} clave={clave} alCerrar={() => setAbierto(false)} />}
     </>
   );
 }
 
-function Formulario({ pedido, alCerrar }: { pedido: OrderDetail; alCerrar: () => void }) {
+function Formulario({ pedido, clave, alCerrar }: { pedido: OrderDetail; clave: ClaveDeIntento; alCerrar: () => void }) {
   const [cantidades, setCantidades] = useState<Record<string, number>>({});
   const [motivo, setMotivo] = useState<Motivo<MotivoDeDevolucion>>({ motivo: "", nota: "" });
-  const items = Object.entries(cantidades)
-    .filter(([, q]) => q > 0)
-    .map(([order_item_id, quantity]) => ({ order_item_id, quantity }));
+  // Lo que queda manda: otra persona pudo devolver el mismo producto con el diálogo abierto.
+  const unidades = (l: OrderDetail["line_items"][number]) => Math.min((l.id && cantidades[l.id]) || 0, porDevolver(l));
+  const items = pedido.line_items.flatMap((l) => (l.id && unidades(l) > 0 ? [{ order_item_id: l.id, quantity: unidades(l) }] : []));
 
   return (
     <FormularioDePedido
@@ -47,6 +49,7 @@ function Formulario({ pedido, alCerrar }: { pedido: OrderDetail; alCerrar: () =>
       falta={items.length === 0 ? t("Enter how many units they returned.") : faltaElMotivo(motivo)}
       enviar={t("Record the return")}
       hecho={t("{public_order_number}: return recorded.", { public_order_number: pedido.public_order_number })}
+      clave={clave}
       alCerrar={alCerrar}
     >
       <ul className="flex flex-col">
@@ -63,7 +66,7 @@ function Formulario({ pedido, alCerrar }: { pedido: OrderDetail; alCerrar: () =>
               <InputNumero
                 aria-label={t("Units of {name} returned", { name: l.name })}
                 className="w-20"
-                value={cantidades[id] ?? 0}
+                value={unidades(l)}
                 min={0}
                 max={quedan}
                 onValueChange={(n) => setCantidades((c) => ({ ...c, [id]: n }))}

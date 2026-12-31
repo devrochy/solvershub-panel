@@ -12,6 +12,7 @@ import type { Order } from "@/lib/api/types";
 import { cambiosDelPedido, esperaConfirmacion, sePuedeDespachar } from "@/lib/confirmar-pedido";
 import { estadoDePedido, siguientePaso, type CambioDeEstado } from "@/lib/ventas";
 import { t } from "@/lib/i18n";
+import { useClaveDeIntento } from "@/lib/use-clave-de-intento";
 
 /** Cambia el estado de un pedido. Cancelar va aparte: pide su motivo (`CancelarPedido`). */
 export function useCambiarEstado(pedido: { id: string; public_order_number: string }) {
@@ -73,6 +74,7 @@ export function BotonSiguientePaso({
 export function MasAccionesDePedido({ pedido, conFactura = false }: { pedido: Order; conFactura?: boolean }) {
   const { cambiar } = useCambiarEstado(pedido);
   const [cancelando, setCancelando] = useState(false);
+  const clave = useClaveDeIntento();
   const cambios = cambiosDelPedido(pedido);
   if (cambios.length === 0) return null;
   return (
@@ -84,7 +86,7 @@ export function MasAccionesDePedido({ pedido, conFactura = false }: { pedido: Or
           </DropdownMenuItem>
         ))}
       </MenuDeFila>
-      {cancelando && <CancelarPedido pedido={pedido} conFactura={conFactura} alCerrar={() => setCancelando(false)} />}
+      {cancelando && <CancelarPedido pedido={pedido} conFactura={conFactura} clave={clave} alCerrar={() => setCancelando(false)} />}
     </>
   );
 }

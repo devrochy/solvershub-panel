@@ -13,21 +13,23 @@ import { cuerpoDelCobro, faltaParaCobrar } from "@/lib/cobro-y-devolucion";
 import { formatMoney } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { METODOS_DE_MOSTRADOR } from "@/lib/pedido-de-mostrador";
+import { useClaveDeIntento, type ClaveDeIntento } from "@/lib/use-clave-de-intento";
 
 /** Cómo pagó el cliente (HU-MOS-02): en efectivo, cuánto entregó y su cambio; en los demás, la referencia. */
 export function RegistrarPago({ pedido, moneda }: { pedido: Order; moneda: string }) {
   const [abierto, setAbierto] = useState(false);
+  const clave = useClaveDeIntento();
   return (
     <>
       <Button type="button" variant="outline" className="min-h-11 self-start" onClick={() => setAbierto(true)}>
         {t("Record payment")}
       </Button>
-      {abierto && <Formulario pedido={pedido} moneda={moneda} alCerrar={() => setAbierto(false)} />}
+      {abierto && <Formulario pedido={pedido} moneda={moneda} clave={clave} alCerrar={() => setAbierto(false)} />}
     </>
   );
 }
 
-function Formulario({ pedido, moneda, alCerrar }: { pedido: Order; moneda: string; alCerrar: () => void }) {
+function Formulario({ pedido, moneda, clave, alCerrar }: { pedido: Order; moneda: string; clave: ClaveDeIntento; alCerrar: () => void }) {
   const conCentavos = moneda !== "COP";
   const acordado = METODOS_DE_MOSTRADOR.find((m) => m.valor === pedido.payment_method);
   const [metodo, setMetodo] = useState<string>(acordado?.valor ?? "efectivo");
@@ -46,6 +48,7 @@ function Formulario({ pedido, moneda, alCerrar }: { pedido: Order; moneda: strin
       falta={falta}
       enviar={t("Record payment")}
       hecho={t("{public_order_number}: payment recorded.", { public_order_number: pedido.public_order_number })}
+      clave={clave}
       alCerrar={alCerrar}
     >
       <Field label={t("How they paid")} htmlFor="rp-metodo">

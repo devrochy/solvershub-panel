@@ -11,7 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/lib/i18n";
 import { toast } from "@/lib/toast-store";
-import { useClaveDeIntento } from "@/lib/use-clave-de-intento";
+import type { ClaveDeIntento } from "@/lib/use-clave-de-intento";
 
 /** Diálogo que registra algo en un pedido una sola vez: cobro, cancelación o devolución. */
 export function FormularioDePedido({
@@ -23,6 +23,7 @@ export function FormularioDePedido({
   enviar,
   destructivo = false,
   hecho,
+  clave,
   alCerrar,
   children,
 }: {
@@ -36,11 +37,12 @@ export function FormularioDePedido({
   enviar: string;
   destructivo?: boolean;
   hecho: string;
+  /** De quien abre el diálogo (`useClaveDeIntento`): sobrevive a cerrarlo tras un corte de red. */
+  clave: ClaveDeIntento;
   alCerrar: () => void;
   children: ReactNode;
 }) {
   const router = useRouter();
-  const claveDe = useClaveDeIntento();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,10 +58,11 @@ export function FormularioDePedido({
       const contenido = JSON.stringify(cuerpo);
       const res = await fetch(`/api/pack/commerce/orders/${ruta}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": claveDe(contenido) },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": clave.para(contenido) },
         body: contenido,
       });
       if (res.ok) {
+        clave.soltar();
         toast.success(hecho);
         alCerrar();
         router.refresh();

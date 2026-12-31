@@ -244,6 +244,48 @@ describe("devolver", () => {
     expect(screen.getByLabelText(/Motivo/)).toBeTruthy();
   });
 
+  it("cerrar y reabrir tras un corte repite la clave; después de guardar, la misma devolución es otra", async () => {
+    const fetch = servidor("sin red", [200]);
+    montar(pedido(pagado));
+    const devolver = async (n: number) => {
+      fireEvent.click(boton("Devolver productos"));
+      escribir(/Motivo/, "producto_danado");
+      escribir("Unidades devueltas de Café", "1");
+      fireEvent.click(boton("Registrar devolución"));
+      await waitFor(() => expect(fetch).toHaveBeenCalledTimes(n));
+    };
+    await devolver(1);
+    await screen.findByText(/No hay conexión con el servidor/);
+    fireEvent.click(boton("Volver"));
+    await devolver(2);
+    await waitFor(() => expect(screen.queryByLabelText(/Motivo/)).toBeNull());
+    await devolver(3);
+    expect(clave(fetch, 1)).toBe(clave(fetch, 0));
+    expect(clave(fetch, 2)).not.toBe(clave(fetch, 1));
+  });
+
+  it("no manda un producto que otra persona terminó de devolver", async () => {
+    const fetch = servidor([400, { error: "No se puede devolver más de lo que se vendió." }], [200]);
+    const ver = (p: OrderDetail) => (
+      <FeedbackProviders>
+        <PedidoAbierto pedido={p} detalle={p} moneda="COP" hrefFicha={null} alCerrar="/commerce/orders" puedeRevisarPagos />
+      </FeedbackProviders>
+    );
+    const p = pedido(pagado);
+    const { rerender } = render(ver(p));
+    fireEvent.click(boton("Devolver productos"));
+    escribir(/Motivo/, "producto_danado");
+    escribir("Unidades devueltas de Café", "2");
+    escribir("Unidades devueltas de Té", "1");
+    fireEvent.click(boton("Registrar devolución"));
+    await screen.findByText(/más de lo que se vendió/);
+    rerender(ver({ ...p, line_items: [{ ...p.line_items[0], returned_quantity: 3 }, p.line_items[1]] }));
+    expect(screen.queryByLabelText("Unidades devueltas de Café")).toBeNull();
+    fireEvent.click(boton("Registrar devolución"));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(cuerpo(fetch, 1).items).toEqual([{ order_item_id: "r-2", quantity: 1 }]);
+  });
+
   it("cuenta las devoluciones hechas", () => {
     const d = { id: "d-1", reason: "producto_danado", note: "Bolsa rota", amount: 9_500, created_by: null, created_at: "2026-12-28T15:00:00Z", items: [{ order_item_id: "r-1", quantity: 1, restocked: 1 }] };
     montar(pedido({ ...pagado, returns: [d] }));
