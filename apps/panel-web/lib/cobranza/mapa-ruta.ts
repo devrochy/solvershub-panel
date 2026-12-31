@@ -1,3 +1,6 @@
+import { pct as signoPct } from "@/lib/i18n";
+import { localeTag, t as texto } from "@/lib/i18n";
+
 /** Datos del mapa de la ruta del día (HU-COB-04, SPEC-56). */
 export const COLORES_TRAYECTO = ["#0ea5e9", "#f97316", "#22c55e", "#a855f7", "#ef4444", "#14b8a6", "#eab308"];
 
@@ -43,7 +46,7 @@ export function trayectosDelPlan(plan: { orden: string[]; trayectos?: string[][]
 export function comparacionConLoReal(planKm: number, realKm: number | null | undefined): string | null {
   if (realKm == null || planKm <= 0) return null;
   const dif = Math.round(((realKm - planKm) / planKm) * 100);
-  const f = (n: number) => n.toLocaleString("es-CO", { maximumFractionDigits: 1 });
-  const signo = dif > 0 ? `+${dif} %` : `${dif} %`;
-  return `Recorrió ${f(realKm)} km de ${f(planKm)} km planificados (${signo}).`;
+  const f = (n: number) => n.toLocaleString(localeTag(), { maximumFractionDigits: 1 });
+  const signo = dif > 0 ? `+${dif}${signoPct()}` : `${dif}${signoPct()}`;
+  return texto("Covered {f} km of {f2} planned km ({signo}).", { f: f(realKm), f2: f(planKm), signo });
 }

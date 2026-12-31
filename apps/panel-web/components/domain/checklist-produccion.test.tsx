@@ -47,7 +47,7 @@ describe("ChecklistProduccion (HU-CONN-07)", () => {
     expect(screen.getByText("Número registrado en la Cloud API")).toBeTruthy();
     expect(screen.getByText(/^Sin dato · /)).toBeTruthy();
     const enlace = screen.getByRole("link", { name: "Ver números" });
-    expect(enlace.getAttribute("href")).toBe("/conexiones/meta/c1/numeros");
+    expect(enlace.getAttribute("href")).toBe("/connections/meta/c1/numbers");
   });
 
   it("pide la revisión, no la corre: encola y consulta hasta que termina", async () => {

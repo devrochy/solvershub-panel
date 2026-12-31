@@ -3,10 +3,11 @@
 import { ChevronRight, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { ListaAutomatizaciones } from "@/app/(app)/configuracion/automatizaciones/_components/lista";
+import { ListaAutomatizaciones } from "@/app/(app)/settings/automations/_components/lista";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import type { AutomatizacionesResponse } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /**
  * Las automatizaciones de un ajuste (HU-CFG-19): una fila que dice cuántas hay y abre un cajón lateral con sus
@@ -18,7 +19,7 @@ import type { AutomatizacionesResponse } from "@/lib/api/types";
  */
 export function AutomatizacionesDelAjuste({
   ajuste,
-  titulo = "Automatizaciones",
+  titulo = t("Automations"),
   puedeEditar,
   abiertaAlInicio = false,
 }: {
@@ -38,7 +39,7 @@ export function AutomatizacionesDelAjuste({
     let vigente = true;
     void (async () => {
       try {
-        const res = await fetch(`/api/automatizaciones?modulo=${encodeURIComponent(ajuste)}`, { cache: "no-store" });
+        const res = await fetch(`/api/automations?modulo=${encodeURIComponent(ajuste)}`, { cache: "no-store" });
         if (!res?.ok) return;
         const cuerpo = (await res.json()) as AutomatizacionesResponse;
         if (vigente && Array.isArray(cuerpo?.items) && cuerpo.resumen) setDatos(cuerpo);
@@ -53,7 +54,7 @@ export function AutomatizacionesDelAjuste({
 
   if (!datos || datos.items.length === 0) return null;
   const { total, habilitadas, con_fallo: conFallo } = datos.resumen;
-  const resumen = `${total} ${total === 1 ? "automatización" : "automatizaciones"} · ${habilitadas} ${habilitadas === 1 ? "encendida" : "encendidas"}`;
+  const resumen = total === 1 ? habilitadas === 1 ? t("{total} automation · {habilitadas} on", { total, habilitadas }) : t("{total} automation · {habilitadas} on||encendidas", { total, habilitadas }) : habilitadas === 1 ? t("{total} automations · {habilitadas} on||encendida", { total, habilitadas }) : t("{total} automations · {habilitadas} on", { total, habilitadas });
 
   return (
     <Sheet open={abierta} onOpenChange={setAbierta}>
@@ -68,13 +69,13 @@ export function AutomatizacionesDelAjuste({
             <span className="shrink-0 text-sm font-medium text-headline sm:w-48">{titulo}</span>
             <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">{resumen}</span>
           </span>
-          {conFallo > 0 && <Badge variant="warning">{conFallo} con fallo</Badge>}
+          {conFallo > 0 && <Badge variant="warning">{t("{conFallo} failing", { conFallo })}</Badge>}
           <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-text-soft" />
         </button>
       </SheetTrigger>
       <SheetContent
         title={titulo}
-        description="Lo que el asistente hace solo, a qué hora y dentro de qué ventana."
+        description={t("What the assistant does on its own, at what time, and within which window.")}
         className="sm:max-w-2xl"
       >
         <ListaAutomatizaciones

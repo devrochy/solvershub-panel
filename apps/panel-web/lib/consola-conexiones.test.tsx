@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
-import { ConsolaConexiones } from "@/app/(app)/conexiones/_components/consola-conexiones";
+import { ConsolaConexiones } from "@/app/(app)/connections/_components/consola-conexiones";
 import type { ConnectionsConsole } from "@/lib/api/types";
 import { consolaConexiones } from "@/lib/testing/fixtures";
 

@@ -10,6 +10,7 @@
 import type { MinimoPagoEnLineaOut, PlanBody, PlanOut } from "@/lib/api/types";
 import { formatMoney } from "@/lib/format";
 import { periodicidadLabel } from "@/lib/suscripciones-admin";
+import { localized, t } from "@/lib/i18n";
 
 export const PERIODICIDADES_DE_PLAN = ["mensual", "trimestral", "anual"] as const;
 export type PeriodicidadDePlan = (typeof PERIODICIDADES_DE_PLAN)[number];
@@ -53,8 +54,7 @@ export function avisoDeMinimo(
   }
   return {
     mensaje:
-      `Este plan cobra ${formatMoney(precio, moneda)} por período y el mínimo para pagar en línea es ` +
-      `${formatMoney(minimo, moneda)}. Ese cobro no podrá tener link de pago: se cobrará por transferencia.`,
+      t("This plan charges {money} per period and the minimum to pay online is {money2}. That charge can't have a payment link: it will be collected by bank transfer.", { money: formatMoney(precio, moneda), money2: formatMoney(minimo, moneda) }),
     alternativas,
     sinCuentas: info.cuentas_de_transferencia === 0,
   };
@@ -114,20 +114,20 @@ export function cuerpoDePlan(
 ): CuerpoDePlan {
   const codigo = f.codigo.trim();
   const nombre = f.nombre.trim();
-  if (!codigo) return { error: "Escribe el código del plan." };
-  if (!nombre) return { error: "Escribe el nombre del plan." };
+  if (!codigo) return { error: t("Enter the plan code.") };
+  if (!nombre) return { error: t("Enter the plan name.") };
   const precio = Number(f.precio);
   if (f.precio.trim() === "" || !Number.isFinite(precio) || precio < 0) {
-    return { error: "El precio tiene que ser un número igual o mayor a 0." };
+    return { error: t("The price must be a number equal to or greater than 0.") };
   }
   if (!PERIODICIDADES_DE_PLAN.includes(f.periodicidad as PeriodicidadDePlan)) {
-    return { error: "Elige la periodicidad del plan." };
+    return { error: t("Choose the plan's billing period.") };
   }
   const prueba = f.trial_dias.trim() === "" ? 0 : Number(f.trial_dias);
   if (!Number.isInteger(prueba) || prueba < 0 || prueba > 365) {
-    return { error: "Los días de prueba son un número entero entre 0 y 365." };
+    return { error: t("Trial days must be a whole number between 0 and 365.") };
   }
-  if (prueba > 0 && precio > 0) return { error: "Solo un plan de $0 puede tener días de prueba." };
+  if (prueba > 0 && precio > 0) return { error: t("Only a $0 plan can have trial days.") };
   return {
     cuerpo: {
       codigo,
@@ -165,14 +165,14 @@ export function cuerpoConEstado(plan: PlanOut, activo: boolean): PlanBody {
 // ----------------------------------------------------------------------------- textos
 export function textoDePrueba(plan: Pick<PlanOut, "trial_dias">): string {
   const dias = plan.trial_dias ?? 0;
-  if (dias <= 0) return "Sin prueba";
-  return dias === 1 ? "1 día" : `${dias} días`;
+  if (dias <= 0) return t("No trial");
+  return dias === 1 ? t("1 day") : t("{dias} days", { dias });
 }
 
-export const PLAN_ESTADO = {
-  activo: { label: "Activo", variant: "success" },
-  inactivo: { label: "No se ofrece", variant: "neutral" },
-} as const;
+export const PLAN_ESTADO = localized(() => ({
+  activo: { label: t("Active||activo"), variant: "success" },
+  inactivo: { label: t("Not offered"), variant: "neutral" },
+} as const));
 
 export function estadoDelPlan(plan: Pick<PlanOut, "activo">): keyof typeof PLAN_ESTADO {
   return plan.activo ? "activo" : "inactivo";
@@ -180,38 +180,36 @@ export function estadoDelPlan(plan: Pick<PlanOut, "activo">): keyof typeof PLAN_
 
 export type AccionDePlan = "desactivar" | "activar" | "eliminar";
 
-export const ACCION_DE_PLAN_EXITO: Record<AccionDePlan, string> = {
-  desactivar: "El plan ya no se ofrece a clientes nuevos.",
-  activar: "El plan vuelve a ofrecerse.",
-  eliminar: "Plan eliminado.",
-};
+export const ACCION_DE_PLAN_EXITO: Record<AccionDePlan, string> = localized(() => ({
+  desactivar: t("The plan is no longer offered to new customers."),
+  activar: t("The plan is offered again."),
+  eliminar: t("Plan deleted."),
+}));
 
 /** Confirmación de activar, desactivar o eliminar: dice qué pasa con quienes ya están inscritos. */
 export function confirmacionDeAccionDePlan(accion: AccionDePlan, plan: Pick<PlanOut, "nombre">) {
   switch (accion) {
     case "desactivar":
       return {
-        title: `¿Dejar de ofrecer «${plan.nombre}»?`,
+        title: t("Stop offering “{nombre}”?", { nombre: plan.nombre }),
         description:
-          "Deja de ofrecerse para inscribir clientes nuevos. Quienes ya están inscritos siguen con su plan y " +
-          "siguen pagando. Puedes volver a ofrecerlo cuando quieras.",
-        confirmLabel: "Dejar de ofrecer",
+          t("It's no longer offered for signing up new customers. Those already enrolled keep their plan and keep paying. You can offer it again whenever you want."),
+        confirmLabel: t("Stop offering"),
         destructive: false,
       };
     case "activar":
       return {
-        title: `¿Volver a ofrecer «${plan.nombre}»?`,
-        description: "Vuelve a ofrecerse para inscribir clientes.",
-        confirmLabel: "Volver a ofrecer",
+        title: t("Offer “{nombre}” again?", { nombre: plan.nombre }),
+        description: t("It's offered again for signing up customers."),
+        confirmLabel: t("Offer again"),
         destructive: false,
       };
     case "eliminar":
       return {
-        title: `¿Eliminar «${plan.nombre}»?`,
+        title: t("Delete “{nombre}”?||eliminar", { nombre: plan.nombre }),
         description:
-          "Deja de ofrecerse y desaparece de esta lista. Quienes ya están inscritos siguen cobrándose con las " +
-          "condiciones con las que entraron.",
-        confirmLabel: "Eliminar plan",
+          t("It's no longer offered and disappears from this list. Those already enrolled keep being charged on the terms they joined with."),
+        confirmLabel: t("Delete plan"),
         destructive: true,
       };
   }
@@ -219,7 +217,7 @@ export function confirmacionDeAccionDePlan(accion: AccionDePlan, plan: Pick<Plan
 
 /** Precio y período en una frase (SUS-10): «$ 49.900 al mes», «$ 120.000 cada 3 meses», «Gratis». */
 export function precioEnPalabras(plan: Pick<PlanOut, "precio" | "moneda" | "periodicidad">): string {
-  if (plan.precio <= 0) return "Gratis";
-  const cada: Record<string, string> = { mensual: "al mes", trimestral: "cada 3 meses", anual: "al año" };
+  if (plan.precio <= 0) return t("Free||gratis");
+  const cada: Record<string, string> = { mensual: t("per month"), trimestral: t("every 3 months"), anual: t("per year") };
   return `${formatMoney(plan.precio, plan.moneda)} ${cada[plan.periodicidad] ?? plan.periodicidad}`;
 }

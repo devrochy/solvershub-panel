@@ -9,25 +9,26 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
 type Meta = { icon: LucideIcon; tone: string; label: string };
 
 /** Icono por agente del negocio. La clave viene de la API (`agents[].key`). */
-const AGENTES: Record<string, Meta> = {
+const AGENTES: Record<string, Meta> = localized(() => ({
   general: { icon: Bot, tone: "text-data-2", label: "General" },
-  ventas: { icon: ShoppingCart, tone: "text-status-warning-fg", label: "Ventas" },
-  cobranza: { icon: Wallet, tone: "text-status-danger-fg", label: "Cobranza" },
-  agenda: { icon: Calendar, tone: "text-data-1", label: "Agenda" },
-  suscripciones: { icon: Repeat, tone: "text-data-4", label: "Suscripciones" },
-  pagos: { icon: CircleDollarSign, tone: "text-status-success-fg", label: "Pagos" },
-};
+  ventas: { icon: ShoppingCart, tone: "text-status-warning-fg", label: t("Sales") },
+  cobranza: { icon: Wallet, tone: "text-status-danger-fg", label: t("Collections") },
+  agenda: { icon: Calendar, tone: "text-data-1", label: t("Scheduling") },
+  suscripciones: { icon: Repeat, tone: "text-data-4", label: t("Subscriptions") },
+  pagos: { icon: CircleDollarSign, tone: "text-status-success-fg", label: t("Payments") },
+}));
 
 export function agentMeta(key: string | null | undefined, name?: string | null): Meta {
   return (
     (key ? AGENTES[key] : undefined) ?? {
       icon: Bot,
       tone: "text-body",
-      label: name?.trim() || key || "Agente",
+      label: name?.trim() || key || t("Agent"),
     }
   );
 }

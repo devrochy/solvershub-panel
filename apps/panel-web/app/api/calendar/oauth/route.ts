@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
 import { publicUrl } from "@/lib/public-url";
+import { t } from "@/lib/i18n";
 
 /** BFF: arranca el OAuth de Google del pack Calendario (redirige a Google). */
 export async function GET(request: Request) {
@@ -11,13 +12,13 @@ export async function GET(request: Request) {
   const tenant = store.get(TENANT_COOKIE)?.value ?? null;
   // Solo rutas relativas del panel: `//otro-dominio` sería una redirección abierta.
   const pedido = new URL(request.url).searchParams.get("next") ?? "";
-  const next = pedido.startsWith("/") && !pedido.startsWith("//") ? pedido : "/calendario";
+  const next = pedido.startsWith("/") && !pedido.startsWith("//") ? pedido : "/calendar";
   // HU-CAL-08: reconectar una cuenta concreta (la API valida que sea del negocio).
   const conexion = new URL(request.url).searchParams.get("connection_id") ?? "";
   const extra = /^[0-9a-f-]{36}$/i.test(conexion) ? `&connection_id=${conexion}` : "";
   const conAviso = (codigo: string) => `${next}${next.includes("?") ? "&" : "?"}google=${codigo}`;
   if (!token) {
-    return NextResponse.json({ error: "Sesión requerida." }, { status: 401 });
+    return NextResponse.json({ error: t("Session required.") }, { status: 401 });
   }
 
   let res: Response;

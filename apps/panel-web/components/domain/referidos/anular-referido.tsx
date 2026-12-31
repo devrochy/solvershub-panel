@@ -11,6 +11,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Textarea } from "@/components/ui/textarea";
 import { MOTIVO_MAX, MOTIVO_MIN_ANULAR, mensajeDeAnulacion, type ErrorDelBff } from "@/lib/referidos-plataforma";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Anular un referido `atribuido` o `en_espera` con motivo (HU-REF-12). El servidor es idempotente por estado;
@@ -28,23 +29,23 @@ export function AnularReferido({ id, referido, referidor }: { id: string; referi
     event.preventDefault();
     if (enCurso.current) return;
     if (motivo.trim().length < MOTIVO_MIN_ANULAR) {
-      setError(`Escribe el motivo (mínimo ${MOTIVO_MIN_ANULAR} caracteres).`);
+      setError(t("Enter the reason (at least {MOTIVO_MIN_ANULAR} characters).", { MOTIVO_MIN_ANULAR }));
       return;
     }
     enCurso.current = true;
     setEnviando(true);
     setError(null);
-    const res = await fetch(`/api/platform/referidos/${id}/anular`, {
+    const res = await fetch(`/api/platform/referrals/${id}/void`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ motivo: motivo.trim() }),
     }).catch(() => null);
     enCurso.current = false;
     setEnviando(false);
-    if (!res) return setError("No se pudo contactar el servidor.");
+    if (!res) return setError(t("Couldn't reach the server."));
     if (res.ok) {
       setOpen(false);
-      toast.success(`Referido de ${referido} anulado.`);
+      toast.success(t("Referral of {referido} voided.", { referido }));
       router.refresh();
       return;
     }
@@ -65,27 +66,27 @@ export function AnularReferido({ id, referido, referidor }: { id: string; referi
         setOpen(v);
       }}
     >
-      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)} aria-label={`Anular el referido ${referido}`}>
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)} aria-label={t("Void the referral of {referido}", { referido })}>
         <Ban className="h-4 w-4" aria-hidden />
-        Anular
+        {t("Void")}
       </Button>
       <DialogContent
-        title="Anular referido"
-        description={`«${referido}» (referido por ${referidor}) no recibirá créditos, ni él ni quien lo refirió. No se puede deshacer.`}
+        title={t("Void referral")}
+        description={t("“{referido}” (referred by {referidor}) won't receive credits, neither they nor whoever referred them. This can't be undone.", { referido, referidor })}
       >
         <form onSubmit={enviar} className="flex flex-col gap-4">
-          <Field label="Motivo" htmlFor={`ref-anular-${id}`} required help="Queda en la auditoría; el cliente solo ve un motivo genérico.">
+          <Field label={t("Reason")} htmlFor={`ref-anular-${id}`} required help={t("It's recorded in the audit log; the customer only sees a generic reason.")}>
             <Textarea id={`ref-anular-${id}`} value={motivo} maxLength={MOTIVO_MAX} onChange={(e) => setMotivo(e.target.value)} />
           </Field>
           <FormFeedback error={error} />
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" disabled={enviando}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="danger" loading={enviando} disabled={enviando}>
-              Anular referido
+              {t("Void referral")}
             </Button>
           </div>
         </form>

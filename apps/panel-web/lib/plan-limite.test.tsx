@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { EditorDeAgente } from "@/components/domain/agentes/recorrido/editor-de-agente";
-import { NewCollaboratorDialog } from "@/app/(app)/colaboradores/_components/new-collaborator-dialog";
+import { NewCollaboratorDialog } from "@/app/(app)/collaborators/_components/new-collaborator-dialog";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { AgentDetail, LlmModelCatalog, PlanResponse, PublishTarget, Superpower } from "@/lib/api/types";
 import { plan as planDePrueba } from "@/lib/testing/fixtures";
@@ -96,7 +96,7 @@ describe("Consumo y plan (rediseño B)", () => {
       "Plantillas enviadas130 · 11 %",
       "Notas de voz5 · 0 %",
     ]);
-    expect(screen.getByRole("link", { name: "Ventas" }).getAttribute("href")).toBe("/agentes/00000000-0000-4000-8000-0000000000a1");
+    expect(screen.getByRole("link", { name: "Ventas" }).getAttribute("href")).toBe("/agents/00000000-0000-4000-8000-0000000000a1");
     // Los topes estructurales del plan v3 («X de Y»), sin barras de conversaciones, audios, imágenes ni mensajes.
     const incluye = screen.getByRole("region", { name: "Lo que incluye tu plan" });
     expect(within(incluye).getAllByRole("progressbar").map((b) => b.getAttribute("aria-label"))).toEqual([
@@ -221,8 +221,8 @@ describe("409 de tope del plan", () => {
   it("Colaboradores explica el tope al invitar, no cierra el diálogo y ofrece mejorar el plan", async () => {
     fetchMock.mockImplementation(async (input: string | URL | Request) => {
       const url = String(input);
-      if (url.includes("/existe")) return new Response(JSON.stringify({ existe: false }), { status: 200 });
-      if (url.includes("/username-disponible")) return new Response(JSON.stringify({ disponible: true }), { status: 200 });
+      if (url.includes("/exists")) return new Response(JSON.stringify({ existe: false }), { status: 200 });
+      if (url.includes("/username-available")) return new Response(JSON.stringify({ disponible: true }), { status: 200 });
       return limite("plan_limit_colaboradores", "Tu plan permite 2 colaborador(es) y ya tienes 2, contando las invitaciones pendientes.");
     });
     render(

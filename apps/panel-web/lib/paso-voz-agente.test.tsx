@@ -20,7 +20,7 @@ describe("PasoVoz de la ficha del agente", () => {
     expect(screen.getByText("La voz de tu negocio")).toBeTruthy();
     expect(screen.getByText(/Cercano · calidez 4 · pocos emojis/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Cambiar en Configuración" }).getAttribute("href")).toBe(
-      "/configuracion?seccion=voz",
+      "/settings?seccion=voz",
     );
     expect(screen.getByText("Frases que el agente nunca dice")).toBeTruthy();
     expect(screen.queryByText("Hablar con la voz de la conexión")).toBeNull();

@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, push: vi.fn() }),
-  usePathname: () => "/agentes/x",
+  usePathname: () => "/agents/x",
   useSearchParams: () => new URLSearchParams(),
 }));
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export type Miga = { label: string; href?: string };
 
@@ -13,7 +14,7 @@ export function Breadcrumbs({ items, className }: { items: Miga[]; className?: s
   if (items.length === 0) return null;
   const anterior = [...items.slice(0, -1)].reverse().find((m) => m.href);
   return (
-    <nav aria-label="Migas de pan" className={cn("text-xs text-text-soft", className)}>
+    <nav aria-label={t("Breadcrumbs")} className={cn("text-xs text-text-soft", className)}>
       {anterior?.href && (
         <Link href={anterior.href} className="inline-flex items-center gap-1 hover:text-headline sm:hidden">
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden />

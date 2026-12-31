@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import type { NotificacionItem } from "@/lib/api/types";
 import { CATEGORIA, SEVERIDAD, categoriaDe, severidadDe, tiempoRelativo } from "@/lib/notificaciones/tipos";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Una notificación: icono de **categoría** sobre el color de la **severidad** (siempre con
@@ -57,7 +58,7 @@ export function FilaNotificacion({
           {!item.read && (
             <>
               <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-focus" />
-              <span className="sr-only">No leída</span>
+              <span className="sr-only">{t("Unread")}</span>
             </>
           )}
         </span>
@@ -100,8 +101,8 @@ export function FilaNotificacion({
       )}
       <button
         type="button"
-        aria-label={`Archivar: ${item.title}`}
-        title="Archivar"
+        aria-label={t("Archive: {title}", { title: item.title })}
+        title={t("Archive")}
         onClick={() => onArchivar(item)}
         className="mr-2 mt-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-soft transition-colors hover:bg-hover hover:text-headline focus-visible:outline-2 focus-visible:outline-focus"
       >

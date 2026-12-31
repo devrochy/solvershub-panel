@@ -47,7 +47,7 @@ describe("motivos de escalación (HU-UX-17)", () => {
     expect(screen.getByRole("option", { name: "Monto alto" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Filtrar" })).toBeNull();
     fireEvent.change(select, { target: { value: "monto_alto" } });
-    expect(push).toHaveBeenCalledWith("/escalaciones?reason_code=monto_alto");
+    expect(push).toHaveBeenCalledWith("/escalations?reason_code=monto_alto");
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
@@ -57,7 +57,7 @@ describe("motivos de escalación (HU-UX-17)", () => {
     const actual = within(filtro).getByRole("link", { current: "page" });
     expect(actual.textContent).toBe("Asignadas");
     expect(within(filtro).getByRole("link", { name: "Resueltas" }).getAttribute("href")).toBe(
-      "/escalaciones?reason_code=queja&estado=resuelta",
+      "/escalations?reason_code=queja&estado=resuelta",
     );
   });
 });

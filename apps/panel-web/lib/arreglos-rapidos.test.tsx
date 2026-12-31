@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 
-import { AgentFilters } from "@/app/(app)/agentes/_components/agent-filters";
+import { AgentFilters } from "@/app/(app)/agents/_components/agent-filters";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { LeadDetail, PlanResponse } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -106,7 +106,7 @@ describe("listas que paginan en el servidor", () => {
   it("Conversaciones: el canal con su nombre y sin flechas locales", async () => {
     const items = Array.from({ length: 9 }, (_, i) => ({ ...conversaciones.items[0], id: `test-conv-${i}`, channel: "whatsapp_cloud" }));
     respuestas["/admin/conversations"] = { ...conversaciones, items, total: 9 };
-    await abrir(() => import("@/app/(app)/conversaciones/page"));
+    await abrir(() => import("@/app/(app)/conversations/page"));
     expect(screen.queryByRole("button", { name: "Página siguiente" })).toBeNull();
     // Bandeja (HU-UX-15): «canal · conexión» en cada chat, nunca el id crudo.
     expect(screen.getAllByText(/^WhatsApp Cloud/)).toHaveLength(9);
@@ -116,7 +116,7 @@ describe("listas que paginan en el servidor", () => {
 
 describe("filtros de un agente", () => {
   it("el período es un control segmentado que navega: sigue al valor de la URL", () => {
-    const props = { conexion: null, connections: [], hrefDias: (d: number) => `/agentes/general?dias=${d}`, hrefConexion: () => "/agentes/general" };
+    const props = { conexion: null, connections: [], hrefDias: (d: number) => `/agents/general?dias=${d}`, hrefConexion: () => "/agents/general" };
     const { rerender } = render(<AgentFilters {...props} dias={7} />);
     const actual = () => within(screen.getByRole("navigation", { name: "Período" })).getByRole("link", { current: "page" });
     expect(actual().textContent).toBe("7 días");

@@ -2,6 +2,7 @@ import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 
 import { AlertCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Campo de formulario: etiqueta + control + ayuda/error. Solo presentación.
@@ -43,7 +44,7 @@ export function Field({
         {required && (
           <span className="text-status-danger-fg">
             {" *"}
-            <span className="sr-only">(obligatorio)</span>
+            <span className="sr-only">{`(${t("required")})`}</span>
           </span>
         )}
       </label>

@@ -23,6 +23,7 @@ import {
   type TipoDeRegla,
 } from "@/lib/reglas-y-tools-del-agente";
 import { toast } from "@/lib/toast-store";
+import { t as texto } from "@/lib/i18n";
 
 const MAX_REGLAS = 100;
 
@@ -68,7 +69,7 @@ export function ReglasDelAgenteEditable({
   async function guardar() {
     const mal = reglas.findIndex((r) => problemaDeRegla(r) !== null);
     if (mal >= 0) {
-      setError(`Regla ${mal + 1}: ${problemaDeRegla(reglas[mal])}`);
+      setError(texto("Rule {mal}: {problemaDeRegla}", { mal: mal + 1, problemaDeRegla: problemaDeRegla(reglas[mal]) }));
       return;
     }
     setError(null);
@@ -89,10 +90,10 @@ export function ReglasDelAgenteEditable({
         setCampos(cuerpo?.fields);
         setError(
           cuerpo?.code === "stale_lock_version"
-            ? "Otra persona guardó este agente mientras lo editabas. Recarga la página para ver sus cambios."
+            ? texto("Someone else saved this agent while you were editing it. Reload the page to see their changes.")
             : typeof cuerpo?.error === "string"
               ? cuerpo.error
-              : "No pudimos guardar las reglas. Inténtalo de nuevo.",
+              : texto("We couldn't save the rules. Try again."),
         );
         return;
       }
@@ -102,9 +103,9 @@ export function ReglasDelAgenteEditable({
       setGuardadas(formas);
       setReglas(formas);
       onGuardado(nuevo.lock_version, nuevo.guardrails.map((g) => reglaParaApi(reglaDesdeApi(g))));
-      toast.success("Reglas guardadas. Entran con la próxima publicación.");
+      toast.success(texto("Rules saved. They take effect with the next publish."));
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo de nuevo.");
+      setError(texto("No connection to the server. Try again."));
     } finally {
       setGuardando(false);
     }
@@ -113,12 +114,12 @@ export function ReglasDelAgenteEditable({
   return (
     <section aria-labelledby={`${id}-titulo`} className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
       <h3 id={`${id}-titulo`} className="text-sm font-medium text-headline">
-        {coordinador ? "Reglas de la recepción" : "Reglas de este agente"}
+        {coordinador ? texto("Front desk rules") : texto("This agent's rules")}
       </h3>
       <p className="text-sm text-text-soft">
-        Lo que este agente nunca debe hacer al responder. Solo aplican a este agente; los demás siguen con las suyas.
+        {texto("What this agent must never do when replying. These apply only to this agent; the others keep their own.")}
       </p>
-      {reglas.length === 0 && <p className="text-sm text-body">Aún sin reglas propias.</p>}
+      {reglas.length === 0 && <p className="text-sm text-body">{texto("No rules of its own yet.")}</p>}
       <datalist id={`${id}-acciones`}>
         {acciones.map((a) => (
           <option key={a} value={a} />
@@ -131,7 +132,7 @@ export function ReglasDelAgenteEditable({
           return (
             <li key={i} className="flex flex-col gap-3 rounded-md border border-border-soft bg-surface p-3">
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Nombre" htmlFor={`${id}-r${i}-nombre`}>
+                <Field label={texto("Name")} htmlFor={`${id}-r${i}-nombre`}>
                   <Input
                     id={`${id}-r${i}-nombre`}
                     value={r.name}
@@ -141,7 +142,7 @@ export function ReglasDelAgenteEditable({
                     onChange={(e) => cambiar(i, { name: e.target.value })}
                   />
                 </Field>
-                <Field label="Tipo" htmlFor={`${id}-r${i}-tipo`} help={tipo?.ayuda}>
+                <Field label={texto("Type")} htmlFor={`${id}-r${i}-tipo`} help={tipo?.ayuda}>
                   <Select
                     id={`${id}-r${i}-tipo`}
                     value={r.kind}
@@ -157,7 +158,7 @@ export function ReglasDelAgenteEditable({
                 </Field>
               </div>
               {r.kind === "max_length" ? (
-                <Field label="Máximo de caracteres" htmlFor={`${id}-r${i}-largo`}>
+                <Field label={texto("Maximum characters")} htmlFor={`${id}-r${i}-largo`}>
                   <Input
                     id={`${id}-r${i}-largo`}
                     type="number"
@@ -172,21 +173,21 @@ export function ReglasDelAgenteEditable({
               ) : (
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm text-headline">
-                    {r.kind === "forbidden_phrase" ? "Frases que nunca dice" : "Si dice alguna de estas frases"}
+                    {r.kind === "forbidden_phrase" ? texto("Phrases it never says") : texto("If it says any of these phrases")}
                   </span>
                   <ListaDeFrases
                     id={`${id}-r${i}-frases`}
                     frases={r.phrases}
                     onChange={(phrases) => cambiar(i, { phrases })}
-                    placeholder="Escribe una frase y pulsa Enter"
-                    agregarLabel="Agregar frase"
+                    placeholder={texto("Type a phrase and press Enter")}
+                    agregarLabel={texto("Add phrase")}
                     minLargo={1}
                     disabled={deshabilitado}
                   />
                 </div>
               )}
               {r.kind === "required_tool" && (
-                <Field label="Antes tiene que usar la acción" htmlFor={`${id}-r${i}-accion`}>
+                <Field label={texto("It must first use the action")} htmlFor={`${id}-r${i}-accion`}>
                   <Input
                     id={`${id}-r${i}-accion`}
                     list={`${id}-acciones`}
@@ -198,7 +199,7 @@ export function ReglasDelAgenteEditable({
                 </Field>
               )}
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <Field label="Si no se cumple" htmlFor={`${id}-r${i}-accion-falla`}>
+                <Field label={texto("If it's not met")} htmlFor={`${id}-r${i}-accion-falla`}>
                   <Select
                     id={`${id}-r${i}-accion-falla`}
                     value={r.action}
@@ -219,10 +220,10 @@ export function ReglasDelAgenteEditable({
                     variant="ghost"
                     className="min-h-11"
                     disabled={guardando}
-                    aria-label={`Quitar la regla ${i + 1}`}
+                    aria-label={texto("Remove rule {i}", { i: i + 1 })}
                     onClick={() => setReglas((rs) => rs.filter((_, k) => k !== i))}
                   >
-                    <Trash2 aria-hidden className="size-4" /> Quitar
+                    <Trash2 aria-hidden className="size-4" /> {texto("Remove")}
                   </Button>
                 )}
               </div>
@@ -241,10 +242,10 @@ export function ReglasDelAgenteEditable({
             disabled={guardando || reglas.length >= MAX_REGLAS}
             onClick={() => setReglas((rs) => [...rs, reglaVacia()])}
           >
-            <Plus aria-hidden className="size-4" /> Agregar regla
+            <Plus aria-hidden className="size-4" /> {texto("Add rule")}
           </Button>
           <Button type="button" className="min-h-11" loading={guardando} disabled={sinCambios} onClick={() => void guardar()}>
-            Guardar reglas
+            {texto("Save rules")}
           </Button>
         </div>
       )}

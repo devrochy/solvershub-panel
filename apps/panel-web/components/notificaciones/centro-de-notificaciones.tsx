@@ -24,13 +24,14 @@ import {
 } from "@/lib/notificaciones/tipos";
 import type { useNotificaciones } from "@/lib/notificaciones/use-notificaciones";
 import { cn } from "@/lib/utils";
+import { localeTag, localizedList, t } from "@/lib/i18n";
 
 type Estado = ReturnType<typeof useNotificaciones>;
 
-const PESTANAS = [
-  { id: "todas", label: "Todas" },
-  { id: "no_leidas", label: "No leídas" },
-] as const;
+const PESTANAS = localizedList(() => [
+  { id: "todas", label: t("All||todas") },
+  { id: "no_leidas", label: t("Unread||leidas") },
+] as const);
 
 /**
  * Contenido del centro de notificaciones (popover en escritorio, hoja en celular): pestañas
@@ -75,7 +76,7 @@ export function CentroDeNotificaciones({ n, onCerrar }: { n: Estado; onCerrar: (
     <div className="flex min-h-0 flex-1 flex-col">
       <TarjetaPlanFree onCerrar={onCerrar} />
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border-soft px-3 py-2">
-        <div role="tablist" aria-label="Filtrar por lectura" className="flex gap-1">
+        <div role="tablist" aria-label={t("Filter by read status")} className="flex gap-1">
           {PESTANAS.map((p) => (
             <button
               key={p.id}
@@ -98,8 +99,8 @@ export function CentroDeNotificaciones({ n, onCerrar }: { n: Estado; onCerrar: (
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Marcar todas como leídas"
-            title="Marcar todas como leídas"
+            aria-label={t("Mark all as read")}
+            title={t("Mark all as read")}
             disabled={n.noLeidas === 0}
             onClick={() => void n.marcarTodas()}
           >
@@ -109,8 +110,8 @@ export function CentroDeNotificaciones({ n, onCerrar }: { n: Estado; onCerrar: (
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Preferencias de notificaciones"
-            title="Preferencias"
+            aria-label={t("Notification preferences")}
+            title={t("Preferences")}
             onClick={abrirPreferencias}
           >
             <Settings2 className="h-4 w-4" aria-hidden />
@@ -118,9 +119,9 @@ export function CentroDeNotificaciones({ n, onCerrar }: { n: Estado; onCerrar: (
         </div>
       </div>
 
-      <div className="flex shrink-0 gap-1.5 overflow-x-auto [scrollbar-width:none] border-b border-border-soft px-3 py-2" role="group" aria-label="Filtrar por categoría">
+      <div className="flex shrink-0 gap-1.5 overflow-x-auto [scrollbar-width:none] border-b border-border-soft px-3 py-2" role="group" aria-label={t("Filter by category")}>
         <ChipCategoria activo={n.categoria === null} onClick={() => n.setCategoria(null)}>
-          Todas
+          {t("All||todas")}
         </ChipCategoria>
         {categorias.map((c) => {
           const Icono = CATEGORIA[c].icon;
@@ -135,7 +136,7 @@ export function CentroDeNotificaciones({ n, onCerrar }: { n: Estado; onCerrar: (
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2" aria-busy={n.cargando}>
         {n.cargando && n.items.length === 0 ? (
-          <div className="flex flex-col gap-3 p-2" aria-label="Cargando notificaciones">
+          <div className="flex flex-col gap-3 p-2" aria-label={t("Loading notifications")}>
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex gap-3">
                 <Skeleton className="h-9 w-9 shrink-0" />
@@ -145,21 +146,21 @@ export function CentroDeNotificaciones({ n, onCerrar }: { n: Estado; onCerrar: (
           </div>
         ) : n.fallo && n.items.length === 0 ? (
           <EmptyState
-            title="No se pudieron cargar las notificaciones"
-            description="Revisa tu conexión e inténtalo de nuevo."
+            title={t("Couldn't load the notifications")}
+            description={t("Check your connection and try again.||e-intentalo-de")}
             action={
               <Button type="button" variant="outline" size="sm" onClick={() => void n.recargar()}>
-                Reintentar
+                {t("Retry")}
               </Button>
             }
           />
         ) : n.items.length === 0 ? (
           <EmptyState
-            title={n.pestana === "no_leidas" ? "Estás al día" : "Aún no hay notificaciones"}
+            title={n.pestana === "no_leidas" ? t("You're all caught up") : t("No notifications yet")}
             description={
               n.pestana === "no_leidas"
-                ? "No tienes notificaciones sin leer."
-                : "Aquí aparecerán las escalaciones, los pedidos, los cobros y los avisos de tu negocio."
+                ? t("You have no unread notifications.")
+                : t("Escalations, orders, payments, and your business's notices will show up here.")
             }
           />
         ) : (
@@ -184,7 +185,7 @@ export function CentroDeNotificaciones({ n, onCerrar }: { n: Estado; onCerrar: (
             ))}
             {n.siguiente && (
               <Button type="button" variant="ghost" size="sm" className="self-center" onClick={() => void n.cargarMas()}>
-                Ver más antiguas
+                {t("View older")}
               </Button>
             )}
           </div>
@@ -234,14 +235,13 @@ function Preferencias({ n, onVolver }: { n: Estado; onVolver: () => void }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-2 border-b border-border-soft px-3 py-2">
         <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
-          ← Volver
+          {t("← Back")}
         </Button>
-        <h3 className="text-sm font-medium text-headline">Preferencias</h3>
+        <h3 className="text-sm font-medium text-headline">{t("Preferences")}</h3>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <p className="text-sm text-body">
-          Aquí eliges qué avisos te llegan al celular (push). La lista de notificaciones siempre muestra todo lo que
-          puedes ver.
+          {t("Here you choose which notifications reach your phone (push). The notification list always shows everything you can see.")}
         </p>
         <ul className="mt-4 flex flex-col gap-1">
           {CATEGORIAS.map((c) => {
@@ -258,7 +258,7 @@ function Preferencias({ n, onVolver }: { n: Estado; onVolver: () => void }) {
                   checked={encendida}
                   disabled={n.preferencias === null}
                   onCheckedChange={(valor) => alternar(c, valor)}
-                  aria-label={`Avisos push de ${CATEGORIA[c].label}`}
+                  aria-label={t("{label} push notifications", { label: CATEGORIA[c].label })}
                 />
               </li>
             );
@@ -268,14 +268,14 @@ function Preferencias({ n, onVolver }: { n: Estado; onVolver: () => void }) {
         <div className="mt-6 border-t border-border-soft pt-4">
           <h4 className="flex items-center gap-2 text-sm font-medium text-headline">
             <BellOff className="h-4 w-4 text-text-soft" aria-hidden />
-            Silenciar avisos push
+            {t("Mute push notifications")}
           </h4>
           <p className="mt-1 text-sm text-text-soft">
             {silenciado && silenciadoHasta
-              ? `Silenciados hasta ${silenciadoHasta
-                .toLocaleString("es-CO", { weekday: "short", hour: "numeric", minute: "2-digit" })
-                .replace(/\.$/, "")}.`
-              : "Pausa los avisos al celular por un tiempo. Las notificaciones siguen apareciendo aquí."}
+              ? t("Muted until {replace}.", { replace: silenciadoHasta
+                .toLocaleString(localeTag(), { weekday: "short", hour: "numeric", minute: "2-digit" })
+                .replace(/\.$/, "") })
+              : t("Pause phone notifications for a while. Notifications still show up here.")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {OPCIONES_SILENCIO.map((o) => (
@@ -291,7 +291,7 @@ function Preferencias({ n, onVolver }: { n: Estado; onVolver: () => void }) {
             ))}
             {silenciado && (
               <Button type="button" variant="ghost" size="sm" onClick={() => void n.silenciar(0)}>
-                Reactivar
+                {t("Resume||reactivar")}
               </Button>
             )}
           </div>

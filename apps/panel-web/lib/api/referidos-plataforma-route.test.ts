@@ -7,9 +7,9 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (n: string) => (n === "panel_session" ? { value: "token-de-prueba" } : undefined) }),
 }));
 
-import { POST as anular } from "@/app/api/platform/referidos/[id]/anular/route";
-import { PUT as programa } from "@/app/api/platform/referidos/programa/route";
-import { POST as interruptor } from "@/app/api/platform/referidos/programa/[accion]/route";
+import { POST as anular } from "@/app/api/platform/referrals/[id]/void/route";
+import { PUT as programa } from "@/app/api/platform/referrals/program/route";
+import { POST as interruptor } from "@/app/api/platform/referrals/program/[accion]/route";
 
 const ID = "3f1c2b6e-8a4d-4c1e-9b7a-2d5e6f708192";
 const req = (json?: unknown, method = "POST") =>

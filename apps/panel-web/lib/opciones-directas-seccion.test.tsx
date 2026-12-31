@@ -17,7 +17,7 @@ import { OpcionesDirectasSection } from "@/app/(app)/tenants/_components/opcione
 import { FichaDeNegocio } from "@/app/(app)/tenants/_components/tenant-actions";
 
 const ID = "0b6f6d3e-6a43-4c39-9a52-4b6c1c1e2f10";
-const URL_BANDERA = `/api/platform/tenants/${ID}/opciones-directas`;
+const URL_BANDERA = `/api/platform/tenants/${ID}/direct-options`;
 const NEGOCIO: PlatformTenant = {
   id: ID,
   name: "Café Aurora",
@@ -42,7 +42,7 @@ function simular() {
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
       const metodo = init?.method ?? "GET";
-      if (!String(url).endsWith("/opciones-directas")) return json({ status: 404, cuerpo: { error: "otra" } });
+      if (!String(url).endsWith("/direct-options")) return json({ status: 404, cuerpo: { error: "otra" } });
       llamadas.push({ metodo, url: String(url), cuerpo: init?.body ? JSON.parse(String(init.body)) : undefined });
       const cola = metodo === "GET" ? lecturas : escrituras;
       const siguiente = cola.shift();

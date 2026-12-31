@@ -6,15 +6,15 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import type { QaCatalogo, QaDatos, QaItem, QaMisDatos } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
 
-import { DatosDePrueba } from "@/app/(app)/pruebas/_components/datos-de-prueba";
-import { EjecucionDePruebas } from "@/app/(app)/pruebas/_components/ejecucion";
+import { DatosDePrueba } from "@/app/(app)/testing/_components/datos-de-prueba";
+import { EjecucionDePruebas } from "@/app/(app)/testing/_components/ejecucion";
 
 // Datos de prueba (HU-QA-07) y lista por entorno y sección (HU-QA-08).
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh, prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/pruebas/datos",
+  usePathname: () => "/testing/data",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -229,6 +229,6 @@ describe("Lista por entorno y sección", () => {
     expect(within(nav).getByRole("button", { name: /Campo \(gestor\)/ })).toBeTruthy();
     // La primera pendiente en el orden de la lista es la del panel, y enlaza su guía.
     const enlace = screen.getByRole("link", { name: "Tarjeta de Wompi" });
-    expect(enlace.getAttribute("href")).toBe("/pruebas/datos#datos-wompi-sandbox");
+    expect(enlace.getAttribute("href")).toBe("/testing/data#datos-wompi-sandbox");
   });
 });

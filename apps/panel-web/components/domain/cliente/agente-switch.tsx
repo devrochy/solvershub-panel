@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /** Interruptor «Agente» de un cliente: apagado, el agente no le responde en ninguna conversación. */
 export function AgenteSwitch({ leadId, botPaused, nombre }: { leadId: string; botPaused: boolean; nombre: string }) {
@@ -28,7 +29,7 @@ export function AgenteSwitch({ leadId, botPaused, nombre }: { leadId: string; bo
         ok: res.ok,
         status: res.status,
         error: json.error,
-        success: siguiente ? `El agente vuelve a atender a ${nombre}.` : `Agente pausado para ${nombre}.`,
+        success: siguiente ? t("The agent is serving {nombre} again.", { nombre }) : t("Agent paused for {nombre}.", { nombre }),
       };
     });
   }
@@ -38,7 +39,7 @@ export function AgenteSwitch({ leadId, botPaused, nombre }: { leadId: string; bo
       checked={activo}
       onCheckedChange={(v) => void cambiar(v)}
       disabled={accion.pending}
-      aria-label={activo ? `Pausar el agente para ${nombre}` : `Activar el agente para ${nombre}`}
+      aria-label={activo ? t("Pause the agent for {nombre}", { nombre }) : t("Turn on the agent for {nombre}", { nombre })}
     />
   );
 }

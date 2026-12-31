@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /**
  * Aliados (proveedores) del pack de Comercio (HU-CRM-03). Opcionales: el master los enciende
  * por negocio y el panel solo los muestra si `GET /pack/commerce/modulos` dice `aliados: true`.
@@ -40,8 +42,8 @@ export function filtroDeAliado(valor: string | string[] | undefined): string | n
 
 /** Nombre del aliado de un producto para la tabla. */
 export function nombreDelAliado(allyId: string | null | undefined, aliados: Pick<Aliado, "id" | "name">[]): string {
-  if (!allyId) return "Sin aliado";
-  return aliados.find((a) => a.id === allyId)?.name ?? "Aliado eliminado";
+  if (!allyId) return t("No partner");
+  return aliados.find((a) => a.id === allyId)?.name ?? t("Deleted partner");
 }
 
 /** Contacto guardable: recorta y quita los campos vacíos. */
@@ -63,7 +65,7 @@ export function contactoEnUnaLinea(c: ContactoAliado | null | undefined): string
 
 /** Mensaje del import CSV con los nombres de aliado que no existen. */
 export function resumenDelImport(creados: number, desconocidos: string[] | undefined): string {
-  const base = `Importados ${creados} productos.`;
+  const base = t("Imported {creados} products.", { creados });
   if (!desconocidos || desconocidos.length === 0) return base;
-  return `${base} Sin aliado porque no existen: ${desconocidos.join(", ")}.`;
+  return t("{base} No partner because these don't exist: {desconocidos}.", { base, desconocidos: desconocidos.join(", ") });
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
+import { t } from "@/lib/i18n";
 
 /** Re-encola un evento de la bandeja de fallos. */
 export function RetryButton({ entryId, que }: { entryId: string; /** Qué se reintenta, para el nombre accesible. */ que?: string }) {
@@ -19,7 +20,7 @@ export function RetryButton({ entryId, que }: { entryId: string; /** Qué se rei
     setLoading(false);
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? "No se pudo reintentar.");
+      setError(json.error ?? t("Couldn't retry."));
       return;
     }
     router.refresh();
@@ -27,8 +28,8 @@ export function RetryButton({ entryId, que }: { entryId: string; /** Qué se rei
 
   return (
     <div className="flex items-center justify-end gap-2">
-      <Button aria-label={que ? `Reintentar ${que}` : undefined} loading={loading} onClick={reintentar} size="sm" variant="outline">
-        Reintentar
+      <Button aria-label={que ? t("Retry {que}", { que }) : undefined} loading={loading} onClick={reintentar} size="sm" variant="outline">
+        {t("Retry")}
       </Button>
       <FormFeedback error={error} className="text-xs" />
     </div>

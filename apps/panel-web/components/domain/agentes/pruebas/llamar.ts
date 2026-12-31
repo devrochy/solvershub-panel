@@ -1,4 +1,5 @@
 import { mensajeDeError } from "@/lib/pruebas-del-agente";
+import { t } from "@/lib/i18n";
 
 export type Respuesta<T> =
   | { ok: true; data: T }
@@ -28,7 +29,7 @@ export async function llamar<T>(
           }),
     });
   } catch {
-    return { ok: false, status: 0, error: "No se pudo contactar el servidor." };
+    return { ok: false, status: 0, error: t("Couldn't reach the server.") };
   }
   if (res.ok) {
     if (res.status === 204) return { ok: true, data: undefined as T };
@@ -42,11 +43,11 @@ export async function llamar<T>(
   return {
     ok: false,
     status: res.status,
-    error: mensajeDeError(json, "No se pudo completar. Inténtalo de nuevo."),
+    error: mensajeDeError(json, t("Couldn't complete it. Try again.")),
     ...(json.code ? { code: json.code } : {}),
     ...(json.details ? { details: json.details } : {}),
   };
 }
 
 export const rutaDePruebas = (agenteId: string, resto = "") =>
-  `/api/agentes/${agenteId}/pruebas${resto}`;
+  `/api/agents/${agenteId}/testing${resto}`;

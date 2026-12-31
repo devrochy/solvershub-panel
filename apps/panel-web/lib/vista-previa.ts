@@ -19,6 +19,7 @@ export function tipoDeChatDe(key: string | null | undefined): TipoDeChat | null 
   return TIPOS_DE_CHAT.find((t) => t === key) ?? null;
 }
 import { numeroDeEstacion, tituloDeEstacion, type EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
+import { localized, t as i18nT } from "@/lib/i18n";
 
 /** Una fila de una tarjeta de lista del chat: el nombre y su detalle tal como lo cargó el dueño. */
 export type FilaDeTarjeta = { nombre: string; detalle?: string | null };
@@ -33,12 +34,12 @@ export type MensajeDeVistaPrevia =
 export type VozDeVistaPrevia = { tono: Tono; calidez: number; emojis: Emojis; largo: Largo };
 
 /** Lo que responde cuando no puede hacer algo: pasa a una persona, como en el runtime. */
-export const RESPUESTA_SIN_HABILIDAD = "Eso no lo puedo resolver por aquí. Te paso con alguien del equipo.";
+export const RESPUESTA_SIN_HABILIDAD = () => i18nT("I can't sort that out here. I'll hand you off to someone on the team.");
 
 /** Primer intercambio con la voz elegida: el saludo del cliente y la muestra de voz. */
 export function conversacionDeVoz(voz: VozDeVistaPrevia, nombreDelAgente: string, negocio: string): MensajeDeVistaPrevia[] {
   return [
-    { tipo: "cliente", texto: "Hola, buenas" },
+    { tipo: "cliente", texto: i18nT("Hi there") },
     { tipo: "agente", texto: muestraDeVoz(voz, nombreDelAgente, negocio) },
   ];
 }
@@ -61,7 +62,7 @@ export function conversacionDeHabilidad(habilidad: HabilidadDeVistaPrevia, frase
     { tipo: "cliente", texto },
     {
       tipo: "agente",
-      texto: habilidad.activa ? `Claro, te ayudo con eso: ${minusculaInicial(habilidad.titulo)}.` : RESPUESTA_SIN_HABILIDAD,
+      texto: habilidad.activa ? i18nT("Sure, I'll help you with that: {minusculaInicial}.", { minusculaInicial: minusculaInicial(habilidad.titulo) }) : RESPUESTA_SIN_HABILIDAD(),
     },
   ];
 }
@@ -71,7 +72,7 @@ export type EtapaDeVistaPrevia = { nombre: string; proposito: string };
 /** El recorrido de una conversación por las etapas del flujo: una marca por etapa y lo que hace en ella. */
 export function conversacionDeFlujo(etapas: readonly EtapaDeVistaPrevia[]): MensajeDeVistaPrevia[] {
   return etapas.flatMap((etapa, i) => {
-    const nombre = etapa.nombre.trim() || `Etapa ${i + 1}`;
+    const nombre = etapa.nombre.trim() || i18nT("Stage {i}", { i: i + 1 });
     const proposito = etapa.proposito.trim();
     const marca: MensajeDeVistaPrevia = { tipo: "etapa", texto: `${i + 1} · ${nombre}` };
     return proposito ? [marca, { tipo: "agente", texto: proposito }] : [marca];
@@ -132,7 +133,7 @@ export function pruebasDeFrasesPropias(
 
 /** La respuesta fija a una frase propia: el agente la reconoce como el superpoder al que se sumó. */
 export function respuestaAFrasePropia(superpoder: string): MensajeDeVistaPrevia[] {
-  return [{ tipo: "agente", texto: `Claro, con eso te ayudo. Lo atiendo con «${superpoder}».` }];
+  return [{ tipo: "agente", texto: i18nT("Sure, I can help with that. I handle it with “{superpoder}”.", { superpoder }) }];
 }
 
 /** Las respuestas posibles del guion; cada sugerencia apunta a una. */
@@ -169,50 +170,50 @@ type Respuesta =
 type Guion = Record<"inicio" | "habilidades" | "datos-cliente" | "datos-probar" | "revisar", readonly [string, Respuesta][]>;
 
 /** Los mensajes de prueba de cada estación, por tipo. La estación 4 suma los que salen de lo cargado. */
-const GUIONES: Record<TipoDeChat, Guion> = {
+const GUIONES: Record<TipoDeChat, Guion> = localized(() => ({
   ventas: {
-    inicio: [["¿Quién eres?", "quien"], ["¿Qué venden?", "que-hace"], ["¿Dónde están?", "donde"]],
-    habilidades: [["Quiero hacer un pedido", "pedido"], ["¿Cómo puedo pagar?", "pagos"], ["Un encargo para el sábado", "encargo"]],
-    "datos-cliente": [["Quiero un domicilio", "domicilio"], ["Paso a recoger", "recoger"]],
-    "datos-probar": [["¿Qué tienen hoy?", "catalogo"]],
-    revisar: [["Quiero hacer un pedido", "pedido"], ["¿Cómo puedo pagar?", "pagos"], ["Quiero hablar con una persona", "persona"]],
+    inicio: [[i18nT("Who are you?"), "quien"], [i18nT("What do you sell?"), "que-hace"], [i18nT("Where are you?"), "donde"]],
+    habilidades: [[i18nT("I want to place an order"), "pedido"], [i18nT("How can I pay?"), "pagos"], [i18nT("An order for Saturday"), "encargo"]],
+    "datos-cliente": [[i18nT("I want a delivery"), "domicilio"], [i18nT("I'll pick it up"), "recoger"]],
+    "datos-probar": [[i18nT("What do you have today?"), "catalogo"]],
+    revisar: [[i18nT("I want to place an order"), "pedido"], [i18nT("How can I pay?"), "pagos"], [i18nT("I want to talk to a person"), "persona"]],
   },
   agenda: {
-    inicio: [["¿Quién eres?", "quien"], ["¿Dónde están?", "donde"], ["¿Qué días atienden?", "horarios"]],
-    habilidades: [["Quiero agendar una cita", "agendar"], ["Necesito cambiar mi cita", "cambiar"], ["¿Cómo puedo pagar?", "pagos"]],
-    "datos-cliente": [["Quiero agendar una cita", "nombre-cita"], ["Quiero otro día", "otro-dia"]],
-    "datos-probar": [["¿Qué servicios tienen?", "catalogo"]],
-    revisar: [["Quiero agendar una cita", "agendar"], ["Necesito cambiar mi cita", "cambiar"], ["Quiero hablar con una persona", "persona"]],
+    inicio: [[i18nT("Who are you?"), "quien"], [i18nT("Where are you?"), "donde"], [i18nT("What days are you open?"), "horarios"]],
+    habilidades: [[i18nT("I want to book an appointment"), "agendar"], [i18nT("I need to change my appointment"), "cambiar"], [i18nT("How can I pay?"), "pagos"]],
+    "datos-cliente": [[i18nT("I want to book an appointment"), "nombre-cita"], [i18nT("I want another day"), "otro-dia"]],
+    "datos-probar": [[i18nT("What services do you have?"), "catalogo"]],
+    revisar: [[i18nT("I want to book an appointment"), "agendar"], [i18nT("I need to change my appointment"), "cambiar"], [i18nT("I want to talk to a person"), "persona"]],
   },
   cobranza: {
-    inicio: [["¿Quién me escribe?", "quien"], ["¿Dónde puedo pagar?", "donde"]],
-    habilidades: [["Quiero pagar ahora", "pagar"], ["Necesito más plazo", "plazo"], ["Ya pagué", "ya-pague"]],
-    "datos-cliente": [["¿Cuánto debo?", "saldo"], ["Ya pagué", "ya-pague"]],
-    "datos-probar": [["¿Cuál es mi estado de cuenta?", "catalogo"]],
-    revisar: [["Necesito más plazo", "plazo"], ["Quiero pagar ahora", "pagar"], ["Quiero hablar con una persona", "persona"]],
+    inicio: [[i18nT("Who's writing to me?"), "quien"], [i18nT("Where can I pay?"), "donde"]],
+    habilidades: [[i18nT("I want to pay now"), "pagar"], [i18nT("I need more time"), "plazo"], [i18nT("I already paid"), "ya-pague"]],
+    "datos-cliente": [[i18nT("How much do I owe?"), "saldo"], [i18nT("I already paid"), "ya-pague"]],
+    "datos-probar": [[i18nT("What's my account statement?"), "catalogo"]],
+    revisar: [[i18nT("I need more time"), "plazo"], [i18nT("I want to pay now"), "pagar"], [i18nT("I want to talk to a person"), "persona"]],
   },
   suscripciones: {
-    inicio: [["¿Quién eres?", "quien"], ["¿Dónde están?", "donde"]],
-    habilidades: [["Quiero un plan", "planes"], ["¿Cómo puedo pagar?", "pagos"], ["Quiero cambiar mi plan", "cambiar-plan"]],
-    "datos-cliente": [["Quiero un plan", "planes"], ["Quiero cambiar mi plan", "cambiar-plan"]],
-    "datos-probar": [["¿Qué planes tienen?", "catalogo"]],
-    revisar: [["Quiero cambiar mi plan", "cambiar-plan"], ["¿Cómo puedo pagar?", "pagos"], ["Quiero hablar con una persona", "persona"]],
+    inicio: [[i18nT("Who are you?"), "quien"], [i18nT("Where are you?"), "donde"]],
+    habilidades: [[i18nT("I want a plan"), "planes"], [i18nT("How can I pay?"), "pagos"], [i18nT("I want to change my plan"), "cambiar-plan"]],
+    "datos-cliente": [[i18nT("I want a plan"), "planes"], [i18nT("I want to change my plan"), "cambiar-plan"]],
+    "datos-probar": [[i18nT("What plans do you have?"), "catalogo"]],
+    revisar: [[i18nT("I want to change my plan"), "cambiar-plan"], [i18nT("How can I pay?"), "pagos"], [i18nT("I want to talk to a person"), "persona"]],
   },
   inmobiliaria: {
-    inicio: [["¿Quién eres?", "quien"], ["¿Dónde están?", "donde"]],
-    habilidades: [["Busco un apartamento", "inmuebles"], ["Quiero agendar una visita", "visita"], ["¿Lo tienen en arriendo?", "arriendo"]],
-    "datos-cliente": [["Quiero agendar una visita", "visita"], ["Busco un apartamento", "inmuebles"]],
-    "datos-probar": [["¿Qué inmuebles tienen?", "catalogo"]],
-    revisar: [["Busco un apartamento", "inmuebles"], ["Quiero agendar una visita", "visita"], ["Quiero hablar con una persona", "persona"]],
+    inicio: [[i18nT("Who are you?"), "quien"], [i18nT("Where are you?"), "donde"]],
+    habilidades: [[i18nT("I'm looking for an apartment"), "inmuebles"], [i18nT("I want to book a viewing"), "visita"], [i18nT("Is it available for rent?"), "arriendo"]],
+    "datos-cliente": [[i18nT("I want to book a viewing"), "visita"], [i18nT("I'm looking for an apartment"), "inmuebles"]],
+    "datos-probar": [[i18nT("What properties do you have?"), "catalogo"]],
+    revisar: [[i18nT("I'm looking for an apartment"), "inmuebles"], [i18nT("I want to book a viewing"), "visita"], [i18nT("I want to talk to a person"), "persona"]],
   },
   personal: {
-    inicio: [["¿Quién eres?", "quien"], ["¿Qué puedes hacer por mí?", "que-hace"]],
-    habilidades: [["Recuérdame llamar al médico", "recordatorio"], ["¿Qué tengo mañana?", "mi-agenda"], ["¿Qué pagos tengo pendientes?", "mis-pagos"]],
-    "datos-cliente": [["Recuérdame llamar al médico", "recordatorio"], ["¿Qué tengo mañana?", "mi-agenda"]],
-    "datos-probar": [["¿Qué tengo mañana?", "mi-agenda"]],
-    revisar: [["Recuérdame llamar al médico", "recordatorio"], ["¿Qué pagos tengo pendientes?", "mis-pagos"], ["¿Qué tengo mañana?", "mi-agenda"]],
+    inicio: [[i18nT("Who are you?"), "quien"], [i18nT("What can you do for me?"), "que-hace"]],
+    habilidades: [[i18nT("Remind me to call the doctor"), "recordatorio"], [i18nT("What do I have tomorrow?"), "mi-agenda"], [i18nT("What payments do I have pending?"), "mis-pagos"]],
+    "datos-cliente": [[i18nT("Remind me to call the doctor"), "recordatorio"], [i18nT("What do I have tomorrow?"), "mi-agenda"]],
+    "datos-probar": [[i18nT("What do I have tomorrow?"), "mi-agenda"]],
+    revisar: [[i18nT("Remind me to call the doctor"), "recordatorio"], [i18nT("What payments do I have pending?"), "mis-pagos"], [i18nT("What do I have tomorrow?"), "mi-agenda"]],
   },
-};
+}));
 
 /** El `kind` de lo cargado que muestra cada tipo en su catálogo de prueba. */
 const KIND_DEL_TIPO: Record<TipoDeChat, string> = {
@@ -254,31 +255,31 @@ export function sugerenciasPorEstacion(
 }
 
 function preguntaPorElPrecio(tipo: TipoDeChat, nombre: string): string {
-  if (tipo === "agenda") return `¿Cuánto vale ${nombre}?`;
-  if (tipo === "cobranza") return `Hola, soy ${nombre}. ¿Cuánto debo?`;
-  if (tipo === "suscripciones") return `¿Qué incluye el plan ${nombre}?`;
-  if (tipo === "inmobiliaria") return `¿Cómo es ${nombre}?`;
-  return `¿Cuánto vale ${nombre}?`;
+  if (tipo === "agenda") return i18nT("How much is {nombre}?", { nombre });
+  if (tipo === "cobranza") return i18nT("Hi, I'm {nombre}. How much do I owe?", { nombre });
+  if (tipo === "suscripciones") return i18nT("What does the {nombre} plan include?", { nombre });
+  if (tipo === "inmobiliaria") return i18nT("What's {nombre} like?", { nombre });
+  return i18nT("How much is {nombre}?", { nombre });
 }
 
 /** El rótulo sobre los mensajes de prueba: «Pruebas de «Datos del cliente» · toca una». */
 export function rotuloDePruebas(estacion: EstacionDeLaRuta): string {
-  return `Pruebas de «${tituloDeEstacion(estacion)}» · toca una`;
+  return i18nT("“{tituloDeEstacion}” tests · tap one", { tituloDeEstacion: tituloDeEstacion(estacion) });
 }
 
 /** La leyenda del chat simulado. */
-export const LEYENDA_DEL_CHAT = "Es una vista previa: no le escribe a nadie";
+export const LEYENDA_DEL_CHAT = () => i18nT("This is a preview: it doesn't message anyone");
 
 /** El primer mensaje del agente en el teléfono. */
 export function saludoDePrueba(tipo: TipoDeChat, agente: string, negocio: string): MensajeDeVistaPrevia {
-  const quien = `Hola, soy ${agente || "tu agente"}, de ${negocio || "tu negocio"}.`;
+  const quien = i18nT("Hi, I'm {agente} from {negocio}.", { agente: agente || i18nT("your agent"), negocio: negocio || i18nT("your business") });
   const pregunta: Record<TipoDeChat, string> = {
-    ventas: "¿Qué se te antoja hoy?",
-    agenda: "¿Te ayudo a agendar una cita?",
-    cobranza: "Te escribo por el saldo de tu cuenta.",
-    suscripciones: "¿Buscas un plan o ya eres socio?",
-    inmobiliaria: "¿Buscas comprar o arrendar?",
-    personal: "¿En qué te ayudo hoy?",
+    ventas: i18nT("What are you craving today?"),
+    agenda: i18nT("Can I help you book an appointment?"),
+    cobranza: i18nT("I'm writing about your account balance."),
+    suscripciones: i18nT("Are you looking for a plan or already a member?"),
+    inmobiliaria: i18nT("Are you looking to buy or rent?"),
+    personal: i18nT("How can I help you today?||ayudo"),
   };
   return { tipo: "agente", texto: `${quien} ${pregunta[tipo]}` };
 }
@@ -299,14 +300,14 @@ export function respuestaDePrueba(
   id: string,
   { agente, negocio, cargados = [] }: ContextoDePrueba,
 ): MensajeDeVistaPrevia[] {
-  const nombre = agente || "tu agente";
-  const neg = negocio || "tu negocio";
+  const nombre = agente || i18nT("your agent");
+  const neg = negocio || i18nT("your business");
   const visibles = cargadosVisibles(tipo, estacion, cargados);
   const di = (texto: string): MensajeDeVistaPrevia => ({ tipo: "agente", texto });
 
   if (id.startsWith("precio:")) {
     const elegido = visibles.find((c) => c.nombre === id.slice("precio:".length));
-    if (elegido) return [di(tipo === "cobranza" ? "Este es tu estado de cuenta:" : "Te cuento:"), tarjetaDe(elegido.nombre, [elegido])];
+    if (elegido) return [di(tipo === "cobranza" ? i18nT("Here's your account statement:") : i18nT("Here's the thing:")), tarjetaDe(elegido.nombre, [elegido])];
     return [di(SIN_CARGADOS[tipo])];
   }
 
@@ -317,93 +318,93 @@ export function respuestaDePrueba(
     case "quien":
       return [di(QUIEN[tipo](nombre, neg))];
     case "que-hace":
-      return visibles.length > 0 ? catalogo() : [di(`En ${neg} te ayudo a elegir y a hacer tu pedido. ¿Buscas algo en especial?`)];
+      return visibles.length > 0 ? catalogo() : [di(i18nT("At {neg} I can help you choose and place your order. Looking for anything in particular?", { neg }))];
     case "donde":
-      return [di(`Te comparto la dirección y el horario de ${neg} por aquí. ¿Quieres que te los envíe?`)];
+      return [di(i18nT("I can share {neg}'s address and hours right here. Want me to send them?", { neg }))];
     case "pedido": {
       const [p] = visibles;
       return p
-        ? [di(`Sí, tenemos ${p.nombre}.`), tarjetaDe(p.nombre, [p]), di("¿Lo recoges o te lo enviamos?")]
-        : [di("Claro. ¿Qué producto quieres y cuántas unidades?")];
+        ? [di(i18nT("Yes, we have {nombre}.", { nombre: p.nombre })), tarjetaDe(p.nombre, [p]), di(i18nT("Will you pick it up or should we send it?"))]
+        : [di(i18nT("Sure. Which product do you want, and how many?"))];
     }
     case "pagos":
-      return [di(`Te digo las formas de pago que tiene activas ${neg} y te envío los datos para pagar.`)];
+      return [di(i18nT("I'll tell you which payment methods {neg} has active and send you the details to pay.", { neg }))];
     case "encargo":
-      return [di("Con gusto. ¿Para qué día lo necesitas y para cuántas personas?")];
+      return [di(i18nT("Happy to. What day do you need it, and for how many people?"))];
     case "domicilio":
-      return [di("Claro. ¿A qué dirección y barrio te lo enviamos? También necesito tu nombre y un teléfono.")];
+      return [di(i18nT("Sure. What address and neighborhood should we send it to? I also need your name and a phone number."))];
     case "recoger":
-      return [di("Listo. ¿A nombre de quién lo separo?")];
+      return [di(i18nT("Done. Whose name should I hold it under?"))];
     case "catalogo":
       return catalogo();
     case "agendar":
-      return [di("Claro. ¿Qué día te queda mejor? Te muestro los horarios libres de la agenda.")];
+      return [di(i18nT("Sure. What day works best for you? I'll show you the open times on the calendar."))];
     case "cambiar":
-      return [di("Claro. ¿Para qué día quieres moverla? Te muestro los horarios libres.")];
+      return [di(i18nT("Sure. What day do you want to move it to? I'll show you the open times."))];
     case "horarios":
-      return [di(`Te muestro los días y horarios en que atiende ${neg} y separo el que te sirva.`)];
+      return [di(i18nT("I'll show you the days and times {neg} is open and book the one that works for you.", { neg }))];
     case "nombre-cita":
-      return [di("Con gusto. ¿A nombre de quién la agendo y a qué correo te envío la confirmación?")];
+      return [di(i18nT("Happy to. Whose name should I book it under, and what email should I send the confirmation to?"))];
     case "otro-dia":
-      return [di("Claro. Dime qué día prefieres y te muestro los horarios libres de ese día.")];
+      return [di(i18nT("Sure. Tell me which day you prefer and I'll show you that day's open times."))];
     case "pagar":
-      return [di(`Te envío los datos para pagar tu saldo con las formas de pago que tiene activas ${neg}.`)];
+      return [di(i18nT("I'll send you the details to pay your balance using the payment methods {neg} has active.", { neg }))];
     case "plazo":
-      return [di("Entiendo. ¿Qué fecha te sirve para pagar? La dejo anotada como promesa de pago.")];
+      return [di(i18nT("I understand. What date can you pay? I'll note it as a promise to pay."))];
     case "ya-pague":
-      return [di("Gracias. ¿Me envías el comprobante? Lo reviso y te confirmo por aquí.")];
+      return [di(i18nT("Thanks. Can you send me the receipt? I'll check it and confirm here."))];
     case "saldo":
-      return [di("Para darte tu saldo, ¿me confirmas tu número de documento?")];
+      return [di(i18nT("To give you your balance, can you confirm your ID number?"))];
     case "planes":
-      return visibles.length > 0 ? catalogo() : [di("Te cuento los planes que tenemos y qué incluye cada uno. ¿Buscas algo en especial?")];
+      return visibles.length > 0 ? catalogo() : [di(i18nT("I'll tell you about our plans and what each one includes. Looking for anything in particular?"))];
     case "cambiar-plan":
-      return [di("Claro. ¿A qué plan quieres pasar? Te cuento qué cambia antes de hacerlo.")];
+      return [di(i18nT("Sure. Which plan do you want to move to? I'll tell you what changes before doing it."))];
     case "inmuebles":
-      return visibles.length > 0 ? catalogo() : [di("Claro. ¿Qué buscas, en qué zona y con qué presupuesto? Te muestro lo que hay disponible en el inventario.")];
+      return visibles.length > 0 ? catalogo() : [di(i18nT("Sure. What are you looking for, in which area and on what budget? I'll show you what's available in the inventory."))];
     case "visita":
-      return [di("Con gusto. ¿Qué inmueble te interesa y qué día te queda mejor para la visita?")];
+      return [di(i18nT("Happy to. Which property are you interested in, and what day works best for a viewing?"))];
     case "arriendo":
-      return [di("Te cuento si está disponible para arriendo y bajo qué condiciones. ¿Cuál inmueble te interesa?")];
+      return [di(i18nT("I'll tell you whether it's available for rent and on what terms. Which property are you interested in?"))];
     case "recordatorio":
-      return [di("Listo. ¿Para qué día y a qué hora quieres que te lo recuerde?")];
+      return [di(i18nT("Done. What day and time do you want me to remind you?"))];
     case "mi-agenda":
-      return [di("Te leo lo que tienes en tu agenda y te aviso si algo se cruza.")];
+      return [di(i18nT("I'll read you what's on your calendar and let you know if anything overlaps."))];
     case "mis-pagos":
-      return [di("Te muestro tus pagos pendientes y cuándo vence cada uno. No pago nada sin que me lo confirmes.")];
+      return [di(i18nT("I'll show you your pending payments and when each one is due. I don't pay anything unless you confirm it."))];
     case "persona":
-      return [di(`Te paso con alguien del equipo de ${neg} para que siga contigo por aquí.`)];
+      return [di(i18nT("I'll hand you off to someone on the {neg} team so they can continue with you here.", { neg }))];
     default:
-      return [di(RESPUESTA_SIN_HABILIDAD)];
+      return [di(RESPUESTA_SIN_HABILIDAD())];
   }
 }
 
 const QUIEN: Record<TipoDeChat, (agente: string, negocio: string) => string> = {
-  ventas: (a, n) => `Soy ${a}, de ${n}. Te ayudo con pedidos, precios y domicilios.`,
-  agenda: (a, n) => `Soy ${a}, de ${n}. Agendo, cambio y confirmo citas.`,
-  cobranza: (a, n) => `Soy ${a}, de ${n}. Te doy el saldo de tu cuenta y acordamos una fecha de pago.`,
-  suscripciones: (a, n) => `Soy ${a}, de ${n}. Te ayudo con planes, pagos y cambios de plan.`,
-  inmobiliaria: (a, n) => `Soy ${a}, de ${n}. Te muestro inmuebles y coordino tu visita.`,
-  personal: (a) => `Soy ${a}, tu asistente personal. Te ayudo con tu agenda, tus pagos y tus recordatorios.`,
+  ventas: (a, n) => i18nT("I'm {a} from {n}. I can help with orders, prices and deliveries.", { a, n }),
+  agenda: (a, n) => i18nT("I'm {a} from {n}. I book, change and confirm appointments.", { a, n }),
+  cobranza: (a, n) => i18nT("I'm {a} from {n}. I'll give you your account balance and we can agree on a payment date.", { a, n }),
+  suscripciones: (a, n) => i18nT("I'm {a} from {n}. I can help with plans, payments and plan changes.", { a, n }),
+  inmobiliaria: (a, n) => i18nT("I'm {a} from {n}. I'll show you properties and arrange your visit.", { a, n }),
+  personal: (a) => i18nT("I'm {a}, your personal assistant. I help with your calendar, payments and reminders.", { a }),
 };
 
-const TITULO_DEL_CATALOGO: Record<TipoDeChat, { intro: string; titulo: string }> = {
-  ventas: { intro: "Esto es lo que tenemos:", titulo: "Productos" },
-  agenda: { intro: "Esto es lo que puedes agendar:", titulo: "Servicios" },
-  cobranza: { intro: "Este es tu estado de cuenta:", titulo: "Estado de cuenta" },
-  suscripciones: { intro: "Estos son los planes:", titulo: "Planes" },
-  inmobiliaria: { intro: "Esto es lo que tenemos:", titulo: "Inmuebles" },
-  personal: { intro: "Esto es lo que tienes:", titulo: "Tu agenda" },
-};
+const TITULO_DEL_CATALOGO: Record<TipoDeChat, { intro: string; titulo: string }> = localized(() => ({
+  ventas: { intro: i18nT("This is what we have:"), titulo: i18nT("Products") },
+  agenda: { intro: i18nT("This is what you can book:"), titulo: i18nT("Services") },
+  cobranza: { intro: i18nT("Here's your account statement:"), titulo: i18nT("Account statement") },
+  suscripciones: { intro: i18nT("These are the plans:"), titulo: i18nT("Plans") },
+  inmobiliaria: { intro: i18nT("This is what we have:"), titulo: i18nT("Properties") },
+  personal: { intro: i18nT("This is what you have:"), titulo: i18nT("Your calendar") },
+}));
 
 /** Lo que dice cuando todavía no hay nada cargado: invita a cargar, sin inventar. */
-const SIN_CARGADOS: Record<TipoDeChat, string> = {
-  ventas: "Cuando cargues tus productos, aquí los muestro con el precio que les pongas.",
-  agenda: "Cuando cargues tus servicios, aquí los muestro con su duración y su precio.",
-  cobranza: "Cuando cargues tu cartera, aquí muestro el saldo de cada cliente.",
-  suscripciones: "Cuando cargues tus planes, aquí los muestro con lo que incluyen.",
-  inmobiliaria: "Cuando cargues tu inventario, aquí muestro los inmuebles con lo que registres de cada uno.",
-  personal: "Cuando conectes tu agenda, aquí te la leo.",
-};
+const SIN_CARGADOS: Record<TipoDeChat, string> = localized(() => ({
+  ventas: i18nT("When you upload your products, I'll show them here with the prices you set."),
+  agenda: i18nT("When you upload your services, I'll show them here with their duration and price."),
+  cobranza: i18nT("When you upload your portfolio, I'll show each customer's balance here."),
+  suscripciones: i18nT("When you upload your plans, I'll show them here with what they include."),
+  inmobiliaria: i18nT("When you upload your inventory, I'll show the properties here with what you record for each one."),
+  personal: i18nT("When you connect your calendar, I'll read it to you here."),
+}));
 
 function tarjetaDe(titulo: string, cargados: readonly CargadoDeVistaPrevia[]): MensajeDeVistaPrevia {
   return { tipo: "tarjeta", texto: titulo, filas: cargados.map((c) => ({ nombre: c.nombre, detalle: c.detalle?.trim() || null })) };

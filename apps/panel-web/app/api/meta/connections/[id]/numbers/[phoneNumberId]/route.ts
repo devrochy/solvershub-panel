@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** BFF: solicita el código, verifica o registra (con PIN) un número de Meta. */
 export async function POST(
@@ -13,7 +14,7 @@ export async function POST(
     | null;
   const action = body?.action ?? "";
   if (action !== "request-code" && action !== "verify" && action !== "register") {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
   const path = `/admin/meta/connections/${id}/numbers/${encodeURIComponent(phoneNumberId)}/${action}`;
   const payload =

@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { NuevoAgenteBoton } from "@/app/(app)/agentes/_components/nuevo-agente-boton";
+import { NuevoAgenteBoton } from "@/app/(app)/agents/_components/nuevo-agente-boton";
 
 // El botón de Agentes: con cupo navega al asistente; al tope avisa y ofrece mejorar el plan.
 
@@ -27,7 +27,7 @@ beforeAll(() => {
 describe("Nuevo agente con el tope del plan", () => {
   it("con cupo enlaza al asistente", () => {
     render(<NuevoAgenteBoton aviso={null} />);
-    expect(screen.getByRole("link", { name: "Nuevo agente" }).getAttribute("href")).toBe("/agentes/nuevo");
+    expect(screen.getByRole("link", { name: "Nuevo agente" }).getAttribute("href")).toBe("/agents/new");
   });
 
   it("al tope abre el aviso y no navega", () => {

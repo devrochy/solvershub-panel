@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { NuevoAgente } from "@/app/(app)/agentes/nuevo/_components/nuevo-agente";
+import { NuevoAgente } from "@/app/(app)/agents/new/_components/nuevo-agente";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { AgentTemplate, Question } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -247,7 +247,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     expect(document.getElementById(ventas.getAttribute("aria-describedby")?.split(" ")[0] ?? "")?.textContent).toBe(
       "Ya tienes un agente «Ventas»: edítalo en vez de crear otro.",
     );
-    expect(screen.getByRole("link", { name: "Editar a Laura" }).getAttribute("href")).toBe("/agentes/v-1/personalizar");
+    expect(screen.getByRole("link", { name: "Editar a Laura" }).getAttribute("href")).toBe("/agents/v-1/customize");
   });
 
   it("ocupada por un archivado: lo dice y «Desarchívalo» lo reactiva y lleva a su ficha", async () => {
@@ -257,7 +257,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     expect(screen.getByText("Ya tienes un agente «Ventas», pero está archivado.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Desarchívalo" }));
     fireEvent.click(await screen.findByRole("button", { name: "Desarchivar" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/agentes/v-1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/agents/v-1"));
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/agent-editor/v-1");
     expect(init.method).toBe("PATCH");
@@ -287,7 +287,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     expect(screen.getByRole("region", { name: /Selecciona el tipo de agente, respondida/ }).textContent).toContain("Agenda");
     expect(crear.disabled).toBe(false);
     fireEvent.click(crear);
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/agentes/a-1/personalizar?paso=habilidades&modo=crear"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/agents/a-1/customize?paso=habilidades&modo=crear"));
     const [, cuerpo] = fetchMock.mock.calls[0];
     expect(JSON.parse(cuerpo.body)).toEqual({ template_key: "agenda", answers: { largo_respuesta: "normal" }, name: "Tomás" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -360,7 +360,7 @@ describe("Nuevo agente en pantalla (HU-AOS-86)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Crear a Tomás y seguir/ }));
     expect((await screen.findAllByText(/Ya tienes un agente «Agenda»: edítalo en vez de crear otro\./)).length).toBeGreaterThan(0);
     // a-9 no está en la lista que cargó la página: el enlace usa el nombre del tipo.
-    expect(screen.getByRole("link", { name: "Editar a Agenda" }).getAttribute("href")).toBe("/agentes/a-9/personalizar");
+    expect(screen.getByRole("link", { name: "Editar a Agenda" }).getAttribute("href")).toBe("/agents/a-9/customize");
     expect(push).not.toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

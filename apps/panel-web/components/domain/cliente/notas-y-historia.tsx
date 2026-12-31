@@ -12,6 +12,7 @@ import type { LeadNote, TimelineItem, TimelineResponse } from "@/lib/api/types";
 import { enlaceDeEvento, TIPO_DE_EVENTO } from "@/lib/clientes";
 import { useFormato } from "@/components/shell/formato";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /** Notas del equipo sobre el cliente (HU-CRM-04): las ve todo el equipo y el agente las tiene en cuenta. */
 export function NotasDelCliente({ leadId, onCambio }: { leadId: string; onCambio?: () => void }) {
@@ -25,7 +26,7 @@ export function NotasDelCliente({ leadId, onCambio }: { leadId: string; onCambio
   const cargar = useCallback(async () => {
     const res = await fetch(`/api/leads/${leadId}/notes`);
     if (res.ok) setNotas((await res.json()) as LeadNote[]);
-    else setError("No se pudieron cargar las notas.");
+    else setError(t("Couldn't load the notes."));
   }, [leadId]);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export function NotasDelCliente({ leadId, onCambio }: { leadId: string; onCambio
         body: JSON.stringify({ text: limpio }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: res.ok, status: res.status, error: json.error, success: "Nota guardada." };
+      return { ok: res.ok, status: res.status, error: json.error, success: t("Note saved.") };
     });
     if (ok) {
       setTexto("");
@@ -57,7 +58,7 @@ export function NotasDelCliente({ leadId, onCambio }: { leadId: string; onCambio
     const ok = await borrar.run(async () => {
       const res = await fetch(`/api/leads/${leadId}/notes/${id}`, { method: "DELETE" });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: res.ok, status: res.status, error: json.error, success: "Nota borrada." };
+      return { ok: res.ok, status: res.status, error: json.error, success: t("Note deleted.") };
     });
     if (ok) {
       await cargar();
@@ -68,13 +69,13 @@ export function NotasDelCliente({ leadId, onCambio }: { leadId: string; onCambio
   return (
     <section aria-labelledby="ficha-notas" className="space-y-3">
       <h3 id="ficha-notas" className="text-sm font-semibold text-headline">
-        Notas del equipo
+        {t("Team notes")}
       </h3>
       <form onSubmit={(e) => void agregar(e)} className="space-y-2">
         <Field
-          label="Nueva nota"
+          label={t("New note")}
           htmlFor="nota-nueva"
-          help="La ve todo el equipo y el agente la tiene en cuenta. No anotes datos de salud, de pago ni contraseñas."
+          help={t("The whole team sees it and the agent takes it into account. Don't write health data, payment data, or passwords.")}
         >
           <Textarea
             id="nota-nueva"
@@ -82,12 +83,12 @@ export function NotasDelCliente({ leadId, onCambio }: { leadId: string; onCambio
             onChange={(e) => setTexto(e.target.value)}
             maxLength={2000}
             rows={2}
-            placeholder="Ej.: prefiere entregas en la tarde"
+            placeholder={t("E.g.: prefers afternoon deliveries")}
           />
         </Field>
         <div className="flex justify-end">
           <Button type="submit" size="sm" loading={guardar.pending} disabled={!texto.trim()}>
-            Guardar nota
+            {t("Save note")}
           </Button>
         </div>
       </form>
@@ -108,7 +109,7 @@ export function NotasDelCliente({ leadId, onCambio }: { leadId: string; onCambio
                     onClick={() => void quitar(n.id)}
                     disabled={borrar.pending}
                   >
-                    Borrar
+                    {t("Delete||borrar")}
                   </button>
                 )}
               </div>
@@ -140,7 +141,7 @@ export function HistoriaDelCliente({ leadId }: { leadId: string }) {
         setParcial((p) => p || pagina.partial);
         setError(null);
       } else {
-        setError("No se pudo cargar la historia.");
+        setError(t("Couldn't load the history."));
       }
       setCargando(false);
     },
@@ -155,13 +156,13 @@ export function HistoriaDelCliente({ leadId }: { leadId: string }) {
   return (
     <section aria-labelledby="ficha-historia" className="space-y-3">
       <h3 id="ficha-historia" className="text-sm font-semibold text-headline">
-        Historia
+        {t("History")}
       </h3>
       {parcial && (
-        <p className="text-xs text-status-warning-fg">Falta información de alguna habilidad; vuelve a abrir la ficha.</p>
+        <p className="text-xs text-status-warning-fg">{t("Information from a skill is missing; reopen the profile.")}</p>
       )}
       <FormFeedback error={error} />
-      {!cargando && items.length === 0 && !error && <p className="text-sm text-body">Sin movimientos todavía.</p>}
+      {!cargando && items.length === 0 && !error && <p className="text-sm text-body">{t("No activity yet.")}</p>}
       <ol className="relative space-y-3 border-l border-border-soft pl-4">
         {items.map((e, i) => {
           const href = enlaceDeEvento(e.link_kind, e.link_id);
@@ -187,7 +188,7 @@ export function HistoriaDelCliente({ leadId }: { leadId: string }) {
       </ol>
       {siguiente && (
         <Button size="sm" variant="outline" loading={cargando} onClick={() => void cargar(siguiente)}>
-          Ver más
+          {t("View more")}
         </Button>
       )}
     </section>

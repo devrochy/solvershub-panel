@@ -1,24 +1,26 @@
+import { localized, t } from "@/lib/i18n";
+
 /**
  * Pedidos del pack de Comercio (HU-CRM-20): estados en español, estado del pago y la consulta a
  * `GET /pack/commerce/orders` a partir de los filtros de la URL.
  */
 
 /** Estados de un pedido (`ORDER_STATUSES` del backend) con su nombre en español, en orden de ciclo. */
-export const ESTADOS_DE_PEDIDO: Record<string, string> = {
-  abierto: "Abierto",
-  despachado: "Despachado",
-  entregado: "Entregado",
-  cancelado: "Cancelado",
-  expirado: "Expirado",
-};
+export const ESTADOS_DE_PEDIDO: Record<string, string> = localized(() => ({
+  abierto: t("Open||abierto"),
+  despachado: t("Shipped"),
+  entregado: t("Delivered"),
+  cancelado: t("Canceled||cancelado"),
+  expirado: t("Expired||expirado"),
+}));
 
-export const ESTADOS_DE_PAGO: Record<string, string> = {
-  pendiente: "Pendiente",
-  en_revision: "En revisión",
-  pagado: "Pagado",
-  rechazado: "Rechazado",
-  devuelto: "Devuelto",
-};
+export const ESTADOS_DE_PAGO: Record<string, string> = localized(() => ({
+  pendiente: t("Pending"),
+  en_revision: t("In review"),
+  pagado: t("Paid"),
+  rechazado: t("Rejected||rechazado"),
+  devuelto: t("Returned"),
+}));
 
 export function etiquetaDeEstado(estado: string): string {
   return ESTADOS_DE_PEDIDO[estado] ?? estado;
@@ -91,5 +93,5 @@ export function hrefPedidos(sp: FiltrosPedidos, page = 1): string {
   if (vista) qs.set("vista", vista);
   if (pedido) qs.set("pedido", pedido);
   if (page > 1) qs.set("page", String(page));
-  return `/comercio/pedidos${qs.size ? `?${qs.toString()}` : ""}`;
+  return `/commerce/orders${qs.size ? `?${qs.toString()}` : ""}`;
 }

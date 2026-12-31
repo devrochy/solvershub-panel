@@ -7,6 +7,7 @@ import type {
   PruebasIntento,
 } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Pruebas del agente (SPEC-53, HU-AOS-105, ADR-0212): lógica pura de la pestaña «Pruebas». Estados en palabras,
@@ -25,10 +26,10 @@ export type Tono = "success" | "danger" | "warning" | "info" | "neutral";
 export const ESTADO_DE_ESCENARIO: Record<
   EscenarioDePrueba["estado"],
   { label: string; tono: Tono }
-> = {
-  borrador: { label: "Borrador", tono: "warning" },
-  aprobado: { label: "Aprobado", tono: "success" },
-};
+> = localized(() => ({
+  borrador: { label: t("Draft"), tono: "warning" },
+  aprobado: { label: t("Approved"), tono: "success" },
+}));
 
 export const ORIGEN_DE_ESCENARIO: Record<EscenarioDePrueba["origen"], string> =
   { ia: "IA", manual: "Manual" };
@@ -37,19 +38,19 @@ export const ORIGEN_DE_ESCENARIO: Record<EscenarioDePrueba["origen"], string> =
 export function estadoDeCorrida(estado: string): { label: string; tono: Tono } {
   switch (estado) {
     case "en_cola":
-      return { label: "En cola", tono: "neutral" };
+      return { label: t("Queued"), tono: "neutral" };
     case "corriendo":
-      return { label: "En curso", tono: "info" };
+      return { label: t("In progress"), tono: "info" };
     case "terminada":
-      return { label: "Terminada", tono: "success" };
+      return { label: t("Finished||terminada"), tono: "success" };
     case "cancelada":
-      return { label: "Cancelada", tono: "neutral" };
+      return { label: t("Canceled"), tono: "neutral" };
     case "cortada_por_tope":
-      return { label: "Se detuvo al llegar al tope", tono: "warning" };
+      return { label: t("Stopped at the limit"), tono: "warning" };
     case "fallo":
-      return { label: "No se pudo completar", tono: "danger" };
+      return { label: t("Couldn't complete"), tono: "danger" };
     default:
-      return { label: "Sin estado", tono: "neutral" };
+      return { label: t("No status"), tono: "neutral" };
   }
 }
 
@@ -61,37 +62,37 @@ export function corridaEnCurso(estado: string): boolean {
 export const ESTADO_DE_INTENTO: Record<
   PruebasIntento["estado"],
   { label: string; tono: Tono }
-> = {
-  pasa: { label: "Pasó", tono: "success" },
-  falla: { label: "Falló", tono: "danger" },
-  no_se_pudo_probar: { label: "No se pudo probar", tono: "neutral" },
-};
+> = localized(() => ({
+  pasa: { label: t("Passed"), tono: "success" },
+  falla: { label: t("Failed"), tono: "danger" },
+  no_se_pudo_probar: { label: t("Couldn't test"), tono: "neutral" },
+}));
 
 /** Cómo terminó la conversación simulada. */
 export function finDeIntento(fin: string | null): string | null {
   switch (fin) {
     case "objetivo":
-      return "El cliente logró lo que quería.";
+      return t("The customer got what they wanted.");
     case "se_rindio":
-      return "El cliente se rindió.";
+      return t("The customer gave up.");
     case "tope":
-      return "La conversación llegó al tope de turnos.";
+      return t("The conversation reached the turn limit.");
     default:
       return null;
   }
 }
 
-export const TIPO_DE_ARREGLO = {
-  regla: "Regla nueva",
-  respuesta: "Respuesta nueva",
-  dato: "Dato que falta",
-} as const;
+export const TIPO_DE_ARREGLO = localized(() => ({
+  regla: t("New rule"),
+  respuesta: t("New reply"),
+  dato: t("Missing information||dato-que"),
+} as const));
 
-export const TITULO_DE_ARREGLO = {
-  regla: "Agregar una regla al agente.",
-  respuesta: "Agregar una respuesta al agente.",
-  dato: "Completar un dato del negocio.",
-} as const;
+export const TITULO_DE_ARREGLO = localized(() => ({
+  regla: t("Add a rule to the agent."),
+  respuesta: t("Add a reply to the agent."),
+  dato: t("Fill in a business detail."),
+} as const));
 
 /** Por qué «Aplicar al borrador» no está disponible. */
 export function motivoNoAplicable(
@@ -101,59 +102,59 @@ export function motivoNoAplicable(
   switch (motivo) {
     case "tipo":
       return seccion
-        ? `Este arreglo se hace a mano, en ${seccion}.`
-        : "Este arreglo se hace a mano en Personalizar.";
+        ? t("This fix is done by hand, in {seccion}.", { seccion })
+        : t("This fix is done by hand in Customize.");
     case "sin_borrador":
-      return "El agente no tiene un borrador abierto. Abre Personalizar para crearlo y vuelve aquí.";
+      return t("The agent has no open draft. Open Customize to create it and come back here.");
     case "ya_aplicado":
-      return "Este arreglo ya está en el borrador.";
+      return t("This fix is already in the draft.");
     case null:
     case undefined:
       return null;
     default:
-      return "Este arreglo no se puede aplicar ahora.";
+      return t("This fix can't be applied now.");
   }
 }
 
 /** Los errores de la API de pruebas, en palabras del dueño. Lo que no está aquí usa el mensaje del servidor. */
-export const ERROR_DE_PRUEBAS: Record<string, string> = {
+export const ERROR_DE_PRUEBAS: Record<string, string> = localized(() => ({
   corrida_en_curso:
-    "Ya hay una corrida en marcha. Espera a que termine o cancélala para empezar otra.",
+    t("A run is already in progress. Wait for it to finish or cancel it to start another."),
   corridas_por_dia:
-    "Llegaste al máximo de corridas de las últimas 24 horas. Intenta de nuevo más tarde.",
-  demasiados_escenarios: "Elige hasta 20 escenarios por corrida.",
-  sin_escenarios: "Aprueba al menos un escenario para poder probar.",
+    t("You reached the maximum number of runs in the last 24 hours. Try again later."),
+  demasiados_escenarios: t("Choose up to 20 scenarios per run."),
+  sin_escenarios: t("Approve at least one scenario to run a test."),
   escenario_no_aprobado:
-    "Solo se prueban escenarios aprobados. Aprueba los que estén en borrador.",
-  sin_fallidas: "No hay escenarios que hayan fallado para volver a probar.",
+    t("Only approved scenarios are tested. Approve the ones in draft."),
+  sin_fallidas: t("There are no failed scenarios to test again."),
   k_fuera_de_rango:
-    "Esa cantidad de repeticiones no está permitida en tu negocio.",
-  titulo_repetido: "Ya tienes un escenario con ese título.",
+    t("That number of repetitions isn't allowed in your business."),
+  titulo_repetido: t("You already have a scenario with that title."),
   en_curso:
-    "Hay una corrida en marcha: no se pueden cambiar los escenarios hasta que termine.",
+    t("A run is in progress: scenarios can't be changed until it finishes."),
   tope_de_escenarios:
-    "Llegaste al máximo de escenarios de este agente. Borra alguno para agregar otro.",
+    t("You reached this agent's maximum number of scenarios. Delete one to add another."),
   tool_desconocida:
-    "Una de las acciones que indicaste no existe en este agente.",
+    t("One of the actions you listed doesn't exist in this agent."),
   tools_en_conflicto:
-    "Una misma acción no puede ser esperada y prohibida a la vez.",
+    t("The same action can't be both expected and forbidden."),
   escenario_incompleto:
-    "Al escenario le falta el título o lo que pide el cliente.",
+    t("The scenario is missing a title or what the customer asks for."),
   ia_no_disponible:
-    "La IA no está disponible ahora. Intenta de nuevo en unos minutos.",
+    t("AI isn't available right now. Try again in a few minutes."),
   propuesta_invalida:
-    "La IA no pudo proponer escenarios esta vez. Intenta de nuevo.",
-  arreglo_ya_aplicado: "Este arreglo ya está aplicado.",
+    t("AI couldn't propose scenarios this time. Try again."),
+  arreglo_ya_aplicado: t("This fix is already applied."),
   arreglo_no_aplicable:
-    "Este arreglo se hace a mano: el servidor no lo puede escribir en el borrador.",
+    t("This fix is done by hand: the server can't write it into the draft."),
   sin_borrador:
-    "El agente no tiene un borrador abierto. Abre Personalizar para crearlo.",
-  sin_arreglo: "Este resultado no tiene arreglo sugerido.",
-  resultado_no_es_falla: "Solo se puede marcar una prueba que falló.",
+    t("The agent has no open draft. Open Customize to create it."),
+  sin_arreglo: t("This result has no suggested fix."),
+  resultado_no_es_falla: t("Only a failed test can be flagged."),
   stale_lock_version:
-    "El borrador cambió mientras mirabas. Revisa el cambio de nuevo antes de aplicarlo.",
-  agente_archivado: "Un agente archivado no se prueba. Reactívalo primero.",
-};
+    t("The draft changed while you were looking. Review the change again before applying it."),
+  agente_archivado: t("Archived agents can't be tested. Reactivate it first."),
+}));
 
 /** Mensaje de un error del BFF: el texto propio del `code` si lo hay, si no el del servidor. */
 export function mensajeDeError(
@@ -169,12 +170,12 @@ export function mensajeDeError(
 
 /** «1 vez», «3 veces». */
 export function vecesEnPalabras(k: number): string {
-  return k === 1 ? "1 vez" : `${formatNumber(k)} veces`;
+  return k === 1 ? t("1 time") : t("{number} times", { number: formatNumber(k) });
 }
 
 /** «1 repetición», «3 repeticiones». */
 export function repeticionesEnPalabras(k: number): string {
-  return k === 1 ? "1 repetición" : `${formatNumber(k)} repeticiones`;
+  return k === 1 ? t("1 repetition") : t("{number} repetitions", { number: formatNumber(k) });
 }
 
 /** El estimado de un k; si ese k no viene, el más cercano que sí. `null` si no hay ninguno. */
@@ -222,7 +223,7 @@ export function resultadoDeEscenario(
   if (!e || e.intentos.length === 0)
     return {
       estado: "sin_probar",
-      label: "Sin probar",
+      label: t("Not tested"),
       tono: "neutral",
       pasaron: 0,
       total: 0,
@@ -234,7 +235,7 @@ export function resultadoDeEscenario(
   if (vigentes.length === 0)
     return {
       estado: "pasa",
-      label: "Pasó",
+      label: t("Passed"),
       tono: "success",
       pasaron: 0,
       total: 0,
@@ -242,7 +243,7 @@ export function resultadoDeEscenario(
   if (total === 0)
     return {
       estado: "no_se_pudo_probar",
-      label: "No se pudo probar",
+      label: t("Couldn't test"),
       tono: "neutral",
       pasaron: 0,
       total: 0,
@@ -252,8 +253,8 @@ export function resultadoDeEscenario(
       estado: "pasa",
       label:
         total === 1
-          ? "Pasó"
-          : `Pasó ${formatNumber(pasaron)} de ${formatNumber(total)}`,
+          ? t("Passed")
+          : t("Passed {number} of {number2}", { number: formatNumber(pasaron), number2: formatNumber(total) }),
       tono: "success",
       pasaron,
       total,
@@ -263,8 +264,8 @@ export function resultadoDeEscenario(
     estado: "falla",
     label:
       total === 1 || pasaron === 0
-        ? "Falló"
-        : `Pasó ${formatNumber(pasaron)} de ${formatNumber(total)}`,
+        ? t("Failed")
+        : t("Passed {number} of {number2}", { number: formatNumber(pasaron), number2: formatNumber(total) }),
     tono: "danger",
     pasaron,
     total,
@@ -302,20 +303,20 @@ export function avanceDeEscenario(
   k: number,
 ): { label: string; tono: Tono } {
   const hechos = e.intentos.length;
-  if (hechos >= k) return { label: "Terminado", tono: "success" };
+  if (hechos >= k) return { label: t("Finished"), tono: "success" };
   if (hechos > 0)
     return {
-      label: `Va en la repetición ${formatNumber(hechos + 1)} de ${formatNumber(k)}`,
+      label: t("On repetition {number} of {number2}", { number: formatNumber(hechos + 1), number2: formatNumber(k) }),
       tono: "info",
     };
-  return { label: "En cola", tono: "neutral" };
+  return { label: t("Queued"), tono: "neutral" };
 }
 
 /** El texto del botón de la lista: «Probar 8 aprobados» / «Probar 1 aprobado». */
 export function textoDeProbar(aprobados: number): string {
   return aprobados === 1
-    ? "Probar 1 aprobado"
-    : `Probar ${formatNumber(aprobados)} aprobados`;
+    ? t("Test 1 approved")
+    : t("Test {number} approved", { number: formatNumber(aprobados) });
 }
 
 /** Tope de escenarios por corrida del servidor (`demasiados_escenarios`). */
@@ -337,10 +338,10 @@ export function criteriosDeTexto(texto: string): string[] {
 
 /** Una ruta del diff (`guardrails[2]`) en palabras. */
 export function rutaEnPalabras(ruta: string): string {
-  if (ruta.startsWith("guardrails")) return "Reglas del agente";
+  if (ruta.startsWith("guardrails")) return t("Agent rules");
   if (ruta.startsWith("respuestas") || ruta.startsWith("responses"))
-    return "Respuestas del agente";
-  return "Borrador del agente";
+    return t("Agent replies");
+  return t("Agent draft");
 }
 
 /** Valor de un cambio del diff para mostrarlo: texto tal cual, el resto en JSON legible. */

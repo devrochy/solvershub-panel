@@ -4,6 +4,7 @@
  * con el siguiente paso cuando el correo no salió.
  */
 import type { TenantOwnerInvitation } from "@/lib/api/types";
+import { localeTag, t } from "@/lib/i18n";
 
 export type MensajeAcceso = {
   /** `ok`: salió o no hay nada que hacer; `aviso`: el negocio existe pero falta entregar el acceso. */
@@ -11,18 +12,18 @@ export type MensajeAcceso = {
   texto: string;
 };
 
-const SIGUIENTE_PASO = "Usa «Reenviar acceso» en las «Acciones» del negocio.";
+const SIGUIENTE_PASO = () => t("Use “Resend access” in the business's “Actions”.");
 
 function vence(expiresAt: string | null | undefined): string {
   if (!expiresAt) return "";
   const fecha = new Date(expiresAt);
   if (Number.isNaN(fecha.getTime())) return "";
-  return fecha.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+  return fecha.toLocaleDateString(localeTag(), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 }
 
 /** Mensaje al crear el negocio (o al reenviar el acceso). */
 export function mensajeAcceso(invitation: TenantOwnerInvitation, { reenvio = false } = {}): MensajeAcceso {
-  const creado = reenvio ? "" : "Negocio creado. ";
+  const creado = reenvio ? "" : `${t("Business created.")} `;
   const fecha = vence(invitation.expires_at);
   switch (invitation.estado) {
     case "enviado":
@@ -30,29 +31,25 @@ export function mensajeAcceso(invitation: TenantOwnerInvitation, { reenvio = fal
         tono: "ok",
         texto:
           invitation.tipo === "enlace"
-            ? `${creado}Enviamos al dueño un enlace para definir su contraseña${fecha ? ` (vence el ${fecha})` : ""}.`
-            : `${creado}Enviamos al dueño un correo para que acepte la invitación al negocio en la app.`,
+            ? (fecha ? t("{creado}We sent the owner a link to set their password (expires on {fecha}).", { creado, fecha }) : t("{creado}We sent the owner a link to set their password.", { creado }))
+            : t("{creado}We sent the owner an email so they can accept the invitation to the business in the app.", { creado }),
       };
     case "sin_smtp":
       return {
         tono: "aviso",
-        texto: `${creado}El correo no se envió: el servidor no tiene el correo del sistema configurado. ${
-          reenvio ? "Configúralo y vuelve a intentarlo." : "Configúralo y luego usa «Reenviar acceso» en las «Acciones» del negocio."
-        }`,
+        texto: reenvio ? t("{creado}The email wasn't sent: the server doesn't have the system email set up. Set it up and try again.", { creado }) : t("{creado}The email wasn't sent: the server doesn't have the system email set up. Set it up and then use “Resend access” in the business's “Actions”.", { creado }),
       };
     case "fallido":
       return {
         tono: "aviso",
-        texto: `${creado}El correo no salió (el servidor de correo no respondió). ${
-          reenvio ? "Inténtalo de nuevo en unos minutos." : SIGUIENTE_PASO
-        }`,
+        texto: reenvio ? t("{creado}The email didn't go out (the mail server didn't respond). Try again in a few minutes.", { creado }) : t("{creado}The email didn't go out (the mail server didn't respond). {SIGUIENTE_PASO}", { creado, SIGUIENTE_PASO: SIGUIENTE_PASO() }),
       };
     case "ya_emitida":
       return {
         tono: "ok",
-        texto: `${creado}Ya se había enviado el acceso al dueño. Si no le llegó, usa «Reenviar acceso».`,
+        texto: t("{creado}Access had already been sent to the owner. If they didn't get it, use “Resend access”.", { creado }),
       };
     case "ya_es_miembro":
-      return { tono: "ok", texto: `${creado}Esa cuenta ya es parte del negocio: entra con su contraseña.` };
+      return { tono: "ok", texto: t("{creado}That account is already part of the business: they sign in with their password.", { creado }) };
   }
 }

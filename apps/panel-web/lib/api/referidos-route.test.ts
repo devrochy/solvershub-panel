@@ -6,7 +6,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (n: string) => (n === "panel_session" ? { value: "token-de-prueba" } : undefined) }),
 }));
 
-import { POST } from "@/app/api/referidos/mi-codigo/regenerar/route";
+import { POST } from "@/app/api/referrals/my-code/regenerate/route";
 
 const pedir = (clave?: string) =>
   new Request("http://panel.test/api/referidos/mi-codigo/regenerar", { method: "POST", headers: clave ? { "Idempotency-Key": clave } : {} });

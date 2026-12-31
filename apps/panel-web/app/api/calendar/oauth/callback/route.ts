@@ -44,7 +44,7 @@ export async function GET(request: Request) {
       },
     );
   } catch {
-    return NextResponse.redirect(publicUrl(request, "/calendario?google=error"));
+    return NextResponse.redirect(publicUrl(request, "/calendar?google=error"));
   }
 
   const location = res.headers.get("location");
@@ -55,5 +55,5 @@ export async function GET(request: Request) {
     }
     return salida;
   }
-  return NextResponse.redirect(publicUrl(request, "/calendario?google=error"));
+  return NextResponse.redirect(publicUrl(request, "/calendar?google=error"));
 }

@@ -13,16 +13,16 @@ describe("primeros pasos (HU-SH-06)", () => {
   it("cada paso fijo tiene título, explicación y adónde lleva", () => {
     expect(copiaDelPaso(paso({ clave: "datos_negocio" }))).toMatchObject({
       titulo: "Describe tu negocio",
-      href: "/configuracion",
+      href: "/settings",
     });
-    expect(copiaDelPaso(paso({ clave: "whatsapp" })).href).toBe("/conexiones");
-    expect(copiaDelPaso(paso({ clave: "probar_asistente" })).href).toBe("/asistente");
-    expect(copiaDelPaso(paso({ clave: "equipo" })).href).toBe("/colaboradores");
+    expect(copiaDelPaso(paso({ clave: "whatsapp" })).href).toBe("/connections");
+    expect(copiaDelPaso(paso({ clave: "probar_asistente" })).href).toBe("/assistant");
+    expect(copiaDelPaso(paso({ clave: "equipo" })).href).toBe("/collaborators");
   });
 
   it("el WhatsApp a medias explica qué falta según el motivo", () => {
     const sinVerificar = copiaDelPaso(paso({ clave: "whatsapp", estado: "en_curso", motivo: "sin_verificar" }));
-    expect(sinVerificar.href).toBe("/conexiones"); // HU-UX-09: sin «Salud de Meta» global
+    expect(sinVerificar.href).toBe("/connections"); // HU-UX-09: sin «Salud de Meta» global
     expect(sinVerificar.descripcion).toContain("diagnóstico");
     const sinTerminar = copiaDelPaso(paso({ clave: "whatsapp", estado: "en_curso", motivo: "sin_terminar" }));
     expect(sinTerminar.accion).toBe("Terminar conexión");
@@ -31,16 +31,16 @@ describe("primeros pasos (HU-SH-06)", () => {
   it("el catálogo se adapta a la habilidad que lo aporta", () => {
     expect(copiaDelPaso(paso({ clave: "catalogo", tipo: "catalogo", pack: "pack_commerce", motivo: "sin_contenido" }))).toMatchObject({
       titulo: "Carga tu catálogo",
-      href: "/comercio/productos",
+      href: "/commerce/products",
     });
     expect(copiaDelPaso(paso({ clave: "catalogo", tipo: "servicios", pack: "pack_calendar" })).href).toBe(
-      "/calendario?ajustes=tipos",
+      "/calendar?ajustes=tipos",
     );
     expect(copiaDelPaso(paso({ clave: "catalogo", tipo: "cartera", pack: "pack_cobranza" })).href).toBe(
-      "/cobranza/clientes",
+      "/collections/customers",
     );
     expect(copiaDelPaso(paso({ clave: "catalogo", motivo: "sin_habilidad" }))).toMatchObject({
-      href: "/agentes/nuevo",
+      href: "/agents/new",
       accion: "Crear mi agente",
     });
   });
@@ -66,7 +66,7 @@ describe("primeros pasos (HU-SH-06)", () => {
       titulo: "Configura Pagos en línea",
       descripcion: "Configura tus llaves de Wompi.",
       accion: "Configurar",
-      href: "/habilidades/pack_payments",
+      href: "/skills/pack_payments",
     });
   });
 

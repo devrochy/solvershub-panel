@@ -1,5 +1,6 @@
 "use client";
 
+import { pct as signoPct } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -38,6 +39,7 @@ import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-action";
 
 import { llamar, rutaDePruebas } from "./llamar";
+import { t as texto, tr } from "@/lib/i18n";
 
 /** Cada cuánto se consulta el avance de una corrida viva. */
 export const SONDEO_MS = 3000;
@@ -99,7 +101,7 @@ export function CorridaDePruebas({
 
   const recargar = useCallback(async () => {
     const res = await llamar<PruebasInforme>(
-      rutaDePruebas(agenteId, `/corridas/${inicial.id}`),
+      rutaDePruebas(agenteId, `/runs/${inicial.id}`),
     );
     if (res.ok) {
       setInforme(res.data);
@@ -126,16 +128,16 @@ export function CorridaDePruebas({
 
   async function cancelar() {
     const ok = await confirm({
-      title: "¿Cancelar la corrida?",
+      title: texto("Cancel the run?"),
       description:
-        "Se detiene y solo se cobra lo que ya se gastó. Lo que alcanzó a probar queda en el informe.",
-      confirmLabel: "Cancelar corrida",
-      cancelLabel: "Seguir probando",
+        texto("It stops and you're only charged for what was already spent. Whatever it managed to test stays in the report."),
+      confirmLabel: texto("Cancel run"),
+      cancelLabel: texto("Keep testing"),
     });
     if (!ok) return;
     await run(async () => {
       const res = await llamar(
-        rutaDePruebas(agenteId, `/corridas/${informe.id}/cancelar`),
+        rutaDePruebas(agenteId, `/runs/${informe.id}/cancel`),
         "POST",
       );
       if (!res.ok)
@@ -146,7 +148,7 @@ export function CorridaDePruebas({
           code: res.code,
         };
       await recargar();
-      return { ok: true, success: "Corrida cancelada." };
+      return { ok: true, success: texto("Run canceled.") };
     });
   }
 
@@ -158,10 +160,10 @@ export function CorridaDePruebas({
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" onClick={onVolver}>
           <ArrowLeft aria-hidden className="h-4 w-4" />
-          Volver a los escenarios
+          {texto("Back to scenarios")}
         </Button>
         <h2 className="flex-1 font-display text-sh-block text-headline">
-          {enCurso ? `Probando a ${nombre}` : "Resultado de la corrida"}
+          {enCurso ? texto("Testing {nombre}", { nombre }) : texto("Run result")}
         </h2>
         <Badge variant={estado.tono}>{estado.label}</Badge>
         {enCurso && puedeEditar && (
@@ -170,14 +172,14 @@ export function CorridaDePruebas({
             onClick={() => void cancelar()}
             loading={pending}
           >
-            Cancelar corrida
+            {texto("Cancel run")}
           </Button>
         )}
         {!enCurso && puedeEditar && fallaron > 0 && (
           <Button onClick={() => onVolverAProbar(informe.id, fallaron)}>
             {fallaron === 1
-              ? "Volver a probar la que falló"
-              : `Volver a probar las ${formatNumber(fallaron)} que fallaron`}
+              ? texto("Retest the one that failed")
+              : texto("Retest the {number} that failed", { number: formatNumber(fallaron) })}
           </Button>
         )}
       </div>
@@ -187,8 +189,7 @@ export function CorridaDePruebas({
           role="status"
           className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg"
         >
-          No pudimos actualizar el avance. La corrida sigue; lo intentamos de
-          nuevo en unos segundos.
+          {texto("We couldn't update the progress. The run continues; we'll try again in a few seconds.")}
         </p>
       )}
 
@@ -214,31 +215,23 @@ function Avance({ informe }: { informe: PruebasInforme }) {
     <div className="flex flex-col gap-3 rounded-lg border border-border-soft bg-surface p-5">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-display text-3xl font-bold tabular-nums text-headline">
-          {formatNumber(hechos)} de {formatNumber(total)}
+          {texto("{number} of {number2}", { number: formatNumber(hechos), number2: formatNumber(total) })}
         </span>
         <span className="flex-1 text-sm text-body">
-          pruebas terminadas ·{" "}
-          {informe.k === 1
-            ? "1 repetición"
-            : `${formatNumber(informe.k)} repeticiones`}{" "}
-          por escenario
+          {informe.k === 1 ? texto("tests finished · 1 repetition per scenario") : texto("tests finished · {number} repetitions per scenario", { number: formatNumber(informe.k) })}
         </span>
         <span className="text-sm tabular-nums text-body">
-          Gastado {formatNumber(Math.round(informe.creditos_reales))} de{" "}
-          {formatNumber(Math.round(informe.creditos_estimados))} créditos
-          estimados
+          {texto("Spent {number} of {number2} estimated credits", { number: formatNumber(Math.round(informe.creditos_reales)), number2: formatNumber(Math.round(informe.creditos_estimados)) })}
         </span>
       </div>
       <Progress
         value={hechos}
         max={Math.max(total, 1)}
-        label="Avance de la corrida"
-        valueText={`${porcentajeDeAvance(informe)} %`}
+        label={texto("Run progress")}
+        valueText={`${porcentajeDeAvance(informe)}${signoPct()}`}
       />
       <p className="text-xs text-text-soft">
-        Puedes salir de esta página: la corrida sigue y el avance te espera
-        aquí. Se detiene sola si pasa de{" "}
-        {formatNumber(Math.round(informe.tope_creditos))} créditos.
+        {texto("You can leave this page: the run continues and the progress waits for you here. It stops on its own if it goes over {number} credits.", { number: formatNumber(Math.round(informe.tope_creditos)) })}
       </p>
     </div>
   );
@@ -248,17 +241,17 @@ function TablaDeAvance({ informe }: { informe: PruebasInforme }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-border-soft bg-surface">
       <table className="w-full text-sm">
-        <caption className="sr-only">Avance de cada escenario</caption>
+        <caption className="sr-only">{texto("Progress of each scenario")}</caption>
         <thead className="bg-hover text-xs uppercase tracking-wide text-body">
           <tr>
             <th scope="col" className="px-5 py-3 text-left font-medium">
-              Escenario
+              {texto("Scenario")}
             </th>
             <th scope="col" className="px-5 py-3 text-left font-medium">
-              Estado
+              {texto("Status")}
             </th>
             <th scope="col" className="px-5 py-3 text-left font-medium">
-              Resultado
+              {texto("Result")}
             </th>
           </tr>
         </thead>
@@ -299,22 +292,19 @@ function Resumen({ informe }: { informe: PruebasInforme }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Cifra etiqueta="Pasaron" tono="success">
+        <Cifra etiqueta={texto("Passed||pasaron")} tono="success">
           {formatNumber(pasan)}{" "}
           <span className="text-sm font-normal text-body">
-            de {formatNumber(juzgadas)}
-            {porcentaje !== null ? ` · ${formatNumber(porcentaje)} %` : ""}
+            {texto("of {number}{value}", { number: formatNumber(juzgadas), value: porcentaje !== null ? ` · ${formatNumber(porcentaje)}${signoPct()}` : "" })}
           </span>
         </Cifra>
-        <Cifra etiqueta="Fallaron" tono={fallan > 0 ? "danger" : undefined}>
+        <Cifra etiqueta={texto("Failed||fallaron")} tono={fallan > 0 ? "danger" : undefined}>
           {formatNumber(fallan)}
         </Cifra>
-        <Cifra etiqueta="Costo">
+        <Cifra etiqueta={texto("Cost")}>
           {formatNumber(Math.round(informe.creditos_reales))}{" "}
           <span className="text-sm font-normal text-body">
-            créditos ·{" "}
-            {formatNumber(Math.round(informe.creditos_reales_de_cuota))} de la
-            cuota gratis
+            {texto("credits · {number} from the free quota", { number: formatNumber(Math.round(informe.creditos_reales_de_cuota)) })}
           </span>
         </Cifra>
       </div>
@@ -322,12 +312,12 @@ function Resumen({ informe }: { informe: PruebasInforme }) {
         <p className="text-sm text-text-soft">
           {no_se_pudo_probar > 0 &&
             (no_se_pudo_probar === 1
-              ? "1 prueba no se pudo probar y no cuenta. "
-              : `${formatNumber(no_se_pudo_probar)} pruebas no se pudieron probar y no cuentan. `)}
+              ? `${texto("1 test couldn't be run and doesn't count.")} `
+              : `${texto("{number} tests couldn't be run and don't count.", { number: formatNumber(no_se_pudo_probar) })} `)}
           {juez_equivocado > 0 &&
             (juez_equivocado === 1
-              ? "Marcaste 1 prueba como «no es una falla»: no cuenta."
-              : `Marcaste ${formatNumber(juez_equivocado)} pruebas como «no es una falla»: no cuentan.`)}
+              ? texto("You marked 1 test as “not a failure”: it doesn't count.")
+              : texto("You marked {number} tests as “not a failure”: they don't count.", { number: formatNumber(juez_equivocado) }))}
         </p>
       )}
     </div>
@@ -351,7 +341,7 @@ function InformeDetallado({
   if (escenarios.length === 0) {
     return (
       <p className="text-sm text-text-soft">
-        Esta corrida no alcanzó a probar ningún escenario.
+        {texto("This run didn't get to test any scenario.")}
       </p>
     );
   }
@@ -367,11 +357,11 @@ function InformeDetallado({
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
       <nav
-        aria-label="Escenarios de la corrida"
+        aria-label={texto("Run scenarios")}
         className="overflow-hidden rounded-lg border border-border-soft bg-surface lg:w-80 lg:shrink-0"
       >
         <p className="bg-hover px-5 py-3 text-xs font-medium uppercase tracking-wide text-body">
-          Escenarios
+          {texto("Scenarios")}
         </p>
         <ul>
           {escenarios.map((e) => {
@@ -443,7 +433,7 @@ function DetalleDeEscenario({
   if (!intento) {
     return (
       <div className="rounded-lg border border-border-soft bg-surface p-5 text-sm text-text-soft">
-        Este escenario no alcanzó a probarse en la corrida.
+        {texto("This scenario didn't get tested in the run.")}
       </div>
     );
   }
@@ -457,12 +447,12 @@ function DetalleDeEscenario({
             {escenario.titulo}
           </h3>
           <Badge variant={intento.juez_equivocado ? "neutral" : estado.tono}>
-            {intento.juez_equivocado ? "No es una falla" : estado.label}
+            {intento.juez_equivocado ? texto("Not a failure") : estado.label}
           </Badge>
         </div>
         {escenario.intentos.length > 1 && (
           <SegmentedControl
-            label="Repetición"
+            label={texto("Repetition")}
             value={String(intento.intento)}
             className="self-start"
             options={escenario.intentos.map((i) => ({
@@ -474,9 +464,9 @@ function DetalleDeEscenario({
         )}
         {intento.estado === "falla" && intento.razon && (
           <p className="text-sm text-body">
-            <b className="font-medium text-headline">Por qué falló:</b>{" "}
+            <b className="font-medium text-headline">{texto("Why it failed:")}</b>{" "}
             {intento.criterio_incumplido ? (
-              <>el criterio «{intento.criterio_incumplido}» no se cumplió. </>
+              <>{texto("the criterion “{criterio_incumplido}” wasn't met.", { criterio_incumplido: intento.criterio_incumplido })} </>
             ) : null}
             {intento.razon}
           </p>
@@ -487,14 +477,14 @@ function DetalleDeEscenario({
         {intento.estado === "no_se_pudo_probar" && (
           <p className="text-sm text-body">
             {intento.razon ??
-              "Una acción de este escenario no tiene simulador, así que no se pudo probar sin afectar tus datos. No cuenta como falla del agente."}
+              texto("An action in this scenario has no simulator, so it couldn't be tested without affecting your data. It doesn't count as an agent failure.")}
           </p>
         )}
         {fin && <p className="text-xs text-text-soft">{fin}</p>}
         <Conversacion intento={intento} />
         {intento.tools_llamadas.length > 0 && (
           <p className="text-xs text-text-soft">
-            Acciones que usó el agente: {intento.tools_llamadas.join(", ")}.
+            {texto("Actions the agent used: {tools_llamadas}.", { tools_llamadas: intento.tools_llamadas.join(", ") })}
           </p>
         )}
       </div>
@@ -516,12 +506,12 @@ function Conversacion({ intento }: { intento: PruebasIntento }) {
   if (intento.transcripcion.length === 0)
     return (
       <p className="text-sm text-text-soft">
-        No quedó conversación para mostrar.
+        {texto("There's no conversation left to show.")}
       </p>
     );
   return (
     <ol
-      aria-label="Conversación simulada"
+      aria-label={texto("Simulated conversation")}
       className="flex flex-col gap-1.5 rounded-lg bg-bg-deep p-3 text-sm"
     >
       {intento.transcripcion.map((t, i) => (
@@ -532,7 +522,7 @@ function Conversacion({ intento }: { intento: PruebasIntento }) {
               t.quien === "agente" ? "text-link" : "text-text-soft",
             )}
           >
-            {t.quien === "agente" ? "Agente" : "Cliente"}
+            {t.quien === "agente" ? texto("Agent") : texto("Customer")}
           </span>
           <span className="min-w-0 whitespace-pre-wrap text-headline">
             {t.texto}
@@ -565,16 +555,16 @@ function ArregloSugerido({
     if (!arreglo || informe.borrador_lock_version == null) return;
     const lock = informe.borrador_lock_version;
     const ok = await confirm({
-      title: "¿Aplicar el arreglo al borrador?",
+      title: texto("Apply the fix to the draft?"),
       description:
-        "Se escribe en el borrador de tu agente, sin publicar: el agente que atiende a tus clientes no cambia hasta que publiques. Puedes revisarlo en Personalizar antes de publicar.",
-      confirmLabel: "Aplicar al borrador",
+        texto("It's written to your agent's draft, without publishing: the agent serving your customers doesn't change until you publish. You can review it in Customize before publishing."),
+      confirmLabel: texto("Apply to draft"),
       destructive: false,
     });
     if (!ok) return;
     await run(async () => {
       const res = await llamar(
-        rutaDePruebas(agenteId, `/resultados/${intento.result_id}/aplicar`),
+        rutaDePruebas(agenteId, `/results/${intento.result_id}/apply`),
         "POST",
         { confirmo: true, lock_version: lock },
       );
@@ -593,7 +583,7 @@ function ArregloSugerido({
       return {
         ok: true,
         success:
-          "Listo: el arreglo está en el borrador. Revísalo y publica cuando quieras.",
+          texto("Done: the fix is in the draft. Review it and publish whenever you want."),
       };
     });
   }
@@ -601,10 +591,10 @@ function ArregloSugerido({
   async function marcar(equivocado: boolean) {
     if (equivocado) {
       const ok = await confirm({
-        title: "¿Esto no es una falla?",
+        title: texto("Is this not a failure?"),
         description:
-          "La prueba deja de contar en el porcentaje y no se repite al volver a probar las que fallaron. Puedes deshacerlo después.",
-        confirmLabel: "Sí, no es una falla",
+          texto("The test stops counting in the percentage and isn't repeated when you retest the failed ones. You can undo it later."),
+        confirmLabel: texto("Yes, it's not a failure"),
         destructive: false,
       });
       if (!ok) return;
@@ -613,7 +603,7 @@ function ArregloSugerido({
       const res = await llamar(
         rutaDePruebas(
           agenteId,
-          `/resultados/${intento.result_id}/juez-equivocado`,
+          `/results/${intento.result_id}/wrong-judge`,
         ),
         "POST",
         { juez_equivocado: equivocado },
@@ -629,8 +619,8 @@ function ArregloSugerido({
       return {
         ok: true,
         success: equivocado
-          ? "Listo: esta prueba ya no cuenta como falla."
-          : "Listo: esta prueba vuelve a contar.",
+          ? texto("Done: this test no longer counts as a failure.")
+          : texto("Done: this test counts again."),
       };
     });
   }
@@ -639,8 +629,7 @@ function ArregloSugerido({
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-soft bg-surface p-5 text-sm text-body">
         <span className="flex-1">
-          Marcaste esta prueba como «no es una falla»: no cuenta en el
-          resultado.
+          {texto("You marked this test as “not a failure”: it doesn't count in the result.")}
         </span>
         {puedeEditar && (
           <Button
@@ -649,7 +638,7 @@ function ArregloSugerido({
             onClick={() => void marcar(false)}
             loading={pending}
           >
-            Volver a contarla
+            {texto("Count it again")}
           </Button>
         )}
       </div>
@@ -670,12 +659,11 @@ function ArregloSugerido({
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-focus/40 bg-surface p-5">
       <p className="text-xs font-medium uppercase tracking-wide text-link">
-        Arreglo sugerido
+        {texto("Suggested fix")}
       </p>
       {!arreglo ? (
         <p className="text-sm text-body">
-          Esta falla no trae un arreglo sugerido. Revisa la conversación y
-          ajusta tu agente en Personalizar.
+          {texto("This failure has no suggested fix. Review the conversation and adjust your agent in Customize.")}
         </p>
       ) : (
         <>
@@ -703,7 +691,7 @@ function ArregloSugerido({
           )}
           {arreglo.diff.length > 0 && (
             <ul
-              aria-label="Lo que cambiaría en el borrador"
+              aria-label={texto("What would change in the draft")}
               className="flex flex-col gap-2 text-xs"
             >
               {arreglo.diff.map((c) => (
@@ -727,13 +715,10 @@ function ArregloSugerido({
       )}
       {aplicado && (
         <p role="status" className="text-sm text-status-success-fg">
-          Este arreglo ya está en el borrador.{" "}
-          <Link
+          {tr("This fix is already in the draft. <0>Review and publish</0>", {}, [(dentro) => <Link
             className="underline underline-offset-2"
             href={rutaDePersonalizar(agenteId, { paso: "publicar" })}
-          >
-            Revisar y publicar
-          </Link>
+          >{dentro}</Link>])}
         </p>
       )}
       {!aplicado && motivo && (
@@ -746,17 +731,17 @@ function ArregloSugerido({
             disabled={!puedeAplicar}
             loading={pending}
           >
-            Aplicar al borrador
+            {texto("Apply to draft")}
           </Button>
           <Button
             variant="outline"
             onClick={() => void marcar(true)}
             disabled={pending}
           >
-            Esto no es una falla
+            {texto("This isn't a failure")}
           </Button>
           <span className="flex-1 text-right text-xs text-text-soft">
-            No se publica solo: revisas el borrador y publicas tú.
+            {texto("It isn't published automatically: you review the draft and publish it yourself.")}
           </span>
         </div>
       )}

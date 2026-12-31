@@ -13,17 +13,17 @@ vi.mock("next/headers", () => ({
 import {
   GET as listar,
   POST as escribir,
-} from "@/app/api/agentes/[id]/pruebas/route";
-import { POST as estimar } from "@/app/api/agentes/[id]/pruebas/estimado/route";
-import { POST as lanzar } from "@/app/api/agentes/[id]/pruebas/corridas/route";
-import { GET as informe } from "@/app/api/agentes/[id]/pruebas/corridas/[runId]/route";
-import { POST as volver } from "@/app/api/agentes/[id]/pruebas/corridas/[runId]/volver-a-probar/route";
-import { POST as aplicar } from "@/app/api/agentes/[id]/pruebas/resultados/[resultId]/aplicar/route";
-import { POST as juez } from "@/app/api/agentes/[id]/pruebas/resultados/[resultId]/juez-equivocado/route";
+} from "@/app/api/agents/[id]/testing/route";
+import { POST as estimar } from "@/app/api/agents/[id]/testing/estimate/route";
+import { POST as lanzar } from "@/app/api/agents/[id]/testing/runs/route";
+import { GET as informe } from "@/app/api/agents/[id]/testing/runs/[runId]/route";
+import { POST as volver } from "@/app/api/agents/[id]/testing/runs/[runId]/retest/route";
+import { POST as aplicar } from "@/app/api/agents/[id]/testing/results/[resultId]/apply/route";
+import { POST as juez } from "@/app/api/agents/[id]/testing/results/[resultId]/wrong-judge/route";
 import {
   PATCH as editar,
   DELETE as borrar,
-} from "@/app/api/agentes/[id]/pruebas/[caseId]/route";
+} from "@/app/api/agents/[id]/testing/[caseId]/route";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const R = "22222222-2222-4222-8222-222222222222";

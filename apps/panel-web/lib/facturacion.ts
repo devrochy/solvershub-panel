@@ -7,6 +7,7 @@
 import { etiquetaTipoDocumento } from "@/lib/clientes";
 import type { components } from "@/lib/api/schema";
 import type { StatusMap } from "@/components/domain/status-badge";
+import { localized, localizedList, t } from "@/lib/i18n";
 
 type Esquemas = components["schemas"];
 
@@ -28,29 +29,29 @@ export const ESTADOS_DE_COMPROBANTE = [
   "descartada",
 ] as const;
 
-export const ESTADO_DE_COMPROBANTE: StatusMap = {
-  pendiente_aprobacion: { label: "Por aprobar", variant: "warning" },
-  esperando_datos: { label: "Esperando datos", variant: "warning" },
-  requiere_revision: { label: "Requiere revisión", variant: "danger" },
-  rechazada: { label: "Rechazada", variant: "danger" },
-  emitiendo: { label: "Emitiendo", variant: "accent" },
-  emitida: { label: "Emitida", variant: "success" },
-  descartada: { label: "Descartada", variant: "neutral" },
-};
+export const ESTADO_DE_COMPROBANTE: StatusMap = localized(() => ({
+  pendiente_aprobacion: { label: t("To approve"), variant: "warning" },
+  esperando_datos: { label: t("Waiting for details"), variant: "warning" },
+  requiere_revision: { label: t("Needs review"), variant: "danger" },
+  rechazada: { label: t("Rejected"), variant: "danger" },
+  emitiendo: { label: t("Issuing"), variant: "accent" },
+  emitida: { label: t("Issued"), variant: "success" },
+  descartada: { label: t("Discarded"), variant: "neutral" },
+}));
 
-export const ENTREGA_DE_COMPROBANTE: StatusMap = {
-  pendiente: { label: "Por enviar", variant: "neutral" },
-  reintentar: { label: "Reintentando", variant: "warning" },
-  entregada: { label: "Enviada", variant: "success" },
-  fallida: { label: "No se pudo enviar", variant: "danger" },
-  en_pagina: { label: "Disponible en la página del pedido", variant: "success" },
-};
+export const ENTREGA_DE_COMPROBANTE: StatusMap = localized(() => ({
+  pendiente: { label: t("To send"), variant: "neutral" },
+  reintentar: { label: t("Retrying"), variant: "warning" },
+  entregada: { label: t("Sent||enviada"), variant: "success" },
+  fallida: { label: t("Couldn't send"), variant: "danger" },
+  en_pagina: { label: t("Available on the order page"), variant: "success" },
+}));
 
-export const TIPOS_DE_DOCUMENTO = [
-  { value: "comprobante_interno", label: "Comprobante interno" },
-  { value: "factura_electronica", label: "Factura electrónica" },
-  { value: "documento_prueba", label: "Documento de prueba" },
-] as const;
+export const TIPOS_DE_DOCUMENTO = localizedList(() => [
+  { value: "comprobante_interno", label: t("Internal receipt") },
+  { value: "factura_electronica", label: t("Electronic invoice") },
+  { value: "documento_prueba", label: t("Test document") },
+] as const);
 
 export type FiltrosDeBandeja = {
   status?: string;
@@ -113,32 +114,31 @@ export function puedeEncender(me: Quien | null | undefined): boolean {
   return actuaComoMaster(me);
 }
 
-export const ACCIONES: Record<string, string> = {
-  approve: "Aprobar y emitir",
-  discard: "Descartar",
-  retry: "Reintentar",
-  verify: "Consultar al proveedor",
-  complete_data: "Completar datos",
-  final_consumer: "Emitir a consumidor final",
-  resend: "Reenviar al cliente",
-  download: "Descargar",
-};
-
-/** Tipos de documento que acepta el servidor (`datos_cliente.TIPOS_DOCUMENTO`), con la etiqueta de la ficha del cliente. */
-const TIPOS_DE_IDENTIFICACION = ["cc", "nit", "ce", "pasaporte", "otro"].map((valor) => ({
-  valor,
-  etiqueta: etiquetaTipoDocumento(valor),
+export const ACCIONES: Record<string, string> = localized(() => ({
+  approve: t("Approve and issue"),
+  discard: t("Discard"),
+  retry: t("Retry"),
+  verify: t("Check with the provider"),
+  complete_data: t("Complete details"),
+  final_consumer: t("Issue to final consumer"),
+  resend: t("Resend to customer"),
+  download: t("Download"),
 }));
 
+/** Tipos de documento que acepta el servidor (`datos_cliente.TIPOS_DOCUMENTO`), con la etiqueta de la ficha del cliente. */
+const tiposDeIdentificacion = () =>
+  ["cc", "nit", "ce", "pasaporte", "otro"].map((valor) => ({ valor, etiqueta: etiquetaTipoDocumento(valor) }));
+
 /** Etiquetas de los datos del cliente que se piden para facturar. Con `opciones`, se elige de una lista. */
-export const CAMPOS_DEL_CLIENTE: { clave: string; etiqueta: string; opciones?: { valor: string; etiqueta: string }[] }[] = [
-  { clave: "name", etiqueta: "Nombre o razón social" },
-  { clave: "tax_id_type", etiqueta: "Tipo de documento", opciones: TIPOS_DE_IDENTIFICACION },
-  { clave: "tax_id", etiqueta: "Número de documento" },
-  { clave: "email", etiqueta: "Correo" },
-  { clave: "address", etiqueta: "Dirección" },
-  { clave: "phone", etiqueta: "Teléfono" },
-];
+export const CAMPOS_DEL_CLIENTE: { clave: string; etiqueta: string; opciones?: { valor: string; etiqueta: string }[] }[] =
+  localizedList(() => [
+    { clave: "name", etiqueta: t("Name or legal business name") },
+    { clave: "tax_id_type", etiqueta: t("Document type"), opciones: tiposDeIdentificacion() },
+    { clave: "tax_id", etiqueta: t("Document number") },
+    { clave: "email", etiqueta: t("Email") },
+    { clave: "address", etiqueta: t("Address") },
+    { clave: "phone", etiqueta: t("Phone") },
+  ]);
 
 /** Un dato del cliente como se lee: la etiqueta de la opción elegida, el texto, o «—» si falta. */
 export function valorDelCampo(campo: (typeof CAMPOS_DEL_CLIENTE)[number], valor: string | null | undefined): string {
@@ -148,19 +148,19 @@ export function valorDelCampo(campo: (typeof CAMPOS_DEL_CLIENTE)[number], valor:
 /** Lo que falta para emitir, en palabras del negocio (el servidor manda las claves; `contact` = correo o teléfono). */
 export function nombresDeFaltantes(claves: string[]): string {
   return claves
-    .map((c) => (c === "contact" ? "correo o teléfono" : (CAMPOS_DEL_CLIENTE.find((x) => x.clave === c)?.etiqueta.toLowerCase() ?? c)))
+    .map((c) => (c === "contact" ? t("email or phone") : (CAMPOS_DEL_CLIENTE.find((x) => x.clave === c)?.etiqueta.toLowerCase() ?? c)))
     .join(", ");
 }
 
-export const MENSAJE_DE_ERROR_409 = "El documento cambió de estado: recarga la página y revisa.";
+export const MENSAJE_DE_ERROR_409 = () => t("The document's status changed: reload the page and check.");
 
 /** Texto del plazo para completar datos («vence en 2 d» / «venció»). */
 export function plazoDeDatos(limite: string | null, vencido: boolean, ahora: Date = new Date()): string | null {
   if (!limite) return null;
-  if (vencido) return "El plazo para completar los datos venció";
+  if (vencido) return t("The deadline to complete the details has passed");
   const ms = new Date(limite).getTime() - ahora.getTime();
   if (Number.isNaN(ms)) return null;
   const horas = Math.max(0, Math.ceil(ms / 3_600_000));
-  if (horas < 48) return `Quedan ${horas} h para completar los datos`;
-  return `Quedan ${Math.ceil(horas / 24)} días para completar los datos`;
+  if (horas < 48) return t("{horas} h left to complete the details", { horas });
+  return t("{ceil} days left to complete the details", { ceil: Math.ceil(horas / 24) });
 }

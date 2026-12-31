@@ -1,5 +1,6 @@
 import { formatearIdentificador } from "@/lib/conversaciones/nombre";
 import type { ConexionConsola } from "@/lib/conexiones";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Ficha de conexión por tipo (HU-UX-09, D-37): reglas puras. Sin JSX ni fetch.
@@ -45,25 +46,47 @@ export type Pestana =
   /** Quién puede escribir a la conexión (HU-PERS-04, ADR-0228): modo, contactos, código y rechazos. */
   | "acceso";
 
-const ETIQUETAS: Record<Pestana, string> = {
-  salud: "Salud",
-  resumen: "Resumen y salud",
-  prueba: "Prueba",
-  numeros: "Números",
-  plantillas: "Plantillas",
+const ETIQUETAS: Record<Pestana, string> = localized(() => ({
+  salud: t("Health"),
+  resumen: t("Overview and health"),
+  prueba: t("Test"),
+  numeros: t("Numbers"),
+  plantillas: t("Templates"),
   webhook: "Webhook",
-  produccion: "Producción",
-  costos: "Costos",
-  agentes: "Agentes",
-  versiones: "Versiones",
-  vinculacion: "Vinculación",
-  estado: "Estado",
-  apariencia: "Apariencia",
-  instalacion: "Instalación",
-  cuenta: "Cuenta",
-  agenda: "Agenda",
-  credenciales: "Credenciales",
-  acceso: "Acceso",
+  produccion: t("Production"),
+  costos: t("Costs"),
+  agentes: t("Agents"),
+  versiones: t("Versions"),
+  vinculacion: t("Linking"),
+  estado: t("Status"),
+  apariencia: t("Appearance"),
+  instalacion: t("Installation"),
+  cuenta: t("Account"),
+  agenda: t("Scheduling"),
+  credenciales: t("Credentials"),
+  acceso: t("Access"),
+}));
+
+/** Segmento de la URL de cada pestaña (rutas en inglés). La clave interna no cambia. */
+export const SEGMENTO_DE_PESTANA: Record<Pestana, string> = {
+  salud: "health",
+  resumen: "summary",
+  prueba: "test",
+  numeros: "numbers",
+  plantillas: "templates",
+  webhook: "webhook",
+  produccion: "production",
+  costos: "costs",
+  agentes: "agents",
+  versiones: "versions",
+  vinculacion: "linking",
+  estado: "status",
+  apariencia: "appearance",
+  instalacion: "installation",
+  cuenta: "account",
+  agenda: "schedule",
+  credenciales: "credentials",
+  acceso: "access",
 };
 
 /** Pestañas por tipo, en orden. La primera es la que abre `/conexiones/[id]`. */
@@ -130,7 +153,7 @@ export function pestanasDeFicha(
 ): { slug: Pestana; href: string; label: string; avanzada: boolean }[] {
   return PESTANAS_POR_TIPO[tipo].map((slug) => ({
     slug,
-    href: `/conexiones/${id}/${slug}`,
+    href: `/connections/${id}/${SEGMENTO_DE_PESTANA[slug]}`,
     label: ETIQUETAS[slug],
     avanzada: tipo === "whatsapp_meta" && PESTANAS_AVANZADAS.has(slug),
   }));
@@ -142,21 +165,21 @@ export function tienePestana(tipo: TipoDeFicha, pestana: Pestana): boolean {
 
 /** Ruta de la ficha (abre su primera pestaña). */
 export function rutaDeFicha(c: Pick<ConexionConsola, "id">): string {
-  return `/conexiones/${c.id}`;
+  return `/connections/${c.id}`;
 }
 
-const TIPO_LEGIBLE: Record<TipoDeFicha, string> = {
-  whatsapp_meta: "WhatsApp oficial",
-  whatsapp_waweb: "WhatsApp con QR",
-  webchat: "Chat web",
+const TIPO_LEGIBLE: Record<TipoDeFicha, string> = localized(() => ({
+  whatsapp_meta: t("Official WhatsApp"),
+  whatsapp_waweb: t("WhatsApp with QR"),
+  webchat: t("Web chat"),
   instagram: "Instagram",
   messenger: "Messenger",
   google_calendar: "Google Calendar",
-  smtp: "Correo",
-  whatsapp_twilio: "WhatsApp vía Twilio",
+  smtp: t("Email"),
+  whatsapp_twilio: t("WhatsApp via Twilio"),
   telegram: "Telegram",
-  manual: "Canal manual",
-};
+  manual: t("Manual channel"),
+}));
 
 export function tipoLegible(tipo: TipoDeFicha): string {
   return TIPO_LEGIBLE[tipo];
@@ -224,13 +247,13 @@ export function subtituloDeFicha(
 export function estadoDeConexion(
   c: Pick<ConexionConsola, "active" | "health" | "meta_connection_id">,
 ): { label: string; tono: "success" | "warning" | "danger" | "neutral" | "info" } {
-  if (c.health === "paused" || !c.active) return { label: "Pausada", tono: "neutral" };
+  if (c.health === "paused" || !c.active) return { label: t("Paused"), tono: "neutral" };
   // Sin cuenta de Meta el backend solo informa activa o pausada (`consola_conexiones.salud`).
-  if (!muestraSalud(c)) return { label: "Funciona", tono: "success" };
-  if (c.health === "pending") return { label: "Sin terminar", tono: "info" };
-  if (c.health === "error") return { label: "No funciona", tono: "danger" };
-  if (c.health === "degraded") return { label: "Con avisos", tono: "warning" };
-  return { label: "Funciona", tono: "success" };
+  if (!muestraSalud(c)) return { label: t("Working"), tono: "success" };
+  if (c.health === "pending") return { label: t("Unfinished"), tono: "info" };
+  if (c.health === "error") return { label: t("Not working"), tono: "danger" };
+  if (c.health === "degraded") return { label: t("With warnings"), tono: "warning" };
+  return { label: t("Working"), tono: "success" };
 }
 
 /** ¿Necesita atención? Se avisa arriba de la lista con un enlace a su Salud. */
@@ -250,26 +273,33 @@ export function numerosDeLaCuenta(items: ConexionConsola[], metaId: string | nul
 }
 
 /**
- * Rutas viejas del hub de Meta (`/conexiones/meta/[metaId]/**`) → pestaña de la ficha. La parte
- * que sigue a la pestaña se conserva (`numeros/negocio`). `pasar-a-produccion` es un paso de
- * Producción.
+ * Rutas del hub de Meta (`/connections/meta/[metaId]/**`) → pestaña de la ficha. La parte que sigue a
+ * la pestaña se conserva (`numbers/business`). `go-live` es un paso de Producción. Las claves en
+ * español son las de los enlaces de antes: llegan por la redirección de `/conexiones/meta/**`.
  */
-const SECCIONES_VIEJAS: Record<string, string> = {
-  "": "salud",
-  salud: "salud",
-  credenciales: "webhook/credenciales",
-  numeros: "numeros",
-  plantillas: "plantillas",
-  produccion: "produccion",
-  "pasar-a-produccion": "produccion/pasar",
+const SECCIONES_DE_META: Record<string, string> = {
+  "": "health",
+  health: "health",
+  credentials: "webhook/credentials",
+  numbers: "numbers",
+  templates: "templates",
+  production: "production",
+  "go-live": "production/go-live",
   webhook: "webhook",
+  salud: "health",
+  credenciales: "webhook/credentials",
+  numeros: "numbers",
+  plantillas: "templates",
+  produccion: "production",
+  "pasar-a-produccion": "production/go-live",
 };
+const SUBSECCIONES_DE_META: Record<string, string> = { negocio: "business", pasar: "go-live", credenciales: "credentials" };
 
 export function destinoDeRutaMeta(resto: string[]): string {
   const [primera = "", ...demas] = resto;
-  const base = SECCIONES_VIEJAS[primera];
-  if (base === undefined) return "salud";
-  return [base, ...demas].join("/");
+  const base = SECCIONES_DE_META[primera];
+  if (base === undefined) return "health";
+  return [base, ...demas.map((s) => SUBSECCIONES_DE_META[s] ?? s)].join("/");
 }
 
 /**
@@ -311,21 +341,21 @@ export function puedeEditarAgentesDeConexion(me: {
   return me.permissions?.settings === "write" && me.permissions?.connections != null;
 }
 
-const ROLES: Record<string, string> = { core: "Coordinador", specialist: "Especialista", backoffice: "Back-office" };
+const ROLES: Record<string, string> = localized(() => ({ core: t("Coordinator"), specialist: t("Specialist"), backoffice: "Back-office" }));
 
 export function rolLegible(role: string): string {
   return ROLES[role] ?? role;
 }
 
 /** Mensajes de los 409/403 de `connection_agents.py` por `code` estable. */
-const ERRORES_AGENTES: Record<string, string> = {
-  core_missing: "Esta conexión todavía no tiene Coordinador: sin él no se pueden sumar especialistas.",
-  core_required: "El Coordinador lo gestiona el sistema: no se deshabilita ni se quita.",
-  not_specialist: "Solo se agregan especialistas: el Coordinador lo gestiona el sistema.",
-  default_disabled: "El agente principal tiene que estar habilitado.",
-  default_required: "La conexión necesita un agente principal: elige otro antes de cambiar este.",
-  connection_not_conversational: "Esta conexión es una integración: no lleva agentes.",
-};
+const ERRORES_AGENTES: Record<string, string> = localized(() => ({
+  core_missing: t("This connection doesn't have a Coordinator yet: without it you can't add specialists."),
+  core_required: t("The system manages the Coordinator: it can't be disabled or removed."),
+  not_specialist: t("Only specialists can be added: the system manages the Coordinator."),
+  default_disabled: t("The main agent has to be enabled."),
+  default_required: t("The connection needs a main agent: choose another one before changing this one."),
+  connection_not_conversational: t("This connection is an integration: it doesn't have agents."),
+}));
 
 export function mensajeErrorAgentes(code: string | undefined, fallback: string): string {
   return (code && ERRORES_AGENTES[code]) || fallback;
@@ -346,7 +376,7 @@ export function costosDeLaCuenta<T extends { phone_number: string }>(filas: T[],
  */
 export function enlaceSaludMeta(metaIds: string[]): string {
   const unicas = [...new Set(metaIds)];
-  return unicas.length === 1 ? `/conexiones/meta/${encodeURIComponent(unicas[0])}/salud` : "/conexiones";
+  return unicas.length === 1 ? `/connections/meta/${encodeURIComponent(unicas[0])}/health` : "/connections";
 }
 
 /** Id de `ChannelIcon` para la conexión (el catálogo de íconos no conoce `whatsapp_meta`). */

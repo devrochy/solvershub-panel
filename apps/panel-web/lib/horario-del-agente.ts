@@ -1,6 +1,7 @@
 import type { components } from "@/lib/api/schema";
 import { horarioEnPalabras } from "@/lib/configuracion-resumen";
 import type { Franja } from "@/lib/horario-atencion";
+import { t } from "@/lib/i18n";
 
 /** Horario propio del agente (SPEC-47, HU-AOS-82, D-SPEC-47-5): heredado del negocio o solo suyo. */
 
@@ -19,12 +20,12 @@ export function zonaDe(horario: Record<string, unknown> | null | undefined, porD
 
 export function enPalabras(horario: Record<string, unknown> | null | undefined): string {
   const franjas = franjasDe(horario);
-  return franjas.length ? horarioEnPalabras(franjas) : "Sin horario definido";
+  return franjas.length ? horarioEnPalabras(franjas) : t("No schedule set");
 }
 
 /** Qué impide guardar el horario propio, o `null`. */
 export function problemaDelHorario(franjas: readonly Franja[]): string | null {
-  if (franjas.length === 0) return "Elige al menos un día con horas, o vuelve al horario del negocio.";
+  if (franjas.length === 0) return t("Choose at least one day with hours, or go back to business hours.");
   const mal = franjas.findIndex((f) => !(f.from < f.to));
-  return mal >= 0 ? "Cada franja necesita una hora de inicio anterior a la de fin." : null;
+  return mal >= 0 ? t("Each time slot needs a start time earlier than its end time.") : null;
 }

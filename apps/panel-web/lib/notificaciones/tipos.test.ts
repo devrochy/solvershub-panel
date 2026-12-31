@@ -91,19 +91,19 @@ describe("tiempo", () => {
 describe("destino", () => {
   it("un aviso de reporte (SPEC-54) abre su detalle aunque no sea una sección del menú", () => {
     const id = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
-    expect(rutaDeNotificacion({ entity: "feedback_reporte", id, section: "plan" }, {})).toBe(`/reportes/${id}`);
-    expect(rutaDeNotificacion({ entity: "feedback_reporte", id: "../admin", section: "plan" }, {})).toBe("/reportes");
+    expect(rutaDeNotificacion({ entity: "feedback_reporte", id, section: "plan" }, {})).toBe(`/reports/${id}`);
+    expect(rutaDeNotificacion({ entity: "feedback_reporte", id: "../admin", section: "plan" }, {})).toBe("/reports");
   });
 
   it("lleva a la ficha cuando el usuario ve la sección", () => {
-    expect(rutaDeNotificacion({ entity: "conversacion", id: "c1", section: "escalations" }, TODO)).toBe("/conversaciones?c=c1");
-    expect(rutaDeNotificacion({ entity: "conexion", id: "x", section: "connections" }, TODO)).toBe("/conexiones");
+    expect(rutaDeNotificacion({ entity: "conversacion", id: "c1", section: "escalations" }, TODO)).toBe("/conversations?c=c1");
+    expect(rutaDeNotificacion({ entity: "conexion", id: "x", section: "connections" }, TODO)).toBe("/connections");
     expect(rutaDeNotificacion({ entity: "mensaje_fallido", id: "m", section: "settings" }, TODO)).toBe("/dlq");
   });
 
   it("si no ve la primera opción, usa la siguiente; si no ve ninguna, no hay enlace", () => {
     const soloEscalaciones = { escalations: "read" };
-    expect(rutaDeNotificacion({ entity: "conversacion", id: "c1", section: "escalations" }, soloEscalaciones)).toBe("/escalaciones");
+    expect(rutaDeNotificacion({ entity: "conversacion", id: "c1", section: "escalations" }, soloEscalaciones)).toBe("/escalations");
     expect(rutaDeNotificacion({ entity: "conexion", id: "x", section: "connections" }, soloEscalaciones)).toBeNull();
   });
 
@@ -116,9 +116,9 @@ describe("destino", () => {
   it("el resumen de Ventas abre la lista de Ventas ya filtrada (HU-CRM-22)", () => {
     const packs = { pack_commerce: { enabled: true } };
     const resumen = { entity: "lead", id: null, section: "leads", filtro: "seguimiento:vencidos" };
-    expect(rutaDeNotificacion(resumen, TODO, packs)).toBe("/comercio/clientes?filtro=seguimiento%3Avencidos");
+    expect(rutaDeNotificacion(resumen, TODO, packs)).toBe("/commerce/customers?filtro=seguimiento%3Avencidos");
     expect(rutaDeNotificacion({ ...resumen, filtro: "seguimiento:hoy" }, TODO, packs)).toBe(
-      "/comercio/clientes?filtro=seguimiento%3Ahoy",
+      "/commerce/customers?filtro=seguimiento%3Ahoy",
     );
   });
 

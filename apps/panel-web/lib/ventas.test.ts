@@ -120,11 +120,11 @@ describe("productos en palabras (VEN-06)", () => {
   });
 
   it("los enlaces de Productos conservan filtros, vista y ficha", () => {
-    expect(hrefProductos({})).toBe("/comercio/productos");
+    expect(hrefProductos({})).toBe("/commerce/products");
     expect(hrefProductos({ aliado: "none", q: " gorra ", vista: "vitrina", producto: "p-1" })).toBe(
-      "/comercio/productos?aliado=none&q=gorra&vista=vitrina&producto=p-1",
+      "/commerce/products?aliado=none&q=gorra&vista=vitrina&producto=p-1",
     );
-    expect(hrefProductos({ vista: "" })).toBe("/comercio/productos");
+    expect(hrefProductos({ vista: "" })).toBe("/commerce/products");
     expect(coincide("Camiseta básica", "BASICA")).toBe(true);
   });
 });

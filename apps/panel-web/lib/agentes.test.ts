@@ -96,11 +96,11 @@ describe("sección Agentes (HU-AOS-47)", () => {
 
   it("conserva los filtros al cambiar de pestaña y vuelve a la página 1", () => {
     const actual = { tab: "actividad" as const, ver: "conversaciones" as const, dias: 7, conexion: ID, pagina: 4, estado: null };
-    expect(hrefDeAgente(ID, actual, { ver: "tareas" })).toBe(`/agentes/${ID}?ver=tareas&dias=7&conexion=${ID}`);
-    expect(hrefDeAgente(ID, actual, { tab: "consumo" })).toBe(`/agentes/${ID}?tab=consumo&dias=7&conexion=${ID}`);
-    expect(hrefDeAgente(ID, actual, { page: 5 })).toBe(`/agentes/${ID}?dias=7&conexion=${ID}&page=5`);
-    expect(hrefDeAgente(ID, actual, { conexion: null })).toBe(`/agentes/${ID}?dias=7`);
-    expect(hrefDeAgente(ID, { ...actual, ver: "tareas" }, { estado: "open" })).toBe(`/agentes/${ID}?ver=tareas&dias=7&conexion=${ID}&estado=open`);
+    expect(hrefDeAgente(ID, actual, { ver: "tareas" })).toBe(`/agents/${ID}?ver=tareas&dias=7&conexion=${ID}`);
+    expect(hrefDeAgente(ID, actual, { tab: "consumo" })).toBe(`/agents/${ID}?tab=consumo&dias=7&conexion=${ID}`);
+    expect(hrefDeAgente(ID, actual, { page: 5 })).toBe(`/agents/${ID}?dias=7&conexion=${ID}&page=5`);
+    expect(hrefDeAgente(ID, actual, { conexion: null })).toBe(`/agents/${ID}?dias=7`);
+    expect(hrefDeAgente(ID, { ...actual, ver: "tareas" }, { estado: "open" })).toBe(`/agents/${ID}?ver=tareas&dias=7&conexion=${ID}&estado=open`);
   });
 
   it("traduce estados, tipos y procedimientos", () => {

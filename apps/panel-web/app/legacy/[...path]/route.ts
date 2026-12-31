@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
 import { publicUrl } from "@/lib/public-url";
+import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ async function proxy(request: Request, ctx: { params: Promise<{ path: string[] }
   try {
     upstream = await fetch(target, { method, headers, body, redirect: "manual", cache: "no-store" });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
 
   const upstreamType = upstream.headers.get("content-type") ?? "";

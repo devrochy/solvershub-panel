@@ -1,6 +1,8 @@
+import { pct as signoPct } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { localeTag, localized, t } from "@/lib/i18n";
 
-const numero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
+const numero = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 }));
 
 /**
  * Tono del anillo según el porcentaje: el color de serie única mientras va bien; aviso desde
@@ -53,7 +55,7 @@ export function ProgressRing({
   const radio = (size - grosor) / 2;
   const circunferencia = 2 * Math.PI * radio;
   const lleno = (circunferencia * Math.min(Math.max(porcentaje, 0), 100)) / 100;
-  const texto = `${numero.format(porcentaje)} %`;
+  const texto = `${numero.format(porcentaje)}${signoPct()}`;
 
   return (
     <div className={cn("inline-flex flex-col items-center gap-2", className)}>
@@ -63,7 +65,7 @@ export function ProgressRing({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.min(Math.max(value, 0), max)}
-        aria-valuetext={`${texto}: ${formatValue(value)} de ${formatValue(max)}`}
+        aria-valuetext={t("{texto}: {value} of {value2}", { texto, value: formatValue(value), value2: formatValue(max) })}
         className="relative inline-flex items-center justify-center"
         style={{ width: size, height: size }}
       >

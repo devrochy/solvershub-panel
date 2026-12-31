@@ -44,6 +44,7 @@ import { ETIQUETA_DE_BLOQUE, type BloqueConEstado } from "@/lib/guion-reglas";
 import type { Automaticos } from "@/lib/superpoderes-automaticos";
 import { agruparPorDominio } from "@/lib/superpoderes-por-dominio";
 import { cn } from "@/lib/utils";
+import { t as texto, tr } from "@/lib/i18n";
 
 type Cambiar = (cambio: Partial<EstadoDelEditor>) => void;
 /** Enlaza una lista de frases (por su id) con el texto pendiente del editor (`usePendientes`). */
@@ -60,7 +61,7 @@ function ErrorDeCampo({ id, mensaje }: { id: string; mensaje?: string }) {
   );
 }
 
-function Avanzado({ children, titulo = "Opciones avanzadas" }: { children: React.ReactNode; titulo?: string }) {
+function Avanzado({ children, titulo = texto("Advanced options") }: { children: React.ReactNode; titulo?: string }) {
   return (
     <details className="rounded-md border border-border-soft px-4 py-3">
       <summary className="cursor-pointer text-sm font-medium text-headline">{titulo}</summary>
@@ -81,13 +82,13 @@ export function PasoIdentidad({
 }) {
   return (
     <div className="flex max-w-xl flex-col gap-4">
-      <Field label="Nombre" htmlFor="agente-nombre" required error={errores.name}>
+      <Field label={texto("Name")} htmlFor="agente-nombre" required error={errores.name}>
         <Input id="agente-nombre" value={estado.nombre} maxLength={120} onChange={(e) => cambiar({ nombre: e.target.value })} />
       </Field>
       <Field
-        label="Para qué sirve"
+        label={texto("What it's for")}
         htmlFor="agente-descripcion"
-        help="Una frase para tu equipo. Los clientes no la ven."
+        help={texto("A phrase for your team. Customers don't see it.")}
         error={errores.description}
       >
         <Textarea
@@ -120,24 +121,24 @@ export function PasoVoz({
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <div className="flex flex-col gap-1 rounded-md border border-border-soft bg-surface p-4">
-        <p className="text-sm font-medium text-headline">La voz de tu negocio</p>
+        <p className="text-sm font-medium text-headline">{texto("Your business's voice")}</p>
         <p className="text-sm text-body">
-          {vozDelNegocio ?? "No pudimos leer la voz de tu negocio."}{" "}
-          <Link href="/configuracion?seccion=voz" className="text-link underline-offset-2 hover:underline">
-            Cambiar en Configuración
+          {vozDelNegocio ?? texto("We couldn't read your business's voice.")}{" "}
+          <Link href="/settings?seccion=voz" className="text-link underline-offset-2 hover:underline">
+            {texto("Change in Settings")}
           </Link>
         </p>
       </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="agente-prohibidas" className="text-sm font-medium text-headline">
-          Frases que el agente nunca dice
+          {texto("Phrases the agent never says")}
         </label>
         <ListaDeFrases
           id="agente-prohibidas"
           frases={estado.frasesProhibidas}
           onChange={(frasesProhibidas) => cambiar({ frasesProhibidas })}
-          placeholder="Por ejemplo: te lo regalo"
-          agregarLabel="Agregar frase"
+          placeholder={texto("For example: I'll give it to you for free")}
+          agregarLabel={texto("Add phrase")}
           max={100}
           onPendiente={registrarPendiente?.("agente-prohibidas")}
           invalido={Boolean(errores["persona.forbiddenPhrases"])}
@@ -147,9 +148,9 @@ export function PasoVoz({
       </div>
       <Avanzado>
         <Field
-          label="Largo máximo de cada respuesta (caracteres)"
+          label={texto("Maximum length of each reply (characters)")}
           htmlFor="agente-largo"
-          help="0 = sin tope. Si se pasa, el agente lo intenta de nuevo más corto."
+          help={texto("0 = no limit. If it goes over, the agent tries again with a shorter one.")}
           error={errores["persona.maxLength"]}
         >
           <InputNumero
@@ -181,27 +182,24 @@ export function PasoReglas({
     <div className="flex max-w-xl flex-col gap-4">
       <p className="rounded-md bg-status-info-bg px-3 py-2 text-sm text-status-info-fg">
         {horarioDelAgente
-          ? "Cuándo pasar a una persona es de todo el negocio. El horario también, salvo que este agente tenga el suyo."
-          : "El horario y cuándo pasar a una persona son de todo el negocio: aplican a todos tus agentes."}
+          ? texto("When to hand off to a person applies to the whole business. So do business hours, unless this agent has its own.")
+          : texto("Business hours and when to hand off to a person apply to the whole business: they cover all your agents.")}
       </p>
       {horarioDelAgente}
       <dl className="flex flex-col gap-3 rounded-md border border-border-soft bg-surface p-4 text-sm">
         <div className="flex flex-col gap-0.5">
-          <dt className="text-text-soft">Atiende tu equipo</dt>
-          <dd className="text-headline">{horario === null ? "No pudimos leer el horario." : horario || "Sin horario definido"}</dd>
+          <dt className="text-text-soft">{texto("Your team handles it")}</dt>
+          <dd className="text-headline">{horario === null ? texto("We couldn't read the business hours.") : horario || texto("No schedule set")}</dd>
         </div>
         <div className="flex flex-col gap-0.5">
-          <dt className="text-text-soft">Pasa a una persona si</dt>
+          <dt className="text-text-soft">{texto("Hand off to a person if")}</dt>
           <dd className="text-headline">
-            {motivos === null ? "No pudimos leer las reglas." : motivos.length ? motivos.join(", ") : "Aún sin reglas"}
+            {motivos === null ? texto("We couldn't read the rules.") : motivos.length ? motivos.join(", ") : texto("No rules yet")}
           </dd>
         </div>
       </dl>
       <p className="text-sm text-text-soft">
-        Tu agente responde las 24 horas; el horario le dice cuándo te pueden atender.{" "}
-        <Link href="/configuracion?seccion=horario" className="text-link underline-offset-2 hover:underline">
-          Cambiar en Configuración
-        </Link>
+        {tr("Your agent replies 24 hours a day; business hours tell it when your team can help. <0>Change in Settings</0>", {}, [(dentro) => <Link href="/settings?seccion=horario" className="text-link underline-offset-2 hover:underline">{dentro}</Link>])}
       </p>
     </div>
   );
@@ -247,13 +245,12 @@ export function PasoSuperpoderes({
   const manuales = catalogo.filter((p) => !automaticos[p.id]);
   const delServidor = catalogo.filter((p) => automaticos[p.id]);
   if (catalogo.length === 0 && fuera.length === 0) {
-    return <p className="text-sm text-body">Tu negocio no tiene habilidades con superpoderes activas todavía.</p>;
+    return <p className="text-sm text-body">{texto("Your business doesn't have any skills with active superpowers yet.")}</p>;
   }
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-body">
-        Marca lo que este agente sabe hacer. Cada superpoder necesita al menos {minFrases} frases distintas de clientes para
-        reconocerlo: las de la habilidad ya cuentan y puedes sumar las tuyas.
+        {texto("Check what this agent knows how to do. Each superpower needs at least {minFrases} different customer phrases to recognize it: the skill's phrases already count and you can add your own.", { minFrases })}
       </p>
       <ErrorDeCampo id="superpoderes-error" mensaje={errores.procedures} />
       {erroresDeAcciones(errores).map((mensaje, i) => (
@@ -261,17 +258,17 @@ export function PasoSuperpoderes({
       ))}
       <AvisoDeRequisitos requisitos={requisitos} />
       {fuera.length > 0 && (
-        <ul className="flex flex-col gap-3" aria-label="Superpoderes que no corresponden a este agente">
+        <ul className="flex flex-col gap-3" aria-label={texto("Superpowers that don't apply to this agent")}>
           {fuera.map((id) => (
             <li key={id} className="flex flex-col gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-4">
               <p className="text-sm font-medium text-headline">{nombreDeSuperpoder(id)}</p>
               <p className="text-sm text-body">
-                Ya no está disponible para este agente. Quítalo para poder publicar.
+                {texto("No longer available for this agent. Remove it to be able to publish.")}
               </p>
               <ErrorDeCampo id={`poder-${id}-error`} mensaje={erroresPorPoder[id]} />
               <div>
                 <Button type="button" variant="outline" size="sm" disabled={soloLectura} onClick={() => poner(id, { activo: false })}>
-                  Quitar
+                  {texto("Remove")}
                 </Button>
               </div>
             </li>
@@ -320,10 +317,10 @@ export function PasoSuperpoderes({
                     )}
                     {poder.description && <p className={cn("mt-1 text-sm text-text-soft", interruptor ? "pl-12" : "pl-7")}>{poder.description}</p>}
                     <p className={cn("mt-1 text-xs text-text-soft", interruptor ? "pl-12" : "pl-7")}>
-                      De la habilidad {nombreDeHabilidad(poder.skill)}
+                      {texto("From the {nombreDeHabilidad} skill", { nombreDeHabilidad: nombreDeHabilidad(poder.skill) })}
                     </p>
                     {enEditor.activo && soloLectura && (
-                      <ul className={cn("mt-3 flex flex-wrap gap-2", interruptor ? "pl-12" : "pl-7")} aria-label={`Frases de ${poder.title}`}>
+                      <ul className={cn("mt-3 flex flex-wrap gap-2", interruptor ? "pl-12" : "pl-7")} aria-label={texto("{title} phrases", { title: poder.title })}>
                         {[...new Set([...poder.phrases, ...enEditor.frases])].map((frase) => (
                           <li key={frase} className="rounded-sm border border-border-soft px-2 py-1 text-sm text-body">
                             {frase}
@@ -334,7 +331,7 @@ export function PasoSuperpoderes({
                     {enEditor.activo && !soloLectura && (
                       <div className={cn("mt-3 flex flex-col gap-3", interruptor ? "pl-12" : "pl-7")}>
                         <div className="flex flex-col gap-1.5">
-                          <p className="text-sm font-medium text-headline">Frases sugeridas de la habilidad</p>
+                          <p className="text-sm font-medium text-headline">{texto("Phrases suggested by the skill")}</p>
                           <ul className="flex flex-wrap gap-2">
                             {poder.phrases.map((frase) => (
                               <li key={frase} className="rounded-sm border border-border-soft px-2 py-1 text-sm text-body">
@@ -345,14 +342,14 @@ export function PasoSuperpoderes({
                         </div>
                         <div className="flex flex-col gap-1.5">
                           <label htmlFor={`poder-${poder.id}-frase`} className="text-sm font-medium text-headline">
-                            Tus frases
+                            {texto("Your phrases")}
                           </label>
                           <ListaDeFrases
                             id={`poder-${poder.id}-frase`}
                             frases={enEditor.frases}
                             onChange={(frases) => poner(poder.id, { frases })}
-                            placeholder="Cómo lo pide un cliente tuyo"
-                            agregarLabel="Agregar frase"
+                            placeholder={texto("How one of your customers asks for it")}
+                            agregarLabel={texto("Add phrase")}
                             max={MAX_FRASES_PROPIAS}
                             onPendiente={registrarPendiente?.(`poder-${poder.id}-frase`)}
                             invalido={Boolean(error)}
@@ -360,7 +357,7 @@ export function PasoSuperpoderes({
                           />
                           <div className="flex items-center gap-2">
                             <Badge variant={total >= minFrases ? "success" : "warning"}>
-                              {total} frases (mínimo {minFrases})
+                              {texto("{total} phrases (minimum {minFrases})", { total, minFrases })}
                             </Badge>
                           </div>
                           <ErrorDeCampo id={idError} mensaje={error} />
@@ -375,9 +372,9 @@ export function PasoSuperpoderes({
         ))}
       </div>
       {delServidor.length > 0 && (
-        <Avanzado titulo="Lo que se activa solo">
+        <Avanzado titulo={texto("What turns on by itself")}>
           <p className="text-sm text-body">
-            Estos los activa el sistema según cómo cobra este agente. No hay nada que marcar.
+            {texto("The system turns these on based on how this agent charges. There's nothing to check.")}
           </p>
           <ul className="flex flex-col gap-3">
             {delServidor.map((poder) => (
@@ -385,7 +382,7 @@ export function PasoSuperpoderes({
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-medium text-headline">{poder.title}</p>
                   <Badge variant={automaticos[poder.id].activo ? "success" : "neutral"}>
-                    {automaticos[poder.id].activo ? "Activo" : "Sin activar"}
+                    {automaticos[poder.id].activo ? texto("Active||activo") : texto("Not activated")}
                   </Badge>
                 </div>
                 <p className="mt-1 text-sm text-text-soft">{automaticos[poder.id].linea}</p>
@@ -416,7 +413,7 @@ export function PasoMemoria({
   return (
     <div className="flex max-w-xl flex-col gap-4">
       <fieldset className="flex flex-col gap-2" aria-describedby={errores["memory.readScopes"] ? "memoria-error" : undefined}>
-        <legend className="mb-1 text-sm font-medium text-headline">Qué puede recordar</legend>
+        <legend className="mb-1 text-sm font-medium text-headline">{texto("What it can remember")}</legend>
         {ALCANCES_DE_MEMORIA.map((alcance) => (
           <Checkbox
             key={alcance.id}
@@ -430,9 +427,9 @@ export function PasoMemoria({
       </fieldset>
       <Avanzado>
         <Field
-          label="Mensajes recientes que tiene presentes"
+          label={texto("Recent messages it keeps in mind")}
           htmlFor="memoria-turnos"
-          help="Entre 1 y 500. Más mensajes = más contexto y más costo."
+          help={texto("Between 1 and 500. More messages = more context and more cost.")}
           error={errores["memory.shortTermTurns"]}
         >
           <InputNumero
@@ -471,7 +468,7 @@ function SeccionConocimiento({
   return (
     <section aria-labelledby="conocimiento-titulo" className="flex flex-col gap-4 border-t border-border-soft pt-4">
       <h3 id="conocimiento-titulo" className="text-sm font-medium text-headline">
-        Documentos del negocio
+        {texto("Business documents")}
       </h3>
       <div className="flex items-start gap-3">
         <Switch
@@ -482,32 +479,27 @@ function SeccionConocimiento({
         />
         <div>
           <label htmlFor="conocimiento-activo" className="text-sm font-medium text-headline">
-            Responder con los documentos que le subas
+            {texto("Reply using the documents you upload")}
           </label>
           <p id="conocimiento-ayuda" className="text-sm text-text-soft">
-            Busca en tus preguntas frecuentes, catálogos y políticas antes de responder, y cita de dónde sale el dato.
-            Los documentos se suben en{" "}
-            <Link href={`/agentes/${agenteId}?tab=sabe`} className="text-link underline underline-offset-2">
-              Lo que sabe › Conocimiento
-            </Link>
-            .
+            {tr("It searches your FAQs, catalogs, and policies before replying, and cites where the information comes from. Documents are uploaded in <0>What it knows › Knowledge</0>.", {}, [(dentro) => <Link href={`/agents/${agenteId}?tab=sabe`} className="text-link underline underline-offset-2">{dentro}</Link>])}
           </p>
         </div>
       </div>
       {conocimiento.activo && (
         <>
           <RadioGroup
-            label="Cómo busca"
+            label={texto("How it searches")}
             name="conocimiento-modo"
             options={MODOS}
             value={conocimiento.modo}
             onValueChange={(modo) => cambiar({ modo: modo as ModoDeBusqueda })}
           />
-          <Avanzado titulo="Ajustes de la búsqueda">
+          <Avanzado titulo={texto("Search settings")}>
             <Field
-              label="Fragmentos que usa por respuesta"
+              label={texto("Fragments it uses per reply")}
               htmlFor="conocimiento-fragmentos"
-              help={`Entre 1 y ${MAX_FRAGMENTOS}. Más fragmentos = más contexto y más costo por respuesta.`}
+              help={texto("Between 1 and {MAX_FRAGMENTOS}. More fragments = more context and more cost per reply.", { MAX_FRAGMENTOS })}
               error={errores["knowledge.topK"]}
             >
               <InputNumero
@@ -528,18 +520,18 @@ function SeccionConocimiento({
               />
               <div>
                 <label htmlFor="conocimiento-umbral-propio" className="text-sm font-medium text-headline">
-                  Fijar la similitud mínima
+                  {texto("Set the minimum similarity")}
                 </label>
                 <p id="conocimiento-umbral-ayuda" className="text-sm text-text-soft">
-                  Apagado, usa el valor calibrado para cada modo (recomendado).
+                  {texto("Off, it uses the value calibrated for each mode (recommended).")}
                 </p>
               </div>
             </div>
             {umbralPropio && (
               <Field
-                label="Similitud mínima (0 a 1)"
+                label={texto("Minimum similarity (0 to 1)")}
                 htmlFor="conocimiento-umbral"
-                help="Más alto = menos fragmentos y solo los muy parecidos a la pregunta."
+                help={texto("Higher = fewer fragments, and only those very similar to the question.")}
                 error={errores["knowledge.minScore"]}
               >
                 <InputNumero
@@ -591,36 +583,31 @@ export function PasoPublicar({
     <div className="flex max-w-xl flex-col gap-4">
       {modelo && (
         <p className="text-sm text-body">
-          {modelo.origen === "negocio" ? "Usa el modelo de tu negocio: " : "Usa el modelo fijado para este agente: "}
-          <span className="font-medium text-headline">{modelo.nombre}</span>.{" "}
-          <Link href="/configuracion" className="text-link underline-offset-2 hover:underline">
-            Cambiar en Configuración
-          </Link>
+          {modelo.origen === "negocio" ? tr("Uses your business's model: <0>{nombre}</0>. <1>Change in Settings</1>", { nombre: modelo.nombre }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>, (dentro) => <Link href="/settings" className="text-link underline-offset-2 hover:underline">{dentro}</Link>]) : tr("Uses the model set for this agent: <0>{nombre}</0>. <1>Change in Settings</1>", { nombre: modelo.nombre }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>, (dentro) => <Link href="/settings" className="text-link underline-offset-2 hover:underline">{dentro}</Link>])}
         </p>
       )}
       <AvisoDeRequisitos
         requisitos={requisitos}
-        titulo="Puedes publicar, pero tu agente no funcionará del todo hasta que configures:"
+        titulo={texto("You can publish, but your agent won't fully work until you set up:")}
       />
       <p className="text-sm text-body">
-        Un agente siempre se publica en al menos una conexión. Al publicar se prepara una versión nueva de cada conexión
-        elegida; tus clientes no la ven hasta que la actives.
+        {texto("An agent is always published on at least one connection. Publishing prepares a new version of each chosen connection; your customers don't see it until you activate it.")}
       </p>
       {destinosError ? (
-        <FormFeedback error={<>No se pudieron cargar las conexiones: {destinosError}</>} />
+        <FormFeedback error={<>{texto("Couldn't load the connections: {destinosError}", { destinosError })}</>} />
       ) : destinos.length === 0 ? (
         <p className="text-sm text-body">
-          No tienes conexiones listas para agentes. Conecta un canal en Conexiones y vuelve aquí para publicar.
+          {texto("You don't have any connections ready for agents. Connect a channel in Connections and come back here to publish.")}
         </p>
       ) : (
         <>
         {sinConexionRestringida(destinos, personal) && (
           <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-            {TEXTO_SIN_CONEXION_RESTRINGIDA}
+            {TEXTO_SIN_CONEXION_RESTRINGIDA()}
           </p>
         )}
         <fieldset className="flex flex-col gap-2" aria-describedby={errores.connection_ids ? "conexiones-error" : undefined}>
-          <legend className="mb-1 text-sm font-medium text-headline">Conexiones donde atiende</legend>
+          <legend className="mb-1 text-sm font-medium text-headline">{texto("Connections where it serves")}</legend>
           {destinos.map((d, i) => {
             const error = errores[`connection_ids[${elegidas.indexOf(d.connection_id)}]`];
             const motivo = motivoNoElegible(d, personal);
@@ -634,7 +621,7 @@ export function PasoPublicar({
                     disabled={!destinoElegible(d, personal)}
                     onCheckedChange={(activo) => alternar(d.connection_id, activo)}
                   />
-                  {d.installed && <Badge variant="info">Ya instalado</Badge>}
+                  {d.installed && <Badge variant="info">{texto("Already installed")}</Badge>}
                 </div>
                 {motivo && (
                   <p className="pl-7 text-sm text-text-soft">
@@ -651,7 +638,7 @@ export function PasoPublicar({
                 )}
                 {!d.covers_skills && (
                   <p className="pl-7 text-sm text-text-soft">
-                    Le faltan habilidades: {d.missing_skills.map(habilidadLabel).join(", ")}.
+                    {texto("Missing skills: {missing_skills}.", { missing_skills: d.missing_skills.map(habilidadLabel).join(", ") })}
                   </p>
                 )}
                 {elegidas.includes(d.connection_id) && <ErrorDeCampo id={`conexion-${i}-error`} mensaje={error} />}
@@ -663,9 +650,9 @@ export function PasoPublicar({
         </>
       )}
       <Field
-        label="Qué cambió (opcional)"
+        label={texto("What changed (optional)")}
         htmlFor="publicar-notas"
-        help="Queda en el historial de versiones."
+        help={texto("It's kept in the version history.")}
       >
         <Textarea id="publicar-notas" value={notas} maxLength={2000} rows={2} onChange={(e) => setNotas(e.target.value)} />
       </Field>
@@ -712,8 +699,8 @@ export function PasoFlujo({
   }
 
   function agregarSeccion() {
-    const id = idDeSeccion("Nueva sección", flujo.sections.map((s) => s.id));
-    cambiar({ sections: [...flujo.sections, { id, label: "Nueva sección", purpose: "", tools: [] }] });
+    const id = idDeSeccion(texto("New section"), flujo.sections.map((s) => s.id));
+    cambiar({ sections: [...flujo.sections, { id, label: texto("New section"), purpose: "", tools: [] }] });
   }
 
   function agregarAccion(i: number, tool: string) {
@@ -728,22 +715,21 @@ export function PasoFlujo({
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <p className="text-sm text-body">
-        Estos son los pasos con los que atiende este agente. Cada sección agrupa las acciones de ese momento; solo
-        puedes elegir acciones que el agente tenga encendidas o que le conceda un superpoder.
+        {texto("These are the steps this agent follows when serving customers. Each section groups the actions for that moment; you can only choose actions the agent has turned on or that a superpower grants it.")}
       </p>
       {semilla && (
         <p className="rounded-md bg-status-info-bg px-3 py-2 text-sm text-status-info-fg">
-          Partimos del flujo sugerido de su habilidad. Puedes cambiarlo: este agente es independiente de los demás.
+          {texto("We started from its skill's suggested flow. You can change it: this agent is independent of the others.")}
         </p>
       )}
       {guion && (
         <section aria-labelledby="guion-formas" className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 id="guion-formas" className="text-sm font-medium text-headline">
-              Bloques por formas de pago
+              {texto("Blocks by payment method")}
             </h3>
             <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={guion.restaurado} onClick={guion.onRestaurar}>
-              Restaurar guion sugerido
+              {texto("Restore suggested script")}
             </Button>
           </div>
           <ol className="flex flex-col gap-2">
@@ -759,18 +745,7 @@ export function PasoFlujo({
                 <span className="min-w-0 flex-1">
                   <span className="font-medium text-headline">{b.label}</span>
                   <span className="text-text-soft">
-                    {" · "}
-                    {b.estado === "activo"
-                      ? b.enElGuion
-                        ? "va en el guion."
-                        : "falta en el guion: pulsa «Restaurar guion sugerido»."
-                      : b.estado === "opcional"
-                        ? b.metodo === "transferencia"
-                          ? "termina de configurar la transferencia (cuenta y pedir comprobante) para usarlo."
-                          : "conecta los pagos en línea para usarlo."
-                        : b.metodo === "transferencia"
-                          ? "aparece si activas la transferencia."
-                          : "aparece si activas el pago en línea."}
+                    {" "}{b.estado === "activo" ? b.enElGuion ? `· ${texto("is in the script.")}` : `· ${texto("is missing from the script: click “Restore suggested script”.")}` : b.estado === "opcional" ? b.metodo === "transferencia" ? `· ${texto("finish setting up bank transfer (account and asking for a receipt) to use it.")}` : `· ${texto("connect online payments to use it.")}` : b.metodo === "transferencia" ? `· ${texto("shows up if you turn on bank transfer.")}` : `· ${texto("shows up if you turn on online payment.")}`}
                   </span>
                 </span>
               </li>
@@ -778,14 +753,14 @@ export function PasoFlujo({
           </ol>
         </section>
       )}
-      {flujo.sections.length === 0 && <p className="text-sm text-text-soft">Todavía no hay secciones. Agrega la primera.</p>}
+      {flujo.sections.length === 0 && <p className="text-sm text-text-soft">{texto("No sections yet. Add the first one.")}</p>}
       {flujo.sections.map((seccion, i) => {
         const libres = disponibles.filter((a) => !seccion.tools.includes(a.tool));
         return (
           <section key={seccion.id} className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
             <div className="flex items-start gap-2">
               <span className="mt-2 w-6 shrink-0 text-xs text-text-soft tabular-nums">{i + 1}.</span>
-              <Field label="Nombre de la sección" htmlFor={`flujo-label-${i}`} error={errores[`flow.sections[${i}].label`]} className="flex-1">
+              <Field label={texto("Section name")} htmlFor={`flujo-label-${i}`} error={errores[`flow.sections[${i}].label`]} className="flex-1">
                 <Input
                   id={`flujo-label-${i}`}
                   value={seccion.label}
@@ -794,25 +769,25 @@ export function PasoFlujo({
                 />
               </Field>
               <div className="mt-7 flex items-center gap-1">
-                <Button type="button" variant="ghost" size="icon" aria-label="Subir sección" disabled={i === 0} onClick={() => mover(i, -1)}>
+                <Button type="button" variant="ghost" size="icon" aria-label={texto("Move section up")} disabled={i === 0} onClick={() => mover(i, -1)}>
                   <ArrowUp className="h-4 w-4" aria-hidden />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Bajar sección"
+                  aria-label={texto("Move section down")}
                   disabled={i === flujo.sections.length - 1}
                   onClick={() => mover(i, 1)}
                 >
                   <ArrowDown className="h-4 w-4" aria-hidden />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" aria-label="Quitar sección" onClick={() => quitar(i)}>
+                <Button type="button" variant="ghost" size="icon" aria-label={texto("Remove section")} onClick={() => quitar(i)}>
                   <X className="h-4 w-4" aria-hidden />
                 </Button>
               </div>
             </div>
-            <Field label="Para qué es" htmlFor={`flujo-purpose-${i}`} help="Una frase que el agente usa para saber qué hacer en esta etapa.">
+            <Field label={texto("What it's for||es")} htmlFor={`flujo-purpose-${i}`} help={texto("A phrase the agent uses to know what to do at this stage.")}>
               <Textarea
                 id={`flujo-purpose-${i}`}
                 rows={2}
@@ -822,9 +797,9 @@ export function PasoFlujo({
               />
             </Field>
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-headline">Acciones de esta sección</span>
+              <span className="text-sm font-medium text-headline">{texto("Actions in this section")}</span>
               {seccion.tools.length === 0 ? (
-                <p className="text-xs text-text-soft">Sin acciones: la sección solo guía la conversación.</p>
+                <p className="text-xs text-text-soft">{texto("No actions: the section only guides the conversation.")}</p>
               ) : (
                 <ul className="flex flex-wrap gap-2">
                   {seccion.tools.map((tool) => (
@@ -833,7 +808,7 @@ export function PasoFlujo({
                       <button
                         type="button"
                         className="rounded-full p-0.5 hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
-                        aria-label={`Quitar ${nombreDeAccion(tool)}`}
+                        aria-label={texto("Remove {nombreDeAccion}", { nombreDeAccion: nombreDeAccion(tool) })}
                         onClick={() => quitarAccion(i, tool)}
                       >
                         <X className="h-3 w-3" aria-hidden />
@@ -843,7 +818,7 @@ export function PasoFlujo({
                 </ul>
               )}
               <div className="flex flex-wrap items-end gap-2">
-                <Field label="Agregar acción" htmlFor={`flujo-add-${i}`} className="min-w-56 flex-1">
+                <Field label={texto("Add action")} htmlFor={`flujo-add-${i}`} className="min-w-56 flex-1">
                   <Select
                     id={`flujo-add-${i}`}
                     value=""
@@ -852,11 +827,10 @@ export function PasoFlujo({
                       e.target.value = "";
                     }}
                   >
-                    <option value="">Elige una acción…</option>
+                    <option value="">{texto("Choose an action…")}</option>
                     {libres.map((a) => (
                       <option key={a.tool} value={a.tool}>
-                        {nombreDeAccion(a.tool)}
-                        {a.by_superpower && !a.enabled ? " (la concede un superpoder)" : ""}
+                        {a.by_superpower && !a.enabled ? texto("{nombreDeAccion} (granted by a superpower)", { nombreDeAccion: nombreDeAccion(a.tool) }) : nombreDeAccion(a.tool)}
                       </option>
                     ))}
                   </Select>
@@ -869,7 +843,7 @@ export function PasoFlujo({
       <div>
         <Button type="button" variant="outline" onClick={agregarSeccion}>
           <Plus className="mr-1 h-4 w-4" aria-hidden />
-          Agregar sección
+          {texto("Add section")}
         </Button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Plantillas del negocio en todas sus conexiones de WhatsApp (HU-CONN-21): reglas puras de la matriz
@@ -33,28 +34,28 @@ export function rutaPlantillasNegocioDeBackend(metodo: string, segmentos: readon
   return null;
 }
 
-const ESTADOS: Record<string, { label: string; tono: Tono }> = {
-  aprobada: { label: "Aprobada", tono: "success" },
-  pendiente: { label: "En revisión", tono: "warning" },
-  sin_enviar: { label: "Sin enviar", tono: "neutral" },
-  rechazada: { label: "Rechazada", tono: "danger" },
-  pausada: { label: "Pausada", tono: "warning" },
-  falta: { label: "Falta", tono: "info" },
-  no_replicable: { label: "No replicable", tono: "neutral" },
-};
+const ESTADOS: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  aprobada: { label: t("Approved||aprobada"), tono: "success" },
+  pendiente: { label: t("In review"), tono: "warning" },
+  sin_enviar: { label: t("Not sent"), tono: "neutral" },
+  rechazada: { label: t("Rejected"), tono: "danger" },
+  pausada: { label: t("Paused"), tono: "warning" },
+  falta: { label: t("Missing"), tono: "info" },
+  no_replicable: { label: t("Can't be replicated"), tono: "neutral" },
+}));
 
 /** Estado de una plantilla en una conexión, en palabras. */
 export function estadoDeCelda(estado: string): { label: string; tono: Tono } {
-  return ESTADOS[estado] ?? { label: estado || "Sin estado", tono: "neutral" };
+  return ESTADOS[estado] ?? { label: estado || t("No status"), tono: "neutral" };
 }
 
-const RESULTADOS: Record<ResultadoDeCopia["resultado"], string> = {
-  creada: "Creada y enviada a aprobación",
-  ya_existia: "Ya estaba",
-  distinta: "Ya existe con otro texto (no se tocó)",
-  no_replicable: "No se puede copiar",
-  error: "No se pudo copiar",
-};
+const RESULTADOS: Record<ResultadoDeCopia["resultado"], string> = localized(() => ({
+  creada: t("Created and sent for approval"),
+  ya_existia: t("Already existed"),
+  distinta: t("Already exists with different text (left unchanged)"),
+  no_replicable: t("Can't be copied"),
+  error: t("Couldn't copy"),
+}));
 
 /** Resultado de la copia en un destino, en palabras. */
 export function resultadoDeCopia(r: Pick<ResultadoDeCopia, "resultado" | "motivo">): string {
@@ -64,13 +65,13 @@ export function resultadoDeCopia(r: Pick<ResultadoDeCopia, "resultado" | "motivo
 
 /** Proveedor en palabras, para la cabecera de cada columna. */
 export function proveedorLabel(proveedor: string): string {
-  return proveedor === "twilio" ? "WhatsApp vía Twilio" : "WhatsApp de Meta";
+  return proveedor === "twilio" ? t("WhatsApp via Twilio") : t("Meta WhatsApp");
 }
 
 /** Enlace a la pestaña Plantillas de la conexión (Meta va por la cuenta; Twilio por la conexión). */
 export function enlaceAPlantillasDeConexion(c: Pick<ConexionDePlantillas, "proveedor" | "id">): string {
   const id = encodeURIComponent(c.id);
-  return c.proveedor === "twilio" ? `/conexiones/${id}/plantillas` : `/conexiones/meta/${id}/plantillas`;
+  return c.proveedor === "twilio" ? `/connections/${id}/templates` : `/connections/meta/${id}/templates`;
 }
 
 export function refDe(c: Pick<ConexionDePlantillas, "proveedor" | "id">): ConexionRef {
@@ -99,12 +100,12 @@ export function origenesDeTodas(matriz: Pick<MatrizPlantillas, "filas" | "conexi
 export function frasesDeResumen(r: Pick<ResumenDeCopia, "creadas" | "ya_existian" | "distintas" | "no_replicables" | "errores" | "restantes">): string {
   const partes: string[] = [];
   const n = (k: number, uno: string, varios: string) => (k === 1 ? `1 ${uno}` : `${k} ${varios}`);
-  partes.push(n(r.creadas, "creada", "creadas"));
-  if (r.ya_existian) partes.push(n(r.ya_existian, "ya estaba", "ya estaban"));
-  if (r.distintas) partes.push(n(r.distintas, "con otro texto (no se tocó)", "con otro texto (no se tocaron)"));
-  if (r.no_replicables) partes.push(n(r.no_replicables, "no se puede copiar", "no se pueden copiar"));
-  if (r.errores) partes.push(n(r.errores, "falló", "fallaron"));
-  if (r.restantes) partes.push(n(r.restantes, "pendiente", "pendientes"));
+  partes.push(n(r.creadas, t("created||creada"), t("created||creadas")));
+  if (r.ya_existian) partes.push(n(r.ya_existian, t("already existed"), t("already existed||estaban")));
+  if (r.distintas) partes.push(n(r.distintas, t("with different text (left unchanged)"), t("with different text (left unchanged)||tocaron")));
+  if (r.no_replicables) partes.push(n(r.no_replicables, t("can't be copied"), t("can't be copied||pueden")));
+  if (r.errores) partes.push(n(r.errores, t("failed"), t("failed||fallaron")));
+  if (r.restantes) partes.push(n(r.restantes, t("pending"), t("pending||pendientes")));
   return `${partes.join(", ")}.`;
 }
 

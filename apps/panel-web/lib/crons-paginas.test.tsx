@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { AccionesCron } from "@/app/(app)/plataforma/crons/_components/acciones-cron";
+import { AccionesCron } from "@/app/(app)/platform/crons/_components/acciones-cron";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { RESPUESTAS, cronLatido, cronPausado, cronRenovacion, meMaster } from "@/lib/testing/fixtures";
 import { resolverServidor } from "@/lib/testing/servidor";
@@ -30,7 +30,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/plataforma/crons",
+  usePathname: () => "/platform/crons",
   useSearchParams: () => new URLSearchParams(),
   redirect: (ruta: string) => {
     throw new Error(`NEXT_REDIRECT ${ruta}`);
@@ -76,7 +76,7 @@ const detalle = (name: string, sp: Record<string, string> = {}) => ({
 
 describe("lista de crons", () => {
   it("agrupa por módulo en el orden de la API y muestra estado, horario y fallos", async () => {
-    const Pagina = (await import("@/app/(app)/plataforma/crons/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/platform/crons/page")).default as Pagina;
     const { container } = await pintar(await Pagina(buscar()));
     expect(screen.getByRole("heading", { level: 1, name: "Crons" })).toBeTruthy();
     const modulos = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
@@ -90,7 +90,7 @@ describe("lista de crons", () => {
     // PLT-11: el aviso es una marca corta y la fila abre el cron (sin el ojo del final).
     expect(fila.textContent).toMatch(/Toca clientes/);
     expect(within(fila).getByRole("link", { name: "Abrir Renovación del plan" }).getAttribute("href")).toBe(
-      "/plataforma/crons/core.billing_renovacion",
+      "/platform/crons/core.billing_renovacion",
     );
 
     const cobranza = within(screen.getByRole("table", { name: "Crons de Cobranza" })).getAllByRole("row")[1];
@@ -104,7 +104,7 @@ describe("lista de crons", () => {
   });
 
   it("el resumen va en una línea y lo atrasado se marca (PLT-09, PLT-10)", async () => {
-    const Pagina = (await import("@/app/(app)/plataforma/crons/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/platform/crons/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByText(/^3 crons · 1 con fallo · 1 en pausa/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Filtrar" })).toBeNull();
@@ -115,14 +115,14 @@ describe("lista de crons", () => {
 
   it.each(["owner", "tester", "colaborador"])("un %s vuelve al inicio sin ver los crons", async (role) => {
     respuestas["/admin/me"] = { ...meMaster, role };
-    const Pagina = (await import("@/app/(app)/plataforma/crons/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/platform/crons/page")).default as Pagina;
     await expect(Pagina(buscar())).rejects.toThrow("NEXT_REDIRECT /dashboard");
   });
 });
 
 describe("detalle de un cron", () => {
   it("muestra el historial con resultado, disparo, duración y la clase del error", async () => {
-    const Pagina = (await import("@/app/(app)/plataforma/crons/[name]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/platform/crons/[name]/page")).default as Pagina;
     const { container } = await pintar(await Pagina(detalle("core.billing_renovacion")));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Renovación del plan");
     const filas = within(screen.getByRole("table", { name: "Ejecuciones de Renovación del plan" })).getAllByRole("row");
@@ -138,7 +138,7 @@ describe("detalle de un cron", () => {
   });
 
   it("ofrece solo las acciones que el servidor declara válidas", async () => {
-    const Pagina = (await import("@/app/(app)/plataforma/crons/[name]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/platform/crons/[name]/page")).default as Pagina;
     await pintar(await Pagina(detalle("core.billing_renovacion")));
     expect(screen.getByRole("button", { name: "Ejecutar ahora" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pausar" })).toBeTruthy();
@@ -147,7 +147,7 @@ describe("detalle de un cron", () => {
   });
 
   it("un cron que no guarda éxitos lo dice en vez de mostrarse vacío", async () => {
-    const Pagina = (await import("@/app/(app)/plataforma/crons/[name]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/platform/crons/[name]/page")).default as Pagina;
     await pintar(await Pagina(detalle("core.worker_heartbeat")));
     expect(screen.getByText(/No se registran las ejecuciones exitosas/)).toBeTruthy();
     expect(screen.getByText("Sin fallos ni ejecuciones manuales")).toBeTruthy();
@@ -155,7 +155,7 @@ describe("detalle de un cron", () => {
   });
 
   it("un cron que no existe da 404 y un no-master no ve nada", async () => {
-    const Pagina = (await import("@/app/(app)/plataforma/crons/[name]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/platform/crons/[name]/page")).default as Pagina;
     await expect(Pagina(detalle("core.no_existe"))).rejects.toThrow("NEXT_NOT_FOUND");
     respuestas["/admin/me"] = { ...meMaster, role: "tester" };
     await expect(Pagina(detalle("core.billing_renovacion"))).rejects.toThrow("NEXT_REDIRECT /dashboard");

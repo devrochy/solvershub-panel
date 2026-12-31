@@ -8,8 +8,8 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (nombre: string) => (cookies.has(nombre) ? { value: cookies.get(nombre) } : undefined) }),
 }));
 
-import { GET, POST } from "@/app/api/connections/[id]/versiones/[rid]/[accion]/route";
-import { POST as VOLVER } from "@/app/api/connections/[id]/volver-atras/route";
+import { GET, POST } from "@/app/api/connections/[id]/versions/[rid]/[accion]/route";
+import { POST as VOLVER } from "@/app/api/connections/[id]/rollback/route";
 
 const C = "00000000-0000-4000-8000-0000000000c1";
 const R = "00000000-0000-4000-8000-000000000004";

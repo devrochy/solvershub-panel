@@ -12,8 +12,11 @@ import type { Me, PlanResponse, PlatformTenantPage } from "@/lib/api/types";
 import { estadoDelPlan } from "@/lib/estados-negocio";
 import { formatDate } from "@/lib/format";
 import { UUID, esMasterDePlataforma } from "@/lib/opciones-directas-bandera";
+import { t as texto } from "@/lib/i18n";
 
-export const metadata = { title: "Negocios" };
+export function generateMetadata() {
+  return { title: texto("Businesses") };
+}
 
 type TenantRow = PlatformTenantPage["items"][number];
 
@@ -38,13 +41,13 @@ export default async function TenantsPage({
     apiFetch<Me>("/admin/me"),
   ]);
   const header = (
-    <PageHeader title="Negocios" helpSection="tenants" actions={<NewTenantDialog />} />
+    <PageHeader title={texto("Businesses")} helpSection="tenants" actions={<NewTenantDialog />} />
   );
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los negocios" detalle={res.error} />
+        <ErrorDeCarga titulo={texto("We couldn't load the businesses")} detalle={res.error} />
       </div>
     );
   }
@@ -67,7 +70,7 @@ export default async function TenantsPage({
   const columns: Column<TenantRow>[] = [
     {
       key: "negocio",
-      header: "Negocio",
+      header: texto("Business"),
       cell: (t) => (
         <span className="flex flex-col">
           <span className="font-medium text-headline">{t.name || t.slug}</span>
@@ -75,12 +78,12 @@ export default async function TenantsPage({
         </span>
       ),
     },
-    { key: "estado", header: "Estado", cell: (t) => <StatusBadge value={t.status} map={TENANT_STATUS} /> },
+    { key: "estado", header: texto("Status"), cell: (t) => <StatusBadge value={t.status} map={TENANT_STATUS} /> },
     { key: "plan", header: "Plan", cell: (t) => <span className="text-body">{estadoDelPlan(t).label}</span> },
-    { key: "creado", header: "Creado", cell: (t) => <span className="text-body">{formatDate(t.created_at)}</span> },
+    { key: "creado", header: texto("Created||creado"), cell: (t) => <span className="text-body">{formatDate(t.created_at)}</span> },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{texto("Actions")}</span>,
       align: "right",
       className: "w-14",
       cell: (t) => <AccionesDeNegocio tenant={t} abrirHref={abrirHref(t)} />,
@@ -90,19 +93,19 @@ export default async function TenantsPage({
   return (
     <div className="flex flex-col gap-6">
       {header}
-      <BuscarEnUrl label="Buscar un negocio" placeholder="Buscar por nombre o slug" className="max-w-md" />
+      <BuscarEnUrl label={texto("Search for a business")} placeholder={texto("Search by name or slug")} className="max-w-md" />
 
       <TablaResponsiva
-        etiqueta="Negocios"
-        caption="Negocios"
+        etiqueta={texto("Businesses")}
+        caption={texto("Businesses")}
         columns={columns}
         rows={items}
         getRowKey={(t) => t.id}
         getRowHref={abrirHref}
-        getRowLabel={(t) => `Abrir ${t.name || t.slug}`}
+        getRowLabel={(t) => texto("Open {name}", { name: t.name || t.slug })}
         scrollAlAbrir={false}
-        emptyTitle="Ningún negocio coincide"
-        emptyDescription="Prueba con otra parte del nombre o del slug."
+        emptyTitle={texto("No business matches")}
+        emptyDescription={texto("Try another part of the name or slug.")}
         serverPaginated
         filaCelular={(t) => ({
           titulo: t.name || t.slug,
@@ -116,7 +119,7 @@ export default async function TenantsPage({
         page={page}
         hasMore={has_more}
         total={total}
-        label="negocios" singular="negocio"
+        label={texto("businesses||negocios")} singular={texto("business")}
         makeHref={(target) => hrefDe({ page: String(target), negocio: null })}
       />
 

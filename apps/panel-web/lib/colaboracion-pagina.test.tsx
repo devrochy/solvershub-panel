@@ -28,7 +28,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/agentes/colaboracion",
+  usePathname: () => "/agents/collaboration",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(),
@@ -64,7 +64,7 @@ async function abrir(extra: Record<string, unknown> = {}) {
     },
     extra,
   );
-  const Pagina = (await import("@/app/(app)/agentes/colaboracion/page")).default as () => Promise<ReactNode>;
+  const Pagina = (await import("@/app/(app)/agents/collaboration/page")).default as () => Promise<ReactNode>;
   const arbol = await resolverServidor(await Pagina());
   return render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }

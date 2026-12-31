@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { EditorDePlantilla } from "@/app/(app)/plantillas-opciones/_components/editor";
-import { FormularioArgumentos } from "@/app/(app)/plantillas-opciones/_components/formulario-argumentos";
+import { EditorDePlantilla } from "@/app/(app)/option-templates/_components/editor";
+import { FormularioArgumentos } from "@/app/(app)/option-templates/_components/formulario-argumentos";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type {
   OpcionesAccion,
@@ -17,7 +17,7 @@ import type {
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/plantillas-opciones/confirmar_cita",
+  usePathname: () => "/option-templates/confirmar_cita",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -110,9 +110,9 @@ function simular(manejador: Manejador, opciones: { hallazgos?: OpcionesHallazgo[
       const propia = manejador(llamada);
       const r =
         propia ??
-        (llamada.ruta === "plantillas-opciones/validar"
+        (llamada.ruta === "option-templates/validar"
           ? { status: 200, cuerpo: { valida: !(opciones.hallazgos ?? []).some((h) => h.severity === "error"), hallazgos: opciones.hallazgos ?? [] } }
-          : llamada.ruta === "plantillas-opciones/vista-previa"
+          : llamada.ruta === "option-templates/vista-previa"
             ? { status: 200, cuerpo: VISTA }
             : { status: 404, cuerpo: { error: "sin simular" } });
       return new Response(r.cuerpo === undefined ? null : JSON.stringify(r.cuerpo), { status: r.status });
@@ -199,7 +199,7 @@ describe("editor · validación en vivo", () => {
 
   it("con la bandera apagada muestra el estado vacío, sin errores rojos", async () => {
     simular((l) =>
-      l.ruta === "plantillas-opciones/validar" ? error(404, "opciones_directas_no_habilitadas", "Las opciones directas no están habilitadas.") : undefined,
+      l.ruta === "option-templates/validar" ? error(404, "opciones_directas_no_habilitadas", "Las opciones directas no están habilitadas.") : undefined,
     );
     pintar();
     expect(await screen.findByText(/no están activadas en tu negocio/)).toBeTruthy();
@@ -209,7 +209,7 @@ describe("editor · validación en vivo", () => {
 
   it("al master el estado vacío le ofrece el enlace directo al interruptor de su negocio", async () => {
     simular((l) =>
-      l.ruta === "plantillas-opciones/validar" ? error(404, "opciones_directas_no_habilitadas", "Las opciones directas no están habilitadas.") : undefined,
+      l.ruta === "option-templates/validar" ? error(404, "opciones_directas_no_habilitadas", "Las opciones directas no están habilitadas.") : undefined,
     );
     pintar(plantilla(), true, "/tenants?q=Caf%C3%A9&abrir=t-1");
     const enlace = await screen.findByRole("link", { name: "Ir al interruptor de este negocio" });
@@ -221,7 +221,7 @@ describe("editor · guardar y publicar", () => {
   it("publicar guarda primero el borrador y después publica", async () => {
     const llamadas = simular((l) => {
       if (l.metodo === "PUT") return { status: 200, cuerpo: plantilla() };
-      if (l.ruta === "plantillas-opciones/confirmar_cita/publicar")
+      if (l.ruta === "option-templates/confirmar_cita/publicar")
         return { status: 201, cuerpo: { clave: "confirmar_cita", version_n: 1, definition_hash: "h", publicada_en: "2026-10-27T10:00:00Z", message_template_id: null, hallazgos: [] } };
       if (l.metodo === "GET") return { status: 200, cuerpo: plantilla({ estado: "published", version_vigente: 1, tiene_borrador_sin_publicar: false }) };
       return undefined;
@@ -232,7 +232,7 @@ describe("editor · guardar y publicar", () => {
     fireEvent.click(botonPublicar());
     await waitFor(() => expect(screen.getAllByText(/Versión 1 publicada como mensaje interactivo/).length).toBeGreaterThan(0));
     const orden = llamadas.filter((l) => l.metodo !== "POST" || !/validar|vista-previa/.test(l.ruta)).map((l) => `${l.metodo} ${l.ruta}`);
-    expect(orden.slice(0, 2)).toEqual(["PUT plantillas-opciones/confirmar_cita/borrador", "POST plantillas-opciones/confirmar_cita/publicar"]);
+    expect(orden.slice(0, 2)).toEqual(["PUT option-templates/confirmar_cita/borrador", "POST option-templates/confirmar_cita/publicar"]);
     const put = llamadas.find((l) => l.metodo === "PUT")!;
     expect(put.cuerpo).toMatchObject({ nombre: "Confirmar cita v2", definicion: { body: DEFINICION.body } });
     await waitFor(() => expect(screen.getByText("Activa")).toBeTruthy());
@@ -406,7 +406,7 @@ describe("Probar con el asistente (SPEC-40, pista B2)", () => {
     await esperarValidacion();
     await abrirMenu();
     const enlace = await screen.findByRole("menuitem", { name: /Probar con el asistente/ });
-    expect(enlace.getAttribute("href")).toBe("/asistente?plantilla=confirmar_cita");
+    expect(enlace.getAttribute("href")).toBe("/assistant?plantilla=confirmar_cita");
     expect(enlace.getAttribute("target")).toBe("_blank");
   });
 

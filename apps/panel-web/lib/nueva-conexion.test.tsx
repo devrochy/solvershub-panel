@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { ConfirmProvider } from "@/components/ui/confirm";
-import { NewConnectionDialog } from "@/app/(app)/conexiones/_components/new-connection-dialog";
+import { NewConnectionDialog } from "@/app/(app)/connections/_components/new-connection-dialog";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -107,7 +107,7 @@ describe("alta de conexión", () => {
     await abrir();
     const tarjeta = await screen.findByRole("button", { name: /Meta Cloud API/ });
     fireEvent.click(tarjeta);
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/conexiones/whatsapp"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/connections/whatsapp"));
     expect(screen.queryByRole("button", { name: "Abrir asistente" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Configurar" })).toBeNull();
   });
@@ -115,13 +115,13 @@ describe("alta de conexión", () => {
   it("la conexión QR navega a WhatsApp Web", async () => {
     await abrir();
     fireEvent.click(await screen.findByRole("button", { name: /Número propio por QR/ }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/conexiones/waweb"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/connections/waweb"));
   });
 
   it("el chat web navega a su alta del panel nuevo, no al clásico (HU-UX-09)", async () => {
     await abrir();
     fireEvent.click(await screen.findByRole("button", { name: /Widget para tu sitio/ }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/conexiones/chat-web"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/connections/web-chat"));
   });
 
   it("el correo abre el asistente por pasos y no el formulario genérico (HU-CONN-31)", async () => {

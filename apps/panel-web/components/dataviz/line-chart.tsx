@@ -27,6 +27,7 @@ import {
   xDelPuntero,
 } from "@/components/dataviz/internos";
 import type { ChartProps } from "@/components/dataviz/tipos";
+import { t as texto } from "@/lib/i18n";
 
 export type LineChartProps = ChartProps & {
   /** Agrega el área bajo cada línea (lavado del color de la serie al 10 %). */
@@ -43,7 +44,7 @@ const BANDA_EJE_X = 28;
  * anuncia) y «Ver tabla» con los mismos datos. Sin animación de entrada.
  */
 export function LineChart(props: LineChartProps) {
-  const { title, height = 240, yDomain, area = false, xHeader = "Fecha", emptyMessage = "Sin datos para este período.", className } = props;
+  const { title, height = 240, yDomain, area = false, xHeader = texto("Date"), emptyMessage = texto("No data for this period."), className } = props;
   const { declaradas, datos, visibles, xFormat, formatoTick, formatoValor } = prepararGrafico(props);
   const [refAncho, ancho] = useAncho<HTMLDivElement>(640);
   const n = datos.length;

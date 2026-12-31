@@ -59,7 +59,7 @@ describe("asistente personal en el recorrido (HU-PERS-09)", () => {
     const m = motivoNoElegible(publico, true);
     expect(m?.texto).toMatch(/pública/);
     expect(m?.texto).toMatch(/cualquiera/);
-    expect(m?.href).toBe("/conexiones/p1/acceso");
+    expect(m?.href).toBe("/connections/p1/access");
     expect(m?.enlace).toMatch(/Restringir/);
   });
 
@@ -157,8 +157,8 @@ describe("asistente personal en el recorrido (HU-PERS-09)", () => {
     });
 
     it("el aviso dice que se puede probar y que aún no atiende", () => {
-      expect(AVISO_SIN_CANAL).toMatch(/aún no atiende por ningún canal/);
-      expect(AVISO_SIN_CANAL).toMatch(/puedes probarlo/i);
+      expect(AVISO_SIN_CANAL()).toMatch(/aún no atiende por ningún canal/);
+      expect(AVISO_SIN_CANAL()).toMatch(/puedes probarlo/i);
     });
   });
 });

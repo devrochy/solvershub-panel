@@ -9,7 +9,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (nombre: string) => (cookies.has(nombre) ? { value: cookies.get(nombre) } : undefined) }),
 }));
 
-import { GET, PUT } from "@/app/api/platform/tenants/[id]/avisos-por-canal/route";
+import { GET, PUT } from "@/app/api/platform/tenants/[id]/channel-notices/route";
 
 const NEGOCIO = "0b6f6d3e-6a43-4c39-9a52-4b6c1c1e2f10";
 const ctx = (id = NEGOCIO) => ({ params: Promise.resolve({ id }) });

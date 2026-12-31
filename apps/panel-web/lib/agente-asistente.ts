@@ -1,6 +1,7 @@
 import type { AgentOverviewItem, AgentTemplate } from "@/lib/api/types";
 import { TIPOS_DE_AGENTE, type TipoDeAgente, type TipoDeNegocio } from "@/lib/onboarding";
 import { nombreSugeridoDelTipo } from "@/lib/ruta-de-lanzamiento";
+import { t as texto } from "@/lib/i18n";
 
 /**
  * Lógica pura del paso «Identidad» de Nuevo agente (HU-AOS-77, antes el asistente de HU-AOS-54). El guion
@@ -45,7 +46,7 @@ export function cuerpoDeCreacion(
 
 /** Texto de «Paso X de N» para el indicador visible y el lector de pantalla. */
 export function textoDeAvance(indice: number, total: number): string {
-  return `Paso ${indice + 1} de ${total}`;
+  return texto("Step {indice} of {total}", { indice: indice + 1, total });
 }
 
 // ------------------------------------------------------------------ tipo ocupado (HU-AOS-86, D-SPEC-49-3)
@@ -71,8 +72,8 @@ export function ocupadoDe(plantillaKey: string, agentes: readonly AgenteDelNegoc
 /** El texto de la tarjeta ocupada (el mismo del 409 `key_taken` del backend). */
 export function textoDeOcupado(nombreDelTipo: string, archivado: boolean): string {
   return archivado
-    ? `Ya tienes un agente «${nombreDelTipo}», pero está archivado.`
-    : `Ya tienes un agente «${nombreDelTipo}»: edítalo en vez de crear otro.`;
+    ? texto("You already have a “{nombreDelTipo}” agent, but it's archived.", { nombreDelTipo })
+    : texto("You already have a “{nombreDelTipo}” agent: edit it instead of creating another.", { nombreDelTipo });
 }
 
 /** Una plantilla se puede elegir si está en el servicio y nadie ocupa su tipo. */

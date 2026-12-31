@@ -31,7 +31,7 @@ describe("HabilidadesFijas", () => {
     fireEvent.click(screen.getByRole("button", { name: /Comercio/ }));
     const filas = within(screen.getByRole("list", { name: "Acciones de Comercio" })).getAllByRole("listitem");
     expect(filas.map((f) => f.textContent)).toEqual(["Crear el pedidoEncendida", "Aplicar una promociónSin agregar"]);
-    expect(screen.getByRole("link", { name: "Ajustar acciones" }).getAttribute("href")).toBe("/agentes/a1/personalizar?paso=habilidades");
+    expect(screen.getByRole("link", { name: "Ajustar acciones" }).getAttribute("href")).toBe("/agents/a1/customize?paso=habilidades");
     expect(await violacionesGraves(container)).toEqual([]);
   });
 

@@ -2,13 +2,14 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import PaginaTienda from "@/app/(app)/comercio/tienda/page";
+import PaginaTienda from "@/app/(app)/commerce/store/page";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { violacionesGraves } from "@/lib/testing/axe";
 import { RESPUESTAS } from "@/lib/testing/fixtures";
 import { resolverServidor } from "@/lib/testing/servidor";
 import { tiendaInicial, type Config, type DetalleDeVersion, type Tienda } from "@/lib/tienda";
 import { resetToasts } from "@/lib/toast-store";
+import { conTextos } from "@/lib/testing/textos";
 
 const refresh = vi.fn();
 let respuestas: Record<string, unknown> = {};
@@ -27,7 +28,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/comercio/tienda",
+  usePathname: () => "/commerce/store",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: () => {
@@ -39,14 +40,14 @@ const version = (n: number, config: Config, publicada: string | null = null): De
   id: `0000000${n}-1111-4111-8111-111111111111`, number: n, origin: "manual", base_version_id: null, created_by: null,
   created_at: "2026-12-01T15:00:00Z", first_published_at: publicada, config,
 });
-const CONFIG: Config = {
+const CONFIG: Config = conTextos(() => ({
   ...tiendaInicial("Alba Café"),
   bloques: [
     { tipo: "portada", visible: true, titulo: "Café de origen" },
     { tipo: "preguntas", visible: true, preguntas: [{ pregunta: "¿Hacen envíos?", respuesta: "Sí." }] },
     { tipo: "pie", visible: true },
   ],
-};
+}));
 const PUBLICADA: Tienda = {
   enabled: true, included_in_plan: true, status: "publicada", lock_version: 4, asistente_visible: false, draft: null,
   published: version(2, CONFIG, "2026-12-10T15:00:00Z"), published_at: "2026-12-10T15:00:00Z", subdominio: "alba-cafe", url: "https://alba-cafe.ejemplo.site",

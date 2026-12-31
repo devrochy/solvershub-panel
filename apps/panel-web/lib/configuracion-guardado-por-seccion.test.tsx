@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { IdentityForm } from "@/app/(app)/configuracion/_components/identity-form";
+import { IdentityForm } from "@/app/(app)/settings/_components/identity-form";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { CatalogoConfig } from "@/lib/api/types";
 import type { SeccionId } from "@/lib/configuracion-secciones";
@@ -13,7 +13,7 @@ import { ajustes } from "@/lib/testing/fixtures";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/configuracion",
+  usePathname: () => "/settings",
   useSearchParams: () => new URLSearchParams(),
 }));
 

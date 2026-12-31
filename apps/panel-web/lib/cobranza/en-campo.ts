@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { localized, t } from "@/lib/i18n";
 
 /** Gestores en campo (HU-COB-11): última posición de hoy de cada gestor y su estado. */
 export type GestorEnCampo = components["schemas"]["CollectorLive"];
@@ -7,11 +8,11 @@ export type EstadoEnCampo = GestorEnCampo["estado"];
 /** La APK reporta cada 30 s: el panel consulta al mismo ritmo, solo con la pestaña visible. */
 export const INTERVALO_EN_CAMPO_MS = 30_000;
 
-export const ETIQUETA_ESTADO: Record<EstadoEnCampo, string> = {
-  en_linea: "En línea",
-  sin_senal: "Sin señal",
-  sin_jornada: "Sin jornada",
-};
+export const ETIQUETA_ESTADO: Record<EstadoEnCampo, string> = localized(() => ({
+  en_linea: t("Online"),
+  sin_senal: t("No signal"),
+  sin_jornada: t("No shift"),
+}));
 
 /** Verde si reporta; gris si dejó de reportar. Sin jornada no se pinta en el mapa. */
 export const COLOR_ESTADO: Record<EstadoEnCampo, string> = {
@@ -40,7 +41,7 @@ export function ordenarEquipo(gestores: GestorEnCampo[]): GestorEnCampo[] {
 
 /** «2 en línea · 1 sin señal · 3 sin jornada», omitiendo los grupos vacíos. */
 export function resumenDelEquipo(gestores: GestorEnCampo[]): string {
-  if (gestores.length === 0) return "Sin gestores activos";
+  if (gestores.length === 0) return t("No active collectors");
   const cuenta = (e: EstadoEnCampo) => gestores.filter((g) => g.estado === e).length;
   const partes = (["en_linea", "sin_senal", "sin_jornada"] as const)
     .map((e) => [cuenta(e), ETIQUETA_ESTADO[e].toLowerCase()] as const)
@@ -53,11 +54,11 @@ export function resumenDelEquipo(gestores: GestorEnCampo[]): string {
 export function haceCuanto(reportadoEn: string | null | undefined, ahora: Date): string | null {
   if (!reportadoEn) return null;
   const minutos = Math.max(0, Math.floor((ahora.getTime() - new Date(reportadoEn).getTime()) / 60_000));
-  if (minutos < 1) return "hace un momento";
-  if (minutos < 60) return `hace ${minutos} min`;
+  if (minutos < 1) return t("a moment ago");
+  if (minutos < 60) return t("{minutos} min ago||hace-min", { minutos });
   const horas = Math.floor(minutos / 60);
   const resto = minutos % 60;
-  return resto > 0 ? `hace ${horas} h ${resto} min` : `hace ${horas} h`;
+  return resto > 0 ? t("{horas} h {resto} min ago", { horas, resto }) : t("{horas} h ago", { horas });
 }
 
 /** Iniciales para el pin: «Juana Isabel» → «JI»; un solo nombre → sus dos primeras letras. */

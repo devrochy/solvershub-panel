@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { AccionesDeComprobante } from "@/app/(app)/facturacion/_components/acciones";
-import { FormularioDeFacturacion } from "@/app/(app)/facturacion/_components/formulario";
+import { AccionesDeComprobante } from "@/app/(app)/invoicing/_components/acciones";
+import { FormularioDeFacturacion } from "@/app/(app)/invoicing/_components/formulario";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { AjustesDeFacturacion } from "@/lib/facturacion";
 

@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { InputPassword } from "@/components/ui/input-password";
 import type { CampoCredencial } from "@/lib/conexiones";
+import { localized, t } from "@/lib/i18n";
 
 const SEGUNDOS_VISIBLE = 60;
 
@@ -18,18 +19,18 @@ const SEGUNDOS_VISIBLE = 60;
  * secretos durante 60 s. Los secretos de la plataforma no se pueden revelar.
  */
 /** Los nombres técnicos de Meta y del correo, dichos como los entiende el dueño. */
-const ETIQUETAS_CREDENCIAL: Record<string, string> = {
-  app_id: "Identificador de la app",
-  app_secret: "Clave secreta de la app",
-  waba_id: "Cuenta de WhatsApp Business",
-  phone_number_id: "Identificador del número",
-  access_token: "Token de acceso",
-  verify_token: "Clave de verificación",
-  host: "Servidor de correo",
-  port: "Puerto",
-  username: "Usuario",
-  password: "Contraseña",
-};
+const ETIQUETAS_CREDENCIAL: Record<string, string> = localized(() => ({
+  app_id: t("App ID"),
+  app_secret: t("App secret key"),
+  waba_id: t("WhatsApp Business account"),
+  phone_number_id: t("Phone number ID||identificador-del-numero"),
+  access_token: t("Access token"),
+  verify_token: t("Verification key"),
+  host: t("Mail server"),
+  port: t("Port"),
+  username: t("Username"),
+  password: t("Password"),
+}));
 
 export function etiquetaDeCredencial(campo: { name: string; label: string }): string {
   return ETIQUETAS_CREDENCIAL[campo.name] ?? campo.label;
@@ -78,7 +79,7 @@ export function CredencialesConexion({
     setEnviando(false);
     setPassword("");
     if (!res.ok || !json?.secrets) {
-      setError(json?.error ?? "No se pudieron revelar los secretos.");
+      setError(json?.error ?? t("Couldn't reveal the secrets."));
       return;
     }
     setRevelados(json.secrets);
@@ -115,14 +116,14 @@ export function CredencialesConexion({
               </dt>
               <dd className="flex min-w-0 flex-1 items-center gap-2 text-sm text-headline">
                 {campo.platform ? (
-                  <span className="text-text-soft">Gestionado por la plataforma</span>
+                  <span className="text-text-soft">{t("Managed by the platform")}</span>
                 ) : campo.secret ? (
                   campo.configured ? (
                     <span className={visible ? "break-all font-mono text-xs" : "font-mono tracking-widest"}>
                       {visible ? (revelado ?? "••••••••") : "••••••••"}
                     </span>
                   ) : (
-                    <span className="text-text-soft">Sin configurar</span>
+                    <span className="text-text-soft">{t("Not set up")}</span>
                   )
                 ) : (
                   <span className="break-all">{campo.value ?? "—"}</span>
@@ -134,7 +135,7 @@ export function CredencialesConexion({
                   variant="ghost"
                   size="icon"
                   onClick={() => alternar(campo)}
-                  aria-label={visible ? `Ocultar ${etiquetaDeCredencial(campo)}` : `Mostrar ${etiquetaDeCredencial(campo)}`}
+                  aria-label={visible ? t("Hide {etiquetaDeCredencial}", { etiquetaDeCredencial: etiquetaDeCredencial(campo) }) : t("Show {etiquetaDeCredencial}", { etiquetaDeCredencial: etiquetaDeCredencial(campo) })}
                   aria-pressed={visible}
                   className="shrink-0 pointer-coarse:h-11 pointer-coarse:w-11"
                 >
@@ -157,12 +158,12 @@ export function CredencialesConexion({
         }}
       >
         <DialogContent
-          title="Confirmar contraseña"
-          description="Para mostrar los secretos, confirma tu contraseña actual."
+          title={t("Confirm password")}
+          description={t("To show the secrets, confirm your current password.")}
           className="max-w-md"
         >
           <form onSubmit={revelar} className="flex flex-col gap-4">
-            <Field label="Contraseña actual" htmlFor="credenciales-password" required>
+            <Field label={t("Current password")} htmlFor="credenciales-password" required>
               <InputPassword
                 id="credenciales-password"
                 value={password}
@@ -173,16 +174,16 @@ export function CredencialesConexion({
             </Field>
             <FormFeedback error={error} />
             <p className="text-xs text-text-soft">
-              Los secretos se vuelven a ocultar a los {SEGUNDOS_VISIBLE} s.
+              {t("Secrets are hidden again after {SEGUNDOS_VISIBLE} s.", { SEGUNDOS_VISIBLE })}
             </p>
             <div className="flex justify-end gap-2">
               <DialogClose asChild>
                 <Button type="button" variant="ghost" size="sm">
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
               </DialogClose>
               <Button type="submit" variant="accent" size="sm" loading={enviando} disabled={!password}>
-                Mostrar
+                {t("Show")}
               </Button>
             </div>
           </form>

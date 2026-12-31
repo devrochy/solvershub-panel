@@ -9,8 +9,9 @@ import { Switch } from "@/components/ui/switch";
 import { etiquetaDeHora, opcionesDeHora } from "@/lib/calendario/formulario";
 import { DIAS_FRANJA, erroresDeFranjas, type Franja } from "@/lib/horario-atencion";
 import { cn } from "@/lib/utils";
+import { joinList, localizedList, t as i18nT } from "@/lib/i18n";
 
-const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] as const;
+const DIAS = localizedList(() => [i18nT("Monday"), i18nT("Tuesday"), i18nT("Wednesday"), i18nT("Thursday"), i18nT("Friday"), i18nT("Saturday"), i18nT("Sunday")] as const);
 
 /** Semana inicial al salir de «Atiende siempre»: lunes a viernes 8–18, sábado 8–13. */
 const SEMANA_POR_DEFECTO: Franja[] = [
@@ -40,7 +41,7 @@ function sumar(hhmm: string, minutos: number): string | null {
 }
 
 function diasLegibles(dias: number[]): string {
-  if (dias.length === 7) return "Todos los días";
+  if (dias.length === 7) return i18nT("Every day");
   const tramos: number[][] = [];
   for (const dia of dias) {
     const ultimo = tramos[tramos.length - 1];
@@ -52,14 +53,14 @@ function diasLegibles(dias: number[]): string {
       t.length === 1
         ? DIAS_FRANJA[t[0]]
         : t.length === 2
-          ? `${DIAS_FRANJA[t[0]]} y ${DIAS_FRANJA[t[1]]}`
-          : `${DIAS_FRANJA[t[0]]} a ${DIAS_FRANJA[t[t.length - 1]]}`,
+          ? joinList([DIAS_FRANJA[t[0]], DIAS_FRANJA[t[1]]])
+          : i18nT("{desde} to {hasta}", { desde: DIAS_FRANJA[t[0]], hasta: DIAS_FRANJA[t[t.length - 1]] }),
     )
     .join(", ");
 }
 
 function resumenSemana(franjas: Franja[], errorPorDia: Map<number, string>): string {
-  if (franjas.length === 0) return "Siempre abierto, sin horario.";
+  if (franjas.length === 0) return i18nT("Always open, no business hours.");
 
   const grupos: { clave: string; dias: number[]; franjas: Franja[] }[] = [];
   for (let day = 0; day < 7; day++) {
@@ -78,17 +79,17 @@ function resumenSemana(franjas: Franja[], errorPorDia: Map<number, string>): str
 
   return grupos
     .map(({ clave, dias, franjas: delGrupo }) => {
-      if (clave === "error") return `${diasLegibles(dias)}, revisar`;
-      if (clave === "cerrado") return `${dias.length === 7 ? "Todos los días" : diasLegibles(dias)} cerrado`;
-      const horas = delGrupo.map((f) => `${etiquetaDeHora(f.from)} – ${etiquetaDeHora(f.to)}`).join(" y ");
+      if (clave === "error") return i18nT("{diasLegibles}, check", { diasLegibles: diasLegibles(dias) });
+      if (clave === "cerrado") return dias.length === 7 ? i18nT("Closed every day") : i18nT("{diasLegibles} closed", { diasLegibles: diasLegibles(dias) });
+      const horas = joinList(delGrupo.map((f) => `${etiquetaDeHora(f.from)} – ${etiquetaDeHora(f.to)}`));
       return `${diasLegibles(dias)}, ${horas}`;
     })
     .join(" · ");
 }
 
 function resumenDia(franjas: Franja[], error?: string): string {
-  if (!franjas.length) return "Cerrado";
-  if (error) return "Revisa el horario";
+  if (!franjas.length) return i18nT("Closed");
+  if (error) return i18nT("Check the business hours");
   return franjas.map((f) => `${etiquetaDeHora(f.from)} – ${etiquetaDeHora(f.to)}`).join(", ");
 }
 
@@ -251,24 +252,24 @@ export function HorarioSemanal({
     setCopiaAnterior(null);
   }
 
-  const resumen = siempre && modoInformativo ? "Sin horario para informar." : resumenSemana(franjas, errorPorDia);
+  const resumen = siempre && modoInformativo ? i18nT("No business hours to share.") : resumenSemana(franjas, errorPorDia);
 
   return (
     <div id={id} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium text-text-soft">Así queda tu semana</p>
+        <p className="text-xs font-medium text-text-soft">{i18nT("This is how your week looks")}</p>
         {modoInformativo ? (
-          <span className="text-xs text-text-soft">El asistente responde siempre</span>
+          <span className="text-xs text-text-soft">{i18nT("The assistant always replies")}</span>
         ) : (
           <div className="flex items-center gap-1.5">
             <label htmlFor={`${id}-siempre`} className="cursor-pointer text-xs font-medium text-body">
-              Atiende siempre
+              {i18nT("Always open")}
             </label>
             <Interruptor
               id={`${id}-siempre`}
               checked={siempre}
               onChange={setSiempre}
-              label="Atiende siempre"
+              label={i18nT("Always open")}
               disabled={disabled}
             />
           </div>
@@ -286,7 +287,7 @@ export function HorarioSemanal({
         modoInformativo ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border-soft bg-surface-2 px-3 py-2">
             <p className="text-xs text-text-soft">
-              El asistente responde siempre. No hay horario para informar a tus clientes.
+              {i18nT("The assistant always replies. There are no business hours to tell your customers.")}
             </p>
             <Button
               type="button"
@@ -296,19 +297,19 @@ export function HorarioSemanal({
               disabled={disabled}
               onClick={() => onChange(SEMANA_POR_DEFECTO)}
             >
-              Definir horario
+              {i18nT("Set business hours")}
             </Button>
           </div>
         ) : (
           <p className="rounded-md border border-border-soft bg-surface-2 px-3 py-2 text-xs text-text-soft">
-            El asistente responde a toda hora. Para definir franjas, apaga «Atiende siempre».
+            {i18nT("The assistant replies at any time. To set time slots, turn off “Always open”.")}
           </p>
         )
       ) : (
         <>
           {modoInformativo && (
             <p className="text-xs text-text-soft">
-              El asistente responde siempre; este horario se usa para informar a tus clientes.
+              {i18nT("The assistant always replies; these business hours are used to inform your customers.")}
             </p>
           )}
           <div className="rounded-md border border-border-soft bg-bg-deep px-2.5 pb-1.5 pt-2" aria-hidden="true">
@@ -332,11 +333,11 @@ export function HorarioSemanal({
                     <div className="relative h-2.5 overflow-hidden rounded-sm bg-surface-2">
                       {error ? (
                         <span className="absolute inset-0 flex items-center border border-status-danger-border bg-status-danger-bg pl-1.5 text-[8px] font-semibold text-status-danger-fg">
-                          Revisa
+                          {i18nT("Check")}
                         </span>
                       ) : delDia.length === 0 ? (
                         <span className="absolute inset-0 flex items-center pl-1.5 text-[8px] text-text-soft">
-                          Cerrado
+                          {i18nT("Closed")}
                         </span>
                       ) : (
                         delDia.map((f, i) => {
@@ -388,7 +389,7 @@ export function HorarioSemanal({
                         disabled={disabled}
                         aria-expanded={diaAbierto === day}
                         aria-controls={`${id}-dia-${day}`}
-                        aria-label={`${nombre}: ${texto}; Editar el horario`}
+                        aria-label={i18nT("{nombre}: {texto}; Edit business hours", { nombre, texto })}
                         onClick={() => setDiaAbierto(diaAbierto === day ? null : day)}
                       >
                         <span className="text-sm font-medium text-headline">{nombre}</span>
@@ -409,7 +410,7 @@ export function HorarioSemanal({
                     ) : (
                       <div className="grid min-h-11 grid-cols-[5.5rem_minmax(0,1fr)_1.25rem] items-center gap-1.5 px-3">
                         <span className="text-sm font-medium text-headline">{nombre}</span>
-                        <span className="text-sm text-text-soft">Cerrado</span>
+                        <span className="text-sm text-text-soft">{i18nT("Closed")}</span>
                         <span aria-hidden />
                       </div>
                     )}
@@ -417,7 +418,7 @@ export function HorarioSemanal({
                       id={`${id}-${day}-abierto`}
                       checked={abierto}
                       onChange={(valor) => abrirDia(day, valor)}
-                      label={`Abierto el ${nombre.toLowerCase()}`}
+                      label={i18nT("Open on {nombre}", { nombre: nombre.toLowerCase() })}
                       disabled={disabled || ultimoAbierto}
                     />
                   </div>
@@ -429,7 +430,7 @@ export function HorarioSemanal({
                           <div key={franja.i} className="flex flex-wrap items-center gap-1.5">
                             <div className="w-[8.5rem]">
                               <Select
-                                aria-label={`${nombre}: abre`}
+                                aria-label={i18nT("{nombre}: opens", { nombre })}
                                 value={franja.from}
                                 disabled={disabled}
                                 className="h-11 w-full sm:h-10"
@@ -442,10 +443,10 @@ export function HorarioSemanal({
                                 ))}
                               </Select>
                             </div>
-                            <span className="text-xs text-text-soft">a</span>
+                            <span className="text-xs text-text-soft">{i18nT("to")}</span>
                             <div className="w-[8.5rem]">
                               <Select
-                                aria-label={`${nombre}: cierra`}
+                                aria-label={i18nT("{nombre}: closes", { nombre })}
                                 value={franja.to}
                                 disabled={disabled}
                                 className="h-11 w-full sm:h-10"
@@ -464,7 +465,7 @@ export function HorarioSemanal({
                                 variant="ghost"
                                 size="icon"
                                 className="h-11 w-11 text-text-soft sm:h-9 sm:w-9"
-                                aria-label={`Quitar la franja ${k + 1} del ${nombre.toLowerCase()}`}
+                                aria-label={i18nT("Remove time slot {k} on {nombre}", { k: k + 1, nombre: nombre.toLowerCase() })}
                                 disabled={disabled}
                                 onClick={() => quitarFranja(franja.i)}
                               >
@@ -482,11 +483,11 @@ export function HorarioSemanal({
                           size="sm"
                           className="h-11 px-2 text-xs text-link hover:bg-focus/10 sm:h-9"
                           disabled={disabled || !puedeAgregar(day)}
-                          title={puedeAgregar(day) ? undefined : "No caben más franjas este día"}
+                          title={puedeAgregar(day) ? undefined : i18nT("No more time slots fit on this day")}
                           onClick={() => agregarFranja(day)}
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden />
-                          Otra franja
+                          {i18nT("Another time slot")}
                         </Button>
                         {day === 0 && (
                           <Button
@@ -497,7 +498,7 @@ export function HorarioSemanal({
                             disabled={disabled}
                             onClick={copiarLunes}
                           >
-                            Copiar a martes–viernes
+                            {i18nT("Copy to Tuesday–Friday")}
                           </Button>
                         )}
                         {day === 0 && copiaAnterior && (
@@ -509,7 +510,7 @@ export function HorarioSemanal({
                             disabled={disabled}
                             onClick={deshacerCopia}
                           >
-                            Deshacer
+                            {i18nT("Undo")}
                           </Button>
                         )}
                       </div>
@@ -529,7 +530,7 @@ export function HorarioSemanal({
 
           {!modoInformativo && diasAbiertos === 1 && !disabled && (
             <p className="text-xs text-text-soft">
-              Deja al menos un día abierto. Para no tener horario, activa «Atiende siempre».
+              {i18nT("Leave at least one day open. To have no business hours, turn on “Always open”.")}
             </p>
           )}
         </>
@@ -543,7 +544,7 @@ export function HorarioSemanal({
  * La configuración del negocio usa `HorarioSemanal`; este se conserva para no
  * cambiar el flujo del agente en este PR.
  * ------------------------------------------------------------------------ */
-const DIAS_LEGACY = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const DIAS_LEGACY = localizedList(() => [i18nT("Monday"), i18nT("Tuesday"), i18nT("Wednesday"), i18nT("Thursday"), i18nT("Friday"), i18nT("Saturday"), i18nT("Sunday")]);
 const POR_DEFECTO = { from: "09:00", to: "18:00" };
 
 /**
@@ -590,17 +591,17 @@ export function EditorDeFranjas({
                 checked={abierto}
                 disabled={disabled}
                 onCheckedChange={(v) => encender(dia, v)}
-                aria-label={`Abierto el ${nombre.toLowerCase()}`}
+                aria-label={i18nT("Open on {nombre}", { nombre: nombre.toLowerCase() })}
               />
             </span>
             <div className="flex min-w-0 flex-col gap-2">
-              {!abierto && <span className="pt-2 text-sm text-text-soft">Cerrado</span>}
+              {!abierto && <span className="pt-2 text-sm text-text-soft">{i18nT("Closed")}</span>}
               {lista.map((f, k) => {
                 const alReves = f.from >= f.to;
                 return (
                   <div key={f.i} className="flex flex-wrap items-center gap-2">
                     <Select
-                      aria-label={`${nombre}: desde`}
+                      aria-label={i18nT("{nombre}: from", { nombre })}
                       value={f.from}
                       disabled={disabled}
                       className="w-36"
@@ -612,9 +613,9 @@ export function EditorDeFranjas({
                         </option>
                       ))}
                     </Select>
-                    <span className="text-sm text-text-soft">a</span>
+                    <span className="text-sm text-text-soft">{i18nT("to")}</span>
                     <Select
-                      aria-label={`${nombre}: hasta`}
+                      aria-label={i18nT("{nombre}: to", { nombre })}
                       value={f.to}
                       disabled={disabled}
                       className="w-36"
@@ -631,13 +632,13 @@ export function EditorDeFranjas({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Quitar la franja ${k + 1} del ${nombre.toLowerCase()}`}
+                        aria-label={i18nT("Remove time slot {k} on {nombre}", { k: k + 1, nombre: nombre.toLowerCase() })}
                         onClick={() => onChange(franjas.filter((_, j) => j !== f.i))}
                       >
                         <X className="h-4 w-4" aria-hidden />
                       </Button>
                     )}
-                    {alReves && <span className="w-full text-xs text-status-warning-fg">La hora de cierre tiene que ser después de la de apertura.</span>}
+                    {alReves && <span className="w-full text-xs text-status-warning-fg">{i18nT("Closing time must be after opening time.")}</span>}
                   </div>
                 );
               })}
@@ -648,7 +649,7 @@ export function EditorDeFranjas({
                   className="inline-flex items-center gap-1 self-start text-xs text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden />
-                  Otra franja el {nombre.toLowerCase()}
+                  {i18nT("Another time slot on {nombre}", { nombre: nombre.toLowerCase() })}
                 </button>
               )}
             </div>
@@ -657,7 +658,7 @@ export function EditorDeFranjas({
       })}
       {!disabled && franjas.some((f) => f.day === 0) && (
         <Button type="button" variant="ghost" size="sm" className="mt-2 self-start" onClick={copiarLunes}>
-          Copiar el lunes a los demás días
+          {i18nT("Copy Monday to the other days")}
         </Button>
       )}
     </div>

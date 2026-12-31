@@ -1,3 +1,5 @@
+import { localizedList, t } from "@/lib/i18n";
+
 /**
  * Recorrido guiado del panel (HU-SH-06; D-SPEC-12-1 = A: tour propio, liviano, con los
  * componentes del panel). Cinco pasos que señalan dónde se resuelve cada primer paso.
@@ -14,41 +16,41 @@ export interface PasoDelTour {
   objetivo: string | null;
 }
 
-export const PASOS_DEL_TOUR: readonly PasoDelTour[] = [
+export const PASOS_DEL_TOUR: readonly PasoDelTour[] = localizedList(() => [
   {
     id: "primeros-pasos",
-    titulo: "Tus primeros pasos",
+    titulo: t("Your first steps"),
     texto:
-      "Aquí ves lo que falta para dejar tu asistente listo. Cada paso se marca solo cuando lo completas.",
+      t("Here you see what's left to get your assistant ready. Each step is checked off on its own when you complete it."),
     objetivo: "primeros-pasos",
   },
   {
     id: "conexiones",
-    titulo: "Conecta tu WhatsApp",
-    texto: "En Conexiones vinculas el WhatsApp de tu negocio: tu asistente atiende a tus clientes por ahí.",
-    objetivo: "/conexiones",
+    titulo: t("Connect your WhatsApp"),
+    texto: t("In Connections you link your business's WhatsApp: your assistant serves your customers there."),
+    objetivo: "/connections",
   },
   {
     id: "habilidades",
-    titulo: "Lo que sabe hacer tu asistente",
-    texto: "En Configuración › Habilidades activas y configuras lo que hace: vender, agendar o cobrar.",
-    objetivo: "/configuracion",
+    titulo: t("What your assistant can do"),
+    texto: t("In Settings › Skills you turn on and set up what it does: sell, book or collect."),
+    objetivo: "/settings",
   },
   {
     id: "probar",
-    titulo: "Pruébalo antes de abrirlo",
+    titulo: t("Test it before opening it"),
     texto:
-      "En Agentes › Probar asistente conversas con él como si fueras un cliente, sin enviar nada por WhatsApp.",
-    objetivo: "/agentes",
+      t("In Agents › Test assistant you chat with it as if you were a customer, without sending anything on WhatsApp."),
+    objetivo: "/agents",
   },
   {
     id: "conversaciones",
-    titulo: "Atiende cuando haga falta",
+    titulo: t("Step in when needed"),
     texto:
-      "En Conversaciones ves cada chat y puedes tomar el control. Si una sección no es clara, toca el icono de información junto al título.",
-    objetivo: "/conversaciones",
+      t("In Conversations you see every chat and can take over. If a section isn't clear, tap the info icon next to the title."),
+    objetivo: "/conversations",
   },
-];
+]);
 
 export type FinDelTour = "completado" | "saltado";
 
@@ -63,5 +65,5 @@ export function pasoAnterior(actual: number): number {
 
 /** Texto para el lector de pantalla al cambiar de paso. */
 export function anuncioDelPaso(indice: number, total: number, titulo: string): string {
-  return `Paso ${indice + 1} de ${total}: ${titulo}`;
+  return t("Step {indice} of {total}: {titulo}", { indice: indice + 1, total, titulo });
 }

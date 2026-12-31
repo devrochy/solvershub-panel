@@ -1,29 +1,31 @@
+import { localized, t } from "@/lib/i18n";
+
 /**
  * Mensajes fallidos (/dlq, CFG-08): lo técnico de la bandeja en palabras del negocio.
  */
 
-const QUE: Record<string, string> = {
-  payment: "Pago",
-  order: "Pedido",
-  subscription: "Suscripción",
-  appointment: "Cita",
-  invoice: "Factura",
-};
+const QUE: Record<string, string> = localized(() => ({
+  payment: t("Payment"),
+  order: t("Order"),
+  subscription: t("Subscription"),
+  appointment: t("Appointment"),
+  invoice: t("Invoice"),
+}));
 
-const PASO: Record<string, string> = {
-  approved: "aprobado",
-  declined: "rechazado",
-  failed: "fallido",
-  created: "nuevo",
-  paid: "pagado",
-  cancelled: "cancelado",
-  canceled: "cancelado",
-  updated: "actualizado",
-  paused: "pausada",
-  renewed: "renovada",
-  charge_created: "con cobro nuevo",
-  confirmed: "confirmada",
-};
+const PASO: Record<string, string> = localized(() => ({
+  approved: t("approved"),
+  declined: t("declined"),
+  failed: t("failed||fallido"),
+  created: t("created"),
+  paid: t("paid"),
+  cancelled: t("canceled"),
+  canceled: t("canceled"),
+  updated: t("updated"),
+  paused: t("paused"),
+  renewed: t("renewed"),
+  charge_created: t("with a new charge"),
+  confirmed: t("confirmed"),
+}));
 
 /** «payment.approved» → «Pago aprobado»; un aviso desconocido se muestra tal cual. */
 export function avisoEnPalabras(topic: string): string {

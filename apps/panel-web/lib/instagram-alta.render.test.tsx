@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { InstagramAlta } from "@/app/(app)/conexiones/instagram/_components/instagram-alta";
+import { InstagramAlta } from "@/app/(app)/connections/instagram/_components/instagram-alta";
 import type { EstadoInstagram } from "@/lib/instagram-alta";
 
 // Alta de Instagram: el intento se pide al abrir, el popup se abre en el mismo clic, el `code` viaja a la API con

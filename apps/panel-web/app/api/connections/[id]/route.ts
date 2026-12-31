@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { responder } from "@/app/api/agent-editor/respuesta";
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 const CHANNEL_ACTIONS = new Set(["activate", "deactivate", "primary", "delete"]);
 const META_ACTIONS = new Set(["activate", "deactivate", "delete"]);
@@ -16,7 +17,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const isMeta = body?.kind === "meta_connection";
   const valid = isMeta ? META_ACTIONS : CHANNEL_ACTIONS;
   if (!valid.has(action)) {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
   const path = isMeta
     ? `/admin/meta/connections/${id}/action`

@@ -36,7 +36,7 @@ describe("vista previa del recorrido del agente", () => {
     ]);
     const apagada = conversacionDeHabilidad({ ...habilidad, activa: false }, "Quiero una cita");
     expect(apagada[0].texto).toBe("Quiero una cita");
-    expect(apagada[1].texto).toBe(RESPUESTA_SIN_HABILIDAD);
+    expect(apagada[1].texto).toBe(RESPUESTA_SIN_HABILIDAD());
   });
 
   it("no inventa cifras", () => {
@@ -162,7 +162,7 @@ describe("chat simulado por estación (HU-UX-24)", () => {
     expect(respuestaDePrueba("agenda", "tipo", quien.id, { agente: "Tomás", negocio: "La Espiga" })[0].texto).toBe(
       "Soy Tomás, de La Espiga. Agendo, cambio y confirmo citas.",
     );
-    expect(respuestaDePrueba("ventas", "revisar", "otra-cosa", CONTEXTO)).toEqual([{ tipo: "agente", texto: RESPUESTA_SIN_HABILIDAD }]);
-    expect(LEYENDA_DEL_CHAT).toBe("Es una vista previa: no le escribe a nadie");
+    expect(respuestaDePrueba("ventas", "revisar", "otra-cosa", CONTEXTO)).toEqual([{ tipo: "agente", texto: RESPUESTA_SIN_HABILIDAD() }]);
+    expect(LEYENDA_DEL_CHAT()).toBe("Es una vista previa: no le escribe a nadie");
   });
 });

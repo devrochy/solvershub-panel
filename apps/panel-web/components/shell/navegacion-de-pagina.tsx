@@ -8,6 +8,7 @@ import { useShell } from "@/components/shell/shell-context";
 import { Breadcrumbs, type Miga } from "@/components/ui/breadcrumbs";
 import { TabLinks } from "@/components/ui/tab-links";
 import { gruposVisibles, migasPara, pestanasPara } from "@/lib/shell/navegacion";
+import { t } from "@/lib/i18n";
 
 /**
  * Migas automáticas del `PageHeader` (HU-DS-04): salen del menú (`nav.ts`) y de la ruta.
@@ -47,10 +48,10 @@ export function PestanasDeShell({ compactas = false }: { compactas?: boolean }) 
   const actual = actualDe(pathname, [...pestanas, ...ocultas.map((href) => ({ href }))]);
   return (
     <div className="flex flex-col gap-2">
-      {subgrupos.length > 0 && <TabLinks label="Grupos de la sección" items={subgrupos} current={subgrupoActual ?? ""} />}
+      {subgrupos.length > 0 && <TabLinks label={t("Section groups")} items={subgrupos} current={subgrupoActual ?? ""} />}
       {pestanas.length > 0 && (
         <TabLinks
-          label="Secciones"
+          label={t("Sections")}
           items={pestanas}
           current={actual}
           size={compactas ? "compact" : "default"}

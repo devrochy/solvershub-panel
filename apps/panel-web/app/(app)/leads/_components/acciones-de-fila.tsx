@@ -14,6 +14,7 @@ import { enlaceTelefono, enlaceWhatsApp } from "@/lib/clientes";
 import type { LeadRow } from "@/lib/api/types";
 import { useAction } from "@/lib/use-action";
 import { EnviarPlantilla } from "@/app/(app)/leads/_components/enviar-plantilla";
+import { t } from "@/lib/i18n";
 
 /**
  * Acciones de una fila de Clientes en el menú de 3 puntos del panel. Los ítems llevan icono y texto;
@@ -38,10 +39,10 @@ export function AccionesDeFila({
 
   async function eliminar() {
     const ok = await confirmar({
-      title: `¿Eliminar a ${nombre}?`,
+      title: t("Delete {nombre}?", { nombre }),
       description:
-        "Sale de Clientes junto con su lead, sus conversaciones y sus escalaciones. Si vuelve a escribir, entra como un cliente nuevo.",
-      confirmLabel: "Eliminar cliente",
+        t("They're removed from Customers along with their lead, conversations and escalations. If they write again, they come in as a new customer."),
+      confirmLabel: t("Delete customer"),
       destructive: true,
     });
     if (!ok) return;
@@ -51,8 +52,8 @@ export function AccionesDeFila({
       return {
         ok: res.ok,
         status: res.status,
-        error: json.error ?? "No se pudo eliminar el cliente.",
-        success: "Cliente eliminado.",
+        error: json.error ?? t("Couldn't delete the customer."),
+        success: t("Customer deleted."),
       };
     });
   }
@@ -61,25 +62,25 @@ export function AccionesDeFila({
 
   return (
     <>
-      <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
+      <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
         {whatsapp && (
           <DropdownMenuExternalLinkItem
             href={whatsapp}
-            avisoNuevaPestana="se abre en WhatsApp en una pestaña nueva"
+            avisoNuevaPestana={t("opens in WhatsApp in a new tab")}
           >
             <MessageCircle aria-hidden className="h-4 w-4" />
-            Escribir por WhatsApp
+            {t("Message on WhatsApp")}
           </DropdownMenuExternalLinkItem>
         )}
         {telefono && (
           <DropdownMenuLinkItem href={telefono}>
             <Phone aria-hidden className="h-4 w-4" />
-            Llamar
+            {t("Call")}
           </DropdownMenuLinkItem>
         )}
         {puedeEnviar && (
           <DropdownMenuItem icon={<Send aria-hidden />} onSelect={() => enviar.current?.click()}>
-            Enviar plantilla
+            {t("Send template")}
           </DropdownMenuItem>
         )}
         {puedeEliminar && (
@@ -89,7 +90,7 @@ export function AccionesDeFila({
             disabled={accion.pending}
             onSelect={() => void eliminar()}
           >
-            Eliminar
+            {t("Delete")}
           </DropdownMenuItem>
         )}
       </MenuDeFila>

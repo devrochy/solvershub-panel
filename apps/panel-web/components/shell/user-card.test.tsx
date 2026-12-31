@@ -95,11 +95,11 @@ describe("tarjeta del usuario", () => {
   });
 
   it("muestra «Documentación» como enlace a pestaña nueva, entre el perfil y el tema", async () => {
-    render(<UserCard me={ME} initialTheme="sh-dark" docsUrl="/ayuda" />);
+    render(<UserCard me={ME} initialTheme="sh-dark" docsUrl="/help" />);
     await abrirMenu();
     const docs = screen.getByRole("menuitem", { name: /Documentación/ });
     expect(docs.tagName).toBe("A");
-    expect(docs.getAttribute("href")).toBe("/ayuda");
+    expect(docs.getAttribute("href")).toBe("/help");
     expect(docs.getAttribute("target")).toBe("_blank");
     expect(docs.getAttribute("rel")).toBe("noopener noreferrer");
     // El aviso de pestaña nueva llega a lectores de pantalla y como tooltip.
@@ -125,7 +125,7 @@ describe("tarjeta del usuario", () => {
       <UserCard
         me={ME}
         initialTheme="sh-dark"
-        docsUrl="/ayuda"
+        docsUrl="/help"
         observabilidad={{ grafanaUrl: "https://solvershub.grafana.net/", kibanaUrl: "https://kibana.solvershub.site/" }}
       />,
     );
@@ -185,7 +185,7 @@ describe("tarjeta del usuario", () => {
     window.addEventListener("sh:reportar-problema", abierto);
     render(<UserCard me={ME} initialTheme="sh-dark" reportes onNavigate={onNavigate} />);
     await abrirMenu();
-    expect(screen.getByRole("menuitem", { name: "Mis reportes" }).getAttribute("href")).toBe("/reportes");
+    expect(screen.getByRole("menuitem", { name: "Mis reportes" }).getAttribute("href")).toBe("/reports");
     fireEvent.click(screen.getByRole("menuitem", { name: "Reportar un problema" }));
     expect(abierto).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledTimes(1);

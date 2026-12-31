@@ -7,13 +7,14 @@ import { Switch } from "@/components/ui/switch";
 import type { EstadoAliados } from "@/lib/aliados";
 import { formatDate } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 type Lectura = { estado: EstadoAliados } | { error: string };
 
 async function leer(url: string): Promise<Lectura> {
   const res = await fetch(url, { cache: "no-store" });
   const json = (await res.json().catch(() => ({}))) as EstadoAliados & { error?: string };
-  return res.ok ? { estado: json } : { error: "No pudimos leer si el negocio tiene aliados. Vuelve a abrirlo en un momento." };
+  return res.ok ? { estado: json } : { error: t("We couldn't check whether the business has partners. Reopen it in a moment.") };
 }
 
 /** Aliados (proveedores) del negocio (HU-CRM-03): solo el master los enciende o apaga. */
@@ -43,9 +44,9 @@ export function AliadosSection({ tenantId }: { tenantId: string }) {
         body: JSON.stringify({ habilitado }),
       });
       const json = (await res.json().catch(() => ({}))) as EstadoAliados & { error?: string };
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo cambiar los aliados." };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? t("Couldn't change partners.") };
       setEstado(json);
-      return { ok: true, success: habilitado ? "Aliados encendidos." : "Aliados apagados." };
+      return { ok: true, success: habilitado ? t("Partners turned on.") : t("Partners turned off.") };
     });
   }
 
@@ -53,7 +54,7 @@ export function AliadosSection({ tenantId }: { tenantId: string }) {
     <section className="flex flex-col gap-2" aria-labelledby={`aliados-${tenantId}`}>
       <div className="flex items-center justify-between gap-3">
         <label id={`aliados-${tenantId}`} htmlFor={`aliados-sw-${tenantId}`} className="text-sm font-medium text-headline">
-          Aliados (proveedores)
+          {t("Partners (suppliers)")}
         </label>
         {estado && (
           <Switch
@@ -67,15 +68,13 @@ export function AliadosSection({ tenantId }: { tenantId: string }) {
       {error ? (
         <p role="status" className="text-sm text-body">{error}</p>
       ) : !estado ? (
-        <div role="status" aria-busy="true" aria-label="Cargando los aliados" className="flex flex-col gap-2">
+        <div role="status" aria-busy="true" aria-label={t("Loading partners")} className="flex flex-col gap-2">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />
         </div>
       ) : (
         <p className="text-xs text-body">
-          Con los aliados encendidos, el negocio ve «Aliados» en Ventas, el filtro por aliado en Productos y el aliado en
-          promociones y en el CSV. Apagarlos no borra nada.
-          {estado.en ? ` Último cambio: ${formatDate(estado.en)}${estado.por ? ` por ${estado.por}` : ""}.` : ""}
+          {estado.en ? estado.por ? t("With partners on, the business sees “Partners” in Sales, the partner filter in Products, and the partner in promotions and in the CSV. Turning them off doesn't delete anything. Last change: {date} by {por}.", { date: formatDate(estado.en), por: estado.por }) : t("With partners on, the business sees “Partners” in Sales, the partner filter in Products, and the partner in promotions and in the CSV. Turning them off doesn't delete anything. Last change: {date}.", { date: formatDate(estado.en) }) : t("With partners on, the business sees “Partners” in Sales, the partner filter in Products, and the partner in promotions and in the CSV. Turning them off doesn't delete anything.")}
         </p>
       )}
     </section>

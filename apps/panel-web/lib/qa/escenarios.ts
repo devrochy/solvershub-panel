@@ -1,9 +1,10 @@
 /** Escenarios de datos de prueba (HU-QA-13): reglas puras de la sección «Escenarios». */
 import type { QaEscenario } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** «Crear» la primera vez; «Crear otro» si ya se creó: cada pulsación crea un caso nuevo. */
 export function textoDelBoton(escenario: Pick<QaEscenario, "ultimo">): string {
-  return escenario.ultimo ? "Crear otro" : "Crear";
+  return escenario.ultimo ? t("Create another") : t("Create");
 }
 
 /** Ruta interna del panel a la que lleva «Abrir». La ruta viene del backend: solo se acepta una ruta

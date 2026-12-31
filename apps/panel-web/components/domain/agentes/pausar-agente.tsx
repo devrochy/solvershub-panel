@@ -5,12 +5,13 @@ import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/lib/use-action";
+import { localized, t } from "@/lib/i18n";
 
 /** Lo que pide cada 409 de la pausa, en palabras del dueño. */
-const ERRORES: Record<string, string> = {
-  agent_reserved: "El Coordinador no se pausa: para detener al asistente, pausa el negocio en Configuración.",
-  agent_archived: "Un agente archivado ya no atiende: no hace falta pausarlo.",
-};
+const ERRORES: Record<string, string> = localized(() => ({
+  agent_reserved: t("The Coordinator can't be paused: to stop the assistant, pause the business in Settings."),
+  agent_archived: t("An archived agent no longer serves: there's no need to pause it."),
+}));
 
 /**
  * Pausar o reanudar un especialista desde su ficha (HU-ARCH-38). Aplica en segundos y sin publicar: mientras está
@@ -25,16 +26,16 @@ export function PausarAgente({ agenteId, nombre, pausado }: { agenteId: string; 
     const ok = await confirm(
       pausado
         ? {
-            title: `¿Reanudar a ${nombre}?`,
-            description: "Vuelve a atender sus conversaciones desde el siguiente mensaje.",
-            confirmLabel: "Reanudar",
+            title: t("Resume {nombre}?", { nombre }),
+            description: t("It serves its conversations again from the next message."),
+            confirmLabel: t("Resume"),
             destructive: false,
           }
         : {
-            title: `¿Pausar a ${nombre}?`,
+            title: t("Pause {nombre}?", { nombre }),
             description:
-              "Deja de atender desde el siguiente mensaje, sin publicar nada. Sus conversaciones las atiende el agente por defecto y ningún otro agente le pasa clientes. Si este es el agente por defecto, nadie responde hasta que lo reanudes.",
-            confirmLabel: "Pausar",
+              t("It stops serving from the next message, without publishing anything. The default agent handles its conversations and no other agent passes it customers. If this is the default agent, nobody replies until you resume it."),
+            confirmLabel: t("Pause"),
           },
     );
     if (!ok) return;
@@ -44,12 +45,12 @@ export function PausarAgente({ agenteId, nombre, pausado }: { agenteId: string; 
         headers: { "Content-Type": "application/json" },
         body: "{}",
       });
-      if (res.ok) return { ok: true, success: pausado ? "Agente reanudado." : "Agente en pausa." };
+      if (res.ok) return { ok: true, success: pausado ? t("Agent resumed.") : t("Agent paused.") };
       const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
       return {
         ok: false,
         status: res.status,
-        error: (json.code && ERRORES[json.code]) || json.error || "No se pudo guardar.",
+        error: (json.code && ERRORES[json.code]) || json.error || t("Couldn't save."),
       };
     });
   }
@@ -57,7 +58,7 @@ export function PausarAgente({ agenteId, nombre, pausado }: { agenteId: string; 
   return (
     <Button variant="outline" onClick={cambiar} disabled={pending}>
       {pausado ? <Play aria-hidden /> : <Pause aria-hidden />}
-      {pausado ? "Reanudar" : "Pausar"}
+      {pausado ? t("Resume") : t("Pause")}
     </Button>
   );
 }

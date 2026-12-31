@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** BFF: guarda la configuración de audio o visión del negocio activo (SPEC-04). */
 export async function PUT(request: Request) {
@@ -45,5 +46,5 @@ export async function PUT(request: Request) {
     return NextResponse.json(res.data);
   }
 
-  return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+  return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
 }

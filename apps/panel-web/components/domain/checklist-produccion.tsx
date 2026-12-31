@@ -21,6 +21,7 @@ import {
 } from "@/lib/checklist-produccion";
 import { useFormato } from "@/components/shell/formato";
 import { comoArreglar } from "@/lib/plataforma";
+import { t } from "@/lib/i18n";
 
 export type Corrida = {
   status: EstadoCorrida;
@@ -68,7 +69,7 @@ export function ChecklistProduccion({
     const timer = setInterval(() => {
       if (Date.now() - desde.current > ESPERA_MAXIMA_MS) {
         clearInterval(timer);
-        setError("La revisión está tardando. Vuelve en unos minutos para ver el resultado.");
+        setError(t("The check is taking a while. Come back in a few minutes to see the result."));
         return;
       }
       void consultar();
@@ -84,7 +85,7 @@ export function ChecklistProduccion({
     setPidiendo(false);
     const json = (await res.json().catch(() => ({}))) as Corrida & { error?: string };
     if (!res.ok) {
-      setError(json.error ?? "No se pudo pedir la revisión.");
+      setError(json.error ?? t("Couldn't request the check."));
       return;
     }
     setCorrida(json);
@@ -99,14 +100,14 @@ export function ChecklistProduccion({
         <Badge variant={resumen.variant}>{resumen.label}</Badge>
         <span className="text-xs text-text-soft">
           {corrida.finished_at
-            ? `Última revisión: ${fechaHora(corrida.finished_at)}`
+            ? t("Last check: {fechaHora}", { fechaHora: fechaHora(corrida.finished_at) })
             : corrida.requested_at
-              ? `Pedida: ${fechaHora(corrida.requested_at)}`
-              : "Todavía no se ha revisado."}
+              ? t("Requested: {fechaHora}", { fechaHora: fechaHora(corrida.requested_at) })
+              : t("Not checked yet.")}
         </span>
         <Button className="ml-auto" disabled={pidiendo || corriendo} onClick={() => void revisar()} variant="outline">
           <Activity className="h-4 w-4" aria-hidden />
-          {corriendo ? "Revisando…" : "Revisar ahora"}
+          {corriendo ? t("Checking…") : t("Check now")}
         </Button>
       </div>
 
@@ -181,11 +182,11 @@ function ChecklistDePlataforma({ items }: { items: ReadinessItem[] }) {
                 {item.detail && <span className="text-body">{item.detail}</span>}
                 {arreglo ? (
                   <span className="text-body">
-                    <span className="font-medium text-headline">Cómo arreglarlo: </span>
+                    <span className="font-medium text-headline">{t("How to fix it:")} </span>
                     {arreglo}
                   </span>
                 ) : (
-                  item.ok !== false && <span className="text-xs text-text-soft">No se pudo comprobar. Vuelve a revisar en unos minutos.</span>
+                  item.ok !== false && <span className="text-xs text-text-soft">{t("Couldn't check. Review again in a few minutes.")}</span>
                 )}
               </span>
             </CardContent>
@@ -195,7 +196,7 @@ function ChecklistDePlataforma({ items }: { items: ReadinessItem[] }) {
       {enOrden.length > 0 && (
         <details className="rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm">
           <summary className="cursor-pointer font-medium text-headline">
-            {enOrden.length === 1 ? "1 en orden" : `${enOrden.length} en orden`}
+            {enOrden.length === 1 ? t("1 OK") : t("{length} OK", { length: enOrden.length })}
           </summary>
           <ul className="mt-2 flex flex-col gap-1 text-body">
             {enOrden.map((i) => (

@@ -29,7 +29,7 @@ vi.mock("next/headers", () => ({
 
 // Como en Next: `notFound()` y `redirect()` interrumpen el render lanzando.
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/ayuda",
+  usePathname: () => "/help",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
@@ -57,14 +57,14 @@ const PAGINA_DE_USUARIO = "02-guia-de-usuario/01-interfaz-y-navegacion";
 const PAGINA_TECNICA = "05-operaciones-devops/06-seguridad";
 
 async function abrir(slug?: string) {
-  const Pagina = (await import("@/app/(app)/ayuda/[[...slug]]/page")).default as (p: {
+  const Pagina = (await import("@/app/(app)/help/[[...slug]]/page")).default as (p: {
     params: Promise<{ slug?: string[] }>;
   }) => Promise<ReactNode>;
   const arbol = await resolverServidor(await Pagina({ params: Promise.resolve({ slug: slug?.split("/") }) }));
   return render(<>{arbol}</>);
 }
 
-describe("/ayuda", () => {
+describe("/help", () => {
   it("la página técnica de la prueba existe y es técnica", () => {
     expect(PAGINAS_DE_AYUDA.find((p) => p.slug === PAGINA_TECNICA)?.acceso).toBe("tecnico");
     expect(PAGINAS_DE_AYUDA.find((p) => p.slug === PAGINA_DE_USUARIO)?.acceso).toBe("usuario");
@@ -85,11 +85,11 @@ describe("/ayuda", () => {
     await abrir(PAGINA_DE_USUARIO);
     const menu = screen.getByRole("navigation", { name: "Contenido de la Wiki" });
     const visibles = new Set(within(menu).getAllByRole("link").map((a) => a.getAttribute("href")));
-    const prohibidas = PAGINAS_DE_AYUDA.filter((p) => p.acceso !== "usuario").map((p) => `/ayuda/${p.slug}`);
+    const prohibidas = PAGINAS_DE_AYUDA.filter((p) => p.acceso !== "usuario").map((p) => `/help/${p.slug}`);
     expect(prohibidas.length).toBeGreaterThan(0);
     expect(prohibidas.filter((h) => visibles.has(h))).toEqual([]);
-    expect(visibles.has(`/ayuda/${PAGINA_DE_USUARIO}`)).toBe(true);
-    expect(menu.querySelector("[aria-current='page']")?.getAttribute("href")).toBe(`/ayuda/${PAGINA_DE_USUARIO}`);
+    expect(visibles.has(`/help/${PAGINA_DE_USUARIO}`)).toBe(true);
+    expect(menu.querySelector("[aria-current='page']")?.getAttribute("href")).toBe(`/help/${PAGINA_DE_USUARIO}`);
     expect(within(menu).queryByText("Operaciones y DevOps")).toBeNull();
     expect(within(menu).queryByText("Documentación técnica")).toBeNull();
   });
@@ -144,15 +144,15 @@ describe("/ayuda", () => {
   it("sin sesión (401) vuelve al login recordando la página", async () => {
     statusDeMe = 401;
     await expect(abrir(PAGINA_DE_USUARIO)).rejects.toThrow(
-      `NEXT_REDIRECT:/login?volver=${encodeURIComponent(`/ayuda/${PAGINA_DE_USUARIO}`)}`,
+      `NEXT_REDIRECT:/login?volver=${encodeURIComponent(`/help/${PAGINA_DE_USUARIO}`)}`,
     );
   });
 
   it("el 404 de la Wiki es el mismo para todo y ofrece volver al inicio", async () => {
-    const { default: NoEncontrada } = await import("@/app/(app)/ayuda/not-found");
+    const { default: NoEncontrada } = await import("@/app/(app)/help/not-found");
     const { container } = render(<NoEncontrada />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Esta página de ayuda no existe");
-    expect(screen.getByRole("link", { name: "Ir al inicio de la Wiki" }).getAttribute("href")).toBe("/ayuda");
+    expect(screen.getByRole("link", { name: "Ir al inicio de la Wiki" }).getAttribute("href")).toBe("/help");
     expect(await violacionesGraves(container)).toEqual([]);
   });
 });

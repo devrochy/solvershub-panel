@@ -38,7 +38,7 @@ vi.mock("@/lib/api/server", async (original) => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh, prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/cobranza",
+  usePathname: () => "/collections",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(),
@@ -79,7 +79,7 @@ function respuesta(status: number, cuerpo: unknown) {
 }
 
 async function botones() {
-  const { RouteOptimizeButton } = await import("@/app/(app)/cobranza/carteras/[id]/_components/route-actions");
+  const { RouteOptimizeButton } = await import("@/app/(app)/collections/portfolios/[id]/_components/route-actions");
   render(
     <FeedbackProviders>
       <RouteOptimizeButton portfolioId="c1" />
@@ -137,7 +137,7 @@ describe("botones de la ruta", () => {
 
 describe("ficha de ruta de la cartera", () => {
   it("pinta el mapa, el plan contra lo real y las visitas fuera de zona", async () => {
-    const { default: Ruta } = await import("@/app/(app)/cobranza/carteras/[id]/(ficha)/ruta/page");
+    const { default: Ruta } = await import("@/app/(app)/collections/portfolios/[id]/(ficha)/route/page");
     const { container } = await pintar(await Ruta({ params: Promise.resolve({ id: "c1" }) }));
     expect(screen.getByTestId("mapa-ruta").textContent).toBe("2 paradas");
     expect(screen.getByText(/2 visitas · 3,4 km|2 visitas · 3.4 km/)).toBeTruthy();
@@ -151,7 +151,7 @@ describe("ficha de ruta de la cartera", () => {
 
   it("sin plan invita a optimizar y no pinta el mapa", async () => {
     respuestas[`${C}/portfolios/c1/route`] = { clientes: CLIENTES, plan: null };
-    const { default: Ruta } = await import("@/app/(app)/cobranza/carteras/[id]/(ficha)/ruta/page");
+    const { default: Ruta } = await import("@/app/(app)/collections/portfolios/[id]/(ficha)/route/page");
     await pintar(await Ruta({ params: Promise.resolve({ id: "c1" }) }));
     expect(screen.getByText(/Todavía no hay un plan/)).toBeTruthy();
     expect(screen.queryByTestId("mapa-ruta")).toBeNull();
@@ -159,7 +159,7 @@ describe("ficha de ruta de la cartera", () => {
 
   it("con una API vieja sin check-ins omite la sección en vez de romper", async () => {
     delete respuestas[`${C}/portfolios/c1/checkins`];
-    const { default: Ruta } = await import("@/app/(app)/cobranza/carteras/[id]/(ficha)/ruta/page");
+    const { default: Ruta } = await import("@/app/(app)/collections/portfolios/[id]/(ficha)/route/page");
     await pintar(await Ruta({ params: Promise.resolve({ id: "c1" }) }));
     expect(screen.queryByRole("heading", { name: "Visitas fuera de zona" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Ruta de hoy" })).toBeTruthy();

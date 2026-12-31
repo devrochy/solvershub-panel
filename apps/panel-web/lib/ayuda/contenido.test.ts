@@ -20,10 +20,10 @@ describe("contenido generado de la Wiki", () => {
     }
   });
 
-  it("todos los enlaces a /ayuda apuntan a páginas que existen", () => {
+  it("todos los enlaces a /help apuntan a páginas que existen", () => {
     for (const p of PAGINAS_DE_AYUDA) {
-      for (const href of hrefsDe(p.html).filter((h) => h.startsWith("/ayuda"))) {
-        const slug = href.replace(/[#?].*$/, "").replace(/^\/ayuda\/?/, "");
+      for (const href of hrefsDe(p.html).filter((h) => h.startsWith("/help"))) {
+        const slug = href.replace(/[#?].*$/, "").replace(/^\/help\/?/, "");
         expect(slugs.has(slug), `${p.ruta} → ${href}`).toBe(true);
       }
     }
@@ -31,8 +31,8 @@ describe("contenido generado de la Wiki", () => {
 
   it("ninguna página enlaza a otra de nivel superior (su lector daría con un 404)", () => {
     for (const p of PAGINAS_DE_AYUDA) {
-      for (const href of hrefsDe(p.html).filter((h) => h.startsWith("/ayuda"))) {
-        const destino = porSlug.get(href.replace(/[#?].*$/, "").replace(/^\/ayuda\/?/, ""));
+      for (const href of hrefsDe(p.html).filter((h) => h.startsWith("/help"))) {
+        const destino = porSlug.get(href.replace(/[#?].*$/, "").replace(/^\/help\/?/, ""));
         expect(nivelAlcanza(p.acceso as "usuario", destino!.acceso), `${p.ruta} → ${href}`).toBe(true);
       }
     }

@@ -18,6 +18,7 @@ import type {
 import { leerJson, registrosDesdeFilas, resumenDeImportacionDelCatalogo, type FilaEditable } from "@/lib/carga-de-datos";
 import { IR_A_IDENTIDAD, llamarDatosDePrueba, resumenDelLote } from "@/lib/datos-de-prueba";
 import { toast } from "@/lib/toast-store";
+import { t, tr } from "@/lib/i18n";
 
 type Modo = "generar" | "csv" | "fotos" | null;
 
@@ -52,8 +53,8 @@ export function PasoDatos({
   useEffect(() => {
     let vivo = true;
     void Promise.all([
-      leerJson<EstadoDatosDePrueba>(`/api/agentes/${agenteId}/datos-de-prueba`),
-      leerJson<EstadoImportacion>(`/api/agentes/${agenteId}/importar-datos`),
+      leerJson<EstadoDatosDePrueba>(`/api/agents/${agenteId}/test-data`),
+      leerJson<EstadoImportacion>(`/api/agents/${agenteId}/import-data`),
     ]).then(([p, i]) => {
       if (!vivo) return;
       // Un 404 quiere decir que la opción no existe aquí (p. ej. generar fuera de test): se oculta.
@@ -76,7 +77,7 @@ export function PasoDatos({
     if (!r.ok) {
       setError(
         r.code === "descripcion_requerida"
-          ? "Falta la descripción de tu negocio: escríbela en Configuración › Identidad y vuelve a intentarlo."
+          ? t("Your business description is missing: write it in Settings › Identity and try again.")
           : r.error,
       );
       return;
@@ -90,30 +91,30 @@ export function PasoDatos({
     onCargado({ registros: registrosDesdeFilas(confirmadas, hecha.plantilla), resumen });
   }
 
-  if (cargando) return <p className="text-sm text-text-soft">Revisando qué puedes cargar…</p>;
+  if (cargando) return <p className="text-sm text-text-soft">{t("Checking what you can load…")}</p>;
 
   const opciones: { id: Exclude<Modo, null>; titulo: string; texto: string; icono: React.ReactNode }[] = [];
   if (prueba) {
     opciones.push({
       id: "generar",
-      titulo: "Generar datos de prueba",
-      texto: "La IA crea datos de ejemplo según la descripción de tu negocio. Solo en el entorno de pruebas.",
+      titulo: t("Generate test data"),
+      texto: t("AI creates sample data based on your business description. Only in the test environment."),
       icono: <Sparkles aria-hidden />,
     });
   }
   if (plantilla) {
     opciones.push({
       id: "csv",
-      titulo: "Importar desde un archivo (CSV)",
-      texto: "Sube tu lista con tus propias columnas: las reconocemos y la IA propone las que no. Revisas antes de cargar.",
+      titulo: t("Import from a file (CSV)"),
+      texto: t("Upload your list with your own columns: we recognize them and AI suggests the ones we don't. You review before loading."),
       icono: <FileSpreadsheet aria-hidden />,
     });
   }
   if (plantilla?.importa_fotos) {
     opciones.push({
       id: "fotos",
-      titulo: "Importar desde fotos",
-      texto: "Una foto por producto: la IA propone nombre, categoría y precio si se ve. Cuesta créditos y te decimos cuántos antes.",
+      titulo: t("Import from photos"),
+      texto: t("One photo per product: AI suggests name, category and price if visible. It costs credits and we tell you how many beforehand."),
       icono: <Camera aria-hidden />,
     });
   }
@@ -122,11 +123,11 @@ export function PasoDatos({
     return (
       <EmptyState
         className="rounded-lg border border-dashed border-border-soft"
-        title="Por ahora no hay datos que cargar para este tipo"
-        description="Puedes probarlo igual en la estación siguiente y cargarle datos después, cuando esté disponible."
+        title={t("There's no data to load for this type for now")}
+        description={t("You can still test it at the next stop and load data into it later, when it's available.")}
         action={
           <Button variant="outline" onClick={onSeguirSinDatos}>
-            Seguir sin datos
+            {t("Continue without data")}
           </Button>
         }
       />
@@ -136,13 +137,13 @@ export function PasoDatos({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-body">
-        Tu agente quedó creado como borrador. Cárgale datos para probarlo, o sigue sin cargar nada y lo haces después.
+        {t("Your agent was created as a draft. Load data into it to test it, or continue without loading anything and do it later.")}
       </p>
 
       {opciones.length === 0 ? (
-        <p className="text-sm text-body">Este agente no tiene datos para cargar desde aquí.</p>
+        <p className="text-sm text-body">{t("This agent has no data to load from here.")}</p>
       ) : (
-        <div role="radiogroup" aria-label="Cómo cargar los datos" className="grid gap-3 sm:grid-cols-2">
+        <div role="radiogroup" aria-label={t("How to load the data")} className="grid gap-3 sm:grid-cols-2">
           {opciones.map((o) => (
             <button
               key={o.id}
@@ -171,20 +172,16 @@ export function PasoDatos({
         <div className="flex flex-col gap-2">
           {prueba.falta_descripcion ? (
             <p className="text-sm text-body">
-              Para generar hace falta la descripción de tu negocio.{" "}
-              <Link className="text-link underline" href={IR_A_IDENTIDAD} target="_blank">
-                Escríbela en Configuración › Identidad
-              </Link>{" "}
-              y vuelve a intentarlo.
+              {tr("Generating needs your business description. <0>Write it in Settings › Identity</0> and try again.", {}, [(dentro) => <Link className="text-link underline" href={IR_A_IDENTIDAD} target="_blank">{dentro}</Link>])}
             </p>
           ) : (
             prueba.lote && (
-              <p className="text-sm text-text-soft">Ya tenía datos de prueba: se reemplazan por los nuevos.</p>
+              <p className="text-sm text-text-soft">{t("It already had test data: it's replaced with the new data.")}</p>
             )
           )}
           <div>
             <Button variant="accent" onClick={() => void generar()} loading={trabajando} disabled={trabajando}>
-              <Sparkles aria-hidden /> {trabajando ? "Generando…" : "Generar datos de prueba"}
+              <Sparkles aria-hidden /> {trabajando ? t("Generating…") : t("Generate test data")}
             </Button>
           </div>
           <FormFeedback error={error} />

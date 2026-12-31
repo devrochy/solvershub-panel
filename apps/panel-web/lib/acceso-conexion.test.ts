@@ -42,7 +42,7 @@ describe("la pestaña Acceso en la ficha", () => {
 
   it("lleva su ruta y su etiqueta, y no va en «Avanzado»", () => {
     const p = pestanasDeFicha("c1", "whatsapp_meta").find((x) => x.slug === "acceso");
-    expect(p).toEqual({ slug: "acceso", href: "/conexiones/c1/acceso", label: "Acceso", avanzada: false });
+    expect(p).toEqual({ slug: "acceso", href: "/connections/c1/access", label: "Acceso", avanzada: false });
   });
 });
 

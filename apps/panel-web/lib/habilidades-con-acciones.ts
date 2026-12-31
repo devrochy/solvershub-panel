@@ -5,16 +5,17 @@
 import type { AgentPosibles } from "@/lib/api/types";
 import { agruparAcciones, grupoDeAccion } from "@/lib/grupos-de-acciones";
 import { textoDeHabilidad } from "@/lib/habilidades-del-agente";
+import { localized, t } from "@/lib/i18n";
 
 /** `superpoder`: no está en el borrador, pero un superpoder encendido la usa en su momento (D-67). */
 export type EstadoDeAccion = "encendida" | "apagada" | "superpoder" | "sin_agregar";
 
-export const TEXTO_DE_ESTADO: Record<EstadoDeAccion, string> = {
-  encendida: "Encendida",
-  apagada: "Apagada",
-  superpoder: "La usa un superpoder",
-  sin_agregar: "Sin agregar",
-};
+export const TEXTO_DE_ESTADO: Record<EstadoDeAccion, string> = localized(() => ({
+  encendida: t("On||acción"),
+  apagada: t("Off||acción"),
+  superpoder: t("Used by a superpower"),
+  sin_agregar: t("Not added"),
+}));
 
 export type OperacionDeDatos = AgentPosibles["customer_data"][number];
 
@@ -32,9 +33,11 @@ export type SeccionDeAcciones = {
 };
 
 const GRUPO_DE_DATOS = "clientes";
-export const TITULO_DE_DATOS = "Datos del cliente";
-export const DESCRIPCION_DE_DATOS = "Lo que el agente pide, consulta y recuerda de cada cliente.";
-export const DESCRIPCION_DE_ESPECIALIDAD = "Lo que hace por ser un agente de este tipo. Viene siempre con él.";
+export const TEXTOS = localized(() => ({
+  tituloDeDatos: t("Customer details"),
+  descripcionDeDatos: t("What the agent asks for, looks up and remembers about each customer."),
+  descripcionDeEspecialidad: t("What it does because it's this type of agent. It always comes with it."),
+}));
 
 /** El estado de cada acción del borrador, por nombre. Incluye la búsqueda en documentos. */
 export function estadosDelBorrador(contenido: Record<string, unknown> | null | undefined): Record<string, EstadoDeAccion> {
@@ -81,7 +84,7 @@ export function seccionesPorHabilidad(
     secciones.push({
       id: posibles.specialty.id,
       titulo: posibles.specialty.name,
-      descripcion: DESCRIPCION_DE_ESPECIALIDAD,
+      descripcion: TEXTOS.descripcionDeEspecialidad,
       tipo: "especialidad",
       acciones,
       disponibles: tools.filter((t) => !acciones.includes(t)),
@@ -105,8 +108,8 @@ export function seccionesPorHabilidad(
   if (deDatos.length > 0 || posibles.customer_data.length > 0) {
     secciones.push({
       id: "datos-del-cliente",
-      titulo: TITULO_DE_DATOS,
-      descripcion: DESCRIPCION_DE_DATOS,
+      titulo: TEXTOS.tituloDeDatos,
+      descripcion: TEXTOS.descripcionDeDatos,
       tipo: "datos",
       acciones: deDatos,
       disponibles: [],
@@ -129,7 +132,9 @@ export function seccionesPorHabilidad(
 /** «3 de 5 acciones encendidas»; vacío si no hay ninguna. */
 export function resumenDeEncendidas(encendidas: number, total: number): string {
   if (total === 0) return "";
-  return `${encendidas} de ${total} ${total === 1 ? "acción encendida" : "acciones encendidas"}`;
+  return total === 1
+    ? t("{encendidas} of {total} action on", { encendidas, total })
+    : t("{encendidas} of {total} actions on", { encendidas, total });
 }
 
 /** Solo se ofrecen las transversales que admite el tipo del agente; una ya agregada se sigue mostrando para quitarla. */

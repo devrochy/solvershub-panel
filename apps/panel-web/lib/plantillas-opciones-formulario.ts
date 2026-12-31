@@ -1,3 +1,5 @@
+import { t as i18nT } from "@/lib/i18n";
+
 /**
  * Formulario de `args_fijos` generado desde el JSON Schema de `parameters` de una tool (HU-OPC-06).
  *
@@ -123,7 +125,7 @@ function campoDe(nombre: string, original: Esquema, requerido: boolean, raiz: Es
   const aJson = (motivo: string, e: Esquema = original): Campo => ({ ...base(e), tipo: "json", motivo });
 
   const plano = aplanar(original, raiz);
-  if (!plano) return aJson("Este campo tiene una forma que el formulario no pinta: escríbelo como JSON.");
+  if (!plano) return aJson(i18nT("This field has a shape the form can't display: write it as JSON."));
   const { esquema: e, nulable } = plano;
   const b = base(e, nulable);
 
@@ -152,15 +154,15 @@ function campoDe(nombre: string, original: Esquema, requerido: boolean, raiz: Es
       if (item && !item.esquema.enum && (tipoItem === "string" || tipoItem === "integer" || tipoItem === "number")) {
         return { ...b, tipo: "lista", item: tipoItem === "string" ? "texto" : "numero" };
       }
-      return aJson("Esta lista no es de textos ni de números: escríbela como JSON.", e);
+      return aJson(i18nT("This list isn't of text or numbers: write it as JSON."), e);
     }
     case "object": {
       const propiedades = e.properties;
       const libre = e.additionalProperties !== undefined && e.additionalProperties !== false;
       if (!propiedades || Object.keys(propiedades).length === 0 || libre) {
-        return aJson("Este objeto es libre: escríbelo como JSON.", e);
+        return aJson(i18nT("This object is free-form: write it as JSON."), e);
       }
-      if (nivel >= MAX_NIVEL) return aJson("Este objeto está muy anidado: escríbelo como JSON.", e);
+      if (nivel >= MAX_NIVEL) return aJson(i18nT("This object is deeply nested: write it as JSON."), e);
       const pedidos = new Set(e.required ?? []);
       return {
         ...b,
@@ -169,21 +171,21 @@ function campoDe(nombre: string, original: Esquema, requerido: boolean, raiz: Es
       };
     }
     default:
-      return aJson("No se reconoce el tipo de este campo: escríbelo como JSON.", e);
+      return aJson(i18nT("This field's type isn't recognized: write it as JSON."), e);
   }
 }
 
 /** El plan del formulario de una tool: campos por propiedad de `parameters`, o JSON si el schema no es pintable. */
 export function planDeFormulario(parameters: unknown): Plan {
-  if (!esObjeto(parameters)) return { tipo: "json", motivo: "La acción no declara sus argumentos: escríbelos como JSON." };
+  if (!esObjeto(parameters)) return { tipo: "json", motivo: i18nT("The action doesn't declare its arguments: write them as JSON.") };
   const raiz = parameters as Esquema;
   const plano = aplanar(raiz, raiz);
   const esquema = plano?.esquema;
-  if (!esquema) return { tipo: "json", motivo: "Los argumentos de esta acción tienen una forma que el formulario no pinta: escríbelos como JSON." };
+  if (!esquema) return { tipo: "json", motivo: i18nT("This action's arguments have a shape the form can't display: write them as JSON.") };
   const propiedades = esquema.properties;
   if (!propiedades) {
     // Una tool sin argumentos: `{type: "object", properties: {}}` o `{}`; no hay nada que pedir.
-    return esquema.type === "object" || Object.keys(esquema).length === 0 ? { tipo: "campos", campos: [] } : { tipo: "json", motivo: "Los argumentos de esta acción no son un objeto con propiedades: escríbelos como JSON." };
+    return esquema.type === "object" || Object.keys(esquema).length === 0 ? { tipo: "campos", campos: [] } : { tipo: "json", motivo: i18nT("This action's arguments aren't an object with properties: write them as JSON.") };
   }
   const pedidos = new Set(esquema.required ?? []);
   return { tipo: "campos", campos: Object.entries(propiedades).map(([n, p]) => campoDe(n, p, pedidos.has(n), raiz, 0)) };
@@ -239,8 +241,8 @@ export function leerJson(texto: string): JsonLeido {
 /** Lo mismo para el editor del conjunto: tiene que ser un objeto (los argumentos son nombre → valor). */
 export function leerObjetoJson(texto: string): { ok: true; valor: Record<string, unknown> } | { ok: false; motivo: string } {
   const leido = leerJson(texto);
-  if (!leido.ok) return { ok: false, motivo: "El JSON no es válido." };
+  if (!leido.ok) return { ok: false, motivo: i18nT("The JSON isn't valid.") };
   if (leido.valor === undefined) return { ok: true, valor: {} };
-  if (!esObjeto(leido.valor)) return { ok: false, motivo: "Tiene que ser un objeto: { \"argumento\": valor }." };
+  if (!esObjeto(leido.valor)) return { ok: false, motivo: i18nT("It must be an object: { \"argument\": value }.") };
   return { ok: true, valor: leido.valor };
 }

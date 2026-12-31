@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
+import { t } from "@/lib/i18n";
 
 /**
  * Inicia el pago de un plan y redirige al checkout del proveedor. Con el plan actual paga el
@@ -12,7 +13,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
  */
 export function SubscribeButton({
   planId,
-  label = "Suscribir",
+  label = t("Subscribe"),
   variant = "outline",
   className,
 }: {
@@ -32,7 +33,7 @@ export function SubscribeButton({
     });
     const json = (await res.json().catch(() => ({}))) as { checkout_url?: string; error?: string };
     if (!res.ok || !json.checkout_url) {
-      setState({ error: json.error ?? "No se pudo abrir el pago. Vuelve a intentarlo." });
+      setState({ error: json.error ?? t("Couldn't open the payment. Try again.") });
       return;
     }
     window.location.href = json.checkout_url;
@@ -41,7 +42,7 @@ export function SubscribeButton({
   return (
     <div className={className ?? "flex flex-col gap-2"}>
       <Button variant={variant} onClick={() => void subscribe()} loading={state.loading}>
-        {state.loading ? "Abriendo el pago…" : label}
+        {state.loading ? t("Opening the payment…") : label}
       </Button>
       <FormFeedback error={state.error} />
     </div>

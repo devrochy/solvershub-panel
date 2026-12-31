@@ -14,11 +14,11 @@ vi.mock("@/lib/api/server", () => ({
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
-  usePathname: () => "/mensajes",
+  usePathname: () => "/messages",
   useSearchParams: () => new URLSearchParams(),
 }));
 
-import MensajesPage from "@/app/(app)/mensajes/page";
+import MensajesPage from "@/app/(app)/messages/page";
 
 beforeEach(() => {
   apiFetch.mockReset();
@@ -38,13 +38,13 @@ describe("pantalla Mensajes (solo lectura)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Mensajes" })).toBeTruthy();
     const href = (nombre: RegExp) => screen.getByRole("link", { name: nombre }).getAttribute("href");
     // AGT-15: claves en palabras.
-    expect(href(/^Cobro nuevo$/)).toBe("/conexiones/meta/c1/plantillas");
-    expect(href(/^Cargo de suscripción generado$/)).toBe("/plantillas/eventos");
+    expect(href(/^Cobro nuevo$/)).toBe("/connections/meta/c1/templates");
+    expect(href(/^Cargo de suscripción generado$/)).toBe("/templates/events");
     expect(screen.queryByText("subscription.charge_created")).toBeNull();
     expect(screen.getAllByText("nombre del cliente").length).toBeGreaterThan(0);
     expect(screen.queryByRole("tab", { name: /\(0\)/ })).toBeNull();
-    expect(href(/^Confirmar cita$/)).toBe("/plantillas-opciones/confirmar_cita");
-    expect(href(/correo de confirmación/)).toBe("/habilidades/pack_calendar");
+    expect(href(/^Confirmar cita$/)).toBe("/option-templates/confirmar_cita");
+    expect(href(/correo de confirmación/)).toBe("/skills/pack_calendar");
   });
 
   it("no ofrece ninguna acción que escriba", async () => {

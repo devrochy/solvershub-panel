@@ -27,33 +27,33 @@ export function hrefDeDestino(destino: DestinoResumen | null | undefined): strin
   const p = destino.params ?? {};
   switch (destino.ruta) {
     case "conversaciones":
-      return "/conversaciones";
+      return "/conversations";
     case "escalaciones":
-      return conFiltros("/escalaciones", p, ["estado"]);
+      return conFiltros("/escalations", p, ["estado"]);
     case "costos":
-      return "/costos";
+      return "/costs";
     case "agente": {
       const ref = p.ref;
       if (!ref) return undefined;
-      const base = `/agentes/${encodeURIComponent(ref)}`;
+      const base = `/agents/${encodeURIComponent(ref)}`;
       return `${base}${(p.pestana && PESTANAS_DE_AGENTE[p.pestana]) || ""}`;
     }
     case "comercio.pedidos":
-      return conFiltros("/comercio/pedidos", p, ["estado", "pago"]);
+      return conFiltros("/commerce/orders", p, ["estado", "pago"]);
     case "calendario.citas":
-      return "/calendario";
+      return "/calendar";
     case "cobranza.pagos":
-      return "/cobranza/pagos";
+      return "/collections/payments";
     case "cobranza.carteras":
-      return "/cobranza/carteras";
+      return "/collections/portfolios";
     case "cobranza.promesas":
-      return conFiltros("/cobranza/promesas", p, ["estado"]);
+      return conFiltros("/collections/promises", p, ["estado"]);
     case "suscripciones":
-      return "/suscripciones";
+      return "/subscriptions";
     case "suscripciones.lista":
-      return conFiltros("/suscripciones/lista", p, ["estado"]);
+      return conFiltros("/subscriptions/list", p, ["estado"]);
     case "suscripciones.pagos":
-      return conFiltros("/suscripciones/pagos", p, ["vencidos"]);
+      return conFiltros("/subscriptions/payments", p, ["vencidos"]);
     case "leads":
       return "/leads";
     default:

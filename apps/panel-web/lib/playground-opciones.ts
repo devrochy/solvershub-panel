@@ -6,6 +6,7 @@
  */
 import type { PlaygroundMensaje } from "@/lib/api/types";
 import { CODIGO_BANDERA_APAGADA, type ErrorDeApi } from "@/lib/plantillas-opciones";
+import { t } from "@/lib/i18n";
 
 export type OpcionDelMensaje = { id: string; titulo: string };
 
@@ -58,59 +59,59 @@ export type AvisoDeToque = { tono: Tono; texto: string };
 export function avisoDeToque(outcome: string, mensajes: number): AvisoDeToque | null {
   switch (outcome) {
     case "ok":
-      return mensajes > 0 ? null : { tono: "info", texto: "La acción se ejecutó, pero la plantilla no tiene una respuesta para mostrar." };
+      return mensajes > 0 ? null : { tono: "info", texto: t("The action ran, but the template has no reply to show.") };
     case "confirm_requested":
-      return mensajes > 0 ? null : { tono: "info", texto: "Se pidió confirmar la acción." };
+      return mensajes > 0 ? null : { tono: "info", texto: t("Confirmation of the action was requested.") };
     case "tool_error":
-      return { tono: "danger", texto: "La acción falló al ejecutarse. El cliente de prueba recibe el mensaje de error de la plantilla; la causa está en el registro de auditoría." };
+      return { tono: "danger", texto: t("The action failed to run. The test customer gets the template's error message; the cause is in the audit log.") };
     case "denied":
-      return { tono: "warning", texto: "El agente no tiene permiso para ejecutar esa acción: revisa que la habilidad esté habilitada y con binding en Configuración → Habilidades." };
+      return { tono: "warning", texto: t("The agent isn't allowed to run that action: check that the skill is enabled and has a binding in Settings → Skills.") };
     case "args_drift":
-      return { tono: "warning", texto: "Los datos cambiaron desde que se envió el mensaje, así que la acción no se ejecutó. Envía la plantilla de nuevo." };
+      return { tono: "warning", texto: t("The data changed since the message was sent, so the action didn't run. Send the template again.") };
     case "cancelled":
-      return { tono: "info", texto: "Cancelaste la acción: no se ejecutó nada." };
+      return { tono: "info", texto: t("You canceled the action: nothing ran.") };
     case "expired":
-      return { tono: "warning", texto: "Esa opción ya venció. Envía la plantilla de nuevo para volver a probar." };
+      return { tono: "warning", texto: t("That option has expired. Send the template again to retry the test.") };
     case "retired":
-      return { tono: "warning", texto: "La plantilla se retiró y ya no ejecuta acciones. Publícala de nuevo." };
+      return { tono: "warning", texto: t("The template was retired and no longer runs actions. Publish it again.") };
     case "duplicate":
-      return { tono: "info", texto: "Esa opción ya se usó (cada envío ejecuta una sola vez). Envía la plantilla de nuevo para volver a probar." };
+      return { tono: "info", texto: t("That option was already used (each send runs only once). Send the template again to retry the test.") };
     case "in_progress":
-      return { tono: "info", texto: "La acción todavía se está ejecutando. Espera unos segundos y revisa el chat." };
+      return { tono: "info", texto: t("The action is still running. Wait a few seconds and check the chat.") };
     case "unconfirmed":
-      return { tono: "warning", texto: "Falta confirmar la acción: toca «Confirmar» en el mensaje de confirmación." };
+      return { tono: "warning", texto: t("The action still needs confirmation: tap “Confirm” in the confirmation message.") };
     case "bad_signature":
     case "unknown_send":
     case "foreign_conversation":
-      return { tono: "warning", texto: "El botón se descartó: no corresponde a esta conversación o fue modificado. No se ejecutó nada." };
+      return { tono: "warning", texto: t("The button was discarded: it doesn't belong to this conversation or was modified. Nothing ran.") };
     default:
-      return { tono: "danger", texto: "No se pudo atender el toque. Inténtalo de nuevo; si sigue igual, revisa el registro del servidor." };
+      return { tono: "danger", texto: t("Couldn't handle the tap. Try again; if it keeps happening, check the server log.") };
   }
 }
 
 /** Texto claro de un fallo de `/options` o `/tap` (404, 403, 409, 422 y 5xx de la API), con qué hacer después. */
 export function mensajeDeErrorPlayground(e: Pick<ErrorDeApi, "status" | "code" | "mensaje">): string {
   if (e.status === 404 && e.code === CODIGO_BANDERA_APAGADA) {
-    return "Las plantillas con opciones no están activadas en este negocio, así que no se pueden enviar ni tocar. Las activa un master desde Tenants → Acciones.";
+    return t("Templates with options aren't enabled in this business, so they can't be sent or tapped. A master enables them from Tenants → Actions.");
   }
-  if (e.status === 401) return "Tu sesión venció. Vuelve a entrar.";
-  if (e.status === 403) return "Solo el propietario o un master con permiso de escritura en Conexiones puede probar plantillas con opciones.";
+  if (e.status === 401) return t("Your session expired. Sign in again.");
+  if (e.status === 403) return t("Only the owner or a master with write permission on Connections can test templates with options.");
   switch (e.code) {
     case "not_found":
-      return "La plantilla ya no existe. Actualiza la lista y elige otra.";
+      return t("The template no longer exists. Refresh the list and choose another.");
     case "no_publicada":
-      return "Publica la plantilla antes de probarla: solo se envía la versión publicada.";
+      return t("Publish the template before testing it: only the published version is sent.");
     case "pausada":
-      return "El asistente está en pausa y no envía mensajes. Reactívalo y vuelve a intentar.";
+      return t("The assistant is paused and doesn't send messages. Resume it and try again.");
     case "contexto_incompleto":
-      return "Faltan datos del cliente de prueba para armar el mensaje (por ejemplo su nombre).";
+      return t("Test customer details are missing to build the message (for example their name).");
     case "payload_invalido":
-      return "Ese botón no es de una plantilla con opciones.";
+      return t("That button isn't from a template with options.");
     case "conversacion_no_encontrada":
-      return "No existe la conversación de prueba. Reinicia la prueba y envía la plantilla de nuevo.";
+      return t("The test conversation doesn't exist. Restart the test and send the template again.");
     case "invalid_connection":
-      return "La conexión elegida no sirve para probar. Elige otra.";
+      return t("The chosen connection can't be used for testing. Choose another.");
     default:
-      return e.status >= 500 || e.status === 0 ? "No se pudo completar la prueba. Inténtalo de nuevo en unos minutos." : e.mensaje;
+      return e.status >= 500 || e.status === 0 ? t("Couldn't complete the test. Try again in a few minutes.") : e.mensaje;
   }
 }

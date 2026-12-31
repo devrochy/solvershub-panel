@@ -9,6 +9,7 @@ import { useShell } from "@/components/shell/shell-context";
 import { Button } from "@/components/ui/button";
 import { RUTA_MEJORAR_PLAN, avisoDePlanFree } from "@/lib/plan-limite";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Recordatorio de plan Free (HU-BILL-15): vive en todas las pantallas del panel mientras el
@@ -63,7 +64,7 @@ export function AvisoPlanFree() {
       </div>
       <button
         type="button"
-        aria-label="Cerrar el aviso de plan"
+        aria-label={t("Close the plan notice")}
         className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-md text-text-soft transition-colors hover:bg-hover hover:text-headline focus-visible:outline-2 focus-visible:outline-focus"
         onClick={shell.cerrarAvisoPlan}
       >

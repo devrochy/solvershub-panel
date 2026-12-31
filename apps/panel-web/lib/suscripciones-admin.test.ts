@@ -63,7 +63,7 @@ describe("filtros de las listas (SPEC-35)", () => {
 
   it("conserva los filtros al paginar", () => {
     const qs = consultaSuscripciones({ estado: "activa", page: "3" });
-    expect(enlaceDePagina("/suscripciones/lista", qs, 4)).toBe("/suscripciones/lista?estado=activa&page=4");
+    expect(enlaceDePagina("/subscriptions/list", qs, 4)).toBe("/subscriptions/list?estado=activa&page=4");
     expect(conQuery(new URLSearchParams())).toBe("");
     expect(conQuery(new URLSearchParams({ a: "1" }))).toBe("?a=1");
   });

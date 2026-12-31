@@ -5,12 +5,11 @@ import { TarjetaDesplegable } from "@/components/domain/agentes/tarjeta-desplega
 import type { AgentPosibles } from "@/lib/api/types";
 import {
   accionesDeDatos,
-  DESCRIPCION_DE_DATOS,
-  DESCRIPCION_DE_ESPECIALIDAD,
   estadoDeAccion,
   estadosDelBorrador,
-  TITULO_DE_DATOS,
+  TEXTOS,
 } from "@/lib/habilidades-con-acciones";
+import { t } from "@/lib/i18n";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 
 const ENLACE = "self-start text-sm text-link underline underline-offset-2";
@@ -36,42 +35,38 @@ export function HabilidadesFijas({
   const { specialty, customer_data: operaciones } = posibles;
   const enBorrador = estadosDelBorrador(contenido);
   const conEstado = (tools: string[]) => tools.map((tool) => ({ tool, estado: estadoDeAccion(tool, enBorrador, porSuperpoder) }));
-  const deLaEspecialidad = new Set(specialty?.tools.map((t) => t.name));
-  const deDatos = accionesDeDatos(Object.keys(enBorrador)).filter((t) => !deLaEspecialidad.has(t));
+  const deLaEspecialidad = new Set(specialty?.tools.map((a) => a.name));
+  const deDatos = accionesDeDatos(Object.keys(enBorrador)).filter((a) => !deLaEspecialidad.has(a));
   if (!specialty && operaciones.length === 0 && deDatos.length === 0) return null;
   return (
-    <ul aria-label="Habilidades de su tipo" className="flex flex-col gap-3">
+    <ul aria-label={t("Skills for its type")} className="flex flex-col gap-3">
       {specialty && (
-        <TarjetaDesplegable titulo={specialty.name} descripcion={DESCRIPCION_DE_ESPECIALIDAD} etiqueta="Siempre activa">
+        <TarjetaDesplegable titulo={specialty.name} descripcion={TEXTOS.descripcionDeEspecialidad} etiqueta={t("Always active")}>
           {contenido ? (
-            <ListaDeAcciones titulo={`Acciones de ${specialty.name}`} acciones={conEstado(specialty.tools.map((t) => t.name))} />
+            <ListaDeAcciones titulo={t("Actions: {habilidad}", { habilidad: specialty.name })} acciones={conEstado(specialty.tools.map((a) => a.name))} />
           ) : (
-            <p className="text-sm text-text-soft">No pudimos leer las acciones del agente. Recarga la página.</p>
+            <p className="text-sm text-text-soft">{t("We couldn't read the agent's actions. Reload the page.")}</p>
           )}
           {puedeEditar && (
-            <Link className={ENLACE} href={rutaDePersonalizar(agenteId, { paso: "habilidades" })}>
-              Ajustar acciones
-            </Link>
+            <Link className={ENLACE} href={rutaDePersonalizar(agenteId, { paso: "habilidades" })}>{t("Adjust actions")}</Link>
           )}
         </TarjetaDesplegable>
       )}
       {(operaciones.length > 0 || deDatos.length > 0) && (
-        <TarjetaDesplegable titulo={TITULO_DE_DATOS} descripcion={DESCRIPCION_DE_DATOS} etiqueta="Siempre activa">
+        <TarjetaDesplegable titulo={TEXTOS.tituloDeDatos} descripcion={TEXTOS.descripcionDeDatos} etiqueta={t("Always active")}>
           {operaciones.length > 0 && (
             <dl className="flex flex-col gap-2 text-sm">
               {operaciones.map((o) => (
                 <div key={o.id}>
                   <dt className="font-medium text-headline">{o.label}</dt>
-                  <dd className="text-text-soft">Puede pedir: {o.fields.map((f) => f.label).join(", ")}</dd>
+                  <dd className="text-text-soft">{t("Can ask for: {datos}", { datos: o.fields.map((f) => f.label).join(", ") })}</dd>
                 </div>
               ))}
             </dl>
           )}
-          <ListaDeAcciones titulo="Acciones de Datos del cliente" acciones={conEstado(deDatos)} />
+          <ListaDeAcciones titulo={t("Actions: {habilidad}", { habilidad: TEXTOS.tituloDeDatos })} acciones={conEstado(deDatos)} />
           {puedeEditar && operaciones.length > 0 && (
-            <Link className={ENLACE} href={rutaDePersonalizar(agenteId, { paso: "datos-cliente" })}>
-              Elegir qué datos pide
-            </Link>
+            <Link className={ENLACE} href={rutaDePersonalizar(agenteId, { paso: "datos-cliente" })}>{t("Choose which details it asks for")}</Link>
           )}
         </TarjetaDesplegable>
       )}

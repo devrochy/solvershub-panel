@@ -16,8 +16,8 @@ describe("TeEsperan", () => {
     const { container } = render(<TeEsperan escalaciones={escalaciones.items} total={2} ahora={AHORA} />);
     expect(screen.getByRole("heading", { level: 2, name: /Te esperan/ })).toBeTruthy();
     const enlace = screen.getByRole("link", { name: /Ana Prueba/ });
-    expect(enlace.getAttribute("href")).toContain("/conversaciones?c=");
-    expect(screen.getByRole("link", { name: "Ver todas" }).getAttribute("href")).toBe("/escalaciones?estado=pendiente");
+    expect(enlace.getAttribute("href")).toContain("/conversations?c=");
+    expect(screen.getByRole("link", { name: "Ver todas" }).getAttribute("href")).toBe("/escalations?estado=pendiente");
     expect(screen.getByText("2 personas")).toBeTruthy();
     expect(await violacionesGraves(container)).toEqual([]);
   });

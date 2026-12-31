@@ -19,6 +19,7 @@ import type { EstadoModulo } from "@/lib/shell/modulos";
 import { DEFAULT_THEME, type ThemeName } from "@/lib/theme";
 import { cookieModoSidebar, type ModoSidebar } from "@/lib/shell/preferencias";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 // Ancho desde el que el modo `auto` se ve expandido (xl de Tailwind, SPEC-29 §3).
 const ANCHO_EXPANDIDA = "(min-width: 1280px)";
@@ -57,7 +58,7 @@ function NavRow({
   const base = "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors";
   const bloqueado = estado === "plan" || estado === "pack";
   const motivo =
-    estado === "plan" ? "Mejora tu plan para usar este módulo" : estado === "pack" ? "Módulo apagado" : null;
+    estado === "plan" ? t("Upgrade your plan to use this module") : estado === "pack" ? t("Module off") : null;
 
   if (!item.ready) {
     return (
@@ -91,8 +92,8 @@ function NavRow({
           Plan
         </Badge>
       )}
-      {estado === "pack" && <Lock className="h-3.5 w-3.5 shrink-0" aria-label="Módulo apagado" />}
-      {item.legacy && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-text-soft" aria-label="Abre el panel clásico" />}
+      {estado === "pack" && <Lock className="h-3.5 w-3.5 shrink-0" aria-label={t("Module off")} />}
+      {item.legacy && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-text-soft" aria-label={t("Opens the classic panel")} />}
     </Link>
   );
 }
@@ -107,9 +108,9 @@ function IconoDeRiel({ item, active, estado }: { item: NavItem; active: boolean;
   const bloqueado = estado === "plan" || estado === "pack";
   const nombre =
     estado === "plan"
-      ? `${item.label} (mejora tu plan)`
+      ? t("{label} (upgrade your plan)", { label: item.label })
       : estado === "pack"
-        ? `${item.label} (módulo apagado)`
+        ? t("{label} (module off)", { label: item.label })
         : item.label;
   return (
     <Tooltip label={nombre} side="right" focusable={false}>
@@ -283,8 +284,8 @@ export function Sidebar({
               type="button"
               onClick={alternar}
               aria-expanded={expandidaAhora}
-              aria-label="Plegar menú"
-              title="Plegar menú ([)"
+              aria-label={t("Collapse menu")}
+              title={t("Collapse menu ([)")}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-soft transition-colors hover:bg-hover hover:text-headline"
             >
               <PanelLeftClose className="h-4 w-4" aria-hidden />
@@ -292,7 +293,7 @@ export function Sidebar({
           )}
         </div>
 
-        <nav aria-label="Secciones del panel" className="flex flex-1 flex-col gap-1.5 overflow-y-auto">
+        <nav aria-label={t("Panel sections")} className="flex flex-1 flex-col gap-1.5 overflow-y-auto">
           {visibleByGroup.map(({ group, visible }) => {
             const open = abiertosEfectivos.includes(group.id);
             const esActiva = group.id === grupoActivo;
@@ -337,20 +338,20 @@ export function Sidebar({
       {/* Plegada: barra de íconos. */}
       {!esMovil && (
         <div className={cn("min-h-0 flex-1 flex-col items-center", verPlegada)}>
-          <Link href="/dashboard" aria-label="SolversHub, ir al Resumen" className="mb-2 flex h-10 w-10 items-center justify-center">
+          <Link href="/dashboard" aria-label={t("SolversHub, go to Overview")} className="mb-2 flex h-10 w-10 items-center justify-center">
             <Marca pieza="isotipo" className="h-8 w-8" />
           </Link>
           <button
             type="button"
             onClick={alternar}
             aria-expanded={expandidaAhora}
-            aria-label="Expandir menú"
-            title="Expandir menú ([)"
+            aria-label={t("Expand menu")}
+            title={t("Expand menu ([)")}
             className="mb-3 flex h-9 w-9 items-center justify-center rounded-md text-text-soft transition-colors hover:bg-hover hover:text-headline"
           >
             <PanelLeftOpen className="h-4 w-4" aria-hidden />
           </button>
-          <nav aria-label="Secciones del panel" className="flex flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto">
+          <nav aria-label={t("Panel sections")} className="flex flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto">
             {visibleByGroup.map(({ group, visible }, i) => (
               <div key={group.id} className="flex flex-col items-center gap-1">
                 {i > 0 && <span aria-hidden className="my-1 h-px w-8 bg-border-soft" />}

@@ -17,13 +17,14 @@ import { creditosEnPalabras, NIVELES_IA, type NivelIa } from "@/lib/nivel-ia";
 import { FRASES_DE_PRUEBA, type TipoDeNegocio } from "@/lib/onboarding";
 
 import type { PreguntaDeLaLista } from "./pregunta-del-recorrido";
+import { t, tr } from "@/lib/i18n";
 
 /** La línea de «Opciones avanzadas» de la estación 5 (dueño, 2026-11-27 y 2026-12-22): el horario, que antes iba en Habilidades, y el nivel de IA. */
-export const AVANZADAS_DE_REVISAR = "Horario y nivel de IA con que responde.";
+export const AVANZADAS_DE_REVISAR = () => t("Business hours and the AI level it replies with.");
 
 /** «Escribe aquí para probar a Laura»: el aviso del celular en la última prueba (tablero `E5S`). */
 export function avisoDeLaPrueba(nombre: string): string {
-  return `Escribe aquí para probar a ${nombre}`;
+  return t("Write here to test {nombre}", { nombre });
 }
 
 /** Las frases de la última prueba: lo cargado en «Datos para probar» primero y después las del tipo, sin repetir. */
@@ -63,24 +64,23 @@ export function LineaDelNivelDeIa({
     incluyeAvanzado === null
       ? null
       : incluyeAvanzado
-        ? "Tu plan incluye Estándar y Avanzado."
-        : "Tu plan incluye Estándar. Avanzado viene en Premium y Empresarial.";
+        ? t("Your plan includes Standard and Advanced.")
+        : t("Your plan includes Standard. Advanced comes with Premium and Enterprise.");
   return (
     <section aria-labelledby={idTitulo} className="flex flex-col gap-1">
       <h3 id={idTitulo} className="font-display text-base font-semibold text-headline">
-        Nivel de IA
+        {t("AI level")}
       </h3>
       <p className="text-sm text-body">
-        Responde con el nivel <span className="font-medium text-headline">{actual.label}</span> ·{" "}
-        {creditosEnPalabras(actual.value)}.{" "}
+        {tr("Replies with the <0>{label}</0> level · {creditosEnPalabras}.", { label: actual.label, creditosEnPalabras: creditosEnPalabras(actual.value) }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}{" "}
         {onCambiar ? (
-          <BotonDeAjuste onClick={onCambiar}>Cambiar</BotonDeAjuste>
+          <BotonDeAjuste onClick={onCambiar}>{t("Change")}</BotonDeAjuste>
         ) : hrefCambiar ? (
           <Link href={hrefCambiar} className="font-medium text-link underline-offset-2 hover:underline">
-            Cambiar
+            {t("Change")}
           </Link>
         ) : (
-          "Lo cambias después en la ficha del agente, en Consumo."
+          t("You can change it later on the agent's profile, under Usage.")
         )}
       </p>
       {delPlan && <p className="text-sm text-text-soft">{delPlan}</p>}
@@ -156,23 +156,23 @@ export function preguntasDeRevisar({
 }): PreguntaDeLaLista[] {
   const deLaRevision: PreguntaDeLaLista = {
     id: "revision",
-    titulo: "¿Todo quedó como querías?",
-    ayuda: "Esto es lo que configuraste. Cambia cualquier estación sin perder lo demás.",
+    titulo: t("Is everything the way you wanted?"),
+    ayuda: t("This is what you set up. Change any stop without losing the rest."),
     respuesta:
-      pendientes > 0 ? `Revisado · ${pendientes} ${pendientes === 1 ? "cosa" : "cosas"} por configurar después` : "Revisado",
+      pendientes > 0 ? (pendientes === 1 ? t("Reviewed · {pendientes} thing to set up later", { pendientes }) : t("Reviewed · {pendientes} things to set up later", { pendientes })) : t("Reviewed"),
     contenido: revision,
   };
 
   const deLaPrueba: PreguntaDeLaLista = {
     id: "prueba",
-    titulo: "Hazle una última prueba",
-    ayuda: "Escríbele en el celular de vista previa como lo haría un cliente. Te responde ahí mismo.",
+    titulo: t("Give it one last test"),
+    ayuda: t("Write to it on the preview phone as a customer would. It replies right there."),
     respuesta:
       prueba.mensajes > 0
-        ? `${prueba.mensajes} ${prueba.mensajes === 1 ? "mensaje" : "mensajes"} de prueba`
+        ? (prueba.mensajes === 1 ? t("{mensajes} test message", { mensajes: prueba.mensajes }) : t("{mensajes} test messages", { mensajes: prueba.mensajes }))
         : prueba.probado
-          ? "Ya le escribiste"
-          : "Sin probar",
+          ? t("You've already written to it")
+          : t("Not tested"),
     puedeContinuar: !prueba.exigida || prueba.probado,
     contenido: prueba.contenido,
   };
@@ -181,17 +181,17 @@ export function preguntasDeRevisar({
   if (canales.tipo === "informativa") {
     deLosCanales = {
       id: "canales",
-      titulo: `¿Dónde atiende ${nombre}?`,
-      ayuda: "Al terminar, queda atendiendo en tu chat de pruebas. Los demás canales los sumas después.",
-      respuesta: "Chat web",
+      titulo: t("Where does {nombre} serve?", { nombre }),
+      ayuda: t("When you finish, it stays serving in your test chat. You add other channels later."),
+      respuesta: t("Web chat"),
       contenido: (
-        <ul className="flex flex-col gap-2" aria-label="Canales">
+        <ul className="flex flex-col gap-2" aria-label={t("Channels")}>
           <FilaDeCanal
-            titulo="Chat web"
-            descripcion="Tu chat de pruebas: solo tú lo ves, cerrado al público."
-            control={<span className="shrink-0 text-sm font-medium text-status-success-fg">Encendido</span>}
+            titulo={t("Web chat")}
+            descripcion={t("Your test chat: only you see it, closed to the public.")}
+            control={<span className="shrink-0 text-sm font-medium text-status-success-fg">{t("On||encendido")}</span>}
           />
-          <FilaDeCanal titulo="WhatsApp" descripcion="Lo conectas después de terminar, en Conexiones." />
+          <FilaDeCanal titulo="WhatsApp" descripcion={t("You connect it after finishing, in Connections.")} />
         </ul>
       ),
     };
@@ -204,26 +204,26 @@ export function preguntasDeRevisar({
     const ofrecerChatWeb = !!encenderChatWeb && !personal && !destinosError && !destinos.some((d) => d.channel === "web");
     deLosCanales = {
       id: "canales",
-      titulo: `¿Dónde atiende ${nombre}?`,
-      ayuda: "Al publicar, queda activo en los canales encendidos. Puedes sumar más después.",
-      respuesta: elegidosVisibles.length > 0 ? elegidosVisibles.join(" y ") : "Ningún canal",
+      titulo: t("Where does {nombre} serve?", { nombre }),
+      ayuda: t("When you publish, it's active on the channels that are on. You can add more later."),
+      respuesta: elegidosVisibles.length > 0 ? elegidosVisibles.join(" y ") : t("No channel"),
       puedeContinuar: elegidas.length > 0,
       contenido: (
         <div className="flex flex-col gap-2">
           {sinRestringida && !destinosError && (
             <div role="status" className="flex flex-col gap-1 rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-              <p>{TEXTO_SIN_CONEXION_RESTRINGIDA}</p>
-              <Link href="/conexiones" className="font-medium underline underline-offset-2">
-                Ir a Conexiones
+              <p>{TEXTO_SIN_CONEXION_RESTRINGIDA()}</p>
+              <Link href="/connections" className="font-medium underline underline-offset-2">
+                {t("Go to Connections")}
               </Link>
             </div>
           )}
           {destinosError && (
             <p role="alert" className="text-sm text-status-danger-fg">
-              No se pudieron cargar las conexiones: {destinosError}
+              {t("Couldn't load the connections: {destinosError}", { destinosError })}
             </p>
           )}
-          <ul className="flex flex-col gap-2" aria-label="Canales">
+          <ul className="flex flex-col gap-2" aria-label={t("Channels")}>
             {destinos.map((d) => {
               const titulo = nombreDeLaConexion(d);
               const motivo = motivoNoElegible(d, personal);
@@ -245,17 +245,17 @@ export function preguntasDeRevisar({
                         )}
                       </>
                     ) : d.covers_skills && d.channel === "web" && necesitaSaberQuienEscribe ? (
-                      "Por aquí no sabe quién escribe: responde dudas, pero no da saldos. Para cobrar, usa WhatsApp."
+                      t("Here it doesn't know who's writing: it answers questions but doesn't give balances. For collections, use WhatsApp.")
                     ) : d.covers_skills ? (
                       d.label ? (
                         canalLabel(d.channel)
                       ) : personal ? (
-                        "Solo tú le escribes por aquí."
+                        t("Only you write to it here.")
                       ) : (
-                        "Tus clientes le escriben por aquí."
+                        t("Your customers write to it here.")
                       )
                     ) : (
-                      `Le faltan habilidades: ${d.missing_skills.map(habilidadLabel).join(", ")}.`
+                      t("Missing skills: {missing_skills}.", { missing_skills: d.missing_skills.map(habilidadLabel).join(", ") })
                     )
                   }
                   control={
@@ -263,7 +263,7 @@ export function preguntasDeRevisar({
                       checked={elegidas.includes(d.connection_id)}
                       disabled={!destinoElegible(d, personal)}
                       onCheckedChange={(activo) => alternar(d.connection_id, activo)}
-                      aria-label={`Atiende en ${titulo}`}
+                      aria-label={t("Serves on {titulo}", { titulo })}
                     />
                   }
                 />
@@ -271,11 +271,11 @@ export function preguntasDeRevisar({
             })}
             {ofrecerChatWeb && (
               <FilaDeCanal
-                titulo="Chat web"
-                descripcion="Aún no está encendido. Queda cerrado al público hasta que le pongas dominios."
+                titulo={t("Web chat")}
+                descripcion={t("It isn't on yet. It stays closed to the public until you add domains.")}
                 control={
                   <Button type="button" size="sm" variant="outline" onClick={encenderChatWeb} disabled={encendiendoChatWeb}>
-                    Encender chat web
+                    {t("Turn on web chat")}
                   </Button>
                 }
               />
@@ -283,17 +283,17 @@ export function preguntasDeRevisar({
             {!conWhatsApp && (
               <FilaDeCanal
                 titulo="WhatsApp"
-                descripcion="Aún no hay un número conectado."
+                descripcion={t("There's no number connected yet.")}
                 control={
-                  <Link href="/conexiones" className="shrink-0 text-sm font-medium text-link underline-offset-2 hover:underline">
-                    Conectar en Conexiones
+                  <Link href="/connections" className="shrink-0 text-sm font-medium text-link underline-offset-2 hover:underline">
+                    {t("Connect in Connections")}
                   </Link>
                 }
               />
             )}
           </ul>
           {destinos.length === 0 && !destinosError && !ofrecerChatWeb && (
-            <p className="text-sm text-body">Conecta un canal en Conexiones y vuelve aquí para publicar.</p>
+            <p className="text-sm text-body">{t("Connect a channel in Connections and come back here to publish.")}</p>
           )}
           {error && (
             <p role="alert" className="text-sm text-status-danger-fg">

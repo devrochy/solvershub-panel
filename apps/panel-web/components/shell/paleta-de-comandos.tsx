@@ -25,6 +25,7 @@ import {
   type TipoAccion,
 } from "@/lib/shell/paleta";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 const ICONO_ACCION: Record<TipoAccion, LucideIcon> = {
   "pausar-asistente": Pause,
@@ -91,7 +92,7 @@ export function PaletaDeComandos({
     const control = new AbortController();
     const temporizador = window.setTimeout(async () => {
       try {
-        const res = await fetch(`/api/buscar?q=${encodeURIComponent(q)}`, { signal: control.signal });
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: control.signal });
         const json = (await res.json().catch(() => ({}))) as { resultados?: SeccionBusqueda[] };
         setBusqueda({ q, estado: res.ok ? "listo" : "error", secciones: res.ok ? (json.resultados ?? []) : [] });
       } catch {
@@ -149,8 +150,8 @@ export function PaletaDeComandos({
             "overflow-hidden rounded-lg border border-border bg-surface shadow-elev-3 focus:outline-none",
           )}
         >
-          <DialogPrimitive.Title className="sr-only">Paleta de comandos</DialogPrimitive.Title>
-          <Command shouldFilter={false} loop label="Paleta de comandos" value={activo} onValueChange={setActivo}>
+          <DialogPrimitive.Title className="sr-only">{t("Command palette")}</DialogPrimitive.Title>
+          <Command shouldFilter={false} loop label={t("Command palette")} value={activo} onValueChange={setActivo}>
             {/* El foco se marca con una línea bajo la fila y no con el contorno del campo, que
                 montaba un recuadro sobre el borde del diálogo. */}
             <div className="flex items-center gap-3 border-b border-border-soft px-4 focus-within:shadow-[inset_0_-2px_0_var(--color-focus)]">
@@ -163,7 +164,7 @@ export function PaletaDeComandos({
                 ref={entrada}
                 value={consulta}
                 onValueChange={setConsulta}
-                placeholder="Busca una sección, una acción o un cliente"
+                placeholder={t("Search for a section, an action, or a customer")}
                 className="h-12 min-w-0 flex-1 bg-transparent text-sh-body text-headline placeholder:text-text-soft focus-visible:outline-none!"
               />
               <Kbd keys={["Esc"]} className="hidden sm:inline-flex" />
@@ -171,19 +172,19 @@ export function PaletaDeComandos({
 
             <Command.List
               ref={lista}
-              aria-label="Resultados"
+              aria-label={t("Results")}
               className="max-h-[min(60vh,420px)] overflow-y-auto overscroll-contain p-2"
             >
               {!buscando && (
                 <Command.Empty className="px-3 py-8 text-center text-sh-dense text-body">
                   {actual?.estado === "error"
-                    ? "No se pudo buscar en los registros. Revisa tu conexión e inténtalo de nuevo."
-                    : `Nada coincide con «${q}». Prueba con otra palabra o con el nombre del cliente.`}
+                    ? t("Couldn't search the records. Check your connection and try again.")
+                    : t("Nothing matches “{q}”. Try another word or the customer's name.", { q })}
                 </Command.Empty>
               )}
 
               {seccionesVisibles.length > 0 && (
-                <Grupo titulo="Ir a">
+                <Grupo titulo={t("Go to")}>
                   {seccionesVisibles.map((s) => (
                     <Elemento key={s.id} valor={s.id} icono={s.icon} onSelect={() => onIr(s.href)}>
                       <span className="text-text-soft">{s.grupo} › </span>
@@ -194,7 +195,7 @@ export function PaletaDeComandos({
               )}
 
               {acciones.length > 0 && (
-                <Grupo titulo="Acciones">
+                <Grupo titulo={t("Actions")}>
                   {acciones.map((a) => (
                     <Elemento key={a.id} valor={`accion:${a.id}`} icono={ICONO_ACCION[a.id]} onSelect={() => onAccion(a.id)}>
                       <span className="text-headline">{a.label}</span>
@@ -220,21 +221,21 @@ export function PaletaDeComandos({
             </Command.List>
 
             {/* Fuera de la lista: un `listbox` solo puede contener opciones y grupos. */}
-            {buscando && <p className="px-5 pb-3 text-sh-dense text-text-soft">Buscando en los registros…</p>}
+            {buscando && <p className="px-5 pb-3 text-sh-dense text-text-soft">{t("Searching records…")}</p>}
 
             <p aria-live="polite" className="sr-only">
-              {q ? (buscando ? `${total} resultados, buscando más en los registros` : `${total} resultados`) : ""}
+              {q ? (buscando ? t("{total} results, searching for more in the records", { total }) : t("{total} results", { total })) : ""}
             </p>
 
             <div className="hidden items-center gap-4 border-t border-border-soft px-4 py-2 text-sh-caption text-text-soft sm:flex">
               <span className="flex items-center gap-1.5">
-                <Kbd keys={["↑", "↓"]} /> moverse
+                <Kbd keys={["↑", "↓"]} /> {t("move")}
               </span>
               <span className="flex items-center gap-1.5">
-                <Kbd keys={["Enter"]} /> abrir
+                <Kbd keys={["Enter"]} /> {t("open")}
               </span>
               <span className="flex items-center gap-1.5">
-                <Kbd keys={["Esc"]} /> cerrar
+                <Kbd keys={["Esc"]} /> {t("close")}
               </span>
             </div>
           </Command>

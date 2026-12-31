@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { AgentIcon } from "@/components/domain/agent-icon";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLinkItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { t } from "@/lib/i18n";
 
 export type AgenteDelSelector = { ref: string; key: string; name: string; published: boolean };
 
@@ -17,17 +18,17 @@ export function SelectorDeAgentes({ agentes, actual }: { agentes: AgenteDelSelec
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" aria-label="Cambiar de agente" title="Cambiar de agente">
+        <Button type="button" variant="ghost" size="icon" aria-label={t("Switch agent")} title={t("Switch agent")}>
           <ChevronDown className="size-4" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         {agentes.map((a) => (
-          <DropdownMenuLinkItem key={a.ref} href={`/agentes/${a.ref}`} current={a.ref === actual}>
+          <DropdownMenuLinkItem key={a.ref} href={`/agents/${a.ref}`} current={a.ref === actual}>
             <span className="flex items-center gap-2">
               <AgentIcon agentKey={a.key} name={a.name} />
               {a.name}
-              {!a.published && <span className="text-xs text-text-soft">· borrador</span>}
+              {!a.published && <span className="text-xs text-text-soft">{`· ${t("draft")}`}</span>}
             </span>
           </DropdownMenuLinkItem>
         ))}

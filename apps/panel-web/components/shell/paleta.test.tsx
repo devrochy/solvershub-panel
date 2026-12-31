@@ -89,7 +89,7 @@ describe("paleta de comandos (HU-DS-05)", () => {
     expect(opcion.textContent).toBe("Cobranza › Promesas");
     expect(opcion.getAttribute("aria-selected")).toBe("true");
     pulsar("Enter", {}, entrada);
-    expect(push).toHaveBeenCalledWith("/cobranza/promesas");
+    expect(push).toHaveBeenCalledWith("/collections/promises");
     await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(antes));
   });
@@ -135,9 +135,9 @@ describe("paleta de comandos (HU-DS-05)", () => {
     expect(screen.getByText("Buscando en los registros…")).toBeTruthy();
     const grupo = await screen.findByRole("group", { name: "Clientes de cobranza" }, { timeout: 2000 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/buscar?q=Ana");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/search?q=Ana");
     fireEvent.click(within(grupo).getByRole("option", { name: /Ana Pérez/ }));
-    expect(push).toHaveBeenCalledWith("/cobranza/clientes/k1");
+    expect(push).toHaveBeenCalledWith("/collections/customers/k1");
   });
 
   it("si la búsqueda falla lo dice y sigue mostrando las secciones", async () => {
@@ -161,8 +161,8 @@ describe("paleta de comandos (HU-DS-05)", () => {
     expect(within(dialogo).getByText(/no saldrá nada automático a tus clientes/)).toBeTruthy();
     fireEvent.click(within(dialogo).getByRole("button", { name: "Pausar asistente" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    const [url, init] = fetchMock.mock.calls.find(([u]) => u === "/api/settings/asistente") as [string, RequestInit];
-    expect(url).toBe("/api/settings/asistente");
+    const [url, init] = fetchMock.mock.calls.find(([u]) => u === "/api/settings/assistant") as [string, RequestInit];
+    expect(url).toBe("/api/settings/assistant");
     expect(JSON.parse(init.body as string)).toEqual({ pausado: true });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });

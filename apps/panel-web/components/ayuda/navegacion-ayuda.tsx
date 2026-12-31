@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { hrefDeAyuda, seccionesDeIndice, type EntradaDeIndice } from "@/lib/ayuda/paginas";
+import { t } from "@/lib/i18n";
 
 /**
  * Menú de la Wiki: solo lista las páginas del índice que recibe, que el servidor ya filtró por el
@@ -11,11 +12,11 @@ export function NavegacionAyuda({ entradas, slugActual }: { entradas: EntradaDeI
   const secciones = seccionesDeIndice(entradas);
   const portada = entradas.find((e) => e.slug === "");
   return (
-    <nav aria-label="Contenido de la Wiki" className="text-sm">
+    <nav aria-label={t("Wiki contents")} className="text-sm">
       <ul className="flex flex-col gap-1">
         {portada && (
           <li>
-            <EnlaceDeAyuda entrada={portada} actual={slugActual === ""} etiqueta="Inicio de la Wiki" />
+            <EnlaceDeAyuda entrada={portada} actual={slugActual === ""} etiqueta={t("Wiki home")} />
           </li>
         )}
         {secciones.map((seccion) => {

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 import { PasoDatos } from "@/components/domain/agentes/paso-datos";
 import { PasoLoCargado } from "@/components/domain/agentes/paso-lo-cargado";
-import { ImportarCatalogoDialog } from "@/app/(app)/comercio/productos/_components/importar-catalogo-dialog";
+import { ImportarCatalogoDialog } from "@/app/(app)/commerce/products/_components/importar-catalogo-dialog";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { CotizacionFotos, MapeoPropuesto, PlantillaImportacion } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -158,11 +158,11 @@ describe("paso «Datos»", () => {
 
   it("en producción no ofrece generar; el CSV propone, se revisa y se importa", async () => {
     const { fetchMock, onCargado, container } = montarDatos({
-      "/api/agentes/a-1/importar-datos/mapear": () => respuesta(MAPEO),
-      "/api/agentes/a-1/importar-datos/filas/validar": () => respuesta(MAPEO.vista_previa),
-      "/api/agentes/a-1/importar-datos/filas": () =>
+      "/api/agents/a-1/import-data/map": () => respuesta(MAPEO),
+      "/api/agents/a-1/import-data/rows/validate": () => respuesta(MAPEO.vista_previa),
+      "/api/agents/a-1/import-data/rows": () =>
         respuesta({ lote_id: "l", plantilla: "productos", creado_en: "", creadas: 2, existentes: 0, con_errores: 0, conteos: { producto: 2 } }, 201),
-      "/api/agentes/a-1/importar-datos": () => respuesta(IMPORTACION),
+      "/api/agents/a-1/import-data": () => respuesta(IMPORTACION),
     });
     fireEvent.click(await screen.findByRole("radio", { name: /Importar desde un archivo/ }));
     expect(screen.queryByRole("radio", { name: /Generar datos de prueba/ })).toBeNull();
@@ -179,22 +179,22 @@ describe("paso «Datos»", () => {
     await waitFor(() => expect(onCargado).toHaveBeenCalled());
     expect(onCargado.mock.calls[0][0].registros.map((r: { nombre: string }) => r.nombre)).toEqual(["Camiseta", "Gorra"]);
 
-    const confirmar = fetchMock.mock.calls.find(([u]) => u === "/api/agentes/a-1/importar-datos/filas") as unknown as [string, RequestInit];
+    const confirmar = fetchMock.mock.calls.find(([u]) => u === "/api/agents/a-1/import-data/rows") as unknown as [string, RequestInit];
     expect(JSON.parse(confirmar[1].body as string).filas[1].valores.precio).toBe("20000");
   }, 15_000);
 
   it("las fotos se cotizan antes y se detienen cuando se acaba el crédito, sin perder las reconocidas", async () => {
     let subidas = 0;
     const { fetchMock } = montarDatos({
-      "/api/agentes/a-1/importar-datos/fotos/cotizacion": () =>
+      "/api/agents/a-1/import-data/photos/quote": () =>
         respuesta({ fotos: 2, creditos: 4, por_foto: 2, llave_propia: false, usado: 0, limite: 2500, disponible: 2500, alcanza: true }),
-      "/api/agentes/a-1/importar-datos/fotos": () => {
+      "/api/agents/a-1/import-data/photos": () => {
         subidas += 1;
         return subidas === 1
           ? respuesta({ image_key: "k1", image_url: "https://x/1.jpg", valores: { sku: "FOTO-1", nombre: "Taza", precio: "", imagen: "k1" }, creditos: 2, repetida: false })
           : respuesta({ error: "No te alcanza el crédito.", code: "plan_limit_creditos" }, 409);
       },
-      "/api/agentes/a-1/importar-datos": () => respuesta(IMPORTACION),
+      "/api/agents/a-1/import-data": () => respuesta(IMPORTACION),
     });
     fireEvent.click(await screen.findByRole("radio", { name: /Importar desde fotos/ }));
     const fotos = [new File(["a"], "1.jpg", { type: "image/jpeg" }), new File(["b"], "2.jpg", { type: "image/jpeg" })];
@@ -206,12 +206,12 @@ describe("paso «Datos»", () => {
     expect(await screen.findByText(/se reconocieron 1 de 2 fotos/)).toBeTruthy();
     expect((screen.getByLabelText("nombre de la fila 2") as HTMLInputElement).value).toBe("Taza");
     expect(screen.getByRole("img", { name: "Foto de Taza" })).toBeTruthy();
-    expect(fetchMock.mock.calls.filter(([u]) => u === "/api/agentes/a-1/importar-datos/fotos")).toHaveLength(2);
+    expect(fetchMock.mock.calls.filter(([u]) => u === "/api/agents/a-1/import-data/photos")).toHaveLength(2);
   }, 15_000);
 
   it("en test genera datos de prueba y pasa a «Lo cargado»", async () => {
     const { onCargado } = montarDatos({
-      "/api/agentes/a-1/datos-de-prueba": (init) =>
+      "/api/agents/a-1/test-data": (init) =>
         init?.method === "POST"
           ? respuesta({ lote_id: "l", modo: "agente", origen: "llm", motivo_plantilla: null, creado_en: "", conteos: { producto: 3 }, retirados: {} })
           : respuesta({ disponible: true, falta_descripcion: false, lote: null }),
@@ -291,9 +291,9 @@ describe("importar con IA desde Productos", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        url === "/api/agentes/agenda/importar-datos"
+        url === "/api/agents/agenda/import-data"
           ? respuesta({ disponible: true, plantilla: { ...PLANTILLA, id: "tipos_de_cita" }, importado: null })
-          : url === "/api/agentes/ventas/importar-datos"
+          : url === "/api/agents/ventas/import-data"
             ? respuesta(IMPORTACION)
             : respuesta({ error: "No existe." }, 404),
       ),

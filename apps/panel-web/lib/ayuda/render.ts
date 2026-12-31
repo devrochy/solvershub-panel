@@ -44,7 +44,7 @@ export function leerFrontmatter(texto: string): Record<string, string> {
   return campos;
 }
 
-export const PREFIJO_AYUDA = "/ayuda";
+export const PREFIJO_AYUDA = "/help";
 
 const ETIQUETA_DE_MERMAID = "diagrama (mermaid)";
 
@@ -155,7 +155,7 @@ function escaparHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/** Reescribe los `.md` relativos a `/ayuda/...`, resuelve imágenes y da a tablas y código su rol accesible. */
+/** Reescribe los `.md` relativos a `/help/...`, resuelve imágenes y da a tablas y código su rol accesible. */
 function retoques(opciones: OpcionesRender, salida: { enlaces: Set<string>; avisos: string[] }) {
   const base = posix.dirname(opciones.ruta);
   return () => (arbol: Root) => {

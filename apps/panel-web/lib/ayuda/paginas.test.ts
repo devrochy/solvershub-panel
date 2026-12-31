@@ -70,8 +70,8 @@ describe("slug y enlaces", () => {
     expect(slugDeSegmentos(["a", "b"])).toBe("a/b");
   });
   it("hrefDeAyuda", () => {
-    expect(hrefDeAyuda("")).toBe("/ayuda");
-    expect(hrefDeAyuda("a/b")).toBe("/ayuda/a/b");
+    expect(hrefDeAyuda("")).toBe("/help");
+    expect(hrefDeAyuda("a/b")).toBe("/help/a/b");
   });
 });
 

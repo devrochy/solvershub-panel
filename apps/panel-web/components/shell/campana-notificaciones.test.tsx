@@ -40,12 +40,12 @@ let llamadas: { url: string; metodo: string; cuerpo?: unknown }[];
 function responder(url: string, init?: RequestInit): Response {
   const metodo = init?.method ?? "GET";
   llamadas.push({ url, metodo, cuerpo: init?.body ? JSON.parse(String(init.body)) : undefined });
-  if (url.startsWith("/api/notificaciones/unread-count")) return Response.json({ unread_count: pagina.unread_count });
-  if (url.startsWith("/api/notificaciones/preferences"))
+  if (url.startsWith("/api/notifications/unread-count")) return Response.json({ unread_count: pagina.unread_count });
+  if (url.startsWith("/api/notifications/preferences"))
     return Response.json({ categories: ["conversaciones", "ventas", "cobros", "agenda", "sistema"], push_off_categories: ["ventas"], muted_until: silenciadoHasta });
-  if (url.startsWith("/api/notificaciones/read")) return Response.json({ unread_count: 0 });
+  if (url.startsWith("/api/notifications/read")) return Response.json({ unread_count: 0 });
   if (metodo === "DELETE") return new Response(null, { status: 204 });
-  if (url.startsWith("/api/notificaciones")) return Response.json(pagina);
+  if (url.startsWith("/api/notifications")) return Response.json(pagina);
   return new Response(null, { status: 404 });
 }
 
@@ -84,7 +84,7 @@ describe("campana de notificaciones", () => {
   it("consulta el contador al montar y lo pone en el nombre accesible", async () => {
     montar();
     expect(await screen.findByRole("button", { name: "Notificaciones, 1 sin leer" })).toBeTruthy();
-    expect(llamadas.some((l) => l.url.startsWith("/api/notificaciones/unread-count"))).toBe(true);
+    expect(llamadas.some((l) => l.url.startsWith("/api/notifications/unread-count"))).toBe(true);
   });
 
   it("al abrir lista con icono de categoría, severidad y estado de lectura", async () => {
@@ -98,7 +98,7 @@ describe("campana de notificaciones", () => {
     expect(within(filas[0]).getByText("No leída")).toBeTruthy();
     expect(within(filas[1]).queryByText("No leída")).toBeNull();
     // Enlace a la conversación, porque el usuario ve ese módulo.
-    expect(within(filas[0]).getByRole("link").getAttribute("href")).toBe("/conversaciones?c=c1");
+    expect(within(filas[0]).getByRole("link").getAttribute("href")).toBe("/conversations?c=c1");
   });
 
   it("marca leída al abrir una fila y deja de contarla", async () => {
@@ -106,8 +106,8 @@ describe("campana de notificaciones", () => {
     fireEvent.click(screen.getByRole("button", { name: /Notificaciones/ }));
     const dialogo = await screen.findByRole("dialog");
     fireEvent.click((await within(dialogo).findAllByRole("link"))[0]);
-    await waitFor(() => expect(llamadas.some((l) => l.url === "/api/notificaciones/read" && l.metodo === "POST")).toBe(true));
-    expect(llamadas.find((l) => l.url === "/api/notificaciones/read")?.cuerpo).toEqual({ ids: ["a"] });
+    await waitFor(() => expect(llamadas.some((l) => l.url === "/api/notifications/read" && l.metodo === "POST")).toBe(true));
+    expect(llamadas.find((l) => l.url === "/api/notifications/read")?.cuerpo).toEqual({ ids: ["a"] });
   });
 
   it("marca leída aunque el clic llegue apenas se pinta la fila (antes de los efectos pasivos)", async () => {
@@ -129,7 +129,7 @@ describe("campana de notificaciones", () => {
     } finally {
       observador.disconnect();
     }
-    await waitFor(() => expect(llamadas.some((l) => l.url === "/api/notificaciones/read" && l.metodo === "POST")).toBe(true));
+    await waitFor(() => expect(llamadas.some((l) => l.url === "/api/notifications/read" && l.metodo === "POST")).toBe(true));
     expect(await screen.findByRole("button", { name: "Notificaciones" })).toBeTruthy();
   });
 
@@ -139,7 +139,7 @@ describe("campana de notificaciones", () => {
     const dialogo = await screen.findByRole("dialog");
     fireEvent.click(await within(dialogo).findByRole("button", { name: "Archivar: Aviso a" }));
     await waitFor(() => expect(within(dialogo).queryByText("Aviso a")).toBeNull());
-    expect(llamadas.some((l) => l.url === "/api/notificaciones/a" && l.metodo === "DELETE")).toBe(true);
+    expect(llamadas.some((l) => l.url === "/api/notifications/a" && l.metodo === "DELETE")).toBe(true);
   });
 
   it("filtra por categoría y por no leídas pidiéndolo al servidor", async () => {
@@ -182,11 +182,11 @@ describe("campana de notificaciones", () => {
     await waitFor(() => expect(interruptor.hasAttribute("disabled")).toBe(false));
     fireEvent.click(interruptor);
     await waitFor(() => {
-      const put = llamadas.find((l) => l.url === "/api/notificaciones/preferences" && l.metodo === "PUT");
+      const put = llamadas.find((l) => l.url === "/api/notifications/preferences" && l.metodo === "PUT");
       expect(put?.cuerpo).toEqual({ push_off_categories: ["ventas", "cobros"] });
     });
     fireEvent.click(within(dialogo).getByRole("button", { name: "1 hora" }));
-    await waitFor(() => expect(llamadas.find((l) => l.url === "/api/notificaciones/mute")?.cuerpo).toEqual({ minutes: 60 }));
+    await waitFor(() => expect(llamadas.find((l) => l.url === "/api/notifications/mute")?.cuerpo).toEqual({ minutes: 60 }));
   });
 
   it("el texto del silencio no repite el punto final (\"a. m..\")", async () => {

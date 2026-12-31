@@ -19,10 +19,11 @@ import {
   type MensajeDeVistaPrevia,
   type TipoDeChat,
 } from "@/lib/vista-previa";
+import { quoted, t } from "@/lib/i18n";
 
 export type SugerenciaDeVistaPrevia = { id: string; texto: string; activa: boolean; onUsar: () => void };
 
-const AVISO = "Así respondería · vista previa, no envía mensajes";
+const AVISO = () => t("This is how it would reply · preview, doesn't send messages");
 
 /**
  * Teléfono con una conversación de WhatsApp de ejemplo (HU-UX-22). Muestra cómo respondería el
@@ -45,13 +46,13 @@ export function VistaPreviaWhatsApp({
   className?: string;
 }) {
   return (
-    <section aria-label="Vista previa en WhatsApp" className={cn("flex min-h-0 flex-col gap-2", className)}>
-      <p className="text-xs font-medium text-text-soft">{AVISO}</p>
+    <section aria-label={t("WhatsApp preview")} className={cn("flex min-h-0 flex-col gap-2", className)}>
+      <p className="text-xs font-medium text-text-soft">{AVISO()}</p>
       <div className="flex min-h-[28rem] flex-1 flex-col overflow-hidden rounded-[2rem] border-[6px] border-surface-2 bg-bg-deep">
         <Cabecera negocio={negocio} agente={agente} subtitulo={subtitulo} />
         <Burbujas mensajes={mensajes} className="flex-1 p-4" />
         {sugerencias.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 border-t border-border-soft px-3 py-2.5" aria-label="Frases para probar" role="group">
+          <div className="flex flex-wrap gap-1.5 border-t border-border-soft px-3 py-2.5" aria-label={t("Phrases to try")} role="group">
             {sugerencias.map((s) => (
               <button
                 key={s.id}
@@ -63,7 +64,7 @@ export function VistaPreviaWhatsApp({
                   s.activa ? "border-focus bg-focus/15" : "border-control-border hover:border-focus/50",
                 )}
               >
-                «{s.texto}»
+                {quoted(s.texto)}
               </button>
             ))}
           </div>
@@ -92,15 +93,15 @@ export function HojaDeVistaPrevia(props: {
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-xs font-medium text-body">
           <Inicial nombre={props.agente} className="h-6 w-6 text-[0.65rem]" />
-          Así respondería
+          {t("This is how it would reply")}
         </span>
         <Sheet open={abierta} onOpenChange={setAbierta}>
           <SheetTrigger asChild>
             <button type="button" className="min-h-9 rounded-sm px-1 text-xs font-medium text-link">
-              Ver teléfono
+              {t("View phone")}
             </button>
           </SheetTrigger>
-          <SheetContent title="Vista previa en WhatsApp" description={AVISO}>
+          <SheetContent title={t("WhatsApp preview")} description={AVISO()}>
             <VistaPreviaWhatsApp {...props} className="h-full" />
           </SheetContent>
         </Sheet>
@@ -125,9 +126,9 @@ export function Cabecera({
     <div className="flex items-center gap-2.5 bg-surface px-4 py-3">
       <Inicial nombre={agente} className="h-9 w-9 text-sm" />
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-headline">{negocio || "Tu negocio"}</p>
+        <p className="truncate text-sm font-semibold text-headline">{negocio || t("Your business")}</p>
         <p className={cn("truncate text-xs", escribiendo ? "font-medium text-link" : "text-text-soft")}>
-          {escribiendo ? "escribiendo…" : (subtitulo ?? `${agente || "Tu agente"} · agente`)}
+          {escribiendo ? t("typing…") : (subtitulo ?? t("{agente} · agent", { agente: agente || t("Your agent") }))}
         </p>
       </div>
     </div>
@@ -215,7 +216,7 @@ function Conversacion({
   }
 
   return (
-    <section aria-label="Vista previa en WhatsApp" className={cn("flex min-h-0 flex-col gap-2", className)}>
+    <section aria-label={t("WhatsApp preview")} className={cn("flex min-h-0 flex-col gap-2", className)}>
       <div
         className={cn(
           "flex flex-1 flex-col overflow-hidden bg-bg-deep",
@@ -242,7 +243,7 @@ function Conversacion({
           {enCelular && <CajaSinEscribir />}
         </div>
       </div>
-      {!enCelular && <p className="text-center text-xs text-text-soft">{LEYENDA_DEL_CHAT}</p>}
+      {!enCelular && <p className="text-center text-xs text-text-soft">{LEYENDA_DEL_CHAT()}</p>}
     </section>
   );
 }
@@ -257,7 +258,7 @@ export function CajaSinEscribir() {
       aria-hidden
       className="mt-1 flex h-9 items-center rounded-full border border-border-soft bg-bg-deep px-3.5 text-xs text-text-soft"
     >
-      Escribe como un cliente…
+      {t("Type like a customer…")}
     </div>
   );
 }
@@ -290,7 +291,7 @@ export function Burbujas({ mensajes, className }: { mensajes: readonly MensajeDe
             <li key={i} className="flex justify-start">
               <div className="w-[85%] rounded-2xl rounded-bl-sm border border-border-soft bg-surface-2 px-3 py-2 text-[0.8rem] text-headline">
                 <p className="font-semibold">
-                  <span className="sr-only">Agente: </span>
+                  <span className="sr-only">{t("Agent:")} </span>
                   {m.texto}
                 </p>
                 <ul className="mt-1 flex flex-col gap-0.5">
@@ -316,7 +317,7 @@ export function Burbujas({ mensajes, className }: { mensajes: readonly MensajeDe
                   : "rounded-bl-sm border border-border-soft bg-surface-2 text-headline",
               )}
             >
-              <span className="sr-only">{cliente ? "Cliente: " : "Agente: "}</span>
+              <span className="sr-only">{cliente ? `${t("Customer:")} ` : `${t("Agent:")} `}</span>
               {m.texto}
             </p>
           </li>

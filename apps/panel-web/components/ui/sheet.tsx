@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import { useFocoDevuelto } from "@/lib/foco";
 import { cn } from "@/lib/utils";
 import { fondoModal, posicionPanelLateral } from "@/components/ui/capa-modal";
+import { t } from "@/lib/i18n";
 
 export const Sheet = DialogPrimitive.Root;
 export const SheetTrigger = DialogPrimitive.Trigger;
@@ -69,7 +70,7 @@ export function SheetContent({
           </div>
           {despuesDelTitulo}
           <DialogPrimitive.Close
-            aria-label="Cerrar"
+            aria-label={t("Close")}
             className="rounded-md p-3.5 text-text-soft transition-colors hover:bg-hover hover:text-headline sm:p-2"
           >
             <X className="h-4 w-4" aria-hidden />

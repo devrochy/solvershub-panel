@@ -105,7 +105,7 @@ async function pintar(sp: Parameters<typeof ClientesDeModulo>[0]["sp"] = {}, ope
   const arbol = await resolverServidor(
     await ClientesDeModulo({
       agente: "ventas",
-      basePath: "/comercio/clientes",
+      basePath: "/commerce/customers",
       titulo: "Clientes de Ventas",
       descripcion: "Descripción",
       sp,
@@ -250,13 +250,13 @@ describe("Ventas › Clientes operable", () => {
     const chips = within(screen.getByRole("list", { name: "Filtros activos" }));
     expect(chips.getByText("Búsqueda: ana")).toBeTruthy();
     const etapa = chips.getByRole("link", { name: "Quitar el filtro Estado del lead: Nuevo" });
-    expect(etapa.getAttribute("href")).toBe("/comercio/clientes?q=ana&filtro=clasificacion%3Afiel");
+    expect(etapa.getAttribute("href")).toBe("/commerce/customers?q=ana&filtro=clasificacion%3Afiel");
     const clasificacion = chips.getByRole("link", { name: "Quitar el filtro Clasificación: Fiel" });
-    expect(clasificacion.getAttribute("href")).toBe("/comercio/clientes?q=ana&filtro=estado_lead%3Anuevo");
+    expect(clasificacion.getAttribute("href")).toBe("/commerce/customers?q=ana&filtro=estado_lead%3Anuevo");
     expect(chips.getByRole("link", { name: "Quitar la búsqueda" }).getAttribute("href")).toBe(
-      "/comercio/clientes?filtro=estado_lead%3Anuevo&filtro=clasificacion%3Afiel",
+      "/commerce/customers?filtro=estado_lead%3Anuevo&filtro=clasificacion%3Afiel",
     );
-    expect(screen.getByRole("link", { name: "Limpiar todo" }).getAttribute("href")).toBe("/comercio/clientes");
+    expect(screen.getByRole("link", { name: "Limpiar todo" }).getAttribute("href")).toBe("/commerce/customers");
   });
 
   it("sin contadores del backend la etapa queda en un select sin cifras y la lista sigue funcionando", async () => {
@@ -328,14 +328,14 @@ describe("estados, CSV y móvil", () => {
     responder({ items: [], total: 0 });
     await pintar({ filtro: "estado_lead:perdido" });
     expect(screen.getByText("Ningún cliente coincide")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Limpiar filtros" }).getAttribute("href")).toBe("/comercio/clientes");
+    expect(screen.getByRole("link", { name: "Limpiar filtros" }).getAttribute("href")).toBe("/commerce/customers");
   });
 
   it("un error de la API explica qué pasó y ofrece reintentar", async () => {
     respuestas["/admin/me"] = me;
     await pintar({ q: "ana" });
     expect(screen.getByRole("alert").textContent).toContain("No se pudieron cargar los clientes");
-    expect(screen.getByRole("link", { name: "Reintentar" }).getAttribute("href")).toBe("/comercio/clientes?q=ana");
+    expect(screen.getByRole("link", { name: "Reintentar" }).getAttribute("href")).toBe("/commerce/customers?q=ana");
   });
 
   it("el CSV lleva el agente y los filtros, y avisa cuando pasa de 5000 clientes", async () => {

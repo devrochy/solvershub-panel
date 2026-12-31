@@ -3,31 +3,33 @@
  * frase». Los permisos son los enlaces del grafo A2A del negocio (ADR-0116, adenda HU-AOS-18):
  * quién puede pasar la conversación, encargar o consultar a quién.
  */
+import { pct as signoPct } from "@/lib/i18n";
 import type { Link, RoutePreview } from "@/lib/api/types";
+import { localizedList, t } from "@/lib/i18n";
 
 export type Modo = "handoff" | "delegate" | "query";
 
 /** En el orden en que se muestran. */
-export const MODOS: { modo: Modo; etiqueta: string; ayuda: string; frase: string }[] = [
+export const MODOS: { modo: Modo; etiqueta: string; ayuda: string; frase: string }[] = localizedList(() => [
   {
     modo: "handoff",
-    etiqueta: "Pasar la conversación",
-    frase: "pasarle la conversación a",
-    ayuda: "Le entrega el cliente con todo lo que ya dio; desde el siguiente mensaje lo atiende el otro.",
+    etiqueta: t("Hand over the conversation"),
+    frase: t("hand the conversation to"),
+    ayuda: t("It hands over the customer with everything they've already given; from the next message on, the other one handles them."),
   },
   {
     modo: "delegate",
-    etiqueta: "Encargar",
-    frase: "encargarle un recorrido a",
-    ayuda: "Le pide que haga un recorrido de su área con los datos del cliente, sin pasarle la conversación.",
+    etiqueta: t("Delegate"),
+    frase: t("delegate a flow to"),
+    ayuda: t("It asks the other to run a flow in its area with the customer's data, without handing over the conversation."),
   },
   {
     modo: "query",
-    etiqueta: "Consultar",
-    frase: "consultarle a",
-    ayuda: "Le pregunta un dato de su área (por ejemplo, un estado) y sigue atendiendo.",
+    etiqueta: t("Consult"),
+    frase: t("consult"),
+    ayuda: t("It asks for a detail from its area (for example, a status) and keeps handling the conversation."),
   },
-];
+]);
 
 /** Un permiso tal como se edita: el par y sus modos. El resto de campos del enlace se conserva. */
 export interface Permiso {
@@ -114,7 +116,7 @@ export function ciclosDeHandoff(permisos: Permiso[], nombres: Record<string, str
   for (const inicio of [...aristas.keys()].sort()) visitar(inicio, [inicio]);
   return [...ciclos].sort().map((c) => {
     const ids = c.split(">");
-    return [...ids, ids[0]].map((id) => nombres[id] ?? "un agente").join(" → ");
+    return [...ids, ids[0]].map((id) => nombres[id] ?? t("an agent")).join(" → ");
   });
 }
 
@@ -123,7 +125,7 @@ export function advertenciasLegibles(warnings: string[], nombres: Record<string,
   return warnings.map((w) => {
     if (!w.startsWith("ciclo_handoff:")) return w;
     const ids = w.slice("ciclo_handoff:".length).split(">");
-    return [...ids, ids[0]].map((id) => nombres[id] ?? "un agente").join(" → ");
+    return [...ids, ids[0]].map((id) => nombres[id] ?? t("an agent")).join(" → ");
   });
 }
 
@@ -131,19 +133,19 @@ export function advertenciasLegibles(warnings: string[], nombres: Record<string,
 export function mensajeDeError(code: string | undefined, porDefecto?: string): string {
   switch (code) {
     case "modo_no_permitido":
-      return "Ese tipo de permiso no existe. Usa pasar la conversación, encargar o consultar.";
+      return t("That permission type doesn't exist. Use hand over the conversation, delegate or consult.");
     case "autollamada":
-      return "Un agente no puede darse permiso a sí mismo.";
+      return t("An agent can't give itself permission.");
     case "enlace_repetido":
-      return "Hay dos permisos para el mismo par de agentes. Recarga la página e inténtalo de nuevo.";
+      return t("There are two permissions for the same pair of agents. Reload the page and try again.");
     case "agente_desconocido":
-      return "Uno de los agentes ya no existe en tu negocio. Recarga la página.";
+      return t("One of the agents no longer exists in your business. Reload the page.");
     case "demasiados_enlaces":
-      return "Son demasiados permisos (máximo 200).";
+      return t("That's too many permissions (200 maximum).");
     case "sin_release_activa":
-      return "Esta conexión todavía no tiene una versión activa: publica una para probar.";
+      return t("This connection doesn't have an active version yet: publish one to test it.");
     default:
-      return porDefecto ?? "No se pudo completar. Inténtalo de nuevo.";
+      return porDefecto ?? t("Couldn't complete it. Try again.");
   }
 }
 
@@ -164,7 +166,7 @@ export interface Explicacion {
 }
 
 function porcentaje(valor: number | null | undefined): string {
-  return valor == null ? "" : `${Math.round(valor * 100)} %`;
+  return valor == null ? "" : `${Math.round(valor * 100)}${signoPct()}`;
 }
 
 /** El resultado de «Probar una frase» en lenguaje claro. */
@@ -172,21 +174,21 @@ export function explicarPrueba(p: RoutePreview, nombresPorKey: Record<string, st
   const agente = nombresPorKey[p.agent_key] ?? p.agent_key;
   let porque: string;
   if (p.source === "rule") {
-    porque = `Lo decide la regla «${p.rule_id ?? "sin nombre"}» del Coordinador.`;
+    porque = t("The Coordinator's rule “{rule_id}” decides it.", { rule_id: p.rule_id ?? t("unnamed") });
   } else if (p.source === "trigger") {
-    porque = `La frase se parece a los ejemplos de «${p.procedure_title ?? p.procedure_id ?? "un recorrido"}» (${porcentaje(p.confidence)} de coincidencia).`;
+    porque = t("The phrase looks like the examples of “{procedure_title}” ({porcentaje} match).", { procedure_title: p.procedure_title ?? p.procedure_id ?? t("a flow"), porcentaje: porcentaje(p.confidence) });
   } else {
     porque = p.candidates.length
-      ? "Ningún recorrido coincide con suficiente claridad: atiende el agente por defecto."
-      : "La frase no se parece a ningún recorrido: atiende el agente por defecto.";
+      ? t("No flow matches clearly enough: the default agent handles it.")
+      : t("The phrase doesn't look like any flow: the default agent handles it.");
   }
   const avisos: string[] = [];
   if (p.mode === "shadow") {
-    avisos.push("El enrutamiento está en modo de observación: decide y lo registra, pero todavía atiende el agente por defecto.");
+    avisos.push(t("Routing is in observation mode: it decides and records it, but the default agent still handles conversations."));
   }
   if (p.not_evaluated_rules.length) {
     avisos.push(
-      `Sin una conversación real no se evalúan las reglas por datos del cliente, etapa u horario: ${p.not_evaluated_rules.join(", ")}.`,
+      t("Without a real conversation, rules based on customer data, stage or time aren't evaluated: {not_evaluated_rules}.", { not_evaluated_rules: p.not_evaluated_rules.join(", ") }),
     );
   }
   return { agente, porque, avisos };
@@ -194,5 +196,5 @@ export function explicarPrueba(p: RoutePreview, nombresPorKey: Record<string, st
 
 /** Un permiso en una frase (AGT-13): «Agenda puede consultarle a Ventas». */
 export function fraseDePermiso(desde: string, hacia: string, frase: string, activo = true): string {
-  return `${desde} ${activo ? "puede" : "no puede"} ${frase} ${hacia}`;
+  return activo ? t("{desde} can {frase} {hacia}", { desde, frase, hacia }) : t("{desde} can't {frase} {hacia}", { desde, frase, hacia });
 }

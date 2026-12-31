@@ -66,7 +66,7 @@ describe("propsDeKpi", () => {
       label: "Cartera en mora",
       polarity: "up-bad",
       hint: "Cuotas atrasadas ahora",
-      href: "/cobranza/carteras",
+      href: "/collections/portfolios",
       tone: "default",
     });
   });

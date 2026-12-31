@@ -1,23 +1,25 @@
+import { localized, t } from "@/lib/i18n";
+
 /** Resultado de volver del OAuth de Google (`?google=`), compartido por Agenda y la ficha de la conexión. */
-const AVISOS: Record<string, { tone: string; texto: string }> = {
-  ok: { tone: "text-status-success-fg", texto: "Google Calendar conectado." },
-  cancelado: { tone: "text-status-warning-fg", texto: "Cancelaste la autorización de Google." },
-  error: { tone: "text-status-danger-fg", texto: "No se pudo completar la conexión con Google." },
+const AVISOS: Record<string, { tone: string; texto: string }> = localized(() => ({
+  ok: { tone: "text-status-success-fg", texto: t("Google Calendar connected.") },
+  cancelado: { tone: "text-status-warning-fg", texto: t("You canceled the Google authorization.") },
+  error: { tone: "text-status-danger-fg", texto: t("Couldn't complete the connection with Google.") },
   otro_negocio: {
     tone: "text-status-danger-fg",
     texto:
-      "No se conectó: cambiaste de negocio mientras autorizabas en Google. Vuelve a conectar desde el negocio correcto.",
+      t("Not connected: you switched businesses while authorizing with Google. Connect again from the right business."),
   },
   otra_cuenta: {
     tone: "text-status-danger-fg",
     texto:
-      "Autorizaste una cuenta de Google distinta a la de esta conexión. Para otra cuenta usa «Conectar otra cuenta».",
+      t("You authorized a different Google account from the one on this connection. For another account, use “Connect another account”."),
   },
   not_configured: {
     tone: "text-status-warning-fg",
-    texto: "Configura las credenciales de Google del pack antes de conectar.",
+    texto: t("Set up the pack's Google credentials before connecting."),
   },
-};
+}));
 
 export function avisoDeGoogle(codigo: string | undefined) {
   return codigo ? AVISOS[codigo] : undefined;

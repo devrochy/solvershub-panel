@@ -1,5 +1,6 @@
 import { puedeEditarDatosCliente } from "@/lib/datos-cliente";
 import type { OpcionConfig } from "@/lib/api/types";
+import { localized, localizedList, t } from "@/lib/i18n";
 
 /**
  * Secciones de Configuración, agrupadas por tarea (no por formulario): el dueño busca «cuándo
@@ -36,105 +37,105 @@ export interface Seccion {
   gruposIdentidad?: GrupoCatalogo[];
 }
 
-export const GRUPOS_MENU: { id: GrupoMenuId; titulo: string; nota?: string }[] = [
-  { id: "negocio", titulo: "Mi negocio" },
-  { id: "respuesta", titulo: "Cómo responde" },
-  { id: "canales", titulo: "Canales y medios" },
+export const GRUPOS_MENU: { id: GrupoMenuId; titulo: string; nota?: string }[] = localizedList(() => [
+  { id: "negocio", titulo: t("My business") },
+  { id: "respuesta", titulo: t("How it replies") },
+  { id: "canales", titulo: t("Channels & media") },
   {
     id: "avanzado",
-    titulo: "Avanzado",
-    nota: "Normalmente no necesitas tocar esto: los valores por defecto funcionan para la mayoría de los negocios.",
+    titulo: t("Advanced"),
+    nota: t("You usually don't need to touch this: the defaults work for most businesses."),
   },
-];
+]);
 
-export const SECCIONES: Seccion[] = [
+export const SECCIONES: Seccion[] = localizedList(() => [
   {
     id: "identidad",
     grupo: "negocio",
-    titulo: "Identidad",
-    descripcion: "Cómo se presenta el asistente y dónde está tu negocio.",
+    titulo: t("Identity"),
+    descripcion: t("How the assistant introduces itself and where your business is."),
     gruposIdentidad: ["identidad"],
   },
   {
     id: "horario",
     grupo: "negocio",
-    titulo: "Horario y escalamiento",
-    descripcion: "Cuándo atiende el asistente y cuándo pasa la conversación a una persona.",
+    titulo: t("Business hours and escalation"),
+    descripcion: t("When the assistant replies and when it hands the conversation to a person."),
     gruposIdentidad: ["horario", "escalamiento"],
   },
   {
     id: "datos-cliente",
     grupo: "negocio",
-    titulo: "Datos del cliente",
-    descripcion: "Cómo avisas el uso de los datos y cómo se da de baja un cliente. Qué pide cada agente se ajusta en su editor.",
+    titulo: t("Customer details"),
+    descripcion: t("How you give notice about data use and how a customer opts out. What each agent asks for is set in its editor."),
   },
   {
     id: "pagos",
     grupo: "negocio",
-    titulo: "Pagos",
-    descripcion: "Cómo te pagan tus clientes: contra entrega, transferencia y pago en línea. Los agentes ofrecen lo que registres aquí.",
+    titulo: t("Payments"),
+    descripcion: t("How your customers pay you: cash on delivery, transfer and online payment. Agents offer what you register here."),
   },
   {
     id: "voz",
     grupo: "respuesta",
-    titulo: "Voz y estilo",
+    titulo: t("Voice & style"),
     descripcion:
-      "La voz de tu marca, la personalidad base del asistente y el ritmo con que envía sus respuestas. La voz se aplica al publicar una versión nueva del agente.",
+      t("Your brand's voice, the assistant's base personality and the pace of its replies. The voice applies when you publish a new version of the agent."),
     gruposIdentidad: ["voz", "respuesta"],
   },
   {
     id: "calidad",
     grupo: "respuesta",
-    titulo: "Calidad de respuestas",
-    descripcion: "Cuándo el asistente piensa más y qué validaciones aplica antes de responder.",
+    titulo: t("Reply quality"),
+    descripcion: t("When the assistant thinks harder and which checks it applies before replying."),
     gruposIdentidad: ["calidad"],
   },
   {
     id: "memoria",
     grupo: "respuesta",
-    titulo: "Memoria",
-    descripcion: "Cuánto de la conversación recuerda y cuánto conocimiento busca para responder.",
+    titulo: t("Memory"),
+    descripcion: t("How much of the conversation it remembers and how much knowledge it searches to reply."),
   },
   {
     id: "chat-web",
     grupo: "canales",
-    titulo: "Chat web",
-    descripcion: "El chat que puedes incrustar en tu sitio para que tus visitantes hablen con el asistente.",
+    titulo: t("Web chat"),
+    descripcion: t("The chat you can embed on your site so your visitors can talk to the assistant."),
   },
   {
     id: "multimedia",
     grupo: "canales",
-    titulo: "Multimedia",
-    descripcion: "Si el asistente entiende notas de voz e imágenes que manda el cliente.",
+    titulo: t("Media"),
+    descripcion: t("Whether the assistant understands voice notes and images the customer sends."),
   },
   {
     id: "whatsapp-web",
     grupo: "canales",
-    titulo: "WhatsApp Web (equipo SolversHub)",
-    descripcion: "Política anti-baneo del canal no oficial de este negocio. El dueño del negocio no la ve.",
+    titulo: t("WhatsApp Web (SolversHub team)"),
+    descripcion: t("Anti-ban policy for this business's unofficial channel. The business owner doesn't see it."),
   },
   {
     id: "cerebro",
     grupo: "avanzado",
-    titulo: "Cerebro",
-    descripcion: "Con qué nivel de IA y qué límites nacen tus agentes nuevos.",
+    titulo: t("Brain"),
+    descripcion: t("Which AI level and limits your new agents start with."),
   },
   {
     id: "agentspec",
     grupo: "avanzado",
-    titulo: "Cuenta y proveedor",
-    descripcion: "Proveedor de IA, llave BYOK y las corridas de evals. El flujo, los guardrails y las tools de cada agente se editan en su ficha.",
+    titulo: t("Account and provider"),
+    descripcion: t("AI provider, BYOK key and eval runs. Each agent's flow, guardrails and tools are edited on its page."),
   },
   {
     id: "accesibilidad",
     grupo: "avanzado",
-    titulo: "Accesibilidad",
-    descripcion: "Preferencias solo para ti, en este navegador.",
+    titulo: t("Accessibility"),
+    descripcion: t("Preferences just for you, in this browser."),
   },
-];
+]);
 
 /** Secciones que comparten el formulario (y el único PUT) de identidad. */
-export const SECCIONES_DE_IDENTIDAD: SeccionId[] = SECCIONES.filter((s) => s.gruposIdentidad).map((s) => s.id);
+export const SECCIONES_DE_IDENTIDAD: SeccionId[] = localizedList(() => SECCIONES.filter((s) => s.gruposIdentidad).map((s) => s.id));
 
 /**
  * Claves que se muestran en una sección distinta a la de su grupo del catálogo. `brand_voice` se movió
@@ -182,7 +183,7 @@ export const ALIAS_TABS: Record<string, SeccionId> = {
   "whatsapp-web": "whatsapp-web",
 };
 
-const IDS = new Set<string>(SECCIONES.map((s) => s.id));
+const IDS = localized(() => new Set<string>(SECCIONES.map((s) => s.id)));
 
 /** `?seccion=` gana a `?tab=`; ambos aceptan alias. Un valor desconocido cae en la sección inicial. */
 export function resolverSeccion(

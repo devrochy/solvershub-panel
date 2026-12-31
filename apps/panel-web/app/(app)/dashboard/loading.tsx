@@ -1,10 +1,11 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Carga del Resumen: la forma de la página (agente general, pasos, evolución y tarjetas), sin spinner. */
 export default function DashboardLoading() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando el Resumen">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading the Overview")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-8 w-40" />

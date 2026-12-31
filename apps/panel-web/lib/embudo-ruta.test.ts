@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GET } from "@/app/api/leads/embudo/route";
+import { GET } from "@/app/api/leads/funnel/route";
 
 // HU-CRM-24: «Ver más» del tablero. La API pagina de a 100; la ruta lee la o las páginas que cubren la
 // posición pedida y devuelve 50 tarjetas ya armadas.

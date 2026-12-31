@@ -35,7 +35,7 @@ describe("ConversacionesRecientes", () => {
     render(<ConversacionesRecientes recientes={[ANA, VISITANTE]} ahora={AHORA} />);
 
     const ana = screen.getByRole("link", { name: /Ana Pérez/ });
-    expect(ana.getAttribute("href")).toBe("/conversaciones/c1");
+    expect(ana.getAttribute("href")).toBe("/conversations/c1");
     expect(within(ana).getByText("hace 30 min")).toBeTruthy();
     expect(within(ana).getByText("Abierta")).toBeTruthy();
 

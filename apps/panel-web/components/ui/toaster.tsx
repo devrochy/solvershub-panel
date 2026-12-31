@@ -13,6 +13,7 @@ import {
   subscribe,
   type ToastVisible,
 } from "@/lib/toast-store";
+import { t as texto } from "@/lib/i18n";
 
 /**
  * Toasts del panel (HU-UI-02): éxito con `role="status"` (se cierra a los 5 s) y error con
@@ -96,7 +97,7 @@ function ToastCard({ item }: { item: ToastVisible }) {
               )}
             </p>
             <button
-              aria-label="Cerrar aviso"
+              aria-label={texto("Close notice")}
               className="rounded-md p-1 text-text-soft transition-colors hover:bg-hover hover:text-headline"
               onClick={() => dismiss(item.id)}
               type="button"

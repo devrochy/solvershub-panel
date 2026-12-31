@@ -8,7 +8,7 @@ import {
   DemoOpcionesRecomendadas,
   DemoRecorridoEnRuta,
   DemoRutaDeEstaciones,
-} from "@/app/(dev)/catalogo/_components/ruta-de-lanzamiento";
+} from "@/app/(dev)/catalog/_components/ruta-de-lanzamiento";
 import {
   DemoBurbuja,
   DemoCelular,
@@ -16,7 +16,7 @@ import {
   DemoNivelDeIa,
   DemoOpcionesAvanzadas,
   DemoUltimaPrueba,
-} from "@/app/(dev)/catalogo/_components/una-pregunta-a-la-vez";
+} from "@/app/(dev)/catalog/_components/una-pregunta-a-la-vez";
 import { violacionesGraves } from "@/lib/testing/axe";
 
 afterEach(cleanup);

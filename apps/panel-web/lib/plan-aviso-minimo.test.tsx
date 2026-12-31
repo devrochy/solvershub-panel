@@ -2,8 +2,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { FichaDeProducto } from "@/app/(app)/comercio/productos/_components/ficha-de-producto";
-import { PlanDialog } from "@/app/(app)/suscripciones/planes/_components/plan-dialog";
+import { FichaDeProducto } from "@/app/(app)/commerce/products/_components/ficha-de-producto";
+import { PlanDialog } from "@/app/(app)/subscriptions/plans/_components/plan-dialog";
 import type { PlanOut } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
 
@@ -71,7 +71,7 @@ describe("aviso al guardar un plan bajo el mínimo (HU-SUB-25, ahora en Planes)"
       <PlanDialog plan={plan(80_000, "mensual")} minimo={{ minimo: 150_000, cuentas_de_transferencia: 0 }} />,
     );
     expect(within(dialogo).getByText(/Todavía no configuraste cuentas de transferencia/)).toBeTruthy();
-    expect(within(dialogo).getByRole("link", { name: "Configurarlas" }).getAttribute("href")).toBe("/habilidades/pack_commerce");
+    expect(within(dialogo).getByRole("link", { name: "Configurarlas" }).getAttribute("href")).toBe("/skills/pack_commerce");
   });
 
   it("sin mínimo del servidor (sin pasarela o error) no avisa", async () => {
@@ -185,7 +185,7 @@ describe("Productos ya no habla de planes (HU-COM-18)", () => {
           variants: [{ sku: "CAM", attributes: {}, price: 80_000, stock: 3, active: true }],
         }}
         categorias={[]}
-        alCerrar="/comercio/productos"
+        alCerrar="/commerce/products"
       />,
     );
     const dialogo = await screen.findByRole("dialog");
@@ -211,7 +211,7 @@ describe("Productos ya no habla de planes (HU-COM-18)", () => {
           variants: [{ sku: "CAM", attributes: {}, price: 80_000, stock: 3, active: true }],
         }}
         categorias={[]}
-        alCerrar="/comercio/productos"
+        alCerrar="/commerce/products"
       />,
     );
     const dialogo = await screen.findByRole("dialog");

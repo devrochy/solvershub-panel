@@ -48,7 +48,7 @@ describe("Aviso de plan Free (HU-BILL-15)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cerrar el aviso de plan" }));
     expect(screen.queryByRole("status")).toBeNull();
 
-    ruta.actual = "/agentes";
+    ruta.actual = "/agents";
     rerender(
       <ShellProvider permisos={{ plan: "write" }} negocioId="t1" plan={PLAN_FREE}>
         <AvisoPlanFree />

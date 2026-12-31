@@ -132,6 +132,7 @@ import {
   sugerenciasPorEstacion,
   tipoDeChatDe,
 } from "@/lib/vista-previa";
+import { quoted, joinList, localized, t as i18nT, tr } from "@/lib/i18n";
 
 /**
  * Las estaciones que siguen a la primera en Nuevo agente y en la bienvenida (SPEC-49, HU-UX-25, HU-AOS-86): Cobros,
@@ -141,12 +142,12 @@ import {
  */
 const PASOS_DE_LA_RUTA: PasoId[] = ["habilidades", "datos-cliente", "conocimiento", "probar"];
 /** Los nombres de las estaciones de la ruta de lanzamiento (`ESTACIONES_DE_NUEVO_AGENTE`). */
-const EN_LA_RUTA: Partial<Record<PasoId, { titulo: string; corto: string }>> = {
-  habilidades: { titulo: "Cobros", corto: "Cobros" },
-  "datos-cliente": { titulo: "Datos del cliente", corto: "Datos del cliente" },
-  conocimiento: { titulo: "Datos para probar", corto: "Datos para probar" },
-  probar: { titulo: "Revisar y publicar", corto: "Revisar y publicar" },
-};
+const EN_LA_RUTA: Partial<Record<PasoId, { titulo: string; corto: string }>> = localized(() => ({
+  habilidades: { titulo: i18nT("Collections||cobros"), corto: i18nT("Collections||cobros") },
+  "datos-cliente": { titulo: i18nT("Customer details"), corto: i18nT("Customer details") },
+  conocimiento: { titulo: i18nT("Test data"), corto: i18nT("Test data") },
+  probar: { titulo: i18nT("Review and publish"), corto: i18nT("Review and publish") },
+}));
 /** La estación de la ruta de cada paso de la creación (para el chat simulado del celular). */
 const ESTACION_DEL_PASO: Partial<Record<PasoId, EstacionDeLaRuta>> = {
   habilidades: "habilidades",
@@ -155,32 +156,32 @@ const ESTACION_DEL_PASO: Partial<Record<PasoId, EstacionDeLaRuta>> = {
   probar: "revisar",
 };
 /** La pregunta de cada estación en la ruta (las demás, la de `PASOS`). */
-const PREGUNTA_EN_LA_RUTA: Partial<Record<PasoId, string>> = {
-  habilidades: "¿Cómo cobra {nombre}?",
-  "datos-cliente": "¿Qué datos pide {nombre}?",
+const PREGUNTA_EN_LA_RUTA: Partial<Record<PasoId, string>> = localized(() => ({
+  habilidades: i18nT("How does {nombre} charge?"),
+  "datos-cliente": i18nT("What details does {nombre} ask for?"),
   // «¿Con qué servicios probamos a Tomás?» (tablero `E4-M-nuevo`): `{lo}` va por tipo.
-  conocimiento: "¿Con qué {lo} probamos a {nombre}?",
-  probar: "Revisa y publica a {nombre}",
-};
+  conocimiento: i18nT("What {lo} should we test {nombre} with?"),
+  probar: i18nT("Review and publish {nombre}"),
+}));
 /** Debajo de la pregunta de la estación 5, en los dos recorridos (tablero `E5S`). */
-const BAJADA_DE_REVISAR = "Revisa, pruébalo una vez y elige dónde atiende.";
+const BAJADA_DE_REVISAR = () => i18nT("Review, test it once, and choose where it serves.");
 /** La pregunta de cada estación en la bienvenida (tableros `rb2`–`rb5`); «Datos para probar» va por tipo. */
-const PREGUNTA_EN_LA_BIENVENIDA: Partial<Record<PasoId, string>> = {
-  habilidades: "¿Cómo cobra {nombre}?",
-  "datos-cliente": "¿Qué datos pide {nombre}?",
-  probar: "Revisa y publica a {nombre}",
-};
-const DATOS_PARA_PROBAR: Partial<Record<string, string>> = {
-  ventas: "Dale a {nombre} algo que vender",
-  agenda: "¿Qué citas agenda {nombre}?",
-};
+const PREGUNTA_EN_LA_BIENVENIDA: Partial<Record<PasoId, string>> = localized(() => ({
+  habilidades: i18nT("How does {nombre} charge?"),
+  "datos-cliente": i18nT("What details does {nombre} ask for?"),
+  probar: i18nT("Review and publish {nombre}"),
+}));
+const DATOS_PARA_PROBAR: Partial<Record<string, string>> = localized(() => ({
+  ventas: i18nT("Give {nombre} something to sell"),
+  agenda: i18nT("What appointments does {nombre} book?"),
+}));
 /** Debajo de la pregunta, en la bienvenida. */
-const BAJADA_EN_LA_BIENVENIDA: Partial<Record<PasoId, string>> = {
-  "datos-cliente": "Lo que le pregunta a cada cliente para atenderlo. Viene con lo justo.",
-  conocimiento: "Datos de ejemplo para probar cómo responde en el chat. Puedes seguir sin cargar nada.",
-  probar: BAJADA_DE_REVISAR,
-};
-const PASO_UNO_DE_LA_CREACION = { id: "tipo", titulo: "Tipo", corto: "Tipo" };
+const BAJADA_EN_LA_BIENVENIDA: Partial<Record<PasoId, string>> = localized(() => ({
+  "datos-cliente": i18nT("What it asks each customer in order to help them. It comes with just what's needed."),
+  conocimiento: i18nT("Sample data to test how it replies in the chat. You can continue without loading anything."),
+  probar: BAJADA_DE_REVISAR(),
+}));
+const PASO_UNO_DE_LA_CREACION = localized(() => ({ id: "tipo", titulo: i18nT("Type"), corto: i18nT("Type") }));
 
 /** Id de la lista de frases prohibidas (la del paso Identidad), el mismo que usa `pasos.tsx`. */
 const ID_PROHIBIDAS = "agente-prohibidas";
@@ -221,10 +222,10 @@ export type BienvenidaDelEditor = {
 };
 
 /** Lo que la API no mide como pendiente: aquí no se afirma que ya puede atender, se dice de dónde saca lo que ofrece. */
-const DE_DONDE_SALE: Partial<Record<string, string>> = {
-  suscripciones: "Ofrece los planes que tengas en Suscripciones › Planes. Revisa que estén creados.",
-  inmobiliaria: "Ofrece los inmuebles que tengas en Inmobiliaria › Inventario. Revisa que estén cargados.",
-};
+const DE_DONDE_SALE: Partial<Record<string, string>> = localized(() => ({
+  suscripciones: i18nT("Offers the plans you have in Subscriptions › Plans. Check that they're created."),
+  inmobiliaria: i18nT("Offers the properties you have in Real estate › Inventory. Check that they're loaded."),
+}));
 
 /**
  * Editor de un agente especialista con el recorrido común (HU-AOS-78, SPEC-47): los nueve pasos de
@@ -419,10 +420,10 @@ export function EditorDeAgente({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
       if (!res.ok) {
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo encender el chat web.", code: json.code };
+        return { ok: false, status: res.status, error: json.error ?? i18nT("Couldn't turn on the web chat."), code: json.code };
       }
       router.refresh();
-      return { ok: true, success: "Chat web encendido." };
+      return { ok: true, success: i18nT("Web chat turned on.") };
     });
   }
   const [notas, setNotas] = useState("");
@@ -513,7 +514,7 @@ export function EditorDeAgente({
       JSON.stringify(metodos) !== JSON.stringify(metodosGuardado);
     if (!sucio) return true;
     const ok = await datosAccion.run(async () => {
-      const res = await fetch(`/api/agent-editor/${agente.id}/datos-cliente`, {
+      const res = await fetch(`/api/agent-editor/${agente.id}/customer-data`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -526,9 +527,9 @@ export function EditorDeAgente({
       const json = (await res.json().catch(() => ({}))) as { error?: unknown };
       if (!res.ok) {
         const texto = typeof json.error === "string" ? json.error : undefined;
-        return { ok: false, status: res.status, error: texto ?? "No se pudieron guardar los datos del cliente." };
+        return { ok: false, status: res.status, error: texto ?? i18nT("Couldn't save the customer details.") };
       }
-      return { ok: true, success: "Datos del cliente guardados." };
+      return { ok: true, success: i18nT("Customer details saved.") };
     });
     if (ok) {
       setDatosGuardado(datos);
@@ -611,7 +612,7 @@ export function EditorDeAgente({
         });
         if (!res.ok) {
           const json = (await res.json().catch(() => ({}))) as Respuesta;
-          return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar el nombre." };
+          return { ok: false, status: res.status, error: json.error ?? i18nT("Couldn't save the name.") };
         }
       }
       const res = await fetch(`/api/agent-editor/${agente.id}/draft`, {
@@ -624,8 +625,8 @@ export function EditorDeAgente({
         if (json.fields) mostrarErrores(json.fields);
         const error =
           json.code === "stale_lock_version"
-            ? "Otra persona guardó este agente mientras lo editabas. Recarga la página para ver sus cambios."
-            : (json.error ?? "No se pudo guardar el borrador.");
+            ? i18nT("Someone else saved this agent while you were editing it. Reload the page to see their changes.")
+            : (json.error ?? i18nT("Couldn't save the draft."));
         return { ok: false, status: res.status, error };
       }
       let vigente = json.lockVersion ?? lock;
@@ -642,8 +643,8 @@ export function EditorDeAgente({
           if (flowJson.fields) mostrarErrores(flowJson.fields);
           const error =
             flowJson.code === "stale_lock_version"
-              ? "Otra persona guardó este agente mientras lo editabas. Recarga la página para ver sus cambios."
-              : (flowJson.error ?? "No se pudo guardar el flujo de atención.");
+              ? i18nT("Someone else saved this agent while you were editing it. Reload the page to see their changes.")
+              : (flowJson.error ?? i18nT("Couldn't save the service flow."));
           return { ok: false, status: flowRes.status, error };
         }
         vigente = flowJson.lock_version ?? vigente;
@@ -653,7 +654,7 @@ export function EditorDeAgente({
       resultado.lock = vigente;
       setGuardado(actual);
       void recargarAvisos();
-      return { ok: true, success: "Borrador guardado." };
+      return { ok: true, success: i18nT("Draft saved.") };
     });
     return ok ? resultado.lock : null;
   }
@@ -726,8 +727,8 @@ export function EditorDeAgente({
   /** «Guardar como borrador» (estación 5): guarda lo que falte, sin publicar, y va a la ficha del agente. */
   async function guardarComoBorrador() {
     if (!(await guardarCambios())) return;
-    toast.success("Borrador guardado.");
-    router.push(`/agentes/${agente.id}`);
+    toast.success(i18nT("Draft saved."));
+    router.push(`/agents/${agente.id}`);
   }
 
   async function siguienteAlCrear() {
@@ -786,7 +787,7 @@ export function EditorDeAgente({
         return { ok: false, status: 0, error: guardado.error };
       }
       resultado = formasDesde(formas.tipos, guardado.seleccion);
-      return { ok: true, success: "Formas de pago guardadas." };
+      return { ok: true, success: i18nT("Payment methods saved.") };
     });
     if (resultado) {
       setFormas(resultado);
@@ -826,14 +827,14 @@ export function EditorDeAgente({
         if (campos) mostrarErrores(campos);
         // Tope de agentes publicados del plan (HU-BILL-05): no se publicó nada; se explica y se
         // ofrece mejorar el plan junto al botón.
-        setLimite(esLimiteDePlan(json.code) ? (json.error ?? "Llegaste al tope de agentes de tu plan.") : null);
+        setLimite(esLimiteDePlan(json.code) ? (json.error ?? i18nT("You've reached your plan's agent limit.")) : null);
         return {
           ok: false,
           status: res.status,
           error:
             campos && retiradas422.length === 0
-              ? "Revisa los campos marcados antes de publicar."
-              : (json.error ?? "No se pudo publicar."),
+              ? i18nT("Check the highlighted fields before publishing.")
+              : (json.error ?? i18nT("Couldn't publish.")),
         };
       }
       setErrores({});
@@ -846,7 +847,7 @@ export function EditorDeAgente({
       }
       setPublicado(resultado);
       void recargarAvisos();
-      return { ok: true, success: `Versión ${json.version?.version} publicada. Actívala cuando quieras que tus clientes la vean.` };
+      return { ok: true, success: i18nT("Version {version} published. Activate it when you want your customers to see it.", { version: json.version?.version }) };
     });
     return resultado;
   }
@@ -856,11 +857,11 @@ export function EditorDeAgente({
    * «Dónde atiende» (si el usuario puede activar) y dice cómo quedó. Un fallo no deshace la publicación.
    */
   async function activarAlCrear(hecho: EditorPublishOut): Promise<{ atiende: boolean; texto: string }> {
-    const nombre = estado.nombre.trim() || "tu agente";
+    const nombre = estado.nombre.trim() || i18nT("your agent");
     const listas = hecho.connections.filter((c) => c.release_id && !c.error);
-    if (!puedeActivar) return { atiende: false, texto: `Falta que el propietario del negocio active a ${nombre} desde su ficha.` };
+    if (!puedeActivar) return { atiende: false, texto: i18nT("The business owner still needs to activate {nombre} from its profile.", { nombre }) };
     if (listas.length === 0) {
-      return { atiende: false, texto: `Ninguna conexión quedó lista para que ${nombre} atienda. Revisa sus conexiones desde su ficha.` };
+      return { atiende: false, texto: i18nT("No connection is ready for {nombre} to serve yet. Check its connections from its profile.", { nombre }) };
     }
     const fallidas: string[] = [];
     const activas: string[] = [];
@@ -871,20 +872,20 @@ export function EditorDeAgente({
         body: JSON.stringify({ connection_id: c.connection_id, release_id: c.release_id }),
       }).catch(() => null);
       const destino = destinos.find((d) => d.connection_id === c.connection_id);
-      const visible = destino ? nombreDeLaConexion(destino) : "una conexión";
+      const visible = destino ? nombreDeLaConexion(destino) : i18nT("a connection");
       // Si el negocio no tenía a nadie en esa conexión, publicar ya la dejó activa: el 409 `ya_activa` es que está hecho.
       const yaActiva = res?.status === 409 && ((await res.json().catch(() => ({}))) as Respuesta).code === "ya_activa";
       if (res?.ok || yaActiva) activas.push(visible);
       else fallidas.push(visible);
     }
     if (fallidas.length > 0) {
-      return { atiende: false, texto: `Falta activar a ${nombre} en ${fallidas.join(", ")}. Hazlo desde su ficha.` };
+      return { atiende: false, texto: i18nT("{nombre} still needs to be activated on {fallidas}. Do it from its profile.", { nombre, fallidas: fallidas.join(", ") }) };
     }
     // «Atiende en Chat web y WhatsApp.» (tablero `E5S`); sin WhatsApp, cómo sumarlo.
     const conWhatsApp = destinos.some((d) => d.channel === "whatsapp" && activas.includes(nombreDeLaConexion(d)));
     return {
       atiende: true,
-      texto: `Atiende en ${activas.join(" y ")}.${conWhatsApp ? "" : " Cuando conectes WhatsApp, lo activas desde Conexiones."}`,
+      texto: conWhatsApp ? i18nT("Serving on {activas}.", { activas: joinList(activas) }) : i18nT("Serving on {activas}. When you connect WhatsApp, you activate it from Connections.", { activas: joinList(activas) }),
     };
   }
 
@@ -895,10 +896,10 @@ export function EditorDeAgente({
 
   async function activar(connectionId: string, releaseId: string, nombre: string) {
     const ok = await confirm({
-      title: `Activar en ${nombre}`,
+      title: i18nT("Activate on {nombre}", { nombre }),
       description:
-        "Desde el próximo mensaje, los clientes de esta conexión hablan con esta versión. Puedes volver a la anterior desde Conexiones.",
-      confirmLabel: "Activar versión",
+        i18nT("Starting with the next message, customers on this connection talk to this version. You can go back to the previous one from Connections."),
+      confirmLabel: i18nT("Activate version"),
     });
     if (!ok) return;
     await activarAccion.run(async () => {
@@ -908,9 +909,9 @@ export function EditorDeAgente({
         body: JSON.stringify({ connection_id: connectionId, release_id: releaseId }),
       });
       const json = (await res.json().catch(() => ({}))) as Respuesta;
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo activar." };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? i18nT("Couldn't activate.") };
       setActivadas((a) => new Set([...a, connectionId]));
-      return { ok: true, success: `Versión activa en ${nombre}.` };
+      return { ok: true, success: i18nT("Version active on {nombre}.", { nombre }) };
     });
   }
 
@@ -944,8 +945,7 @@ export function EditorDeAgente({
   ) : (
     <Card>
       <CardContent role="alert" className="pt-5 text-sm text-status-danger-fg">
-        No se pudieron cargar los datos del cliente{datosClienteError ? `: ${datosClienteError}` : "."} Recarga la página
-        para intentarlo de nuevo.
+        {i18nT("Couldn't load the customer details{value} Reload the page to try again.", { value: datosClienteError ? `: ${datosClienteError}` : "." })}
       </CardContent>
     </Card>
   );
@@ -953,24 +953,24 @@ export function EditorDeAgente({
   /** Lo que quedó en cada estación, para «Revisar y publicar» (HU-AOS-86). */
   function resumenDeEstacion(id: PasoId): string {
     if (id === "habilidades") {
-      return preguntasDeLaEstacion2.map((p) => (p.id === "extras" && p.respuesta === "Nada más" ? "" : p.respuesta)).filter(Boolean).join(" · ") || "Sin cambios";
+      return preguntasDeLaEstacion2.map((p) => (p.id === "extras" && p.respuesta === i18nT("Nothing else") ? "" : p.respuesta)).filter(Boolean).join(" · ") || i18nT("No changes");
     }
     if (id === "datos-cliente") {
       // Sin los atajos de «Cuánto pregunta» en la ruta (HU-UX-29): las entregas y cuántos datos pide siempre.
-      if (!datosCliente) return "Sin cargar";
+      if (!datosCliente) return i18nT("Not loaded");
       const siempre = operacionesEnLaRuta(datosCliente, metodos).reduce(
         (n, { accion }) => n + accion.campos.filter((c) => (datos[accion.id]?.[c.clave] ?? c.nivel) === "requerido").length,
         0,
       );
       const entregas = preguntaPorEntregas(datosCliente)
-        ? METODOS_ENTREGA.filter((m) => metodos.includes(m.id)).map((m) => m.etiqueta).join(" y ")
+        ? joinList(METODOS_ENTREGA.filter((m) => metodos.includes(m.id)).map((m) => m.etiqueta))
         : "";
-      const obligatoriosDelCliente = siempre === 0 ? (entregas ? "" : "Ningún dato obligatorio") : `${siempre} ${siempre === 1 ? "dato" : "datos"} siempre`;
+      const obligatoriosDelCliente = siempre === 0 ? (entregas ? "" : i18nT("No required fields")) : (siempre === 1 ? i18nT("{siempre} field always", { siempre }) : i18nT("{siempre} fields always", { siempre }));
       return [entregas, obligatoriosDelCliente].filter(Boolean).join(" · ");
     }
     if (id === "conocimiento") {
-      if (!cargaGuiada.listo) return "Revisando…";
-      return cargados.length > 0 ? `${cargados.length} ${cargados.length === 1 ? "registro cargado" : "registros cargados"}` : "Sin datos de prueba";
+      if (!cargaGuiada.listo) return i18nT("Checking…");
+      return cargados.length > 0 ? (cargados.length === 1 ? i18nT("{length} record loaded", { length: cargados.length }) : i18nT("{length} records loaded", { length: cargados.length })) : i18nT("No test data");
     }
     return "";
   }
@@ -979,7 +979,7 @@ export function EditorDeAgente({
   const resumenDelNegocio = [
     negocio.nombre.trim(),
     tipoDelNegocio?.titulo,
-    estado.nombre.trim() ? `Atiende como ${estado.nombre.trim()}` : "",
+    estado.nombre.trim() ? i18nT("Serves as {nombre}", { nombre: estado.nombre.trim() }) : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -1044,8 +1044,7 @@ export function EditorDeAgente({
     <div className="flex flex-col gap-6">
       {errorDeFormasDePago && (
         <p role="alert" className="text-sm text-status-danger-fg">
-          No pudimos cargar tus formas de pago. Recarga la página para elegirlas, o sigue y las eliges después en
-          Personalizar.
+          {i18nT("We couldn't load your payment methods. Reload the page to choose them, or continue and choose them later in Customize.")}
         </p>
       )}
       <ListaDePreguntas
@@ -1074,18 +1073,18 @@ export function EditorDeAgente({
     <div className="flex flex-col gap-6">
       {!puedeEditarDatos && (
         <p role="note" className="text-sm text-text-soft">
-          Solo puedes ver esta configuración. Para cambiarla, pídele acceso a quien administra el negocio.
+          {i18nT("You can only view these settings. To change them, ask whoever manages the business for access.")}
         </p>
       )}
       <fieldset disabled={!puedeEditarDatos} className="min-w-0">
-        <legend className="sr-only">Datos del cliente</legend>
+        <legend className="sr-only">{i18nT("Customer details")}</legend>
         {preguntasDeLaEstacion3.length > 0 && (
           <ListaDePreguntas preguntas={preguntasDeLaEstacion3} sinPasosSiEsUnica abierta={abiertaEnDatos} onAbrir={setAbiertaDeDatos} />
         )}
       </fieldset>
       <OpcionesAvanzadas descripcion={avanzadasDeDatos(preguntaPorEntregas(datosCliente))}>
         <fieldset disabled={!puedeEditarDatos} className="min-w-0">
-          <legend className="sr-only">Ajustes de los datos del cliente</legend>
+          <legend className="sr-only">{i18nT("Customer details settings")}</legend>
           <AjustesDeDatos
             nombre={estado.nombre.trim()}
             politica={datosCliente}
@@ -1104,14 +1103,14 @@ export function EditorDeAgente({
   );
 
   // Estación 5 de la ruta (HU-UX-31): la revisión, la última prueba en el celular y dónde atiende, una a la vez.
-  const nombreEnLaRuta = estado.nombre.trim() || "tu agente";
+  const nombreEnLaRuta = estado.nombre.trim() || i18nT("your agent");
   const mensajesDePrueba = mensajesContestados(prueba.turnos);
   // En la bienvenida lo recuerda el recorrido (`probado_en`); en Nuevo agente, la respuesta de esta visita.
   const probadoEnLaRuta = enBienvenida ? bienvenida.probado : prueba.turnos.some((t) => t.role === "assistant");
   const sinConexionDePrueba = enBienvenida && !conexionDePrueba;
   const estacionesHechas = enBienvenida
     ? [
-        { id: "negocio" as const, titulo: "Tu negocio", resumen: resumenDelNegocio },
+        { id: "negocio" as const, titulo: i18nT("Your business"), resumen: resumenDelNegocio },
         ...deLaRuta.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) })),
       ]
     : deLaRuta.filter((p) => p !== "probar").map((p) => ({ id: p, titulo: EN_LA_RUTA[p]?.titulo ?? p, resumen: resumenDeEstacion(p) }));
@@ -1135,13 +1134,13 @@ export function EditorDeAgente({
         <PendientesAntesDePublicar nombre={nombreEnLaRuta} pendientes={pendientesDePublicar} onAbrir={setAjuste} />
         {fueraDeLaRuta.length > 0 && (
           <p role="alert" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-            Hay algo por revisar en {fueraDeLaRuta.map((p) => `«${PASOS.find((x) => x.id === p)?.titulo ?? p}»`).join(", ")}.{" "}
+            {i18nT("There's something to review in {fueraDeLaRuta}.", { fueraDeLaRuta: fueraDeLaRuta.map((p) => quoted(PASOS.find((x) => x.id === p)?.titulo ?? p)).join(", ") })}{" "}
             {enBienvenida ? (
-              "Lo ajustas después en Personalizar."
+              i18nT("You can adjust it later in Customize.")
             ) : (
               <>
                 <Link className="underline" href={rutaDePersonalizar(agente.id, { paso: fueraDeLaRuta[0] })}>
-                  Ábrelo en Personalizar
+                  {i18nT("Open it in Customize")}
                 </Link>
                 .
               </>
@@ -1151,8 +1150,8 @@ export function EditorDeAgente({
         {pendientesDePublicar.obligatorios.length + pendientesDePublicar.opcionales.length === 0 && fueraDeLaRuta.length === 0 && (
           <p className="text-sm text-body">
             {enBienvenida || elegidas.length > 0
-              ? DE_DONDE_SALE[agente.key] ?? `No queda nada por configurar: ${nombreEnLaRuta} ya puede atender.`
-              : DE_DONDE_SALE[agente.key] ?? "No queda nada por configurar. Solo falta elegir dónde atiende."}
+              ? DE_DONDE_SALE[agente.key] ?? i18nT("Nothing left to set up: {nombreEnLaRuta} can start serving now.", { nombreEnLaRuta })
+              : DE_DONDE_SALE[agente.key] ?? i18nT("Nothing left to set up. You just need to choose where it serves.")}
           </p>
         )}
       </div>
@@ -1163,31 +1162,31 @@ export function EditorDeAgente({
       exigida: enBienvenida,
       contenido: sinConexionDePrueba ? (
         <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-          {nombreEnLaRuta} todavía no está listo para probar. Vuelve a la estación anterior y sigue otra vez.
+          {i18nT("{nombreEnLaRuta} isn't ready to test yet. Go back to the previous stop and continue again.", { nombreEnLaRuta })}
         </p>
       ) : (
         <div className="flex flex-col gap-2">
           {/* HU-PERS-09: un personal sin conexión restringida se prueba igual, pero aún no atiende por ningún canal. */}
           {personal && elegidas.length === 0 && <AvisoSinCanal />}
           {/* Por debajo de 1280 px el celular va en la burbuja. */}
-          <p className="text-sm text-body xl:hidden">Toca «Probar el chat», abajo a la derecha, para escribirle.</p>
+          <p className="text-sm text-body xl:hidden">{i18nT("Tap “Test the chat”, at the bottom right, to write to it.")}</p>
           {probadoEnLaRuta ? (
             <p role="status" className="text-sm text-status-success-fg">
-              {nombreEnLaRuta} respondió en el celular. Prueba otra frase o sigue.
+              {i18nT("{nombreEnLaRuta} replied on the phone. Try another phrase or continue.", { nombreEnLaRuta })}
             </p>
           ) : (
             enBienvenida && (
               <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-                Para publicar a {nombreEnLaRuta}, envíale al menos una frase.
+                {i18nT("To publish {nombreEnLaRuta}, send it at least one phrase.", { nombreEnLaRuta })}
               </p>
             )
           )}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <p className="text-sm text-text-soft">{SIN_ENVIAR_NADA}</p>
+            <p className="text-sm text-text-soft">{SIN_ENVIAR_NADA()}</p>
             {mensajesDePrueba > 0 && (
               <Button variant="ghost" size="sm" onClick={() => void prueba.reiniciar()} disabled={prueba.cargando}>
                 <RotateCcw className="h-4 w-4" aria-hidden />
-                Reiniciar conversación
+                {i18nT("Restart conversation")}
               </Button>
             )}
           </div>
@@ -1221,12 +1220,12 @@ export function EditorDeAgente({
     mensajesDePrueba === 0;
   const revisarEnLaRuta = alPublicar ? (
     <p className="max-w-2xl text-body">
-      Sus conversaciones aparecen en su ficha. Cómo habla, su horario y su flujo los ajustas cuando quieras en Personalizar.
+      {i18nT("Its conversations show up on its profile. You can adjust how it talks, its business hours, and its flow whenever you want in Customize.")}
     </p>
   ) : (
     <div className="flex flex-col gap-6">
       <ListaDePreguntas preguntas={preguntasDeLaEstacion5} abierta={abiertaDeRevisar} onAbrir={setAbiertaDeRevisar} />
-      <OpcionesAvanzadas descripcion={AVANZADAS_DE_REVISAR}>
+      <OpcionesAvanzadas descripcion={AVANZADAS_DE_REVISAR()}>
         <LineaDelHorario
           horario={horarioDelAgente}
           delNegocio={negocio.horario}
@@ -1236,7 +1235,7 @@ export function EditorDeAgente({
         <LineaDelNivelDeIa
           nivel={nivelIa}
           incluyeAvanzado={incluyeAvanzado}
-          hrefCambiar={enBienvenida ? undefined : `/agentes/${agente.id}?tab=consumo`}
+          hrefCambiar={enBienvenida ? undefined : `/agents/${agente.id}?tab=consumo`}
           onCambiar={() => setAjuste("nivel-ia")}
         />
       </OpcionesAvanzadas>
@@ -1298,7 +1297,7 @@ export function EditorDeAgente({
       <div className="flex flex-col gap-10">
         <section aria-labelledby="habilidades-superpoderes" className="flex flex-col gap-4">
           <h3 id="habilidades-superpoderes" className="font-display text-sh-block text-headline">
-            Superpoderes
+            {i18nT("Superpowers")}
           </h3>
           <PasoSuperpoderes
             estado={estado}
@@ -1320,7 +1319,7 @@ export function EditorDeAgente({
         {formasDePago && (
           <section aria-labelledby="habilidades-formas-de-pago" className="flex flex-col gap-4">
             <h3 id="habilidades-formas-de-pago" className="font-display text-sh-block text-headline">
-              Formas de pago
+              {i18nT("Payment methods")}
             </h3>
             <FormasDePagoDelAgente
               agenteId={agente.id}
@@ -1337,7 +1336,7 @@ export function EditorDeAgente({
         {toolsHttpDelAgente && (
           <section aria-labelledby="habilidades-tools-http" className="flex flex-col gap-4">
             <h3 id="habilidades-tools-http" className="font-display text-sh-block text-headline">
-              Tools HTTP
+              {i18nT("HTTP tools")}
             </h3>
             <ToolsHttpDelAgenteEditable
               agenteId={agente.id}
@@ -1353,7 +1352,7 @@ export function EditorDeAgente({
         )}
         <section aria-labelledby="habilidades-acciones" className="flex flex-col gap-4">
           <h3 id="habilidades-acciones" className="font-display text-sh-block text-headline">
-            Acciones
+            {i18nT("Actions")}
           </h3>
           <AccionesDelAgente
             acciones={estado.acciones}
@@ -1397,21 +1396,21 @@ export function EditorDeAgente({
           )}
         </div>
       ) : (
-        <p className="text-sm text-text-soft">Revisando qué puedes cargar…</p>
+        <p className="text-sm text-text-soft">{i18nT("Checking what you can load…")}</p>
       )
     ) : (
       <div className="flex flex-col gap-10">
         {!comoCreacionRapida && <PasoMemoria estado={estado} cambiar={cambiar} errores={errores} agenteId={agente.id} />}
         <section aria-labelledby="conocimiento-datos" className="flex flex-col gap-4">
           <h3 id="conocimiento-datos" className="font-display text-sh-block text-headline">
-            Carga sus datos
+            {i18nT("Load its data")}
           </h3>
           {cargado ? (
             <div className="flex flex-col gap-4">
               <PasoLoCargado agenteId={agente.id} locales={cargado.registros} resumen={cargado.resumen || null} onRegistros={setCargados} />
               <div>
                 <Button variant="outline" onClick={() => setCargado(null)}>
-                  Cargar otros datos
+                  {i18nT("Load other data")}
                 </Button>
               </div>
             </div>
@@ -1432,13 +1431,11 @@ export function EditorDeAgente({
     ) : (
       <div className="flex max-w-xl flex-col gap-4">
         <p className="text-sm text-body">
-          El chat de prueba responde con la versión <strong className="text-headline">activa</strong> de una conexión
-          donde está el agente, igual que con un cliente. Lo que cambiaste aquí se prueba después de publicar y activar la
-          versión nueva.
+          {tr("The test chat replies with the <0>active</0> version of a connection where the agent is, just like with a customer. What you changed here can be tested after you publish and activate the new version.", {}, [(dentro) => <strong className="text-headline">{dentro}</strong>])}
         </p>
         <div>
           <Button asChild variant="outline">
-            <Link href={`/agentes/${agente.id}?tab=probar`}>Abrir el chat de prueba</Link>
+            <Link href={`/agents/${agente.id}?tab=probar`}>{i18nT("Open the test chat")}</Link>
           </Button>
         </div>
       </div>
@@ -1446,12 +1443,11 @@ export function EditorDeAgente({
     publicar: enBienvenida ? (
       <div className="flex max-w-xl flex-col gap-4">
         <p className="text-body">
-          Tu agente queda listo en tu chat de pruebas, cerrado al público, con todo lo que configuraste. Cuando conectes tu
-          WhatsApp, lo activas ahí desde Conexiones.
+          {i18nT("Your agent is ready in your test chat, closed to the public, with everything you set up. When you connect your WhatsApp, you activate it there from Connections.")}
         </p>
         {!bienvenida.probado && (
           <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-            Para terminar, escríbele al menos un mensaje en «Pruébalo».
+            {i18nT("To finish, send it at least one message in “Try it”.")}
           </p>
         )}
       </div>
@@ -1472,7 +1468,7 @@ export function EditorDeAgente({
   };
 
   // La vista previa de cada paso: textos fijos de `lib/vista-previa.ts`, sin modelo ni créditos.
-  const nombreDelAgente = estado.nombre.trim() || "Tu agente";
+  const nombreDelAgente = estado.nombre.trim() || i18nT("Your agent");
   const activos = superpoderes.filter((p) => estado.superpoderes[p.id]?.activo);
   const probado = superpoderes.find((p) => p.phrases[0] === frasePrueba) ?? activos[0] ?? superpoderes[0];
   // «Datos del cliente»: el chat simulado de la estación 3 (D-SPEC-49-4), sin modelo ni precios.
@@ -1509,7 +1505,7 @@ export function EditorDeAgente({
       : {
           negocio: negocio.nombre,
           agente: nombreDelAgente,
-          subtitulo: `${nombreDelAgente} · borrador sin publicar`,
+          subtitulo: i18nT("{nombreDelAgente} · unpublished draft", { nombreDelAgente }),
           mensajes: mensajesDelPaso,
           sugerencias:
             paso === "datos-cliente"
@@ -1566,7 +1562,7 @@ export function EditorDeAgente({
     <CelularDeVistaPrevia
       tipo={tipoDelChat}
       estacion={estacionDelChat}
-      agente={nombreVisible || "tu agente"}
+      agente={nombreVisible || i18nT("your agent")}
       negocio={negocio.nombre}
       cargados={cargados}
       frasesPropias={
@@ -1578,7 +1574,7 @@ export function EditorDeAgente({
         paso === "probar" && !sinConexionDePrueba ? (
           <ChatDelCelular
             chat={prueba}
-            agente={nombreVisible || "Tu agente"}
+            agente={nombreVisible || i18nT("Your agent")}
             negocio={negocio.nombre}
             sugerencias={frasesDeLaUltimaPrueba(cargados, tipoDeLaRuta)}
             onEscribir={cerrarAviso}
@@ -1588,10 +1584,10 @@ export function EditorDeAgente({
       }
       sinChat={
         paso === "probar" && sinConexionDePrueba
-          ? `${nombreVisible || "Tu agente"} todavía no está listo para probar.`
+          ? i18nT("{nombreVisible} isn't ready to test yet.", { nombreVisible: nombreVisible || i18nT("Your agent") })
           : undefined
       }
-      aviso={avisoVisible ? avisoDeLaPrueba(nombreVisible || "tu agente") : undefined}
+      aviso={avisoVisible ? avisoDeLaPrueba(nombreVisible || i18nT("your agent")) : undefined}
       onCerrarAviso={cerrarAviso}
     />
   ) : undefined;
@@ -1607,15 +1603,15 @@ export function EditorDeAgente({
   // Al publicar en Nuevo agente, la estación dice cómo quedó (tablero `E5S`): «Tomás ya está atendiendo».
   const pregunta = alPublicar
     ? alPublicar.atiende
-      ? `${nombreVisible || "Tu agente"} ya está atendiendo`
-      : `Publicaste a ${nombreVisible || "tu agente"}`
+      ? i18nT("{nombreVisible} is already serving", { nombreVisible: nombreVisible || i18nT("Your agent") })
+      : i18nT("You published {nombreVisible}", { nombreVisible: nombreVisible || i18nT("your agent") })
     : preguntaDeLaRuta
-    ? preguntaDeLaRuta.replace("{nombre}", nombreVisible || "tu agente").replace("{lo}", LO_DEL_TIPO[tipoDeDatos ?? "ventas"].varios)
+    ? preguntaDeLaRuta.replace("{nombre}", nombreVisible || i18nT("your agent")).replace("{lo}", LO_DEL_TIPO[tipoDeDatos ?? "ventas"].varios)
     : preguntaDelPaso(paso, estado.nombre);
 
   // «Seguir después» guarda lo de la estación (sin las reglas de publicar) antes de salir.
   const seguirDespues = () =>
-    enBienvenida ? bienvenida.seguirDespues({ nombre: nombreVisible || "Tu agente", guardar: guardarCambios }) : null;
+    enBienvenida ? bienvenida.seguirDespues({ nombre: nombreVisible || i18nT("Your agent"), guardar: guardarCambios }) : null;
 
   const editor = (
     <div className={enBienvenida ? "flex flex-1 flex-col gap-6" : "flex flex-col gap-6"}>
@@ -1630,7 +1626,7 @@ export function EditorDeAgente({
           if (enBienvenida && delNegocio >= 0) bienvenida.volverA(delNegocio + 1);
           else if (id !== PASO_UNO_DE_LA_CREACION.id) irA(id as PasoId);
         }}
-        etiquetaDePasos={enBienvenida ? "Pasos del primer uso" : creando ? "Pasos para crear el agente" : "Pasos del editor de agentes"}
+        etiquetaDePasos={enBienvenida ? i18nT("First-use steps") : creando ? i18nT("Steps to create the agent") : i18nT("Agent editor steps")}
         pregunta={pregunta}
         nivelDePregunta={enBienvenida || creacionRapida ? "h1" : "h2"}
         disposicion={comoCreacionRapida ? "ruta" : "pasos"}
@@ -1639,12 +1635,12 @@ export function EditorDeAgente({
             ? bajadaDeCobros(preguntasDeLaEstacion2.length)
             : comoCreacionRapida && paso === "datos-cliente"
               ? datosCliente && preguntaPorEntregas(datosCliente)
-                ? "Cada forma de entrega pide sus propios datos. Viene con lo justo, como lo recomienda SolversHub."
-                : "Viene con lo justo, como lo recomienda SolversHub."
+                ? i18nT("Each delivery method asks for its own details. It comes with just what's needed, as SolversHub recommends.")
+                : i18nT("It comes with just what's needed, as SolversHub recommends.")
             : creacionRapida && paso === "conocimiento"
-              ? "Datos de ejemplo para probar cómo responde. Puedes seguir sin cargar nada."
+              ? i18nT("Sample data to test how it replies. You can continue without loading anything.")
             : comoCreacionRapida && paso === "probar"
-              ? (alPublicar?.texto ?? BAJADA_DE_REVISAR)
+              ? (alPublicar?.texto ?? BAJADA_DE_REVISAR())
             : enBienvenida
               ? BAJADA_EN_LA_BIENVENIDA[paso]
               : undefined
@@ -1658,12 +1654,12 @@ export function EditorDeAgente({
                 ? textoDeFaltan(cargaGuiada.faltan)
                 : comoCreacionRapida && paso === "probar"
                   ? alPublicar
-                    ? "Publicado"
+                    ? i18nT("Published")
                     : faltanDeLaEstacion5 > 0
                       ? textoDeFaltan(faltanDeLaEstacion5)
                       : obligatorios > 0
                         ? textoDeObligatorios(obligatorios)
-                        : "Listo para publicar"
+                        : i18nT("Ready to publish")
                   : undefined
         }
         terminado={Boolean(alPublicar)}
@@ -1672,16 +1668,16 @@ export function EditorDeAgente({
         queSigue={
           comoCreacionRapida && !alPublicar
             ? tituloSiguiente
-              ? `Sigue: ${tituloSiguiente}.`
+              ? i18nT("Next: {titulo}.", { titulo: tituloSiguiente })
               : enBienvenida
-                ? "Sigue: queda atendiendo en tu chat de pruebas."
+                ? i18nT("Continue: it stays serving in your test chat.")
                 : undefined
             : undefined
         }
         extremo={
           creacionRapida && !alPublicar ? (
             <Button asChild variant="outline" size="sm">
-              <Link href={`/agentes/${agente.id}`}>Terminar después</Link>
+              <Link href={`/agents/${agente.id}`}>{i18nT("Finish later")}</Link>
             </Button>
           ) : undefined
         }
@@ -1692,21 +1688,21 @@ export function EditorDeAgente({
         atras={
           alPublicar
             ? undefined
-            : { texto: "Atrás", onClick: () => mover(-1), deshabilitado: (indice === 0 && !enBienvenida) || primeroDeLaCreacion }
+            : { texto: i18nT("Back||atras"), onClick: () => mover(-1), deshabilitado: (indice === 0 && !enBienvenida) || primeroDeLaCreacion }
         }
         guardar={
           alPublicar
             ? undefined
             : ultimo && creacionRapida && puedeEditar
             ? {
-                texto: "Guardar como borrador",
+                texto: i18nT("Save as draft"),
                 onClick: () => void guardarComoBorrador(),
                 cargando: guardarAccion.pending,
                 deshabilitado: publicarAccion.pending || datosAccion.pending,
               }
             : puedeEditar && !creando
             ? {
-                texto: "Guardar cambios",
+                texto: i18nT("Save changes"),
                 onClick: () => void guardarCambios(),
                 // Con solo datos del cliente cambiados, el PUT es el de `datosAccion`: también cuenta.
                 cargando: guardarAccion.pending || datosAccion.pending,
@@ -1716,11 +1712,11 @@ export function EditorDeAgente({
         }
         principal={
           alPublicar
-            ? { texto: `Ir a la ficha de ${nombreVisible || "tu agente"}`, onClick: () => router.push(`/agentes/${agente.id}`) }
+            ? { texto: i18nT("Go to {nombreVisible}'s profile", { nombreVisible: nombreVisible || i18nT("your agent") }), onClick: () => router.push(`/agents/${agente.id}`) }
             : ultimo && enBienvenida
             ? {
                 // La prueba por la conexión de pruebas es lo que deja terminar (`finalizar`).
-                texto: `Publicar a ${nombreVisible || "tu agente"}`,
+                texto: i18nT("Publish {nombreVisible}", { nombreVisible: nombreVisible || i18nT("your agent") }),
                 onClick: () => void bienvenida.terminar(),
                 cargando: bienvenida.terminando,
                 deshabilitado: !bienvenida.probado || bienvenida.terminando || faltanDeLaEstacion5 > 0 || obligatorios > 0,
@@ -1728,7 +1724,7 @@ export function EditorDeAgente({
             : ultimo && creacionRapida
             ? puedeEditar
               ? {
-                  texto: `Publicar a ${nombreVisible || "tu agente"}`,
+                  texto: i18nT("Publish {nombreVisible}", { nombreVisible: nombreVisible || i18nT("your agent") }),
                   onClick: () => void publicarAlCrear(),
                   cargando: publicarAccion.pending,
                   deshabilitado:
@@ -1743,7 +1739,7 @@ export function EditorDeAgente({
             : ultimo
             ? puedeEditar
               ? {
-                  texto: creando ? "Publicar" : "Publicar versión",
+                  texto: creando ? i18nT("Publish") : i18nT("Publish version"),
                   onClick: () => void publicar(),
                   cargando: publicarAccion.pending,
                   deshabilitado:
@@ -1752,7 +1748,7 @@ export function EditorDeAgente({
               : undefined
             : comoCreacionRapida
               ? {
-                  texto: `Guardar y seguir: ${tituloSiguiente}`,
+                  texto: i18nT("Save and continue: {tituloSiguiente}", { tituloSiguiente }),
                   onClick: () => void siguienteAlCrear(),
                   cargando: guardarAccion.pending || datosAccion.pending || formasAccion.pending || preparando,
                   // En Habilidades, Datos del cliente y Datos para probar, como en la estación 1, se sigue con todas las preguntas respondidas.
@@ -1762,8 +1758,8 @@ export function EditorDeAgente({
                     (paso === "conocimiento" && cargaGuiada.faltan > 0),
                 }
             : creando
-              ? { texto: "Siguiente", onClick: () => void siguienteAlCrear(), cargando: guardarAccion.pending || preparando }
-              : { texto: "Siguiente", onClick: () => mover(1) }
+              ? { texto: i18nT("Next"), onClick: () => void siguienteAlCrear(), cargando: guardarAccion.pending || preparando }
+              : { texto: i18nT("Next"), onClick: () => mover(1) }
         }
       >
         <fieldset disabled={!puedeEditar} className="flex min-w-0 flex-col gap-6">
@@ -1781,15 +1777,11 @@ export function EditorDeAgente({
       {publicado && (
         <section aria-labelledby="publicado-titulo" className="flex flex-col gap-3 rounded-md border border-border-soft p-5">
           <h2 id="publicado-titulo" className="font-display text-base font-semibold text-headline">
-            Versión {publicado.version.version} publicada
+            {i18nT("Version {version} published", { version: publicado.version.version })}
           </h2>
           {creando && (
             <p className="text-sm text-body">
-              Tu agente quedó creado. Actívalo en una conexión para que tus clientes hablen con él, o{" "}
-              <Link href={`/agentes/${agente.id}`} className="text-link underline-offset-2 hover:underline">
-                ve a su ficha
-              </Link>
-              .
+              {tr("Your agent has been created. Activate it on a connection so your customers can talk to it, or <0>go to its profile</0>.", {}, [(dentro) => <Link href={`/agents/${agente.id}`} className="text-link underline-offset-2 hover:underline">{dentro}</Link>])}
             </p>
           )}
           {publicado.warnings.map((aviso) => (
@@ -1800,7 +1792,7 @@ export function EditorDeAgente({
           <ul className="flex flex-col gap-3">
             {publicado.connections.map((c) => {
               const destino = destinos.find((d) => d.connection_id === c.connection_id);
-              const nombre = destino?.label || destino?.channel || "la conexión";
+              const nombre = destino?.label || destino?.channel || i18nT("the connection");
               const yaActiva = activadas.has(c.connection_id) || destino?.active_release_id === c.release_id;
               return (
                 <li key={c.connection_id} className="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -1814,12 +1806,12 @@ export function EditorDeAgente({
                       disabled={activarAccion.pending}
                       onClick={() => activar(c.connection_id, c.release_id as string, nombre)}
                     >
-                      Activar en {nombre}
+                      {i18nT("Activate on {nombre}", { nombre })}
                     </Button>
                   )}
-                  {yaActiva && <span className="text-status-success-fg">Activa</span>}
+                  {yaActiva && <span className="text-status-success-fg">{i18nT("Active")}</span>}
                   {c.release_id && !c.error && !puedeActivar && !yaActiva && (
-                    <span className="text-text-soft">La activa el propietario del negocio.</span>
+                    <span className="text-text-soft">{i18nT("The business owner activates it.")}</span>
                   )}
                 </li>
               );

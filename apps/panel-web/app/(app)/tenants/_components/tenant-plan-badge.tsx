@@ -14,6 +14,7 @@ import type { PlanResponse, PlatformTenant } from "@/lib/api/types";
 import { estadoDelPlan } from "@/lib/estados-negocio";
 import { formatCop } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
+import { t, tr } from "@/lib/i18n";
 
 /** Badge del plan: muestra el estado de la suscripción y abre el cambio de plan. */
 export function TenantPlanBadge({
@@ -50,8 +51,8 @@ export function TenantPlanBadge({
         body: JSON.stringify({ action: "plan", plan_id: planId, extend_days: extendDias }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo cambiar el plan." };
-      return { ok: true, success: "Plan actualizado." };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? t("Couldn't change the plan.") };
+      return { ok: true, success: t("Plan updated.") };
     });
     if (ok) setOpen(false);
   }
@@ -61,7 +62,7 @@ export function TenantPlanBadge({
       <DialogTrigger asChild>
         <button
           type="button"
-          aria-label={`Cambiar plan de ${nombre}: ${estado.label}`}
+          aria-label={t("Change {nombre}'s plan: {label}", { nombre, label: estado.label })}
           className="group -mx-1 inline-flex min-h-8 items-center gap-1.5 rounded-md px-1 transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <Badge variant={estado.variant}>{estado.label}</Badge>
@@ -72,13 +73,13 @@ export function TenantPlanBadge({
         </button>
       </DialogTrigger>
       <DialogContent
-        title="Cambiar plan"
+        title={t("Change plan")}
         description={`${nombre} · ${tenant.slug}`}
         className="max-w-lg"
       >
         <form onSubmit={aplicar} className="flex flex-col gap-4">
           <p className="text-sm text-body">
-            Plan actual: <span className="text-headline">{estado.label}</span>
+            {tr("Current plan: <0>{label}</0>", { label: estado.label }, [(dentro) => <span className="text-headline">{dentro}</span>])}
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -92,12 +93,12 @@ export function TenantPlanBadge({
               >
                 {plans.map((plan) => (
                   <option key={plan.id} value={plan.id}>
-                    {plan.name} · {plan.is_free ? "Gratis" : `${formatCop(plan.price_cop)}/mes`}
+                    {plan.is_free ? t("{name} · Free", { name: plan.name }) : t("{name} · {cop}/mo", { name: plan.name, cop: formatCop(plan.price_cop) })}
                   </option>
                 ))}
               </Select>
             </Field>
-            <Field label="Días extra" htmlFor={`ext-${tenant.id}`} help="0 = sin extensión.">
+            <Field label={t("Extra days")} htmlFor={`ext-${tenant.id}`} help={t("0 = no extension.")}>
               <Input
                 id={`ext-${tenant.id}`}
                 name="extend_days"
@@ -111,21 +112,21 @@ export function TenantPlanBadge({
           </div>
 
           <p className="text-xs text-text-soft">
-            El cambio aplica de inmediato y activa la suscripción. Los días extra se suman al período actual.
+            {t("The change applies immediately and activates the subscription. Extra days are added to the current period.")}
           </p>
 
           {plans.length === 0 && (
-            <FormFeedback error="No hay planes disponibles. Inténtalo de nuevo más tarde." className="text-xs" />
+            <FormFeedback error={t("No plans are available. Try again later.")} className="text-xs" />
           )}
 
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" disabled={pending}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="accent" disabled={pending || !planId}>
-              Aplicar plan
+              {t("Apply plan")}
             </Button>
           </div>
         </form>

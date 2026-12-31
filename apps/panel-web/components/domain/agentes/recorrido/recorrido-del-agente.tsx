@@ -12,6 +12,7 @@ import type { MensajeDeVistaPrevia } from "@/lib/vista-previa";
 import { BurbujaDePrueba } from "./burbuja-de-prueba";
 import { useCabeceraDeLaRuta } from "./marco-de-bienvenida";
 import { HojaDeVistaPrevia, VistaPreviaWhatsApp, type SugerenciaDeVistaPrevia } from "./vista-previa-whatsapp";
+import { t } from "@/lib/i18n";
 
 export type AccionDelPie = {
   texto: string;
@@ -55,7 +56,7 @@ export function RecorridoDelAgente({
   actual,
   modo,
   onIr,
-  etiquetaDePasos = "Pasos del agente",
+  etiquetaDePasos = t("Agent steps"),
   pregunta,
   nivelDePregunta = "h1",
   vistaPrevia,
@@ -117,7 +118,7 @@ export function RecorridoDelAgente({
     pasos.findIndex((p) => p.id === actual),
   );
   const pasoActual = pasos[indice];
-  const eyebrow = pasoActual ? `Paso ${indice + 1} de ${pasos.length} · ${pasoActual.corto ?? pasoActual.titulo}` : "";
+  const eyebrow = pasoActual ? t("Step {indice} of {length} · {corto}", { indice: indice + 1, length: pasos.length, corto: pasoActual.corto ?? pasoActual.titulo }) : "";
   const conCelular = ruta && Boolean(celular);
   const cabecera = useCabeceraDeLaRuta();
   const titulo = useRef<HTMLHeadingElement>(null);

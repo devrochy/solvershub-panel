@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, typ
 import { useRouter } from "next/navigation";
 
 import { useConfirm } from "@/components/ui/confirm";
+import { t } from "@/lib/i18n";
 
 /**
  * Aviso de «cambios sin guardar» de Configuración. Cada formulario declara si tiene cambios con
@@ -64,7 +65,7 @@ export function useRegistroDeCambios(): Registro {
  */
 export function AvisoAlSalir({
   children,
-  descripcion = "Si sales ahora, se pierde lo que cambiaste y no guardaste.",
+  descripcion = t("If you leave now, you'll lose what you changed and didn't save."),
 }: {
   children: ReactNode;
   descripcion?: string;
@@ -87,10 +88,10 @@ export function AvisoAlSalir({
       evento.preventDefault();
       evento.stopPropagation();
       void confirm({
-        title: "Tienes cambios sin guardar",
+        title: t("You have unsaved changes"),
         description: descripcion,
-        confirmLabel: "Descartar cambios",
-        cancelLabel: "Seguir editando",
+        confirmLabel: t("Discard changes"),
+        cancelLabel: t("Keep editing"),
         destructive: true,
       }).then((salir) => {
         if (salir) router.push(`${destino.pathname}${destino.search}${destino.hash}`);

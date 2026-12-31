@@ -10,7 +10,7 @@ const refresh = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh, prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/cobranza/clientes",
+  usePathname: () => "/collections/customers",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 async function abrir(props: Record<string, unknown> = {}) {
-  const { ClientFormDialog } = await import("@/app/(app)/cobranza/clientes/_components/client-dialog");
+  const { ClientFormDialog } = await import("@/app/(app)/collections/customers/_components/client-dialog");
   return render(
     <FeedbackProviders>
       <ClientFormDialog carteras={CARTERAS} defaultCarteraId="c1" abierto onAbiertoChange={() => {}} {...props} />

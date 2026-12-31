@@ -24,6 +24,7 @@ import type { ChartDatum, ChartProps } from "@/components/dataviz/tipos";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { cn } from "@/lib/utils";
+import { t as i18nT } from "@/lib/i18n";
 
 /**
  * Piezas compartidas de los gráficos (HU-DS-06): ancho medido, cursor con teclado, leyenda,
@@ -271,7 +272,7 @@ export function columnasDeTabla(
 
 /** Valor para leer (tooltip, tabla, anuncio): sin dato no es cero. */
 export function textoDeValor(v: number | null | undefined, formato: (v: number) => string): string {
-  return typeof v === "number" && Number.isFinite(v) ? formato(v) : "Sin dato";
+  return typeof v === "number" && Number.isFinite(v) ? formato(v) : i18nT("No data");
 }
 
 /**
@@ -322,7 +323,7 @@ export function MarcoDelGrafico({
             onClick={() => setTabla((v) => !v)}
           >
             <Table2 className="h-4 w-4" aria-hidden />
-            {tabla ? "Ocultar tabla" : "Ver tabla"}
+            {tabla ? i18nT("Hide table") : i18nT("View table")}
           </Button>
         )}
       </div>
@@ -334,8 +335,8 @@ export function MarcoDelGrafico({
             <div
               tabIndex={0}
               role="group"
-              aria-roledescription="gráfico"
-              aria-label={`${title}. Usa las flechas izquierda y derecha para recorrer los valores.`}
+              aria-roledescription={i18nT("chart")}
+              aria-label={i18nT("{title}. Use the left and right arrows to move through the values.", { title })}
               onKeyDown={alTeclado}
               onBlur={alSalir}
               className="rounded-md"

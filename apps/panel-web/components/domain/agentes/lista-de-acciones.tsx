@@ -1,10 +1,11 @@
 import { nombreDeAccion } from "@/lib/grupos-de-acciones";
 import { TEXTO_DE_ESTADO, type EstadoDeAccion } from "@/lib/habilidades-con-acciones";
+import { t } from "@/lib/i18n";
 
 /** Las acciones de una habilidad en solo lectura, con su estado en el agente. */
 export function ListaDeAcciones({
   acciones,
-  titulo = "Acciones",
+  titulo = t("Actions"),
 }: {
   acciones: { tool: string; estado: EstadoDeAccion }[];
   titulo?: string;

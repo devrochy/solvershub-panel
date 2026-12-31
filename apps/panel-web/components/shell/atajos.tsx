@@ -16,6 +16,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { toast } from "@/lib/toast-store";
 import { destinoDeAtajo, esCampoEditable, seccionesDePaleta, type TipoAccion } from "@/lib/shell/paleta";
 import { cookieAtajos } from "@/lib/shell/preferencias";
+import { t } from "@/lib/i18n";
 
 /** `cmdk` y la paleta se descargan la primera vez que se abre, no con cada página. */
 const PaletaDeComandos = dynamic(
@@ -116,28 +117,28 @@ export function AtajosProvider({
   async function cambiarPausa(pausado: boolean) {
     if (pausado) {
       const ok = await confirm({
-        title: "¿Pausar el asistente?",
+        title: t("Pause the assistant?"),
         description:
-          "Dejará de responder en todos los canales y no saldrá nada automático a tus clientes (seguimientos, recordatorios, avisos de cobro ni envíos a segmentos) hasta que lo reactives. Lo que no salió no se reenvía. Tú y tu equipo pueden seguir escribiendo, y los mensajes se siguen guardando en Conversaciones.",
-        confirmLabel: "Pausar asistente",
+          t("It will stop replying on all channels and nothing automatic will go out to your customers (follow-ups, reminders, payment notices, or segment sends) until you resume it. What didn't go out isn't resent. You and your team can keep writing, and messages are still saved in Conversations."),
+        confirmLabel: t("Pause assistant"),
       });
       if (!ok) return;
     }
     try {
-      const res = await fetch("/api/settings/asistente", {
+      const res = await fetch("/api/settings/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pausado }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: unknown };
       if (!res.ok) {
-        toast.error(typeof json.error === "string" ? json.error : "No se pudo cambiar el estado del asistente.");
+        toast.error(typeof json.error === "string" ? json.error : t("Couldn't change the assistant's status."));
         return;
       }
-      toast.success(pausado ? "Asistente pausado. Nadie responde hasta que lo reactives." : "El asistente volvió a responder.");
+      toast.success(pausado ? t("Assistant paused. Nobody replies until you resume it.") : t("The assistant is replying again."));
       router.refresh();
     } catch {
-      toast.error("No se pudo contactar el servidor.");
+      toast.error(t("Couldn't reach the server."));
     }
   }
 
@@ -160,7 +161,7 @@ export function AtajosProvider({
     else if (accion === "ayuda-atajos") setAyudaAbierta(true);
     else if (accion === "alternar-atajos") {
       valor.cambiarAtajos(!atajosActivos);
-      toast.success(atajosActivos ? "Atajos de una tecla apagados. Ctrl K sigue funcionando." : "Atajos de una tecla encendidos.");
+      toast.success(atajosActivos ? t("Single-key shortcuts off. Ctrl K still works.") : t("Single-key shortcuts on."));
     }
   }
 

@@ -98,12 +98,12 @@ const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuer
 
 function responder(url: string, init?: RequestInit): Response {
   const metodo = init?.method ?? "GET";
-  const ruta = url.replace(`/api/agentes/${ID}/`, "");
+  const ruta = url.replace(`/api/agents/${ID}/`, "");
   const prod = escenario.entorno === "prod";
-  if (ruta === "datos-de-prueba/registros") {
+  if (ruta === "test-data/records") {
     return prod ? json({ error: "No existe." }, 404) : json({ lote: null, registros, total: registros.length, sin_detalle: 0 });
   }
-  if (ruta === "datos-de-prueba") {
+  if (ruta === "test-data") {
     if (prod) return json({ error: "No existe." }, 404);
     if (metodo === "POST") {
       registros = [
@@ -118,7 +118,7 @@ function responder(url: string, init?: RequestInit): Response {
     }
     return json({ disponible: true, motivo: null, falta_descripcion: false, forma: null, lote: null });
   }
-  if (ruta === "importar-datos") {
+  if (ruta === "import-data") {
     if (metodo === "DELETE") {
       registros = registros.filter((r) => r.origen !== "importacion");
       return json({ retirados: {} });
@@ -127,15 +127,15 @@ function responder(url: string, init?: RequestInit): Response {
       ? json({ disponible: true, motivo: null, plantilla: escenario.plantilla, importado: null })
       : json({ disponible: false, motivo: "Fuera de pruebas solo se importan productos.", plantilla: null, importado: null });
   }
-  if (ruta.startsWith("importar-datos/fotos/cotizacion")) {
+  if (ruta.startsWith("import-data/photos/quote")) {
     return json({ fotos: 1, creditos: 2, por_foto: 2, llave_propia: false, usado: 96, limite: 100, disponible: 4, alcanza: true });
   }
-  if (ruta === "importar-datos/mapear") return json(MAPEO);
-  if (ruta === "importar-datos/filas/validar") {
+  if (ruta === "import-data/map") return json(MAPEO);
+  if (ruta === "import-data/rows/validate") {
     const filas = JSON.parse(String(init?.body)).filas;
     return json({ total_filas: filas.length, nuevas: filas.length, existentes: 0, con_errores: 0, errores: [], errores_total: 0 });
   }
-  if (ruta === "importar-datos/filas") {
+  if (ruta === "import-data/rows") {
     const filas = JSON.parse(String(init?.body)).filas as { valores: Record<string, string> }[];
     if (!prod) {
       registros = filas.map((f) => ({ tipo: "producto", nombre: f.valores.nombre, detalle: `$${f.valores.precio}`, origen: "importacion" }));
@@ -237,8 +237,8 @@ describe("Estación 4 · Datos para probar como carga guiada (HU-UX-30)", () => 
     fireEvent.click(seguir());
     expect(await screen.findByRole("heading", { level: 1, name: "Revisa y publica a Laura" })).toBeTruthy();
     // Nada se cargó: ni se generó ni se importó.
-    expect(llamadas("/datos-de-prueba", "POST")).toHaveLength(0);
-    expect(llamadas("/importar-datos/filas", "POST")).toHaveLength(0);
+    expect(llamadas("/test-data", "POST")).toHaveLength(0);
+    expect(llamadas("/import-data/rows", "POST")).toHaveLength(0);
   });
 
   it("con IA genera, no deja seguir antes, y la prueba muestra lo generado", async () => {
@@ -277,7 +277,7 @@ describe("Estación 4 · Datos para probar como carga guiada (HU-UX-30)", () => 
     fireEvent.click(boton("Revisar 2 filas"));
     fireEvent.click(await screen.findByRole("button", { name: "Confirmar e importar 2 filas" }));
     expect(await screen.findByText("Listo: 2 productos importados.")).toBeTruthy();
-    const enviado = JSON.parse(String(llamadas("/importar-datos/filas", "POST")[0][1]?.body));
+    const enviado = JSON.parse(String(llamadas("/import-data/rows", "POST")[0][1]?.body));
     expect(enviado.filas.map((f: { valores: { nombre: string } }) => f.valores.nombre)).toEqual(["Camiseta azul", "Gorra bordada"]);
     fireEvent.click(boton("Continuar"));
     const prueba = screen.getByRole("heading", { level: 2, name: "Pruébalo con tus productos" }).closest("section") as HTMLElement;
@@ -306,7 +306,7 @@ describe("Opciones avanzadas de la estación 4 (dueño, 2026-11-26)", () => {
     await abrirAvanzadas();
     expect(screen.getByText("Plantilla CSV, columnas a mano, costo de las fotos y lo ya cargado.")).toBeTruthy();
     const enlace = screen.getByRole("link", { name: /Descargar la plantilla/ });
-    expect(enlace.getAttribute("href")).toBe(`/api/agentes/${ID}/importar-datos/plantilla.csv`);
+    expect(enlace.getAttribute("href")).toBe(`/api/agents/${ID}/import-data/template.csv`);
     expect(enlace.hasAttribute("download")).toBe(true);
     const columnas = within(screen.getByRole("list", { name: "Columnas de la plantilla" })).getAllByRole("listitem").map((l) => l.textContent);
     // Sin la columna interna de la foto; las obligatorias con *.
@@ -333,7 +333,7 @@ describe("Opciones avanzadas de la estación 4 (dueño, 2026-11-26)", () => {
   it("avisa el costo fijo de las fotos con la cifra de la cotización", async () => {
     await abrirAvanzadas();
     expect(await screen.findByText(/Cada foto cuesta 2 créditos\. Te quedan 4 este mes/)).toBeTruthy();
-    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/importar-datos/fotos/cotizacion?fotos=1"))).toBe(true);
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/import-data/photos/quote?fotos=1"))).toBe(true);
   });
 
   it("muestra lo ya cargado y lo borra por origen, con confirmación", async () => {
@@ -348,11 +348,11 @@ describe("Opciones avanzadas de la estación 4 (dueño, 2026-11-26)", () => {
     expect(screen.getByText(/Ya tiene 2 productos para probar/)).toBeTruthy();
     fireEvent.click(boton(/Borrar lo generado/));
     fireEvent.click(await screen.findByRole("button", { name: "Borrar" }));
-    await waitFor(() => expect(llamadas("/datos-de-prueba", "DELETE")).toHaveLength(1));
+    await waitFor(() => expect(llamadas("/test-data", "DELETE")).toHaveLength(1));
     await waitFor(() => expect(within(screen.getByRole("list", { name: "Lo ya cargado" })).queryByText("Pan de bono")).toBeNull());
     fireEvent.click(boton(/Borrar lo importado/));
     fireEvent.click(await screen.findByRole("button", { name: "Borrar" }));
-    await waitFor(() => expect(llamadas(`/agentes/${ID}/importar-datos`, "DELETE")).toHaveLength(1));
+    await waitFor(() => expect(llamadas(`/agents/${ID}/import-data`, "DELETE")).toHaveLength(1));
     expect(await screen.findByText("Todavía no tiene datos para probar.")).toBeTruthy();
   });
 
@@ -360,7 +360,7 @@ describe("Opciones avanzadas de la estación 4 (dueño, 2026-11-26)", () => {
     registros = [{ tipo: "producto", nombre: "Pan de bono", detalle: "$2.500", origen: "llm" }];
     const normal = fetchMock.getMockImplementation();
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
-      String(url).endsWith("/datos-de-prueba") && init?.method === "DELETE"
+      String(url).endsWith("/test-data") && init?.method === "DELETE"
         ? json({ error: "No se pudo borrar ahora." }, 500)
         : normal?.(url, init),
     );
