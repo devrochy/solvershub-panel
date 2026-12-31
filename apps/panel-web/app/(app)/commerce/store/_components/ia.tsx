@@ -15,6 +15,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { formatNumber } from "@/lib/format";
 import { joinList, t } from "@/lib/i18n";
 import { RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { COLORES_BASE, TIPOGRAFIAS } from "@/lib/tienda";
@@ -109,9 +110,9 @@ export function TarjetaIA({ datos, conDerecho, ocupado, sucio, alPedir, alCompar
         </div>
         {!esperando && (
           <div className="flex flex-wrap gap-2">
-            {usada && en_uso && <Button type="button" variant="ghost" disabled={ocupado || sucio} onClick={() => alVolver(en_uso)}>{t("Go back to what I had")}</Button>}
             {comparable && <Button type="button" variant={porElegir ? "accent" : "outline"} disabled={ocupado} onClick={alComparar}>{t("View the proposals")}</Button>}
             {conDerecho && <Button type="button" variant={comparable || usada ? "ghost" : "outline"} disabled={ocupado} onClick={alPedir}>{ultima?.status === "fallida" ? t("Try again") : ultima ? t("Ask for others") : t("Propose with AI")}</Button>}
+            {usada && en_uso && <Button type="button" variant="ghost" disabled={ocupado || sucio} onClick={() => alVolver(en_uso)}>{t("Go back to what I had")}</Button>}
           </div>
         )}
       </CardContent>
@@ -229,7 +230,7 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
           </fieldset>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-4">
             <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm text-body">
-              <p>{disponibles == null ? t("It costs about {creditos} credits.", { creditos }) : t("It costs about {creditos} credits. You have {disponibles} left.", { creditos, disponibles })}</p>
+              <p>{disponibles == null ? t("It costs about {creditos} credits.", { creditos }) : t("It costs about {creditos} credits. You have {disponibles} left.", { creditos, disponibles: formatNumber(disponibles) })}</p>
               <p>{restantes_hoy === 0 ? t("You've used today's proposals. You can ask for more tomorrow.") : !alcanza ? t("Your credits aren't enough.") : restantes_hoy === 1 ? t("You can ask for proposals 1 more time today.") : t("You can ask for proposals {veces} more times today.", { veces: restantes_hoy })}</p>
             </div>
             {!alcanza && restantes_hoy > 0
@@ -298,13 +299,15 @@ function Muestra({ propuesta: { config } }: { propuesta: Propuesta }) {
   const letras = [config.tema?.tipografia_titulos ?? "sistema", config.tema?.tipografia_textos ?? "sistema"].map((l) => TIPOGRAFIAS[l]);
   return (
     <>
-      <div className="flex min-h-52 flex-col gap-3 border border-border-soft p-5" style={{ background: c.fondo, color: c.texto, borderRadius: radio }}>
-        <span className="text-sm">{config.marca.nombre}</span>
-        <p className="break-words text-xl font-semibold">{portada?.titulo ?? config.marca.nombre}</p>
-        {portada?.texto && <p className="break-words text-sm">{portada.texto}</p>}
-        <div className="mt-auto flex flex-wrap items-center gap-3 text-sm">
-          {portada?.boton && <span className="px-4 py-2" style={{ background: c.primario, color: c.texto_primario, borderRadius: radio }}>{portada.boton.texto}</span>}
-          <span className="px-3 py-2" style={{ background: c.superficie, borderRadius: radio }}><strong style={{ color: c.acento }}>$ 21.000</strong></span>
+      <div className="flex min-h-60 flex-col border border-border-soft" style={{ background: c.fondo, color: c.texto }}>
+        <span className="px-5 py-3 text-sm font-medium">{config.marca.nombre}</span>
+        <div className="flex flex-1 flex-col items-start justify-end gap-3 px-5 pb-5 pt-6" style={{ background: c.primario, color: c.texto_primario }}>
+          <p className="max-w-full break-words text-xl font-semibold">{portada?.titulo ?? config.marca.nombre}</p>
+          {portada?.texto && <p className="max-w-full break-words text-sm">{portada.texto}</p>}
+          {portada?.boton && <span className="px-4 py-2 text-sm" style={{ background: c.texto_primario, color: c.primario, borderRadius: radio }}>{portada.boton.texto}</span>}
+        </div>
+        <div className="px-5 py-3 text-sm">
+          <span className="inline-block px-3 py-2" style={{ background: c.superficie, borderRadius: radio }}><strong style={{ color: c.acento }}>$ 21.000</strong></span>
         </div>
       </div>
       <p className="text-sm text-text-soft">{letras[0] === letras[1] ? t("Lettering: {letra}", { letra: letras[0] }) : t("Lettering: {titulos} for titles and {textos} for texts", { titulos: letras[0], textos: letras[1] })}</p>
