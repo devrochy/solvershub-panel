@@ -29,6 +29,7 @@ import {
   type TipoDeAgente,
 } from "@/lib/onboarding";
 import { ESTACIONES_DE_LA_BIENVENIDA, estacionesDelTipo, numeroDeEstacion } from "@/lib/ruta-de-lanzamiento";
+import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 
 import { PasoNegocio, totalDePreguntas } from "./paso-negocio";
 import { SeguirDespues } from "./seguir-despues";
@@ -249,6 +250,12 @@ function Asistente({
     if (!creado.ok) {
       setOcupado(false);
       setError(creado);
+      return;
+    }
+    if (!creado.listo) {
+      // El asistente personal sigue en el editor normal, que pide su conexión restringida y deja probarlo sin ella.
+      // La bienvenida no lo guarda como suyo: cuenta como agente propio del negocio y el servidor deja de abrirla.
+      router.push(rutaDePersonalizar(creado.agenteId, { paso: "habilidades", modo: "crear" }));
       return;
     }
     // Sigue en la primera estación, o donde iba si volvió desde una estación posterior («Cambiar nombre», «Editar»).
