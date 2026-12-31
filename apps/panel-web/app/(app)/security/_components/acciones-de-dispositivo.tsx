@@ -22,13 +22,14 @@ import {
   type DispositivoAcceso,
 } from "@/lib/seguridad";
 import { useAction, type ActionResult } from "@/lib/use-action";
+import { localized, t } from "@/lib/i18n";
 
-const EXITO: Record<AccionDispositivo, string> = {
-  aprobar: "Equipo aprobado.",
-  reactivar: "Equipo reactivado.",
-  bloquear: "Equipo bloqueado.",
-  dar_de_baja: "Equipo dado de baja.",
-};
+const EXITO: Record<AccionDispositivo, string> = localized(() => ({
+  aprobar: t("Device approved."),
+  reactivar: t("Device reactivated."),
+  bloquear: t("Device blocked."),
+  dar_de_baja: t("Device removed."),
+}));
 
 /**
  * Acciones de un equipo (SEG-01, SEG-03). Solo recibe las que la API aceptaría para quien mira
@@ -53,7 +54,7 @@ export function AccionesDeDispositivo({
   const [alcance, setAlcance] = useState<"cuenta" | "equipo">("cuenta");
   const [motivo, setMotivo] = useState("");
   const quien = quienEs(dispositivo.cuenta);
-  const nombre = `el ${equipoEnPalabras(dispositivo)} de ${quien}`;
+  const nombre = t("{quien}'s {equipoEnPalabras}", { equipoEnPalabras: equipoEnPalabras(dispositivo), quien });
 
   async function enviar(accion: AccionDispositivo, extra: { motivo?: string; alcance?: "cuenta" | "equipo" } = {}) {
     const res = await fetch(`/api/access/devices/${dispositivo.id}/${RUTA_DE_ACCION[accion]}`, {
@@ -80,10 +81,10 @@ export function AccionesDeDispositivo({
     if (accion === "dar_de_baja") {
       const pendiente = dispositivo.estado === "pendiente";
       const ok = await confirm({
-        title: pendiente ? `¿Rechazar ${nombre}?` : `¿Dar de baja ${nombre}?`,
+        title: pendiente ? t("Reject {nombre}?", { nombre }) : t("Remove {nombre}?", { nombre }),
         description:
-          "El equipo sale de la lista. Si su rol necesita aprobación, para volver a entrar tendrá que pedirla otra vez.",
-        confirmLabel: pendiente ? "Rechazar" : "Dar de baja",
+          t("The device leaves the list. If its role needs approval, it will have to request it again to get back in."),
+        confirmLabel: pendiente ? t("Decline") : t("Deactivate"),
         destructive: true,
       });
       if (!ok) return;
@@ -107,8 +108,8 @@ export function AccionesDeDispositivo({
   return (
     <div className="flex items-center justify-end gap-2">
       {atencion && dispositivo.estado === "pendiente" && acciones.includes("dar_de_baja") && (
-        <Button type="button" variant="outline" size="sm" onClick={() => void pedir("dar_de_baja")} disabled={pending} aria-label={`Rechazar ${nombre}`}>
-          Rechazar
+        <Button type="button" variant="outline" size="sm" onClick={() => void pedir("dar_de_baja")} disabled={pending} aria-label={t("Reject {nombre}", { nombre })}>
+          {t("Decline")}
         </Button>
       )}
       {principal && (
@@ -118,63 +119,63 @@ export function AccionesDeDispositivo({
           size="sm"
           onClick={() => void pedir(principal)}
           disabled={pending}
-          aria-label={`${principal === "aprobar" ? "Aprobar" : "Reactivar"} ${nombre}`}
+          aria-label={principal === "aprobar" ? t("Approve {nombre}", { nombre }) : t("Reactivate {nombre}||reactivar", { nombre })}
         >
-          {principal === "aprobar" ? "Aprobar" : "Reactivar"}
+          {principal === "aprobar" ? t("Approve") : t("Resume||reactivar")}
         </Button>
       )}
       {enMenu.length > 0 && (
-        <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
+        <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
           {enMenu.includes("bloquear") && (
             <DropdownMenuItem icon={<Ban aria-hidden />} onSelect={() => void pedir("bloquear")} disabled={pending}>
-              Bloquear
+              {t("Block||bloquear")}
             </DropdownMenuItem>
           )}
           {enMenu.includes("dar_de_baja") && (
             <DropdownMenuItem tone="danger" icon={<Trash2 aria-hidden />} onSelect={() => void pedir("dar_de_baja")} disabled={pending}>
-              {dispositivo.estado === "pendiente" ? "Rechazar" : "Dar de baja"}
+              {dispositivo.estado === "pendiente" ? t("Decline") : t("Deactivate")}
             </DropdownMenuItem>
           )}
         </MenuDeFila>
       )}
       <Dialog open={bloqueando} onOpenChange={setBloqueando}>
-        <DialogContent title="Bloquear equipo" description={`${equipoEnPalabras(dispositivo)} de ${quien}`} className="max-w-md">
+        <DialogContent title={t("Block device")} description={t("{quien}'s {equipoEnPalabras}||de", { equipoEnPalabras: equipoEnPalabras(dispositivo), quien })} className="max-w-md">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-headline">¿Qué se bloquea?</span>
+              <span className="text-sm font-medium text-headline">{t("What gets blocked?")}</span>
               <SegmentedControl
-                label="Qué se bloquea"
+                label={t("What gets blocked")}
                 value={alcance}
                 onChange={(v) => setAlcance(v === "equipo" ? "equipo" : "cuenta")}
                 options={[
-                  { value: "cuenta", label: "Solo esta cuenta" },
-                  { value: "equipo", label: "El equipo entero" },
+                  { value: "cuenta", label: t("Only this account") },
+                  { value: "equipo", label: t("The whole device") },
                 ]}
               />
               <span className="text-sm text-text-soft">
                 {alcance === "cuenta"
-                  ? `${quien} no podrá entrar desde este equipo.`
-                  : "Nadie podrá entrar desde este equipo, con ninguna cuenta. Úsalo si se perdió o lo comparten."}
+                  ? t("{quien} won't be able to sign in from this device.", { quien })
+                  : t("Nobody will be able to sign in from this device, with any account. Use it if it was lost or is shared.")}
               </span>
             </div>
-            <Field label="Motivo (opcional)" htmlFor={`motivo-${dispositivo.id}`}>
+            <Field label={t("Reason (optional)")} htmlFor={`motivo-${dispositivo.id}`}>
               <Textarea
                 id={`motivo-${dispositivo.id}`}
                 value={motivo}
                 maxLength={300}
                 rows={3}
                 onChange={(e) => setMotivo(e.target.value)}
-                placeholder="Por ejemplo: teléfono perdido"
+                placeholder={t("For example: lost phone")}
               />
             </Field>
             <div className="flex justify-end gap-2">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
               </DialogClose>
               <Button type="button" variant="danger" onClick={() => void bloquear()} disabled={pending}>
-                Bloquear
+                {t("Block||bloquear")}
               </Button>
             </div>
           </div>

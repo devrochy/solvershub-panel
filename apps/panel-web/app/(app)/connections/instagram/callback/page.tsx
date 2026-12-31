@@ -5,8 +5,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { interpretarRetorno } from "@/lib/instagram-alta";
 
 import { RetornoDeInstagram } from "../_components/retorno-de-instagram";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Conectar Instagram" };
+export function generateMetadata() {
+  return { title: t("Connect Instagram") };
+}
 
 type Params = { code?: string; state?: string; error?: string; error_reason?: string; error_description?: string };
 
@@ -15,7 +18,7 @@ export default async function RetornoDeInstagramPage({ searchParams }: { searchP
   const retorno = interpretarRetorno(await searchParams);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Conectar Instagram" description="Estamos terminando de conectar tu cuenta." />
+      <PageHeader title={t("Connect Instagram")} description={t("We're finishing connecting your account.")} />
       {retorno.tipo === "listo" ? (
         <RetornoDeInstagram code={retorno.code} state={retorno.state} />
       ) : (
@@ -23,11 +26,11 @@ export default async function RetornoDeInstagramPage({ searchParams }: { searchP
           <p role={retorno.tipo === "invalido" ? "alert" : "status"} className="text-sm text-body">
             {retorno.tipo === "cancelado"
               ? retorno.motivo
-              : "Esta dirección no trae la autorización de Instagram. Empieza de nuevo desde la pantalla de conexión."}
+              : t("This address doesn't include the Instagram authorization. Start again from the connection screen.")}
           </p>
           <div>
             <Button asChild variant="accent">
-              <Link href="/connections/instagram">Volver a Instagram</Link>
+              <Link href="/connections/instagram">{t("Back to Instagram")}</Link>
             </Button>
           </div>
         </div>

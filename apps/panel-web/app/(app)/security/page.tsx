@@ -26,17 +26,20 @@ import {
   type PaginaDeEventos,
   type PoliticaAcceso,
 } from "@/lib/seguridad";
+import { localizedList, t } from "@/lib/i18n";
 
-export const metadata = { title: "Seguridad" };
+export function generateMetadata() {
+  return { title: t("Security") };
+}
 
 const SIETE_DIAS_MS = 7 * 86400_000;
 /** Una fila: en el celular el texto arriba y los botones debajo, para que no se aprieten. */
 const FILA = "flex flex-col gap-3 border-b border-border-soft px-5 py-4 last:border-b-0 sm:flex-row sm:items-center";
-const VISTAS = [
-  { value: "", label: "Todos" },
-  { value: "activo", label: "Activos" },
-  { value: "bloqueado", label: "Bloqueados" },
-] as const;
+const VISTAS = localizedList(() => [
+  { value: "", label: t("All") },
+  { value: "activo", label: t("Active||activos") },
+  { value: "bloqueado", label: t("Blocked||bloqueados") },
+] as const);
 
 /** ¿Ve las alertas? El dueño, el master y el tester siempre; los demás con la sección `access_alerts`. */
 function veAlertas(me: Me | null): boolean {
@@ -75,7 +78,7 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
     : [];
   const header = (
     <PageHeader
-      title="Seguridad"
+      title={t("Security")}
       helpSection="seguridad"
       actions={ctx.puedeEscribir ? <AltaManual cuentas={cuentas} /> : undefined}
     />
@@ -84,7 +87,7 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los equipos" detalle={equiposRes.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the devices")} detalle={equiposRes.error} />
       </div>
     );
   }
@@ -107,21 +110,21 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
 
       <p className="text-lg text-body">
         {!vista && !sp.cursor && !equiposRes.data.next_cursor && (
-          <>{activos === 1 ? "1 equipo entra a la app. " : `${activos} equipos entran a la app. `}</>
+          <>{activos === 1 ? `${t("1 device gets into the app.")} ` : `${t("{activos} devices get into the app.", { activos })} `}</>
         )}
         <strong className="text-headline">
           {atencion === 0
-            ? "Nada necesita tu atención."
+            ? t("Nothing needs your attention.")
             : atencion === 1
-              ? "1 cosa necesita tu atención."
-              : `${atencion} cosas necesitan tu atención.`}
+              ? t("1 thing needs your attention.")
+              : t("{atencion} things need your attention.", { atencion })}
         </strong>
       </p>
 
       {atencion > 0 && (
         <section aria-labelledby="atencion" className="flex flex-col gap-3">
           <h2 id="atencion" className="text-sh-block font-display text-headline">
-            Necesita atención
+            {t("Needs attention")}
           </h2>
           <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">
             {criticas.map((e) => (
@@ -130,9 +133,9 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
             {pendientes.map((d) => (
               <li key={d.id} className={FILA}>
                 <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
-                  <span className="w-20 shrink-0"><Badge variant="warning">Espera</Badge></span>
+                  <span className="w-20 shrink-0"><Badge variant="warning">{t("Waiting")}</Badge></span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-medium text-headline">{quienEs(d.cuenta)} quiere entrar</span>
+                    <span className="font-medium text-headline">{t("{quienEs} wants to get in", { quienEs: quienEs(d.cuenta) })}</span>
                     <span className="text-sm text-text-soft">
                       {rolDelDispositivo(d)} · {lineaDelEquipo(d, ahora)}
                     </span>
@@ -149,10 +152,10 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
         <section aria-labelledby="equipos" className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="equipos" className="text-sh-block font-display text-headline">
-              Equipos
+              {t("Devices")}
             </h2>
             <SegmentedControl
-              label="Qué equipos ver"
+              label={t("Which devices to view")}
               value={vista}
               options={VISTAS.map((v) => ({ value: v.value, label: v.label, href: hrefVista(v.value) }))}
             />
@@ -160,11 +163,11 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
           {equipos.length === 0 ? (
             <p className="rounded-lg border border-border-soft bg-surface p-6 text-sm text-text-soft">
               {vista === "bloqueado"
-                ? "Ningún equipo está bloqueado."
-                : "Cuando alguien entre a la app desde un teléfono, su equipo aparecerá aquí."}
+                ? t("No device is blocked.")
+                : t("When someone gets into the app from a phone, their device will appear here.")}
             </p>
           ) : (
-            <ul aria-label="Equipos" className="overflow-hidden rounded-lg border border-border-soft bg-surface">
+            <ul aria-label={t("Devices")} className="overflow-hidden rounded-lg border border-border-soft bg-surface">
               {equipos.map((d) => (
                 <FilaDeEquipo key={d.id} dispositivo={d} acciones={accionesDeDispositivo(d, ctx)} ahora={ahora} />
               ))}
@@ -174,7 +177,7 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
             <div className="flex justify-end gap-4 text-sm">
               {sp.cursor && (
                 <Link href={hrefVista(vista)} className="text-link hover:underline">
-                  Volver al inicio
+                  {t("Back to home")}
                 </Link>
               )}
               {equiposRes.data.next_cursor && (
@@ -182,7 +185,7 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
                   href={`${hrefVista(vista)}${vista ? "&" : "?"}cursor=${encodeURIComponent(equiposRes.data.next_cursor)}`}
                   className="text-link hover:underline"
                 >
-                  Ver más equipos
+                  {t("View more devices")}
                 </Link>
               )}
             </div>
@@ -193,18 +196,18 @@ export default async function SeguridadPage({ searchParams }: { searchParams: Pr
           <section aria-labelledby="actividad" className="flex min-w-0 flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <h2 id="actividad" className="text-sh-block font-display text-headline">
-                Actividad reciente
+                {t("Recent activity")}
               </h2>
               <Link href="/security/alerts" className="text-sm text-link hover:underline">
-                Ver todo
+                {t("View all||todo")}
               </Link>
             </div>
             {recientes.length === 0 ? (
               <p className="rounded-lg border border-border-soft bg-surface p-6 text-sm text-text-soft">
-                Todo tranquilo: no hubo equipos nuevos ni intentos fallidos.
+                {t("All quiet: no new devices or failed attempts.")}
               </p>
             ) : (
-              <ol aria-label="Actividad reciente" className="overflow-hidden rounded-lg border border-border-soft bg-surface">
+              <ol aria-label={t("Recent activity")} className="overflow-hidden rounded-lg border border-border-soft bg-surface">
                 {recientes.map((e) => (
                   <li key={e.id} className="flex flex-col gap-0.5 border-b border-border-soft px-4 py-3 last:border-b-0">
                     <span className="text-sm text-headline">{fraseDeEvento(e)}</span>
@@ -236,7 +239,7 @@ function AlertaCritica({ evento: e, equipo, ahora }: { evento: EventoAcceso; equ
         href={equipo ? `#equipo-${equipo.id}` : "/security?equipos=bloqueado"}
         className="inline-flex h-9 items-center self-end rounded-md border border-control-border px-3 text-sm font-medium text-headline hover:bg-hover sm:self-auto"
       >
-        Ver el equipo
+        {t("View the device")}
       </Link>
     </li>
   );

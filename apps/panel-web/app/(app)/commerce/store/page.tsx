@@ -8,21 +8,24 @@ import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 import { AvisoAlSalir } from "@/lib/cambios-sin-guardar";
 import type { Tienda, Versiones } from "@/lib/tienda";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Tienda" };
+export function generateMetadata() {
+  return { title: t("Store") };
+}
 
 /** Tienda virtual (HU-TDA-11): su estado, el editor de la versión sin publicar y las publicaciones anteriores. */
 export default async function PaginaTienda() {
   const [tienda, me, zona] = await Promise.all([apiFetch<Tienda>("/pack/commerce/tienda"), apiFetch<Me>("/admin/me"), getBusinessTimezone()]);
   if (tienda.ok && !tienda.data.enabled) notFound();
   const cabecera = (
-    <PageHeader title="Tienda" description="Una página con tus productos, tu marca y tu carrito de compra. Los productos y precios salen de Ventas." helpSection="ventas" />
+    <PageHeader title={t("Store")} description={t("A page with your products, your brand and your shopping cart. Products and prices come from Sales.")} helpSection="ventas" />
   );
   if (!tienda.ok) {
     return (
       <div className="flex flex-col gap-6">
         {cabecera}
-        <ErrorDeCarga titulo="No pudimos cargar la tienda" detalle={tienda.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the store")} detalle={tienda.error} />
       </div>
     );
   }

@@ -15,6 +15,7 @@ import {
   type AccionDePromocion,
 } from "@/lib/promociones";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Pausar, activar y eliminar una promoción (HU-SUB-34). Pausar no borra nada: el código deja de aplicar
@@ -40,29 +41,29 @@ export function AccionesDePromocion({ promocion, moneda = "COP", zona }: { promo
             });
       if (res.ok) return { ok: true, success: ACCION_DE_PROMOCION_EXITO[accion] };
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: false, status: res.status, error: json.error ?? "No se pudo completar la acción." };
+      return { ok: false, status: res.status, error: json.error ?? t("Couldn't complete the action.") };
     });
   }
 
   return (
     <>
-      <MenuDeFila etiqueta={`Más acciones de ${promocion.etiqueta}`}>
+      <MenuDeFila etiqueta={t("More actions for {etiqueta}", { etiqueta: promocion.etiqueta })}>
         <DropdownMenuLinkItem href={`/subscriptions/plans/promotions?promocion=${promocion.id}`} scroll={false}>
           <Pencil aria-hidden className="h-4 w-4 text-text-soft" />
-          Editar
+          {t("Edit")}
         </DropdownMenuLinkItem>
         <DropdownMenuItem icon={<Receipt aria-hidden />} onSelect={() => setVerCanjes(true)}>
-          Ver canjes
+          {t("View redemptions")}
         </DropdownMenuItem>
         <DropdownMenuItem
           icon={promocion.activa ? <Pause aria-hidden /> : <Play aria-hidden />}
           onSelect={() => void ejecutar(promocion.activa ? "pausar" : "activar")}
           disabled={pending}
         >
-          {promocion.activa ? "Pausar" : "Activar"}
+          {promocion.activa ? t("Pause") : t("Activate")}
         </DropdownMenuItem>
         <DropdownMenuItem tone="danger" icon={<Trash2 aria-hidden />} onSelect={() => void ejecutar("eliminar")} disabled={pending}>
-          Eliminar promoción
+          {t("Delete promotion")}
         </DropdownMenuItem>
       </MenuDeFila>
       {verCanjes && <CanjesDePromocion promocion={promocion} moneda={moneda} zona={zona} abierto onAbierto={setVerCanjes} />}

@@ -12,12 +12,13 @@ import { toast } from "@/lib/toast-store";
 import { cn } from "@/lib/utils";
 
 import { type CalendarEvent } from "./types";
+import { localeTag, localized, t } from "@/lib/i18n";
 
-const ESTADO: Record<string, { label: string; tono: "success" | "warning" | "neutral" }> = {
-  asistio: { label: "Vino", tono: "success" },
-  no_asistio: { label: "No vino", tono: "warning" },
-  cancelled: { label: "Cancelada", tono: "neutral" },
-};
+const ESTADO: Record<string, { label: string; tono: "success" | "warning" | "neutral" }> = localized(() => ({
+  asistio: { label: t("Showed up"), tono: "success" },
+  no_asistio: { label: t("No-show"), tono: "warning" },
+  cancelled: { label: t("Canceled"), tono: "neutral" },
+}));
 
 /** «-05:00» para que el backend lea el día en la zona del negocio. */
 function desfaseIso(zona: string): string {
@@ -87,9 +88,9 @@ export function ListaDeHoy({
     };
   }, [timezone, ids, recargar]);
 
-  const hora = useMemo(() => new Intl.DateTimeFormat("es-CO", { timeZone: timezone, hour: "numeric", minute: "2-digit" }), [timezone]);
+  const hora = useMemo(() => new Intl.DateTimeFormat(localeTag(), { timeZone: timezone, hour: "numeric", minute: "2-digit" }), [timezone]);
   const titulo = useMemo(
-    () => new Intl.DateTimeFormat("es-CO", { timeZone: timezone, weekday: "long", day: "numeric" }).format(new Date()),
+    () => new Intl.DateTimeFormat(localeTag(), { timeZone: timezone, weekday: "long", day: "numeric" }).format(new Date()),
     [timezone],
   );
   const nombreDeAgenda = (id?: string) => agendas.find((a) => a.id === id)?.name;
@@ -104,7 +105,7 @@ export function ListaDeHoy({
     setMarcando(null);
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      toast.error(json.error ?? "No se pudo marcar la asistencia.");
+      toast.error(json.error ?? t("Couldn't mark attendance."));
       return;
     }
     toast.success(mensajeAsistencia(asistio));
@@ -112,9 +113,9 @@ export function ListaDeHoy({
   }
 
   const grupos = [
-    { titulo: "Ya pasó", citas: (citas ?? []).filter((c) => new Date(c.end).getTime() <= ahora) },
-    { titulo: "Ahora", citas: (citas ?? []).filter((c) => new Date(c.start).getTime() <= ahora && new Date(c.end).getTime() > ahora) },
-    { titulo: "Sigue", citas: (citas ?? []).filter((c) => new Date(c.start).getTime() > ahora) },
+    { titulo: t("Past"), ahora: false, citas: (citas ?? []).filter((c) => new Date(c.end).getTime() <= ahora) },
+    { titulo: t("Now"), ahora: true, citas: (citas ?? []).filter((c) => new Date(c.start).getTime() <= ahora && new Date(c.end).getTime() > ahora) },
+    { titulo: t("Up next"), ahora: false, citas: (citas ?? []).filter((c) => new Date(c.start).getTime() > ahora) },
   ].filter((g) => g.citas.length > 0);
   const cuantas = (citas ?? []).filter((c) => c.kind === "appointment" && c.status !== "cancelled").length;
 
@@ -122,18 +123,18 @@ export function ListaDeHoy({
     <section aria-labelledby="hoy-titulo" className="flex flex-col overflow-hidden rounded-lg border border-border-soft bg-surface">
       <div className="flex items-baseline justify-between gap-2 px-4 py-3">
         <h2 id="hoy-titulo" className="font-display text-sh-block text-headline first-letter:uppercase">
-          Hoy, {titulo}
+          {t("Today, {titulo}", { titulo })}
         </h2>
-        {citas && <span className="text-xs text-text-soft">{cuantas === 1 ? "1 cita" : `${cuantas} citas`}</span>}
+        {citas && <span className="text-xs text-text-soft">{cuantas === 1 ? t("1 appointment") : t("{cuantas} appointments", { cuantas })}</span>}
       </div>
       {citas === null ? (
-        <div role="status" className="flex flex-col gap-3 px-4 pb-4" aria-busy="true" aria-label="Cargando las citas de hoy">
+        <div role="status" className="flex flex-col gap-3 px-4 pb-4" aria-busy="true" aria-label={t("Loading today's appointments")}>
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-4/5" />
         </div>
       ) : grupos.length === 0 ? (
-        <p className="px-4 pb-4 text-sm text-text-soft">Hoy no hay citas.</p>
+        <p className="px-4 pb-4 text-sm text-text-soft">{t("No appointments today.")}</p>
       ) : (
         grupos.map((g) => (
           <div key={g.titulo}>
@@ -143,10 +144,10 @@ export function ListaDeHoy({
                 const bloqueo = c.kind === "block";
                 const estado = ESTADO[c.status];
                 const pendiente = !bloqueo && c.status === "scheduled" && puedeMarcarAsistencia(c);
-                const detalle = [bloqueo ? "Bloqueo" : tiposPorId[c.appointment_type_id], nombreDeAgenda(c.calendar_id)].filter(Boolean).join(" · ");
+                const detalle = [bloqueo ? t("Block") : tiposPorId[c.appointment_type_id], nombreDeAgenda(c.calendar_id)].filter(Boolean).join(" · ");
                 return (
                   <li key={c.id} className="border-t border-border-soft">
-                    <div className={cn("flex items-center gap-3 px-4 py-2.5", g.titulo === "Ahora" && "bg-surface-raised")}>
+                    <div className={cn("flex items-center gap-3 px-4 py-2.5", g.ahora && "bg-surface-raised")}>
                       <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-sm tabular-nums text-text-muted">{hora.format(new Date(c.start))}</span>
                       <button
                         type="button"
@@ -154,7 +155,7 @@ export function ListaDeHoy({
                         className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-md text-left focus-visible:outline-2 focus-visible:outline-focus"
                       >
                         <span className={cn("truncate text-sm font-medium", bloqueo ? "text-text-muted" : "text-headline", c.status === "cancelled" && "line-through")}>
-                          {c.title || (bloqueo ? "Bloqueo" : "Cita")}
+                          {c.title || (bloqueo ? t("Block") : t("Appointment"))}
                         </span>
                         {detalle && <span className="truncate text-xs text-text-soft">{detalle}</span>}
                       </button>
@@ -163,10 +164,10 @@ export function ListaDeHoy({
                     {pendiente && (
                       <div className="flex gap-2 px-4 pb-3 pl-[6.25rem]">
                         <Button size="sm" variant="outline" disabled={marcando === c.id} onClick={() => void marcar(c, true)}>
-                          Vino
+                          {t("Showed up")}
                         </Button>
                         <Button size="sm" variant="ghost" disabled={marcando === c.id} onClick={() => void marcar(c, false)}>
-                          No vino
+                          {t("No-show")}
                         </Button>
                       </div>
                     )}

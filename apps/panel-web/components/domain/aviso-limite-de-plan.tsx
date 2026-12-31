@@ -10,7 +10,7 @@ import { esLimiteDePlan, RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/pla
  */
 export function AvisoLimiteDePlan({
   mensaje,
-  accion = { href: RUTA_MEJORAR_PLAN, label: TEXTO_MEJORAR_PLAN },
+  accion = { href: RUTA_MEJORAR_PLAN, label: TEXTO_MEJORAR_PLAN() },
 }: {
   mensaje: string;
   /** El camino para crecer: por defecto «Mejorar mi plan»; sin saldo de créditos, «Comprar créditos». `null` = solo el aviso. */

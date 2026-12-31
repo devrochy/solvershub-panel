@@ -1,11 +1,12 @@
 import type { OpcionSegmentada } from "@/components/ui/segmented-control";
 import { queryDeReportes } from "@/lib/feedback";
+import { t } from "@/lib/i18n";
 
 /** «Míos · Del negocio» (solo el propietario): conserva el filtro de estado. */
 export function opcionesDeAlcance(estado: string | null): OpcionSegmentada[] {
   return [
-    { value: "mios", label: "Míos", href: `/reports${queryDeReportes({ estado })}` },
-    { value: "negocio", label: "Del negocio", href: `/reports${queryDeReportes({ alcance: "negocio", estado })}` },
+    { value: "mios", label: t("Mine"), href: `/reports${queryDeReportes({ estado })}` },
+    { value: "negocio", label: t("Business||del"), href: `/reports${queryDeReportes({ alcance: "negocio", estado })}` },
   ];
 }
 
@@ -13,10 +14,10 @@ export function opcionesDeAlcance(estado: string | null): OpcionSegmentada[] {
 export function opcionesDeEstado(alcance: string): OpcionSegmentada[] {
   const ruta = (estado: string | null) => `/reports${queryDeReportes({ alcance, estado })}`;
   return [
-    { value: "todos", label: "Todos", href: ruta(null) },
-    { value: "recibido", label: "Recibidos", href: ruta("recibido") },
-    { value: "en_revision", label: "En revisión", href: ruta("en_revision") },
-    { value: "aprobado", label: "Aprobados", href: ruta("aprobado") },
-    { value: "rechazado", label: "Rechazados", href: ruta("rechazado") },
+    { value: "todos", label: t("All"), href: ruta(null) },
+    { value: "recibido", label: t("Received||recibidos"), href: ruta("recibido") },
+    { value: "en_revision", label: t("In review"), href: ruta("en_revision") },
+    { value: "aprobado", label: t("Approved||aprobados"), href: ruta("aprobado") },
+    { value: "rechazado", label: t("Rejected||rechazados"), href: ruta("rechazado") },
   ];
 }

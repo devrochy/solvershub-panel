@@ -10,21 +10,22 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { BFF, OPERACIONES, etiqueta, mensajeDeError, type InmuebleDetalle, type OpcionesInventario } from "@/lib/inmobiliario";
+import { localizedList, t as i18nT } from "@/lib/i18n";
 
-const NUMEROS = [
-  ["precio_venta", "Precio de venta"],
-  ["canon_mensual", "Canon mensual"],
-  ["valor_administracion", "Administración"],
-  ["habitaciones", "Habitaciones"],
-  ["banos", "Baños"],
-  ["area_construida_m2", "Área construida (m²)"],
-  ["area_privada_m2", "Área privada (m²)"],
-  ["area_lote_m2", "Área del lote (m²)"],
-  ["estrato", "Estrato"],
-  ["parqueaderos", "Parqueaderos"],
-  ["piso", "Piso"],
-  ["antiguedad_anios", "Antigüedad (años)"],
-] as const;
+const NUMEROS = localizedList(() => [
+  ["precio_venta", i18nT("Sale price")],
+  ["canon_mensual", i18nT("Monthly rent")],
+  ["valor_administracion", i18nT("HOA fee")],
+  ["habitaciones", i18nT("Bedrooms")],
+  ["banos", i18nT("Bathrooms")],
+  ["area_construida_m2", i18nT("Built area (m²)")],
+  ["area_privada_m2", i18nT("Private area (m²)")],
+  ["area_lote_m2", i18nT("Lot area (m²)")],
+  ["estrato", i18nT("Stratum")],
+  ["parqueaderos", i18nT("Parking spaces")],
+  ["piso", i18nT("Floor")],
+  ["antiguedad_anios", i18nT("Age (years)")],
+] as const);
 
 type Numero = (typeof NUMEROS)[number][0];
 
@@ -65,26 +66,26 @@ export function FormularioInmueble({
     });
     const json = (await res.json().catch(() => null)) as { id?: string } | null;
     if (!res.ok) {
-      setEstado({ error: mensajeDeError(json, "No se pudo guardar el inmueble.") });
+      setEstado({ error: mensajeDeError(json, i18nT("Couldn't save the property.")) });
       return;
     }
     if (!inmueble && json?.id) {
       router.push(`/real-estate/inventory/${json.id}`);
       return;
     }
-    setEstado({ ok: "Cambios guardados." });
+    setEstado({ ok: i18nT("Changes saved.") });
     router.refresh();
   }
 
   const v = (k: Numero) => (inmueble?.[k] as string | number | null | undefined) ?? "";
 
   return (
-    <form onSubmit={guardar} className="flex flex-col gap-5" aria-label="Datos del inmueble">
+    <form onSubmit={guardar} className="flex flex-col gap-5" aria-label={i18nT("Property details")}>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Código" htmlFor="codigo" required help={inmueble ? "No se cambia: es la clave de la importación." : undefined}>
+        <Field label={i18nT("Code")} htmlFor="codigo" required help={inmueble ? i18nT("It doesn't change: it's the import key.") : undefined}>
           <Input id="codigo" name="codigo" defaultValue={inmueble?.codigo} required disabled={Boolean(inmueble)} maxLength={40} />
         </Field>
-        <Field label="Operación" htmlFor="operacion" required>
+        <Field label={i18nT("Operations")} htmlFor="operacion" required>
           <Select id="operacion" name="operacion" defaultValue={inmueble?.operacion ?? "arriendo"} required>
             {Object.entries(OPERACIONES).map(([k, label]) => (
               <option key={k} value={k}>
@@ -93,7 +94,7 @@ export function FormularioInmueble({
             ))}
           </Select>
         </Field>
-        <Field label="Tipo" htmlFor="tipo" required>
+        <Field label={i18nT("Type")} htmlFor="tipo" required>
           <Select id="tipo" name="tipo" defaultValue={inmueble?.tipo ?? opciones.tipos[0]} required>
             {opciones.tipos.map((t) => (
               <option key={t} value={t}>
@@ -105,12 +106,12 @@ export function FormularioInmueble({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Título del aviso" htmlFor="titulo">
+        <Field label={i18nT("Listing title")} htmlFor="titulo">
           <Input id="titulo" name="titulo" defaultValue={inmueble?.titulo ?? ""} />
         </Field>
-        <Field label="Asesor" htmlFor="asesor_admin_id">
+        <Field label={i18nT("Advisor")} htmlFor="asesor_admin_id">
           <Select id="asesor_admin_id" name="asesor_admin_id" defaultValue={inmueble?.asesor_admin_id ?? ""}>
-            <option value="">Sin asignar</option>
+            <option value="">{i18nT("Unassigned")}</option>
             {opciones.asesores
               .filter((a) => a.activo)
               .map((a) => (
@@ -131,23 +132,23 @@ export function FormularioInmueble({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Barrio" htmlFor="barrio_texto">
+        <Field label={i18nT("Neighborhood")} htmlFor="barrio_texto">
           <Input id="barrio_texto" name="barrio_texto" defaultValue={inmueble?.barrio_texto ?? ""} />
         </Field>
-        <Field label="Ciudad" htmlFor="ciudad">
+        <Field label={i18nT("City")} htmlFor="ciudad">
           <Input id="ciudad" name="ciudad" defaultValue={inmueble?.ciudad ?? ""} />
         </Field>
-        <Field label="Dirección exacta" htmlFor="direccion" help="Reservada: el cliente no la ve antes de agendar.">
+        <Field label={i18nT("Exact address")} htmlFor="direccion" help={i18nT("Private: the customer doesn't see it before booking.")}>
           <Input id="direccion" name="direccion" defaultValue={inmueble?.direccion ?? ""} />
         </Field>
       </div>
 
-      <Field label="Descripción" htmlFor="descripcion">
+      <Field label={i18nT("Description")} htmlFor="descripcion">
         <Textarea id="descripcion" name="descripcion" defaultValue={inmueble?.descripcion ?? ""} />
       </Field>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-headline">Comodidades</legend>
+        <legend className="mb-1 text-sm font-medium text-headline">{i18nT("Amenities")}</legend>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           {opciones.caracteristicas.map((c) => (
             <label key={c} className="flex items-center gap-2 text-sm text-body">
@@ -165,7 +166,7 @@ export function FormularioInmueble({
       <FormFeedback error={estado.error} success={estado.ok} />
       <div>
         <Button type="submit" disabled={estado.cargando}>
-          {estado.cargando ? "Guardando…" : inmueble ? "Guardar cambios" : "Crear inmueble"}
+          {estado.cargando ? i18nT("Saving…") : inmueble ? i18nT("Save changes") : i18nT("Create property")}
         </Button>
       </div>
     </form>

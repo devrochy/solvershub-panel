@@ -24,6 +24,7 @@ import {
 } from "@/lib/instagram-alta";
 import { codeDeLogin } from "@/lib/messenger-alta";
 import type { components } from "@/lib/api/schema";
+import { t } from "@/lib/i18n";
 
 type Intento = components["schemas"]["InstagramAttemptOut"];
 type Descubrimiento = components["schemas"]["InstagramDiscoverOut"];
@@ -39,7 +40,7 @@ async function messenger<T>(action: string, payload: Record<string, unknown> = {
   const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
   return res.ok
     ? { ok: true, data: json as T }
-    : { ok: false, error: json.error ?? "No se pudo completar.", code: json.code };
+    : { ok: false, error: json.error ?? t("Couldn't complete it."), code: json.code };
 }
 
 type Fase = "inicio" | "descubriendo" | "elegir" | "conectando" | "resultado";
@@ -120,7 +121,7 @@ export function InstagramAlta({ estado }: { estado: EstadoInstagram }) {
       (response) => {
         const code = codeDeLogin(response);
         if (!code) {
-          setAviso("Cerraste la ventana de Facebook antes de terminar. Puedes reintentar cuando quieras.");
+          setAviso(t("You closed the Facebook window before finishing. You can retry whenever you want."));
           return;
         }
         void descubrir(code);
@@ -172,7 +173,7 @@ export function InstagramAlta({ estado }: { estado: EstadoInstagram }) {
         <p className="text-body">{bloqueo.texto}</p>
         {!estado.plan_includes && (
           <Button asChild variant="outline" size="sm" className="mt-3">
-            <Link href="/plan">Ver planes</Link>
+            <Link href="/plan">{t("See plans")}</Link>
           </Button>
         )}
       </div>
@@ -191,9 +192,9 @@ export function InstagramAlta({ estado }: { estado: EstadoInstagram }) {
         {descubierto.accounts.length > 0 && (
           <>
             <p className="text-sm text-body">
-              Elige las cuentas de Instagram que atenderá tu asistente. Cada cuenta solo puede estar en un negocio.
+              {t("Choose the Instagram accounts your assistant will handle. Each account can only be in one business.")}
             </p>
-            <ul className="flex flex-col gap-2" aria-label="Cuentas de Instagram">
+            <ul className="flex flex-col gap-2" aria-label={t("Instagram accounts")}>
               {descubierto.accounts.map((c) => (
                 <FilaCuenta
                   key={c.ig_user_id}
@@ -210,14 +211,14 @@ export function InstagramAlta({ estado }: { estado: EstadoInstagram }) {
           {descubierto.accounts.length > 0 && (
             <Button variant="accent" disabled={ocupado || elegidas.length === 0} onClick={() => void conectar()}>
               {ocupado
-                ? "Conectando…"
+                ? t("Connecting…")
                 : elegidas.length === 1
-                  ? "Conectar 1 cuenta"
-                  : `Conectar ${elegidas.length} cuentas`}
+                  ? t("Connect 1 account")
+                  : t("Connect {length} accounts", { length: elegidas.length })}
             </Button>
           )}
           <Button variant="ghost" disabled={ocupado} onClick={empezarDeNuevo}>
-            Usar otra cuenta de Facebook
+            {t("Use another Facebook account")}
           </Button>
         </div>
       </div>
@@ -229,18 +230,16 @@ export function InstagramAlta({ estado }: { estado: EstadoInstagram }) {
     <div className="flex flex-col gap-4">
       <ResultadoConPlan error={error?.error} code={error?.code} success={aviso} />
       <p className="max-w-prose text-sm text-body">
-        Se abrirá una ventana de Facebook. Inicia sesión con la cuenta que administra la Página vinculada a tu Instagram y autoriza a
-        SolversHub a leer y responder sus mensajes directos. Después eliges qué cuentas conectar. La cuenta de Instagram debe ser
-        profesional y estar vinculada a una Página de Facebook.
+        {t("A Facebook window will open. Sign in with the account that manages the Page linked to your Instagram and authorize SolversHub to read and reply to its direct messages. Then you choose which accounts to connect. The Instagram account must be professional and linked to a Facebook Page.")}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="accent" loading={!sdkListo} disabled={!intento || ocupado || preparando} onClick={abrirPopup}>
           {sdkListo && <LogIn className="h-4 w-4" aria-hidden />}
-          {ocupado ? "Buscando tus Páginas…" : "Conectar con Facebook"}
+          {ocupado ? t("Looking for your Pages…") : t("Connect with Facebook")}
         </Button>
         {sdkListo && !intento && !preparando && !ocupado && (
           <Button variant="ghost" size="sm" onClick={() => void preparar()}>
-            Preparar de nuevo
+            {t("Prepare again")}
           </Button>
         )}
       </div>
@@ -269,7 +268,7 @@ function FilaCuenta({
         disabled={disabled || !cuentaSeleccionable(cuenta)}
         onCheckedChange={onChange}
       />
-      <span className="pl-6 text-xs text-text-soft">Página vinculada: {cuenta.page_name || cuenta.page_id}</span>
+      <span className="pl-6 text-xs text-text-soft">{t("Linked Page: {page_name}", { page_name: cuenta.page_name || cuenta.page_id })}</span>
       {motivo && <span className="pl-6 text-xs text-text-soft">{motivo}</span>}
     </li>
   );
@@ -292,8 +291,8 @@ function Resultado({
           <CheckCircle2 className="mt-0.5 h-4 w-4 text-status-success-fg" aria-hidden />
           <p className="text-body">
             {r.conectadas.length - r.sinSuscripcion.length === 1
-              ? "Tu cuenta de Instagram quedó conectada y recibiendo mensajes."
-              : "Tus cuentas de Instagram quedaron conectadas y recibiendo mensajes."}
+              ? t("Your Instagram account is connected and receiving messages.")
+              : t("Your Instagram accounts are connected and receiving messages.")}
           </p>
         </div>
       )}
@@ -301,11 +300,9 @@ function Resultado({
         <div role="alert" className="flex items-start gap-2 rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm">
           <AlertTriangle className="mt-0.5 h-4 w-4 text-status-warning-fg" aria-hidden />
           <div className="text-body">
-            <p className="font-medium text-headline">Meta no confirmó la suscripción de estas cuentas</p>
+            <p className="font-medium text-headline">{t("Meta didn't confirm the subscription for these accounts")}</p>
             <p>
-              Quedaron guardadas, pero no recibirán mensajes hasta que se confirme. Vuelve a conectarlas con Facebook y
-              revisa que en Instagram esté activada la opción «Permitir acceso a los mensajes» (Configuración →
-              Mensajes y respuestas → Herramientas conectadas):
+              {t("They were saved, but they won't receive messages until it's confirmed. Connect them again with Facebook and check that the “Allow access to messages” option is turned on in Instagram (Settings → Messages and story replies → Connected tools):")}
             </p>
             <ul className="mt-1 list-disc pl-5">
               {r.sinSuscripcion.map((c) => (
@@ -317,7 +314,7 @@ function Resultado({
       )}
       {r.omitidas.length > 0 && (
         <div role="alert" className="rounded-lg border border-status-danger-border bg-status-danger-bg p-4 text-sm">
-          <p className="font-medium text-headline">No se pudieron conectar</p>
+          <p className="font-medium text-headline">{t("Couldn't connect")}</p>
           <ul className="mt-1 list-disc pl-5 text-body">
             {r.omitidas.map((o) => (
               <li key={o.ig_user_id}>
@@ -329,10 +326,10 @@ function Resultado({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild variant="accent">
-          <Link href="/connections">Ver conexiones</Link>
+          <Link href="/connections">{t("View connections")}</Link>
         </Button>
         <Button variant="outline" onClick={onOtra}>
-          Conectar otra cuenta
+          {t("Connect another account")}
         </Button>
       </div>
     </div>

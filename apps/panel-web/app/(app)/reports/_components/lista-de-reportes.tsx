@@ -10,6 +10,7 @@ import { TIPOS_DE_REPORTE, creditosDelReporte } from "@/lib/feedback";
 import { formatDate } from "@/lib/format";
 
 import { EstadoDelReporte } from "./estado-del-reporte";
+import { t } from "@/lib/i18n";
 
 /**
  * Lista de «Mis reportes»: la primera página llega del servidor y «Cargar más» sigue el cursor por el BFF.
@@ -47,13 +48,13 @@ export function ListaDeReportes({
       const res = await fetch(`/api/feedback/reports?${qs.toString()}`);
       const cuerpo = (await res.json().catch(() => null)) as (FeedbackPagina & { error?: string }) | null;
       if (!res.ok || !cuerpo?.items) {
-        setError(cuerpo?.error ?? "No pudimos cargar más reportes. Vuelve a intentarlo.");
+        setError(cuerpo?.error ?? t("We couldn't load more reports. Try again."));
         return;
       }
       setItems((previos) => [...previos, ...cuerpo.items.filter((n) => !previos.some((p) => p.id === n.id))]);
       setCursor(cuerpo.next_cursor);
     } catch {
-      setError("No pudimos contactar el servidor. Vuelve a intentarlo.");
+      setError(t("We couldn't reach the server. Try again."));
     } finally {
       setCargando(false);
     }
@@ -62,7 +63,7 @@ export function ListaDeReportes({
   const columnas: Column<FeedbackReporteResumen>[] = [
     {
       key: "reporte",
-      header: "Reporte",
+      header: t("Report"),
       className: "w-full max-w-0",
       cell: (r) => (
         <span className="flex min-w-48 flex-col">
@@ -70,18 +71,17 @@ export function ListaDeReportes({
             {r.titulo}
           </span>
           <span className="truncate text-xs text-text-soft">
-            {areas[r.area] ?? r.area}
-            {!propios && adminId === r.autor_admin_id ? " · tuyo" : ""}
+            {!propios && adminId === r.autor_admin_id ? t("{areas} · yours", { areas: areas[r.area] ?? r.area }) : areas[r.area] ?? r.area}
           </span>
         </span>
       ),
     },
-    { key: "tipo", header: "Tipo", cell: (r) => <span className="whitespace-nowrap">{TIPOS_DE_REPORTE[r.tipo]}</span> },
-    { key: "fecha", header: "Enviado", cell: (r) => <span className="whitespace-nowrap">{formatDate(r.created_at, zona)}</span> },
-    { key: "estado", header: "Estado", cell: (r) => <EstadoDelReporte reporte={r} /> },
+    { key: "tipo", header: t("Type"), cell: (r) => <span className="whitespace-nowrap">{TIPOS_DE_REPORTE[r.tipo]}</span> },
+    { key: "fecha", header: t("Sent"), cell: (r) => <span className="whitespace-nowrap">{formatDate(r.created_at, zona)}</span> },
+    { key: "estado", header: t("Status"), cell: (r) => <EstadoDelReporte reporte={r} /> },
     {
       key: "creditos",
-      header: "Créditos",
+      header: t("Credits"),
       align: "right",
       cell: (r) => <span className="whitespace-nowrap tabular-nums">{creditosDelReporte(r)}</span>,
     },
@@ -94,20 +94,20 @@ export function ListaDeReportes({
         rows={items}
         getRowKey={(r) => r.id}
         getRowHref={(r) => `/reports/${r.id}`}
-        getRowLabel={(r) => `Abrir el reporte «${r.titulo}»`}
+        getRowLabel={(r) => t("Open the report “{titulo}”", { titulo: r.titulo })}
         serverPaginated
-        caption="Reportes enviados"
-        emptyTitle={propios ? "Todavía no enviaste reportes" : "No hay reportes con este filtro"}
+        caption={t("Sent reports")}
+        emptyTitle={propios ? t("You haven't sent any reports yet") : t("No reports with this filter")}
         emptyDescription={
           propios
-            ? "¿Algo no funciona o se te ocurre una mejora? Repórtalo desde el menú de tu cuenta."
-            : "Prueba con otro estado."
+            ? t("Something not working or have an idea for an improvement? Report it from your account menu.")
+            : t("Try another status.")
         }
       />
       {cursor && (
         <div className="flex justify-center">
           <Button type="button" variant="outline" onClick={() => void cargarMas()} loading={cargando}>
-            Cargar más
+            {t("Load more")}
           </Button>
         </div>
       )}

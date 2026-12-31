@@ -15,6 +15,7 @@ import {
   tokenDelFragmento,
   type ResultadoDelCanje,
 } from "@/lib/acceso";
+import { t, tr } from "@/lib/i18n";
 
 // El token se lee una vez del fragmento y se guarda aquí: después se borra de la barra de
 // direcciones (y del historial) para que no quede a la vista.
@@ -77,13 +78,13 @@ export function InvitacionForm({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: unknown; resultado?: ResultadoDelCanje };
       if (!res.ok) {
-        setError(typeof json.error === "string" ? json.error : "No se pudo guardar tu contraseña.");
+        setError(typeof json.error === "string" ? json.error : t("Couldn't save your password."));
         setResultado(json.resultado ?? "error");
         setEnviando(false);
         return;
       }
     } catch {
-      setError("No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.");
+      setError(t("Couldn't reach the server. Check your connection and try again.||e-intentalo-de"));
       setEnviando(false);
       return;
     }
@@ -106,14 +107,10 @@ export function InvitacionForm({
     return (
       <div className="flex flex-col gap-4 text-sm text-body">
         <p role="alert">
-          Este enlace está incompleto. Ábrelo directo desde el correo de invitación, sin cortarlo.
+          {t("This link is incomplete. Open it straight from the invitation email, without cutting it off.")}
         </p>
         <p>
-          ¿Ya definiste tu contraseña?{" "}
-          <Link href="/login" className="font-medium text-link underline-offset-4 hover:underline">
-            Inicia sesión
-          </Link>
-          .
+          {tr("Already set your password? <0>Sign in</0>.", {}, [(dentro) => <Link href="/login" className="font-medium text-link underline-offset-4 hover:underline">{dentro}</Link>])}
         </p>
       </div>
     );
@@ -121,7 +118,7 @@ export function InvitacionForm({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-      <Field label="Contraseña nueva" htmlFor="clave" help="Mínimo 8 caracteres." required>
+      <Field label={t("New password")} htmlFor="clave" help={t("At least 8 characters.")} required>
         <InputPassword
           id="clave"
           name="clave"
@@ -132,7 +129,7 @@ export function InvitacionForm({
           onChange={(e) => setClave(e.target.value)}
         />
       </Field>
-      <Field label="Repite la contraseña" htmlFor="confirmacion" required>
+      <Field label={t("Repeat the password")} htmlFor="confirmacion" required>
         <InputPassword
           id="confirmacion"
           name="confirmacion"
@@ -147,16 +144,16 @@ export function InvitacionForm({
       {(resultado === "cuenta_existente" || resultado === "enlace_invalido") && (
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <Link href="/login" className="font-medium text-link underline-offset-4 hover:underline">
-            Iniciar sesión
+            {t("Sign in")}
           </Link>
           <Link href="/recover" className="font-medium text-link underline-offset-4 hover:underline">
-            Recuperar mi contraseña
+            {t("Recover my password")}
           </Link>
         </p>
       )}
 
       <Button type="submit" variant="accent" disabled={enviando}>
-        {enviando ? "Guardando…" : "Guardar y entrar"}
+        {enviando ? t("Saving…") : t("Save and sign in")}
       </Button>
     </form>
   );

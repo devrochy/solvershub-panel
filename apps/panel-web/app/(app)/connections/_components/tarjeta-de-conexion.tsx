@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { estadoDeConexion, iconoDeConexion, rutaDeFicha, subtituloDeFicha, tipoDeFicha } from "@/lib/conexion-ficha";
 import { actividadDeLaSemana, agentesDeLaConexion, type ConexionConsola } from "@/lib/conexiones";
+import { t } from "@/lib/i18n";
 
 /**
  * Una conexión en la cuadrícula (CON-21): el mismo estado, quién atiende y lo de la semana que la
@@ -37,16 +38,16 @@ export function TarjetaDeConexion({ conexion, accion }: { conexion: ConexionCons
       <p className="text-sm text-body">
         {conexion.conversational ? (
           <>
-            <span className="text-text-soft">Atienden: </span>
+            <span className="text-text-soft">{t("Serving:")} </span>
             {agentesDeLaConexion(conexion)}
           </>
         ) : (
-          <span className="text-text-soft">Integración del negocio</span>
+          <span className="text-text-soft">{t("Business integration")}</span>
         )}
       </p>
 
       <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border-soft pt-3">
-        <span className="text-sh-caption text-text-soft">Últimos 7 días</span>
+        <span className="text-sh-caption text-text-soft">{t("Last 7 days")}</span>
         <span className="whitespace-nowrap text-sm tabular-nums text-headline">
           {conexion.conversational ? actividadDeLaSemana(conexion.usage_7d) : "—"}
         </span>

@@ -1,8 +1,11 @@
 import { apiFetch } from "@/lib/api/server";
 import { NotesCard } from "../../_components/notes-card";
 import type { Nota } from "../../_lib/cartera";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Notas de la cartera" };
+export function generateMetadata() {
+  return { title: t("Portfolio notes") };
+}
 
 export default async function CarteraNotasPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

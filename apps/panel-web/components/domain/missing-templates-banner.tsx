@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/server";
 import type { MissingTemplates } from "@/lib/api/types";
 import { desglosarFaltantes } from "@/lib/plantillas";
+import { t } from "@/lib/i18n";
 
 /**
  * Alerta de avisos que no salieron por falta de plantilla en los últimos 7 días
@@ -24,12 +25,12 @@ export async function MissingTemplatesBanner({ enLaPagina }: { enLaPagina?: "eve
         {eventos > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3" data-origen="eventos">
             <p className="text-headline">
-              <strong className="font-semibold">{eventos === 1 ? "1 aviso no se envió" : `${eventos} avisos no se enviaron`} esta semana.</strong>{" "}
-              <span className="text-body">El cliente llevaba más de 24 horas sin escribir y el evento no tiene una plantilla aprobada.</span>
+              <strong className="font-semibold">{eventos === 1 ? t("1 notification wasn't sent this week.") : t("{eventos} notifications weren't sent this week.", { eventos })}</strong>{" "}
+              <span className="text-body">{t("The customer hadn't written in over 24 hours and the event doesn't have an approved template.")}</span>
             </p>
             {enLaPagina !== "eventos" && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/templates/events">Revisar los avisos por evento</Link>
+                <Link href="/templates/events">{t("Review notifications by event")}</Link>
               </Button>
             )}
           </div>
@@ -38,16 +39,16 @@ export async function MissingTemplatesBanner({ enLaPagina }: { enLaPagina?: "eve
           <div className="flex flex-wrap items-center justify-between gap-3" data-origen="opciones">
             <p className="text-headline">
               <strong className="font-semibold">
-                {opciones === 1 ? "1 mensaje con opciones no se envió" : `${opciones} mensajes con opciones no se enviaron`} esta semana.
+                {opciones === 1 ? t("1 message with options wasn't sent this week.") : t("{opciones} messages with options weren't sent this week.", { opciones })}
               </strong>{" "}
               <span className="text-body">
-                El cliente llevaba más de 24 horas sin escribir y la plantilla con opciones no tiene una plantilla de Meta aprobada.
-                {clavesDeOpciones.length > 0 && <> Plantillas: {clavesDeOpciones.join(", ")}.</>}
+                {t("The customer hadn't written in over 24 hours and the template with options has no approved Meta template.")}
+                {clavesDeOpciones.length > 0 && <> {t("Templates: {clavesDeOpciones}.", { clavesDeOpciones: clavesDeOpciones.join(", ") })}</>}
               </span>
             </p>
             {enLaPagina !== "opciones" && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/option-templates">Ver las plantillas con opciones</Link>
+                <Link href="/option-templates">{t("View templates with options")}</Link>
               </Button>
             )}
           </div>

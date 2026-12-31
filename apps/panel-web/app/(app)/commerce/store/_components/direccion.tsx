@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { Direccion } from "@/lib/tienda";
+import { t } from "@/lib/i18n";
 
 const ESPERA_MS = 500;
 
@@ -37,11 +38,11 @@ export function CampoDireccion({ inicial, actual, alElegir }: { inicial: string;
   const ocupada = !!dato && !dato.disponible && !esLaActual;
   return (
     <div className="flex flex-col gap-2">
-      <Field label="Dirección" htmlFor="t-direccion" error={vigente?.error ?? (ocupada ? "Esa dirección no está disponible. Prueba otra." : undefined)}>
+      <Field label={t("Address")} htmlFor="t-direccion" error={vigente?.error ?? (ocupada ? t("That address isn't available. Try another.") : undefined)}>
         <Input id="t-direccion" maxLength={120} autoComplete="off" spellCheck={false} value={texto} onChange={(e) => { setTexto(e.target.value); alElegir(null); }} />
       </Field>
       <p aria-live="polite" className="min-h-5 break-all text-sm text-body">
-        {!nombre || ocupada || vigente?.error ? "" : !dato ? "Revisando si está libre…" : esLaActual ? "Es la dirección que ya tienes." : `Queda así: ${dato.url}`}
+        {!nombre || ocupada || vigente?.error ? "" : !dato ? t("Checking if it's available…") : esLaActual ? t("That's the address you already have.") : t("It'll look like this: {url}", { url: dato.url })}
       </p>
       {ocupada && dato.alternativas.length > 0 && (
         <div className="flex flex-wrap gap-2">

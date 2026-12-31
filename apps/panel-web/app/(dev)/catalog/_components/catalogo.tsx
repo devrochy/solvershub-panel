@@ -84,6 +84,7 @@ import type { Requirement } from "@/lib/api/types";
 import { textoDeAvance } from "@/lib/agente-asistente";
 import { toast } from "@/lib/toast-store";
 import { cn } from "@/lib/utils";
+import { localizedList, t as texto } from "@/lib/i18n";
 
 type Fila = { id: string; cliente: string; estado: "al_dia" | "mora"; saldo: string };
 
@@ -93,27 +94,27 @@ const FILAS: Fila[] = [
   { id: "3", cliente: "Marta Prueba", estado: "al_dia", saldo: "$ 75.000" },
 ];
 
-const REQUISITOS_EJEMPLO = [
-  { skill: "pack_commerce", kind: "sin_contenido", content: "catalogo", title: "Catálogo", explanation: "" },
-] as unknown as Requirement[];
+const REQUISITOS_EJEMPLO = localizedList(() => [
+  { skill: "pack_commerce", kind: "sin_contenido", content: "catalogo", title: texto("Catalog"), explanation: "" },
+] as unknown as Requirement[]);
 
-const COLUMNAS: Column<Fila>[] = [
-  { key: "cliente", header: "Cliente", cell: (f) => f.cliente },
+const COLUMNAS: Column<Fila>[] = localizedList(() => [
+  { key: "cliente", header: texto("Customer"), cell: (f) => f.cliente },
   {
     key: "estado",
-    header: "Estado",
+    header: texto("Status"),
     cell: (f) =>
-      f.estado === "mora" ? <Badge variant="danger">En mora</Badge> : <Badge variant="success">Al día</Badge>,
+      f.estado === "mora" ? <Badge variant="danger">{texto("Past due")}</Badge> : <Badge variant="success">{texto("Up to date")}</Badge>,
   },
-  { key: "saldo", header: "Saldo", cell: (f) => f.saldo, align: "right", info: "Saldo pendiente con intereses." },
-];
+  { key: "saldo", header: texto("Balance"), cell: (f) => f.saldo, align: "right", info: texto("Outstanding balance with interest.") },
+]);
 
 // Datos de prueba de los gráficos (HU-DS-06): 14 días de conversaciones por canal.
-const CANALES: ChartSeries[] = [
+const CANALES: ChartSeries[] = localizedList(() => [
   { key: "whatsapp", label: "WhatsApp" },
-  { key: "web", label: "Chat web" },
+  { key: "web", label: texto("Web chat") },
   { key: "instagram", label: "Instagram" },
-];
+]);
 const BASE = [
   [118, 42, 20], [132, 47, 18], [127, 51, 25], [141, 49, 27], [156, 58, 24], [98, 33, 15], [84, 29, 12],
   [137, 52, 28], [149, 55, 31], [162, 61, 29], [158, 64, 34], [171, 66, 33], [112, 40, 21], [95, 35, 17],
@@ -126,13 +127,13 @@ const TOTAL: ChartDatum[] = CONVERSACIONES.map((d) => ({
   x: d.x,
   values: { total: (d.values.whatsapp ?? 0) + (d.values.web ?? 0) + (d.values.instagram ?? 0) },
 }));
-const RECAUDO: ChartDatum[] = [
-  { x: "Lun", values: { recaudo: 1_850_000, meta: 2_000_000 } },
-  { x: "Mar", values: { recaudo: 2_240_000, meta: 2_000_000 } },
-  { x: "Mié", values: { recaudo: 1_420_000, meta: 2_000_000 } },
-  { x: "Jue", values: { recaudo: 2_610_000, meta: 2_500_000 } },
-  { x: "Vie", values: { recaudo: 3_080_000, meta: 2_500_000 } },
-];
+const RECAUDO: ChartDatum[] = localizedList(() => [
+  { x: texto("Mon"), values: { recaudo: 1_850_000, meta: 2_000_000 } },
+  { x: texto("Tue"), values: { recaudo: 2_240_000, meta: 2_000_000 } },
+  { x: texto("Wed"), values: { recaudo: 1_420_000, meta: 2_000_000 } },
+  { x: texto("Thu"), values: { recaudo: 2_610_000, meta: 2_500_000 } },
+  { x: texto("Fri"), values: { recaudo: 3_080_000, meta: 2_500_000 } },
+]);
 const SPARK = TOTAL.slice(-7).map((d) => d.values.total ?? null);
 
 /** El tema que se ve en el celular, donde no caben los dos lado a lado. */
@@ -168,9 +169,9 @@ function Seccion({
           {titulo}
         </h3>
         <p className="max-w-3xl text-sm text-body">
-          <span className="font-medium text-headline">Úsalo cuando</span> {cuando}
+          <span className="font-medium text-headline">{texto("Use it when")}</span> {cuando}
         </p>
-        {no && <p className="max-w-3xl text-sm text-text-soft">No lo uses para {no}</p>}
+        {no && <p className="max-w-3xl text-sm text-text-soft">{texto("Don't use it for {no}", { no })}</p>}
         <p className="font-mono text-sh-caption text-text-soft">{piezas}</p>
       </div>
       <div className={cn("grid gap-4", !apilada && "lg:grid-cols-2")}>
@@ -183,7 +184,7 @@ function Seccion({
               tema !== temaCelular && "hidden lg:flex",
             )}
           >
-            <p className="text-xs text-text-soft">{tema === "sh-light" ? "Claro" : "Oscuro"}</p>
+            <p className="text-xs text-text-soft">{tema === "sh-light" ? texto("Light") : texto("Dark")}</p>
             {children}
           </div>
         ))}
@@ -195,79 +196,79 @@ function Seccion({
 export type Grupo = { id: string; titulo: string; piezas: { id: string; titulo: string }[] };
 
 /** El índice: las piezas agrupadas por lo que hace quien usa el panel. El test de accesibilidad corre axe por grupo. */
-export const GRUPOS: Grupo[] = [
+export const GRUPOS: Grupo[] = localizedList(() => [
   {
     id: "mostrar",
-    titulo: "Mostrar",
+    titulo: texto("Show"),
     piezas: [
-      { id: "tabla", titulo: "Tabla" },
-      { id: "cifras", titulo: "Cifras" },
-      { id: "graficos", titulo: "Gráficos" },
-      { id: "etiquetas", titulo: "Etiquetas y contadores" },
-      { id: "canales", titulo: "Canales" },
-      { id: "avatares", titulo: "Avatares y atajos" },
+      { id: "tabla", titulo: texto("Table||tabla") },
+      { id: "cifras", titulo: texto("Figures") },
+      { id: "graficos", titulo: texto("Charts") },
+      { id: "etiquetas", titulo: texto("Labels and counters") },
+      { id: "canales", titulo: texto("Channels") },
+      { id: "avatares", titulo: texto("Avatars and shortcuts") },
     ],
   },
   {
     id: "pedir",
-    titulo: "Pedir y actuar",
+    titulo: texto("Ask and act"),
     piezas: [
-      { id: "botones", titulo: "Botones" },
-      { id: "formularios", titulo: "Campos" },
-      { id: "selectores", titulo: "Selectores e interruptores" },
-      { id: "numeros", titulo: "Número, teléfono y contraseña" },
-      { id: "frases", titulo: "Frases" },
-      { id: "avance", titulo: "Avance, pasos y archivos" },
+      { id: "botones", titulo: texto("Buttons") },
+      { id: "formularios", titulo: texto("Fields") },
+      { id: "selectores", titulo: texto("Selectors and switches") },
+      { id: "numeros", titulo: texto("Number, phone and password") },
+      { id: "frases", titulo: texto("Phrases") },
+      { id: "avance", titulo: texto("Progress, steps and files") },
     ],
   },
   {
     id: "avisar",
-    titulo: "Avisar",
+    titulo: texto("Notify"),
     piezas: [
-      { id: "errores", titulo: "Errores" },
-      { id: "vacios", titulo: "Vacíos y carga" },
-      { id: "confirmar", titulo: "Confirmar y avisos" },
-      { id: "notificaciones", titulo: "Notificaciones" },
+      { id: "errores", titulo: texto("Errors") },
+      { id: "vacios", titulo: texto("Empty states and loading") },
+      { id: "confirmar", titulo: texto("Confirm and notices") },
+      { id: "notificaciones", titulo: texto("Notifications") },
     ],
   },
   {
     id: "navegar",
-    titulo: "Navegar",
+    titulo: texto("Navigate"),
     piezas: [
-      { id: "cabecera", titulo: "Cabecera de página" },
-      { id: "vistas", titulo: "Elegir una vista" },
-      { id: "menu-de-fila", titulo: "Menú de fila" },
-      { id: "paginacion", titulo: "Paginación" },
-      { id: "capas", titulo: "Menús, paneles y diálogos" },
+      { id: "cabecera", titulo: texto("Page header") },
+      { id: "vistas", titulo: texto("Choose a view") },
+      { id: "menu-de-fila", titulo: texto("Row menu") },
+      { id: "paginacion", titulo: texto("Pagination||paginacion") },
+      { id: "capas", titulo: texto("Menus, panels and dialogs") },
     ],
   },
   {
     id: "marca",
-    titulo: "Marca y recorridos",
+    titulo: texto("Brand and paths"),
     piezas: [
-      { id: "primer-uso", titulo: "Asistente de primer uso" },
-      { id: "creacion-de-agentes", titulo: "Asistente de creación de agentes" },
-      { id: "recorrido-del-agente", titulo: "Recorrido del agente" },
+      { id: "primer-uso", titulo: texto("First-run wizard") },
+      { id: "creacion-de-agentes", titulo: texto("Agent creation wizard") },
+      { id: "recorrido-del-agente", titulo: texto("Agent path") },
     ],
   },
   {
     id: "ruta",
-    titulo: "Ruta de lanzamiento",
+    titulo: texto("Launch path"),
     piezas: [
-      { id: "ruta-estaciones", titulo: "Ruta de estaciones" },
-      { id: "ruta-opciones", titulo: "Opción con ícono y Recomendado" },
-      { id: "ruta-nombre", titulo: "Nombre sugerido" },
-      { id: "ruta-chat", titulo: "Chat simulado por estación" },
-      { id: "ruta-preguntas", titulo: "Una pregunta a la vez" },
-      { id: "ruta-avanzadas", titulo: "Opciones avanzadas" },
-      { id: "ruta-celular", titulo: "Celular con canales" },
-      { id: "ruta-burbuja", titulo: "Burbuja «Probar el chat»" },
-      { id: "ruta-ultima-prueba", titulo: "Última prueba en el celular" },
-      { id: "ruta-nivel-ia", titulo: "Nivel de IA en la estación 5" },
-      { id: "ruta-cascaron", titulo: "Recorrido en disposición ruta" },
+      { id: "ruta-estaciones", titulo: texto("Path of stops") },
+      { id: "ruta-opciones", titulo: texto("Option with icon and Recommended") },
+      { id: "ruta-nombre", titulo: texto("Suggested name") },
+      { id: "ruta-chat", titulo: texto("Simulated chat per stop") },
+      { id: "ruta-preguntas", titulo: texto("One question at a time") },
+      { id: "ruta-avanzadas", titulo: texto("Advanced options") },
+      { id: "ruta-celular", titulo: texto("Phone with channels") },
+      { id: "ruta-burbuja", titulo: texto("“Test the chat” bubble") },
+      { id: "ruta-ultima-prueba", titulo: texto("Last test on the phone") },
+      { id: "ruta-nivel-ia", titulo: texto("AI level at stop 5") },
+      { id: "ruta-cascaron", titulo: texto("Path in route layout") },
     ],
   },
-];
+]);
 
 /** Título de un grupo del índice. */
 function TituloDeGrupo({ grupo }: { grupo: Grupo }) {
@@ -289,21 +290,21 @@ function DemoConfirmar() {
           variant="outline"
           onClick={async () => {
             const ok = await confirmar({
-              title: "¿Eliminar este cliente?",
-              description: "Se borra su historial y no se puede deshacer.",
-              confirmLabel: "Eliminar cliente",
+              title: texto("Delete this customer?"),
+              description: texto("Their history is deleted and this can't be undone."),
+              confirmLabel: texto("Delete customer"),
               destructive: true,
             });
-            setResultado(ok ? "Cliente eliminado." : null);
+            setResultado(ok ? texto("Customer deleted.") : null);
           }}
         >
-          Eliminar cliente
+          {texto("Delete customer")}
         </Button>
-        <Button variant="outline" onClick={() => toast.success("Cambios guardados.")}>
-          Aviso de éxito
+        <Button variant="outline" onClick={() => toast.success(texto("Changes saved."))}>
+          {texto("Success notice")}
         </Button>
-        <Button variant="outline" onClick={() => toast.error("No se pudo guardar. Inténtalo de nuevo.")}>
-          Aviso de error
+        <Button variant="outline" onClick={() => toast.error(texto("Couldn't save. Try again."))}>
+          {texto("Error notice")}
         </Button>
       </div>
       <FormFeedback success={resultado} />
@@ -325,13 +326,13 @@ function TarjetaDeGrafico({ titulo, periodo, children }: { titulo: string; perio
 }
 
 const AHORA_DE_MUESTRA = new Date("2026-10-25T15:00:00Z");
-const NOTIFICACIONES_DE_MUESTRA: NotificacionItem[] = [
-  { id: "n1", event_key: "core.escalation", category: "conversaciones", severity: "critical", title: "Nueva escalación", body: "Un cliente pidió atención humana y la conversación quedó escalada.", target: { entity: "conversacion", id: "c1", section: "escalations" }, data: {}, created_at: "2026-10-25T14:55:00Z", read: false },
-  { id: "n2", event_key: "commerce.pedido_nuevo", category: "ventas", severity: "success", title: "Pedido nuevo", body: "El asistente tomó el pedido P-1042.", target: { entity: "pedido", id: "p1", section: "pack_commerce" }, data: {}, created_at: "2026-10-25T13:00:00Z", read: false },
-  { id: "n3", event_key: "subs.pago_sin_aplicar", category: "cobros", severity: "warning", title: "Pago sin aplicar", body: "Llegó un pago que no se pudo asociar a una suscripción.", target: { entity: "cobro", id: "k1", section: "pack_subscriptions" }, data: {}, created_at: "2026-10-24T20:00:00Z", read: true },
-  { id: "n4", event_key: "calendar.cita_nueva", category: "agenda", severity: "info", title: "Cita nueva", body: "Se agendó una cita para mañana a las 9:00.", target: { entity: "cita", id: "a1", section: "pack_calendar" }, data: {}, created_at: "2026-10-23T12:00:00Z", read: true },
-  { id: "n5", event_key: "core.connection_token_expiring", category: "sistema", severity: "warning", title: "El acceso de tu conexión vence pronto", body: "Reconéctala en Conexiones antes de esa fecha.", target: { entity: "conexion", id: "x1", section: "connections" }, data: {}, created_at: "2026-10-20T12:00:00Z", read: true },
-];
+const NOTIFICACIONES_DE_MUESTRA: NotificacionItem[] = localizedList(() => [
+  { id: "n1", event_key: "core.escalation", category: "conversaciones", severity: "critical", title: texto("New escalation"), body: texto("A customer asked for a human and the conversation was escalated."), target: { entity: "conversacion", id: "c1", section: "escalations" }, data: {}, created_at: "2026-10-25T14:55:00Z", read: false },
+  { id: "n2", event_key: "commerce.pedido_nuevo", category: "ventas", severity: "success", title: texto("New order||pedido-nuevo"), body: texto("The assistant took order P-1042."), target: { entity: "pedido", id: "p1", section: "pack_commerce" }, data: {}, created_at: "2026-10-25T13:00:00Z", read: false },
+  { id: "n3", event_key: "subs.pago_sin_aplicar", category: "cobros", severity: "warning", title: texto("Unapplied payment"), body: texto("A payment arrived that couldn't be matched to a subscription."), target: { entity: "cobro", id: "k1", section: "pack_subscriptions" }, data: {}, created_at: "2026-10-24T20:00:00Z", read: true },
+  { id: "n4", event_key: "calendar.cita_nueva", category: "agenda", severity: "info", title: texto("New appointment||cita-nueva"), body: texto("An appointment was booked for tomorrow at 9:00."), target: { entity: "cita", id: "a1", section: "pack_calendar" }, data: {}, created_at: "2026-10-23T12:00:00Z", read: true },
+  { id: "n5", event_key: "core.connection_token_expiring", category: "sistema", severity: "warning", title: texto("Your connection's access expires soon"), body: texto("Reconnect it in Connections before that date."), target: { entity: "conexion", id: "x1", section: "connections" }, data: {}, created_at: "2026-10-20T12:00:00Z", read: true },
+]);
 
 export function Catalogo() {
   const [casilla, setCasilla] = useState<boolean | "indeterminate">("indeterminate");
@@ -348,7 +349,7 @@ export function Catalogo() {
   const [cupo, setCupo] = useState(500);
   const [indicativo, setIndicativo] = useState("+57");
   const [telefono, setTelefono] = useState("300 123 4567");
-  const [frasesDemo, setFrasesDemo] = useState(["quiero hablar con alguien", "precio del plan"]);
+  const [frasesDemo, setFrasesDemo] = useState([texto("I want to talk to someone"), texto("plan price")]);
   const [temaCelular, setTemaCelular] = useState<"sh-light" | "sh-dark">("sh-dark");
   const [pasoDemo, setPasoDemo] = useState("voz");
   const [agendaActiva, setAgendaActiva] = useState(true);
@@ -356,7 +357,7 @@ export function Catalogo() {
   return (
     <TemaEnCelular.Provider value={temaCelular}>
       <div className="mx-auto flex w-full max-w-[1440px] gap-10 px-4 py-8 md:px-6">
-        <nav aria-label="Piezas del kit" className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] w-56 shrink-0 self-start overflow-y-auto lg:block">
+        <nav aria-label={texto("Kit components")} className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] w-56 shrink-0 self-start overflow-y-auto lg:block">
           {GRUPOS.map((g) => (
             <div key={g.id} className="mb-4">
               <a href={`#${g.id}`} className="block px-3 pb-1 text-xs font-medium uppercase tracking-[0.06em] text-text-soft hover:text-headline">
@@ -376,21 +377,20 @@ export function Catalogo() {
         </nav>
         <main className="flex min-w-0 flex-1 flex-col gap-10">
           <header className="flex flex-col gap-2">
-            <Breadcrumbs items={[{ label: "Desarrollo" }, { label: "Catálogo de componentes" }]} />
-            <h1 className="font-display text-sh-h1 text-headline">Catálogo de componentes</h1>
+            <Breadcrumbs items={[{ label: texto("Development") }, { label: texto("Component catalog") }]} />
+            <h1 className="font-display text-sh-h1 text-headline">{texto("Component catalog")}</h1>
             <p className="max-w-2xl text-sm text-body">
-              El kit del panel ordenado por lo que haces con cada pieza, con cuándo usarla y su vista en claro y oscuro.
-              Solo existe con PANEL_CATALOGO=1. Reglas en DESIGN.md.
+              {texto("The panel kit sorted by what you do with each component, with when to use it and its light and dark views. It only exists with PANEL_CATALOGO=1. Rules in DESIGN.md.")}
             </p>
             <div className="mt-2 flex flex-col gap-3 lg:hidden">
-              <Field label="Ir a" htmlFor="cat-ir-a">
+              <Field label={texto("Go to")} htmlFor="cat-ir-a">
                 <Select
                   id="cat-ir-a"
                   defaultValue=""
                   onChange={(e) => document.getElementById(e.target.value)?.scrollIntoView({ block: "start" })}
                 >
                   <option value="" disabled>
-                    Elige una pieza
+                    {texto("Pick a component")}
                   </option>
                   {GRUPOS.map((g) => (
                     <optgroup key={g.id} label={g.titulo}>
@@ -404,12 +404,12 @@ export function Catalogo() {
                 </Select>
               </Field>
               <SegmentedControl
-                label="Tema de las vistas"
+                label={texto("Theme of the views")}
                 value={temaCelular}
                 onChange={(v) => setTemaCelular(v as "sh-light" | "sh-dark")}
                 options={[
-                  { value: "sh-dark", label: "Oscuro" },
-                  { value: "sh-light", label: "Claro" },
+                  { value: "sh-dark", label: texto("Dark") },
+                  { value: "sh-light", label: texto("Light") },
                 ]}
               />
             </div>
@@ -418,22 +418,22 @@ export function Catalogo() {
           <TituloDeGrupo grupo={GRUPOS[0]} />
           <Seccion
             id="tabla"
-            titulo="Tabla"
-            cuando="comparas filas del mismo tipo. En el celular cada fila pasa a una tarjeta y nada se parte."
+            titulo={texto("Table||tabla")}
+            cuando={texto("you compare rows of the same kind. On a phone each row becomes a card and nothing gets split.")}
             no="una sola cosa con sus datos: eso es una ficha."
             piezas="TablaResponsiva · DataTable"
           >
             <TablaResponsiva
-              etiqueta="Clientes de prueba"
+              etiqueta={texto("Test customers")}
               columns={COLUMNAS}
               rows={FILAS}
               getRowKey={(f) => f.id}
               getRowHref={() => "#"}
-              getRowLabel={(f) => `Abrir la ficha de ${f.cliente}`}
-              caption="Clientes de prueba"
+              getRowLabel={(f) => texto("Open {cliente}'s profile", { cliente: f.cliente })}
+              caption={texto("Test customers")}
               filaCelular={(f) => ({
                 titulo: f.cliente,
-                detalle: f.estado === "mora" ? <Badge variant="danger">En mora</Badge> : <Badge variant="success">Al día</Badge>,
+                detalle: f.estado === "mora" ? <Badge variant="danger">{texto("Past due")}</Badge> : <Badge variant="success">{texto("Up to date")}</Badge>,
                 fin: f.saldo,
                 href: "#",
               })}
@@ -443,69 +443,69 @@ export function Catalogo() {
               columns={COLUMNAS}
               rows={[]}
               getRowKey={(f) => f.id}
-              emptyTitle="Todavía no hay clientes"
-              emptyDescription="Cuando registres el primero, aparece aquí."
-              emptyAction={<Button size="sm">Registrar cliente</Button>}
+              emptyTitle={texto("No customers yet||no-hay")}
+              emptyDescription={texto("Once you record the first one, it shows up here.")}
+              emptyAction={<Button size="sm">{texto("Record customer")}</Button>}
             />
             <DataTable
               columns={COLUMNAS}
               rows={[]}
               getRowKey={(f) => f.id}
-              error="El servidor no respondió. Revisa tu conexión e inténtalo de nuevo."
-              errorAction={<Button size="sm" variant="outline">Reintentar</Button>}
+              error={texto("The server didn't respond. Check your connection and try again.")}
+              errorAction={<Button size="sm" variant="outline">{texto("Retry")}</Button>}
             />
           </Seccion>
           <Seccion
             id="cifras"
-            titulo="Cifras"
-            cuando="una cifra resume cómo va algo; el delta dice contra qué compara. La «hero» es una por pantalla."
-            no="listas de números: eso es una tabla."
+            titulo={texto("Figures")}
+            cuando={texto("a figure sums up how something is going; the delta says what it's compared against. The “hero” one is one per screen.")}
+            no={texto("lists of numbers: that's a table.")}
             piezas="KpiTile"
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              <KpiTile label="Conversaciones (7 días)" value="1.284" delta={{ value: 12, versus: "los 7 días anteriores" }} />
+              <KpiTile label={texto("Conversations (7 days)")} value="1.284" delta={{ value: 12, versus: texto("the previous 7 days") }} />
               <KpiTile
-                label="Clientes en mora"
+                label={texto("Past-due customers")}
                 value="8"
-                delta={{ value: 14.5, versus: "la semana pasada" }}
+                delta={{ value: 14.5, versus: texto("last week") }}
                 polarity="up-bad"
               />
               <KpiTile
                 className="sm:col-span-2"
                 size="hero"
-                label="Conversaciones (7 días) · hero"
+                label={texto("Conversations (7 days) · hero")}
                 value="1.284"
-                delta={{ value: 12, versus: "los 7 días anteriores" }}
-                sparkline={<Sparkline values={SPARK} height={56} area label={`Conversaciones: ${resumenSerie(SPARK)}`} />}
+                delta={{ value: 12, versus: texto("the previous 7 days") }}
+                sparkline={<Sparkline values={SPARK} height={56} area label={texto("Conversations: {resumenSerie}", { resumenSerie: resumenSerie(SPARK) })} />}
               />
-              <KpiTile label="Recaudo de hoy" loading />
-              <KpiTile label="Consumo del plan" error="No se pudo calcular el consumo." />
+              <KpiTile label={texto("Collected today||recaudo-de-hoy")} loading />
+              <KpiTile label={texto("Plan usage")} error={texto("Couldn't calculate usage.")} />
             </div>
           </Seccion>
           <Seccion
             id="graficos"
-            titulo="Gráficos"
-            cuando="importa la forma en el tiempo o la comparación, con «Ver tabla» para leer los datos."
+            titulo={texto("Charts")}
+            cuando={texto("the shape over time or the comparison matters, with “View table” to read the data.")}
             no="un solo valor: eso es una cifra."
             piezas="components/dataviz"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <KpiTile
-                label="Conversaciones (7 días)"
+                label={texto("Conversations (7 days)")}
                 value="1.284"
-                delta={{ value: 12, versus: "los 7 días anteriores" }}
+                delta={{ value: 12, versus: texto("the previous 7 days") }}
                 sparkline={<Sparkline values={SPARK} />}
               />
               <KpiTile
-                label="Escalaciones (7 días)"
+                label={texto("Escalations (7 days)")}
                 value="31"
-                delta={{ value: -8, versus: "los 7 días anteriores" }}
+                delta={{ value: -8, versus: texto("the previous 7 days") }}
                 polarity="up-bad"
                 sparkline={<Sparkline values={[9, 7, 8, 5, 4, 6, 3]} area />}
               />
             </div>
             {/* Filtro de la página, arriba de lo que afecta (nunca dentro de la tarjeta del gráfico). */}
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Canales visibles">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={texto("Visible channels")}>
               {CANALES.map((c) => {
                 const activo = canales.includes(c.key);
                 return (
@@ -524,59 +524,59 @@ export function Catalogo() {
                 );
               })}
             </div>
-            <TarjetaDeGrafico titulo="Conversaciones por canal" periodo="Últimos 14 días">
-              <LineChart title="Conversaciones por canal" series={CANALES} data={CONVERSACIONES} visibleKeys={canales} />
+            <TarjetaDeGrafico titulo={texto("Conversations by channel")} periodo={texto("Last 14 days")}>
+              <LineChart title={texto("Conversations by channel")} series={CANALES} data={CONVERSACIONES} visibleKeys={canales} />
             </TarjetaDeGrafico>
-            <TarjetaDeGrafico titulo="Tendencia de atención" periodo="Últimos 14 días · una serie con área">
-              <LineChart title="Conversaciones totales" series={[{ key: "total", label: "Conversaciones" }]} data={TOTAL} area height={200} />
+            <TarjetaDeGrafico titulo={texto("Service trend")} periodo={texto("Last 14 days · one series with area")}>
+              <LineChart title={texto("Total conversations")} series={[{ key: "total", label: texto("Conversations") }]} data={TOTAL} area height={200} />
             </TarjetaDeGrafico>
-            <TarjetaDeGrafico titulo="Recaudo vs meta" periodo="Esta semana">
+            <TarjetaDeGrafico titulo={texto("Amount collected vs goal")} periodo={texto("This week")}>
               <BarChart
-                title="Recaudo vs meta por día"
+                title={texto("Amount collected vs goal by day")}
                 series={[
-                  { key: "recaudo", label: "Recaudo" },
+                  { key: "recaudo", label: texto("Amount collected") },
                   { key: "meta", label: "Meta" },
                 ]}
                 data={RECAUDO}
                 yFormat="currency"
-                xHeader="Día"
+                xHeader={texto("Day")}
               />
             </TarjetaDeGrafico>
-            <TarjetaDeGrafico titulo="Recaudo por día" periodo="Esta semana · una serie">
+            <TarjetaDeGrafico titulo={texto("Amount collected by day")} periodo={texto("This week · one series")}>
               <BarChart
-                title="Recaudo por día"
-                series={[{ key: "recaudo", label: "Recaudo" }]}
+                title={texto("Amount collected by day")}
+                series={[{ key: "recaudo", label: texto("Amount collected") }]}
                 data={RECAUDO}
                 yFormat="currency"
-                xHeader="Día"
+                xHeader={texto("Day")}
                 height={200}
               />
             </TarjetaDeGrafico>
             <div className="flex flex-wrap items-start gap-6 rounded-lg border border-border-soft bg-surface p-5">
-              <ProgressRing label="Conversaciones del plan" value={900} max={2000} caption="900 de 2.000" />
-              <ProgressRing label="Mensajes de plantilla" value={1700} max={2000} caption="1.700 de 2.000 · aviso" />
-              <ProgressRing label="Colaboradores" value={7} max={6} caption="7 de 6 · excedido" />
-              <ProgressRing label="Consumo del mes" value={62} size={96} caption="Tamaño grande" />
+              <ProgressRing label={texto("Plan conversations")} value={900} max={2000} caption={texto("900 of 2,000")} />
+              <ProgressRing label={texto("Template messages")} value={1700} max={2000} caption={texto("1,700 of 2,000 · warning")} />
+              <ProgressRing label={texto("Collaborators")} value={7} max={6} caption={texto("7 of 6 · exceeded")} />
+              <ProgressRing label={texto("This month's usage")} value={62} size={96} caption={texto("Large size")} />
               <div className="flex min-w-40 flex-1 flex-col gap-1">
-                <p className="text-sh-caption text-body">Sparkline sola (se anuncia con su resumen)</p>
-                <Sparkline values={SPARK} label={`Conversaciones de la semana: ${resumenSerie(SPARK)}`} height={40} />
+                <p className="text-sh-caption text-body">{texto("Standalone sparkline (announced with its summary)")}</p>
+                <Sparkline values={SPARK} label={texto("This week's conversations: {resumenSerie}", { resumenSerie: resumenSerie(SPARK) })} height={40} />
               </div>
             </div>
           </Seccion>
           <Seccion
             id="etiquetas"
-            titulo="Etiquetas y contadores"
-            cuando="dices en qué estado está algo, con ícono y palabra; el contador dice cuántos esperan."
+            titulo={texto("Labels and counters")}
+            cuando={texto("you say what state something is in, with an icon and a word; the counter says how many are waiting.")}
             no="acciones: una etiqueta no se pulsa."
             piezas="Badge · StatusBadge · Contador"
           >
             <div className="flex flex-wrap gap-2">
               <Badge>Neutral</Badge>
-              <Badge variant="accent">Nuevo</Badge>
-              <Badge variant="info">Programado</Badge>
-              <Badge variant="success">Al día</Badge>
-              <Badge variant="warning">Por vencer</Badge>
-              <Badge variant="danger">En mora</Badge>
+              <Badge variant="accent">{texto("New")}</Badge>
+              <Badge variant="info">{texto("Scheduled||programado")}</Badge>
+              <Badge variant="success">{texto("Up to date")}</Badge>
+              <Badge variant="warning">{texto("Due soon")}</Badge>
+              <Badge variant="danger">{texto("Past due")}</Badge>
             </div>
             <div className="flex flex-wrap gap-2">
               <StatusBadge value="escalated" map={CONVERSATION_STATUS} />
@@ -584,16 +584,16 @@ export function Catalogo() {
               <StatusBadge value="declined" map={PAYMENT_STATUS} />
             </div>
             <div className="flex items-center gap-4">
-              <Contador valor={2} etiqueta="2 mensajes sin leer" />
-              <Contador valor={120} etiqueta="Más de 99 mensajes sin leer" />
-              <Contador valor={1} tamano="sm" etiqueta="1 nota" />
-              <Contador valor={3} tono="alerta" etiqueta="3 avisos" />
+              <Contador valor={2} etiqueta={texto("2 unread messages")} />
+              <Contador valor={120} etiqueta={texto("More than 99 unread messages")} />
+              <Contador valor={1} tamano="sm" etiqueta={texto("1 note")} />
+              <Contador valor={3} tono="alerta" etiqueta={texto("3 notices")} />
             </div>
           </Seccion>
           <Seccion
             id="canales"
-            titulo="Canales"
-            cuando="dices por dónde llega o sale una conversación: logo oficial, enmarcado y en el tono de la marca."
+            titulo={texto("Channels")}
+            cuando={texto("you say where a conversation comes in or goes out: official logo, framed and in the brand's tone.")}
             piezas="ChannelIcon · ChannelBadge"
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -606,13 +606,13 @@ export function Catalogo() {
             <div className="flex flex-wrap items-center gap-3">
               <ChannelBadge id="whatsapp" />
               <ChannelBadge id="instagram" />
-              <ChannelBadge id="webchat" label="Chat web" />
+              <ChannelBadge id="webchat" label={texto("Web chat")} />
             </div>
           </Seccion>
           <Seccion
             id="avatares"
-            titulo="Avatares y atajos"
-            cuando="muestras quién es (persona o negocio) o un atajo de teclado."
+            titulo={texto("Avatars and shortcuts")}
+            cuando={texto("you show who it is (person or business) or a keyboard shortcut.")}
             piezas="Avatar · Kbd"
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -627,150 +627,150 @@ export function Catalogo() {
           <TituloDeGrupo grupo={GRUPOS[1]} />
           <Seccion
             id="botones"
-            titulo="Botones"
-            cuando="alguien hace algo. El botón dice lo que pasa y el principal (accent) va uno por pantalla."
-            no="ir a otra página: eso es un enlace."
+            titulo={texto("Buttons")}
+            cuando={texto("someone does something. The button says what happens and the primary one (accent) is one per screen.")}
+            no={texto("going to another page: that's a link.")}
             piezas="Button"
           >
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="accent">
                 <Plus className="h-4 w-4" aria-hidden />
-                Crear cartera
+                {texto("Create portfolio")}
               </Button>
-              <Button>Guardar</Button>
-              <Button variant="outline">Cancelar</Button>
-              <Button variant="ghost">Ver detalle</Button>
-              <Button variant="danger">Eliminar</Button>
+              <Button>{texto("Save")}</Button>
+              <Button variant="outline">{texto("Cancel")}</Button>
+              <Button variant="ghost">{texto("View details||detalle")}</Button>
+              <Button variant="danger">{texto("Delete")}</Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm">Pequeño</Button>
-              <Button size="lg">Grande</Button>
-              <Button loading>Guardando</Button>
-              <Button disabled>Deshabilitado</Button>
-              <Button variant="outline" size="icon" aria-label="Notificaciones">
+              <Button size="sm">{texto("Small")}</Button>
+              <Button size="lg">{texto("Large")}</Button>
+              <Button loading>{texto("Saving")}</Button>
+              <Button disabled>{texto("Disabled||deshabilitado")}</Button>
+              <Button variant="outline" size="icon" aria-label={texto("Notifications")}>
                 <Bell className="h-4 w-4" aria-hidden />
               </Button>
             </div>
           </Seccion>
           <Seccion
             id="formularios"
-            titulo="Campos"
+            titulo={texto("Fields")}
             cuando="pides un dato escrito: etiqueta, ayuda y error van unidos al control."
-            no="mostrar un dato que no se cambia: escríbelo como texto."
+            no={texto("showing data that can't be changed: write it as text.")}
             piezas="Field · Input · SearchInput · Checkbox · RadioGroup"
           >
-            <Field label="Nombre del negocio" htmlFor="cat-nombre" help="Así te ven tus clientes." required>
+            <Field label={texto("Business name")} htmlFor="cat-nombre" help={texto("How your customers see you.")} required>
               <Input id="cat-nombre" defaultValue="Tienda de prueba" />
             </Field>
-            <Field label="Correo" htmlFor="cat-correo" error="Escribe un correo válido, por ejemplo ana@correo.com.">
+            <Field label={texto("Email")} htmlFor="cat-correo" error={texto("Enter a valid email, for example ana@correo.com.")}>
               <Input id="cat-correo" defaultValue="ana@" aria-invalid />
             </Field>
-            <Field label="Deshabilitado" htmlFor="cat-off">
+            <Field label={texto("Disabled||deshabilitado")} htmlFor="cat-off">
               <Input id="cat-off" disabled defaultValue="No se puede editar" />
             </Field>
-            <SearchInput label="Buscar clientes" value={busqueda} onChange={setBusqueda} placeholder="Buscar" shortcut="/" />
-            <Checkbox id="cat-casilla" label="Seleccionar todos" checked={casilla} onCheckedChange={setCasilla} />
-            <Checkbox id="cat-casilla-off" label="Opción deshabilitada" checked={false} disabled />
+            <SearchInput label={texto("Search customers")} value={busqueda} onChange={setBusqueda} placeholder={texto("Search")} shortcut="/" />
+            <Checkbox id="cat-casilla" label={texto("Select all")} checked={casilla} onCheckedChange={setCasilla} />
+            <Checkbox id="cat-casilla-off" label={texto("Disabled option")} checked={false} disabled />
             <RadioGroup
               label="Plan"
               name="cat-plan"
               value={plan}
               onValueChange={setPlan}
               options={[
-                { value: "free", label: "Free", description: "Para probar." },
-                { value: "basico", label: "Básico", description: "12.000 créditos al mes." },
+                { value: "free", label: "Free", description: texto("For testing.") },
+                { value: "basico", label: texto("Basic"), description: texto("12,000 credits per month.") },
               ]}
             />
           </Seccion>
           <Seccion
             id="selectores"
-            titulo="Selectores e interruptores"
-            cuando="se elige entre opciones conocidas; el interruptor prende o apaga algo que aplica de inmediato."
+            titulo={texto("Selectors and switches")}
+            cuando={texto("you choose among known options; the switch turns on or off something that applies immediately.")}
             no="2 a 5 filtros de una lista: eso es un control segmentado."
             piezas="Select · SelectConIcono · Switch"
           >
-            <Field label="Tipo de documento" htmlFor="cat-doc">
+            <Field label={texto("ID type")} htmlFor="cat-doc">
               <Select id="cat-doc" defaultValue="cc">
-                <option value="cc">Cédula de ciudadanía</option>
+                <option value="cc">{texto("Citizenship ID")}</option>
                 <option value="nit">NIT</option>
-                <option value="ce">Cédula de extranjería</option>
+                <option value="ce">{texto("Foreigner ID")}</option>
               </Select>
             </Field>
             <SelectConIcono
-              label="Dónde atiende"
+              label={texto("Where it serves")}
               value={canal}
               onChange={setCanal}
               options={[
-                { value: "tienda", label: "En la tienda", icono: <Store className="h-4 w-4" aria-hidden />, descripcion: "El cliente va al local." },
-                { value: "web", label: "En línea", icono: <Globe className="h-4 w-4" aria-hidden />, descripcion: "Por chat o videollamada." },
+                { value: "tienda", label: texto("In the store||la-tienda"), icono: <Store className="h-4 w-4" aria-hidden />, descripcion: texto("The customer comes to the shop.") },
+                { value: "web", label: texto("Online"), icono: <Globe className="h-4 w-4" aria-hidden />, descripcion: texto("By chat or video call.") },
               ]}
             />
             <div className="flex items-center justify-between gap-4">
-              <span className="text-sm text-body">Avisar al cliente un día antes</span>
-              <Switch checked={aviso} onCheckedChange={setAviso} aria-label="Avisar al cliente un día antes" />
+              <span className="text-sm text-body">{texto("Notify the customer a day before")}</span>
+              <Switch checked={aviso} onCheckedChange={setAviso} aria-label={texto("Notify the customer a day before")} />
             </div>
           </Seccion>
           <Seccion
             id="numeros"
-            titulo="Número, teléfono y contraseña"
-            cuando="pides un número con límites, un teléfono con su país o una contraseña que se puede ver."
-            no="dinero ya calculado: muéstralo con formatCop."
+            titulo={texto("Number, phone and password")}
+            cuando={texto("you ask for a number with limits, a phone with its country or a password that can be shown.")}
+            no={texto("money already calculated: show it with formatCop.")}
             piezas="InputNumero · CampoTelefono · InputPassword"
           >
-            <Field label="Cupo de conversaciones" htmlFor="cat-cupo" help="De 0 a 5.000.">
+            <Field label={texto("Conversation quota")} htmlFor="cat-cupo" help={texto("From 0 to 5,000.")}>
               <InputNumero id="cat-cupo" value={cupo} onValueChange={setCupo} min={0} max={5000} step={100} />
             </Field>
             <CampoTelefono indicativo={indicativo} numero={telefono} onIndicativo={setIndicativo} onNumero={setTelefono} id="cat-telefono" />
-            <Field label="Contraseña" htmlFor="cat-clave" help="Al menos 10 caracteres.">
+            <Field label={texto("Password")} htmlFor="cat-clave" help={texto("At least 10 characters.")}>
               <InputPassword id="cat-clave" defaultValue="una-clave-larga" autoComplete="new-password" />
             </Field>
           </Seccion>
           <Seccion
             id="frases"
-            titulo="Frases"
-            cuando="pides varias frases cortas (palabras clave, frases que pasan a una persona)."
-            no="un texto largo: eso es un área de texto."
+            titulo={texto("Phrases")}
+            cuando={texto("you ask for several short phrases (keywords, phrases that hand off to a person).")}
+            no={texto("long text: that's a text area.")}
             piezas="ListaDeFrases"
           >
             <ListaDeFrases
               id="cat-frases"
               frases={frasesDemo}
               onChange={setFrasesDemo}
-              placeholder="Escribe una frase y pulsa Enter"
-              agregarLabel="Agregar frase"
+              placeholder={texto("Type a phrase and press Enter")}
+              agregarLabel={texto("Add phrase")}
             />
           </Seccion>
           <Seccion
             id="avance"
-            titulo="Avance, pasos y archivos"
-            cuando="muestras cuánto falta, un recorrido por pasos o pides un archivo."
+            titulo={texto("Progress, steps and files")}
+            cuando={texto("you show how much is left, a step-by-step path or you ask for a file.")}
             piezas="Progress · Stepper · Dropzone"
           >
             <div className="flex flex-col gap-3 rounded-lg border border-border-soft bg-surface p-5">
-              <Progress label="Avance simple" value={42} max={100} />
+              <Progress label={texto("Simple progress")} value={42} max={100} />
               <Progress
-                label="Avance por estado"
+                label={texto("Progress by status")}
                 value={24}
                 max={40}
                 segments={[
                   { key: "ok", value: 18, label: "OK", tone: "success" },
-                  { key: "falla", value: 3, label: "Falla", tone: "danger" },
-                  { key: "bloqueada", value: 2, label: "Bloqueada", tone: "warning" },
-                  { key: "en_curso", value: 1, label: "En curso", tone: "info" },
+                  { key: "falla", value: 3, label: texto("Fail"), tone: "danger" },
+                  { key: "bloqueada", value: 2, label: texto("Blocked||bloqueada"), tone: "warning" },
+                  { key: "en_curso", value: 1, label: texto("In progress"), tone: "info" },
                 ]}
               />
-              <Progress size="sm" label="Barra fina" value={7} max={10} />
+              <Progress size="sm" label={texto("Thin bar")} value={7} max={10} />
             </div>
             <div className="rounded-lg border border-border-soft bg-surface p-5">
               <Stepper
-                label="Pasos de ejemplo"
+                label={texto("Sample steps")}
                 onSelect={() => {}}
                 steps={[
-                  { id: "1", title: "Pulsar Ctrl+K", description: "Esperado: se abre la paleta", state: "complete", stateLabel: "Aprobado" },
-                  { id: "2", title: "Escribir «prom»", state: "current", content: <p className="text-sm text-body">Contenido del paso activo.</p> },
-                  { id: "3", title: "Pulsar Enter", state: "upcoming" },
-                  { id: "4", title: "Revisar el foco", state: "error", stateLabel: "Falla" },
-                  { id: "5", title: "Paso omitido", state: "skipped", stateLabel: "Omitido" },
+                  { id: "1", title: texto("Press Ctrl+K"), description: texto("Expected: the palette opens"), state: "complete", stateLabel: texto("Approved") },
+                  { id: "2", title: texto("Type “prom”"), state: "current", content: <p className="text-sm text-body">{texto("Content of the active step.")}</p> },
+                  { id: "3", title: texto("Press Enter"), state: "upcoming" },
+                  { id: "4", title: texto("Check focus"), state: "error", stateLabel: texto("Fail") },
+                  { id: "5", title: texto("Skipped step"), state: "skipped", stateLabel: texto("Skipped||omitido") },
                 ]}
               />
             </div>
@@ -779,41 +779,41 @@ export function Catalogo() {
           <TituloDeGrupo grupo={GRUPOS[2]} />
           <Seccion
             id="errores"
-            titulo="Errores"
-            cuando="algo falló. Si no cargó una página o un bloque: ErrorDeCarga, con «Reintentar». Dentro de un formulario: FormFeedback, junto a lo que hay que corregir."
-            no="una línea roja suelta: el color nunca va solo."
+            titulo={texto("Errors")}
+            cuando={texto("something failed. If a page or block didn't load: ErrorDeCarga, with “Retry”. Inside a form: FormFeedback, next to what needs fixing.")}
+            no={texto("a lone red line: color never stands alone.")}
             piezas="ErrorDeCarga · EstadoDeError · FormFeedback"
           >
-            <ErrorDeCarga titulo="No pudimos cargar las conversaciones" detalle="502 · upstream timeout" />
+            <ErrorDeCarga titulo={texto("We couldn't load the conversations")} detalle="502 · upstream timeout" />
             <EstadoDeError
               forma="en-linea"
-              titulo="No pudimos cargar las conversaciones"
-              descripcion="Revisa tu conexión y vuelve a intentarlo."
-              accion={<Button size="sm">Reintentar</Button>}
+              titulo={texto("We couldn't load the conversations")}
+              descripcion={texto("Check your connection and try again.")}
+              accion={<Button size="sm">{texto("Retry")}</Button>}
             />
-            <FormFeedback error="Escribe un correo válido, por ejemplo ana@correo.com." />
-            <FormFeedback success="Cambios guardados." />
+            <FormFeedback error={texto("Enter a valid email, for example ana@correo.com.")} />
+            <FormFeedback success={texto("Changes saved.")} />
           </Seccion>
           <Seccion
             id="vacios"
-            titulo="Vacíos y carga"
-            cuando="no hay nada todavía (invita a actuar) o los datos vienen en camino (la forma de lo que viene)."
-            no="escribir «Cargando…»."
+            titulo={texto("Empty states and loading")}
+            cuando={texto("there's nothing yet (invite action) or the data is on its way (the shape of what's coming).")}
+            no={texto("writing “Loading…”.")}
             piezas="EmptyState · Skeleton · CargandoLista"
           >
             <EmptyState
-              title="Conecta WhatsApp para empezar"
-              description="Cuando tu número esté conectado, aquí vas a ver las conversaciones."
-              action={<Button size="sm">Conectar WhatsApp</Button>}
+              title={texto("Connect WhatsApp to get started")}
+              description={texto("Once your number is connected, you'll see the conversations here.")}
+              action={<Button size="sm">{texto("Connect WhatsApp")}</Button>}
             />
             <Skeleton lines={3} />
-            <CargandoLista que="los clientes" filas={3} />
+            <CargandoLista que={texto("the customers")} filas={3} />
           </Seccion>
           <Seccion
             id="confirmar"
-            titulo="Confirmar y avisos"
-            cuando="una acción no se puede deshacer (confirma y explica la consecuencia) o algo terminó (un aviso breve)."
-            no="acciones que se deshacen: ahí basta el aviso."
+            titulo={texto("Confirm and notices")}
+            cuando={texto("an action can't be undone (confirm and explain the consequence) or something finished (a brief notice).")}
+            no={texto("actions that can be undone: the notice is enough there.")}
             piezas="useConfirm · toast"
           >
             <ConfirmProvider>
@@ -822,8 +822,8 @@ export function Catalogo() {
           </Seccion>
           <Seccion
             id="notificaciones"
-            titulo="Notificaciones"
-            cuando="avisas de algo que pasó mientras no mirabas; lo urgente lleva etiqueta y lo no leído, punto."
+            titulo={texto("Notifications")}
+            cuando={texto("you flag something that happened while you weren't looking; urgent items get a label and unread ones a dot.")}
             piezas="FilaNotificacion"
           >
             <ul className="flex max-w-md flex-col gap-0.5">
@@ -835,53 +835,53 @@ export function Catalogo() {
           <TituloDeGrupo grupo={GRUPOS[3]} />
           <Seccion
             id="cabecera"
-            titulo="Cabecera de página"
-            cuando="empieza una página: un solo h1, una frase de para qué sirve y la acción principal."
-            no="títulos dentro de una tarjeta."
+            titulo={texto("Page header")}
+            cuando={texto("a page begins: a single h1, one sentence on what it's for and the main action.")}
+            no={texto("titles inside a card.")}
             piezas="PageHeader · Breadcrumbs"
           >
             <PageHeader
-              title="Clientes"
-              description="Quién te compra y cómo va su cuenta."
-              breadcrumbs={[{ label: "Operación" }, { label: "Clientes" }]}
-              actions={<Button variant="accent">Nuevo cliente</Button>}
+              title={texto("Customers")}
+              description={texto("Who buys from you and how their account is doing.")}
+              breadcrumbs={[{ label: texto("Operations") }, { label: texto("Customers") }]}
+              actions={<Button variant="accent">{texto("New customer")}</Button>}
             />
             <Breadcrumbs
-              items={[{ label: "Ventas y cobros", href: "#" }, { label: "Cobranza", href: "#" }, { label: "Carteras" }]}
+              items={[{ label: texto("Sales and collections"), href: "#" }, { label: texto("Collections"), href: "#" }, { label: texto("Portfolios") }]}
             />
           </Seccion>
           <Seccion
             id="vistas"
-            titulo="Elegir una vista"
-            cuando="cambias lo que se ve. Cada vista con su ruta: TabLinks. Filtrar o ver lo mismo de otra forma (2 a 5): SegmentedControl. Partes de un objeto sin ruta propia: Tabs."
-            no="más de 5 filtros cortos combinables: eso es un selector."
+            titulo={texto("Choose a view")}
+            cuando={texto("you change what's shown. Each view with its own route: TabLinks. Filtering or viewing the same thing another way (2 to 5): SegmentedControl. Parts of an object without their own route: Tabs.")}
+            no={texto("more than 5 short combinable filters: that's a selector.")}
             piezas="TabLinks · SegmentedControl · Tabs"
           >
             <TabLinks
-              label="Secciones de la cartera"
+              label={texto("Portfolio sections")}
               items={[
-                { href: "#vistas", label: "Resumen" },
-                { href: "#vistas-clientes", label: "Clientes", count: 12 },
-                { href: "#vistas-pagos", label: "Pagos" },
+                { href: "#vistas", label: texto("Overview") },
+                { href: "#vistas-clientes", label: texto("Customers"), count: 12 },
+                { href: "#vistas-pagos", label: texto("Payments") },
               ]}
               current="#vistas"
             />
             <SegmentedControl
-              label="Ejemplo: estado"
+              label={texto("Example: status")}
               value={segmento}
               onChange={setSegmento}
               options={[
-                { value: "", label: "Todas" },
-                { value: "open", label: "Abiertas" },
-                { value: "escalated", label: "Escaladas" },
-                { value: "closed", label: "Cerradas" },
+                { value: "", label: texto("All||todas") },
+                { value: "open", label: texto("Open||abiertas") },
+                { value: "escalated", label: texto("Escalated||escaladas") },
+                { value: "closed", label: texto("Closed||cerradas") },
               ]}
             />
             <Tabs
               items={[
-                { id: "identidad", label: "Identidad" },
-                { id: "cerebro", label: "Cerebro" },
-                { id: "avanzado", label: "Avanzado" },
+                { id: "identidad", label: texto("Identity") },
+                { id: "cerebro", label: texto("Brain") },
+                { id: "avanzado", label: texto("Advanced") },
               ]}
               value={pestana}
               onValueChange={setPestana}
@@ -889,80 +889,80 @@ export function Catalogo() {
           </Seccion>
           <Seccion
             id="menu-de-fila"
-            titulo="Menú de fila"
+            titulo={texto("Row menu")}
             cuando="una fila tiene varias acciones: van con nombre, y la destructiva al final y confirmada."
-            no="la acción principal de la página."
+            no={texto("the page's main action.")}
             piezas="MenuDeFila"
           >
             <div className="flex items-center justify-between gap-4 rounded-lg border border-border-soft bg-surface px-4 py-3">
               <span className="text-sm text-headline">Ana Prueba</span>
-              <MenuDeFila etiqueta="Acciones de Ana Prueba">
-                <DropdownMenuItem icon={<Pencil />}>Editar</DropdownMenuItem>
+              <MenuDeFila etiqueta={texto("Actions for Ana Prueba")}>
+                <DropdownMenuItem icon={<Pencil />}>{texto("Edit")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem icon={<Trash2 />} tone="danger">
-                  Eliminar
+                  {texto("Delete")}
                 </DropdownMenuItem>
               </MenuDeFila>
             </div>
           </Seccion>
           <Seccion
             id="paginacion"
-            titulo="Paginación"
-            cuando="una lista no cabe en una página: cuántos hay, en singular o plural, y en qué página."
+            titulo={texto("Pagination||paginacion")}
+            cuando={texto("a list doesn't fit on one page: how many there are, singular or plural, and which page you're on.")}
             piezas="Pagination"
           >
-            <Pagination page={1} hasMore total={42} label="clientes" singular="cliente" makeHref={(n) => `#paginacion-${n}`} />
-            <Pagination page={1} hasMore={false} total={1} label="clientes" singular="cliente" makeHref={(n) => `#paginacion-${n}`} />
+            <Pagination page={1} hasMore total={42} label={texto("customers")} singular={texto("customer")} makeHref={(n) => `#paginacion-${n}`} />
+            <Pagination page={1} hasMore={false} total={1} label={texto("customers")} singular={texto("customer")} makeHref={(n) => `#paginacion-${n}`} />
           </Seccion>
           <Seccion
             id="capas"
-            titulo="Menús, paneles y diálogos"
-            cuando="hace falta más espacio sin salir de la página: un menú, un panel lateral para editar, un diálogo para una tarea corta."
-            no="una página entera: eso es una ruta."
+            titulo={texto("Menus, panels and dialogs")}
+            cuando={texto("more room is needed without leaving the page: a menu, a side panel for editing, a dialog for a short task.")}
+            no={texto("a whole page: that's a route.")}
             piezas="DropdownMenu · Popover · Sheet · Dialog"
           >
             <div className="flex flex-wrap gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" aria-label="Acciones de la fila">
+                  <Button variant="outline" size="icon" aria-label={texto("Row actions")}>
                     <MoreHorizontal className="h-4 w-4" aria-hidden />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                  <DropdownMenuLabel>Cliente</DropdownMenuLabel>
-                  <DropdownMenuItem icon={<Pencil />}>Editar</DropdownMenuItem>
+                  <DropdownMenuLabel>{texto("Customer")}</DropdownMenuLabel>
+                  <DropdownMenuItem icon={<Pencil />}>{texto("Edit")}</DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem icon={<Trash2 />} tone="danger">
-                    Eliminar
+                    {texto("Delete")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline">Filtros</Button>
+                  <Button variant="outline">{texto("Filters")}</Button>
                 </PopoverTrigger>
-                <PopoverContent label="Filtros">
-                  <p className="text-sm text-body">Contenido interactivo: filtros, ayudas largas.</p>
+                <PopoverContent label={texto("Filters")}>
+                  <p className="text-sm text-body">{texto("Interactive content: filters, long help.")}</p>
                 </PopoverContent>
               </Popover>
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button variant="outline">Abrir panel lateral</Button>
+                  <Button variant="outline">{texto("Open side panel")}</Button>
                 </SheetTrigger>
                 <SheetContent
-                  title="Detalle del cliente"
-                  description="Sin salir de la lista."
-                  footer={<Button>Guardar cambios</Button>}
+                  title={texto("Customer details||detalle")}
+                  description={texto("Without leaving the list.")}
+                  footer={<Button>{texto("Save changes")}</Button>}
                 >
-                  <p className="text-sm text-body">Datos del cliente.</p>
+                  <p className="text-sm text-body">{texto("Customer details.")}</p>
                 </SheetContent>
               </Sheet>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button variant="outline">Abrir diálogo</Button>
+                  <Button variant="outline">{texto("Open dialog")}</Button>
                 </DialogTrigger>
-                <DialogContent title="Cambiar plan" description="El cambio se aplica en el próximo cobro.">
-                  <p className="text-sm text-body">Contenido del diálogo.</p>
+                <DialogContent title={texto("Change plan")} description={texto("The change applies on the next charge.")}>
+                  <p className="text-sm text-body">{texto("Dialog content.")}</p>
                 </DialogContent>
               </Dialog>
             </div>
@@ -970,8 +970,8 @@ export function Catalogo() {
           <TituloDeGrupo grupo={GRUPOS[4]} />
           <Seccion
             id="primer-uso"
-            titulo="Asistente de primer uso"
-            cuando="alguien abre el panel por primera vez: nueve pasos con el recorrido del agente, tarjetas de un clic y el teléfono con la vista previa."
+            titulo={texto("First-run wizard")}
+            cuando={texto("someone opens the panel for the first time: nine steps along the agent's path, one-click cards and the phone with the preview.")}
             piezas="SPEC-41 · Marca"
           >
             <div className="flex flex-col gap-6">
@@ -982,8 +982,8 @@ export function Catalogo() {
               <AvisoDeOnboarding recorrido={{ estado: "omitido", paso: 3, total_pasos: 9, aplica: true, abrir: false, avisar: true }} />
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
-                  { id: "ventas", titulo: "Vendo productos", ayuda: "Responde dudas, cotiza y toma el pedido." },
-                  { id: "agenda", titulo: "Agendo citas", ayuda: "Ofrece horarios y reserva la cita." },
+                  { id: "ventas", titulo: texto("I sell products"), ayuda: texto("Answers questions, quotes and takes the order.") },
+                  { id: "agenda", titulo: texto("I book appointments"), ayuda: texto("Offers time slots and books the appointment.") },
                 ].map((t) => (
                   <TarjetaElegible
                     key={t.id}
@@ -1001,74 +1001,74 @@ export function Catalogo() {
           </Seccion>
           <Seccion
             id="creacion-de-agentes"
-            titulo="Asistente de creación de agentes"
-            cuando="se crea un agente: un paso por pantalla, «Paso X de N» y resumen antes de crear."
+            titulo={texto("Agent creation wizard")}
+            cuando={texto("an agent is created: one step per screen, “Step X of N” and a summary before creating.")}
             piezas="SPEC-39"
           >
             <div className="flex max-w-2xl flex-col gap-4 rounded-lg border border-border-soft bg-surface p-5">
               <div className="flex flex-col gap-2">
                 <p className="text-sm text-text-soft">{textoDeAvance(1, 7)}</p>
-                <Progress value={2} max={7} label="Avance del asistente" valueText={textoDeAvance(1, 7)} size="sm" />
+                <Progress value={2} max={7} label={texto("Assistant progress")} valueText={textoDeAvance(1, 7)} size="sm" />
               </div>
-              <h3 className="text-lg font-semibold text-headline">¿Qué tan largas quieres sus respuestas?</h3>
+              <h3 className="text-lg font-semibold text-headline">{texto("How long do you want its replies to be?")}</h3>
               <RadioGroup
-                label="Largo de las respuestas"
+                label={texto("Reply length")}
                 name="cat-asistente-largo"
                 value={largo}
                 onValueChange={setLargo}
                 options={[
-                  { value: "cortas", label: "Cortas", description: "Directas, pensadas para el celular." },
-                  { value: "normal", label: "Normales", description: "Lo habitual de tu negocio." },
-                  { value: "detalladas", label: "Detalladas", description: "Explica con más detalle." },
+                  { value: "cortas", label: texto("Short"), description: texto("Direct, made for phones.") },
+                  { value: "normal", label: texto("Normal||normales"), description: texto("What's usual for your business.") },
+                  { value: "detalladas", label: texto("Detailed"), description: texto("Explains in more detail.") },
                 ]}
               />
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                <dt className="text-text-soft">Tipo</dt>
-                <dd className="text-headline">Ventas</dd>
-                <dt className="text-text-soft">Respuestas</dt>
-                <dd className="text-headline">Normales</dd>
-                <dt className="text-text-soft">Nombre</dt>
-                <dd className="text-headline">Ventas</dd>
+                <dt className="text-text-soft">{texto("Type")}</dt>
+                <dd className="text-headline">{texto("Sales")}</dd>
+                <dt className="text-text-soft">{texto("Replies")}</dt>
+                <dd className="text-headline">{texto("Normal||normales")}</dd>
+                <dt className="text-text-soft">{texto("Name")}</dt>
+                <dd className="text-headline">{texto("Sales")}</dd>
               </dl>
               <AvisoDeRequisitos
                 requisitos={REQUISITOS_EJEMPLO}
-                titulo="Puedes publicar, pero tu agente no funcionará del todo hasta que configures:"
+                titulo={texto("You can publish, but your agent won't fully work until you set up:")}
               />
               <div className="flex gap-3">
-                <Button variant="outline">Atrás</Button>
-                <Button variant="accent">Crear mi agente</Button>
+                <Button variant="outline">{texto("Back||atras")}</Button>
+                <Button variant="accent">{texto("Create my agent")}</Button>
               </div>
             </div>
           </Seccion>
           <Seccion
             id="recorrido-del-agente"
-            titulo="Recorrido del agente"
-            cuando="se crea o se edita un agente (bienvenida, Nuevo agente, Editar): mismos pasos, una pregunta por pantalla y el teléfono con la vista previa."
-            no="formularios de una sola pantalla ni recorridos que no configuran un agente (para eso, Stepper o Progress)."
+            titulo={texto("Agent path")}
+            cuando={texto("an agent is created or edited (welcome, New agent, Edit): same steps, one question per screen and the phone with the preview.")}
+            no={texto("single-screen forms or paths that don't set up an agent (for that, Stepper or Progress).")}
             piezas="SPEC-47 · BarraDePasos · VistaPreviaWhatsApp · HojaDeVistaPrevia · RecorridoDelAgente · lib/vista-previa"
           >
             <div className="flex flex-col gap-6">
               <div className="flex min-w-0 flex-col gap-6">
                 <BarraDePasos
-                  etiqueta="Pasos de ejemplo"
+                  etiqueta={texto("Sample steps")}
                   modo="libre"
                   actual={pasoDemo}
                   onIr={setPasoDemo}
                   pasos={[
-                    { id: "identidad", titulo: "Identidad" },
-                    { id: "voz", titulo: "Cómo habla", marca: "cambios" },
-                    { id: "reglas", titulo: "Horario y reglas", corto: "Horario" },
-                    { id: "habilidades", titulo: "Habilidades" },
-                    { id: "datos-cliente", titulo: "Datos del cliente" },
-                    { id: "flujo", titulo: "Flujo de atención", corto: "Flujo", marca: "revisar" },
-                    { id: "datos", titulo: "Conocimiento y datos", corto: "Conocimiento" },
-                    { id: "probar", titulo: "Pruébalo" },
-                    { id: "publicar", titulo: "Publicar" },
+                    { id: "identidad", titulo: texto("Identity") },
+                    { id: "voz", titulo: texto("How it talks"), marca: "cambios" },
+                    { id: "reglas", titulo: texto("Business hours and rules"), corto: texto("Business hours") },
+                    { id: "habilidades", titulo: texto("Skills") },
+                    { id: "datos-cliente", titulo: texto("Customer details") },
+                    { id: "flujo", titulo: texto("Service flow"), corto: texto("Flow"), marca: "revisar" },
+                    { id: "datos", titulo: texto("Knowledge and data"), corto: texto("Knowledge") },
+                    { id: "probar", titulo: texto("Try it") },
+                    { id: "publicar", titulo: texto("Publish") },
                   ]}
                 />
                 <Checkbox
                   id="cat-agenda-activa"
-                  label="Superpoder «Agendar citas» activo"
+                  label={texto("“Book appointments” superpower active")}
                   checked={agendaActiva}
                   onCheckedChange={(v) => setAgendaActiva(v === true)}
                 />
@@ -1077,12 +1077,12 @@ export function Catalogo() {
                 className="w-full max-w-[21rem]"
                 negocio="Estudio Lumen"
                 agente="Sofía"
-                subtitulo="Sofía · Cercano"
+                subtitulo={texto("Sofía · Friendly")}
                 mensajes={conversacionDeHabilidad({
                   id: "agendar",
-                  titulo: "Agendar citas",
+                  titulo: texto("Book appointments"),
                   activa: agendaActiva,
-                  frases: ["¿Tienen cita el sábado?"],
+                  frases: [texto("Do you have appointments on Saturday?")],
                 })}
               />
             </div>
@@ -1090,97 +1090,97 @@ export function Catalogo() {
           <TituloDeGrupo grupo={GRUPOS[5]} />
           <Seccion
             id="ruta-estaciones"
-            titulo="Ruta de estaciones"
-            cuando="la bienvenida o Nuevo agente avanzan por sus 5 estaciones: la V del logo, con el degradado de la marca, y «hecho» en las anteriores, la actual con aria-current y el número en las que siguen; en el celular, puntos con el actual alargado."
-            no="Personalizar ni recorridos libres (para eso, la forma de segmentos)."
+            titulo={texto("Path of stops")}
+            cuando={texto("the welcome flow or New agent moves through its 5 stops: the logo's V, with the brand gradient, and “done” on previous ones, the current one with aria-current and the number on those that follow; on a phone, dots with the current one elongated.")}
+            no={texto("Customize or free-form paths (for that, the segmented form).")}
             piezas="SPEC-49 · HU-UX-26 · BarraDePasos forma=estaciones · VDeLaMarca · lib/ruta-de-lanzamiento"
           >
             <DemoRutaDeEstaciones />
           </Seccion>
           <Seccion
             id="ruta-opciones"
-            titulo="Opción con ícono y Recomendado"
-            cuando="una estación llega preelegida con lo recomendado: tarjetas con baldosa de ícono, la etiqueta «Recomendado» como texto, la nota de la opción que no se puede elegir y «Usar lo recomendado» cuando hay cambios."
-            no="el nivel «recomendado» de Datos del cliente: ese lleva su propio ícono."
+            titulo={texto("Option with icon and Recommended")}
+            cuando={texto("a stop arrives preselected with the recommended option: cards with an icon tile, the “Recommended” label as text, the note on the option that can't be chosen and “Use the recommended” when there are changes.")}
+            no={texto("the “recommended” level in Customer data: that one has its own icon.")}
             piezas="SPEC-49 · TarjetaElegible baldosa/etiqueta/razon/nota · GrupoDeOpciones unica · BarraRecomendado · cambiosFrenteARecomendado"
           >
             <DemoOpcionesRecomendadas />
           </Seccion>
           <Seccion
             id="ruta-nombre"
-            titulo="Nombre sugerido"
-            cuando="el agente llega con nombre («Laura» en la bienvenida, el primero del tipo en Nuevo agente) y el dueño puede cambiarlo o tocar una idea. Sin nombre no se avanza."
+            titulo={texto("Suggested name")}
+            cuando={texto("the agent arrives with a name (“Laura” in the welcome flow, the first of its type in New agent) and the owner can change it or tap a suggestion. You can't move forward without a name.")}
             piezas="SPEC-49 · NombreSugerido · FichaUnica inicial · ideasDeNombre · errorDelNombre"
           >
             <DemoNombreSugerido />
           </Seccion>
           <Seccion
             id="ruta-chat"
-            titulo="Chat simulado por estación"
-            cuando="el dueño quiere probar en cada estación: mensajes de prueba por estación y tipo, «escribiendo…» y una respuesta fija, sin modelo ni red. Sin cifras en las estaciones 1 a 3; desde la 4, solo lo cargado."
-            no="la prueba real de la estación 5: esa habla con el agente (`ChatDelCelular`)."
+            titulo={texto("Simulated chat per stop")}
+            cuando={texto("the owner wants to test at every stop: test messages by stop and type, “typing…” and a fixed reply, with no model or network. No figures at stops 1 to 3; from 4 on, only what's been loaded.")}
+            no={texto("the real test at stop 5: that one talks to the agent (`ChatDelCelular`).")}
             piezas="SPEC-49 · ChatDeVistaPrevia · sugerenciasPorEstacion · respuestaDePrueba · rotuloDePruebas"
           >
             <DemoChatSimulado />
           </Seccion>
           <Seccion
             id="ruta-preguntas"
-            titulo="Una pregunta a la vez"
-            cuando="una estación de la ruta pregunta varias cosas: una sola abierta, con «Pregunta n de m», título de 24 px, ayuda y «Continuar» («Listo» en la última); las respondidas en una línea con el favicon y «Cambiar»; las pendientes con su número. Al continuar o cambiar, el foco pasa al título de la abierta."
-            no="Personalizar ni formularios de una sola pregunta."
+            titulo={texto("One question at a time")}
+            cuando={texto("a stop on the path asks several things: only one open, with “Question n of m”, a 24 px title, help and “Continue” (“Done” on the last one); answered ones on one line with the favicon and “Change”; pending ones with their number. On continue or change, focus moves to the open one's title.")}
+            no={texto("Customize or single-question forms.")}
             piezas="HU-UX-26 · PreguntaDelRecorrido · ListaDePreguntas · textoDeFaltan · FaviconDeLaMarca"
           >
             <DemoListaDePreguntas />
           </Seccion>
           <Seccion
             id="ruta-avanzadas"
-            titulo="Opciones avanzadas"
-            cuando="al final de una estación, lo técnico que no va en las preguntas: un plegable en la misma página con una línea que dice qué hay adentro."
-            no="una estación sin opciones técnicas (se omite) ni una hoja aparte."
+            titulo={texto("Advanced options")}
+            cuando={texto("at the end of a stop, the technical stuff that doesn't go in the questions: a collapsible on the same page with a line saying what's inside.")}
+            no={texto("a stop without technical options (it's skipped) or a separate sheet.")}
             piezas="HU-UX-26 · OpcionesAvanzadas (details)"
           >
             <DemoOpcionesAvanzadas />
           </Seccion>
           <Seccion
             id="ruta-celular"
-            titulo="Celular con canales"
-            cuando="la ruta muestra a su agente: el chat simulado de la estación en un teléfono sobre el fondo de los 8 canales, a la derecha y del mismo ancho en las 5 estaciones. El aviso de una línea flota sobre la caja de texto y se cierra con su × o al tocar una frase."
-            no="Personalizar (usa el teléfono de 21 rem)."
+            titulo={texto("Phone with channels")}
+            cuando={texto("the path shows its agent: the stop's simulated chat on a phone over the background of the 8 channels, on the right and the same width at all 5 stops. The one-line notice floats above the text box and closes with its × or when you tap a phrase.")}
+            no={texto("Customize (uses the 21 rem phone).")}
             piezas="HU-UX-26 · CelularDeVistaPrevia · ChatDeVistaPrevia enCelular · LEYENDA_DEL_CELULAR"
           >
             <DemoCelular />
           </Seccion>
           <Seccion
             id="ruta-burbuja"
-            titulo="Burbuja «Probar el chat»"
-            cuando="la pantalla mide menos de 1280 px: la burbuja queda fija abajo a la derecha y abre el celular en un panel lateral (foco atrapado, Escape, toque fuera y foco de vuelta en la burbuja). Con punto cuando el celular tiene un aviso."
-            no="1280 px o más (el celular ya está en su columna)."
+            titulo={texto("“Test the chat” bubble")}
+            cuando={texto("the screen is narrower than 1280 px: the bubble stays fixed at the bottom right and opens the phone in a side panel (focus trapped, Escape, tap outside and focus returned to the bubble). With a dot when the phone has a notice.")}
+            no={texto("1280 px or more (the phone is already in its column).")}
             piezas="HU-UX-26 · BurbujaDePrueba · Sheet"
           >
             <DemoBurbuja />
           </Seccion>
           <Seccion
             id="ruta-ultima-prueba"
-            titulo="Última prueba en el celular"
-            cuando="la estación 5 pide «Hazle una última prueba»: el celular habla de verdad con el agente (el borrador en Nuevo agente, la conexión de pruebas en la bienvenida), con frases para tocar, una caja que escribe y el aviso «Escribe aquí para probar a {nombre}», que se cierra al escribir, al tocar una frase o con la ×."
-            no="las estaciones 1 a 4 (su chat es simulado: «Celular con canales»)."
+            titulo={texto("Last test on the phone")}
+            cuando={texto("stop 5 asks for “Give it one last test”: the phone really talks to the agent (the draft in New agent, the test connection in the welcome flow), with phrases to tap, a box that types and the notice “Type here to test {nombre}”, which closes on typing, on tapping a phrase or with the ×.")}
+            no={texto("stops 1 to 4 (their chat is simulated: “Phone with channels”).")}
             piezas="HU-UX-31 · ChatDelCelular · useChatDePrueba · CelularDeVistaPrevia pantalla · avisoDeLaPrueba"
           >
             <DemoUltimaPrueba />
           </Seccion>
           <Seccion
             id="ruta-nivel-ia"
-            titulo="Nivel de IA en la estación 5"
-            cuando="«Opciones avanzadas» de Revisar y publicar: el nivel con que responde, su gasto aproximado, lo que trae el plan y «Cambiar» (enlace a la ficha en Nuevo agente, texto en la bienvenida)."
-            no="cambiar el nivel en el recorrido: eso es `NivelDeIa`, en la ficha del agente."
+            titulo={texto("AI level at stop 5")}
+            cuando={texto("“Advanced options” in Review and publish: the level it replies with, its approximate cost, what the plan includes and “Change” (a link to the agent's page in New agent, text in the welcome flow).")}
+            no={texto("changing the level along the path: that's `NivelDeIa`, on the agent's page.")}
             piezas="HU-UX-31 · LineaDelNivelDeIa · lib/nivel-ia"
           >
             <DemoNivelDeIa />
           </Seccion>
           <Seccion
             id="ruta-cascaron"
-            titulo="Recorrido en disposición ruta"
-            cuando="una pantalla de la ruta: eyebrow «Paso N de 5», título de 32 px desde md, bajada, el estado («Faltan 2 preguntas») y «qué sigue» junto a la acción principal, y el celular a la derecha en una columna de clamp(560px, 47vw, 760px) desde 1280 px, con el formulario centrado hasta 960 px. Por debajo, la burbuja."
+            titulo={texto("Path in route layout")}
+            cuando={texto("a screen on the path: eyebrow “Step N of 5”, a 32 px title from md up, subheading, the status (“2 questions left”) and “what's next” beside the main action, and the phone on the right in a column of clamp(560px, 47vw, 760px) from 1280 px, with the form centered up to 960 px. Below that, the bubble.")}
             piezas="SPEC-49 · HU-UX-26 · RecorridoDelAgente disposicion=ruta celular estado · text-sh-ruta"
             apilada
           >

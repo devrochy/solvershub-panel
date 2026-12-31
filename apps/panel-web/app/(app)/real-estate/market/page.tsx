@@ -22,8 +22,11 @@ import {
 } from "@/lib/inmobiliario-mercado";
 
 import { GraficoDePrecio } from "./_components/grafico-de-precio";
+import { t as texto } from "@/lib/i18n";
 
-export const metadata = { title: "Mercado" };
+export function generateMetadata() {
+  return { title: texto("Market") };
+}
 
 type Filtros = { operacion?: string; tipo?: string; zona?: string; meses?: string };
 
@@ -44,7 +47,7 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
   const meses = MESES_OPCIONES.find((m) => String(m) === sp.meses) ?? 6;
   const filtros: Filtros = { operacion, tipo: sp.tipo, zona: sp.zona, meses: String(meses) };
   const header = (
-    <PageHeader title="Mercado" description="El precio por metro cuadrado de tu inventario por zona, cómo cambia y qué inmuebles llevan tiempo sin moverse." />
+    <PageHeader title={texto("Market")} description={texto("Your inventory's price per square meter by area, how it changes and which properties have gone a while without moving.")} />
   );
   const [mercado, estancados] = await Promise.all([
     apiFetch<Mercado>(`${BASE}/mercado?operacion=${operacion}&meses=${meses}`),
@@ -54,7 +57,7 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar el mercado" detalle={mercado.error} />
+        <ErrorDeCarga titulo={texto("We couldn't load the market")} detalle={mercado.error} />
       </div>
     );
   }
@@ -67,20 +70,20 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
   return (
     <div className="flex flex-col gap-6">
       {header}
-      {m.solo_mis_inmuebles && <Badge variant="info">Ves solo los inmuebles que tienes asignados</Badge>}
+      {m.solo_mis_inmuebles && <Badge variant="info">{texto("You only see the properties assigned to you")}</Badge>}
 
-      <nav aria-label="Filtros del mercado" className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div className="flex gap-1" role="group" aria-label="Operación">
+      <nav aria-label={texto("Market filters")} className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="flex gap-1" role="group" aria-label={texto("Operations")}>
           {OPERACIONES_MERCADO.map((o) => (
             <Link key={o.value} href={enlace(filtros, { operacion: o.value })} className={`${PILDORA} ${operacion === o.value ? ACTIVA : INACTIVA}`} aria-current={operacion === o.value ? "true" : undefined}>
               {o.label}
             </Link>
           ))}
         </div>
-        <div className="flex gap-1" role="group" aria-label="Meses de tendencia">
+        <div className="flex gap-1" role="group" aria-label={texto("Trend months")}>
           {MESES_OPCIONES.map((n) => (
             <Link key={n} href={enlace(filtros, { meses: String(n) })} className={`${PILDORA} ${meses === n ? ACTIVA : INACTIVA}`} aria-current={meses === n ? "true" : undefined}>
-              {n} meses
+              {texto("{n} months", { n })}
             </Link>
           ))}
         </div>
@@ -88,52 +91,52 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
           <input type="hidden" name="operacion" value={operacion} />
           <input type="hidden" name="meses" value={meses} />
           <label className="flex items-center gap-1.5 text-text-soft">
-            Zona
+            {texto("Area")}
             <select name="zona" defaultValue={sp.zona ?? ""} className="rounded-md border border-border bg-surface px-2 py-1 text-headline">
-              <option value="">Todas</option>
+              <option value="">{texto("All||todas")}</option>
               {zonas.map((z) => (
                 <option key={z} value={z}>{z}</option>
               ))}
             </select>
           </label>
           <label className="flex items-center gap-1.5 text-text-soft">
-            Tipo
+            {texto("Type")}
             <select name="tipo" defaultValue={sp.tipo ?? ""} className="rounded-md border border-border bg-surface px-2 py-1 text-headline">
-              <option value="">Todos</option>
+              <option value="">{texto("All")}</option>
               {tipos.map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
             </select>
           </label>
-          <button type="submit" className="rounded-md border border-border px-3 py-1 text-headline hover:bg-surface-muted">Filtrar</button>
+          <button type="submit" className="rounded-md border border-border px-3 py-1 text-headline hover:bg-surface-muted">{texto("Filter")}</button>
         </form>
       </nav>
 
       <section aria-labelledby="precio" className="flex flex-col gap-3">
-        <h2 id="precio" className="text-base font-medium text-headline">Precio por m² y tendencia</h2>
+        <h2 id="precio" className="text-base font-medium text-headline">{texto("Price per m² and trend")}</h2>
         <p className="text-xs text-text-soft">{m.definicion}</p>
         {series.length > 0 && (
           <div className="rounded-lg border border-border bg-surface p-4">
-            <GraficoDePrecio title={`Precio publicado por m², ${operacion}`} series={series} data={data} yFormat="currency" />
+            <GraficoDePrecio title={texto("Listed price per m², {operacion}", { operacion })} series={series} data={data} yFormat="currency" />
           </div>
         )}
         {grupos.length === 0 ? (
-          <p className="rounded-lg border border-border p-6 text-sm text-text-soft">Aún no hay inmuebles publicados en esta operación{sp.zona || sp.tipo ? " con ese filtro" : ""}.</p>
+          <p className="rounded-lg border border-border p-6 text-sm text-text-soft">{sp.zona || sp.tipo ? texto("No published properties for this operation with that filter yet.") : texto("No published properties for this operation yet.")}</p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-sm">
-              <caption className="sr-only">Precio por m² por zona, tipo y operación</caption>
+              <caption className="sr-only">{texto("Price per m² by area, type and operation")}</caption>
               <thead className="bg-surface-muted text-left text-text-soft">
                 <tr>
-                  <th scope="col" className="px-3 py-2 font-normal">Zona</th>
-                  <th scope="col" className="px-3 py-2 font-normal">Tipo</th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">Inmuebles</th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">Mediana por m²</th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">Días en el mercado</th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">Cambio mensual</th>
-                  <th scope="col" className="px-3 py-2 font-normal">Tendencia</th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">Cierres</th>
-                  <th scope="col" className="px-3 py-2 text-right font-normal">Mediana de cierre por m²</th>
+                  <th scope="col" className="px-3 py-2 font-normal">{texto("Area")}</th>
+                  <th scope="col" className="px-3 py-2 font-normal">{texto("Type")}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Properties")}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Median per m²")}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Days on the market")}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Monthly change")}</th>
+                  <th scope="col" className="px-3 py-2 font-normal">{texto("Trend")}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Closings")}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Median closing per m²")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -166,27 +169,27 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
       </section>
 
       <section aria-labelledby="estancados" className="flex flex-col gap-3">
-        <h2 id="estancados" className="text-base font-medium text-headline">Estancados</h2>
+        <h2 id="estancados" className="text-base font-medium text-headline">{texto("Stalled")}</h2>
         {!estancados.ok ? (
-          <ErrorDeCarga titulo="No pudimos cargar los inmuebles estancados" detalle={estancados.error} />
+          <ErrorDeCarga titulo={texto("We couldn't load the stalled properties")} detalle={estancados.error} />
         ) : (
           <>
             <p className="text-xs text-text-soft">{estancados.data.definicion}</p>
             {estancados.data.inmuebles.length === 0 ? (
-              <p className="rounded-lg border border-border p-6 text-sm text-text-soft">Ningún inmueble lleva más de {estancados.data.dias_estancado} días publicado sin visitas.</p>
+              <p className="rounded-lg border border-border p-6 text-sm text-text-soft">{texto("No property has been published for more than {dias_estancado} days without visits.", { dias_estancado: estancados.data.dias_estancado })}</p>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-sm">
-                  <caption className="sr-only">Inmuebles publicados sin visitas</caption>
+                  <caption className="sr-only">{texto("Published properties without visits")}</caption>
                   <thead className="bg-surface-muted text-left text-text-soft">
                     <tr>
-                      <th scope="col" className="px-3 py-2 font-normal">Inmueble</th>
-                      <th scope="col" className="px-3 py-2 font-normal">Zona</th>
-                      <th scope="col" className="px-3 py-2 text-right font-normal">Días publicado</th>
-                      <th scope="col" className="px-3 py-2 text-right font-normal">Precio</th>
-                      <th scope="col" className="px-3 py-2 text-right font-normal">Por m²</th>
-                      <th scope="col" className="px-3 py-2 text-right font-normal">Rango del precio sugerido</th>
-                      <th scope="col" className="px-3 py-2 font-normal">Frente al rango</th>
+                      <th scope="col" className="px-3 py-2 font-normal">{texto("Property")}</th>
+                      <th scope="col" className="px-3 py-2 font-normal">{texto("Area")}</th>
+                      <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Days published")}</th>
+                      <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Price")}</th>
+                      <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Per m²")}</th>
+                      <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Suggested price range")}</th>
+                      <th scope="col" className="px-3 py-2 font-normal">{texto("Vs. the range")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -203,7 +206,7 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
                           <td className="px-3 py-2 text-right tabular-nums">{formatCop(Number(e.precio))}</td>
                           <td className="px-3 py-2 text-right tabular-nums">{m2(e.precio_m2)}</td>
                           <td className="px-3 py-2 text-right tabular-nums">
-                            {e.cma && e.cma.bajo !== null && e.cma.alto !== null ? `${formatCop(Number(e.cma.bajo))} – ${formatCop(Number(e.cma.alto))}` : "Sin calcular"}
+                            {e.cma && e.cma.bajo !== null && e.cma.alto !== null ? `${formatCop(Number(e.cma.bajo))} – ${formatCop(Number(e.cma.alto))}` : texto("Not calculated")}
                           </td>
                           <td className="px-3 py-2">{pos ? <Badge variant={pos.tono}>{pos.label}</Badge> : <span className="text-text-soft">—</span>}</td>
                         </tr>

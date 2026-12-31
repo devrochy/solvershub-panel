@@ -1,4 +1,5 @@
 import { idsPorDefecto, mismosIds, type Kind, type SeleccionDePagos, type TipoDePago } from "@/lib/tipos-de-pago";
+import { localized, t as texto } from "@/lib/i18n";
 
 /**
  * Formas de pago del agente de Ventas vistas por método (contra entrega, transferencia y pago en línea), para la
@@ -37,17 +38,17 @@ const KIND_DE: Record<Metodo, Kind> = {
   pago_en_linea: "pago_en_linea",
 };
 
-const ETIQUETA: Record<Metodo, string> = {
-  efectivo_contraentrega: "Contra entrega",
-  transferencia: "Transferencia",
-  pago_en_linea: "Pago en línea",
-};
+const ETIQUETA: Record<Metodo, string> = localized(() => ({
+  efectivo_contraentrega: texto("Cash on delivery"),
+  transferencia: texto("Bank transfer"),
+  pago_en_linea: texto("Online payment"),
+}));
 
-const FALTA: Record<Metodo, string> = {
-  efectivo_contraentrega: "Créala en Configuración › Pagos.",
-  transferencia: "Agrega una cuenta en Configuración › Pagos.",
-  pago_en_linea: "Conecta Wompi en Configuración › Pagos.",
-};
+const FALTA: Record<Metodo, string> = localized(() => ({
+  efectivo_contraentrega: texto("Create it in Settings › Payments."),
+  transferencia: texto("Add an account in Settings › Payments."),
+  pago_en_linea: texto("Connect Wompi in Settings › Payments."),
+}));
 
 const METODOS: Metodo[] = ["efectivo_contraentrega", "transferencia", "pago_en_linea"];
 
@@ -115,7 +116,7 @@ export type ResultadoDeGuardar = { ok: true; seleccion: string[] } | { ok: false
  * el negocio). Lo comparten Personalizar y la estación 2 de la ruta.
  */
 export async function guardarSeleccion(agenteId: string, tipos: TipoDePago[], ids: string[]): Promise<ResultadoDeGuardar> {
-  if (ids.length === 0) return { ok: false, error: "Deja al menos una forma de pago encendida." };
+  if (ids.length === 0) return { ok: false, error: texto("Leave at least one payment method on.") };
   const ruta = `/api/pack/commerce/agents/${agenteId}/payment-types`;
   const porDefecto = mismosIds(ids, idsPorDefecto(tipos));
   try {
@@ -124,11 +125,11 @@ export async function guardarSeleccion(agenteId: string, tipos: TipoDePago[], id
       : await fetch(ruta, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ type_ids: ids }) });
     if (!res.ok) {
       const cuerpo = await res.json().catch(() => null);
-      return { ok: false, error: cuerpo?.error?.message ?? "No pudimos guardar las formas de pago. Inténtalo de nuevo." };
+      return { ok: false, error: cuerpo?.error?.message ?? texto("We couldn't save the payment methods. Try again.") };
     }
     const cuerpo = porDefecto ? null : ((await res.json().catch(() => null)) as SeleccionDePagos | null);
     return { ok: true, seleccion: cuerpo?.items ? cuerpo.items.map((t) => t.id) : ids };
   } catch {
-    return { ok: false, error: "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo." };
+    return { ok: false, error: texto("We couldn't connect to the server. Check your connection and try again.") };
   }
 }

@@ -2,6 +2,7 @@
 
 import { BotonDeMensaje, BurbujaDeMensaje } from "@/components/domain/mensaje-interactivo";
 import type { InteractivoLeido } from "@/lib/playground-opciones";
+import { t } from "@/lib/i18n";
 
 /**
  * Un mensaje del sistema con botones (≤3) o lista (4–10) en el chat de prueba: el mismo aspecto que la vista previa
@@ -35,12 +36,12 @@ export function MensajeConBotones({
         {interactivo.pie && <p className="mt-2 text-xs text-text-soft">{interactivo.pie}</p>}
       </BurbujaDeMensaje>
       {lista ? (
-        <div role="group" aria-label={interactivo.boton ?? "Opciones de la lista"} className="flex flex-col items-start">
+        <div role="group" aria-label={interactivo.boton ?? t("List options")} className="flex flex-col items-start">
           {interactivo.boton && <p className="mt-1.5 text-xs text-text-soft">{interactivo.boton}</p>}
           {opciones}
         </div>
       ) : (
-        <div role="group" aria-label="Botones del mensaje" className="flex flex-col items-start">
+        <div role="group" aria-label={t("Message buttons")} className="flex flex-col items-start">
           {opciones}
         </div>
       )}

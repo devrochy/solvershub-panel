@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE, apiFetch } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 import { clientIpHeaders } from "@/lib/client-ip";
+import { t } from "@/lib/i18n";
 
 /**
  * Sesión vigente, tal como la ve la API ahora mismo (permisos, rol y negocio activo). La
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
     | { identifier?: string; password?: string }
     | null;
   if (!body?.identifier || !body?.password) {
-    return NextResponse.json({ error: "Faltan credenciales." }, { status: 400 });
+    return NextResponse.json({ error: t("Credentials are missing.") }, { status: 400 });
   }
 
   let res: Response;
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
 
   const json = (await res.json().catch(() => null)) as
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
     | null;
   if (!res.ok || !json?.token) {
     return NextResponse.json(
-      { error: json?.error?.message ?? "No se pudo iniciar sesión." },
+      { error: json?.error?.message ?? t("Couldn't sign in.") },
       { status: res.status },
     );
   }

@@ -19,6 +19,7 @@ import { CODIGO_MAX, normalizarCodigo } from "@/lib/calendario/agenda";
 import { etiquetaDeDuracion, opcionesDeDuracion } from "@/lib/calendario/formulario";
 import { enlaceValido } from "@/lib/citas";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 export type Responsable = { id: string; email: string };
 export type TipoCita = {
@@ -39,7 +40,7 @@ export type TipoCita = {
  */
 function cuerpoTipo(data: FormData): Record<string, unknown> | string {
   const enlace = String(data.get("enlace_reunion") ?? "").trim();
-  if (!enlaceValido(enlace)) return "El enlace de la reunión tiene que empezar con https://.";
+  if (!enlaceValido(enlace)) return t("The meeting link has to start with https://.");
   return {
     name: String(data.get("name") ?? ""),
     duration_minutes: Number(data.get("duration_minutes") ?? 30),
@@ -54,7 +55,7 @@ function cuerpoTipo(data: FormData): Record<string, unknown> | string {
 /** Quién recibe el aviso de las citas del tipo, dicho para el dueño. */
 export function quienAtiende(tipo: Pick<TipoCita, "responsable_admin_id">, responsables: Responsable[]): string {
   const email = responsables.find((r) => r.id === tipo.responsable_admin_id)?.email;
-  return email ? `lo atiende ${email}` : "lo atienden los dueños";
+  return email ? t("handled by {email}", { email }) : t("handled by the owners");
 }
 
 /** Alta o edición de un tipo de cita en un diálogo (AGE-09). */
@@ -88,27 +89,27 @@ export function TipoDialog({
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? (tipo ? "No se pudo guardar el tipo." : "No se pudo crear el tipo.") });
+      setStatus({ error: json.error ?? (tipo ? t("Couldn't save the type.") : t("Couldn't create the type.")) });
       return;
     }
     setStatus({});
     onAbiertoChange(false);
-    toast.success(tipo ? "Tipo guardado." : "Tipo creado.");
+    toast.success(tipo ? t("Type saved.") : t("Type created."));
     router.refresh();
   }
 
   return (
     <Dialog open={abierto} onOpenChange={onAbiertoChange}>
       <DialogContent
-        title={tipo ? `Editar ${tipo.name}` : "Nuevo tipo de cita"}
-        description="Un servicio que tu agente puede agendar, cuánto dura y quién recibe el aviso."
+        title={tipo ? t("Edit {name}", { name: tipo.name }) : t("New appointment type")}
+        description={t("A service your agent can book, how long it takes, and who gets notified.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Nombre" htmlFor={`t-name-${sufijo}`} required>
-            <Input id={`t-name-${sufijo}`} name="name" required placeholder="Valoración, Control…" defaultValue={tipo?.name ?? ""} />
+          <Field label={t("Name")} htmlFor={`t-name-${sufijo}`} required>
+            <Input id={`t-name-${sufijo}`} name="name" required placeholder={t("Assessment, Checkup…")} defaultValue={tipo?.name ?? ""} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Duración" htmlFor={`t-dur-${sufijo}`}>
+            <Field label={t("Duration")} htmlFor={`t-dur-${sufijo}`}>
               <Select id={`t-dur-${sufijo}`} name="duration_minutes" defaultValue={String(tipo?.duration_minutes ?? 30)}>
                 {opcionesDeDuracion(tipo?.duration_minutes).map((m) => (
                   <option key={m} value={m}>
@@ -117,9 +118,9 @@ export function TipoDialog({
                 ))}
               </Select>
             </Field>
-            <Field label="Quién recibe el aviso" htmlFor={`t-resp-${sufijo}`}>
+            <Field label={t("Who gets notified")} htmlFor={`t-resp-${sufijo}`}>
               <Select id={`t-resp-${sufijo}`} name="responsable_admin_id" defaultValue={tipo?.responsable_admin_id ?? ""}>
-                <option value="">Los dueños del negocio</option>
+                <option value="">{t("The business owners")}</option>
                 {responsables.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.email}
@@ -128,27 +129,27 @@ export function TipoDialog({
               </Select>
             </Field>
           </div>
-          <Field label="Descripción" htmlFor={`t-desc-${sufijo}`} help="Tu agente la usa para explicarle el servicio al cliente.">
+          <Field label={t("Description")} htmlFor={`t-desc-${sufijo}`} help={t("Your agent uses it to explain the service to the customer.")}>
             <Textarea id={`t-desc-${sufijo}`} name="description" rows={2} defaultValue={tipo?.description ?? ""} />
           </Field>
-          <Field label="Enlace de la reunión" htmlFor={`t-link-${sufijo}`} help="Meet, Zoom… Vacío = el enlace general.">
+          <Field label={t("Meeting link")} htmlFor={`t-link-${sufijo}`} help={t("Meet, Zoom… Empty = the general link.")}>
             <Input id={`t-link-${sufijo}`} name="enlace_reunion" type="url" placeholder="https://" defaultValue={tipo?.enlace_reunion ?? ""} />
           </Field>
           <details className="rounded-md border border-border-soft px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium text-headline">Color y código</summary>
+            <summary className="cursor-pointer text-sm font-medium text-headline">{t("Color and code")}</summary>
             <div className="mt-3 flex flex-col gap-3">
-              <p className="text-xs text-text-soft">Se ven en la ficha del cliente. En la Agenda cada cita lleva el color de su agenda.</p>
+              <p className="text-xs text-text-soft">{t("Shown on the customer's profile. In the Schedule, each appointment takes its calendar's color.")}</p>
               <fieldset className="flex flex-col gap-1.5">
                 <legend className="mb-1.5 text-sm font-medium text-headline">Color</legend>
                 <SelectorDeColor name="color" defaultValue={tipo?.color} idBase={`t-color-${sufijo}`} />
               </fieldset>
-              <Field label="Código" htmlFor={`t-cod-${sufijo}`} help="Corto (ej. VAL)." className="w-36">
+              <Field label={t("Code")} htmlFor={`t-cod-${sufijo}`} help={t("Short (e.g. VAL).")} className="w-36">
                 <Input
                   id={`t-cod-${sufijo}`}
                   name="codigo"
                   maxLength={CODIGO_MAX}
                   className="uppercase placeholder:normal-case"
-                  placeholder="Del nombre"
+                  placeholder={t("From the name")}
                   defaultValue={tipo?.codigo ?? ""}
                 />
               </Field>
@@ -157,10 +158,10 @@ export function TipoDialog({
           <FormFeedback error={status.error} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => onAbiertoChange(false)}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="accent" loading={status.loading}>
-              {tipo ? "Guardar" : "Crear tipo"}
+              {tipo ? t("Save") : t("Create type")}
             </Button>
           </div>
         </form>
@@ -177,29 +178,29 @@ export function MenuTipo({ tipo, responsables }: { tipo: TipoCita; responsables:
 
   async function eliminar() {
     const ok = await confirm({
-      title: `¿Eliminar «${tipo.name}»?`,
-      description: "Tu agente deja de ofrecerlo. Las citas que ya tiene se quedan como están.",
-      confirmLabel: "Eliminar",
+      title: t("Delete “{name}”?", { name: tipo.name }),
+      description: t("Your agent stops offering it. Existing appointments stay as they are."),
+      confirmLabel: t("Delete"),
       destructive: true,
     });
     if (!ok) return;
     const res = await fetch(`/api/pack/calendar/types/${tipo.id}/delete`, { method: "POST" });
     if (!res.ok) {
-      toast.error("No se pudo eliminar el tipo.");
+      toast.error(t("Couldn't delete the type."));
       return;
     }
-    toast.success("Tipo eliminado.");
+    toast.success(t("Type deleted."));
     router.refresh();
   }
 
   return (
     <>
-      <MenuDeFila etiqueta={`Más acciones de ${tipo.name}`}>
+      <MenuDeFila etiqueta={t("More actions for {name}", { name: tipo.name })}>
         <DropdownMenuItem icon={<Pencil />} onSelect={() => setEditando(true)}>
-          Editar
+          {t("Edit")}
         </DropdownMenuItem>
         <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => void eliminar()}>
-          Eliminar
+          {t("Delete")}
         </DropdownMenuItem>
       </MenuDeFila>
       <TipoDialog tipo={tipo} responsables={responsables} abierto={editando} onAbiertoChange={setEditando} />

@@ -15,6 +15,7 @@ import { AutomatizacionesDelAjuste } from "@/components/domain/automatizaciones-
 import { puedeEditarAutomatizaciones } from "@/lib/automatizaciones";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import { ValidacionesDelModulo } from "@/components/domain/validaciones-del-modulo";
+import { t } from "@/lib/i18n";
 
 /**
  * Ajustes de una habilidad (CFG-07): se titula con su nombre visible y su estado en palabras; el reintento de su salud vive aquí. Una habilidad sin ajustes lo dice en vez de romper la pantalla.
@@ -36,7 +37,7 @@ export default async function PluginConfigPage({ params }: { params: Promise<{ i
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title={nombre} />
-        <ErrorDeCarga titulo="No pudimos cargar los ajustes de esta habilidad" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load this skill's settings")} detalle={res.error} />
       </div>
     );
   }
@@ -79,11 +80,11 @@ export default async function PluginConfigPage({ params }: { params: Promise<{ i
               initialValues={config.values}
               configuredSecrets={config.configured_secrets}
               // Guardar los ajustes también la enciende (como antes, «Guardar y activar»).
-              submitLabel={resumen?.enabled_for_tenant ? "Guardar" : "Guardar y encender"}
+              submitLabel={resumen?.enabled_for_tenant ? t("Save") : t("Save and turn on")}
             />
           </CardContent>
         ) : (
-          <EmptyState title="Esta habilidad no tiene ajustes" description="Funciona tal como viene: solo se enciende o se apaga desde Habilidades." />
+          <EmptyState title={t("This skill has no settings")} description={t("Works as is: you just turn it on or off from Skills.")} />
         )}
       </Card>
     </div>

@@ -26,17 +26,20 @@ import {
   type FiltrosDeBandeja,
 } from "@/lib/feedback-revision";
 import { formatNumber } from "@/lib/format";
+import { localizedList, t as texto } from "@/lib/i18n";
 
-export const metadata = { title: "Reportes de clientes" };
+export function generateMetadata() {
+  return { title: texto("Customer reports") };
+}
 
-const ESTADOS = [
-  { value: "", label: "Todos" },
-  { value: "recibido", label: "Recibidos" },
-  { value: "en_revision", label: "En revisión" },
-  { value: "aprobado", label: "Aprobados" },
-  { value: "rechazado", label: "Rechazados" },
-];
-const TIPOS = [{ value: "", label: "Todos los tipos" }, ...Object.entries(TIPO_LABEL).map(([value, label]) => ({ value, label }))];
+const ESTADOS = localizedList(() => [
+  { value: "", label: texto("All") },
+  { value: "recibido", label: texto("Received||recibidos") },
+  { value: "en_revision", label: texto("In review") },
+  { value: "aprobado", label: texto("Approved||aprobados") },
+  { value: "rechazado", label: texto("Rejected||rechazados") },
+]);
+const TIPOS = localizedList(() => [{ value: "", label: texto("All types") }, ...Object.entries(TIPO_LABEL).map(([value, label]) => ({ value, label }))]);
 
 /** Etiquetas de las áreas (las secciones del panel más «Otra»), del catálogo del formulario. */
 async function etiquetasDeArea(): Promise<Record<string, string>> {
@@ -58,19 +61,19 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
   ]);
   if (!me.ok || !veBandejaDeReportes(me.data) || (!lista.ok && lista.status === 403)) redirect("/dashboard");
   const header = {
-    title: "Reportes de clientes",
-    description: "Errores, mejoras e ideas que mandan los negocios. Al aprobar uno, el negocio recibe créditos de regalo.",
+    title: texto("Customer reports"),
+    description: texto("Bugs, improvements and ideas sent by businesses. When you approve one, the business gets gift credits."),
   };
   if (!lista.ok) {
     return (
       <ListPage header={header}>
         {lista.status === 404 ? (
           <EmptyState
-            title="Los reportes de clientes están apagados"
-            description="Este entorno no tiene encendida la bandera FEEDBACK_ENABLED, así que los negocios todavía no pueden enviar reportes."
+            title={texto("Customer reports are turned off")}
+            description={texto("This environment doesn't have the FEEDBACK_ENABLED flag turned on, so businesses can't send reports yet.")}
           />
         ) : (
-          <ErrorDeCarga titulo="No pudimos cargar los reportes" detalle={lista.error} />
+          <ErrorDeCarga titulo={texto("We couldn't load the reports")} detalle={lista.error} />
         )}
       </ListPage>
     );
@@ -86,15 +89,15 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
   const columns: Column<FeedbackBandejaItem>[] = [
     {
       key: "reporte",
-      header: "Reporte",
+      header: texto("Report"),
       cell: (r) => (
         <div className="flex min-w-0 flex-col">
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-headline">{r.titulo}</span>
             {r.adjuntos > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-xs text-text-soft" title={`${r.adjuntos} adjuntos`}>
+              <span className="inline-flex items-center gap-0.5 text-xs text-text-soft" title={texto("{adjuntos} attachments", { adjuntos: r.adjuntos })}>
                 <Paperclip className="h-3.5 w-3.5" aria-hidden />
-                <span className="sr-only">Adjuntos:</span>
+                <span className="sr-only">{texto("Attachments:")}</span>
                 {r.adjuntos}
               </span>
             )}
@@ -107,17 +110,17 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
     },
     {
       key: "negocio",
-      header: "Negocio",
+      header: texto("Business"),
       cell: (r) => (
-        <Link href={enlaceDeBandeja(sp, { tenant_id: r.tenant_id })} className="relative z-10 text-link hover:underline" title="Ver solo los reportes de este negocio">
-          {r.tenant_name || "Sin nombre"}
+        <Link href={enlaceDeBandeja(sp, { tenant_id: r.tenant_id })} className="relative z-10 text-link hover:underline" title={texto("View only this business's reports")}>
+          {r.tenant_name || texto("Unnamed")}
         </Link>
       ),
     },
-    { key: "autor", header: "Autor", cell: (r) => <span className="text-body">{nombreDePersona(r.autor)}</span> },
+    { key: "autor", header: texto("Author"), cell: (r) => <span className="text-body">{nombreDePersona(r.autor)}</span> },
     {
       key: "estado",
-      header: "Estado",
+      header: texto("Status"),
       cell: (r) => (
         <div className="flex flex-col items-start gap-1">
           <StatusBadge value={r.estado} map={FEEDBACK_STATUS} />
@@ -130,7 +133,7 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
     },
     {
       key: "antiguedad",
-      header: "Antigüedad",
+      header: texto("Age"),
       align: "right",
       cell: (r) => (
         <time dateTime={r.created_at} className="whitespace-nowrap tabular-nums text-text-soft">
@@ -144,7 +147,7 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
     <div className="flex flex-wrap items-center gap-3">
       <div className="max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:overflow-x-auto max-sm:px-4">
         <SegmentedControl
-          label="Estado de los reportes"
+          label={texto("Report status")}
           value={ESTADOS.some((e) => e.value === (sp.estado ?? "")) ? (sp.estado ?? "") : ""}
           options={ESTADOS.map((e) => ({ value: e.value, label: e.label, href: enlaceDeBandeja(sp, { estado: e.value || undefined }) }))}
           className="w-max"
@@ -152,7 +155,7 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
       </div>
       <div className="max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:overflow-x-auto max-sm:px-4">
         <SegmentedControl
-          label="Tipo de reporte"
+          label={texto("Report type")}
           value={TIPOS.some((t) => t.value === (sp.tipo ?? "")) ? (sp.tipo ?? "") : ""}
           options={TIPOS.map((t) => ({ value: t.value, label: t.label, href: enlaceDeBandeja(sp, { tipo: t.value || undefined }) }))}
           className="w-max"
@@ -160,8 +163,8 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
       </div>
       {negocio && (
         <Badge variant="accent" className="gap-1">
-          Negocio: {nombreDelNegocio ?? "elegido"}
-          <Link href={enlaceDeBandeja(sp, { tenant_id: undefined })} aria-label="Quitar el filtro de negocio" className="-mr-1 rounded-sm p-0.5 hover:bg-focus/10">
+          {texto("Business: {nombreDelNegocio}", { nombreDelNegocio: nombreDelNegocio ?? texto("selected") })}
+          <Link href={enlaceDeBandeja(sp, { tenant_id: undefined })} aria-label={texto("Remove the business filter")} className="-mr-1 rounded-sm p-0.5 hover:bg-focus/10">
             <X className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </Badge>
@@ -173,21 +176,21 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
     <ListPage header={header} filters={filtros}>
       {items.length === 0 ? (
         <EmptyState
-          title={sp.cursor ? "No hay más reportes" : "No hay reportes con estos filtros"}
-          description={sp.cursor ? "Ya viste todos los de esta búsqueda." : "Cuando un negocio envíe un reporte, aparecerá aquí."}
+          title={sp.cursor ? texto("No more reports") : texto("No reports with these filters")}
+          description={sp.cursor ? texto("You've seen all of them for this search.") : texto("When a business sends a report, it will appear here.")}
         />
       ) : (
         <TablaResponsiva
-          etiqueta="Reportes de clientes"
-          caption="Reportes de clientes, del más reciente al más antiguo"
+          etiqueta={texto("Customer reports")}
+          caption={texto("Customer reports, from newest to oldest")}
           columns={columns}
           rows={items}
           getRowKey={(r) => r.id}
           getRowHref={hrefDe}
-          getRowLabel={(r) => `Abrir «${r.titulo}»`}
+          getRowLabel={(r) => texto("Open “{titulo}”", { titulo: r.titulo })}
           filaCelular={(r) => ({
             titulo: r.titulo,
-            detalle: `${r.tenant_name || "Sin nombre"} · ${TIPO_LABEL[r.tipo]} · ${antiguedad(r.created_at, ahora)}`,
+            detalle: `${r.tenant_name || texto("Unnamed")} · ${TIPO_LABEL[r.tipo]} · ${antiguedad(r.created_at, ahora)}`,
             fin: <StatusBadge value={r.estado} map={FEEDBACK_STATUS} />,
             href: hrefDe(r),
           })}
@@ -197,12 +200,12 @@ export default async function BandejaDeReportesPage({ searchParams }: { searchPa
         <div className="flex flex-wrap justify-end gap-2">
           {sp.cursor && (
             <Button asChild variant="outline" size="sm">
-              <Link href={enlaceDeBandeja(sp)}>Volver a los más recientes</Link>
+              <Link href={enlaceDeBandeja(sp)}>{texto("Back to the newest")}</Link>
             </Button>
           )}
           {next_cursor && (
             <Button asChild variant="outline" size="sm">
-              <Link href={enlaceDeBandeja(sp, { cursor: next_cursor })}>Más antiguos</Link>
+              <Link href={enlaceDeBandeja(sp, { cursor: next_cursor })}>{texto("Older")}</Link>
             </Button>
           )}
         </div>

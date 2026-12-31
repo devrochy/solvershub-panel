@@ -4,6 +4,7 @@ import { TablaResponsiva } from "@/components/domain/tabla-responsiva";
 import { apiFetch } from "@/lib/api/server";
 import { formatNumber } from "@/lib/format";
 import { totalDeMoneda, type CostosTwilio } from "@/lib/conexion-twilio";
+import { t } from "@/lib/i18n";
 
 /**
  * Costos de un número de WhatsApp vía Twilio (HU-CONN-13, ADR-0186 §11): lo que Twilio informó por los mensajes de
@@ -14,42 +15,42 @@ export async function CostosTwilioSeccion({ connectionId }: { connectionId: stri
   const res = await apiFetch<CostosTwilio>(`/admin/connections/twilio/${encodeURIComponent(connectionId)}/costs?dias=30`);
   if (!res.ok) {
     return (
-      <SeccionFicha titulo="Costos">
+      <SeccionFicha titulo={t("Costs")}>
         {res.status === 403 ? (
-          <ErrorDeCarga titulo="Tu rol no puede ver los costos del negocio" />
+          <ErrorDeCarga titulo={t("Your role can't view the business's costs")} />
         ) : (
-          <ErrorDeCarga titulo="No se pudieron cargar los costos" detalle={res.error} />
+          <ErrorDeCarga titulo={t("Couldn't load the costs")} detalle={res.error} />
         )}
       </SeccionFicha>
     );
   }
   const { dias, por_moneda: filas, nota } = res.data;
   const mensajes = filas.reduce((suma, f) => suma + f.mensajes, 0);
-  const titulo = filas.length === 1 ? `${totalDeMoneda(filas[0])} en ${dias} días` : "Costos";
+  const titulo = filas.length === 1 ? t("{totalDeMoneda} in {dias} days", { totalDeMoneda: totalDeMoneda(filas[0]), dias }) : t("Costs");
 
   return (
     <SeccionFicha
       titulo={titulo}
       descripcion={
         filas.length > 0
-          ? `Lo que Twilio cobró por ${formatNumber(mensajes)} mensajes de este número en los últimos ${dias} días.`
-          : `Lo que Twilio cobra por los mensajes de este número en los últimos ${dias} días.`
+          ? t("What Twilio charged for {number} messages from this number in the last {dias} days.", { number: formatNumber(mensajes), dias })
+          : t("What Twilio charges for this number's messages in the last {dias} days.", { dias })
       }
     >
       <p className="text-sm text-text-soft">{nota}</p>
       <TablaResponsiva
-        etiqueta="Costo por moneda"
-        caption={`Costo de WhatsApp vía Twilio por moneda (${dias} días)`}
+        etiqueta={t("Cost by currency")}
+        caption={t("WhatsApp via Twilio cost by currency ({dias} days)", { dias })}
         columns={[
-          { key: "moneda", header: "Moneda", cell: (r) => <span className="text-headline">{r.moneda}</span> },
-          { key: "mensajes", header: "Mensajes", align: "right", cell: (r) => <span className="tabular-nums text-body">{formatNumber(r.mensajes)}</span> },
-          { key: "total", header: "Costo", align: "right", cell: (r) => <span className="tabular-nums">{totalDeMoneda(r)}</span> },
+          { key: "moneda", header: t("Currency"), cell: (r) => <span className="text-headline">{r.moneda}</span> },
+          { key: "mensajes", header: t("Messages"), align: "right", cell: (r) => <span className="tabular-nums text-body">{formatNumber(r.mensajes)}</span> },
+          { key: "total", header: t("Cost"), align: "right", cell: (r) => <span className="tabular-nums">{totalDeMoneda(r)}</span> },
         ]}
         rows={filas}
         getRowKey={(r) => r.moneda}
-        emptyTitle="Twilio todavía no informa costos"
-        emptyDescription="Aparecen cuando los mensajes de este número terminan de entregarse."
-        filaCelular={(r) => ({ titulo: r.moneda, detalle: `${formatNumber(r.mensajes)} mensajes`, fin: totalDeMoneda(r) })}
+        emptyTitle={t("Twilio isn't reporting costs yet")}
+        emptyDescription={t("They appear when this number's messages finish being delivered.")}
+        filaCelular={(r) => ({ titulo: r.moneda, detalle: t("{number} messages", { number: formatNumber(r.mensajes) }), fin: totalDeMoneda(r) })}
       />
     </SeccionFicha>
   );

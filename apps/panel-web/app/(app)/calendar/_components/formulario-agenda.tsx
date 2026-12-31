@@ -15,6 +15,7 @@ import { aliasesDeTexto } from "@/lib/calendario/agenda";
 import { parseBusinessHours, serializeBusinessHours, type BusinessHours } from "@/lib/business-hours";
 
 import { HorarioEditor } from "./business-hours-form";
+import { t } from "@/lib/i18n";
 
 /**
  * Alta o edición de una agenda (HU-CAL-08): el nombre es el que el asistente le dice al
@@ -68,10 +69,10 @@ export function FormularioAgenda({
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo guardar la agenda." });
+      setStatus({ error: json.error ?? t("Couldn't save the calendar.") });
       return;
     }
-    setStatus({ success: agenda ? "Agenda guardada." : "Agenda creada." });
+    setStatus({ success: agenda ? t("Calendar saved.") : t("Calendar created.") });
     router.refresh();
     onSaved?.();
   }
@@ -80,21 +81,21 @@ export function FormularioAgenda({
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <fieldset disabled={soloLectura} className="flex flex-col gap-4">
         <Field
-          label="Nombre"
+          label={t("Name")}
           htmlFor={`${idBase}-name`}
           required
-          help="Es el que el asistente le dice al cliente (ej. «Dra. Ana», «Sede Norte»)."
+          help={t("It's what the assistant tells the customer (e.g. “Dr. Ana”, “North Branch”).")}
         >
           <Input id={`${idBase}-name`} name="name" required maxLength={60} defaultValue={agenda?.name ?? ""} />
         </Field>
         <Field
-          label="Descripción"
+          label={t("Description")}
           htmlFor={`${idBase}-desc`}
-          help="Para quién es o qué atiende: ayuda al asistente a recomendar según lo que pide el cliente."
+          help={t("Who it's for or what it handles: helps the assistant recommend based on what the customer asks for.")}
         >
           <Textarea id={`${idBase}-desc`} name="description" rows={2} defaultValue={agenda?.description ?? ""} />
         </Field>
-        <Field label="Alias" htmlFor={`${idBase}-alias`} help="Otras formas de nombrarla, separadas por coma (ej. doctora, sede norte).">
+        <Field label={t("Aliases")} htmlFor={`${idBase}-alias`} help={t("Other ways to refer to it, separated by commas (e.g. doctor, north branch).")}>
           <Input id={`${idBase}-alias`} name="aliases" defaultValue={(agenda?.aliases ?? []).join(", ")} />
         </Field>
         <fieldset className="flex flex-col gap-1.5">
@@ -102,17 +103,17 @@ export function FormularioAgenda({
           <SelectorDeColor name="color" defaultValue={agenda?.color} idBase={`${idBase}-color`} />
         </fieldset>
         <Field
-          label="Zona horaria"
+          label={t("Time zone")}
           htmlFor={`${idBase}-tz`}
-          help={`Vacío = la del negocio${agenda ? ` (${agenda.timezone})` : ""}. Ej. America/Bogota.`}
+          help={t("Empty = the business's{value}. E.g. America/Bogota.", { value: agenda ? ` (${agenda.timezone})` : "" })}
         >
-          <Input id={`${idBase}-tz`} name="timezone" defaultValue={agenda?.own_timezone ?? ""} placeholder="La del negocio" />
+          <Input id={`${idBase}-tz`} name="timezone" defaultValue={agenda?.own_timezone ?? ""} placeholder={t("The business's")} />
         </Field>
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-4">
             <label htmlFor={`${idBase}-propio`} className="flex flex-col">
-              <span className="text-sm font-medium text-headline">Horario propio</span>
-              <span className="text-xs text-text-soft">Apagado, usa el horario del negocio.</span>
+              <span className="text-sm font-medium text-headline">{t("Own hours")}</span>
+              <span className="text-xs text-text-soft">{t("Off, it uses the business hours.")}</span>
             </label>
             <Switch id={`${idBase}-propio`} checked={propio} onCheckedChange={setPropio} />
           </div>
@@ -121,8 +122,8 @@ export function FormularioAgenda({
         {agenda && !agenda.is_default && (
           <div className="flex items-center justify-between gap-4">
             <label htmlFor={`${idBase}-activa`} className="flex flex-col">
-              <span className="text-sm font-medium text-headline">Activa</span>
-              <span className="text-xs text-text-soft">Tu agente la ofrece a los clientes.</span>
+              <span className="text-sm font-medium text-headline">{t("Active")}</span>
+              <span className="text-xs text-text-soft">{t("Your agent offers it to customers.")}</span>
             </label>
             <Switch id={`${idBase}-activa`} checked={activa} onCheckedChange={setActiva} />
           </div>
@@ -133,11 +134,11 @@ export function FormularioAgenda({
         <div className="flex justify-end gap-2">
           {onCancel && (
             <Button type="button" variant="ghost" onClick={onCancel}>
-              Cancelar
+              {t("Cancel")}
             </Button>
           )}
           <Button type="submit" variant="accent" loading={status.loading}>
-            {agenda ? "Guardar agenda" : "Crear agenda"}
+            {agenda ? t("Save calendar") : t("Create calendar")}
           </Button>
         </div>
       )}

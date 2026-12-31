@@ -36,6 +36,7 @@ import {
 import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { t, tr } from "@/lib/i18n";
 
 /** Icono por identidad de opción; el catálogo solo manda el `tier`. */
 const ICONOS: Record<string, LucideIcon> = {
@@ -48,8 +49,8 @@ const ICONOS: Record<string, LucideIcon> = {
   maxima: Crown,
 };
 
-const LEYENDA_AUDIO = "Estimado para 10 minutos de audio";
-const LEYENDA_VISION = "Estimado para 100 imágenes";
+const LEYENDA_AUDIO = () => t("Estimate for 10 minutes of audio");
+const LEYENDA_VISION = () => t("Estimate for 100 images");
 
 /** Configuración de multimedia: notas de voz (STT) e imágenes (visión). */
 export function MultimediaForm({
@@ -103,8 +104,8 @@ export function MultimediaForm({
     if (objetivos.length === 0) {
       toast.error(
         audio.enabled || vision.enabled
-          ? "No hay una opción disponible para probar."
-          : "Enciende al menos un medio para probar.",
+          ? t("There's no option available to test.")
+          : t("Turn on at least one media type to test."),
       );
       return;
     }
@@ -121,11 +122,11 @@ export function MultimediaForm({
           return {
             ok: false,
             status: res.status,
-            error: json.error ?? "No se pudo probar la conexión.",
+            error: json.error ?? t("Couldn't test the connection."),
           };
         }
       }
-      return { ok: true, success: "Conexión verificada." };
+      return { ok: true, success: t("Connection verified.") };
     });
   }
 
@@ -167,7 +168,7 @@ export function MultimediaForm({
         const json = (await res.json().catch(() => ({}))) as { error?: string };
         if (!res.ok) {
           setGuardado(nuevo);
-          return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar." };
+          return { ok: false, status: res.status, error: json.error ?? t("Couldn't save.") };
         }
         nuevo =
           cambio.kind === "audio"
@@ -177,7 +178,7 @@ export function MultimediaForm({
       setGuardado(nuevo);
       setNotaAudio(undefined);
       setNotaVision(undefined);
-      return { ok: true, success: "Cambios guardados." };
+      return { ok: true, success: t("Changes saved.") };
     });
   }
 
@@ -186,8 +187,7 @@ export function MultimediaForm({
       <Card>
         <CardContent className="pt-5">
           <p className="text-sm text-body">
-            La configuración de multimedia no está disponible en este servidor. Actualiza el
-            backend y vuelve a cargar la página.
+            {t("Media settings aren't available on this server. Update the backend and reload the page.")}
           </p>
         </CardContent>
       </Card>
@@ -199,9 +199,9 @@ export function MultimediaForm({
       <ControlesEditables puedeEditar={puedeEditar} className="flex flex-col gap-5">
         <CapacidadCard
           icono={Mic}
-          titulo="Notas de voz"
-          ariaLabel="Entender notas de voz"
-          descripcion="El cliente manda un audio y el asistente responde como si lo hubiera escrito."
+          titulo={t("Voice notes")}
+          ariaLabel={t("Understand voice notes")}
+          descripcion={t("The customer sends an audio message and the assistant replies as if they had typed it.")}
           encendido={audio.enabled}
           hayOpciones={opcionesAudio.length > 0}
           puedeEditar={puedeEditar}
@@ -210,7 +210,7 @@ export function MultimediaForm({
           {notaAudio && <NotaRetirada texto={notaAudio} />}
           <OpcionesCalidad
             capacidad="audio"
-            leyenda={LEYENDA_AUDIO}
+            leyenda={LEYENDA_AUDIO()}
             opciones={opcionesAudio}
             seleccion={{ provider: audio.provider, model: audio.model }}
             onElegir={(opcion) => elegir("audio", opcion)}
@@ -221,9 +221,9 @@ export function MultimediaForm({
 
         <CapacidadCard
           icono={ImageIcon}
-          titulo="Imágenes"
-          ariaLabel="Entender imágenes"
-          descripcion="El asistente mira la foto, la describe y sigue la conversación como texto."
+          titulo={t("Images")}
+          ariaLabel={t("Understand images")}
+          descripcion={t("The assistant looks at the photo, describes it and continues the conversation as text.")}
           encendido={vision.enabled}
           hayOpciones={opcionesVision.length > 0}
           puedeEditar={puedeEditar}
@@ -231,12 +231,12 @@ export function MultimediaForm({
         >
           {notaVision && <NotaRetirada texto={notaVision} />}
           <div className="mb-4 flex flex-col gap-2">
-            <span className="text-sh-label font-medium text-body">Qué hace con la foto</span>
+            <span className="text-sh-label font-medium text-body">{t("What it does with the photo")}</span>
             <SegmentedControl
-              label="Qué hace con la foto"
+              label={t("What it does with the photo")}
               options={[
-                { value: "describir", label: "Describir" },
-                { value: "sin_descripcion", label: "Solo confirmar" },
+                { value: "describir", label: t("Describe") },
+                { value: "sin_descripcion", label: t("Just confirm") },
               ]}
               value={vision.mode}
               onChange={puedeEditar ? (mode) => setVision((prev) => ({ ...prev, mode })) : undefined}
@@ -244,13 +244,13 @@ export function MultimediaForm({
             />
             <p className="text-xs text-text-soft">
               {vision.mode === "sin_descripcion"
-                ? "Avisa que la foto llegó y pregunta qué necesita. No la describe."
-                : "Cuenta lo que ve y sigue la charla como texto."}
+                ? t("Says the photo arrived and asks what they need. Doesn't describe it.")
+                : t("Says what it sees and continues the chat as text.")}
             </p>
           </div>
           <OpcionesCalidad
             capacidad="vision"
-            leyenda={LEYENDA_VISION}
+            leyenda={LEYENDA_VISION()}
             opciones={opcionesVision}
             seleccion={{ provider: vision.provider, model: vision.model }}
             onElegir={(opcion) => elegir("vision", opcion)}
@@ -277,7 +277,7 @@ export function MultimediaForm({
                 hayCambios ? "bg-status-warning-fg" : "bg-border-strong",
               )}
             />
-            {hayCambios ? "Cambios sin guardar" : "Sin cambios"}
+            {hayCambios ? t("Unsaved changes") : t("No changes")}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button
@@ -289,7 +289,7 @@ export function MultimediaForm({
               className="pointer-coarse:h-11"
             >
               {!probar.pending && <FlaskConical className="h-4 w-4" aria-hidden />}
-              Probar conexión
+              {t("Test connection")}
             </Button>
             <Button
               type="button"
@@ -299,7 +299,7 @@ export function MultimediaForm({
               loading={guardar.pending}
               className="pointer-coarse:h-11"
             >
-              Guardar cambios
+              {t("Save changes")}
             </Button>
           </div>
         </div>
@@ -354,8 +354,8 @@ function CapacidadCard({
         ) : (
           <p className="pl-[52px] text-xs text-text-soft">
             {hayOpciones
-              ? "Apagado. Enciéndelo para elegir una opción."
-              : "No hay opciones disponibles con tu cuenta. Pídele a quien administra tu negocio que habilite un modelo."}
+              ? t("Off. Turn it on to choose an option.")
+              : t("There are no options available with your account. Ask whoever manages your business to enable a model.")}
           </p>
         )}
       </CardContent>
@@ -381,7 +381,7 @@ function OpcionesCalidad({
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="flex flex-wrap items-baseline gap-1.5 text-sh-label font-medium text-body">
-        Calidad y costo <span className="text-xs font-normal text-text-soft">{leyenda}</span>
+        {tr("Quality and cost <0>{leyenda}</0>", { leyenda }, [(dentro) => <span className="text-xs font-normal text-text-soft">{dentro}</span>])}
       </legend>
       <div className="mt-2.5 overflow-hidden rounded-md border border-border bg-surface">
         {opciones.map((opcion) => (
@@ -443,7 +443,7 @@ function OpcionFila({
           {opcion.nombre}
           {opcion.recomendada && (
             <span className="rounded-pill border border-focus/30 bg-focus/10 px-1.5 py-px text-[10px] font-medium tracking-[0.04em] text-focus uppercase">
-              Recomendado
+              {t("Recommended")}
             </span>
           )}
         </span>
@@ -495,7 +495,7 @@ function NotaPie() {
   return (
     <p className="mt-3 flex items-start gap-1.5 text-xs text-text-soft">
       <Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
-      Elegimos el proveedor y el modelo por ti. Tú solo eliges calidad y costo.
+      {t("We pick the provider and model for you. You only choose quality and cost.")}
     </p>
   );
 }

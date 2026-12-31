@@ -8,14 +8,17 @@ import { Pagination } from "@/components/ui/pagination";
 import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import { formatDateTime } from "@/lib/format";
 import { BASE, ESTADOS_CAPTACION, OPERACIONES, etiqueta, type CaptacionResumen, type Pagina } from "@/lib/inmobiliario";
+import { localizedList, t } from "@/lib/i18n";
 
-export const metadata = { title: "Captaciones" };
+export function generateMetadata() {
+  return { title: t("Listing intakes") };
+}
 
-const FILTROS = [
-  { value: "por_validar", label: "Por validar" },
-  { value: "aprobada", label: "Aprobadas" },
-  { value: "rechazada", label: "Rechazadas" },
-];
+const FILTROS = localizedList(() => [
+  { value: "por_validar", label: t("To validate") },
+  { value: "aprobada", label: t("Approved||aprobadas") },
+  { value: "rechazada", label: t("Rejected||rechazadas") },
+]);
 
 /** Captaciones por validar (HU-INMO-11): lo que ofrecen los propietarios, para aprobar o rechazar. */
 export default async function CaptacionesPage({
@@ -32,40 +35,40 @@ export default async function CaptacionesPage({
   ]);
   const header = (
     <PageHeader
-      title="Captaciones"
-      description="Inmuebles que ofrecen los propietarios. Revisa la ubicación, las fotos y los posibles duplicados antes de aprobar."
+      title={t("Listing intakes")}
+      description={t("Properties offered by owners. Check the location, photos and possible duplicates before approving.")}
     />
   );
   if (!lista.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar las captaciones" detalle={lista.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the listing intakes")} detalle={lista.error} />
       </div>
     );
   }
   const columns: Column<CaptacionResumen>[] = [
     {
       key: "inmueble",
-      header: "Inmueble ofrecido",
+      header: t("Offered property"),
       cell: (c) => {
         const d = c.datos as Record<string, string | number | null | undefined>;
         return (
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-headline">
-              {etiqueta(String(d.tipo ?? "Inmueble"))} en {OPERACIONES[String(d.operacion)]?.toLowerCase() ?? "oferta"}
+              {t("{etiqueta} for {OPERACIONES}", { etiqueta: etiqueta(String(d.tipo ?? t("Property"))), OPERACIONES: OPERACIONES[String(d.operacion)]?.toLowerCase() ?? t("offer") })}
             </span>
             <span className="truncate text-xs text-text-soft">
-              {String(d.barrio_texto ?? "Sin barrio")} · {c.fotos.length} fotos · {c.canal}
+              {t("{barrio_texto} · {length} photos · {canal}", { barrio_texto: String(d.barrio_texto ?? t("No neighborhood")), length: c.fotos.length, canal: c.canal })}
             </span>
           </div>
         );
       },
     },
-    { key: "fecha", header: "Recibida", cell: (c) => <span className="text-body">{formatDateTime(c.created_at, zona)}</span> },
+    { key: "fecha", header: t("Received||recibida"), cell: (c) => <span className="text-body">{formatDateTime(c.created_at, zona)}</span> },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (c) => (
         <Badge variant={ESTADOS_CAPTACION[c.estado]?.tono ?? "neutral"}>{ESTADOS_CAPTACION[c.estado]?.label ?? c.estado}</Badge>
       ),
@@ -74,7 +77,7 @@ export default async function CaptacionesPage({
   return (
     <div className="flex flex-col gap-6">
       {header}
-      <nav aria-label="Estado de las captaciones" className="flex gap-2">
+      <nav aria-label={t("Listing intake status")} className="flex gap-2">
         {FILTROS.map((f) => (
           <Link
             key={f.value}
@@ -95,18 +98,18 @@ export default async function CaptacionesPage({
         rows={lista.data.items}
         getRowKey={(c) => c.id}
         getRowHref={(c) => `/real-estate/listings-intake/${c.id}`}
-        getRowLabel={(c) => `Abrir captación del ${formatDateTime(c.created_at, zona)}`}
+        getRowLabel={(c) => t("Open listing intake from {dateTime}", { dateTime: formatDateTime(c.created_at, zona) })}
         serverPaginated
-        emptyTitle={estado === "por_validar" ? "No hay captaciones por validar" : "No hay captaciones con ese estado"}
-        emptyDescription="Cuando un propietario ofrezca un inmueble, aparecerá aquí para que lo revises."
-        caption="Captaciones"
+        emptyTitle={estado === "por_validar" ? t("No listing intakes to validate") : t("No listing intakes with that status")}
+        emptyDescription={t("When an owner offers a property, it will appear here for you to review.")}
+        caption={t("Listing intakes")}
       />
       <Pagination
         page={page}
         hasMore={lista.data.has_more}
         total={lista.data.total}
-        label="captaciones"
-        singular="captación"
+        label={t("listing intakes")}
+        singular={t("listing intake")}
         makeHref={(p) => `/real-estate/listings-intake?estado=${estado}&page=${p}`}
       />
     </div>

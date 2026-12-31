@@ -1,5 +1,6 @@
 import { CargandoLista } from "@/components/domain/cargando-lista";
+import { t } from "@/lib/i18n";
 
 export default function Cargando() {
-  return <CargandoLista que="el alta automática" />;
+  return <CargandoLista que={t("auto sign-up")} />;
 }

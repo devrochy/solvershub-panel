@@ -1,9 +1,10 @@
 import { invalido, responder, UUID } from "@/app/api/agent-editor/respuesta";
 import { apiFetch } from "@/lib/api/server";
 import { METODOS_ENTREGA, type AgenteDatos } from "@/lib/datos-cliente";
+import { localized, t } from "@/lib/i18n";
 
 const NIVELES = new Set(["requerido", "recomendado", "no_pedir"]);
-const METODOS = new Set<string>(METODOS_ENTREGA.map((m) => m.id));
+const METODOS = localized(() => new Set<string>(METODOS_ENTREGA.map((m) => m.id)));
 
 /**
  * ¿Es una lista de métodos de entrega conocidos? Vacía también pasa: la regla «al menos uno» es del
@@ -51,7 +52,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
     (hayHerramientas && typeof body.herramientas_del_agente !== "boolean") ||
     (hayMetodos && !metodosValidos(body.metodos_entrega))
   ) {
-    return invalido("Cuerpo inválido.");
+    return invalido(t("Invalid body."));
   }
   const res = await apiFetch<AgenteDatos>(`/admin/agents/${id}/datos-cliente`, {
     method: "PUT",

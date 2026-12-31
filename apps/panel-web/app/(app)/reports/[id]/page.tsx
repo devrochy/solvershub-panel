@@ -8,11 +8,14 @@ import { areasDelCatalogo } from "@/lib/feedback";
 import { seccionLabel } from "@/lib/labels";
 
 import { DetalleDelReporte } from "../_components/detalle-del-reporte";
+import { localizedList, t } from "@/lib/i18n";
 
-export const metadata = { title: "Reporte" };
+export function generateMetadata() {
+  return { title: t("Report") };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MIGAS = [{ label: "Cuenta" }, { label: "Mis reportes", href: "/reports" }];
+const MIGAS = localizedList(() => [{ label: t("Account") }, { label: t("My reports"), href: "/reports" }]);
 
 /** Detalle de un reporte (SPEC-54): la evidencia con URLs firmadas recién emitidas y, si se rechazó, el motivo. */
 export default async function ReportePage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,8 +31,8 @@ export default async function ReportePage({ params }: { params: Promise<{ id: st
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Reporte" breadcrumbs={[...MIGAS, { label: "Reporte" }]} />
-        <ErrorDeCarga titulo="No pudimos cargar el reporte" detalle={res.error} />
+        <PageHeader title={t("Report")} breadcrumbs={[...MIGAS, { label: t("Report") }]} />
+        <ErrorDeCarga titulo={t("We couldn't load the report")} detalle={res.error} />
       </div>
     );
   }

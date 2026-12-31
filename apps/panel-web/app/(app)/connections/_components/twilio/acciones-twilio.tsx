@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { BFF_TWILIO, mensajeErrorTwilio } from "@/lib/conexion-twilio";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 async function postAccion(connectionId: string, accion: "refresh" | "webhooks", exito: string) {
   const res = await fetch(`${BFF_TWILIO}/${encodeURIComponent(connectionId)}/${accion}`, { method: "POST" });
@@ -10,7 +11,7 @@ async function postAccion(connectionId: string, accion: "refresh" | "webhooks", 
   return {
     ok: res.ok,
     status: res.status,
-    error: mensajeErrorTwilio(json.code, json.error ?? "No se pudo completar la acción."),
+    error: mensajeErrorTwilio(json.code, json.error ?? t("Couldn't complete the action.")),
     success: exito,
   };
 }
@@ -19,8 +20,8 @@ async function postAccion(connectionId: string, accion: "refresh" | "webhooks", 
 export function RefrescarTwilio({ connectionId }: { connectionId: string }) {
   const { run, pending } = useAction();
   return (
-    <Button variant="outline" loading={pending} onClick={() => void run(() => postAccion(connectionId, "refresh", "Revisión lista."))}>
-      Revisar ahora
+    <Button variant="outline" loading={pending} onClick={() => void run(() => postAccion(connectionId, "refresh", t("Check complete.")))}>
+      {t("Check now")}
     </Button>
   );
 }
@@ -33,9 +34,9 @@ export function ReregistrarWebhooksTwilio({ connectionId }: { connectionId: stri
       variant="ghost"
       size="sm"
       loading={pending}
-      onClick={() => void run(() => postAccion(connectionId, "webhooks", "Webhooks registrados otra vez."))}
+      onClick={() => void run(() => postAccion(connectionId, "webhooks", t("Webhooks registered again.")))}
     >
-      Registrar de nuevo
+      {t("Register again")}
     </Button>
   );
 }

@@ -24,8 +24,11 @@ import {
 
 import { AvisosSinPlantillaPorConexion } from "./_components/avisos-sin-plantilla";
 import { CopiarPlantilla, CopiarTodas } from "./_components/copiar-plantillas";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Plantillas de WhatsApp" };
+export function generateMetadata() {
+  return { title: t("WhatsApp templates") };
+}
 
 /**
  * Las plantillas del negocio en todas sus conexiones de WhatsApp (HU-CONN-21): cada plantilla una vez (nombre e
@@ -37,16 +40,16 @@ export default async function PlantillasDelNegocio() {
   const [res, me] = await Promise.all([apiFetch<MatrizPlantillas>("/admin/whatsapp-templates"), apiFetch<Me>("/admin/me")]);
   const header = (
     <PageHeader
-      title="Plantillas de WhatsApp"
-      description="Los mensajes que WhatsApp aprueba para escribir fuera de las 24 horas. Cada conexión necesita su propia copia aprobada."
-      breadcrumbs={[{ label: "Mensajes", href: "/messages" }, { label: "Plantillas de WhatsApp" }]}
+      title={t("WhatsApp templates")}
+      description={t("Messages that WhatsApp approves for writing outside the 24-hour window. Each connection needs its own approved copy.")}
+      breadcrumbs={[{ label: t("Messages"), href: "/messages" }, { label: t("WhatsApp templates") }]}
     />
   );
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar las plantillas" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the templates")} detalle={res.error} />
       </div>
     );
   }
@@ -60,11 +63,11 @@ export default async function PlantillasDelNegocio() {
       <div className="flex flex-col gap-6">
         {header}
         <EmptyState
-          title="Todavía no tienes un WhatsApp con plantillas"
-          description="Conecta un número de WhatsApp de Meta o vía Twilio para crear y copiar plantillas."
+          title={t("You don't have a WhatsApp with templates yet")}
+          description={t("Connect a WhatsApp number from Meta or through Twilio to create and copy templates.")}
           action={
             <Button asChild variant="accent">
-              <Link href="/connections">Ir a Conexiones</Link>
+              <Link href="/connections">{t("Go to Connections")}</Link>
             </Button>
           }
         />
@@ -79,7 +82,7 @@ export default async function PlantillasDelNegocio() {
     return (
       <div className="flex flex-col items-start gap-1">
         <Badge variant={e.tono}>{e.label}</Badge>
-        {x.distinta && <span className="text-xs text-status-warning-fg">Con otro texto</span>}
+        {x.distinta && <span className="text-xs text-status-warning-fg">{t("With different text")}</span>}
         {x.motivo && x.estado !== "aprobada" && <span className="text-xs text-text-soft">{x.motivo}</span>}
       </div>
     );
@@ -98,7 +101,7 @@ export default async function PlantillasDelNegocio() {
   const columns: Column<FilaDePlantilla>[] = [
     {
       key: "plantilla",
-      header: "Plantilla",
+      header: t("Template"),
       cell: (f) => (
         <span className="flex min-w-0 flex-col">
           <span className="font-medium text-headline">{f.nombre}</span>
@@ -116,23 +119,22 @@ export default async function PlantillasDelNegocio() {
           <Link href={enlaceAPlantillasDeConexion(c)} className="flex flex-col hover:underline">
             <span>{c.etiqueta}</span>
             <span className="text-xs font-normal text-text-soft">
-              {proveedorLabel(c.proveedor)}
-              {c.sandbox ? " · Sandbox" : !c.activa ? " · Pausada" : ""}
+              {c.sandbox ? `${proveedorLabel(c.proveedor)} · Sandbox` : !c.activa ? t("{proveedorLabel} · Paused", { proveedorLabel: proveedorLabel(c.proveedor) }) : proveedorLabel(c.proveedor)}
             </span>
           </Link>
         ),
         cell: (f) => celda(f, c),
       }),
     ),
-    { key: "acciones", header: <span className="sr-only">Acciones</span>, align: "right", cell: accion },
+    { key: "acciones", header: <span className="sr-only">{t("Actions")}</span>, align: "right", cell: accion },
   ];
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Plantillas de WhatsApp"
-        description="Los mensajes que WhatsApp aprueba para escribir fuera de las 24 horas. Cada conexión necesita su propia copia aprobada."
-        breadcrumbs={[{ label: "Mensajes", href: "/messages" }, { label: "Plantillas de WhatsApp" }]}
+        title={t("WhatsApp templates")}
+        description={t("Messages that WhatsApp approves for writing outside the 24-hour window. Each connection needs its own approved copy.")}
+        breadcrumbs={[{ label: t("Messages"), href: "/messages" }, { label: t("WhatsApp templates") }]}
         actions={
           escribe && destinables.length > 0 ? (
             <CopiarTodas origenes={origenesDeTodas(matriz)} destinos={destinables} conexiones={conexiones} />
@@ -142,22 +144,22 @@ export default async function PlantillasDelNegocio() {
       <AvisosSinPlantillaPorConexion matriz={matriz} />
       {conexiones.some((c) => c.sandbox) && (
         <p role="status" className="rounded-md border border-status-info-border bg-status-info-bg px-4 py-3 text-sm text-headline">
-          El Sandbox de Twilio solo usa sus plantillas preaprobadas: no recibe copias.
+          {t("The Twilio Sandbox only uses its pre-approved templates: it doesn't accept copies.")}
         </p>
       )}
       <TablaResponsiva
-        etiqueta="Plantillas de WhatsApp por conexión"
+        etiqueta={t("WhatsApp templates by connection")}
         columns={columns}
         rows={matriz.filas}
         getRowKey={(f) => `${f.nombre}/${f.idioma}`}
-        emptyTitle="Todavía no hay plantillas"
-        emptyDescription="Créalas en la pestaña Plantillas de una conexión y luego cópialas a las demás desde aquí."
+        emptyTitle={t("No templates yet")}
+        emptyDescription={t("Create them in a connection's Templates tab, then copy them to the others from here.")}
         filaCelular={(f) => ({
           titulo: `${f.nombre} · ${idiomaLabel(f.idioma)}`,
           detalle: conexiones
             .map((c) => {
               const x = f.celdas[c.clave];
-              return x ? `${c.etiqueta}: ${estadoDeCelda(x.estado).label}${x.distinta ? " (otro texto)" : ""}` : null;
+              return x ? (x.distinta ? t("{etiqueta}: {label} (different text)", { etiqueta: c.etiqueta, label: estadoDeCelda(x.estado).label }) : `${c.etiqueta}: ${estadoDeCelda(x.estado).label}`) : null;
             })
             .filter(Boolean)
             .join(" · "),

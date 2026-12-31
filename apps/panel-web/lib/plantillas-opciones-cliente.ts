@@ -18,6 +18,7 @@ import type {
   OpcionesVistaPrevia,
 } from "@/lib/api/types";
 import { leerError, type ErrorDeApi } from "@/lib/plantillas-opciones";
+import { t } from "@/lib/i18n";
 
 export type Resultado<T> = { ok: true; status: number; data: T } | ({ ok: false } & ErrorDeApi);
 
@@ -35,7 +36,7 @@ export async function pedir<T>(metodo: "GET" | "POST" | "PUT" | "DELETE", url: s
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    return { ok: false, status: 0, mensaje: "No se pudo contactar el servidor.", hallazgos: [] };
+    return { ok: false, status: 0, mensaje: t("Couldn't reach the server."), hallazgos: [] };
   }
   const json = res.status === 204 ? null : ((await res.json().catch(() => null)) as unknown);
   if (!res.ok) return { ok: false, ...leerError(res.status, json) };

@@ -5,8 +5,11 @@ import type { AgentDetail, AgentTypesOut, Me, PrimerosPasos, SettingsResponse } 
 import { PASOS_DEL_NEGOCIO, TIPOS_DE_AGENTE, pasoDeCinco, type TipoDeAgente } from "@/lib/onboarding";
 
 import { RecorridoDeBienvenida } from "./_components/recorrido";
+import { t as texto } from "@/lib/i18n";
 
-export const metadata = { title: "Primeros pasos" };
+export function generateMetadata() {
+  return { title: texto("Getting started") };
+}
 
 /**
  * Bienvenida de primer uso (HU-UX-21, HU-UX-25). Solo entra quien puede terminarla (el dueño; el master

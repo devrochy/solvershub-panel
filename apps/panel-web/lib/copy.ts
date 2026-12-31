@@ -1,3 +1,5 @@
+import { localized, t } from "@/lib/i18n";
+
 /**
  * Ayuda en contexto del panel (HU-UX-03): qué es cada sección y qué hacer
  * primero, en lenguaje de negocio (glosario del manual de marca §9.3), sin
@@ -13,177 +15,177 @@ export type SectionHelp = {
   first: string[];
 };
 
-export const SECTION_HELP: Record<string, SectionHelp> = {
+export const SECTION_HELP: Record<string, SectionHelp> = localized(() => ({
   dashboard: {
-    question: "¿Qué es el Resumen?",
-    what: "La foto del negocio: cifras clave, actividad de cada agente y consumo, en 7, 15 o 30 días.",
+    question: t("What is Overview?"),
+    what: t("A snapshot of the business: key figures, each agent's activity and usage, over 7, 15 or 30 days."),
     first: [
-      "Cambia la ventana (7, 15 o 30 días) para leer la tendencia.",
-      "Toca cualquier cifra o agente para abrir su detalle.",
-      "Revisa las conversaciones sin responder y confirma que el asistente está activo.",
+      t("Change the window (7, 15 or 30 days) to read the trend."),
+      t("Tap any figure or agent to open its details."),
+      t("Check unanswered conversations and make sure the assistant is active."),
     ],
   },
   conversations: {
-    question: "¿Qué son las Conversaciones?",
-    what: "Cada chat entre tu asistente y un cliente. Aquí ves lo que se dijo y puedes tomar el control.",
-    first: ["Abre una conversación para leer el contexto.", "Toma el control si necesitas responder tú."],
+    question: t("What are Conversations?"),
+    what: t("Every chat between your assistant and a customer. Here you see what was said and you can take over."),
+    first: [t("Open a conversation to read the context."), t("Take over if you need to reply yourself.")],
   },
   agenda: {
-    question: "¿Qué es la Agenda?",
-    what: "Las citas de tu negocio y quién las atiende. Tu asistente agenda por WhatsApp y aquí ves el día, las semanas y los ajustes.",
+    question: t("What is Schedule?"),
+    what: t("Your business's appointments and who handles them. Your assistant books by WhatsApp and here you see the day, the weeks and the settings."),
     first: [
-      "Revisa las citas de hoy y confirma quién las atiende.",
-      "Crea la agenda o conecta tu Google Calendar si aún no hay.",
-      "Ajusta los tipos de cita y los horarios desde Ajustes.",
+      t("Check today's appointments and confirm who's handling them."),
+      t("Create the calendar or connect your Google Calendar if there isn't one yet."),
+      t("Adjust appointment types and hours from Settings."),
     ],
   },
   ventas: {
-    question: "¿Qué es Ventas?",
-    what: "Tu operación de ventas por WhatsApp: pedidos, catálogo, categorías y promociones. Aquí ves lo que pide acción hoy y lo que vendiste en el mes.",
+    question: t("What is Sales?"),
+    what: t("Your sales operation on WhatsApp: orders, catalog, categories and promotions. Here you see what needs action today and what you sold this month."),
     first: [
-      "Revisa los pedidos por despachar y los pagos pendientes.",
-      "Carga tus productos y categorías para que el asistente cotice bien.",
-      "Crea una promoción si quieres empujar una venta.",
+      t("Check orders to ship and pending payments."),
+      t("Load your products and categories so the assistant quotes correctly."),
+      t("Create a promotion if you want to push a sale."),
     ],
   },
   cobranza: {
-    question: "¿Qué es Cobranza?",
-    what: "Tu cartera de clientes con saldo: quién debe, desde cuándo y qué se prometió pagar. El asistente cobra por WhatsApp.",
+    question: t("What is Collections?"),
+    what: t("Your customer portfolio with balances: who owes, since when and what they promised to pay. The assistant collects by WhatsApp."),
     first: [
-      "Mira la mora y las promesas de pago de hoy.",
-      "Abre una cartera para revisar cliente por cliente.",
-      "Asigna un gestor y revisa la actividad del asistente.",
+      t("Look at past-due accounts and today's promises to pay."),
+      t("Open a portfolio to go through it customer by customer."),
+      t("Assign a collector and check the assistant's activity."),
     ],
   },
   tenants: {
-    question: "¿Qué es Negocios?",
-    what: "Todos los negocios de la plataforma, con su estado y su plan. Abre uno para cambiar su plan, reenviar el acceso al dueño, encender funciones o ver cómo atiende su asistente.",
-    first: ["Busca por nombre o slug: la lista filtra mientras escribes.", "Abre un negocio para gestionarlo; eliminarlo pide una frase de confirmación."],
+    question: t("What is Businesses?"),
+    what: t("All the businesses on the platform, with their status and plan. Open one to change its plan, resend access to the owner, turn on features or see how its assistant is doing."),
+    first: [t("Search by name or slug: the list filters as you type."), t("Open a business to manage it; deleting it asks for a confirmation phrase.")],
   },
   alta_automatica: {
-    question: "¿Qué es el alta automática?",
-    what: "La configuración propia del agente de ventas de SolversHub: cuando un cliente compra un plan por WhatsApp, el agente crea su negocio solo. No es una función de los negocios.",
-    first: ["Revisa las altas que quedaron frenadas: apruébalas o descártalas.", "Publica los documentos que acepta el cliente; mientras falte uno, toda alta queda en revisión.", "Pausa el alta automática ante un ataque."],
+    question: t("What is auto sign-up?"),
+    what: t("The settings specific to SolversHub's sales agent: when a customer buys a plan by WhatsApp, the agent creates their business on its own. It isn't a feature for businesses."),
+    first: [t("Check sign-ups that got held: approve or discard them."), t("Publish the documents the customer accepts; while one is missing, every sign-up stays in review."), t("Pause auto sign-up during an attack.")],
   },
   meta_app: {
-    question: "¿Qué es la app de Meta?",
-    what: "Los chequeos de la app de Meta de la plataforma y de la infraestructura que la sostiene. Corren en segundo plano y queda guardado el último resultado.",
-    first: ["Arregla primero lo que aparece arriba: cada punto dice cómo.", "Revisa los requisitos de Embedded Signup antes de ofrecerlo a los negocios."],
+    question: t("What is the Meta app?"),
+    what: t("The checks of the platform's Meta app and of the infrastructure behind it. They run in the background and the last result is saved."),
+    first: [t("Fix what appears at the top first: each item says how."), t("Review the Embedded Signup requirements before offering it to businesses.")],
   },
   crons: {
-    question: "¿Qué son los crons?",
-    what: "Las tareas periódicas de la plataforma por módulo: si corren a tiempo, qué falló y cómo operarlas.",
-    first: ["Mira primero los atrasados y los que fallaron.", "Los que tocan clientes cobran o escriben de verdad: cámbialos con cuidado."],
+    question: t("What are crons?"),
+    what: t("The platform's periodic tasks by module: whether they run on time, what failed and how to operate them."),
+    first: [t("Look at the late and failed ones first."), t("The ones that touch customers charge or message for real: change them carefully.")],
   },
   pruebas: {
-    question: "¿Qué es Pruebas?",
-    what: "El centro de pruebas de la plataforma: ejecutas las pruebas del catálogo paso a paso, dejas evidencia y envías tu informe. Cada ciclo agrupa una ronda de pruebas antes de pasar a producción.",
+    question: t("What is Tests?"),
+    what: t("The platform's test center: you run the catalog's tests step by step, leave evidence and send your report. Each cycle groups a round of testing before going to production."),
     first: [
-      "Empieza por las imprescindibles: son las que no pueden fallar.",
-      "Prepara tu negocio de prueba en Datos antes de la primera prueba.",
+      t("Start with the essential ones: they're the ones that can't fail."),
+      t("Set up your test business in Data before the first test."),
     ],
   },
   agents: {
-    question: "¿Qué son los Agentes?",
-    what: "Cada agente que atiende tu negocio (Ventas, Agenda, Cobranza…) y lo que construyó: conversaciones, tareas, clientes, registros y consumo.",
+    question: t("What are Agents?"),
+    what: t("Each agent that serves your business (Sales, Schedule, Collections…) and what it built: conversations, tasks, customers, records and usage."),
     first: [
-      "Abre un agente para ver lo que hizo en el período.",
-      "Revisa su consumo para saber qué te está rindiendo.",
+      t("Open an agent to see what it did in the period."),
+      t("Check its usage to know what's paying off."),
     ],
   },
   escalations: {
-    question: "¿Qué son las Escalaciones?",
-    what: "Los casos que el asistente pasó a una persona: quejas, temas delicados o cuando el cliente lo pidió.",
-    first: ["Atiende primero las más antiguas.", "Revisa por qué se escaló para mejorar la guía."],
+    question: t("What are Escalations?"),
+    what: t("The cases the assistant handed off to a person: complaints, sensitive topics or when the customer asked."),
+    first: [t("Handle the oldest first."), t("Check why it was escalated to improve the guidance.")],
   },
   leads: {
-    question: "¿Qué son los Clientes?",
-    what: "Las personas que te escribieron o dejaron sus datos. Es tu lista de oportunidades para vender.",
-    first: ["Contacta los nuevos.", "Marca su estado para no perderles la pista."],
+    question: t("What are Customers?"),
+    what: t("The people who wrote to you or left their details. It's your list of sales opportunities."),
+    first: [t("Contact the new ones."), t("Mark their status so you don't lose track of them.")],
   },
   connections: {
-    question: "¿Qué son las Conexiones?",
-    what: "Los canales por los que tu asistente atiende (tu WhatsApp, correo, agenda).",
-    first: ["Conecta tu WhatsApp.", "Verifica que aparezca como conectado."],
+    question: t("What are Connections?"),
+    what: t("The channels your assistant serves through (your WhatsApp, email, calendar)."),
+    first: [t("Connect your WhatsApp."), t("Verify it shows as connected.")],
   },
   plugins: {
-    question: "¿Qué son las Habilidades?",
-    what: "Lo que tu asistente sabe hacer: vender, cobrar, agendar, responder. Se activan y configuran aquí.",
-    first: ["Activa las que uses.", "Configura cada una con su guía."],
+    question: t("What are Skills?"),
+    what: t("What your assistant knows how to do: sell, collect, book, reply. They're turned on and configured here."),
+    first: [t("Turn on the ones you use."), t("Set each one up with its guide.")],
   },
   collaborators: {
-    question: "¿Qué es Equipo?",
-    what: "Las personas de tu equipo que entran al panel, y qué puede hacer cada una.",
-    first: ["Invita a tu equipo.", "Define su rol para darle el acceso justo."],
+    question: t("What is Team?"),
+    what: t("The people on your team who get into the panel, and what each one can do."),
+    first: [t("Invite your team."), t("Set their role to give them just the right access.")],
   },
   settings: {
-    question: "¿Qué es Configuración?",
-    what: "Cómo se presenta y cómo responde el asistente: nombre, voz, horario y reglas. Está ordenado por tareas en el menú de la izquierda.",
-    first: ["Revisa la voz en «Voz y estilo».", "Confirma la moneda de tu negocio en «Identidad»."],
+    question: t("What is Settings?"),
+    what: t("How the assistant introduces itself and replies: name, voice, business hours and rules. It's organized by task in the left menu."),
+    first: [t("Check the voice in “Voice & style”."), t("Confirm your business's currency in “Identity”.")],
   },
   costs: {
-    question: "¿Qué son los Costos LLM?",
-    what: "Lo que cuesta la tecnología que usa tu asistente (el motor de IA), en dólares de proveedor.",
-    first: ["Revisa el costo de los últimos 30 días.", "Ajusta el modelo si quieres gastar menos."],
+    question: t("What are LLM Costs?"),
+    what: t("What the technology your assistant uses (the AI engine) costs, in provider dollars."),
+    first: [t("Check the cost of the last 30 days."), t("Adjust the model if you want to spend less.")],
   },
   plan: {
-    question: "¿Qué es Plan y consumo?",
-    what: "Tu plan, los créditos que te quedan y lo que has usado en el período.",
-    first: ["Mira tu saldo.", "Sube de plan o recarga si te estás quedando corto."],
+    question: t("What is Usage & plan?"),
+    what: t("Your plan, the credits you have left and what you've used in the period."),
+    first: [t("Look at your balance."), t("Upgrade your plan or top up if you're running short.")],
   },
   seguridad: {
-    question: "¿Qué es Seguridad?",
-    what: "Desde qué equipos entra cada persona del negocio a la app, y lo que pasó con esos accesos: equipos nuevos, intentos fallidos y equipos bloqueados.",
+    question: t("What is Security?"),
+    what: t("Which devices each person in the business uses to get into the app, and what happened with that access: new devices, failed attempts and blocked devices."),
     first: [
-      "Aprueba o rechaza los equipos que esperan: mientras tanto esa persona no entra a la app.",
-      "Bloquea un equipo perdido o compartido; puedes bloquearlo solo para una cuenta o para todas.",
-      "La política de equipos nuevos frena la app, no el panel web.",
+      t("Approve or reject the devices waiting: meanwhile that person can't get into the app."),
+      t("Block a lost or shared device; you can block it for just one account or for all of them."),
+      t("The new devices policy holds back the app, not the web panel."),
     ],
   },
   subscriptions: {
-    question: "¿Qué son las Suscripciones?",
-    what: "Los clientes que pagan un plan cada periodo: a quién le cobras, cuánto debe cada uno y qué pagos están pendientes.",
+    question: t("What are Subscriptions?"),
+    what: t("Customers who pay a plan every period: who you charge, how much each one owes and which payments are pending."),
     first: [
-      "Mira primero a quienes están en mora.",
-      "Abre una suscripción para pausarla, reanudarla o reenviar el link de pago.",
-      "Revisa el resumen para ver tu ingreso mensual recurrente.",
+      t("Look first at those who are past due."),
+      t("Open a subscription to pause it, resume it or resend the payment link."),
+      t("Check the overview to see your monthly recurring revenue."),
     ],
   },
   plantillas_opciones: {
-    question: "¿Qué son las plantillas con opciones?",
-    what: "Mensajes con botones: cada opción hace algo por ti cuando el cliente la toca (confirmar una cita, pedir un link de pago…), sin esperar al asistente.",
+    question: t("What are templates with options?"),
+    what: t("Messages with buttons: each option does something for you when the customer taps it (confirm an appointment, request a payment link…), without waiting for the assistant."),
     first: [
-      "Crea una plantilla y escribe el mensaje.",
-      "Agrega las opciones y elige qué hace cada una.",
-      "Mira la vista previa, publícala y envía una prueba a un cliente.",
-      "Para escribir también fuera de las 24 horas, publica la versión en Meta y espera su aprobación.",
+      t("Create a template and write the message."),
+      t("Add the options and choose what each one does."),
+      t("Look at the preview, publish it and send a test to a customer."),
+      t("To also write outside the 24 hours, publish the version on Meta and wait for its approval."),
     ],
   },
   tools: {
-    question: "¿Qué son las Herramientas?",
-    what: "Diagnóstico y pruebas: probar el asistente, ver fallos y revisar requisitos de WhatsApp.",
-    first: ["Prueba tu asistente antes de publicar.", "Revisa la bandeja de fallos si algo no llegó."],
+    question: t("What are Tools?"),
+    what: t("Diagnostics and tests: test the assistant, see failures and check WhatsApp requirements."),
+    first: [t("Test your assistant before publishing."), t("Check the failed messages inbox if something didn't arrive.")],
   },
-};
+}));
 
 export function sectionHelp(section: string): SectionHelp | undefined {
   return SECTION_HELP[section];
 }
 
 /** Enlace «Documentación» de la tarjeta del usuario (se muestra solo si hay `WIKI_URL`). */
-export const DOCUMENTACION = {
-  etiqueta: "Documentación",
-  avisoNuevaPestana: "se abre en una pestaña nueva",
-} as const;
+export const DOCUMENTACION = localized(() => ({
+  etiqueta: t("Documentation"),
+  avisoNuevaPestana: t("opens in a new tab"),
+} as const));
 
 /** Reportes de clientes en la tarjeta del usuario (SPEC-54). */
-export const REPORTES = {
-  reportar: "Reportar un problema",
-  misReportes: "Mis reportes",
-} as const;
+export const REPORTES = localized(() => ({
+  reportar: t("Report a problem"),
+  misReportes: t("My reports"),
+} as const));
 
 /** Enlaces de observabilidad de la tarjeta del usuario (solo master, si hay `GRAFANA_URL`/`KIBANA_URL`). */
-export const OBSERVABILIDAD = {
-  grafana: "Observabilidad (Grafana)",
+export const OBSERVABILIDAD = localized(() => ({
+  grafana: t("Observability (Grafana)"),
   kibana: "Logs (Kibana)",
-} as const;
+} as const));

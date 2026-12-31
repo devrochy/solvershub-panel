@@ -7,26 +7,27 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { localized, t } from "@/lib/i18n";
 
-const ETIQUETAS: Record<string, string> = {
-  registrar_prestamo: "Registrar préstamo",
-  registrar_pago: "Registrar pago",
-  registrar_abono: "Registrar abono",
-  registrar_gasto: "Registrar gasto",
-  registrar_no_pago: "Registrar no pago",
-  anotar_notas_cartera: "Anotar notas de cartera",
-  actualizar_cliente: "Actualizar cliente",
-  eliminar_prestamo: "Eliminar préstamo",
-  eliminar_pago: "Eliminar pago",
-  eliminar_abono: "Eliminar abono",
-  eliminar_gasto: "Eliminar gasto",
-  registrar_inyeccion: "Registrar inyección",
-  ver_cartera: "Ver cartera",
-  generar_reporte: "Generar reporte",
-  actualizar_cartera: "Editar cartera y su configuración",
-  editar_cuota: "Editar cuota",
-  eliminar_cuota: "Eliminar cuota",
-};
+const ETIQUETAS: Record<string, string> = localized(() => ({
+  registrar_prestamo: t("Record loan"),
+  registrar_pago: t("Record payment"),
+  registrar_abono: t("Record partial payment"),
+  registrar_gasto: t("Record expense"),
+  registrar_no_pago: t("Record non-payment"),
+  anotar_notas_cartera: t("Add portfolio notes"),
+  actualizar_cliente: t("Update customer"),
+  eliminar_prestamo: t("Delete loan"),
+  eliminar_pago: t("Delete payment"),
+  eliminar_abono: t("Delete partial payment"),
+  eliminar_gasto: t("Delete expense"),
+  registrar_inyeccion: t("Record cash injection"),
+  ver_cartera: t("View portfolio"),
+  generar_reporte: t("Generate report"),
+  actualizar_cartera: t("Edit portfolio and its settings"),
+  editar_cuota: t("Edit installment"),
+  eliminar_cuota: t("Delete installment"),
+}));
 
 /** Matriz de permisos del gestor para la app de campo (17 permisos). */
 export function CollectorPermissionsDialog({
@@ -65,7 +66,7 @@ export function CollectorPermissionsDialog({
         };
         if (!activo) return;
         if (!res.ok) {
-          setStatus({ error: json.error ?? "No se pudieron cargar los permisos." });
+          setStatus({ error: json.error ?? t("Couldn't load the permissions.") });
           return;
         }
         setCatalogo(json.catalogo ?? []);
@@ -73,7 +74,7 @@ export function CollectorPermissionsDialog({
         setStatus({});
       })
       .catch(() => {
-        if (activo) setStatus({ error: "No se pudieron cargar los permisos." });
+        if (activo) setStatus({ error: t("Couldn't load the permissions.") });
       });
     return () => {
       activo = false;
@@ -93,7 +94,7 @@ export function CollectorPermissionsDialog({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudieron guardar los permisos." });
+      setStatus({ error: json.error ?? t("Couldn't save the permissions.") });
       return;
     }
     setOpen(false);
@@ -104,13 +105,13 @@ export function CollectorPermissionsDialog({
     <Dialog onOpenChange={setOpen} open={open}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
-        title={`Permisos de ${nombre}`}
-        description="Lo que este gestor puede hacer en la app de campo."
+        title={t("{nombre}'s permissions", { nombre })}
+        description={t("What this collector can do in the field app.")}
         className="max-h-[85vh] overflow-y-auto"
       >
         <div className="flex flex-col gap-3">
           {cargando && (
-            <div role="status" aria-busy="true" aria-label="Cargando los permisos" className="flex flex-col gap-3">
+            <div role="status" aria-busy="true" aria-label={t("Loading permissions")} className="flex flex-col gap-3">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="flex items-center justify-between gap-3">
                   <Skeleton className="h-4 w-1/2" />
@@ -137,7 +138,7 @@ export function CollectorPermissionsDialog({
           ))}
           <div className="flex items-center gap-3 pt-2">
             <Button disabled={status.loading || cargando} onClick={guardar} type="button">
-              {status.loading ? "Guardando…" : "Guardar permisos"}
+              {status.loading ? t("Saving…") : t("Save permissions")}
             </Button>
             <FormFeedback error={status.error} />
           </div>

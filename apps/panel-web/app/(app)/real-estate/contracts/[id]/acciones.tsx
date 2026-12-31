@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { BFF, mensajeDeError } from "@/lib/inmobiliario";
+import { t } from "@/lib/i18n";
 
 /** Marcar vigente (crea el cobro; si quedó sin cobro, reintenta) y terminar un contrato (HU-INMO-23). Son acciones humanas. */
 export function Acciones({ id, estado, sinCobro }: { id: string; estado: string; sinCobro: boolean }) {
@@ -27,38 +28,38 @@ export function Acciones({ id, estado, sinCobro }: { id: string; estado: string;
 
   async function vigente() {
     const ok = await confirmar({
-      title: "¿Marcar el contrato vigente?",
-      description: "Se crea el cobro mensual del canon al arrendatario. Solo puede haber un contrato vigente por inmueble.",
-      confirmLabel: "Marcar vigente",
+      title: t("Mark the contract as in force?"),
+      description: t("The monthly rent charge to the tenant is created. There can only be one contract in force per property."),
+      confirmLabel: t("Mark as in force"),
     });
-    if (ok) await ejecutar("vigente", "No se pudo marcar vigente el contrato.");
+    if (ok) await ejecutar("vigente", t("Couldn't mark the contract as in force."));
   }
 
   async function terminar() {
     const ok = await confirmar({
-      title: "¿Terminar el contrato?",
-      description: "Se cancela el cobro del canon. No se puede deshacer.",
-      confirmLabel: "Terminar contrato",
+      title: t("End the contract?"),
+      description: t("The rent charge is canceled. This can't be undone."),
+      confirmLabel: t("End contract"),
     });
-    if (ok) await ejecutar("terminar", "No se pudo terminar el contrato.");
+    if (ok) await ejecutar("terminar", t("Couldn't end the contract."));
   }
 
   return (
-    <section aria-label="Acciones" className="flex max-w-xl flex-col gap-3 rounded-lg border border-border-soft p-4">
+    <section aria-label={t("Actions")} className="flex max-w-xl flex-col gap-3 rounded-lg border border-border-soft p-4">
       <div className="flex gap-2">
         {estado === "borrador" && (
           <Button onClick={vigente} disabled={estadoUi.cargando}>
-            Marcar vigente
+            {t("Mark as in force")}
           </Button>
         )}
         {estado === "vigente" && sinCobro && (
-          <Button onClick={() => ejecutar("vigente", "No se pudo crear el cobro.")} disabled={estadoUi.cargando}>
-            Reintentar el cobro
+          <Button onClick={() => ejecutar("vigente", t("Couldn't create the charge."))} disabled={estadoUi.cargando}>
+            {t("Retry the charge")}
           </Button>
         )}
         {estado === "vigente" && (
           <Button variant="danger" onClick={terminar} disabled={estadoUi.cargando}>
-            Terminar contrato
+            {t("End contract")}
           </Button>
         )}
       </div>

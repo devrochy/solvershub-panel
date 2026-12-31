@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras cargan los avisos: la cabecera y las dos listas por módulo (PLA-12). */
 export default function CargandoAvisos() {
   return (
-    <div role="status" className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando los avisos">
+    <div role="status" className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading notices")}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-3 w-96 max-w-full" />

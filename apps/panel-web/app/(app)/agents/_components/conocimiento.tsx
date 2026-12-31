@@ -26,6 +26,7 @@ import { usePolling } from "@/lib/conversaciones/en-vivo";
 import { useFormato } from "@/components/shell/formato";
 import { esLimiteDePlan } from "@/lib/plan-limite";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 type Respuesta = { error?: string; code?: string };
 
@@ -74,18 +75,18 @@ export function ConocimientoDelAgente({
         form.set("archivo", archivo, archivo.name);
         const res = await fetch(base, { method: "POST", body: form });
         if (res.ok) {
-          toast.success(`«${archivo.name}» quedó en cola para procesarse.`);
+          toast.success(t("“{name}” is queued for processing.", { name: archivo.name }));
           continue;
         }
         const json = (await res.json().catch(() => ({}))) as Respuesta;
-        const mensaje = json.error ?? "No se pudo subir el archivo.";
+        const mensaje = json.error ?? t("Couldn't upload the file.");
         if (esLimiteDePlan(json.code)) {
           setLimite(mensaje);
           break;
         }
-        toast.error(json.code === "documento_duplicado" ? `«${archivo.name}» ya está subido.` : mensaje);
+        toast.error(json.code === "documento_duplicado" ? t("“{name}” is already uploaded.", { name: archivo.name }) : mensaje);
       } catch {
-        toast.error("No se pudo contactar el servidor.");
+        toast.error(t("Couldn't reach the server."));
       } finally {
         setSubiendo((n) => n - 1);
       }
@@ -95,37 +96,37 @@ export function ConocimientoDelAgente({
 
   async function borrar(doc: KnowledgeDocument) {
     const ok = await confirmar({
-      title: `¿Borrar «${doc.titulo}»?`,
-      description: `${nombre} dejará de usarlo al responder. Se borra el archivo y todo lo que se extrajo de él.`,
-      confirmLabel: "Borrar documento",
+      title: t("Delete “{titulo}”?", { titulo: doc.titulo }),
+      description: t("{nombre} will stop using it in replies. The file and everything extracted from it will be deleted.", { nombre }),
+      confirmLabel: t("Delete document"),
       destructive: true,
     });
     if (!ok) return;
     const res = await fetch(`${base}/${doc.id}`, { method: "DELETE" });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as Respuesta;
-      toast.error(json.error ?? "No se pudo borrar el documento.");
+      toast.error(json.error ?? t("Couldn't delete the document."));
       return;
     }
     setDocumentos((actuales) => actuales.filter((d) => d.id !== doc.id));
-    toast.success("Documento borrado.");
+    toast.success(t("Document deleted."));
   }
 
   async function reprocesar(doc: KnowledgeDocument) {
     const res = await fetch(`${base}/${doc.id}/reprocess`, { method: "POST" });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as Respuesta;
-      toast.error(json.error ?? "No se pudo volver a leer.");
+      toast.error(json.error ?? t("Couldn't read it again."));
       return;
     }
-    toast.success(`«${doc.titulo}» se volverá a leer en un momento.`);
+    toast.success(t("“{titulo}” will be read again in a moment.", { titulo: doc.titulo }));
     await recargar();
   }
 
   const columnas: Column<KnowledgeDocument>[] = [
     {
       key: "titulo",
-      header: "Documento",
+      header: t("Document"),
       cell: (d) => (
         <div className="flex flex-col gap-0.5">
           <span className="font-medium text-headline">{d.titulo}</span>
@@ -133,7 +134,7 @@ export function ConocimientoDelAgente({
           {d.pii_detectada > 0 && (
             <span className="flex items-center gap-1 text-xs text-status-warning-fg">
               <AlertTriangle aria-hidden className="h-3 w-3" />
-              Parece tener datos personales: no subas listas de clientes.
+              {t("Seems to contain personal data: don't upload customer lists.")}
             </span>
           )}
         </div>
@@ -141,7 +142,7 @@ export function ConocimientoDelAgente({
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (d) => {
         const estado = estadoDeDocumento(d.estado);
         const motivo = d.estado === "fallido" ? motivoDeFalla(d.error_codigo) : null;
@@ -150,29 +151,29 @@ export function ConocimientoDelAgente({
             <Badge variant={estado.tono}>{estado.label}</Badge>
             {motivo && <span className="max-w-xs text-xs text-text-soft">{motivo}</span>}
             {d.desactualizado && (
-              <span className="max-w-xs text-xs text-text-soft">Se leyó con una versión anterior: vuelve a leerlo.</span>
+              <span className="max-w-xs text-xs text-text-soft">{t("It was read with an earlier version: read it again.")}</span>
             )}
           </div>
         );
       },
     },
-    { key: "subido", header: "Subido", cell: (d) => fechaHora(d.created_at) },
+    { key: "subido", header: t("Uploaded"), cell: (d) => fechaHora(d.created_at) },
     ...(puedeEscribir
       ? [
           {
             key: "acciones",
-            header: <span className="sr-only">Acciones</span>,
+            header: <span className="sr-only">{t("Actions")}</span>,
             className: "w-14",
             cell: (d: KnowledgeDocument) => (
               <div className="flex justify-end">
-                <MenuDeFila etiqueta={`Más acciones de «${d.titulo}»`}>
+                <MenuDeFila etiqueta={t("More actions for “{titulo}”", { titulo: d.titulo })}>
                   {(d.estado === "fallido" || d.desactualizado) && (
                     <DropdownMenuItem icon={<RotateCw aria-hidden className="h-4 w-4" />} onSelect={() => void reprocesar(d)}>
-                      Volver a leerlo
+                      {t("Read it again")}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem tone="danger" icon={<Trash2 aria-hidden className="h-4 w-4" />} onSelect={() => void borrar(d)}>
-                    Borrar documento
+                    {t("Delete document")}
                   </DropdownMenuItem>
                 </MenuDeFila>
               </div>
@@ -192,8 +193,8 @@ export function ConocimientoDelAgente({
           maxBytes={MAX_BYTES}
           disabled={subiendo > 0}
           icono={<FileText aria-hidden className="h-4 w-4 text-text-soft" />}
-          label={subiendo > 0 ? "Subiendo…" : "Arrastra o elige preguntas frecuentes, catálogos o políticas"}
-          hint="PDF con texto, DOCX, TXT o Markdown, hasta 20 MB."
+          label={subiendo > 0 ? t("Uploading…") : t("Drag or choose FAQs, catalogs, or policies")}
+          hint={t("PDF with text, DOCX, TXT, or Markdown, up to 20 MB.")}
           onFiles={(archivos) => void subir(archivos)}
           onReject={(motivo) => toast.error(motivo)}
         />
@@ -202,12 +203,12 @@ export function ConocimientoDelAgente({
         columns={columnas}
         rows={documentos}
         getRowKey={(d) => d.id}
-        caption={`Documentos de ${nombre}`}
-        emptyTitle={`${nombre} todavía no tiene documentos`}
+        caption={t("{nombre}'s documents", { nombre })}
+        emptyTitle={t("{nombre} doesn't have any documents yet", { nombre })}
         emptyDescription={
           puedeEscribir
-            ? "Sube tus preguntas frecuentes, catálogos o políticas: el agente los usará para responder con información de tu negocio."
-            : "Cuando alguien con permiso suba documentos, aparecerán aquí."
+            ? t("Upload your FAQs, catalogs, or policies: the agent will use them to reply with your business's information.")
+            : t("When someone with permission uploads documents, they'll show up here.")
         }
       />
     </div>

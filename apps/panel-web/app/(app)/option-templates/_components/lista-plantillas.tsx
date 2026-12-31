@@ -13,8 +13,9 @@ import { estadoPlantillaOpcionesLabel } from "@/lib/labels";
 
 import { CrearPlantilla } from "./crear-plantilla";
 import { SinBandera } from "./sin-bandera";
+import { localizedList, t } from "@/lib/i18n";
 
-const MIGAS = [{ label: "Mensajes", href: "/messages" }, { label: "Plantillas con opciones" }];
+const MIGAS = localizedList(() => [{ label: t("Messages"), href: "/messages" }, { label: t("Templates with options") }]);
 
 const hrefDe = (p: OpcionesPlantillaResumen) => `/option-templates/${encodeURIComponent(p.clave)}`;
 
@@ -22,7 +23,7 @@ function Estado({ p }: { p: OpcionesPlantillaResumen }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       <Badge variant={p.estado === "published" ? "success" : p.estado === "retired" ? "warning" : "neutral"}>{estadoPlantillaOpcionesLabel(p.estado)}</Badge>
-      {p.tiene_borrador_sin_publicar && p.estado !== "draft" && <Badge variant="info">Cambios sin publicar</Badge>}
+      {p.tiene_borrador_sin_publicar && p.estado !== "draft" && <Badge variant="info">{t("Unpublished changes")}</Badge>}
     </span>
   );
 }
@@ -48,18 +49,18 @@ export function ListaPlantillas({
   const [banderaApagada, setBanderaApagada] = useState(false);
 
   const columnas: Column<OpcionesPlantillaResumen>[] = [
-    { key: "nombre", header: "Plantilla", cell: (p) => <span className="font-medium text-headline">{p.nombre || p.clave}</span> },
-    { key: "estado", header: "Estado", cell: (p) => <Estado p={p} /> },
-    { key: "version", header: "Versión vigente", cell: (p) => (p.version_vigente === null ? "Sin publicar" : `Versión ${p.version_vigente}`) },
-    { key: "actualizada", header: "Actualizada", cell: (p) => fechaHora(p.actualizada_en) },
+    { key: "nombre", header: t("Template"), cell: (p) => <span className="font-medium text-headline">{p.nombre || p.clave}</span> },
+    { key: "estado", header: t("Status"), cell: (p) => <Estado p={p} /> },
+    { key: "version", header: t("Live version"), cell: (p) => (p.version_vigente === null ? t("Unpublished") : t("Version {version_vigente}", { version_vigente: p.version_vigente })) },
+    { key: "actualizada", header: t("Updated||actualizada"), cell: (p) => fechaHora(p.actualizada_en) },
   ];
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Plantillas con opciones"
+        title={t("Templates with options")}
         helpSection="plantillas_opciones"
-        description="Mensajes con botones: cada uno hace algo de tu asistente cuando el cliente lo toca."
+        description={t("Messages with buttons: each one does something in your assistant when the customer taps it.")}
         breadcrumbs={MIGAS}
         actions={puedeEscribir && !banderaApagada ? <CrearPlantilla onBanderaApagada={() => setBanderaApagada(true)} /> : undefined}
       />
@@ -70,32 +71,32 @@ export function ListaPlantillas({
           {banner}
           {!puedeEscribir && (
             <p className="rounded-lg bg-surface-2 p-3 text-sm text-body">
-              Puedes ver las plantillas, pero solo el propietario del negocio puede crearlas, cambiarlas y publicarlas.
+              {t("You can view the templates, but only the business owner can create, change and publish them.")}
             </p>
           )}
           {plantillas.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-                <h2 className="font-display text-sh-block text-headline">Todavía no tienes plantillas con opciones</h2>
+                <h2 className="font-display text-sh-block text-headline">{t("You don't have templates with options yet")}</h2>
                 <p className="max-w-md text-sm text-text-soft">
                   {puedeEscribir
-                    ? "Crea la primera: escribe el mensaje, agrega hasta 10 opciones y elige qué hace cada una."
-                    : "Cuando el propietario cree una, la verás aquí."}
+                    ? t("Create the first one: write the message, add up to 10 options and choose what each one does.")
+                    : t("When the owner creates one, you'll see it here.")}
                 </p>
               </CardContent>
             </Card>
           ) : (
             <TablaResponsiva
-              etiqueta="Plantillas con opciones"
-              caption="Plantillas con opciones"
+              etiqueta={t("Templates with options")}
+              caption={t("Templates with options")}
               columns={columnas}
               rows={plantillas}
               getRowKey={(p) => p.clave}
               getRowHref={hrefDe}
-              getRowLabel={(p) => `Abrir la plantilla ${p.nombre || p.clave}`}
+              getRowLabel={(p) => t("Open the template {nombre}", { nombre: p.nombre || p.clave })}
               filaCelular={(p) => ({
                 titulo: p.nombre || p.clave,
-                detalle: `${estadoPlantillaOpcionesLabel(p.estado)}${p.version_vigente === null ? "" : ` · versión ${p.version_vigente}`}${p.tiene_borrador_sin_publicar && p.estado !== "draft" ? " · cambios sin publicar" : ""}`,
+                detalle: p.version_vigente === null ? p.tiene_borrador_sin_publicar && p.estado !== "draft" ? t("{estadoPlantillaOpcionesLabel} · unpublished changes", { estadoPlantillaOpcionesLabel: estadoPlantillaOpcionesLabel(p.estado) }) : estadoPlantillaOpcionesLabel(p.estado) : p.tiene_borrador_sin_publicar && p.estado !== "draft" ? t("{estadoPlantillaOpcionesLabel} · version {version_vigente} · unpublished changes", { estadoPlantillaOpcionesLabel: estadoPlantillaOpcionesLabel(p.estado), version_vigente: p.version_vigente }) : t("{estadoPlantillaOpcionesLabel} · version {version_vigente}", { estadoPlantillaOpcionesLabel: estadoPlantillaOpcionesLabel(p.estado), version_vigente: p.version_vigente }),
                 href: hrefDe(p),
               })}
             />

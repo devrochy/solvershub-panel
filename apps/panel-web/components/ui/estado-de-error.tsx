@@ -6,6 +6,7 @@ import { AlertCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /** Vuelve a pedir los datos de la página sin perder la cabecera ni los filtros. */
 export function BotonReintentar() {
@@ -13,7 +14,7 @@ export function BotonReintentar() {
   const [pendiente, startTransition] = useTransition();
   return (
     <Button type="button" loading={pendiente} onClick={() => startTransition(() => router.refresh())}>
-      Reintentar
+      {t("Retry")}
     </Button>
   );
 }
@@ -21,7 +22,7 @@ export function BotonReintentar() {
 function DetalleTecnico({ detalle }: { detalle: string }) {
   return (
     <details className="text-xs text-text-soft">
-      <summary className="cursor-pointer rounded-sm focus-visible:outline-2">Detalle técnico</summary>
+      <summary className="cursor-pointer rounded-sm focus-visible:outline-2">{t("Technical details")}</summary>
       <code className="mt-1 block break-words font-mono">{detalle}</code>
     </details>
   );

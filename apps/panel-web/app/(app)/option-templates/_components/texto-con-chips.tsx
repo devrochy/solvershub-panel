@@ -8,6 +8,7 @@ import { contar, insertarEn } from "@/lib/plantillas-opciones";
 import { cn } from "@/lib/utils";
 
 import { MensajesDeCampo } from "./mensajes-de-campo";
+import { t } from "@/lib/i18n";
 
 export type ChipDeTexto = { etiqueta: string; texto: string; ayuda?: string };
 
@@ -21,7 +22,7 @@ export function TextoConChips({
   onChange,
   max,
   chips = [],
-  chipsLabel = "Insertar dato",
+  chipsLabel = t("Insert detail"),
   rows = 4,
   disabled,
   hallazgos = [],
@@ -71,7 +72,7 @@ export function TextoConChips({
           className={cn("text-xs tabular-nums", excedido ? "font-medium text-status-danger-fg" : "text-text-soft")}
         >
           {total}/{max}
-          <span className="sr-only"> caracteres</span>
+          <span className="sr-only"> {t("characters")}</span>
         </span>
       </div>
       <Textarea

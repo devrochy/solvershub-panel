@@ -15,8 +15,9 @@ import { nombreDelChat } from "@/lib/conversaciones/nombre";
 import { formatHoraChat, textoPendientes } from "@/lib/format";
 import { CANAL, canalLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
-const PREFIJO: Record<string, string> = { agent: "Agente: ", human: "Equipo: " };
+const PREFIJO: Record<string, string> = localized(() => ({ agent: `${t("Agent:")} `, human: `${t("Team:")} ` }));
 
 export { nombreDelChat };
 
@@ -77,9 +78,9 @@ export function ListaDeChats({
   if (chats.length === 0) {
     return (
       <EmptyState
-        title="Sin conversaciones"
+        title={t("No conversations")}
         titleClassName="font-display text-sh-block"
-        description="Aparecerán aquí en cuanto un cliente escriba. Revisa los filtros si esperabas ver alguna."
+        description={t("They'll appear here as soon as a customer writes. Check the filters if you expected to see one.")}
       />
     );
   }
@@ -140,10 +141,10 @@ export function ListaDeChats({
                       {chat.last_message != null ? (
                         <>
                           {PREFIJO[chat.last_message_sender ?? ""] ?? ""}
-                          {chat.last_message || "(sin texto)"}
+                          {chat.last_message || `(${t("no text)")}`}
                         </>
                       ) : (
-                        <span className="italic text-text-soft">Sin mensajes</span>
+                        <span className="italic text-text-soft">{t("No messages")}</span>
                       )}
                     </span>
                     {nuevo && <Contador valor={pendientes} etiqueta={textoPendientes(pendientes)} />}
@@ -166,14 +167,14 @@ export function ListaDeChats({
         <FormFeedback error={errorCarga} className="text-xs" />
         {cargandoMas ? (
           <span role="status" className="text-xs text-text-soft">
-            Cargando más…
+            {t("Loading more…")}
           </span>
         ) : hayMas ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => void cargarMas()}>
-            Cargar más
+            {t("Load more")}
           </Button>
         ) : (
-          <span className="text-xs text-text-soft">No hay más conversaciones</span>
+          <span className="text-xs text-text-soft">{t("No more conversations")}</span>
         )}
       </div>
     </div>

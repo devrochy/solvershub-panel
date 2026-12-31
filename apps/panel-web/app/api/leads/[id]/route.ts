@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { LeadDetail } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** BFF: ficha del cliente (HU-UX-16). */
 export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -17,7 +18,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   const body = (await request.json().catch(() => null)) as { datos?: unknown } | null;
   const datos = body?.datos;
   if (!datos || typeof datos !== "object" || Array.isArray(datos)) {
-    return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid data.") }, { status: 400 });
   }
   const res = await apiFetch<LeadDetail>(`/admin/leads/${encodeURIComponent(id)}`, {
     method: "PATCH",
@@ -40,7 +41,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const body = (await request.json().catch(() => null)) as { action?: string } | null;
   if (body?.action !== "toggle-bot") {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
   const res = await apiFetch<{ bot_paused: boolean }>(`/admin/leads/${encodeURIComponent(id)}/toggle-bot`, {
     method: "POST",

@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-action";
 
 import { llamar, rutaDePruebas } from "./llamar";
+import { t } from "@/lib/i18n";
 
 /** Qué se va a correr: los escenarios elegidos o, tras un informe, solo las que fallaron. */
 export type QueProbar =
@@ -142,28 +143,28 @@ export function ProbarDialog({
             );
       if (res.ok) {
         lanzada = res.data;
-        return { ok: true, success: "La corrida quedó en cola." };
+        return { ok: true, success: t("The run is queued.") };
       }
       if (res.code === "estimado_cambio") {
         // El costo cambió mientras mirabas: se muestra el nuevo y se pide confirmar otra vez.
         setAviso(
-          "El costo cambió mientras mirabas. Revisa el estimado nuevo y vuelve a confirmar.",
+          t("The cost changed while you were looking. Review the new estimate and confirm again."),
         );
         recargar(fila.k);
         return {
           ok: false,
           status: res.status,
-          error: "El costo cambió: revisa el estimado nuevo.",
+          error: t("The cost changed: review the new estimate."),
           code: res.code,
         };
       }
       if (res.code === "plan_limit_creditos") {
-        setError("Tus créditos no alcanzan para esta corrida.");
+        setError(t("You don't have enough credits for this run."));
         recargar(fila.k);
         return {
           ok: false,
           status: res.status,
-          error: "Tus créditos no alcanzan para esta corrida.",
+          error: t("You don't have enough credits for this run."),
           code: res.code,
         };
       }
@@ -182,8 +183,8 @@ export function ProbarDialog({
   }
 
   const titulo = esFallidas
-    ? `Volver a probar ${que.cuantas === 1 ? "la que falló" : `las ${formatNumber(que.cuantas)} que fallaron`}`
-    : `Probar ${que.tipo === "escenarios" && que.caseIds.length === 1 ? "1 escenario" : `${formatNumber(que.tipo === "escenarios" ? que.caseIds.length : 0)} escenarios`}`;
+    ? (que.cuantas === 1 ? t("Retest the one that failed") : t("Retest the {number} that failed", { number: formatNumber(que.cuantas) }))
+    : (que.tipo === "escenarios" && que.caseIds.length === 1 ? t("Test 1 scenario") : t("Test {number} scenarios", { number: formatNumber(que.tipo === "escenarios" ? que.caseIds.length : 0) }));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -191,8 +192,8 @@ export function ProbarDialog({
         title={titulo}
         description={
           esFallidas
-            ? "Se repiten solo las que fallaron, contra el borrador de ahora, con tus arreglos aplicados."
-            : "Cada escenario se repite varias veces para saber si el agente responde bien siempre, no solo una vez."
+            ? t("Only the failed ones are repeated, against the current draft, with your fixes applied.")
+            : t("Each scenario is repeated several times to check that the agent always replies well, not just once.")
         }
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
@@ -200,17 +201,17 @@ export function ProbarDialog({
           <div
             className="flex flex-col gap-3"
             aria-busy="true"
-            aria-label="Calculando el costo"
+            aria-label={t("Calculating the cost")}
           >
             <Skeleton className="h-20 w-full" />
             <Skeleton className="h-28 w-full" />
           </div>
         ) : !estimado || !fila ? (
           <div className="flex flex-col gap-4">
-            <FormFeedback error={error ?? "No pudimos calcular el costo."} />
+            <FormFeedback error={error ?? t("We couldn't calculate the cost.")} />
             <div className="flex justify-end">
               <Button variant="outline" onClick={() => recargar()}>
-                Intentar de nuevo
+                {t("Try again")}
               </Button>
             </div>
           </div>
@@ -221,7 +222,7 @@ export function ProbarDialog({
                 id="pruebas-k-etiqueta"
                 className="text-sh-label text-headline"
               >
-                Repeticiones por escenario
+                {t("Repetitions per scenario")}
               </p>
               <RadioPrimitive.Root
                 aria-labelledby="pruebas-k-etiqueta"
@@ -251,19 +252,14 @@ export function ProbarDialog({
                         {formatNumber(opcion?.estimado ?? 0)}
                       </span>
                       <span className="text-xs text-text-soft">
-                        créditos
-                        {valor === estimado.k_por_defecto
-                          ? " · Recomendado"
-                          : ""}
+                        {valor === estimado.k_por_defecto ? t("credits · Recommended") : t("credits")}
                       </span>
                     </RadioPrimitive.Item>
                   );
                 })}
               </RadioPrimitive.Root>
               <p className="text-xs text-text-soft">
-                Con 1 repetición ves rápido qué falla. Más repeticiones detectan
-                fallas que aparecen a veces. Tu límite actual es{" "}
-                {formatNumber(estimado.k_maximo)}.
+                {t("With 1 repetition you quickly see what fails. More repetitions catch failures that only happen sometimes. Your current limit is {number}.", { number: formatNumber(estimado.k_maximo) })}
               </p>
             </div>
 
@@ -272,63 +268,57 @@ export function ProbarDialog({
               aria-live="polite"
             >
               <div className="flex justify-between gap-4">
-                <dt className="text-body">Estimado de la corrida</dt>
+                <dt className="text-body">{t("Run estimate")}</dt>
                 <dd className="tabular-nums text-headline">
                   {creditos(fila.estimado)}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-body">
-                  Cubiertos por tu cuota gratis de pruebas
+                  {t("Covered by your free test quota")}
                 </dt>
                 <dd className="tabular-nums text-status-success-fg">
                   − {formatNumber(fila.de_la_cuota)}
                 </dd>
               </div>
               <div className="flex justify-between gap-4 border-t border-border-soft pt-2 font-semibold text-headline">
-                <dt>Se descontarán de tu saldo</dt>
+                <dt>{t("Will be deducted from your balance")}</dt>
                 <dd className="tabular-nums">{creditos(fila.del_saldo)}</dd>
               </div>
               <div className="flex justify-between gap-4 text-xs text-text-soft">
                 <dt>
                   {estimado.saldo === null
-                    ? "Tu plan no mide créditos"
-                    : `Saldo hoy ${creditos(estimado.saldo)}`}
+                    ? t("Your plan doesn't meter credits")
+                    : t("Balance today {creditos}", { creditos: creditos(estimado.saldo) })}
                 </dt>
                 <dd className="tabular-nums">
                   {fila.saldo_despues === null || sinSaldo
                     ? ""
-                    : `Quedarían ${formatNumber(fila.saldo_despues)}`}
+                    : t("{number} would be left", { number: formatNumber(fila.saldo_despues) })}
                 </dd>
               </div>
               <div className="text-xs text-text-soft">
-                Te quedan {creditos(estimado.cuota_gratis_restante)} gratis de
-                pruebas en este ciclo. Se comparten con el chat de prueba del
-                agente.
+                {t("You have {creditos} of free testing left this cycle. They're shared with the agent's test chat.", { creditos: creditos(estimado.cuota_gratis_restante) })}
               </div>
             </dl>
 
             <p className="text-xs text-text-soft">
-              El estimado es un máximo: si la corrida llega a 1,5 veces este
-              valor, se detiene y solo se cobra lo gastado.
+              {t("The estimate is a maximum: if the run reaches 1.5 times this value, it stops and you're only charged for what was used.")}
             </p>
 
             {verCosto && fila.costo_usd != null && (
               <div className="flex flex-col gap-1 rounded-lg border border-focus/40 bg-surface p-4">
                 <p className="text-xs font-medium uppercase tracking-wide text-link">
-                  Solo lo ve el master
+                  {t("Only the master sees this")}
                 </p>
                 <p className="text-sm text-body">
-                  Costo real de IA para la plataforma con{" "}
-                  {repeticionesEnPalabras(fila.k)}
+                  {t("Actual AI cost to the platform with {repeticionesEnPalabras}", { repeticionesEnPalabras: repeticionesEnPalabras(fila.k) })}
                 </p>
                 <p className="font-display text-2xl font-semibold tabular-nums text-headline">
                   {formatUsd(fila.costo_usd, 2)}
                 </p>
                 <p className="text-xs text-text-soft">
-                  Con las tarifas de modelo de ahora, antes de la cuota gratis.
-                  El tope de repeticiones de este negocio es{" "}
-                  {formatNumber(estimado.k_maximo)}.
+                  {t("At current model rates, before the free quota. The repetition cap for this business is {number}.", { number: formatNumber(estimado.k_maximo) })}
                 </p>
               </div>
             )}
@@ -337,12 +327,12 @@ export function ProbarDialog({
               <AvisoLimiteDePlan
                 mensaje={
                   faltan > 0
-                    ? `Te faltan ${creditos(faltan)}. Compra créditos o baja las repeticiones.`
-                    : "Tu saldo no alcanza para esta corrida. Compra créditos o baja las repeticiones."
+                    ? t("You're short {creditos}. Buy credits or lower the repetitions.", { creditos: creditos(faltan) })
+                    : t("Your balance isn't enough for this run. Buy credits or lower the repetitions.")
                 }
                 accion={
                   puedeComprar
-                    ? { href: "/plan", label: "Comprar créditos" }
+                    ? { href: "/plan", label: t("Buy credits") }
                     : null
                 }
               />
@@ -359,17 +349,14 @@ export function ProbarDialog({
 
             <div className="flex flex-wrap justify-end gap-3">
               <Button variant="outline" onClick={() => onOpenChange(false)}>
-                Cancelar
+                {t("Cancel")}
               </Button>
               <Button
                 onClick={() => void confirmar()}
                 loading={pending}
                 disabled={sinSaldo || cargando}
               >
-                Aprobar y probar
-                {fila.del_saldo === 0
-                  ? " · gratis"
-                  : ` · ${creditos(fila.del_saldo)}`}
+                {fila.del_saldo === 0 ? t("Approve and test · free") : t("Approve and test · {creditos}", { creditos: creditos(fila.del_saldo) })}
               </Button>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { SearchResponse } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF: búsqueda global de la paleta de comandos (HU-DS-05) sobre `GET /api/v1/search`
@@ -11,7 +12,7 @@ import type { SearchResponse } from "@/lib/api/types";
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 2 || q.length > 100) {
-    return NextResponse.json({ error: "Escribe entre 2 y 100 caracteres." }, { status: 400 });
+    return NextResponse.json({ error: t("Enter between 2 and 100 characters.") }, { status: 400 });
   }
   const res = await apiFetch<SearchResponse>(`/search?q=${encodeURIComponent(q)}&limit=5`);
   if (!res.ok) {

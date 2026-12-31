@@ -9,8 +9,11 @@ import { CLAVE_VALIDA, esBanderaApagada, puedeEscribirOpciones } from "@/lib/pla
 
 import { EditorDePlantilla } from "../_components/editor";
 import { SinBandera } from "../_components/sin-bandera";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Plantilla con opciones" };
+export function generateMetadata() {
+  return { title: t("Template with options") };
+}
 
 export default async function EditorDePlantillaPage({ params }: { params: Promise<{ clave: string }> }) {
   const { clave } = await params;
@@ -32,13 +35,13 @@ export default async function EditorDePlantillaPage({ params }: { params: Promis
     return (
       <div className="flex flex-col gap-6">
         <PageHeader
-          title="Plantilla con opciones"
-          breadcrumbs={[{ label: "Mensajes", href: "/messages" }, { label: "Plantillas con opciones", href: "/option-templates" }]}
+          title={t("Template with options")}
+          breadcrumbs={[{ label: t("Messages"), href: "/messages" }, { label: t("Templates with options"), href: "/option-templates" }]}
         />
         {esBanderaApagada(falla) ? (
           <SinBandera enlaceActivar={enlaceActivar} />
         ) : (
-          <ErrorDeCarga titulo="No pudimos cargar la plantilla" detalle={falla.error} />
+          <ErrorDeCarga titulo={t("We couldn't load the template")} detalle={falla.error} />
         )}
       </div>
     );

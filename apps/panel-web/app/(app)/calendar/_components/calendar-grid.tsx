@@ -29,22 +29,23 @@ import { zonaHorariaIntl } from "@/lib/calendario/zona-horaria";
 
 import { describeNotification, type ClientNotification } from "./notification";
 import { type CalendarEvent } from "./types";
+import { localized, localizedList, t as texto } from "@/lib/i18n";
 
 /** Lo que `/events` trae además de las citas: leyenda de tipos y de agendas. */
 export type DatosDeEventos = { tipos?: TipoLeyenda[]; calendars?: LeyendaAgenda[]; multi_activo?: boolean };
 
-const VISTAS = [
-  { value: "timeGridDay", label: "Día" },
-  { value: "timeGridWeek", label: "Semana" },
-  { value: "dayGridMonth", label: "Mes" },
-];
+const VISTAS = localizedList(() => [
+  { value: "timeGridDay", label: texto("Day") },
+  { value: "timeGridWeek", label: texto("Week") },
+  { value: "dayGridMonth", label: texto("Month") },
+]);
 
-const PASO: Record<string, string> = { timeGridDay: "Día", timeGridWeek: "Semana", dayGridMonth: "Mes" };
+const PASO: Record<string, string> = localized(() => ({ timeGridDay: texto("Day"), timeGridWeek: texto("Week"), dayGridMonth: texto("Month") }));
 
 /** Cita en la grilla (AGE-03): el cliente primero y el tipo en palabras; la hora solo si cabe. */
 function ContenidoDeCita({ arg }: { arg: EventContentArg }) {
   const p = arg.event.extendedProps as CalendarEvent & { tipoNombre?: string };
-  const detalle = p.kind === "block" ? "Bloqueo" : p.tipoNombre;
+  const detalle = p.kind === "block" ? texto("Block") : p.tipoNombre;
   if (arg.view.type === "dayGridMonth") {
     return (
       <span className="flex min-w-0 gap-1 px-1 text-xs">
@@ -120,7 +121,7 @@ export function CalendarGrid({
       if (ids) params.set("calendar_ids", ids.join(","));
       const res = await fetch(`/api/pack/calendar/events?${params.toString()}`);
       if (!res.ok) {
-        toast.error("No se pudieron cargar las citas. Vuelve a intentarlo en un momento.");
+        toast.error(texto("Couldn't load the appointments. Try again in a moment."));
         return [];
       }
       const data = (await res.json()) as DatosDeEventos & { events: CalendarEvent[] };
@@ -168,19 +169,19 @@ export function CalendarGrid({
       });
       if (!res.ok) {
         revert();
-        toast.error("No se pudo mover el bloqueo.");
+        toast.error(texto("Couldn't move the block."));
         return;
       }
-      toast.success("Bloqueo movido.");
+      toast.success(texto("Block moved."));
       return;
     }
     const id = p.id.replace("appt-", "");
     const avisar = await confirm({
-      title: "Avisar del nuevo horario",
+      title: texto("Notify of the new time"),
       description:
-        "¿Avisar al cliente del nuevo horario por correo y WhatsApp (y a los colaboradores por correo)?",
-      confirmLabel: "Sí, avisar",
-      cancelLabel: "No avisar",
+        texto("Notify the customer of the new time by email and WhatsApp (and collaborators by email)?"),
+      confirmLabel: texto("Yes, notify"),
+      cancelLabel: texto("Don't notify"),
       destructive: false,
     });
     const res = await fetch(`/api/pack/calendar/appointments/${id}`, {
@@ -195,11 +196,11 @@ export function CalendarGrid({
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       revert();
-      toast.error(json.error ?? "Ese horario ya está ocupado o está fuera del horario.");
+      toast.error(json.error ?? texto("That time is already taken or is outside business hours."));
       return;
     }
     const json = (await res.json().catch(() => ({}))) as { notification?: ClientNotification };
-    toast.success(describeNotification("Cita movida.", json.notification));
+    toast.success(describeNotification(texto("Appointment moved."), json.notification));
   }
 
   function startCreate(arg: DateSelectArg) {
@@ -208,20 +209,20 @@ export function CalendarGrid({
   }
 
   const api = () => calRef.current?.getApi();
-  const paso = PASO[vista.tipo] ?? "Semana";
+  const paso = PASO[vista.tipo] ?? texto("Week");
 
   return (
-    <section aria-label="Calendario" className="flex min-w-0 flex-col gap-3">
+    <section aria-label={texto("Calendar")} className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Button variant="outline" size="icon" aria-label={`${paso} anterior`} onClick={() => api()?.prev()} className="shrink-0 pointer-coarse:h-11 pointer-coarse:w-11">
+          <Button variant="outline" size="icon" aria-label={texto("Previous {paso}", { paso })} onClick={() => api()?.prev()} className="shrink-0 pointer-coarse:h-11 pointer-coarse:w-11">
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </Button>
-          <Button variant="outline" size="icon" aria-label={`${paso} siguiente`} onClick={() => api()?.next()} className="shrink-0 pointer-coarse:h-11 pointer-coarse:w-11">
+          <Button variant="outline" size="icon" aria-label={texto("Next {paso}", { paso })} onClick={() => api()?.next()} className="shrink-0 pointer-coarse:h-11 pointer-coarse:w-11">
             <ChevronRight className="h-4 w-4" aria-hidden />
           </Button>
           <Button variant="ghost" onClick={() => api()?.today()} className="shrink-0">
-            Hoy
+            {texto("Today")}
           </Button>
           <h2 className="min-w-0 font-display text-sh-block text-headline sm:truncate" aria-live="polite">
             {vista.titulo}
@@ -229,7 +230,7 @@ export function CalendarGrid({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {extra}
-          <SegmentedControl label="Vista del calendario" options={VISTAS} value={vista.tipo} onChange={(v) => api()?.changeView(v)} />
+          <SegmentedControl label={texto("Calendar view")} options={VISTAS} value={vista.tipo} onChange={(v) => api()?.changeView(v)} />
         </div>
       </div>
       <div className="agenda-grilla rounded-lg border border-border-soft bg-surface p-2">

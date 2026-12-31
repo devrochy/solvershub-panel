@@ -11,6 +11,7 @@ import { EstadoDeError, BotonReintentar } from "@/components/ui/estado-de-error"
 import { formatFechaHora } from "@/lib/fechas";
 import type { Version, Versiones } from "@/lib/tienda";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 export function Anteriores({ versiones, publicada, zona, alVer, alVolver }: {
   versiones: Versiones | null;
@@ -22,7 +23,7 @@ export function Anteriores({ versiones, publicada, zona, alVer, alVolver }: {
   const [mas, setMas] = useState<{ items: Version[]; siguiente: number | null } | null>(null);
   const { run, pending } = useAction({ refresh: false, exitoSilencioso: true });
   if (!versiones) {
-    return <EstadoDeError forma="en-linea" titulo="No pudimos cargar las publicaciones" accion={<BotonReintentar />} />;
+    return <EstadoDeError forma="en-linea" titulo={t("We couldn't load the publications")} accion={<BotonReintentar />} />;
   }
   const items = [...versiones.items, ...(mas?.items ?? [])];
   const siguiente = mas ? mas.siguiente : (versiones.next_before ?? null);
@@ -35,11 +36,11 @@ export function Anteriores({ versiones, publicada, zona, alVer, alVolver }: {
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">Publicaciones anteriores</CardTitle>
-        <CardDescription>Cada vez que publicas se guarda una copia. Puedes volver a cualquiera.</CardDescription>
+        <CardTitle as="h2">{t("Previous publications")}</CardTitle>
+        <CardDescription>{t("Every time you publish, a copy is saved. You can go back to any of them.")}</CardDescription>
       </CardHeader>
       {items.length === 0 ? (
-        <EmptyState title="Todavía no has publicado" description="Aquí verás cada publicación de tu tienda." />
+        <EmptyState title={t("You haven't published yet")} description={t("You'll see every publication of your store here.")} />
       ) : (
         <ul className="flex flex-col">
           {items.map((v) => {
@@ -47,15 +48,15 @@ export function Anteriores({ versiones, publicada, zona, alVer, alVolver }: {
             return (
               <li key={v.id} className="flex flex-wrap items-center gap-3 border-t border-border-soft px-5 py-3">
                 <span className="flex-1 text-sm text-headline">{fecha}</span>
-                {v.id === publicada && <Badge variant="success">La actual</Badge>}
-                {alVer && <Button type="button" size="sm" variant="ghost" aria-label={`Ver la publicación del ${fecha}`} onClick={() => alVer(v.id)}>Ver</Button>}
-                {alVolver && v.id !== publicada && <Button type="button" size="sm" variant="outline" aria-label={`Volver a la publicación del ${fecha}`} onClick={() => alVolver(v)}>Volver a esta</Button>}
+                {v.id === publicada && <Badge variant="success">{t("Current one")}</Badge>}
+                {alVer && <Button type="button" size="sm" variant="ghost" aria-label={t("View the publication from {fecha}", { fecha })} onClick={() => alVer(v.id)}>{t("View")}</Button>}
+                {alVolver && v.id !== publicada && <Button type="button" size="sm" variant="outline" aria-label={t("Go back to the publication from {fecha}", { fecha })} onClick={() => alVolver(v)}>{t("Go back to this one")}</Button>}
               </li>
             );
           })}
         </ul>
       )}
-      {siguiente && <div className="border-t border-border-soft p-4"><Button type="button" variant="ghost" loading={pending} onClick={verMas}>Ver más</Button></div>}
+      {siguiente && <div className="border-t border-border-soft p-4"><Button type="button" variant="ghost" loading={pending} onClick={verMas}>{t("View more")}</Button></div>}
     </Card>
   );
 }

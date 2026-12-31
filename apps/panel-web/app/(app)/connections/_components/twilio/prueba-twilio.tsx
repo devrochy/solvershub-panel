@@ -13,6 +13,7 @@ import {
   type ResultadoPruebaTwilio,
 } from "@/lib/conexion-twilio";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /** Cada cuánto y hasta cuándo se consulta el resultado: el 63015 del Sandbox llega en ~1 s, una entrega en pocos. */
 const CONSULTA_CADA_MS = 2000;
@@ -74,7 +75,7 @@ export function PruebaTwilio({ connectionId }: { connectionId: string }) {
     const to = String(new FormData(event.currentTarget).get("to") ?? "").trim();
     const digitos = to.replace(/[\s+\-().]/g, "");
     if (!/^[0-9]{8,15}$/.test(digitos)) {
-      setToError("Escribe el número con el indicativo del país, por ejemplo +57 300 123 4567.");
+      setToError(t("Type the number with the country code, for example +57 300 123 4567."));
       return;
     }
     setToError(undefined);
@@ -93,8 +94,8 @@ export function PruebaTwilio({ connectionId }: { connectionId: string }) {
       return {
         ok: res.ok,
         status: res.status,
-        error: mensajeErrorTwilio(json.code, json.error ?? "No se pudo enviar la prueba."),
-        success: "Twilio aceptó la prueba. Abajo verás si llegó.",
+        error: mensajeErrorTwilio(json.code, json.error ?? t("Couldn't send the test.")),
+        success: t("Twilio accepted the test. Below you'll see if it arrived."),
       };
     });
   }
@@ -104,10 +105,10 @@ export function PruebaTwilio({ connectionId }: { connectionId: string }) {
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => void onSubmit(e)}>
       <Field
-        label="Enviar a"
+        label={t("Send to")}
         htmlFor="twilio_prueba_to"
         error={toError}
-        help="Un WhatsApp tuyo, con indicativo del país, que le haya escrito a este número en las últimas 24 h."
+        help={t("A WhatsApp number of yours, with country code, that has messaged this number in the last 24 h.")}
       >
         <Input
           id="twilio_prueba_to"
@@ -121,7 +122,7 @@ export function PruebaTwilio({ connectionId }: { connectionId: string }) {
       </Field>
       <div>
         <Button type="submit" variant="accent" loading={pending}>
-          Enviar mensaje de prueba
+          {t("Send test message")}
         </Button>
       </div>
       {estado ? (

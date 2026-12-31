@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { InProgress, InProgressTask } from "@/lib/api/types";
 import { estadoDeTarea, humanizar, textoDeFalta, textoSinFaltas, valorDeDato } from "@/lib/turno";
+import { t as texto } from "@/lib/i18n";
 
 /**
  * «En curso» (HU-AOS-28): al tomar una conversación escalada, qué trámite iba, en qué etapa, qué datos
@@ -33,7 +34,7 @@ export function EnCurso({ conversationId, estadoEscalacion }: { conversationId: 
   const actual = datos?.clave === clave ? datos : null;
   if (!actual) {
     return (
-      <div className="flex flex-col gap-2" role="status" aria-busy="true" aria-label="Cargando lo que está en curso">
+      <div className="flex flex-col gap-2" role="status" aria-busy="true" aria-label={texto("Loading what's in progress")}>
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-12 w-full" />
       </div>
@@ -49,9 +50,9 @@ export function EnCurso({ conversationId, estadoEscalacion }: { conversationId: 
         className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-headline [&::-webkit-details-marker]:hidden focus-visible:outline-2"
       >
         <ListChecks aria-hidden className="h-4 w-4 text-text-soft" />
-        En curso
+        {texto("In progress")}
         <span className="font-normal text-text-soft">
-          · {actual.valor.tasks.length === 1 ? "1 trámite" : `${actual.valor.tasks.length} trámites`}
+          {actual.valor.tasks.length === 1 ? `· ${texto("1 task")}` : `· ${texto("{length} tasks", { length: actual.valor.tasks.length })}`}
         </span>
       </summary>
       <ul className="mt-3 flex flex-col gap-3">
@@ -71,11 +72,11 @@ function Tarea({ t }: { t: InProgressTask }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium text-headline">{t.title ?? humanizar(t.procedure_id)}</span>
         <Badge variant={t.status === "escalated" ? "warning" : t.in_focus ? "info" : "neutral"}>{estadoDeTarea(t)}</Badge>
-        <span className="text-xs text-text-soft">Etapa: {humanizar(t.stage)}</span>
+        <span className="text-xs text-text-soft">{texto("Stage: {humanizar}", { humanizar: humanizar(t.stage) })}</span>
       </div>
 
       {t.missing.length > 0 ? (
-        <ul className="list-disc pl-5 text-body" aria-label="Lo que falta">
+        <ul className="list-disc pl-5 text-body" aria-label={texto("What's missing")}>
           {t.missing.map((m) => (
             <li key={`${m.kind}-${m.name}`}>{textoDeFalta(m)}</li>
           ))}
@@ -86,14 +87,13 @@ function Tarea({ t }: { t: InProgressTask }) {
 
       {t.data.length > 0 && (
         <details className="text-xs">
-          <summary className="cursor-pointer text-link">Datos que ya dio el cliente ({t.data.length})</summary>
+          <summary className="cursor-pointer text-link">{texto("Details the customer already gave ({length})", { length: t.data.length })}</summary>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {t.data.map((d) => (
               <div key={d.name} className="contents">
                 <dt className="text-text-soft">{d.label}</dt>
                 <dd className="break-words text-body">
-                  {valorDeDato(d.value)}
-                  {d.confirmed ? " · confirmado" : ""}
+                  {d.confirmed ? texto("{valorDeDato} · confirmed", { valorDeDato: valorDeDato(d.value) }) : valorDeDato(d.value)}
                 </dd>
               </div>
             ))}
@@ -103,8 +103,7 @@ function Tarea({ t }: { t: InProgressTask }) {
 
       {t.last_action && (
         <p className="text-xs text-text-soft">
-          Última acción: {humanizar(t.last_action.action)} —{" "}
-          {t.last_action.ok ? "salió bien" : `falló${t.last_action.reason_code ? ` (${humanizar(t.last_action.reason_code)})` : ""}`}
+          {t.last_action.ok ? texto("Last action: {humanizar} — went well", { humanizar: humanizar(t.last_action.action) }) : texto("Last action: {humanizar} — failed{value}", { humanizar: humanizar(t.last_action.action), value: t.last_action.reason_code ? ` (${humanizar(t.last_action.reason_code)})` : "" })}
         </p>
       )}
     </article>

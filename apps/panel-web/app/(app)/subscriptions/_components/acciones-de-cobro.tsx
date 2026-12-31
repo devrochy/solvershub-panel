@@ -7,6 +7,7 @@ import { RegistrarPago } from "@/app/(app)/subscriptions/_components/registrar-p
 import { MenuDeFila } from "@/components/domain/menu-de-fila";
 import { DropdownMenuItem, DropdownMenuLinkItem } from "@/components/ui/dropdown-menu";
 import { mesLegible } from "@/lib/suscripciones-admin";
+import { t } from "@/lib/i18n";
 
 /**
  * Las acciones de un cobro pendiente en «Más acciones» (SUS-08, SUS-12): reenviar el link y
@@ -31,12 +32,12 @@ export function AccionesDeCobro({
   if (!operable) return null;
   return (
     <>
-      <MenuDeFila etiqueta={`Más acciones del cobro de ${mesLegible(cargo.periodo)} de ${cliente}`}>
+      <MenuDeFila etiqueta={t("More actions for {cliente}'s {mesLegible} charge", { mesLegible: mesLegible(cargo.periodo), cliente })}>
         <DropdownMenuItem onSelect={() => void reenviar()} disabled={pending}>
-          Reenviar link de pago
+          {t("Resend payment link")}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => setRegistrando(true)}>Registrar transferencia</DropdownMenuItem>
-        {suscripcionHref && <DropdownMenuLinkItem href={suscripcionHref}>Abrir la suscripción</DropdownMenuLinkItem>}
+        <DropdownMenuItem onSelect={() => setRegistrando(true)}>{t("Record transfer")}</DropdownMenuItem>
+        {suscripcionHref && <DropdownMenuLinkItem href={suscripcionHref}>{t("Open subscription")}</DropdownMenuLinkItem>}
       </MenuDeFila>
       <RegistrarPago cargo={cargo} cliente={cliente} boton="ninguno" abierto={registrando} onAbierto={setRegistrando} />
     </>

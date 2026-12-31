@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Envuelve los controles de un formulario: si la persona solo puede ver, quedan desactivados (un
@@ -29,7 +30,7 @@ export function AvisoSoloLectura() {
   return (
     <p className="flex items-center gap-1.5 text-sh-label text-text-soft">
       <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      Solo puedes ver esta sección. Pídele acceso de edición a quien administra el negocio.
+      {t("You can only view this section. Ask whoever manages the business for edit access.")}
     </p>
   );
 }

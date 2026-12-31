@@ -4,19 +4,20 @@ import { useEffect, useState } from "react";
 
 import type { RegistroDePrueba, RegistrosDePrueba } from "@/lib/api/types";
 import { leerJson, sugerenciasDePrueba } from "@/lib/carga-de-datos";
+import { localized, t } from "@/lib/i18n";
 
 /** Nombre legible de cada tipo de registro de los packs. */
-const TIPO: Record<string, string> = {
-  producto: "Producto",
-  categoria: "Categoría",
-  tipo: "Tipo de cita",
-  cita: "Cita",
-  cartera: "Cartera",
-  cliente: "Cliente",
-  prestamo: "Préstamo",
+const TIPO: Record<string, string> = localized(() => ({
+  producto: t("Product"),
+  categoria: t("Category"),
+  tipo: t("Appointment type"),
+  cita: t("Appointment"),
+  cartera: t("Portfolio"),
+  cliente: t("Customer"),
+  prestamo: t("Loan"),
   plan: "Plan",
-  suscripcion: "Suscripción",
-};
+  suscripcion: t("Subscription"),
+}));
 
 /**
  * Paso «Lo que quedó cargado» (SPEC-45, HU-QA-16): la lista de lo generado o importado, para tenerla a mano
@@ -54,7 +55,7 @@ export function PasoLoCargado({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agenteId, locales]);
 
-  if (registros === null) return <p className="text-sm text-text-soft">Buscando lo que se cargó…</p>;
+  if (registros === null) return <p className="text-sm text-text-soft">{t("Looking for what was loaded…")}</p>;
 
   const frases = sugerenciasDePrueba(registros);
 
@@ -63,11 +64,11 @@ export function PasoLoCargado({
       {resumen && <p className="text-sm text-body">{resumen}</p>}
       {registros.length === 0 ? (
         <p className="text-sm text-body">
-          No cargaste datos todavía. Puedes publicar igual y cargarlos después desde la ficha del agente.
+          {t("You haven't loaded any data yet. You can publish anyway and load it later from the agent's page.")}
         </p>
       ) : (
         <>
-          <ul aria-label="Lo que quedó cargado" className="flex max-h-80 flex-col divide-y divide-border-soft overflow-y-auto rounded-md border border-border-soft">
+          <ul aria-label={t("What was loaded")} className="flex max-h-80 flex-col divide-y divide-border-soft overflow-y-auto rounded-md border border-border-soft">
             {registros.map((r, i) => (
               <li key={`${r.tipo}-${r.nombre}-${i}`} className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 text-sm">
                 <span className="text-xs text-text-soft">{TIPO[r.tipo] ?? r.tipo}</span>
@@ -78,14 +79,14 @@ export function PasoLoCargado({
           </ul>
           {total > registros.length && (
             <p className="text-xs text-text-soft">
-              Se muestran {registros.length} de {total}.
+              {t("Showing {length} of {total}.", { length: registros.length, total })}
             </p>
           )}
         </>
       )}
       {frases.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-headline">Para probarlo, pregúntale por ejemplo:</p>
+          <p className="text-sm font-medium text-headline">{t("To test it, ask it for example:")}</p>
           <ul className="list-disc pl-5 text-sm text-body">
             {frases.map((f) => (
               <li key={f}>«{f}»</li>
@@ -94,8 +95,7 @@ export function PasoLoCargado({
         </div>
       )}
       <p className="text-sm text-body">
-        Al publicarlo eliges en qué conexión atiende. Después lo pruebas desde su ficha con «Probar»; los clientes no
-        lo ven hasta que lo actives.
+        {t("When you publish it, you choose which connection it serves on. Then you test it from its page with “Test”; customers don't see it until you activate it.")}
       </p>
     </div>
   );

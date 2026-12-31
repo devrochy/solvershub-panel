@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AgentIcon } from "@/components/domain/agent-icon";
 import { Button } from "@/components/ui/button";
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
+import { t } from "@/lib/i18n";
 
 /**
  * El Coordinador no sale en el resumen de agentes (es el que recibe y reparte, no un especialista), pero tiene su
@@ -15,12 +16,12 @@ export function CoordinadorEnLaLista({ id, nombre, puedeEditar }: { id: string; 
         <AgentIcon agentKey="coordinador" name={nombre} />
         <span className="flex min-w-0 flex-col">
           <span className="font-medium text-headline">{nombre}</span>
-          <span className="text-xs text-text-soft">Recibe cada conversación y la reparte al agente que sabe</span>
+          <span className="text-xs text-text-soft">{t("Receives every conversation and passes it to the agent that knows")}</span>
         </span>
       </Link>
       {puedeEditar && (
         <Button asChild variant="accent">
-          <Link href={rutaDePersonalizar(id)}>Personalizar</Link>
+          <Link href={rutaDePersonalizar(id)}>{t("Customize")}</Link>
         </Button>
       )}
     </div>

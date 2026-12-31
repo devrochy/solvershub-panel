@@ -10,6 +10,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /** Trae de Meta las plantillas y su estado; es secundaria, así que va como botón sin relleno. */
 export function SyncTemplatesButton({ connectionId }: { connectionId: string }) {
@@ -25,17 +26,17 @@ export function SyncTemplatesButton({ connectionId }: { connectionId: string }) 
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudieron traer las plantillas de Meta." });
+      setStatus({ error: json.error ?? t("Couldn't pull the templates from Meta.") });
       return;
     }
-    setStatus({ success: "Plantillas al día." });
+    setStatus({ success: t("Templates up to date.") });
     router.refresh();
   }
 
   return (
     <div className="flex flex-col items-end gap-1">
       <Button variant="ghost" onClick={() => void sync()} loading={status.loading}>
-        {!status.loading && <RefreshCw className="h-4 w-4" aria-hidden />} Traer de Meta
+        {!status.loading && <RefreshCw className="h-4 w-4" aria-hidden />} {t("Pull from Meta")}
       </Button>
       <FormFeedback error={status.error} success={status.success} />
     </div>
@@ -49,9 +50,9 @@ export function MenuPlantilla({ connectionId, templateId, nombre }: { connection
 
   async function eliminar() {
     const ok = await confirm({
-      title: `¿Eliminar «${nombre}»?`,
-      description: "Se eliminan todas sus versiones de idioma. Meta no permite deshacerlo.",
-      confirmLabel: "Eliminar",
+      title: t("Delete “{nombre}”?||eliminar", { nombre }),
+      description: t("All its language versions are deleted. Meta doesn't allow undoing it."),
+      confirmLabel: t("Delete"),
       destructive: true,
     });
     if (!ok) return;
@@ -62,17 +63,17 @@ export function MenuPlantilla({ connectionId, templateId, nombre }: { connection
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      toast.error(json.error ?? "No se pudo eliminar la plantilla.");
+      toast.error(json.error ?? t("Couldn't delete the template."));
       return;
     }
-    toast.success("Plantilla eliminada.");
+    toast.success(t("Template deleted."));
     router.refresh();
   }
 
   return (
-    <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
+    <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
       <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => void eliminar()}>
-        Eliminar
+        {t("Delete")}
       </DropdownMenuItem>
     </MenuDeFila>
   );

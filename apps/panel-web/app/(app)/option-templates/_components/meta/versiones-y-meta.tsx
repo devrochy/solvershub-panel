@@ -19,9 +19,10 @@ import { ZONA_POR_DEFECTO } from "@/lib/fechas";
 
 import { EstadoDeMeta } from "./estado-de-meta";
 import { PublicarEnMeta } from "./publicar-en-meta";
+import { localeTag, t, tr } from "@/lib/i18n";
 
 const fecha = (iso: string) =>
-  new Intl.DateTimeFormat("es-CO", {
+  new Intl.DateTimeFormat(localeTag(), {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: ZONA_POR_DEFECTO,
@@ -67,10 +68,10 @@ export function VersionesYMeta({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Fuera de las 24 horas</CardTitle>
+          <CardTitle>{t("Outside the 24 hours")}</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-text-soft">
-          Cuando publiques la plantilla podrás enviarla a Meta, para que el mensaje también llegue a quien no escribió en el último día.
+          {t("Once you publish the template you can send it to Meta, so the message also reaches people who haven't written in the last day.")}
         </CardContent>
       </Card>
     );
@@ -79,15 +80,14 @@ export function VersionesYMeta({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Fuera de las 24 horas</CardTitle>
+        <CardTitle>{t("Outside the 24 hours")}</CardTitle>
         <p className="text-sm text-text-soft">
-          Para llegar a quien no escribió en el último día, cada versión publicada pasa por Meta. Una aprobada no se edita: un cambio es una versión
-          nueva.
+          {t("To reach people who haven't written in the last day, each published version goes through Meta. An approved one can't be edited: a change is a new version.")}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {!puedeEscribir && (
-          <p className="text-xs text-text-soft">Solo el propietario del negocio puede publicar en Meta. Tú puedes ver el estado.</p>
+          <p className="text-xs text-text-soft">{t("Only the business owner can publish to Meta. You can view the status.")}</p>
         )}
         <ul className="flex flex-col gap-4">
           {plantilla.versiones.map((v) => {
@@ -102,19 +102,19 @@ export function VersionesYMeta({
             return (
               <li key={v.version_n} className="flex flex-col gap-3 rounded-lg border border-border-soft p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-medium text-headline">Versión {v.version_n}</h3>
+                  <h3 className="text-sm font-medium text-headline">{t("Version {version_n}", { version_n: v.version_n })}</h3>
                   <span className="text-xs text-text-soft">{fecha(v.publicada_en)}</span>
-                  {v.vigente && !retirada && <Badge variant="success">Vigente</Badge>}
-                  {retirada && <Badge variant="neutral">Retirada</Badge>}
+                  {v.vigente && !retirada && <Badge variant="success">{t("Current")}</Badge>}
+                  {retirada && <Badge variant="neutral">{t("Taken down")}</Badge>}
                 </div>
 
                 {retirada && !estado.enMeta ? (
-                  <p className="text-sm text-text-soft">Esta versión está retirada y ya no se puede enviar a Meta. Publica una versión nueva.</p>
+                  <p className="text-sm text-text-soft">{t("This version is retired and can no longer be sent to Meta. Publish a new version.")}</p>
                 ) : (
                   <EstadoDeMeta estado={estado} categoria={v.meta?.categoria} />
                 )}
 
-                {ultimo && !ultimo.ok && <p className="text-xs text-text-soft">{FALLO_NO_ROMPE_LA_VERSION}</p>}
+                {ultimo && !ultimo.ok && <p className="text-xs text-text-soft">{FALLO_NO_ROMPE_LA_VERSION()}</p>}
 
                 {aviso && (
                   <div role="note" className="flex items-start gap-2 rounded-md bg-status-info-bg p-3 text-xs text-status-info-fg">
@@ -135,8 +135,7 @@ export function VersionesYMeta({
                       onClick={() => setAbierta({ version: v.version_n, reintento: reintentar })}
                     >
                       <CloudUpload className="h-4 w-4" aria-hidden />
-                      {reintentar ? "Reintentar" : "Publicar en Meta"}
-                      <span className="sr-only"> la versión {v.version_n}</span>
+                      {reintentar ? tr("Retry<0> version {version_n}</0>", { version_n: v.version_n }, [(dentro) => <span className="sr-only">{dentro}</span>]) : tr("Publish to Meta<0> version {version_n}</0>", { version_n: v.version_n }, [(dentro) => <span className="sr-only">{dentro}</span>])}
                     </Button>
                   )}
                   {estado.enMeta && (
@@ -144,7 +143,7 @@ export function VersionesYMeta({
                       href={enlacePlantillasMeta(conexiones)}
                       className="inline-flex items-center gap-1 text-xs text-link underline-offset-2 hover:underline"
                     >
-                      Ver en las plantillas de Meta
+                      {t("View in Meta templates")}
                       <ExternalLink className="h-3 w-3" aria-hidden />
                     </Link>
                   )}

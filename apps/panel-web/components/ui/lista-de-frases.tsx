@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { completarLista, MAX_LARGO_FRASE, type Pendiente } from "@/lib/frases-pendientes";
+import { t } from "@/lib/i18n";
 
 /**
  * Lista editable de frases (las que dice un cliente, las que el agente nunca dice o las palabras que
@@ -75,7 +76,7 @@ export function ListaDeFrases({
               <button
                 type="button"
                 className="rounded-sm text-text-soft hover:text-headline focus-visible:outline-2 disabled:opacity-50"
-                aria-label={`Quitar «${frase}»`}
+                aria-label={t("Remove “{frase}”", { frase })}
                 disabled={disabled}
                 onClick={() => onChange(frases.filter((_, j) => j !== i))}
               >

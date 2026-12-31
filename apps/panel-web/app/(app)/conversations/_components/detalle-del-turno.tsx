@@ -23,6 +23,7 @@ import {
   tipoDeConsumo,
   tituloDePaso,
 } from "@/lib/turno";
+import { t as texto, tr } from "@/lib/i18n";
 
 type Estado = { turnId: string; datos: TurnDetail | null; error: string | null };
 
@@ -61,10 +62,10 @@ export function DetalleDelTurno({ turnId, onClose }: { turnId: string | null; on
         setEstado(
           res.ok
             ? { turnId, datos: json, error: null }
-            : { turnId, datos: null, error: res.status === 404 ? "Ese turno no existe en este negocio." : (json.error ?? "No se pudo cargar el turno.") },
+            : { turnId, datos: null, error: res.status === 404 ? texto("That turn doesn't exist in this business.") : (json.error ?? texto("Couldn't load the turn.")) },
         );
       })
-      .catch(() => vigente && setEstado({ turnId, datos: null, error: "No se pudo contactar el servidor." }));
+      .catch(() => vigente && setEstado({ turnId, datos: null, error: texto("Couldn't reach the server.") }));
     return () => {
       vigente = false;
     };
@@ -76,12 +77,12 @@ export function DetalleDelTurno({ turnId, onClose }: { turnId: string | null; on
   return (
     <Sheet open={turnId !== null} onOpenChange={(abierto) => !abierto && onClose()}>
       <SheetContent
-        title="Qué pasó en este turno"
+        title={texto("What happened in this turn")}
         description={t ? resumenDelTurno(t) : undefined}
         className="sm:max-w-2xl"
       >
         {!actual && (
-          <div className="flex flex-col gap-3" role="status" aria-busy="true" aria-label="Cargando el turno">
+          <div className="flex flex-col gap-3" role="status" aria-busy="true" aria-label={texto("Loading the turn")}>
             <Skeleton className="h-5 w-2/3" />
             <Skeleton className="h-24 w-full" />
             <Skeleton className="h-24 w-full" />
@@ -100,18 +101,18 @@ function Contenido({ t }: { t: TurnDetail }) {
   const { fechaHora } = useFormato();
   return (
     <div className="flex flex-col gap-6 text-sm">
-      <Seccion titulo="Decisión">
+      <Seccion titulo={texto("Decision")}>
         <p className="text-body">
           {textoDeDecision(t.decision.outcome)}
           {t.decision.blocked_by ? ` (${humanizar(t.decision.blocked_by)})` : ""} · {fechaHora(t.at)}
         </p>
         {huboTraspaso(t) && (
           <p className="text-body">
-            Pasó de <strong>{t.decision.active_agent?.name}</strong> a <strong>{t.decision.final_agent?.name}</strong>.
+            {tr("Went from <0>{name}</0> to <1>{name2}</1>.", { name: t.decision.active_agent?.name, name2: t.decision.final_agent?.name }, [(dentro) => <strong>{dentro}</strong>, (dentro) => <strong>{dentro}</strong>])}
           </p>
         )}
         {t.decision.candidates.length > 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label="Trámites candidatos">
+          <ul className="flex flex-wrap gap-2" aria-label={texto("Candidate tasks")}>
             {t.decision.candidates.map((c, i) => (
               <li key={`${c.procedure_id}-${i}`}>
                 <Badge variant="neutral">
@@ -124,9 +125,9 @@ function Contenido({ t }: { t: TurnDetail }) {
         )}
       </Seccion>
 
-      <Seccion titulo="Pasos">
+      <Seccion titulo={texto("Steps")}>
         {t.steps.length === 0 ? (
-          <p className="text-text-soft">El agente no usó herramientas ni comandos en este turno.</p>
+          <p className="text-text-soft">{texto("The agent didn't use tools or commands in this turn.")}</p>
         ) : (
           <ol className="flex flex-col gap-2">
             {t.steps.map((p, i) => {
@@ -140,19 +141,19 @@ function Contenido({ t }: { t: TurnDetail }) {
                   {p.detail_hidden && (
                     <p className="flex items-center gap-1 text-xs text-text-soft">
                       <EyeOff aria-hidden className="h-3 w-3" />
-                      Los datos de esta acción requieren el permiso «Observabilidad».
+                      {texto("The data for this action requires the “Observability” permission.")}
                     </p>
                   )}
                   {t.can_see_detail && (p.input != null || p.output != null) && (
                     <details className="text-xs">
-                      <summary className="cursor-pointer text-link">Ver entrada y salida (datos personales enmascarados)</summary>
+                      <summary className="cursor-pointer text-link">{texto("View input and output (personal data masked)")}</summary>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         <div>
-                          <p className="mb-1 text-text-soft">Entrada</p>
+                          <p className="mb-1 text-text-soft">{texto("Input||entrada")}</p>
                           <Json valor={p.input} />
                         </div>
                         <div>
-                          <p className="mb-1 text-text-soft">Salida</p>
+                          <p className="mb-1 text-text-soft">{texto("Output")}</p>
                           <Json valor={p.output} />
                         </div>
                       </div>
@@ -166,7 +167,7 @@ function Contenido({ t }: { t: TurnDetail }) {
       </Seccion>
 
       {t.task_events.length > 0 && (
-        <Seccion titulo="Cambios en las tareas">
+        <Seccion titulo={texto("Task changes")}>
           <ul className="flex flex-col gap-1">
             {t.task_events.map((e) => (
               <li key={`${e.task_id}-${e.seq}`} className="text-body">
@@ -178,9 +179,9 @@ function Contenido({ t }: { t: TurnDetail }) {
         </Seccion>
       )}
 
-      <Seccion titulo="Comprobaciones">
+      <Seccion titulo={texto("Checks")}>
         {t.verifier.length === 0 ? (
-          <p className="text-text-soft">El verificador no revisó nada en este turno.</p>
+          <p className="text-text-soft">{texto("The verifier didn't check anything in this turn.")}</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {t.verifier.map((v) => (
@@ -192,37 +193,34 @@ function Contenido({ t }: { t: TurnDetail }) {
               </li>
             ))}
             {t.verifier_retries > 0 && (
-              <li className="text-text-soft">Reescribió la respuesta {t.verifier_retries} {t.verifier_retries === 1 ? "vez" : "veces"}.</li>
+              <li className="text-text-soft">{t.verifier_retries === 1 ? texto("Rewrote the reply {verifier_retries} time.", { verifier_retries: t.verifier_retries }) : texto("Rewrote the reply {verifier_retries} times.", { verifier_retries: t.verifier_retries })}</li>
             )}
           </ul>
         )}
       </Seccion>
 
       {t.a2a.length > 0 && (
-        <Seccion titulo="Entre agentes">
+        <Seccion titulo={texto("Between agents")}>
           <ul className="flex flex-col gap-1">
             {t.a2a.map((o) => (
               <li key={o.id} className="text-body">
-                {modoEntreAgentes(o.mode)} · {humanizar(o.status)} · {o.calls} {o.calls === 1 ? "llamado" : "llamados"}
-                {t.can_see_costs && o.spent_usd != null ? ` · ${formatUsd(o.spent_usd)}` : ""}
+                {o.calls === 1 ? texto("{modoEntreAgentes} · {humanizar} · {calls} call{value}", { modoEntreAgentes: modoEntreAgentes(o.mode), humanizar: humanizar(o.status), calls: o.calls, value: t.can_see_costs && o.spent_usd != null ? ` · ${formatUsd(o.spent_usd)}` : "" }) : texto("{modoEntreAgentes} · {humanizar} · {calls} calls{value}", { modoEntreAgentes: modoEntreAgentes(o.mode), humanizar: humanizar(o.status), calls: o.calls, value: t.can_see_costs && o.spent_usd != null ? ` · ${formatUsd(o.spent_usd)}` : "" })}
               </li>
             ))}
           </ul>
         </Seccion>
       )}
 
-      <Seccion titulo="Envío">
+      <Seccion titulo={texto("Sending||envio")}>
         {t.delivery.length === 0 ? (
-          <p className="text-text-soft">No envió mensajes en este turno.</p>
+          <p className="text-text-soft">{texto("Didn't send messages in this turn.")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {t.delivery.map((m) => (
               <li key={m.id} className="rounded-md bg-surface-2 px-3 py-2">
-                <p className="text-headline">{m.text || <span className="italic text-text-soft">(sin texto)</span>}</p>
+                <p className="text-headline">{m.text || <span className="italic text-text-soft">{`(${texto("no text)")}`}</span>}</p>
                 <p className="mt-1 text-xs text-text-soft">
-                  {estadoDeEnvio(m.status)}
-                  {m.template_name ? ` · plantilla ${m.template_name}` : ""}
-                  {m.error_reason ? ` · ${m.error_reason}` : ""}
+                  {m.template_name ? texto("{estadoDeEnvio} · template {template_name}{value}", { estadoDeEnvio: estadoDeEnvio(m.status), template_name: m.template_name, value: m.error_reason ? ` · ${m.error_reason}` : "" }) : `${estadoDeEnvio(m.status)}${m.error_reason ? ` · ${m.error_reason}` : ""}`}
                 </p>
               </li>
             ))}
@@ -231,7 +229,7 @@ function Contenido({ t }: { t: TurnDetail }) {
       </Seccion>
 
       {t.cost.length > 0 && (
-        <Seccion titulo="Consumo">
+        <Seccion titulo={texto("Usage")}>
           <ul className="flex flex-col gap-1">
             {t.cost.map((c) => (
               <li key={`${c.kind}-${c.model}`} className="flex flex-wrap justify-between gap-2 tabular-nums text-body">

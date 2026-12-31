@@ -54,6 +54,7 @@ import { TarjetaOpcion } from "./tarjeta-opcion";
 import { VersionesYMeta } from "./meta/versiones-y-meta";
 import { TextoConChips } from "./texto-con-chips";
 import { VistaPreviaTelefono } from "./vista-previa-telefono";
+import { t, tr } from "@/lib/i18n";
 
 const firma = (nombre: string, def: OpcionesDefinicion) => JSON.stringify({ nombre, def });
 
@@ -189,15 +190,15 @@ export function EditorDePlantilla({
   const motivoNoPublicar = !puedeEscribir
     ? null
     : validando
-      ? "Revisando el borrador…"
+      ? t("Checking the draft…")
       : validada?.fallo
-        ? "No se pudo revisar el borrador. Inténtalo de nuevo."
+        ? t("Couldn't check the draft. Try again.")
         : errores
-          ? "Corrige los errores marcados para poder publicar."
+          ? t("Fix the marked errors to publish.")
           : hayErroresLocales
-            ? "Hay campos JSON con errores: corrígelos para poder publicar."
+            ? t("Some JSON fields have errors: fix them to publish.")
             : !hayAlgoQuePublicar
-              ? "Ya está publicada y sin cambios."
+              ? t("Already published with no changes.")
               : null;
 
   async function recargar() {
@@ -219,7 +220,7 @@ export function EditorDePlantilla({
     }
     setPlantilla(res.data);
     setGuardada(firma(n, d));
-    if (!silencioso) toast.success("Borrador guardado.");
+    if (!silencioso) toast.success(t("Draft saved."));
     return true;
   }
 
@@ -229,13 +230,13 @@ export function EditorDePlantilla({
     const res = await opcionesApi.publicar(clave);
     setOcupado(null);
     if (res.ok) {
-      toast.success(`Versión ${res.data.version_n} publicada como mensaje interactivo.`);
+      toast.success(t("Version {version_n} published as an interactive message.", { version_n: res.data.version_n }));
       await recargar();
       return;
     }
     if (esSinCambios(res)) {
       // No es un fallo: el borrador es igual a lo que ya está publicado.
-      toast.success("Ya está publicada: el borrador es igual a la versión vigente.");
+      toast.success(t("Already published: the draft is the same as the live version."));
       await recargar();
       return;
     }
@@ -246,10 +247,10 @@ export function EditorDePlantilla({
 
   async function retirar() {
     const ok = await confirmar({
-      title: "¿Retirar esta plantilla?",
+      title: t("Retire this template?"),
       description:
-        "Dejará de enviarse. Los mensajes que ya recibieron tus clientes seguirán mostrando los botones, pero al tocarlos responderán «ya no está disponible». Puedes publicarla de nuevo después.",
-      confirmLabel: "Retirar plantilla",
+        t("It will stop being sent. Messages your customers already received will still show the buttons, but tapping them will reply “no longer available”. You can publish it again later."),
+      confirmLabel: t("Retire template"),
     });
     if (!ok) return;
     setOcupado("retirando");
@@ -260,14 +261,14 @@ export function EditorDePlantilla({
       return;
     }
     setPlantilla(res.data);
-    toast.success("Plantilla retirada.");
+    toast.success(t("Template retired."));
   }
 
   async function eliminar() {
     const ok = await confirmar({
-      title: "¿Eliminar esta plantilla?",
-      description: "Se borra con su borrador y libera su clave. No se puede deshacer.",
-      confirmLabel: "Eliminar plantilla",
+      title: t("Delete this template?"),
+      description: t("It's deleted along with its draft and its key is freed. This can't be undone."),
+      confirmLabel: t("Delete template"),
     });
     if (!ok) return;
     setOcupado("eliminando");
@@ -278,7 +279,7 @@ export function EditorDePlantilla({
       return;
     }
     setGuardada(firma(nombre, def));
-    toast.success("Plantilla eliminada.");
+    toast.success(t("Template deleted."));
     router.push("/option-templates");
   }
 
@@ -300,7 +301,7 @@ export function EditorDePlantilla({
       vista={vista}
       cargando={cargandoVista || validando}
       desactualizada={vistaVieja && errores}
-      motivoSinVista={errores ? "Corrige los errores marcados para ver cómo se verá." : undefined}
+      motivoSinVista={errores ? t("Fix the marked errors to see the preview.") : undefined}
     />
   );
 
@@ -309,33 +310,33 @@ export function EditorDePlantilla({
       <PageHeader
         title={titulo}
         breadcrumbs={[
-          { label: "Mensajes", href: "/messages" },
-          { label: "Plantillas con opciones", href: "/option-templates" },
+          { label: t("Messages"), href: "/messages" },
+          { label: t("Templates with options"), href: "/option-templates" },
         ]}
         actions={
           puedeEscribir ? (
             <>
-              <MenuDeFila etiqueta="Más acciones">
-                {publicada && <DropdownMenuItem onSelect={() => setProbando(true)}>Enviar una prueba</DropdownMenuItem>}
+              <MenuDeFila etiqueta={t("More actions")}>
+                {publicada && <DropdownMenuItem onSelect={() => setProbando(true)}>{t("Send a test")}</DropdownMenuItem>}
                 {publicada && (
                   // Pestaña nueva: no se pierden los cambios sin guardar. Prueba la versión publicada, como «Enviar una prueba».
-                  <DropdownMenuExternalLinkItem href={`/assistant?plantilla=${encodeURIComponent(clave)}`} avisoNuevaPestana="se abre en una pestaña nueva">
-                    Probar con el asistente
+                  <DropdownMenuExternalLinkItem href={`/assistant?plantilla=${encodeURIComponent(clave)}`} avisoNuevaPestana={t("opens in a new tab")}>
+                    {t("Try it with the assistant")}
                   </DropdownMenuExternalLinkItem>
                 )}
                 {publicada && <DropdownMenuSeparator />}
                 {publicada ? (
                   <DropdownMenuItem tone="danger" disabled={deshabilitado} onSelect={() => void retirar()}>
-                    Retirar la plantilla
+                    {t("Retire the template")}
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem tone="danger" disabled={deshabilitado} onSelect={() => void eliminar()}>
-                    Eliminar la plantilla
+                    {t("Delete the template")}
                   </DropdownMenuItem>
                 )}
               </MenuDeFila>
               <Button type="button" variant="outline" loading={ocupado === "guardando"} disabled={deshabilitado || !dirty} onClick={() => guardar()}>
-                Guardar borrador
+                {t("Save draft")}
               </Button>
               <Button
                 type="button"
@@ -344,7 +345,7 @@ export function EditorDePlantilla({
                 disabled={deshabilitado || motivoNoPublicar !== null}
                 onClick={publicar}
               >
-                Publicar
+                {t("Publish")}
               </Button>
             </>
           ) : undefined
@@ -358,9 +359,9 @@ export function EditorDePlantilla({
         <Badge variant={plantilla.estado === "published" ? "success" : plantilla.estado === "retired" ? "warning" : "neutral"}>
           {estadoPlantillaOpcionesLabel(plantilla.estado)}
         </Badge>
-        {plantilla.version_vigente !== null && <Badge variant="neutral">Versión {plantilla.version_vigente}</Badge>}
-        {dirty ? <Badge variant="info">Cambios sin guardar</Badge> : sinPublicar && <Badge variant="info">Cambios sin publicar</Badge>}
-        {!puedeEscribir && <Badge variant="neutral">Solo lectura</Badge>}
+        {plantilla.version_vigente !== null && <Badge variant="neutral">{t("Version {version_vigente}", { version_vigente: plantilla.version_vigente })}</Badge>}
+        {dirty ? <Badge variant="info">{t("Unsaved changes")}</Badge> : sinPublicar && <Badge variant="info">{t("Unpublished changes")}</Badge>}
+        {!puedeEscribir && <Badge variant="neutral">{t("Read only")}</Badge>}
         {motivoNoPublicar && puedeEscribir && (
           <p role="status" className="text-xs text-text-soft">
             {motivoNoPublicar}
@@ -368,23 +369,23 @@ export function EditorDePlantilla({
         )}
         <Button type="button" variant="outline" size="sm" className="ml-auto lg:hidden" onClick={() => setVerVista(true)}>
           <Eye className="h-4 w-4" aria-hidden />
-          Ver cómo queda
+          {t("Preview it")}
         </Button>
       </div>
       <Dialog open={verVista} onOpenChange={setVerVista}>
-        <DialogContent title="Cómo queda" description="Así lo verá el cliente.">
+        <DialogContent title={t("Preview||como-queda")} description={t("This is how the customer will see it.")}>
           {vistaPrevia}
         </DialogContent>
       </Dialog>
 
       {!puedeEscribir && (
         <p className="rounded-md bg-surface-2 p-3 text-sm text-body">
-          Puedes ver esta plantilla, pero solo el propietario del negocio puede cambiarla, publicarla o enviar pruebas.
+          {t("You can view this template, but only the business owner can change it, publish it or send tests.")}
         </p>
       )}
       {plantilla.estado === "retired" && (
         <p className="rounded-md bg-status-warning-bg p-3 text-sm text-status-warning-fg">
-          Esta plantilla está retirada y no se envía. Puedes ajustarla y publicarla de nuevo.
+          {t("This template is retired and isn't sent. You can adjust it and publish it again.")}
         </p>
       )}
       {grupos.general.length > 0 && <MensajesDeCampo hallazgos={grupos.general} />}
@@ -393,41 +394,41 @@ export function EditorDePlantilla({
         <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <CardContent className="flex flex-col gap-5 pt-5">
-              <Field label="Nombre" htmlFor="nombre-plantilla" help="Es para ti: tus clientes no lo ven.">
+              <Field label={t("Name")} htmlFor="nombre-plantilla" help={t("It's for you: your customers don't see it.")}>
                 <Input
                   id="nombre-plantilla"
                   value={nombre}
                   maxLength={120}
                   disabled={!puedeEscribir}
-                  placeholder="Ej.: Confirmar cita"
+                  placeholder={t("E.g.: Confirm appointment")}
                   onChange={(e) => setNombre(e.target.value)}
                 />
               </Field>
 
               <TextoConChips
-                label="Mensaje"
+                label={t("Message")}
                 value={def.body}
                 onChange={(body) => cambiarDef((d) => ({ ...d, body }))}
                 max={MAX_CUERPO}
                 rows={5}
                 disabled={!puedeEscribir}
-                chips={variables.map((v) => ({ etiqueta: v.descripcion, texto: `{${v.ruta}}`, ayuda: `Se reemplaza por: ${v.descripcion}` }))}
-                chipsLabel="Agregar un dato"
+                chips={variables.map((v) => ({ etiqueta: v.descripcion, texto: `{${v.ruta}}`, ayuda: t("Replaced with: {descripcion}", { descripcion: v.descripcion }) }))}
+                chipsLabel={t("Add a detail")}
                 hallazgos={[...grupos.cuerpo, ...grupos.variables]}
-                placeholder="Ej.: Hola {cliente.nombre}, ¿confirmas tu cita de mañana?"
-                help="Toca un dato para ponerlo donde está el cursor; en la vista previa se ve con un ejemplo."
+                placeholder={t("E.g.: Hi {cliente.nombre}, can you confirm your appointment tomorrow?")}
+                help={t("Tap a detail to put it where the cursor is; the preview shows it with an example.")}
               />
 
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-baseline justify-between gap-3">
                   <label htmlFor="pie-plantilla" className="text-sh-label font-medium text-body">
-                    Pie (opcional)
+                    {t("Footer (optional)")}
                   </label>
                   <span
                     className={cn("text-xs tabular-nums", contar(def.footer ?? "") > MAX_PIE ? "font-medium text-status-danger-fg" : "text-text-soft")}
                   >
                     {contar(def.footer ?? "")}/{MAX_PIE}
-                    <span className="sr-only"> caracteres</span>
+                    <span className="sr-only"> {t("characters")}</span>
                   </span>
                 </div>
                 <Input
@@ -443,9 +444,9 @@ export function EditorDePlantilla({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Field
-                    label="Horas que pueden tocarse las opciones"
+                    label={t("Hours the options can be tapped")}
                     htmlFor="vigencia-plantilla"
-                    help={`De 1 a ${MAX_TTL_HORAS} horas desde que se envía. Después, el cliente recibe «vencido».`}
+                    help={t("From 1 to {MAX_TTL_HORAS} hours after it's sent. After that, the customer gets “expired”.", { MAX_TTL_HORAS })}
                   >
                     <Input
                       id="vigencia-plantilla"
@@ -463,12 +464,12 @@ export function EditorDePlantilla({
                 <div className="flex items-start justify-between gap-3 rounded-md bg-surface-2 p-3">
                   <div className="flex flex-col gap-1">
                     <label htmlFor="exclusivo-plantilla" className="text-sh-label font-medium text-body">
-                      Una sola opción por mensaje
+                      {t("Only one option per message")}
                     </label>
                     <p className="text-xs text-text-soft">
                       {def.exclusivo
-                        ? "Al tocar una opción, las demás dejan de funcionar."
-                        : "El cliente puede tocar varias opciones del mismo mensaje."}
+                        ? t("When an option is tapped, the others stop working.")
+                        : t("The customer can tap several options in the same message.")}
                     </p>
                   </div>
                   <Switch
@@ -482,12 +483,12 @@ export function EditorDePlantilla({
             </CardContent>
           </Card>
 
-          <section aria-label="Opciones" className="flex flex-col gap-3">
+          <section aria-label={t("Options")} className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 className="font-display text-sh-block text-headline">
-                Opciones <span className="font-sans text-sm font-normal text-text-soft tabular-nums">{def.opciones.length} de {MAX_OPCIONES}</span>
+                {tr("Options <0>{length} of {MAX_OPCIONES}</0>", { length: def.opciones.length, MAX_OPCIONES }, [(dentro) => <span className="font-sans text-sm font-normal text-text-soft tabular-nums">{dentro}</span>])}
               </h2>
-              <p className="text-xs text-text-soft">Hasta 3 salen como botones; de 4 a 10, como una lista. Toca una para editarla.</p>
+              <p className="text-xs text-text-soft">{t("Up to 3 show as buttons; 4 to 10, as a list. Tap one to edit it.")}</p>
             </div>
             <MensajesDeCampo hallazgos={grupos.lista} />
             {def.opciones.map((opcion, i) => (
@@ -517,9 +518,9 @@ export function EditorDePlantilla({
                   onClick={agregarOpcion}
                 >
                   <Plus className="h-4 w-4" aria-hidden />
-                  Agregar opción
+                  {t("Add option")}
                 </Button>
-                {def.opciones.length >= MAX_OPCIONES && <p className="mt-1 text-xs text-text-soft">Llegaste al máximo de {MAX_OPCIONES} opciones.</p>}
+                {def.opciones.length >= MAX_OPCIONES && <p className="mt-1 text-xs text-text-soft">{t("You've reached the maximum of {MAX_OPCIONES} options.", { MAX_OPCIONES })}</p>}
               </div>
             )}
           </section>
@@ -541,21 +542,21 @@ export function EditorDePlantilla({
               onClick={() => setAvanzado((v) => !v)}
               className="flex items-center justify-between rounded-md border border-dashed border-border px-3 py-2.5 text-left text-sm text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
             >
-              Avanzado: clave y nombres en Meta
+              {t("Advanced: key and names in Meta")}
               <ChevronDown aria-hidden className={cn("h-4 w-4 text-text-soft transition-transform duration-150", avanzado && "rotate-180")} />
             </button>
             {avanzado && (
               <dl id="avanzado-plantilla" className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-text-soft">Clave</dt>
+                <dt className="text-text-soft">{t("Key")}</dt>
                 <dd className="m-0 font-mono text-body">{clave}</dd>
-                <dt className="text-text-soft">Nombres en Meta</dt>
+                <dt className="text-text-soft">{t("Names in Meta")}</dt>
                 <dd className="m-0 text-body">
                   {plantilla.versiones.length === 0 ? (
-                    <>Cada versión tendrá el suyo, como <span className="font-mono">{nombreEnMeta(clave, 1)}</span>.</>
+                    <>{tr("Each version will have its own, like <0>{nombreEnMeta}</0>.", { nombreEnMeta: nombreEnMeta(clave, 1) }, [(dentro) => <span className="font-mono">{dentro}</span>])}</>
                   ) : (
                     plantilla.versiones.map((v) => (
                       <span key={v.version_n} className="block">
-                        Versión {v.version_n}: <span className="font-mono">{v.meta?.nombre ?? nombreEnMeta(clave, v.version_n)}</span>
+                        {tr("Version {version_n}: <0>{nombre}</0>", { version_n: v.version_n, nombre: v.meta?.nombre ?? nombreEnMeta(clave, v.version_n) }, [(dentro) => <span className="font-mono">{dentro}</span>])}
                       </span>
                     ))
                   )}
@@ -565,14 +566,14 @@ export function EditorDePlantilla({
           </section>
         </div>
 
-        <aside className="flex flex-col gap-3 max-lg:hidden lg:sticky lg:top-4" aria-label="Vista previa">
+        <aside className="flex flex-col gap-3 max-lg:hidden lg:sticky lg:top-4" aria-label={t("Preview")}>
           {vistaPrevia}
           <p className="text-xs text-text-soft">
-            Sale con botones a quien escribió en las últimas 24 horas. Para los demás hace falta la plantilla de Meta: está en «Fuera de las 24 horas».
+            {t("It goes out with buttons to people who wrote in the last 24 hours. For everyone else you need the Meta template: it's under “Outside the 24 hours”.")}
           </p>
           {valida && !errores && hallazgos.length === 0 && (
             <p role="status" className="text-xs text-status-success-fg">
-              Sin errores ni avisos.
+              {t("No errors or warnings.")}
             </p>
           )}
         </aside>

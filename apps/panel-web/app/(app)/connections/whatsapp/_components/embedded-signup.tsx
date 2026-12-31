@@ -22,6 +22,7 @@ import {
 } from "@/lib/embedded-signup";
 import { useFacebookSdk } from "@/lib/facebook-sdk";
 import { parsePin } from "@/lib/meta-pin";
+import { t, tr } from "@/lib/i18n";
 
 type Estado = components["schemas"]["WizardState"];
 type Sesion = components["schemas"]["WizardSessionOut"];
@@ -35,12 +36,12 @@ async function wizard(action: string, payload: Record<string, unknown>) {
   const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string } & Partial<Sesion>;
   return res.ok
     ? { ok: true as const, data: json as Sesion }
-    : { ok: false as const, status: res.status, error: json.error ?? "No se pudo completar.", code: json.code };
+    : { ok: false as const, status: res.status, error: json.error ?? t("Couldn't complete it."), code: json.code };
 }
 
 function Progreso({ step }: { step: string }) {
   return (
-    <ol className="flex flex-wrap gap-x-4 gap-y-2 text-xs" aria-label="Pasos del alta">
+    <ol className="flex flex-wrap gap-x-4 gap-y-2 text-xs" aria-label={t("Sign-up steps")}>
       {estadoPasos(step).map((p) => (
         <li key={p.key} className="flex items-center gap-1.5" aria-current={p.estado === "actual" ? "step" : undefined}>
           {p.estado === "hecho" ? (
@@ -52,7 +53,7 @@ function Progreso({ step }: { step: string }) {
           )}
           <span className={p.estado === "pendiente" ? "text-text-soft" : "text-body"}>{p.label}</span>
           <span className="sr-only">
-            {p.estado === "hecho" ? "(hecho)" : p.estado === "actual" ? "(paso actual)" : "(pendiente)"}
+            {p.estado === "hecho" ? "(hecho)" : p.estado === "actual" ? `(${t("current step)")}` : "(pendiente)"}
           </span>
         </li>
       ))}
@@ -125,8 +126,8 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
       });
       setAviso(
         ev.errorMessage
-          ? `Meta reportó un error en el popup: ${ev.errorMessage}`
-          : "Cerraste la ventana de Facebook antes de terminar. Puedes reintentar cuando quieras.",
+          ? t("Meta reported an error in the popup: {errorMessage}", { errorMessage: ev.errorMessage })
+          : t("You closed the Facebook window before finishing. You can retry whenever you want."),
       );
       if (res.ok) actualizar(res.data);
       // El intento cancelado ya no sirve: se pide uno nuevo para que "Reintentar" abra el popup.
@@ -222,7 +223,7 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
     if (!actual) return;
     const parsed = parsePin(String(new FormData(form).get("pin") ?? ""));
     if ("error" in parsed || parsed.pin === null) {
-      setPinError("error" in parsed ? parsed.error : "Escribe el PIN de 6 dígitos.");
+      setPinError("error" in parsed ? parsed.error : t("Enter the 6-digit PIN."));
       return;
     }
     setPinError(undefined);
@@ -255,9 +256,9 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
   if (!estado.meta_configured) {
     return (
       <div role="status" className="rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm">
-        <p className="font-medium text-headline">Conectar con Facebook no está disponible en este entorno</p>
+        <p className="font-medium text-headline">{t("Connecting with Facebook isn't available in this environment")}</p>
         <p className="text-body">
-          Falta configurar la app de Meta de la plataforma
+          {t("The platform's Meta app still needs to be set up")}
           {estado.missing_settings?.length ? (
             <>
               {" "}
@@ -270,7 +271,7 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
               )
             </>
           ) : null}
-          . Mientras tanto puedes conectar con tu propia app de Meta (BYOK).
+          {`. ${t("In the meantime you can connect with your own Meta app (BYOK).")}`}
         </p>
       </div>
     );
@@ -289,21 +290,17 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
         <div className="flex flex-col gap-3">
           {sesion?.expired && (
             <p className="text-sm text-body">
-              El alta anterior quedó sin terminar más de 24 horas. Empieza de nuevo: se reutiliza el borrador.
+              {t("The previous sign-up was left unfinished for more than 24 hours. Start again: the draft is reused.")}
             </p>
           )}
           {sesion?.done && sesion.connection_id && (
             <p className="text-sm text-body">
-              Ya conectaste un número con Facebook.{" "}
-              <Link className="text-link underline-offset-2 hover:underline" href={`/connections/meta/${sesion.connection_id}`}>
-                Ver la conexión
-              </Link>
-              . Si vuelves a conectar, se reautoriza la misma conexión.
+              {tr("You already connected a number with Facebook. <0>View the connection</0>. If you connect again, the same connection is reauthorized.", {}, [(dentro) => <Link className="text-link underline-offset-2 hover:underline" href={`/connections/meta/${sesion.connection_id}`}>{dentro}</Link>])}
             </p>
           )}
           <div>
             <Button variant="accent" disabled={cargando !== null} onClick={() => void preparar()}>
-              {cargando === "preparar" ? "Preparando…" : sesion ? "Empezar de nuevo" : "Empezar"}
+              {cargando === "preparar" ? t("Preparing…") : sesion ? t("Start over") : t("Get started")}
             </Button>
           </div>
         </div>
@@ -312,13 +309,12 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
       {esperaPopup && !sesion.expired && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-body">
-            Se abrirá una ventana de Facebook: elige o crea tu portafolio de negocio, tu cuenta de WhatsApp Business y
-            el número. Al terminar, conectamos todo aquí.
+            {t("A Facebook window will open: choose or create your business portfolio, your WhatsApp Business account and the number. When you finish, we'll connect everything here.")}
           </p>
           <Field
-            label="PIN de verificación en dos pasos del número"
+            label={t("Number's two-step verification PIN")}
             htmlFor="es_pin"
-            help="Si el número ya tiene verificación en dos pasos, escribe ese PIN; si no, el que escribas queda como su PIN (guárdalo). Si lo dejas vacío, te lo pedimos al final."
+            help={t("If the number already has two-step verification, enter that PIN; if not, the one you enter becomes its PIN (save it). If you leave it empty, we'll ask for it at the end.")}
             error={pinError}
             className="sm:max-w-xs"
           >
@@ -343,26 +339,22 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
             >
               {sdkListo && <LogIn className="h-4 w-4" aria-hidden />}
               {cargando === "popup"
-                ? "Esperando a Facebook…"
+                ? t("Waiting for Facebook…")
                 : cargando === "canje"
-                  ? "Conectando tu número…"
+                  ? t("Connecting your number…")
                   : sesion.cancelled
-                    ? "Reintentar con Facebook"
-                    : "Conectar con Facebook"}
+                    ? t("Retry with Facebook")
+                    : t("Connect with Facebook")}
             </Button>
             {!sesion.attempt && sdkListo && cargando === null && (
               <Button variant="ghost" size="sm" onClick={() => void preparar()}>
-                Preparar de nuevo
+                {t("Prepare again")}
               </Button>
             )}
           </div>
           {sesion.cancelled && (
             <p className="text-xs text-text-soft">
-              Último intento cancelado
-              {sesion.cancelled.current_step && sesion.cancelled.current_step !== "popup_cerrado"
-                ? ` en el paso «${sesion.cancelled.current_step}» de Meta`
-                : ""}
-              .
+              {sesion.cancelled.current_step && sesion.cancelled.current_step !== "popup_cerrado" ? t("Last attempt canceled at Meta's “{current_step}” step.", { current_step: sesion.cancelled.current_step }) : t("Last attempt canceled.")}
             </p>
           )}
         </div>
@@ -370,32 +362,32 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
 
       {vivo && !sesion.expired && sesion.step === "register_number" && (
         <div className="flex flex-col gap-3 rounded-lg border border-status-warning-border bg-status-warning-bg p-4">
-          <p className="font-medium text-headline">Registra el número con su PIN</p>
+          <p className="font-medium text-headline">{t("Register the number with its PIN")}</p>
           <p className="text-sm text-body">
-            {ultimoError ?? "Falta registrar el número en la Cloud API con su PIN de verificación en dos pasos."}
+            {ultimoError ?? t("The number still needs to be registered in the Cloud API with its two-step verification PIN.")}
           </p>
           <form className="flex flex-col gap-3" onSubmit={(e) => void enviarPin(e, "number")}>
-            <Field label="PIN del número" htmlFor="es_pin_registro" error={pinError} className="sm:max-w-xs">
+            <Field label={t("Number's PIN")} htmlFor="es_pin_registro" error={pinError} className="sm:max-w-xs">
               <InputPassword etiqueta="PIN" id="es_pin_registro" name="pin" inputMode="numeric" autoComplete="off" maxLength={6} />
             </Field>
             <div>
               <Button type="submit" variant="accent" disabled={cargando !== null}>
-                {cargando === "number" ? "Registrando…" : "Registrar número"}
+                {cargando === "number" ? t("Recording…") : t("Register number")}
               </Button>
             </div>
           </form>
           <details className="text-sm">
-            <summary className="cursor-pointer text-text-soft">No recuerdo el PIN del número</summary>
+            <summary className="cursor-pointer text-text-soft">{t("I don't remember the number's PIN")}</summary>
             <form className="mt-3 flex flex-col gap-3" onSubmit={(e) => void enviarPin(e, "pin")}>
               <p className="text-body">
-                Fijamos un PIN nuevo de verificación en dos pasos y registramos el número con él.
+                {t("We'll set a new two-step verification PIN and register the number with it.")}
               </p>
               <Field label="PIN nuevo" htmlFor="es_pin_nuevo" className="sm:max-w-xs">
                 <InputPassword etiqueta="PIN" id="es_pin_nuevo" name="pin" inputMode="numeric" autoComplete="off" maxLength={6} />
               </Field>
               <div>
                 <Button type="submit" variant="outline" disabled={cargando !== null}>
-                  {cargando === "pin" ? "Guardando…" : "Fijar PIN nuevo y registrar"}
+                  {cargando === "pin" ? t("Saving…") : t("Set a new PIN and register")}
                 </Button>
               </div>
             </form>
@@ -406,11 +398,11 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
       {vivo && !sesion.expired && !esperaPopup && sesion.step !== "register_number" && (
         <div className="flex flex-col gap-3 rounded-lg border border-border-soft p-4">
           <p className="text-sm text-body">
-            El alta quedó en «{nombrePaso(sesion.step)}».{ultimoError ? ` ${ultimoError}` : ""}
+            {t("The sign-up stopped at “{nombrePaso}”.{value}", { nombrePaso: nombrePaso(sesion.step), value: ultimoError ? ` ${ultimoError}` : "" })}
           </p>
           <div>
             <Button variant="accent" disabled={cargando !== null} onClick={() => void reintentarPasos()}>
-              {cargando === "resume" ? "Retomando…" : "Retomar desde aquí"}
+              {cargando === "resume" ? t("Resuming…") : t("Resume from here")}
             </Button>
           </div>
         </div>
@@ -420,7 +412,7 @@ export function EmbeddedSignup({ estado, inicial }: { estado: Estado; inicial: S
         <div className="flex items-center gap-2 text-xs text-text-soft">
           {sesion.connection_status && <StatusBadge value={sesion.connection_status} map={META_CONNECTION_STATUS} />}
           <Button type="button" variant="ghost" size="sm" disabled={cargando !== null} onClick={() => void preparar(true)}>
-            Empezar de nuevo con Facebook
+            {t("Start over with Facebook")}
           </Button>
         </div>
       )}

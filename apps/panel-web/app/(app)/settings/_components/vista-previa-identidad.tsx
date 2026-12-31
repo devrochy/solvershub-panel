@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Eye } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 /**
  * La carta de presentación que ve el cliente, armada con lo que se está editando. No es una captura
@@ -25,12 +26,12 @@ export function VistaPreviaIdentidad({
   puedeEditar: boolean;
   onReactivar: () => void;
 }) {
-  const nombreVisible = nombre.trim() || "Tu asistente";
+  const nombreVisible = nombre.trim() || t("Your assistant");
   const inicial = nombreVisible.charAt(0).toUpperCase();
   const descripcionVisible = descripcion.trim();
   const saludo = nombre.trim()
-    ? `Hola, soy ${nombreVisible}. ¿En qué te ayudo?`
-    : "Hola. ¿En qué te ayudo?";
+    ? t("Hi, I'm {nombreVisible}. How can I help you?", { nombreVisible })
+    : t("Hi. How can I help you?");
 
   return (
     <section aria-labelledby="vista-previa-identidad" className="flex flex-col gap-2">
@@ -39,7 +40,7 @@ export function VistaPreviaIdentidad({
         className="flex items-center gap-1.5 text-sh-label font-semibold tracking-[0.08em] text-text-soft uppercase"
       >
         <Eye aria-hidden className="h-3.5 w-3.5 text-link" />
-        Así te ve tu cliente
+        {t("How your customer sees you")}
       </h3>
 
       <div className="rounded-lg border border-border-soft bg-surface-2 p-3.5">
@@ -53,7 +54,7 @@ export function VistaPreviaIdentidad({
           <div className="min-w-0">
             <p className="truncate font-display text-[15px] font-semibold text-headline">{nombreVisible}</p>
             <p className="line-clamp-2 text-xs leading-4 text-text-soft">
-              {descripcionVisible || "La descripción de tu negocio aparecerá aquí."}
+              {descripcionVisible || t("Your business description will appear here.")}
             </p>
           </div>
         </div>
@@ -83,14 +84,14 @@ export function VistaPreviaIdentidad({
         {pausado && (
           <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-md border border-status-warning-border bg-status-warning-bg px-2.5 py-2 text-xs leading-4 text-status-warning-fg">
             <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
-            <span className="min-w-0 flex-1">El asistente está pausado: no responde en ningún canal.</span>
+            <span className="min-w-0 flex-1">{t("The assistant is paused: it isn't replying on any channel.")}</span>
             {puedeEditar && (
               <button
                 type="button"
                 onClick={onReactivar}
                 className="font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
-                Reactivar
+                {t("Resume||reactivar")}
               </button>
             )}
           </div>

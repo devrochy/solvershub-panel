@@ -5,6 +5,7 @@
  * asesora legalmente al negocio.
  */
 import type { components } from "@/lib/api/schema";
+import { localized, t } from "@/lib/i18n";
 
 export type AvisoDatos = components["schemas"]["AvisoDatosOut"];
 export type ConsentimientoDatos = components["schemas"]["ConsentimientoDatosOut"];
@@ -12,17 +13,17 @@ export type EstadoAviso = ConsentimientoDatos["estado"];
 
 export const MAX_TEXTO_AVISO = 1000;
 
-export const ESTADO_AVISO: Record<EstadoAviso, { etiqueta: string; tono: "success" | "danger" | "neutral" | "warning" }> = {
-  sin_aviso: { etiqueta: "Aún sin aviso", tono: "neutral" },
-  informado: { etiqueta: "Informado, sin respuesta", tono: "warning" },
-  otorgado: { etiqueta: "Aceptó el tratamiento de datos", tono: "success" },
-  revocado: { etiqueta: "No autoriza guardar sus datos", tono: "danger" },
-};
+export const ESTADO_AVISO: Record<EstadoAviso, { etiqueta: string; tono: "success" | "danger" | "neutral" | "warning" }> = localized(() => ({
+  sin_aviso: { etiqueta: t("No notice yet"), tono: "neutral" },
+  informado: { etiqueta: t("Informed, no reply"), tono: "warning" },
+  otorgado: { etiqueta: t("Accepted data processing"), tono: "success" },
+  revocado: { etiqueta: t("Doesn't authorize saving their data"), tono: "danger" },
+}));
 
-export const ORIGEN_AVISO: Record<string, string> = {
-  aviso_en_chat: "en el chat",
-  ficha: "desde la ficha",
-};
+export const ORIGEN_AVISO: Record<string, string> = localized(() => ({
+  aviso_en_chat: t("in the chat"),
+  ficha: t("from the profile"),
+}));
 
 /** Cuerpo del PUT del aviso. `confirmo` solo importa al activarlo: el backend exige la revisión legal. */
 export function cuerpoDelAviso(activo: boolean, texto: string, confirmo: boolean) {
@@ -37,9 +38,9 @@ export function puedeActivar(texto: string, confirmo: boolean, esBorrador: boole
 
 /** Mensaje claro para un error del backend al guardar el aviso. */
 export function mensajeDeErrorAviso(status: number | undefined, error?: string): string {
-  if (status === 403) return "No tienes permiso para cambiar esto. Pídele acceso a quien administra el negocio.";
-  if (status === 422) return error && error.trim() ? error : "Revisa el texto del aviso e inténtalo de nuevo.";
-  return error && error.trim() ? error : "No se pudo guardar el aviso.";
+  if (status === 403) return t("You don't have permission to change this. Ask whoever manages the business for access.");
+  if (status === 422) return error && error.trim() ? error : t("Check the notice text and try again.");
+  return error && error.trim() ? error : t("Couldn't save the notice.");
 }
 
 /**
@@ -47,9 +48,9 @@ export function mensajeDeErrorAviso(status: number | undefined, error?: string):
  * no, si el texto sigue siendo el borrador sin revisión legal.
  */
 export function estadoDelAviso(aviso: AvisoDatos): string {
-  if (aviso.activo) return "Activo: el agente lo muestra antes de pedir datos personales.";
-  if (aviso.es_borrador && !aviso.texto_propio) return "Apagado. El texto es un borrador sin revisión legal.";
-  return "Apagado. Tiene un texto propio listo para activar.";
+  if (aviso.activo) return t("Active: the agent shows it before asking for personal data.");
+  if (aviso.es_borrador && !aviso.texto_propio) return t("Off. The text is a draft without legal review.");
+  return t("Off. It has its own text ready to activate.");
 }
 
 /** ¿Vale la pena mostrar este bloque en la ficha? Solo con el aviso activo o si ya hay historia. */
@@ -64,6 +65,6 @@ export function puedeRetirarDatos(datos: ConsentimientoDatos | null): boolean {
 
 /** Mensaje claro para un error al retirar los datos (solo dueño o master). */
 export function mensajeDeErrorAlRetirar(status: number | undefined, error?: string): string {
-  if (status === 403) return "Solo el propietario del negocio puede retirar los datos de un cliente.";
-  return error && error.trim() ? error : "No se pudieron retirar los datos.";
+  if (status === 403) return t("Only the business owner can withdraw a customer's data.");
+  return error && error.trim() ? error : t("Couldn't withdraw the data.");
 }

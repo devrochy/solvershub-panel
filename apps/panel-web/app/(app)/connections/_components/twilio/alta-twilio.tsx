@@ -27,6 +27,7 @@ import {
   type ConexionTwilio,
   type DescubrirTwilio,
 } from "@/lib/conexion-twilio";
+import { localizedList, t, tr } from "@/lib/i18n";
 
 type Respuesta<T> = (T & { error?: undefined }) | { error?: string; code?: string; details?: Record<string, unknown> };
 
@@ -36,7 +37,7 @@ async function postJson<T>(url: string, body: unknown): Promise<{ ok: boolean; d
   return { ok: res.ok, data };
 }
 
-const PASOS = ["Tu cuenta de Twilio", "Elige el número", "Conectar"] as const;
+const PASOS = localizedList(() => [t("Your Twilio account"), t("Choose the number"), t("Connect")] as const);
 
 type Modo = "sender" | "sandbox";
 
@@ -103,7 +104,7 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
     }).finally(() => setCargando(false));
     if (!ok || !("senders" in data)) {
       const fallo = data as { error?: string; code?: string };
-      setError(mensajeErrorTwilio(fallo.code, fallo.error ?? "No se pudo consultar Twilio."));
+      setError(mensajeErrorTwilio(fallo.code, fallo.error ?? t("Couldn't query Twilio.")));
       setCodigo(fallo.code);
       return;
     }
@@ -139,7 +140,7 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
       return;
     }
     const fallo = data as { error?: string; code?: string };
-    setError(mensajeErrorTwilio(fallo.code, fallo.error ?? "No se pudo conectar el Sandbox."));
+    setError(mensajeErrorTwilio(fallo.code, fallo.error ?? t("Couldn't connect the Sandbox.")));
     setCodigo(fallo.code);
   }
 
@@ -182,18 +183,18 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
       setConfirmaWebhook(false);
       setPaso(1);
     }
-    setError(mensajeErrorTwilio(fallo.code, fallo.error ?? "No se pudo conectar el número."));
+    setError(mensajeErrorTwilio(fallo.code, fallo.error ?? t("Couldn't connect the number.")));
     setCodigo(fallo.code);
   }
 
   return (
     <div className="flex flex-col gap-4">
       <Button type="button" variant="ghost" onClick={paso === 0 ? onVolver : () => setPaso(paso - 1)} className="self-start">
-        <ChevronLeft className="h-4 w-4" aria-hidden /> {paso === 0 ? "Elegir otro tipo" : "Volver"}
+        <ChevronLeft className="h-4 w-4" aria-hidden /> {paso === 0 ? t("Choose another type") : t("Back")}
       </Button>
       {!enSandbox && (
         <p className="text-xs text-text-soft" aria-live="polite">
-          Paso {paso + 1} de {PASOS.length} · {PASOS[paso]}
+          {t("Step {paso} of {length} · {PASOS}", { paso: paso + 1, length: PASOS.length, PASOS: PASOS[paso] })}
         </p>
       )}
 
@@ -201,7 +202,7 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
 
       {paso === 0 && conSandbox && (
         <RadioGroup
-          label="¿Qué vas a conectar?"
+          label={t("What are you going to connect?")}
           name="twilio_modo"
           value={modo}
           onValueChange={(v) => {
@@ -209,11 +210,11 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
             setError(null);
           }}
           options={[
-            { value: "sender", label: "Un número propio", description: "Un número de WhatsApp registrado en tu cuenta de Twilio." },
+            { value: "sender", label: t("Your own number"), description: t("A WhatsApp number registered in your Twilio account.") },
             {
               value: "sandbox",
-              label: "Usar el Sandbox de Twilio",
-              description: `Solo para pruebas: el número compartido ${numeroLegible(capacidades?.sandbox_e164 ?? "")}, sin comprar uno.`,
+              label: t("Use the Twilio Sandbox"),
+              description: t("For testing only: the shared number {numeroLegible}, without buying one.", { numeroLegible: numeroLegible(capacidades?.sandbox_e164 ?? "") }),
             },
           ]}
         />
@@ -222,8 +223,7 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
       {paso === 0 && enSandbox && (
         <form className="flex flex-col gap-4" onSubmit={(e) => void conectarSandbox(e)} noValidate>
           <p className="text-sm text-body">
-            Copia el Account SID y el Auth Token de tu consola de Twilio (Account Info). El código de unión está en
-            Messaging › Try it out › Send a WhatsApp message: son las palabras que siguen a «join».
+            {t("Copy the Account SID and Auth Token from your Twilio console (Account Info). The join code is in Messaging › Try it out › Send a WhatsApp message: it's the words after “join”.")}
           </p>
           <Field label="Account SID" htmlFor="twilio_sbx_account_sid" error={errores.account_sid} required>
             <Input
@@ -245,10 +245,10 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
             />
           </Field>
           <Field
-            label="Código de unión"
+            label={t("Join code")}
             htmlFor="twilio_sbx_join"
             error={errorJoin}
-            help="Opcional. Lo mostramos en la ficha para que cada teléfono de prueba se una."
+            help={t("Optional. We show it on the details page so each test phone can join.")}
           >
             <Input
               id="twilio_sbx_join"
@@ -259,18 +259,18 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
               onChange={(e) => setJoinCode(e.target.value)}
             />
           </Field>
-          <Field label="Nombre de la conexión" htmlFor="twilio_sbx_label" help="Para reconocerla en Conexiones.">
+          <Field label={t("Connection name")} htmlFor="twilio_sbx_label" help={t("To recognize it in Connections.")}>
             <Input
               id="twilio_sbx_label"
               maxLength={120}
-              placeholder="WhatsApp Sandbox de Twilio"
+              placeholder={t("Twilio WhatsApp Sandbox")}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
             />
           </Field>
           <div>
             <Button type="submit" variant="accent" loading={cargando}>
-              Conectar el Sandbox
+              {t("Connect the Sandbox")}
             </Button>
           </div>
         </form>
@@ -279,8 +279,7 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
       {paso === 0 && !enSandbox && (
         <form className="flex flex-col gap-4" onSubmit={(e) => void descubrir(e)} noValidate>
           <p className="text-sm text-body">
-            Copia los datos de la página principal de tu consola de Twilio (Account Info). Solo los usamos para traer
-            tus números de WhatsApp y conectarlos; el Auth Token no se vuelve a mostrar.
+            {t("Copy the details from your Twilio console's main page (Account Info). We only use them to pull your WhatsApp numbers and connect them; the Auth Token isn't shown again.")}
           </p>
           <Field label="Account SID" htmlFor="twilio_account_sid" error={errores.account_sid} required>
             <Input
@@ -303,7 +302,7 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
           </Field>
           <div>
             <Button type="submit" variant="accent" loading={cargando}>
-              Buscar mis números
+              {t("Find my numbers")}
             </Button>
           </div>
         </form>
@@ -312,23 +311,22 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
       {paso === 1 && descubierto && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-body">
-            Cuenta <span className="text-headline">{descubierto.account.friendly_name}</span>
+            {tr("Account <0>{friendly_name}</0>", { friendly_name: descubierto.account.friendly_name }, [(dentro) => <span className="text-headline">{dentro}</span>])}
             {descubierto.account.type === "Trial" && (
               <>
                 {" "}
-                <Badge variant="warning">De prueba</Badge>
+                <Badge variant="warning">{t("Test||de")}</Badge>
               </>
             )}
           </p>
           {descubierto.senders.length === 0 ? (
             <p className="text-sm text-body">
-              Esta cuenta no tiene números de WhatsApp. Regístralo primero en la consola de Twilio (Messaging › Senders ›
-              WhatsApp senders) y vuelve a buscar.
+              {t("This account has no WhatsApp numbers. Register one first in the Twilio console (Messaging › Senders › WhatsApp senders) and search again.")}
             </p>
           ) : (
             <>
               <RadioGroup
-                label="Número de WhatsApp"
+                label={t("WhatsApp number")}
                 name="twilio_sender"
                 value={senderSid}
                 onValueChange={elegirSender}
@@ -337,13 +335,13 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
                   label: etiquetaDeSender(s),
                   description: s.seleccionable
                     ? s.webhook_ajeno
-                      ? "Ya manda sus mensajes a otra dirección."
+                      ? t("It already sends its messages to another address.")
                       : undefined
                     : motivoDeSender(s),
                 }))}
               />
               {descubierto.senders.some((s) => !s.seleccionable) && (
-                <p className="text-xs text-text-soft">Los números que no están en línea en Twilio no se pueden elegir.</p>
+                <p className="text-xs text-text-soft">{t("Numbers that aren't online in Twilio can't be chosen.")}</p>
               )}
             </>
           )}
@@ -356,20 +354,19 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
               <p className="flex items-start gap-2 text-headline">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-fg" aria-hidden />
                 <span>
-                  Este número ya manda sus mensajes a otra dirección
+                  {t("This number already sends its messages to another address")}
                   {previo ? (
                     <>
                       {" "}
                       (<span className="break-all">{previo}</span>)
                     </>
                   ) : null}
-                  . Al conectarlo la reemplazamos por la de solvershub y lo que la usaba deja de recibir mensajes. Queda
-                  anotada en la ficha.
+                  {`. ${t("Connecting it replaces that address with solvershub's, and whatever used it stops receiving messages. It's noted on the details page.")}`}
                 </span>
               </p>
               <Checkbox
                 id="twilio_confirma_webhook"
-                label="Entiendo, reemplazar la dirección"
+                label={t("I understand, replace the address")}
                 checked={confirmaWebhook}
                 onCheckedChange={setConfirmaWebhook}
               />
@@ -382,7 +379,7 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
               disabled={!sender?.seleccionable || (pideConfirmar && !confirmaWebhook)}
               onClick={aConectar}
             >
-              Continuar
+              {t("Continue")}
             </Button>
           </div>
         </div>
@@ -391,15 +388,14 @@ export function AltaTwilio({ onVolver, onConectada }: { onVolver: () => void; on
       {paso === 2 && sender && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-body">
-            Vas a conectar <span className="text-headline tabular-nums">{sender.e164}</span>. Los mensajes que le
-            escriban los atiende tu agente desde ahora.
+            {tr("You're about to connect <0>{e164}</0>. From now on your agent handles the messages sent to it.", { e164: sender.e164 }, [(dentro) => <span className="text-headline tabular-nums">{dentro}</span>])}
           </p>
-          <Field label="Nombre de la conexión" htmlFor="twilio_label" help="Para reconocerla en Conexiones.">
+          <Field label={t("Connection name")} htmlFor="twilio_label" help={t("To recognize it in Connections.")}>
             <Input id="twilio_label" maxLength={120} value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </Field>
           <div>
             <Button type="button" variant="accent" loading={cargando} onClick={() => void conectar()}>
-              Conectar número
+              {t("Connect number")}
             </Button>
           </div>
         </div>

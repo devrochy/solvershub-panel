@@ -22,6 +22,7 @@ import {
   type Permiso,
 } from "@/lib/colaboracion";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 // El mapa es opcional y de solo lectura: se carga solo cuando lo piden (@xyflow/react pesa).
 const MapaDePermisos = dynamic(
@@ -32,7 +33,7 @@ const MapaDePermisos = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div role="status" aria-busy="true" aria-label="Cargando el mapa" className="flex flex-col gap-2">
+      <div role="status" aria-busy="true" aria-label={t("Loading the map")} className="flex flex-col gap-2">
         <Skeleton className="h-64 w-full" />
       </div>
     ),
@@ -71,8 +72,7 @@ export function EditorDePermisos({
   if (agentes.length < 2) {
     return (
       <p className="rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm text-body">
-        Necesitas al menos dos agentes especialistas para que colaboren entre
-        sí.
+        {t("You need at least two specialist agents for them to collaborate with each other.")}
       </p>
     );
   }
@@ -99,21 +99,21 @@ export function EditorDePermisos({
       return {
         ok: true,
         success: json.created
-          ? `Permisos guardados${avisos.length ? " (con un ciclo de pasar la conversación)" : ""}. Aplican con la próxima versión de cada conexión.`
-          : "No había cambios que guardar.",
+          ? (avisos.length ? t("Permissions saved (with a conversation hand-off loop). They apply with the next version of each connection.") : t("Permissions saved. They apply with the next version of each connection."))
+          : t("There were no changes to save."),
       };
     });
 
   return (
     <div className="flex flex-col gap-6">
-      <ul className="flex flex-col gap-4" aria-label="Permisos por agente">
+      <ul className="flex flex-col gap-4" aria-label={t("Permissions by agent")}>
         {agentes.map((desde) => (
           <li
             key={desde.id}
             className="rounded-lg border border-border-soft bg-surface p-4"
           >
             <h2 className="font-display text-base font-semibold text-headline">
-              Lo que puede hacer {desde.name}
+              {t("What {name} can do||lo-puede", { name: desde.name })}
             </h2>
             <div className="mt-3 flex flex-col gap-4">
               {agentes
@@ -121,7 +121,7 @@ export function EditorDePermisos({
                 .map((hacia) => (
                   <fieldset key={hacia.id} className="flex flex-col gap-2">
                     <legend className="sr-only">
-                      {desde.name} con {hacia.name}
+                      {t("{name} with {name2}", { name: desde.name, name2: hacia.name })}
                     </legend>
                     {MODOS.map(({ modo, frase, ayuda }) => {
                       const activo = tieneModo(
@@ -172,7 +172,7 @@ export function EditorDePermisos({
           />
           <div>
             <p className="font-medium">
-              Estos permisos dejan la conversación ir y volver:
+              {t("These permissions let the conversation go back and forth:")}
             </p>
             <ul className="mt-1 list-disc pl-5">
               {ciclos.map((c) => (
@@ -180,9 +180,7 @@ export function EditorDePermisos({
               ))}
             </ul>
             <p className="mt-1">
-              Se puede guardar (devolver el cliente es válido), pero el sistema
-              corta las idas y vueltas dentro de un mismo mensaje y frena el ir
-              y venir entre turnos.
+              {t("You can save this (handing the customer back is valid), but the system cuts off back-and-forth within a single message and curbs the ping-pong between turns.")}
             </p>
           </div>
         </div>
@@ -195,12 +193,12 @@ export function EditorDePermisos({
             onClick={guardar}
             disabled={!cambios || pending}
           >
-            {pending ? "Guardando…" : "Guardar permisos"}
+            {pending ? t("Saving…") : t("Save permissions")}
           </Button>
         )}
         {puedeEditar && cambios && !pending && (
           <Button variant="ghost" onClick={() => setPermisos(guardados)}>
-            Descartar cambios
+            {t("Discard changes")}
           </Button>
         )}
         <Button
@@ -208,7 +206,7 @@ export function EditorDePermisos({
           onClick={() => setVerMapa((v) => !v)}
           aria-expanded={verMapa}
         >
-          {verMapa ? "Ocultar mapa" : "Ver mapa"}
+          {verMapa ? t("Hide map") : t("View map")}
         </Button>
       </div>
 

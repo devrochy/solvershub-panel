@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Referencia pública del pedido (p. ej. `SH-0012`); `sub:<uuid>` cuando no hubo pedido.
@@ -16,7 +17,7 @@ type Body = { action?: string } & Record<string, unknown>;
 export async function POST(request: Request, ctx: { params: Promise<{ vendedor: string }> }) {
   const { vendedor } = await ctx.params;
   if (!UUID.test(vendedor)) {
-    return NextResponse.json({ error: "Vendedor inválido." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid seller.") }, { status: 400 });
   }
   const body = ((await request.json().catch(() => null)) ?? {}) as Body;
   const base = `/admin/platform/altas-automaticas/${vendedor}`;
@@ -39,7 +40,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ vendedor: 
     case "descartar": {
       const referencia = typeof body.referencia === "string" ? body.referencia : "";
       if (!REFERENCIA.test(referencia)) {
-        return NextResponse.json({ error: "Referencia inválida." }, { status: 400 });
+        return NextResponse.json({ error: t("Invalid reference.") }, { status: 400 });
       }
       res = await apiFetch(`${base}/altas/${encodeURIComponent(referencia)}/${body.action}`, {
         method: "POST",
@@ -48,7 +49,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ vendedor: 
       break;
     }
     default:
-      return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+      return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
   if (!res.ok) {
     return NextResponse.json({ error: res.error }, { status: res.status });

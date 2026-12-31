@@ -11,6 +11,7 @@ import { Dropzone } from "@/components/ui/dropzone";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { KpiTile } from "@/components/ui/kpi-tile";
 import { esCsv, esExcel, filasACsv, mensajeDeError, type ReporteImportacion } from "@/lib/inmobiliario";
+import { t } from "@/lib/i18n";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = [
@@ -41,7 +42,7 @@ export function Importador() {
     const res = await fetch(`/api/real-estate/import?modo=${modo}`, { method: "POST", body: cuerpo });
     const json = await res.json().catch(() => null);
     if (!res.ok) {
-      setEstado({ error: mensajeDeError(json, "No se pudo leer el archivo.") });
+      setEstado({ error: mensajeDeError(json, t("Couldn't read the file.")) });
       return null;
     }
     return json as ReporteImportacion;
@@ -51,7 +52,7 @@ export function Importador() {
     const [archivo] = archivos;
     if (!archivo) return;
     if (!esExcel(archivo) && !esCsv(archivo)) {
-      setEstado({ error: "Elige un archivo de Excel (.xlsx) o CSV." });
+      setEstado({ error: t("Choose an Excel (.xlsx) or CSV file.") });
       return;
     }
     setEstado({ cargando: true });
@@ -63,7 +64,7 @@ export function Importador() {
         setPaso({ fase: "previa", csv, reporte });
       }
     } catch {
-      setEstado({ error: "No se pudo leer el archivo. Revisa que no esté dañado ni protegido con contraseña." });
+      setEstado({ error: t("Couldn't read the file. Check that it isn't damaged or password protected.") });
     }
   }
 
@@ -81,7 +82,7 @@ export function Importador() {
   const plantilla = (
     <Button asChild variant="outline" size="sm">
       <a href="/api/real-estate/import/template" download>
-        <Download className="h-4 w-4" aria-hidden /> Descargar la plantilla
+        <Download className="h-4 w-4" aria-hidden /> {t("Download the template")}
       </a>
     </Button>
   );
@@ -95,14 +96,14 @@ export function Importador() {
           maxBytes={MAX_BYTES}
           disabled={estado.cargando}
           icono={<FileSpreadsheet className="h-6 w-6" aria-hidden />}
-          label={estado.cargando ? "Leyendo el archivo…" : "Arrastra tu Excel o CSV, o elígelo"}
-          hint="Hasta 500 filas por archivo. La columna «código» identifica cada inmueble: reimportar actualiza, no duplica."
+          label={estado.cargando ? t("Reading the file…") : t("Drag your Excel or CSV here, or choose it")}
+          hint={t("Up to 500 rows per file. The “código” column identifies each property: reimporting updates, it doesn't duplicate.")}
           onFiles={elegir}
           onReject={(m) => setEstado({ error: m })}
         />
         <FormFeedback error={estado.error} />
         <div className="flex flex-wrap items-center gap-3 text-sm text-text-soft">
-          ¿No sabes cómo armarlo? {plantilla}
+          {t("Not sure how to put it together?")} {plantilla}
         </div>
       </div>
     );
@@ -113,28 +114,28 @@ export function Importador() {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <KpiTile label={hecho ? "Creados" : "Se crearían"} value={String(r.nuevos)} />
-        <KpiTile label={hecho ? "Actualizados" : "Se actualizarían"} value={String(r.actualizados)} />
-        <KpiTile label="Sin cambios" value={String(r.sin_cambios)} />
-        <KpiTile label="Filas con problemas" value={String(r.invalidas)} />
+        <KpiTile label={hecho ? t("Created||creados") : t("Would be created")} value={String(r.nuevos)} />
+        <KpiTile label={hecho ? t("Updated||actualizados") : t("Would be updated")} value={String(r.actualizados)} />
+        <KpiTile label={t("No changes")} value={String(r.sin_cambios)} />
+        <KpiTile label={t("Rows with problems")} value={String(r.invalidas)} />
       </div>
       {r.columnas_ignoradas.length > 0 && (
-        <p className="text-sm text-text-soft">Columnas que no se usan: {r.columnas_ignoradas.join(", ")}.</p>
+        <p className="text-sm text-text-soft">{t("Unused columns: {columnas_ignoradas}.", { columnas_ignoradas: r.columnas_ignoradas.join(", ") })}</p>
       )}
 
       {r.errores.length > 0 && (
-        <section aria-label="Filas con problemas" className="flex flex-col gap-2">
+        <section aria-label={t("Rows with problems")} className="flex flex-col gap-2">
           <h2 className="text-base font-semibold text-headline">
-            {hecho ? "No se importaron estas filas" : "Estas filas no se importarán"}
+            {hecho ? t("These rows weren't imported") : t("These rows won't be imported")}
           </h2>
           <div className="overflow-x-auto rounded-lg border border-border-soft">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-muted text-xs text-text-soft">
                 <tr>
-                  <th className="px-3 py-2">Fila</th>
-                  <th className="px-3 py-2">Código</th>
-                  <th className="px-3 py-2">Columna</th>
-                  <th className="px-3 py-2">Qué corregir</th>
+                  <th className="px-3 py-2">{t("Row")}</th>
+                  <th className="px-3 py-2">{t("Code")}</th>
+                  <th className="px-3 py-2">{t("Column")}</th>
+                  <th className="px-3 py-2">{t("What to fix")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,22 +150,22 @@ export function Importador() {
               </tbody>
             </table>
           </div>
-          {r.errores_omitidos > 0 && <p className="text-xs text-text-soft">Y {r.errores_omitidos} problemas más.</p>}
+          {r.errores_omitidos > 0 && <p className="text-xs text-text-soft">{t("And {errores_omitidos} more problems.", { errores_omitidos: r.errores_omitidos })}</p>}
         </section>
       )}
 
       {(r.advertencias ?? []).length > 0 && (
-        <section aria-label="Precios por revisar" className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold text-headline">Precios por revisar</h2>
-          <p className="text-xs text-text-soft">Estas filas se importan igual; su precio por m² se sale de lo habitual en su zona y tipo.</p>
+        <section aria-label={t("Prices to review")} className="flex flex-col gap-2">
+          <h2 className="text-base font-semibold text-headline">{t("Prices to review")}</h2>
+          <p className="text-xs text-text-soft">{t("These rows are imported anyway; their price per m² is outside what's usual for their area and type.")}</p>
           <div className="overflow-x-auto rounded-lg border border-border-soft">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-muted text-xs text-text-soft">
                 <tr>
-                  <th className="px-3 py-2">Fila</th>
-                  <th className="px-3 py-2">Código</th>
-                  <th className="px-3 py-2">Operación</th>
-                  <th className="px-3 py-2">Qué revisar</th>
+                  <th className="px-3 py-2">{t("Row")}</th>
+                  <th className="px-3 py-2">{t("Code")}</th>
+                  <th className="px-3 py-2">{t("Operations")}</th>
+                  <th className="px-3 py-2">{t("What to review")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -184,27 +185,27 @@ export function Importador() {
 
       <FormFeedback
         error={estado.error}
-        success={hecho ? `Listo: ${r.nuevos} creados y ${r.actualizados} actualizados. Los nuevos quedan en borrador para que los revises y publiques; los actualizados conservan su estado.` : undefined}
+        success={hecho ? t("Done: {nuevos} created and {actualizados} updated. New ones stay as drafts for you to review and publish; updated ones keep their status.", { nuevos: r.nuevos, actualizados: r.actualizados }) : undefined}
       />
       <div className="flex flex-wrap items-center gap-3">
         {hecho ? (
           <>
             <Button asChild>
-              <Link href="/real-estate/inventory">Ver el inventario</Link>
+              <Link href="/real-estate/inventory">{t("View the inventory")}</Link>
             </Button>
             <Button variant="outline" onClick={() => setPaso({ fase: "elegir" })}>
-              Importar otro archivo
+              {t("Import another file")}
             </Button>
           </>
         ) : (
           <>
             <Button onClick={confirmar} disabled={estado.cargando || r.nuevos + r.actualizados === 0}>
-              {estado.cargando ? "Importando…" : `Importar ${r.nuevos + r.actualizados} inmuebles`}
+              {estado.cargando ? t("Importing…") : t("Import {nuevos} properties", { nuevos: r.nuevos + r.actualizados })}
             </Button>
             <Button variant="outline" onClick={() => setPaso({ fase: "elegir" })} disabled={estado.cargando}>
-              Elegir otro archivo
+              {t("Choose another file")}
             </Button>
-            {r.invalidas > 0 && <Badge variant="warning">Las filas con problemas se omiten</Badge>}
+            {r.invalidas > 0 && <Badge variant="warning">{t("Rows with problems are skipped")}</Badge>}
           </>
         )}
       </div>

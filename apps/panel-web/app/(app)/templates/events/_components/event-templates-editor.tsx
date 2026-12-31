@@ -31,6 +31,7 @@ import {
   variablesNoPermitidas,
 } from "@/lib/plantillas";
 import { useAction } from "@/lib/use-action";
+import { t as i18nT, tr } from "@/lib/i18n";
 
 type Estado = {
   plantilla: string;
@@ -94,10 +95,10 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
     const sinCambios = JSON.stringify(abierto.borrador) === JSON.stringify(estado[abierto.evento.event]);
     if (!sinCambios) {
       const descartar = await confirmar({
-        title: "¿Descartar los cambios?",
-        description: `Lo que cambiaste en «${eventoLabel(abierto.evento.event)}» no se guarda.`,
-        confirmLabel: "Descartar",
-        cancelLabel: "Seguir editando",
+        title: i18nT("Discard changes?"),
+        description: i18nT("What you changed in “{eventoLabel}” won't be saved.", { eventoLabel: eventoLabel(abierto.evento.event) }),
+        confirmLabel: i18nT("Discard"),
+        cancelLabel: i18nT("Keep editing"),
         destructive: true,
       });
       if (!descartar) return;
@@ -134,7 +135,7 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
         body: JSON.stringify({ mapping }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: res.ok, status: res.status, error: json.error, success: `Aviso «${eventoLabel(abierto.evento.event)}» guardado.` };
+      return { ok: res.ok, status: res.status, error: json.error, success: i18nT("Notice “{eventoLabel}” saved.", { eventoLabel: eventoLabel(abierto.evento.event) }) };
     });
     if (ok) {
       setEstado(siguiente);
@@ -195,17 +196,17 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
         {ev && e && (
           <SheetContent
             title={eventoLabel(ev.event)}
-            description={`Aviso de ${moduloDeEvento(ev.event)}`}
+            description={i18nT("{moduloDeEvento} notice", { moduloDeEvento: moduloDeEvento(ev.event) })}
             className="sm:max-w-xl"
             footer={
               <div className="flex w-full flex-wrap items-center justify-end gap-3">
-                {conInvalidas && <p className="text-xs text-status-danger-fg">Quita los datos que este aviso no admite.</p>}
-                {incompleto && <p className="text-xs text-status-warning-fg">Elige un dato para cada espacio de la plantilla.</p>}
+                {conInvalidas && <p className="text-xs text-status-danger-fg">{i18nT("Remove the fields this notice doesn't support.")}</p>}
+                {incompleto && <p className="text-xs text-status-warning-fg">{i18nT("Choose a field for each blank in the template.")}</p>}
                 <Button type="button" variant="ghost" onClick={() => void cerrar()}>
-                  Cancelar
+                  {i18nT("Cancel")}
                 </Button>
                 <Button type="button" variant="accent" onClick={() => void guardarAviso()} loading={guardar.pending} disabled={incompleto || conInvalidas}>
-                  Guardar aviso
+                  {i18nT("Save notice")}
                 </Button>
               </div>
             }
@@ -213,15 +214,15 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
             <div className="flex flex-col gap-6">
               <section className="flex flex-col gap-3" aria-labelledby="fuera-24">
                 <h3 id="fuera-24" className="text-sm font-medium text-headline">
-                  Fuera de las 24 horas
+                  {i18nT("Outside the 24 hours")}
                 </h3>
                 <Field
-                  label="Plantilla aprobada por Meta"
+                  label={i18nT("Meta-approved template")}
                   htmlFor={`ev-${ev.event}`}
-                  help={plantillas.length === 0 ? undefined : "Sale aunque el cliente no haya escrito en el último día."}
+                  help={plantillas.length === 0 ? undefined : i18nT("It goes out even if the customer hasn't written in the last day.")}
                 >
                   <Select id={`ev-${ev.event}`} value={e.plantilla} onChange={(event) => cambiar({ plantilla: event.target.value, rutas: {} })}>
-                    <option value="">Ninguna: el aviso no sale</option>
+                    <option value="">{i18nT("None: the notice isn't sent")}</option>
                     {plantillas.map((p) => (
                       <option key={claveDePlantilla(p.name, p.language)} value={claveDePlantilla(p.name, p.language)}>
                         {p.name} ({p.language})
@@ -231,17 +232,14 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                 </Field>
                 {plantillas.length === 0 && (
                   <p className="text-sm text-body">
-                    Todavía no tienes plantillas aprobadas. Crea una de «Utilidad» en la conexión de WhatsApp y espera su aprobación.{" "}
-                    <Link href="/connections" className="text-link hover:underline">
-                      Ir a Conexiones
-                    </Link>
+                    {tr("You don't have approved templates yet. Create a “Utility” one on the WhatsApp connection and wait for approval. <0>Go to Connections</0>", {}, [(dentro) => <Link href="/connections" className="text-link hover:underline">{dentro}</Link>])}
                   </p>
                 )}
                 {t &&
                   t.variables.map((v, i) => (
-                    <Field key={v} label={`Dato del espacio ${i + 1} de la plantilla`} htmlFor={`ev-${ev.event}-${v}`}>
+                    <Field key={v} label={i18nT("Field for template blank {i}", { i: i + 1 })} htmlFor={`ev-${ev.event}-${v}`}>
                       <Select id={`ev-${ev.event}-${v}`} value={e.rutas[v] ?? ""} onChange={(event) => cambiar({ rutas: { ...e.rutas, [v]: event.target.value } })}>
-                        <option value="">Elige el dato…</option>
+                        <option value="">{i18nT("Choose the detail…")}</option>
                         {Object.entries(ev.variables).map(([ruta, descripcion]) => (
                           <option key={ruta} value={ruta}>
                             {descripcion}
@@ -262,17 +260,17 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
 
               <section className="flex flex-col gap-3" aria-labelledby="dentro-24">
                 <h3 id="dentro-24" className="text-sm font-medium text-headline">
-                  Dentro de las 24 horas
+                  {i18nT("Within 24 hours")}
                 </h3>
                 <TextoConChips
-                  label="Texto del aviso"
+                  label={i18nT("Notice text")}
                   value={e.respaldo}
                   onChange={(respaldo) => cambiar({ respaldo })}
                   max={1000}
                   rows={3}
-                  chips={Object.entries(ev.variables).map(([ruta, descripcion]) => ({ etiqueta: descripcion, texto: `{${ruta}}`, ayuda: `Se reemplaza por: ${descripcion}` }))}
-                  chipsLabel="Agregar un dato"
-                  help="Se envía a quien escribió en el último día. Toca un dato para ponerlo donde está el cursor."
+                  chips={Object.entries(ev.variables).map(([ruta, descripcion]) => ({ etiqueta: descripcion, texto: `{${ruta}}`, ayuda: i18nT("Replaced with: {descripcion}", { descripcion }) }))}
+                  chipsLabel={i18nT("Add a detail")}
+                  help={i18nT("Sent to people who wrote in the last day. Tap a field to insert it at the cursor.")}
                 />
               </section>
 
@@ -285,16 +283,15 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                   className="flex items-center justify-between rounded-md border border-dashed border-border px-3 py-2.5 text-left text-sm text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   <span>
-                    Texto por canal (opcional)
-                    <span className="text-text-soft"> · {textosPorCanal === 0 ? "ninguno con texto" : `${textosPorCanal} de ${CANALES_DE_TEXTO.length} con texto`}</span>
+                    {i18nT("Text per channel (optional)")}
+                    <span className="text-text-soft"> {textosPorCanal === 0 ? `· ${i18nT("none with text")}` : `· ${i18nT("{textosPorCanal} of {length} with text", { textosPorCanal, length: CANALES_DE_TEXTO.length })}`}</span>
                   </span>
                   <ChevronDown aria-hidden className={`h-4 w-4 text-text-soft transition-transform ${conCanales ? "rotate-180" : ""}`} />
                 </button>
                 {conCanales && (
                   <div id={`canales-${ev.event}`} className="flex flex-col gap-3">
                     <p className="text-xs text-text-soft">
-                      Para QR, chat web, Messenger e Instagram. Solo se envían cuando SolversHub activa los avisos por canal en tu negocio; mientras tanto se
-                      guardan. Datos que puedes usar: {datosEnPalabras(ev.variables)}.
+                      {i18nT("For QR, web chat, Messenger and Instagram. They're only sent when SolversHub turns on per-channel notices for your business; until then they're saved. Fields you can use: {datosEnPalabras}.", { datosEnPalabras: datosEnPalabras(ev.variables) })}
                     </p>
                     {CANALES_DE_TEXTO.map(({ tipo, etiqueta, ayuda }) => {
                       const id = `ev-${ev.event}-canal-${tipo}`;
@@ -309,9 +306,9 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                           help={
                             admitido
                               ? `${ayuda} ${texto.length}/${TEXTO_POR_CANAL_MAX} caracteres.`
-                              : "Los avisos de cobro no salen por QR: no se puede garantizar que lleguen en el horario permitido por la ley."
+                              : i18nT("Payment notices aren't sent over QR: there's no way to guarantee they arrive within the hours allowed by law.")
                           }
-                          error={invalidas.length > 0 ? `Este aviso no admite: ${invalidas.map((v) => `{${v}}`).join(", ")}.` : undefined}
+                          error={invalidas.length > 0 ? i18nT("This notice doesn't support: {invalidas}.", { invalidas: invalidas.map((v) => `{${v}}`).join(", ") }) : undefined}
                         >
                           <Textarea
                             id={id}

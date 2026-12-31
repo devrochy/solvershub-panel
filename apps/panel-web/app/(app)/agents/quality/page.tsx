@@ -34,8 +34,11 @@ import {
 } from "@/lib/calidad";
 import { formatDateTime, formatNumber, formatUsd } from "@/lib/format";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
+import { t, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Calidad" };
+export function generateMetadata() {
+  return { title: t("Quality") };
+}
 
 type Fila<T> = T extends (infer U)[] ? U : never;
 type PorAgente = Fila<ReliabilityResponse["operational"]["by_agent"]>;
@@ -82,13 +85,13 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
     getBusinessTimezone(),
   ]);
   const header = (acciones?: React.ReactNode) => (
-    <PageHeader title="Calidad" description="Qué tan bien atiende tu asistente." helpSection="agents" actions={acciones} />
+    <PageHeader title={t("Quality")} description={t("How well your assistant serves customers.")} helpSection="agents" actions={acciones} />
   );
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header()}
-        <ErrorDeCarga titulo="No pudimos cargar la calidad de tu asistente" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load your assistant's quality")} detalle={res.error} />
       </div>
     );
   }
@@ -112,39 +115,39 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
   const resueltas = op.escalation_rate === null ? null : 1 - op.escalation_rate;
 
   const agenteColumns: Column<PorAgente>[] = [
-    { key: "agente", header: "Agente y conexión", cell: (r) => <span className="font-medium text-headline">{nombreConConexion(r)}</span> },
-    { key: "respuestas", header: "Respuestas", align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.turns)}</span> },
-    { key: "escala", header: "Pasa a una persona", align: "right", cell: (r) => <span className="tabular-nums">{porcentaje(r.escalation_rate)}</span> },
-    { key: "rapidez", header: "Rapidez", cell: (r) => rapidez(r.p95_ms) },
-    { key: "costo", header: "Costo", align: "right", cell: (r) => <span className="tabular-nums">{formatUsd(r.cost_usd ?? 0, 4)}</span> },
+    { key: "agente", header: t("Agent and connection"), cell: (r) => <span className="font-medium text-headline">{nombreConConexion(r)}</span> },
+    { key: "respuestas", header: t("Replies"), align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.turns)}</span> },
+    { key: "escala", header: t("Hands off to a person"), align: "right", cell: (r) => <span className="tabular-nums">{porcentaje(r.escalation_rate)}</span> },
+    { key: "rapidez", header: t("Speed"), cell: (r) => rapidez(r.p95_ms) },
+    { key: "costo", header: t("Cost"), align: "right", cell: (r) => <span className="tabular-nums">{formatUsd(r.cost_usd ?? 0, 4)}</span> },
   ];
   const completitudColumns: Column<Completitud>[] = [
-    { key: "proc", header: "Recorrido", cell: (r) => nombreDeProcedimiento(r.procedure_id) },
-    { key: "terminadas", header: "Cerrados", align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.finished)}</span> },
-    { key: "completadas", header: "Completos", align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.completed)}</span> },
-    { key: "escaladas", header: "A una persona", align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.escalated)}</span> },
-    { key: "tasa", header: "Se completan", align: "right", cell: (r) => <span className="tabular-nums">{porcentaje(r.rate)}</span> },
+    { key: "proc", header: t("Path"), cell: (r) => nombreDeProcedimiento(r.procedure_id) },
+    { key: "terminadas", header: t("Closed||cerrados"), align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.finished)}</span> },
+    { key: "completadas", header: t("Completed||completos"), align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.completed)}</span> },
+    { key: "escaladas", header: t("Handed to a person"), align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.escalated)}</span> },
+    { key: "tasa", header: t("Completion rate"), align: "right", cell: (r) => <span className="tabular-nums">{porcentaje(r.rate)}</span> },
   ];
   const a2aColumns: Column<FilaDeUso>[] = [
-    { key: "quien", header: "Quién pide → a quién", cell: (r) => r.name },
-    { key: "modo", header: "Tipo", cell: (r) => modoA2A(r.mode) },
-    { key: "llamadas", header: "Veces", align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.rows)}</span> },
-    { key: "costo", header: "Costo", align: "right", cell: (r) => <span className="tabular-nums">{formatUsd(r.cost_usd ?? 0, 4)}</span> },
+    { key: "quien", header: t("Who asks → whom"), cell: (r) => r.name },
+    { key: "modo", header: t("Type"), cell: (r) => modoA2A(r.mode) },
+    { key: "llamadas", header: t("Times"), align: "right", cell: (r) => <span className="tabular-nums">{formatNumber(r.rows)}</span> },
+    { key: "costo", header: t("Cost"), align: "right", cell: (r) => <span className="tabular-nums">{formatUsd(r.cost_usd ?? 0, 4)}</span> },
   ];
   const corridaColumns: Column<Corrida>[] = [
-    { key: "cuando", header: "Cuándo", cell: (r) => (r.started_at ? <span title={formatDateTime(r.started_at, zona)}>{tiempoRelativo(r.started_at)}</span> : "—") },
-    { key: "origen", header: "Por qué", cell: (r) => origenDeCorrida(r.origin) },
-    { key: "escenarios", header: "Casos bien", align: "right", cell: (r) => <span className="tabular-nums">{`${r.passed} de ${r.total}`}</span> },
-    { key: "pass_k", header: "Salen bien siempre", align: "right", cell: (r) => <span className="tabular-nums">{porcentaje(r.pass_k_average)}</span> },
+    { key: "cuando", header: t("When"), cell: (r) => (r.started_at ? <span title={formatDateTime(r.started_at, zona)}>{tiempoRelativo(r.started_at)}</span> : "—") },
+    { key: "origen", header: t("Why"), cell: (r) => origenDeCorrida(r.origin) },
+    { key: "escenarios", header: t("Cases passed"), align: "right", cell: (r) => <span className="tabular-nums">{t("{passed} of {total}", { passed: r.passed, total: r.total })}</span> },
+    { key: "pass_k", header: t("Always pass"), align: "right", cell: (r) => <span className="tabular-nums">{porcentaje(r.pass_k_average)}</span> },
   ];
 
   const hayVerificador = datos.verifier.length > 0;
   const hayRecorridos = datos.completion.length > 0;
   const hayCorridas = corridasRes.ok && corridasRes.data.items.length > 0;
   const vacios = [
-    !hayVerificador && "correcciones del verificador",
-    !hayRecorridos && "recorridos cerrados",
-    !hayCorridas && "pruebas automáticas",
+    !hayVerificador && t("verifier corrections"),
+    !hayRecorridos && t("closed paths"),
+    !hayCorridas && t("automated tests"),
   ].filter((v): v is string => Boolean(v));
 
   return (
@@ -160,44 +163,41 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
       )}
 
       <section aria-labelledby="operacion" className="flex flex-col gap-3">
-        <Titulo id="operacion">Cómo atiende</Titulo>
+        <Titulo id="operacion">{t("How it serves")}</Titulo>
         <div className={`grid gap-4 sm:grid-cols-2 ${conCostos ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           <KpiTile
-            label="Resueltas sin una persona"
+            label={t("Resolved without a person")}
             value={porcentaje(resueltas)}
-            hint={`${cuenta(op.escalated_conversations, "conversación pasó", "conversaciones pasaron")} a una persona, de ${formatNumber(op.conversations)}`}
+            hint={t("{cuenta} to a person, out of {number}", { cuenta: cuenta(op.escalated_conversations, t("conversation was handed off"), t("conversations were handed off")), number: formatNumber(op.conversations) })}
           />
-          <KpiTile label="Rapidez" value={segundos(op.p95_ms)} hint="9 de cada 10 respuestas tardan menos" />
-          <KpiTile label="Respuestas" value={formatNumber(op.turns)} hint={`en ${cuenta(op.conversations, "conversación", "conversaciones")}`} />
+          <KpiTile label={t("Speed")} value={segundos(op.p95_ms)} hint={t("9 out of 10 replies are faster")} />
+          <KpiTile label={t("Replies")} value={formatNumber(op.turns)} hint={t("in {cuenta}", { cuenta: cuenta(op.conversations, t("conversation"), "conversaciones") })} />
           {conCostos && (
             <KpiTile
-              label="Costo por conversación"
+              label={t("Cost per conversation")}
               value={op.cost_per_conversation_usd === null ? "—" : formatUsd(op.cost_per_conversation_usd, 4)}
-              hint={op.cost_usd === null ? undefined : `${formatUsd(op.cost_usd, 2)} en el período · solo lo ves tú`}
+              hint={op.cost_usd === null ? undefined : t("{usd} in the period · only you can see this", { usd: formatUsd(op.cost_usd, 2) })}
               tone="accent"
             />
           )}
         </div>
         {op.turns < minimo.turns && (
           <p className="text-sh-caption text-text-soft">
-            Todavía son pocas: los porcentajes aparecen desde {respuestas(minimo.turns)} en el período.
+            {t("Still too few: percentages appear from {respuestas} in the period.", { respuestas: respuestas(minimo.turns) })}
           </p>
         )}
         {op.without_outcome > 0 && (
           <p className="text-sh-caption text-text-soft">
-            {op.without_outcome === 1
-              ? "1 respuesta no dejó registrado cómo terminó; no cuenta"
-              : `${formatNumber(op.without_outcome)} respuestas no dejaron registrado cómo terminaron; no cuentan`}{" "}
-            como bien atendidas.
+            {op.without_outcome === 1 ? t("1 reply didn't record how it ended; it doesn't count as handled well.") : t("{number} replies didn't record how they ended; they don't count as handled well.", { number: formatNumber(op.without_outcome) })}
           </p>
         )}
         {op.by_agent.length > 0 && (
           <TablaResponsiva
-            etiqueta="Por agente y conexión"
+            etiqueta={t("By agent and connection")}
             columns={conCostos ? agenteColumns : agenteColumns.filter((c) => c.key !== "costo")}
             rows={op.by_agent}
             getRowKey={(r, i) => `${r.instance_id ?? "sin"}-${i}`}
-            caption="Por agente y conexión"
+            caption={t("By agent and connection")}
             filaCelular={(r) => ({
               titulo: nombreConConexion(r),
               detalle: `${respuestas(r.turns)} · ${rapidez(r.p95_ms)}`,
@@ -210,9 +210,9 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
       {datos.consistency.length > 0 && (
         <section aria-labelledby="consistencia" className="flex flex-col gap-3">
           <div>
-            <Titulo id="consistencia">Pruebas antes de publicar</Titulo>
+            <Titulo id="consistencia">{t("Tests before publishing")}</Titulo>
             <p className="text-sm text-body">
-              Cada versión se prueba antes de atender: cuántos casos salen bien las cuatro veces. No depende del período.
+              {t("Each version is tested before serving customers: how many cases pass all four times. It doesn't depend on the period.")}
             </p>
           </div>
           <ul className="flex flex-col gap-3">
@@ -221,14 +221,14 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-headline">{c.connection}</span>
                   {c.no_data ? (
-                    <Badge variant="neutral">Sin pruebas</Badge>
+                    <Badge variant="neutral">{t("No tests")}</Badge>
                   ) : c.below_threshold.length > 0 ? (
-                    <Badge variant="warning">{cuenta(c.below_threshold.length, "recorrido por debajo", "recorridos por debajo")}</Badge>
+                    <Badge variant="warning">{cuenta(c.below_threshold.length, t("path below target"), t("paths below target"))}</Badge>
                   ) : (
-                    <Badge variant="success">Como se espera</Badge>
+                    <Badge variant="success">{t("As expected")}</Badge>
                   )}
                   <Link href={`/connections/${c.connection_id}/versions`} className="ml-auto text-sm text-link hover:underline">
-                    Ver versiones<span className="sr-only"> de {c.connection}</span>
+                    {tr("View versions<0> of {connection}</0>", { connection: c.connection }, [(dentro) => <span className="sr-only">{dentro}</span>])}
                   </Link>
                 </div>
                 {!c.no_data && (
@@ -239,7 +239,7 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
                         <li key={p.procedure_id} className="flex items-center justify-between gap-3">
                           <span className="text-body">{nombreDeProcedimiento(p.procedure_id)}</span>
                           <span className={`tabular-nums ${p.ok === false ? "text-status-warning-fg" : "text-body"}`}>
-                            {porcentaje(p.pass_k)} · se espera {porcentaje(c.threshold)}
+                            {t("{porcentaje} · expected {porcentaje2}", { porcentaje: porcentaje(p.pass_k), porcentaje2: porcentaje(c.threshold) })}
                           </span>
                         </li>
                       ))}
@@ -254,10 +254,9 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
       {hayVerificador && (
         <section aria-labelledby="verificador" className="flex flex-col gap-3">
           <div>
-            <Titulo id="verificador">Lo que corrigió el verificador</Titulo>
+            <Titulo id="verificador">{t("What the verifier corrected")}</Titulo>
             <p className="text-sm text-body">
-              Respuestas que se frenaron por afirmar algo sin respaldo. Si una estaba bien, márcala como falsa alarma: deja de
-              contar.
+              {t("Replies that were stopped for claiming something unsupported. If one was fine, mark it as a false alarm: it stops counting.")}
             </p>
           </div>
           <ul className="flex flex-wrap gap-2">
@@ -266,7 +265,7 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
                 <span className="text-headline">{tipoDeRechazo(v.kind)}</span>{" "}
                 <span className="tabular-nums text-body">{formatNumber(v.rejections - v.false_positives)}</span>
                 {v.false_positives > 0 && (
-                  <span className="text-text-soft"> ({cuenta(v.false_positives, "falsa alarma", "falsas alarmas")})</span>
+                  <span className="text-text-soft"> ({cuenta(v.false_positives, t("false alarm"), t("false alarms"))})</span>
                 )}
               </li>
             ))}
@@ -284,33 +283,32 @@ export default async function CalidadPage({ searchParams }: { searchParams: Prom
       {hayRecorridos && (
         <section aria-labelledby="completitud" className="flex flex-col gap-3">
           <div>
-            <Titulo id="completitud">Recorridos que termina</Titulo>
+            <Titulo id="completitud">{t("Paths it finishes")}</Titulo>
             <p className="text-sm text-body">
-              De los recorridos que cerraron en el período, cuántos se completaron. El porcentaje aparece desde {minimo.tasks}{" "}
-              cerrados.
+              {t("Of the paths that closed in the period, how many were completed. The percentage appears from {tasks} closed.", { tasks: minimo.tasks })}
             </p>
           </div>
-          <DataTable columns={completitudColumns} rows={datos.completion} getRowKey={(r) => r.procedure_id} caption="Recorridos" />
+          <DataTable columns={completitudColumns} rows={datos.completion} getRowKey={(r) => r.procedure_id} caption={t("Paths")} />
         </section>
       )}
 
       {conCostos && a2aRes.ok && a2aRes.data.items.length > 0 && (
         <section aria-labelledby="a2a" className="flex flex-col gap-3">
-          <Titulo id="a2a">Costo entre agentes</Titulo>
-          <DataTable columns={a2aColumns} rows={a2aRes.data.items} getRowKey={(r, i) => `${r.key ?? "sin"}-${i}`} caption="Lo que se piden los agentes" />
+          <Titulo id="a2a">{t("Cost between agents")}</Titulo>
+          <DataTable columns={a2aColumns} rows={a2aRes.data.items} getRowKey={(r, i) => `${r.key ?? "sin"}-${i}`} caption={t("What agents ask of each other")} />
         </section>
       )}
 
       {hayCorridas && corridasRes.ok && (
         <section aria-labelledby="corridas" className="flex flex-col gap-3">
-          <Titulo id="corridas">Últimas pruebas automáticas</Titulo>
-          <DataTable columns={corridaColumns} rows={corridasRes.data.items} getRowKey={(r) => r.id} caption="Pruebas automáticas" />
+          <Titulo id="corridas">{t("Latest automated tests")}</Titulo>
+          <DataTable columns={corridaColumns} rows={corridasRes.data.items} getRowKey={(r) => r.id} caption={t("Automated tests")} />
         </section>
       )}
 
       {vacios.length > 0 && (
         <p className="text-sh-caption text-text-soft">
-          Sin {vacios.length === 1 ? vacios[0] : `${vacios.slice(0, -1).join(", ")} ni ${vacios.at(-1)}`} en este período.
+          {vacios.length === 1 ? t("No {vacios} in this period.", { vacios: vacios[0] }) : t("No {vacios} or {at} in this period.", { vacios: vacios.slice(0, -1).join(", "), at: vacios.at(-1) })}
         </p>
       )}
     </div>

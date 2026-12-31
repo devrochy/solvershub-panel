@@ -7,8 +7,11 @@ import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import type { EscalationPage } from "@/lib/api/types";
 import { nombreDelChat } from "@/lib/conversaciones/nombre";
 import { formatDateTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Escalaciones" };
+export function generateMetadata() {
+  return { title: t("Escalations") };
+}
 
 type EscalationRow = EscalationPage["items"][number];
 
@@ -33,17 +36,17 @@ export default async function EscalationsPage({
   const columns: Column<EscalationRow>[] = [
     {
       key: "cliente",
-      header: "Cliente",
+      header: t("Customer"),
       cell: (esc) => <span className="whitespace-nowrap font-medium">{nombreDelChat(esc)}</span>,
     },
     {
       key: "motivo",
-      header: "Motivo",
+      header: t("Reason"),
       cell: (esc) => <MotivoBadge esc={esc} />,
     },
     {
       key: "resumen",
-      header: "Resumen",
+      header: t("Overview"),
       // `w-full max-w-0`: toma solo el ancho que sobra, así el chevron nunca queda fuera de vista.
       className: "w-full max-w-0",
       cell: (esc) => (
@@ -54,12 +57,12 @@ export default async function EscalationsPage({
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (esc) => <StatusBadge value={esc.status} map={ESCALATION_STATUS} />,
     },
     {
       key: "fecha",
-      header: "Fecha",
+      header: t("Date"),
       cell: (esc) => <span className="whitespace-nowrap text-body tabular-nums">{formatDateTime(esc.created_at, zona)}</span>,
     },
   ];
@@ -67,11 +70,11 @@ export default async function EscalationsPage({
   return (
     <ListPage
       header={{
-        title: "Conversaciones",
-        description: "Conversaciones que el agente derivó a una persona.",
+        title: t("Conversations"),
+        description: t("Conversations the agent handed off to a person."),
         helpSection: "escalations",
         densidad: "compacta",
-        breadcrumbs: [{ label: "Operación" }, { label: "Conversaciones" }],
+        breadcrumbs: [{ label: t("Operations") }, { label: t("Conversations") }],
       }}
       filters={<EscalacionFilters motivo={sp.reason_code} estado={sp.estado} />}
     >
@@ -80,18 +83,18 @@ export default async function EscalationsPage({
         rows={items}
         getRowKey={(esc, index) => `${esc.conversation_id}-${index}`}
         emptyTitle={
-          sp.reason_code || sp.estado ? "No hay escalaciones con estos filtros" : "No hay escalaciones"
+          sp.reason_code || sp.estado ? t("No escalations with these filters") : t("No escalations")
         }
         emptyDescription={
           sp.reason_code || sp.estado
-            ? "Prueba con otro filtro o quita los filtros."
-            : "Cuando el agente derive una conversación, aparecerá aquí."
+            ? t("Try another filter or remove the filters.")
+            : t("When the agent hands off a conversation, it will appear here.")
         }
-        error={res.ok ? null : `No se pudieron cargar las escalaciones: ${res.error}`}
-        caption="Escalaciones"
+        error={res.ok ? null : t("Couldn't load the escalations: {error}", { error: res.error })}
+        caption={t("Escalations")}
         serverPaginated
         getRowHref={(esc) => `/conversations?c=${esc.conversation_id}`}
-        getRowLabel={(esc) => `Abrir el chat de ${nombreDelChat(esc)}`}
+        getRowLabel={(esc) => t("Open the chat with {nombreDelChat}", { nombreDelChat: nombreDelChat(esc) })}
       />
 
       {res.ok && (
@@ -99,7 +102,7 @@ export default async function EscalationsPage({
           page={page}
           hasMore={has_more}
           total={total}
-          label="escalaciones" singular="escalación"
+          label={t("escalations")} singular={t("escalation")}
           makeHref={(target) => {
             const destino = new URLSearchParams(qs);
             destino.set("page", String(target));

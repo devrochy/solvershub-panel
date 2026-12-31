@@ -20,8 +20,11 @@ import { avisoDeTopeDeAgentes } from "@/lib/plan-limite";
 import { creditosPorAgenteId } from "@/lib/consumo";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Agentes" };
+export function generateMetadata() {
+  return { title: t("Agents") };
+}
 
 export default async function AgentesPage({
   searchParams,
@@ -47,8 +50,8 @@ export default async function AgentesPage({
   };
   const header = (acciones?: React.ReactNode) => (
     <PageHeader
-      title="Agentes"
-      description="Quiénes atienden a tus clientes y qué hicieron en los últimos 30 días."
+      title={t("Agents")}
+      description={t("Who's serving your customers and what they did in the last 30 days.")}
       helpSection="agents"
       actions={acciones}
     />
@@ -57,7 +60,7 @@ export default async function AgentesPage({
     return (
       <div className="flex flex-col gap-6">
         {header()}
-        <ErrorDeCarga titulo="No pudimos cargar tus agentes" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load your agents")} detalle={res.error} />
       </div>
     );
   }
@@ -82,7 +85,7 @@ export default async function AgentesPage({
   const columnas: Column<AgenteDeLaLista>[] = [
     {
       key: "agente",
-      header: "Agente",
+      header: t("Agent"),
       cell: (f) => (
         <span className="flex items-center gap-3">
           <AgentIcon agentKey={f.agente.key} name={f.agente.name} />
@@ -93,12 +96,12 @@ export default async function AgentesPage({
         </span>
       ),
     },
-    { key: "estado", header: "Estado", cell: (f) => <EstadoDelAgente agente={f.agente} /> },
-    { key: "donde", header: "Dónde atiende", cell: (f) => dondeAtiende(f.agente.connections) },
+    { key: "estado", header: t("Status"), cell: (f) => <EstadoDelAgente agente={f.agente} /> },
+    { key: "donde", header: t("Where it serves"), cell: (f) => dondeAtiende(f.agente.connections) },
     {
       key: "conversaciones",
-      header: "Conversaciones",
-      info: "En los últimos 30 días.",
+      header: t("Conversations"),
+      info: t("In the last 30 days."),
       align: "right",
       cell: (f) => <span className="tabular-nums">{formatNumber(f.agente.conversations)}</span>,
     },
@@ -106,7 +109,7 @@ export default async function AgentesPage({
       ? [
           {
             key: "creditos",
-            header: "Créditos este mes",
+            header: t("Credits this month"),
             align: "right",
             cell: (f: AgenteDeLaLista) => <span className="tabular-nums">{f.creditos === null ? "—" : formatNumber(Math.round(f.creditos))}</span>,
           } satisfies Column<AgenteDeLaLista>,
@@ -116,13 +119,13 @@ export default async function AgentesPage({
       ? [
           {
             key: "costo",
-            header: "Costo",
+            header: t("Cost"),
             align: "right",
             cell: (f: AgenteDeLaLista) => <span className="tabular-nums">{f.agente.cost_usd === null ? "—" : formatUsd(f.agente.cost_usd, 2)}</span>,
           } satisfies Column<AgenteDeLaLista>,
         ]
       : []),
-    { key: "ultima", header: "Última conversación", cell: (f) => ultimaConversacion(f.agente).replace("Última conversación ", "") },
+    { key: "ultima", header: t("Last conversation"), cell: (f) => ultimaConversacion(f.agente).replace("Última conversación ", "") },
   ];
 
   return (
@@ -132,11 +135,11 @@ export default async function AgentesPage({
         <>
           {items.length > 0 && (
             <SegmentedControl
-              label="Cómo ver los agentes"
+              label={t("How to view agents")}
               value={vista}
               options={[
-                { value: "cuadricula", label: "Cuadrícula", icon: <LayoutGrid />, href: enlace("cuadricula") },
-                { value: "lista", label: "Lista", icon: <List />, href: enlace("lista") },
+                { value: "cuadricula", label: t("Grid"), icon: <LayoutGrid />, href: enlace("cuadricula") },
+                { value: "lista", label: t("List"), icon: <List />, href: enlace("lista") },
               ]}
             />
           )}
@@ -151,18 +154,18 @@ export default async function AgentesPage({
 
       {items.length === 0 ? (
         <EmptyState
-          title="Todavía no hay agentes"
-          description="Cuando tu negocio tenga agentes publicados, aquí verás lo que hace cada uno."
+          title={t("No agents yet")}
+          description={t("Once your business has published agents, you'll see what each one does here.")}
         />
       ) : vista === "lista" ? (
         <TablaResponsiva
-          etiqueta="Tus agentes"
+          etiqueta={t("Your agents")}
           columns={columnas}
           rows={filas}
           getRowKey={(f) => f.agente.ref}
           getRowHref={(f) => `/agents/${f.agente.ref}`}
-          getRowLabel={(f) => `Abrir ${f.agente.name}`}
-          caption="Tus agentes"
+          getRowLabel={(f) => t("Open {name}", { name: f.agente.name })}
+          caption={t("Your agents")}
           filaCelular={(f) => ({
             inicio: <AgentIcon agentKey={f.agente.key} name={f.agente.name} />,
             titulo: f.agente.name,

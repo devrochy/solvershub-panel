@@ -8,6 +8,7 @@ import type { EscalationItem } from "@/lib/api/types";
 import { nombreDelChat } from "@/lib/conversaciones/nombre";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 const MAXIMO = 4;
 
@@ -30,18 +31,18 @@ export function TeEsperan({
     <Card className={cn(total === 0 && "max-xl:hidden", className)}>
       <CardHeader className="flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <CardTitle as="h2">Te esperan</CardTitle>
-          {total > 0 && <Contador valor={total} tono="alerta" etiqueta={total === 1 ? "1 persona" : `${total} personas`} />}
+          <CardTitle as="h2">{t("Waiting for you")}</CardTitle>
+          {total > 0 && <Contador valor={total} tono="alerta" etiqueta={total === 1 ? t("1 person") : t("{total} people", { total })} />}
         </div>
         {total > 0 && (
           <Link href="/escalations?estado=pendiente" className="text-sm text-link hover:underline">
-            Ver todas
+            {t("View all")}
           </Link>
         )}
       </CardHeader>
       <CardContent>
         {total === 0 ? (
-          <p className="text-sm text-text-soft">Nadie te espera por ahora.</p>
+          <p className="text-sm text-text-soft">{t("Nobody is waiting for you right now.")}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border-soft text-sm">
             {escalaciones.slice(0, MAXIMO).map((esc) => {

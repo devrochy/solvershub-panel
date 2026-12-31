@@ -4,14 +4,15 @@ import type { MessageItem } from "@/lib/api/types";
 import { formatDate, formatHoraChat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { textoDeNoEnviado } from "@/lib/motivo-no-enviado";
+import { localized, t } from "@/lib/i18n";
 
-const SENDER_LABEL: Record<string, string> = {
-  customer: "Cliente",
-  agent: "Agente",
-  human: "Equipo",
-};
+const SENDER_LABEL: Record<string, string> = localized(() => ({
+  customer: t("Customer"),
+  agent: t("Agent"),
+  human: t("Team"),
+}));
 
-const PREFIJO_DEL_DIA = "Conversación del ";
+const PREFIJO_DEL_DIA = () => `${t("Conversation from")} `;
 
 function claveDeDia(fecha: string): string {
   const d = new Date(fecha);
@@ -24,11 +25,12 @@ function textoDeDia(fecha: string, ahora: Date = new Date()): string {
   const hoy = new Date(ahora);
   const ayer = new Date(ahora);
   ayer.setDate(ayer.getDate() - 1);
-  if (dia.toDateString() === hoy.toDateString()) return "Hoy";
-  if (dia.toDateString() === ayer.toDateString()) return "Ayer";
-  return `${PREFIJO_DEL_DIA}${formatDate(fecha)}`;
+  if (dia.toDateString() === hoy.toDateString()) return t("Today");
+  if (dia.toDateString() === ayer.toDateString()) return t("Yesterday");
+  return `${PREFIJO_DEL_DIA()}${formatDate(fecha)}`;
 }
 
+/** Los escribe el backend en el contenido del mensaje: no se traducen. */
 const PLACEHOLDERS_DE_MEDIA = new Set([
   "[Nota de voz]",
   "[Imagen]",
@@ -54,14 +56,14 @@ function MediaDelMensaje({ message, inbound }: { message: MessageItem; inbound: 
     return (
       <span className="inline-flex items-center gap-1.5 text-xs italic opacity-80">
         <Mic aria-hidden className="h-3.5 w-3.5" />
-        Preparando nota de voz…
+        {t("Preparing voice note…")}
       </span>
     );
   }
 
   if (tipo.startsWith("audio/")) {
     if (!url) {
-      return <span className="text-xs italic opacity-80">Nota de voz no disponible.</span>;
+      return <span className="text-xs italic opacity-80">{t("Voice note not available.")}</span>;
     }
     return (
       <div className="flex flex-col gap-1.5">
@@ -69,10 +71,10 @@ function MediaDelMensaje({ message, inbound }: { message: MessageItem; inbound: 
           controls
           preload="none"
           src={url}
-          aria-label={inbound ? "Nota de voz del cliente" : "Nota de voz del agente"}
+          aria-label={inbound ? t("Customer's voice note") : t("Agent's voice note")}
           className="h-9 max-w-full"
         >
-          Tu navegador no puede reproducir este audio.
+          {t("Your browser can't play this audio.")}
         </audio>
         {message.media_transcription &&
           (inbound ? (
@@ -81,7 +83,7 @@ function MediaDelMensaje({ message, inbound }: { message: MessageItem; inbound: 
             </p>
           ) : (
             <details className="text-xs opacity-80">
-              <summary className="cursor-pointer select-none">Ver transcripción</summary>
+              <summary className="cursor-pointer select-none">{t("View transcript")}</summary>
               <p className="mt-1 wrap-anywhere whitespace-pre-wrap leading-relaxed">
                 {message.media_transcription}
               </p>
@@ -93,21 +95,21 @@ function MediaDelMensaje({ message, inbound }: { message: MessageItem; inbound: 
 
   if (tipo === "image" || tipo.startsWith("image/")) {
     if (!url) {
-      return <span className="text-xs italic opacity-80">Imagen no disponible.</span>;
+      return <span className="text-xs italic opacity-80">{t("Image not available.")}</span>;
     }
     return (
       <figure className="flex flex-col gap-1.5">
         <a href={url} target="_blank" rel="noopener noreferrer" className="block">
           <img
             src={url}
-            alt={message.media_transcription ? `Imagen: ${message.media_transcription}` : "Imagen del mensaje"}
+            alt={message.media_transcription ? t("Image: {media_transcription}", { media_transcription: message.media_transcription }) : t("Message image")}
             loading="lazy"
             className="max-h-80 max-w-full rounded-lg object-contain"
           />
         </a>
         {inbound && message.media_transcription && (
           <details className="text-xs opacity-80">
-            <summary className="cursor-pointer select-none">Descripción automática</summary>
+            <summary className="cursor-pointer select-none">{t("Automatic description")}</summary>
             <p className="mt-1 leading-relaxed">{message.media_transcription}</p>
           </details>
         )}
@@ -123,7 +125,7 @@ function MediaDelMensaje({ message, inbound }: { message: MessageItem; inbound: 
       rel="noopener noreferrer"
       className="text-xs font-medium underline underline-offset-2"
     >
-      Abrir archivo
+      {t("Open file")}
     </a>
   );
 }
@@ -134,7 +136,7 @@ function HerramientasDelTurno({ nombres }: { nombres: string[] }) {
     <details className="group text-xs text-text-soft">
       <summary className="inline-flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden gap-1 rounded-sm hover:text-headline focus-visible:outline-2">
         <Wrench aria-hidden className="h-3 w-3" />
-        {nombres.length === 1 ? "Usó 1 herramienta" : `Usó ${nombres.length} herramientas`}
+        {nombres.length === 1 ? t("Used 1 tool") : t("Used {length} tools", { length: nombres.length })}
       </summary>
       <ul className="mt-1 flex flex-col gap-0.5 rounded-md border border-border-soft bg-surface-2 px-3 py-2 font-mono">
         {nombres.map((nombre, i) => (
@@ -189,7 +191,7 @@ export function MessageThread({
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-2 text-text-soft">
           <MessageSquare aria-hidden className="h-4 w-4" />
         </span>
-        <p className="text-sm text-text-soft">Aún no hay mensajes en esta conversación.</p>
+        <p className="text-sm text-text-soft">{t("No messages in this conversation yet.")}</p>
       </div>
     );
   }
@@ -257,7 +259,7 @@ function MensajeDelHilo({
         {textoVisible(message) ? (
           <div className={cn(message.media_type && "mt-1.5")}>{textoVisible(message)}</div>
         ) : (
-          !message.media_type && <span className="italic opacity-70">(sin texto)</span>
+          !message.media_type && <span className="italic opacity-70">{`(${t("no text)")}`}</span>
         )}
       </div>
       {((message.tool_calls?.length ?? 0) > 0 || (onVerTurno && message.turn_id)) && (
@@ -272,13 +274,13 @@ function MensajeDelHilo({
               className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-link hover:underline focus-visible:outline-2"
             >
               <SearchCode aria-hidden className="h-3 w-3" />
-              Ver turno
+              {t("View turn")}
             </button>
           )}
         </div>
       )}
       {message.template_name && (
-        <span className="px-1 text-xs text-text-soft">Plantilla: {message.template_name}</span>
+        <span className="px-1 text-xs text-text-soft">{t("Template: {template_name}", { template_name: message.template_name })}</span>
       )}
       {message.status === "failed" && (
         <span className="px-1 text-xs text-status-danger-fg">

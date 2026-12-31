@@ -27,9 +27,10 @@ import {
   type Tono,
 } from "@/lib/onboarding";
 import { errorDelNombre } from "@/lib/ruta-de-lanzamiento";
+import { t as texto, tr } from "@/lib/i18n";
 
 /** La línea visible de «Opciones avanzadas» de la estación 1 en la bienvenida (decisión del dueño, 2026-11-26). */
-export const AVANZADAS_DE_LA_BIENVENIDA = "Largo de las respuestas, tono de voz y la frase de tu negocio.";
+export const AVANZADAS_DE_LA_BIENVENIDA = () => texto("Reply length, tone of voice and your one-line business description.");
 
 /** Cuántas preguntas tiene la estación 1 con ese tipo (el guion cambia según el tipo; tablero `E1-E-bienvenida`). */
 export function totalDePreguntas(tipo: TipoDeAgente | null): number {
@@ -77,14 +78,14 @@ export function PasoNegocio({
   const tipo = TIPOS_DE_AGENTE.find((t) => t.id === estado.tipo);
   const fraseRecomendada = Boolean(estado.tipo) && estado.descripcion === fraseDelTipo(estado.tipo);
   const nombre = estado.nombreDelAgente.trim();
-  const quien = nombre || "Tu agente";
+  const quien = nombre || texto("Your agent");
 
   const preguntas: PreguntaDeLaLista[] = [
     {
       id: "tipo",
-      titulo: "Selecciona el tipo de agente",
-      ayuda: "Cada tipo ya sabe hacer su trabajo. Solo te preguntamos lo que cambia en tu negocio.",
-      respuesta: tipo?.titulo ?? "Sin elegir",
+      titulo: texto("Select the agent type"),
+      ayuda: texto("Each type already knows how to do its job. We only ask you what's different about your business."),
+      respuesta: tipo?.titulo ?? texto("Not chosen"),
       puedeContinuar: Boolean(tipo),
       contenido: (
         <div className="flex flex-col gap-3">
@@ -97,14 +98,14 @@ export function PasoNegocio({
           />
           <div className="flex flex-col gap-1 text-sm text-text-soft" aria-live="polite">
             {tipoFijo && (
-              <p>Tu agente ya está creado como «{TIPOS_DE_AGENTE.find((t) => t.id === tipoFijo)?.titulo}».</p>
+              <p>{texto("Your agent has already been created as “{titulo}”.", { titulo: TIPOS_DE_AGENTE.find((t) => t.id === tipoFijo)?.titulo })}</p>
             )}
             {estado.tipo === "personal" && (
-              <p>Un asistente personal es solo para ti: atiende únicamente en una conexión restringida.</p>
+              <p>{texto("A personal assistant is just for you: it only serves on a restricted connection.")}</p>
             )}
             {porActivar.length > 0 && (
               <p className="text-body">
-                Al terminar activaremos por ti: <span className="text-headline">{porActivar.map(habilidadLabel).join(", ")}</span>.
+                {tr("When you finish, we'll turn on for you: <0>{porActivar}</0>.", { porActivar: porActivar.map(habilidadLabel).join(", ") }, [(dentro) => <span className="text-headline">{dentro}</span>])}
               </p>
             )}
           </div>
@@ -113,9 +114,9 @@ export function PasoNegocio({
     },
     {
       id: "nombre",
-      titulo: "¿Cómo se llama?",
-      ayuda: "Un nombre de persona hace que la conversación se sienta cercana.",
-      respuesta: nombre || "Sin nombre",
+      titulo: texto("What's its name?"),
+      ayuda: texto("A person's name makes the conversation feel personal."),
+      respuesta: nombre || texto("Unnamed"),
       puedeContinuar: errorDelNombre(estado.nombreDelAgente) === null,
       contenido: (
         <NombreSugerido
@@ -127,12 +128,12 @@ export function PasoNegocio({
     },
     {
       id: "negocio",
-      titulo: tipo?.id === "inmobiliaria" ? "¿Cómo se llama tu inmobiliaria?" : "¿Cómo se llama tu negocio?",
-      ayuda: `${quien} lo dice al presentarse.`,
-      respuesta: estado.negocio.trim() || "Sin nombre",
+      titulo: tipo?.id === "inmobiliaria" ? texto("What's your real estate agency called?") : texto("What's your business called?"),
+      ayuda: texto("{quien} says it when introducing itself.", { quien }),
+      respuesta: estado.negocio.trim() || texto("Unnamed"),
       puedeContinuar: estado.negocio.trim().length > 0,
       contenido: (
-        <Field label="Nombre de tu negocio" htmlFor="onb-negocio" required>
+        <Field label={texto("Your business name")} htmlFor="onb-negocio" required>
           <Input
             id="onb-negocio"
             value={estado.negocio}
@@ -154,8 +155,8 @@ export function PasoNegocio({
     <div className="flex flex-col gap-6">
       <ListaDePreguntas preguntas={delGuion} abierta={Math.min(abierta, delGuion.length)} onAbrir={onAbrir} />
 
-      <OpcionesAvanzadas descripcion={AVANZADAS_DE_LA_BIENVENIDA} abierta={avanzadasAbiertas}>
-        <GrupoDeOpciones titulo="Largo de las respuestas" unica className="grid gap-3 sm:grid-cols-3">
+      <OpcionesAvanzadas descripcion={AVANZADAS_DE_LA_BIENVENIDA()} abierta={avanzadasAbiertas}>
+        <GrupoDeOpciones titulo={texto("Reply length")} unica className="grid gap-3 sm:grid-cols-3">
           {LARGOS.map((l) => (
             <TarjetaElegible
               key={l.id}
@@ -171,8 +172,8 @@ export function PasoNegocio({
         </GrupoDeOpciones>
 
         <GrupoDeOpciones
-          titulo="Tono de voz"
-          ayuda="Es la voz de tu negocio: la usan todos tus agentes. La cambias después en Configuración › Voz del negocio."
+          titulo={texto("Tone of voice")}
+          ayuda={texto("It's your business's voice: all your agents use it. You can change it later in Settings › Business voice.")}
           unica
           className="grid gap-3 sm:grid-cols-2"
         >
@@ -192,7 +193,7 @@ export function PasoNegocio({
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="onb-descripcion" className="flex items-center gap-2 text-sh-label text-headline">
-            Cuéntanos en una frase a qué se dedica
+            {texto("Tell us in one sentence what it does")}
           </label>
           <Textarea
             id="onb-descripcion"
@@ -200,12 +201,12 @@ export function PasoNegocio({
             value={estado.descripcion}
             maxLength={DESCRIPCION_MAX}
             aria-describedby="onb-descripcion-ayuda"
-            placeholder="Ej.: Pan artesanal y tortas por encargo, con domicilios en tu zona"
+            placeholder={texto("E.g.: Artisan bread and custom cakes, with delivery in your area")}
             onChange={(e) => onCambiar({ descripcion: e.target.value })}
           />
           <p id="onb-descripcion-ayuda" className="text-xs text-text-soft">
             {fraseRecomendada
-              ? `Sugerida para tu tipo de negocio; ajústala a lo que vendes, tu zona y tu horario. ${quien} la usa para presentarse.`
+              ? texto("Suggested for your type of business; adjust it to what you sell, your area and your business hours. {quien} uses it to introduce itself.", { quien })
               : `${estado.descripcion.length}/${DESCRIPCION_MAX}. ${quien} la usa para presentarse.`}
           </p>
         </div>
@@ -250,17 +251,17 @@ function SelectorDeTipo({
           <DialogTrigger asChild>
             <Button variant="outline" size="sm">
               <Pencil className="h-4 w-4" aria-hidden />
-              {elegido ? "Cambiar tipo de agente" : "Seleccionar tipo de agente"}
+              {elegido ? texto("Change agent type") : texto("Select agent type")}
             </Button>
           </DialogTrigger>
         )}
       </div>
       <DialogContent
-        title="Selecciona el tipo de agente"
-        description="Cada tipo trae su propio guion. Puedes crear los demás después."
+        title={texto("Select the agent type")}
+        description={texto("Each type comes with its own script. You can create the others later.")}
         className="max-w-2xl"
       >
-        <GrupoDeOpciones titulo="Tipo de agente" tituloOculto unica className="grid gap-3 sm:grid-cols-2">
+        <GrupoDeOpciones titulo={texto("Agent type")} tituloOculto unica className="grid gap-3 sm:grid-cols-2">
           {TIPOS_DE_AGENTE.map((t) => {
             const lista = !disponibles || disponibles.has(t.id);
             const Ico = t.icono;
@@ -271,7 +272,7 @@ function SelectorDeTipo({
                 valor={t.id}
                 elegida={tipo === t.id}
                 deshabilitada={!lista}
-                nota={lista ? undefined : "No está en tu servicio por ahora."}
+                nota={lista ? undefined : texto("It's not part of your service for now.")}
                 onElegir={() => {
                   onTipo(t.id);
                   setAbierto(false);

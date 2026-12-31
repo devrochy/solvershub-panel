@@ -18,6 +18,7 @@ import { ResultadoConPlan } from "@/components/domain/aviso-limite-de-plan";
 import { RegistroPinForm } from "@/components/domain/registro-pin-form";
 
 import { EmbeddedSignup } from "./embedded-signup";
+import { t } from "@/lib/i18n";
 
 type Estado = components["schemas"]["WizardState"];
 type Sesion = components["schemas"]["WizardSessionOut"];
@@ -33,7 +34,7 @@ async function enviar(action: string, payload: Record<string, unknown>) {
   const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
   return res.ok
     ? { ok: true as const, data: json as unknown }
-    : { ok: false as const, error: json.error ?? "No se pudo completar.", code: json.code };
+    : { ok: false as const, error: json.error ?? t("Couldn't complete it."), code: json.code };
 }
 
 /** Alta de WhatsApp (CON-16): con Facebook primero; con tu app de Meta y a mano, plegados debajo. */
@@ -74,14 +75,14 @@ export function WhatsappWizard({ estado, sesion }: { estado: Estado; sesion: Ses
       return;
     }
     const alta = res.data as AltaByok;
-    const destino = alta.environment === "production" ? "de producción" : "de prueba";
+    const destino = alta.environment === "production" ? t("production") : t("test");
     if (alta.needsRegistration) {
       setPorRegistrar(alta);
       setStatus({
-        success: `Conexión ${destino} creada. Falta registrar el número con su PIN.`,
+        success: t("Connection {destino} created. The number still needs to be registered with its PIN.", { destino }),
       });
     } else {
-      setStatus({ success: `Conexión ${destino} creada y conectada.` });
+      setStatus({ success: t("Connection {destino} created and connected.", { destino }) });
     }
     router.refresh();
   }
@@ -97,7 +98,7 @@ export function WhatsappWizard({ estado, sesion }: { estado: Estado; sesion: Ses
         token: String(data.get("token") ?? ""),
         business_id: String(data.get("business_id") ?? ""),
       },
-      "Conexión creada.",
+      t("Connection created."),
     );
   }
 
@@ -106,10 +107,10 @@ export function WhatsappWizard({ estado, sesion }: { estado: Estado; sesion: Ses
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center gap-2">
-            <CardTitle as="h2">Conectar con Facebook</CardTitle>
-            {estado.meta_configured ? <Badge variant="accent">Recomendado</Badge> : <Badge variant="warning">Sin configurar</Badge>}
+            <CardTitle as="h2">{t("Connect with Facebook")}</CardTitle>
+            {estado.meta_configured ? <Badge variant="accent">{t("Recommended")}</Badge> : <Badge variant="warning">{t("Not set up")}</Badge>}
           </div>
-          <p className="text-sm text-body">Inicias sesión con Facebook, eliges tu número y listo. Es la forma más rápida.</p>
+          <p className="text-sm text-body">{t("You sign in with Facebook, choose your number and you're done. It's the fastest way.")}</p>
         </CardHeader>
         <CardContent>
           <EmbeddedSignup estado={estado} inicial={sesion} />
@@ -121,20 +122,20 @@ export function WhatsappWizard({ estado, sesion }: { estado: Estado; sesion: Ses
       <details className="group rounded-lg border border-border-soft bg-surface">
         <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-5 py-3">
           <span className="flex flex-col">
-            <span className="text-sm font-medium text-headline">Con tu propia app de Meta</span>
-            <span className="text-xs text-text-soft">Si ya tienes una app en Meta for Developers y prefieres usarla.</span>
+            <span className="text-sm font-medium text-headline">{t("With your own Meta app")}</span>
+            <span className="text-xs text-text-soft">{t("If you already have an app in Meta for Developers and prefer to use it.")}</span>
           </span>
           <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-text-soft transition-transform group-open:rotate-180" />
         </summary>
         <div className="border-t border-border-soft px-5 py-5">
           <form className="flex flex-col gap-4" onSubmit={(e) => void onByok(e)}>
             <Field
-              label="Número"
+              label={t("Number")}
               htmlFor="byok_environment"
               help={
                 entorno === "production"
-                  ? "Tu número real. La app tiene que estar en modo Live y el token debe ser permanente. Si el número no está registrado, después te pedimos su PIN."
-                  : "El número de prueba que Meta crea en tu app (en «API Setup»). Después puedes pasarla a producción."
+                  ? t("Your real number. The app has to be in Live mode and the token must be permanent. If the number isn't registered, we'll ask you for its PIN later.")
+                  : t("The test number Meta creates in your app (under “API Setup”). You can move it to production later.")
               }
             >
               <Select
@@ -143,49 +144,48 @@ export function WhatsappWizard({ estado, sesion }: { estado: Estado; sesion: Ses
                 value={entorno}
                 onChange={(e) => setEntorno(e.target.value === "production" ? "production" : "sandbox")}
               >
-                <option value="sandbox">El número de prueba de Meta</option>
-                <option value="production">Mi número real</option>
+                <option value="sandbox">{t("Meta's test number")}</option>
+                <option value="production">{t("My real number")}</option>
               </Select>
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Identificador de la app (App ID)" htmlFor="byok_app_id">
+              <Field label={t("App identifier (App ID)")} htmlFor="byok_app_id">
                 <Input id="byok_app_id" name="app_id" required inputMode="numeric" />
               </Field>
-              <Field label="Clave secreta de la app (App Secret)" htmlFor="byok_app_secret">
-                <InputPassword etiqueta="clave secreta" id="byok_app_secret" name="app_secret" required />
+              <Field label={t("App secret key (App Secret)")} htmlFor="byok_app_secret">
+                <InputPassword etiqueta={t("secret key")} id="byok_app_secret" name="app_secret" required />
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Cuenta de WhatsApp Business (WABA ID)" htmlFor="byok_waba_id">
+              <Field label={t("WhatsApp Business account (WABA ID)")} htmlFor="byok_waba_id">
                 <Input id="byok_waba_id" name="waba_id" required inputMode="numeric" />
               </Field>
-              <Field label="Identificador del número (Phone number ID)" htmlFor="byok_phone">
+              <Field label={t("Number identifier (Phone number ID)")} htmlFor="byok_phone">
                 <Input id="byok_phone" name="phone_number_id" required inputMode="numeric" />
               </Field>
             </div>
-            <Field label="Token de acceso" htmlFor="byok_token">
+            <Field label={t("Access token")} htmlFor="byok_token">
               <Textarea id="byok_token" name="access_token" required rows={2} />
             </Field>
             <Field
-              label="Clave de verificación del webhook"
+              label={t("Webhook verify token")}
               htmlFor="byok_verify"
-              help="Opcional: si la dejas vacía, creamos una para esta conexión."
+              help={t("Optional: if you leave it empty, we'll create one for this connection.")}
             >
               <Input id="byok_verify" name="verify_token" />
             </Field>
             <div>
               <Button loading={status.loading === "byok"} type="submit" variant="outline">
-                Conectar con mi app
+                {t("Connect with my app")}
               </Button>
             </div>
           </form>
 
           {porRegistrar && (
             <div className="mt-6 rounded-lg border border-status-warning-border bg-status-warning-bg p-4">
-              <p className="font-medium text-headline">Registra el número con su PIN</p>
+              <p className="font-medium text-headline">{t("Register the number with its PIN")}</p>
               <p className="mb-4 text-sm text-body">
-                Meta todavía no tiene el número registrado: hasta registrarlo no envía ni recibe mensajes.
-                {porRegistrar.registrationError ? ` ${porRegistrar.registrationError}` : ""}
+                {t("Meta doesn't have the number registered yet: until you register it, it won't send or receive messages.{value}", { value: porRegistrar.registrationError ? ` ${porRegistrar.registrationError}` : "" })}
               </p>
               <RegistroPinForm
                 connectionId={porRegistrar.connectionId}
@@ -193,7 +193,7 @@ export function WhatsappWizard({ estado, sesion }: { estado: Estado; sesion: Ses
                 requerido={porRegistrar.environment === "production"}
                 onRegistered={() => {
                   setPorRegistrar(null);
-                  setStatus({ success: "Número registrado: la conexión quedó conectada." });
+                  setStatus({ success: t("Number registered: the connection is now connected.") });
                 }}
               />
             </div>
@@ -204,30 +204,30 @@ export function WhatsappWizard({ estado, sesion }: { estado: Estado; sesion: Ses
       <details className="group rounded-lg border border-border-soft bg-surface">
         <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-5 py-3">
           <span className="flex flex-col">
-            <span className="text-sm font-medium text-headline">Con los datos a mano</span>
-            <span className="text-xs text-text-soft">Por si lo anterior falla: pegas los identificadores y el token.</span>
+            <span className="text-sm font-medium text-headline">{t("With the details at hand")}</span>
+            <span className="text-xs text-text-soft">{t("In case the above fails: you paste the IDs and the token.")}</span>
           </span>
           <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-text-soft transition-transform group-open:rotate-180" />
         </summary>
         <div className="border-t border-border-soft px-5 py-5">
           <form className="flex flex-col gap-4" onSubmit={onManual}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Cuenta de WhatsApp Business (WABA ID)" htmlFor="manual_waba">
+              <Field label={t("WhatsApp Business account (WABA ID)")} htmlFor="manual_waba">
                 <Input id="manual_waba" name="waba_id" required inputMode="numeric" />
               </Field>
-              <Field label="Identificador del número (Phone number ID)" htmlFor="manual_phone">
+              <Field label={t("Number identifier (Phone number ID)")} htmlFor="manual_phone">
                 <Input id="manual_phone" name="phone_number_id" required inputMode="numeric" />
               </Field>
             </div>
-            <Field label="Token de acceso" htmlFor="manual_token">
+            <Field label={t("Access token")} htmlFor="manual_token">
               <Textarea id="manual_token" name="token" required rows={2} />
             </Field>
-            <Field label="Portafolio de Meta (Business ID)" htmlFor="manual_business" help="Opcional.">
+            <Field label={t("Meta portfolio (Business ID)")} htmlFor="manual_business" help={t("Optional.")}>
               <Input id="manual_business" name="business_id" inputMode="numeric" />
             </Field>
             <div>
               <Button loading={status.loading === "manual"} type="submit" variant="outline">
-                Crear la conexión
+                {t("Create the connection")}
               </Button>
             </div>
           </form>

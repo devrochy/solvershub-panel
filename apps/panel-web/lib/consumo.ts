@@ -7,6 +7,7 @@
 import type { PlanResponse } from "@/lib/api/types";
 import { formatCop, formatNumber } from "@/lib/format";
 import { CONCEPTOS_DE_CREDITO, METRICAS_DEL_PLAN } from "@/lib/plan-limite";
+import { joinList, localized, t } from "@/lib/i18n";
 
 export type TonoConsumo = "neutral" | "info" | "success" | "warning" | "danger";
 export type Etiqueta = { label: string; tono: TonoConsumo };
@@ -33,7 +34,7 @@ export function diaCorto(valor: string | Date | null | undefined, ahora: Date = 
   if (!valor) return "";
   const d = new Date(valor);
   if (Number.isNaN(d.getTime())) return "";
-  const base = `${d.getDate()} de ${MESES_CORTOS[d.getMonth()]}`;
+  const base = t("{MESES_CORTOS} {date}", { date: d.getDate(), MESES_CORTOS: MESES_CORTOS[d.getMonth()] });
   return d.getFullYear() === ahora.getFullYear() ? base : `${base} ${d.getFullYear()}`;
 }
 
@@ -63,8 +64,8 @@ export function creditoEnPalabras(credito: Credito | null | undefined, ahora: Da
   if (!credito) return null;
   if (credito.used == null || credito.percent == null) {
     return {
-      titulo: `${entero(credito.limit)} créditos al mes`,
-      detalle: "La medición del consumo llega pronto. 1 crédito = $ 10.",
+      titulo: t("{entero} credits per month", { entero: entero(credito.limit) }),
+      detalle: t("Usage metering is coming soon. 1 credit = $10."),
       porcentaje: 0,
       tono: "neutral",
       aviso: null,
@@ -82,19 +83,19 @@ export function creditoEnPalabras(credito: Credito | null | undefined, ahora: Da
   const quedan = Math.max(0, credit.limit - credit.used);
   const dias = diasHasta(credit.period_end, ahora);
   const porcentaje = Math.min(100, Math.max(0, credit.percent));
-  const plazo = dias === null ? "" : dias === 0 ? " · se renueva hoy" : ` · para ${dias === 1 ? "1 día" : `${dias} días`}`;
-  const detalle = `unos ${formatCop(quedan * PESOS_POR_CREDITO)}${plazo} · usaste ${entero(credit.used)} de ${entero(credit.limit)}`;
-  const renueva = credit.period_end ? ` Se renueva el ${diaCorto(credit.period_end, ahora)}.` : "";
+  const plazo = dias === null ? "" : dias === 0 ? ` · ${t("renews today")}` : (dias === 1 ? ` · ${t("for 1 day")}` : ` · ${t("for {dias} days", { dias })}`);
+  const detalle = t("about {cop}{plazo} · you used {entero} of {entero2}", { cop: formatCop(quedan * PESOS_POR_CREDITO), plazo, entero: entero(credit.used), entero2: entero(credit.limit) });
+  const renueva = credit.period_end ? ` ${t("Renews on {diaCorto}.", { diaCorto: diaCorto(credit.period_end, ahora) })}` : "";
 
   if (credit.percent >= 100) {
     return {
-      titulo: saldo ? "Usaste todo tu saldo de créditos" : "Usaste todo el crédito del mes",
-      detalle: `${entero(credit.used)} de ${entero(credit.limit)} créditos`,
+      titulo: saldo ? t("You used your entire credit balance") : t("You used all of this month's credit"),
+      detalle: t("{entero} of {entero2} credits", { entero: entero(credit.used), entero2: entero(credit.limit) }),
       porcentaje,
       tono: "danger",
       aviso: {
-        titulo: "El crédito se acabó",
-        texto: `Las conversaciones nuevas pasan a una persona de tu equipo; las que estaban en curso siguen con una reserva pequeña. Mejora tu plan para tener más cada mes.${renueva}`,
+        titulo: t("Your credit ran out"),
+        texto: t("New conversations go to a person on your team; ongoing ones continue with a small reserve. Upgrade your plan to get more each month.{renueva}", { renueva }),
         tono: "danger",
       },
     };
@@ -108,16 +109,16 @@ export function creditoEnPalabras(credito: Credito | null | undefined, ahora: Da
     const diasQueAlcanza = Number.isFinite(porDia) && porDia > 0 ? quedan / porDia : null;
     const alcanza = diasQueAlcanza === null || dias === null || diasQueAlcanza >= dias;
     const fecha = diasQueAlcanza === null ? "" : diaCorto(new Date(ahora.getTime() + diasQueAlcanza * 86_400_000), ahora);
-    const hasta = credit.period_end ? `, y se renueva el ${diaCorto(credit.period_end, ahora)}` : "";
+    const hasta = credit.period_end ? `, ${t("and it renews on {diaCorto}", { diaCorto: diaCorto(credit.period_end, ahora) })}` : "";
     aviso = {
-      titulo: `Vas al ${Math.floor(credit.percent)} %${dias !== null ? ` y faltan ${dias === 1 ? "1 día" : `${dias} días`}` : ""}`,
+      titulo: dias !== null ? dias === 1 ? t("You're at {floor}% with 1 day left", { floor: Math.floor(credit.percent) }) : t("You're at {floor}% with {dias} days left", { floor: Math.floor(credit.percent), dias }) : t("You're at {floor}%", { floor: Math.floor(credit.percent) }),
       texto: alcanza
-        ? `A este ritmo te alcanza.${renueva}`
-        : `${conPunto(`A este ritmo alcanza hasta el ${fecha}${hasta}`)} Si se acaba, las conversaciones pasan a tu equipo: conviene mejorar el plan.`,
+        ? `${t("At this pace, it will last.")}${renueva}`
+        : t("{conPunto} If it runs out, conversations go to your team: consider upgrading your plan.", { conPunto: conPunto(`${t("At this pace, it lasts until {fecha}", { fecha })}${hasta}`) }),
       tono: "warning",
     };
   }
-  return { titulo: `Te quedan ${entero(quedan)} créditos`, detalle, porcentaje, tono: credit.percent >= 80 ? "warning" : "info", aviso };
+  return { titulo: t("You have {entero} credits left", { entero: entero(quedan) }), detalle, porcentaje, tono: credit.percent >= 80 ? "warning" : "info", aviso };
 }
 
 type Saldo = NonNullable<Credito["balance"]>;
@@ -141,22 +142,22 @@ export function desgloseDelSaldo(
   ahora: Date = new Date(),
 ): { total: string; partes: ParteDelSaldo[] } | null {
   if (!saldo) return null;
-  const uso = (usado: number, total: number) => `usaste ${entero(usado)} de ${entero(total)}`;
-  const partes: ParteDelSaldo[] = [{ clave: "mes", nombre: "Del mes", uso: uso(saldo.used_month ?? 0, saldo.month), nota: null }];
+  const uso = (usado: number, total: number) => t("you used {entero} of {entero2}", { entero: entero(usado), entero2: entero(total) });
+  const partes: ParteDelSaldo[] = [{ clave: "mes", nombre: t("This month's"), uso: uso(saldo.used_month ?? 0, saldo.month), nota: null }];
   const acumulado = saldo.accumulated ?? 0;
   if (acumulado > 0 || (saldo.used_accumulated ?? 0) > 0) {
     const vence = diaCorto(saldo.accumulated_expires_at, ahora);
-    partes.push({ clave: "acumulado", nombre: "Acumulado", uso: uso(saldo.used_accumulated ?? 0, acumulado), nota: vence ? `vence el ${vence}` : null });
+    partes.push({ clave: "acumulado", nombre: t("Rolled over"), uso: uso(saldo.used_accumulated ?? 0, acumulado), nota: vence ? t("expires on {vence}", { vence }) : null });
   }
   const regalos = saldo.bonuses ?? 0;
   if (regalos > 0 || (saldo.used_bonuses ?? 0) > 0) {
-    partes.push({ clave: "regalos", nombre: "Regalos", uso: uso(saldo.used_bonuses ?? 0, regalos), nota: null });
+    partes.push({ clave: "regalos", nombre: t("Gifts"), uso: uso(saldo.used_bonuses ?? 0, regalos), nota: null });
   }
   const recargas = saldo.top_ups ?? 0;
   if (recargas > 0 || (saldo.used_top_ups ?? 0) > 0) {
-    partes.push({ clave: "recargas", nombre: "Recargas", uso: uso(saldo.used_top_ups ?? 0, recargas), nota: null });
+    partes.push({ clave: "recargas", nombre: t("Top-ups"), uso: uso(saldo.used_top_ups ?? 0, recargas), nota: null });
   }
-  return { total: `Saldo total: ${creditos(saldo.total)} · ${formatCop(Math.round(saldo.total) * PESOS_POR_CREDITO)}`, partes };
+  return { total: t("Total balance: {creditos} · {cop}", { creditos: creditos(saldo.total), cop: formatCop(Math.round(saldo.total) * PESOS_POR_CREDITO) }), partes };
 }
 
 type Recarga = PlanResponse["recargas"][number];
@@ -178,11 +179,11 @@ export function puedeComprarCreditos(me: { role?: string | null; permissions?: R
   return me.role === "master" || me.permissions?.plan === "write";
 }
 
-const ERROR_DE_RECARGA: Record<string, string> = {
-  recarga_no_disponible: "Las recargas son para negocios con un plan pago activo. Elige o paga un plan para poder recargar.",
-  unknown_package: "Ese paquete ya no está disponible. Cierra y vuelve a abrir la lista de paquetes.",
-  checkout_failed: "No pudimos abrir el pago. Intenta de nuevo en unos minutos.",
-};
+const ERROR_DE_RECARGA: Record<string, string> = localized(() => ({
+  recarga_no_disponible: t("Top-ups are for businesses with an active paid plan. Choose or pay for a plan to top up."),
+  unknown_package: t("That package is no longer available. Close and reopen the package list."),
+  checkout_failed: t("We couldn't open the payment. Try again in a few minutes."),
+}));
 
 /**
  * El error al comprar créditos: el de «bajo el mínimo» trae el precio y el mínimo de la pasarela y se
@@ -190,13 +191,13 @@ const ERROR_DE_RECARGA: Record<string, string> = {
  */
 export function errorDeRecarga(code: string | null | undefined, mensaje: string | null | undefined): string {
   if (code === "recarga_bajo_minimo" && mensaje) return mensaje;
-  return (code && ERROR_DE_RECARGA[code]) || "No pudimos abrir el pago de la recarga. Vuelve a intentarlo.";
+  return (code && ERROR_DE_RECARGA[code]) || t("We couldn't open the top-up payment. Try again.");
 }
 
 /** «3.200 créditos»; «1 crédito». */
 export function creditos(n: number): string {
   const redondo = Math.round(n);
-  return `${entero(redondo)} ${redondo === 1 ? "crédito" : "créditos"}`;
+  return redondo === 1 ? t("{entero} credit", { entero: entero(redondo) }) : t("{entero} credits", { entero: entero(redondo) });
 }
 
 /**
@@ -222,12 +223,12 @@ function partes(entradas: { nombre: string; usado: number }[]): Parte[] {
 
 /** En qué se usó el crédito: «Respuestas del asistente · 82 %». */
 export function creditoPorConcepto(credit: Credito | null | undefined): Parte[] {
-  return partes(Object.entries(credit?.by_concept ?? {}).map(([clave, usado]) => ({ nombre: CONCEPTOS_DE_CREDITO[clave] ?? "Otros usos", usado })));
+  return partes(Object.entries(credit?.by_concept ?? {}).map(([clave, usado]) => ({ nombre: CONCEPTOS_DE_CREDITO[clave] ?? t("Other uses"), usado })));
 }
 
 /** El crédito por agente; lo que no es de un agente se llama «Otros». */
 export function creditoPorAgente(credit: Credito | null | undefined): (Parte & { agentId: string | null })[] {
-  const lista = (credit?.by_agent ?? []).map((a) => ({ nombre: a.name ?? "Otros", usado: a.used, agentId: a.agent_id ?? null }));
+  const lista = (credit?.by_agent ?? []).map((a) => ({ nombre: a.name ?? t("Others"), usado: a.used, agentId: a.agent_id ?? null }));
   const total = lista.reduce((s, e) => s + e.usado, 0);
   if (total <= 0) return [];
   return lista
@@ -238,16 +239,16 @@ export function creditoPorAgente(credit: Credito | null | undefined): (Parte & {
 
 
 /** Cómo se llama cada tope, para leerlo como frase («2 de 6 conexiones»). */
-const NOMBRE_DE_TOPE: Record<string, { titulo: string; plural: string; singular: string }> = {
-  agentes: { titulo: "Agentes publicados", plural: "agentes", singular: "agente" },
-  colaboradores: { titulo: "Personas del equipo", plural: "personas", singular: "persona" },
-  clientes: { titulo: "Clientes", plural: "clientes", singular: "cliente" },
-  conexiones: { titulo: "Conexiones de canales", plural: "conexiones", singular: "conexión" },
-  correos: { titulo: "Correos conectados", plural: "correos", singular: "correo" },
+const NOMBRE_DE_TOPE: Record<string, { titulo: string; plural: string; singular: string }> = localized(() => ({
+  agentes: { titulo: t("Published agents"), plural: t("agents"), singular: t("agent") },
+  colaboradores: { titulo: t("Team members"), plural: t("people"), singular: t("person") },
+  clientes: { titulo: t("Customers"), plural: t("customers"), singular: t("customer") },
+  conexiones: { titulo: t("Channel connections"), plural: t("connections"), singular: t("connection") },
+  correos: { titulo: t("Connected email accounts"), plural: t("emails"), singular: t("email") },
   // Topes del pack de conocimiento (ADR-0145): salen en el catálogo, no en el consumo.
-  documentos: { titulo: "Documentos", plural: "documentos", singular: "documento" },
-  conocimiento_mb: { titulo: "Espacio para documentos", plural: "MB para documentos", singular: "MB para documentos" },
-};
+  documentos: { titulo: t("Documents"), plural: t("documents"), singular: t("document") },
+  conocimiento_mb: { titulo: t("Document storage"), plural: t("MB for documents"), singular: t("MB for documents") },
+}));
 
 /** Al llegar a este porcentaje, el tope avisa. */
 export const AVISO_DE_TOPE = 90;
@@ -266,36 +267,36 @@ export type TopeEnPalabras = {
 };
 
 /** Qué no se puede hacer al llegar al tope (CYP-04). */
-const AL_TOPE: Record<string, string> = {
-  agentes: "No puedes publicar otro agente",
-  colaboradores: "No puedes invitar a nadie más",
-  clientes: "No entran clientes nuevos",
-  conexiones: "No puedes agregar otra conexión",
-  correos: "No puedes conectar otro correo",
-};
+const AL_TOPE: Record<string, string> = localized(() => ({
+  agentes: t("You can't publish another agent"),
+  colaboradores: t("You can't invite anyone else"),
+  clientes: t("No new customers can come in"),
+  conexiones: t("You can't add another connection"),
+  correos: t("You can't connect another email"),
+}));
 
 /** Un tope del plan en palabras: cuánto lleva, cuánto queda y qué pasa al llegar (CYP-04). */
 export function topeEnPalabras(uso: Uso): TopeEnPalabras {
   const n = NOMBRE_DE_TOPE[uso.key] ?? { titulo: uso.label, plural: uso.unit, singular: uso.unit };
   if (uso.limit === null) {
-    return { clave: uso.key, titulo: n.titulo, uso: `${entero(uso.used)}, sin límite`, porcentaje: null, nota: "Tu plan no tiene tope.", tono: "neutral", mejorar: false };
+    return { clave: uso.key, titulo: n.titulo, uso: t("{entero}, unlimited", { entero: entero(uso.used) }), porcentaje: null, nota: t("Your plan has no cap."), tono: "neutral", mejorar: false };
   }
   if (uso.limit === 0 && uso.used === 0) {
     // El plan no lo trae (Free no incluye correos): no es un tope lleno, es algo que se gana al mejorar.
-    return { clave: uso.key, titulo: n.titulo, uso: "No incluido", porcentaje: null, nota: `Tu plan no incluye ${n.plural}`, tono: "neutral", mejorar: true };
+    return { clave: uso.key, titulo: n.titulo, uso: t("Not included"), porcentaje: null, nota: t("Your plan doesn't include {plural}", { plural: n.plural }), tono: "neutral", mejorar: true };
   }
   const quedan = Math.max(0, uso.limit - uso.used);
   const porcentaje = uso.percent ?? (uso.limit > 0 ? (uso.used / uso.limit) * 100 : 100);
   const lleno = uso.exceeded || quedan === 0;
   const nota = lleno
-    ? (AL_TOPE[uso.key] ?? "Llegaste al tope de tu plan")
+    ? (AL_TOPE[uso.key] ?? t("You've reached your plan's limit"))
     : uso.key === "colaboradores"
-      ? `Puedes invitar a ${entero(quedan)} más`
-      : `${quedan === 1 ? "Queda" : "Quedan"} ${entero(quedan)} ${quedan === 1 ? n.singular : n.plural}`;
+      ? t("You can invite {entero} more", { entero: entero(quedan) })
+      : (quedan === 1 ? t("{entero} {singular} left", { entero: entero(quedan), singular: quedan === 1 ? n.singular : n.plural }) : t("{entero} {singular} left||quedan", { entero: entero(quedan), singular: quedan === 1 ? n.singular : n.plural }));
   return {
     clave: uso.key,
     titulo: n.titulo,
-    uso: `${entero(uso.used)} de ${entero(uso.limit)}`,
+    uso: t("{entero} of {entero2}", { entero: entero(uso.used), entero2: entero(uso.limit) }),
     porcentaje: Math.min(100, porcentaje),
     nota,
     tono: lleno ? "danger" : porcentaje >= AVISO_DE_TOPE ? "warning" : "info",
@@ -317,21 +318,21 @@ export function topesEnPalabras(usage: readonly Uso[]): TopeEnPalabras[] {
 
 /** Estado del plan en palabras (CYP-01), con el pago pendiente por encima de todo. */
 export function estadoDelPlan(resumen: Resumen | null | undefined, pagoPendiente: boolean): Etiqueta {
-  if (!resumen?.has_plan) return { label: "Sin plan", tono: "neutral" };
-  if (pagoPendiente && resumen.status !== "past_due") return { label: "Pago pendiente", tono: "warning" };
+  if (!resumen?.has_plan) return { label: t("No plan"), tono: "neutral" };
+  if (pagoPendiente && resumen.status !== "past_due") return { label: t("Payment pending"), tono: "warning" };
   switch (resumen.status) {
     case "active":
-      return { label: "Al día", tono: "success" };
+      return { label: t("Up to date"), tono: "success" };
     case "trialing":
-      return { label: "En prueba", tono: "info" };
+      return { label: t("In trial"), tono: "info" };
     case "past_due":
-      return { label: "Pago vencido", tono: "danger" };
+      return { label: t("Payment overdue"), tono: "danger" };
     case "expired":
-      return { label: "Vencido", tono: "danger" };
+      return { label: t("Overdue"), tono: "danger" };
     case "canceled":
-      return { label: "Cancelado", tono: "neutral" };
+      return { label: t("Canceled||cancelado"), tono: "neutral" };
     default:
-      return resumen.operational ? { label: "Activo", tono: "success" } : { label: "Detenido", tono: "danger" };
+      return resumen.operational ? { label: t("Active||activo"), tono: "success" } : { label: t("Stopped"), tono: "danger" };
   }
 }
 
@@ -339,46 +340,46 @@ export function estadoDelPlan(resumen: Resumen | null | undefined, pagoPendiente
 export function limiteEnPalabras(clave: string, valor: number | null): string {
   const n = NOMBRE_DE_TOPE[clave];
   const plural = n?.plural ?? clave.replace(/_/g, " ");
-  if (valor === null) return `${plural.charAt(0).toUpperCase()}${plural.slice(1)} sin límite`;
-  if (valor === 0) return `Sin ${plural}`;
+  if (valor === null) return t("Unlimited {toUpperCase}{plural}", { toUpperCase: plural.charAt(0).toUpperCase(), plural: plural.slice(1) });
+  if (valor === 0) return t("No {plural}", { plural });
   return `${formatNumber(valor)} ${valor === 1 ? (n?.singular ?? plural) : plural}`;
 }
 
 /** El plan que se destaca en el cajón (D-79: Premium es el aspiracional). */
 export const PLAN_MAS_ELEGIDO = "premium";
 
-const CANAL_EN_PALABRAS: Record<string, string> = {
+const CANAL_EN_PALABRAS: Record<string, string> = localized(() => ({
   whatsapp: "WhatsApp",
-  web: "chat web",
+  web: t("web chat"),
   telegram: "Telegram",
   instagram: "Instagram",
   messenger: "Messenger",
-  email: "correo",
-};
+  email: t("email"),
+}));
 
 /** «WhatsApp, chat web y Telegram». */
 function lista(items: string[]): string {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
+  return joinList(items);
 }
 
-const SOPORTE: Record<string, string> = {
-  comunidad: "Soporte en la comunidad",
-  email: "Soporte por correo",
-  prioritario: "Soporte prioritario",
-  dedicado: "Soporte dedicado",
-};
+const SOPORTE: Record<string, string> = localized(() => ({
+  comunidad: t("Community support"),
+  email: t("Email support"),
+  prioritario: t("Priority support"),
+  dedicado: t("Dedicated support"),
+}));
 
-const CAMPANAS: Record<string, string> = {
-  recordatorios: "Recordatorios a tus clientes",
-  completas: "Campañas a tus clientes",
-};
+const CAMPANAS: Record<string, string> = localized(() => ({
+  recordatorios: t("Reminders to your customers"),
+  completas: t("Campaigns to your customers"),
+}));
 
 function historial(dias: unknown): string | null {
-  if (dias === null) return "Historial sin límite";
+  if (dias === null) return t("Unlimited history");
   if (typeof dias !== "number" || dias <= 0) return null;
-  if (dias % 365 === 0) return dias === 365 ? "Historial de 1 año" : `Historial de ${dias / 365} años`;
-  return `Historial de ${formatNumber(dias)} días`;
+  if (dias % 365 === 0) return dias === 365 ? t("1 year of history") : t("{dias} years of history", { dias: dias / 365 });
+  return t("{number} days of history", { number: formatNumber(dias) });
 }
 
 /**
@@ -389,23 +390,23 @@ function beneficio(clave: string, valor: unknown): string | null | undefined {
   switch (clave) {
     case "canales": {
       const canales = Array.isArray(valor) ? valor.map((c) => CANAL_EN_PALABRAS[String(c)] ?? String(c)) : [];
-      return canales.length ? `Atiende por ${lista(canales)}` : null;
+      return canales.length ? t("Replies on {lista}", { lista: lista(canales) }) : null;
     }
     case "nivel_ia":
-      return valor === "avanzado" ? "IA Avanzada para tus agentes" : null;
+      return valor === "avanzado" ? t("Advanced AI for your agents") : null;
     case "byok":
-      return valor === true ? "Conecta tu propia cuenta de IA" : null;
+      return valor === true ? t("Connect your own AI account") : null;
     case "acumulable_meses":
       if (typeof valor !== "number" || valor <= 0) return null;
-      return valor === 1 ? "El crédito que no uses pasa al mes siguiente" : `El crédito que no uses se guarda hasta ${valor} meses`;
+      return valor === 1 ? t("Unused credit rolls over to the next month") : t("Unused credit is kept for up to {valor} months", { valor });
     case "descuento_recarga":
       // `null`: el plan no compra recargas; `0`: compra sin descuento («Comprar créditos», HU-BILL-23).
       if (typeof valor !== "number" || valor < 0) return null;
-      return valor === 0 ? "Puedes comprar créditos extra" : `${valor} % de descuento al comprar créditos`;
+      return valor === 0 ? t("You can buy extra credits") : t("{valor}% off when you buy credits", { valor });
     case "marca_propia":
-      return valor === true ? "Tu marca, sin la de SolversHub" : null;
+      return valor === true ? t("Your brand, without SolversHub's") : null;
     case "exportar":
-      return valor === true ? "Descarga tu historial en CSV" : null;
+      return valor === true ? t("Download your history as CSV") : null;
     case "historial_dias":
       return historial(valor);
     case "campanas":
@@ -420,12 +421,12 @@ function beneficio(clave: string, valor: unknown): string | null | undefined {
 /** Orden de los beneficios en la tarjeta del plan. */
 const ORDEN_DE_BENEFICIOS = ["canales", "nivel_ia", "acumulable_meses", "descuento_recarga", "marca_propia", "historial_dias", "exportar", "campanas", "byok", "soporte"];
 
-const FUNCION: Record<string, string> = {
-  reportes: "Reportes",
-  multi_negocio: "Varios negocios",
-  api: "Acceso por API",
-  marca_blanca: "Sin la marca SolversHub",
-};
+const FUNCION: Record<string, string> = localized(() => ({
+  reportes: t("Reports"),
+  multi_negocio: t("Multiple businesses"),
+  api: t("API access"),
+  marca_blanca: t("No SolversHub branding"),
+}));
 
 /**
  * Los beneficios de un plan en palabras: los del catálogo v3 con su regla por valor y, para una clave
@@ -447,29 +448,29 @@ export type AccionDePlan = { tipo: "actual" | "mejorar" | "cambiar" | "gratis"; 
 
 /** El botón de cada plan (CYP-05): «Mejorar a Empresa» si cuesta más que el actual, si no «Cambiar a…». */
 export function accionDePlan(plan: Plan, actual: Plan | undefined): AccionDePlan {
-  if (plan.current) return { tipo: "actual", label: "Tu plan actual" };
-  if (plan.is_free) return { tipo: "gratis", label: "Para empezar" };
-  if (!actual || plan.price_cop > actual.price_cop) return { tipo: "mejorar", label: `Mejorar a ${plan.name}` };
-  return { tipo: "cambiar", label: `Cambiar a ${plan.name}` };
+  if (plan.current) return { tipo: "actual", label: t("Your current plan") };
+  if (plan.is_free) return { tipo: "gratis", label: t("To get started") };
+  if (!actual || plan.price_cop > actual.price_cop) return { tipo: "mejorar", label: t("Upgrade to {name}", { name: plan.name }) };
+  return { tipo: "cambiar", label: t("Switch to {name}", { name: plan.name }) };
 }
 
 /** «Noviembre 2026» a partir de «2026-11» (o de la fecha del pago). */
 export function mesDelPago(pago: Pick<Pago, "periodo" | "created_at">): string {
   const m = pago.periodo ? /^(\d{4})-(\d{2})/.exec(pago.periodo) : null;
   const fecha = m ? new Date(Number(m[1]), Number(m[2]) - 1, 1) : new Date(pago.created_at);
-  if (Number.isNaN(fecha.getTime())) return "Pago";
+  if (Number.isNaN(fecha.getTime())) return t("Payment");
   const mes = MESES[fecha.getMonth()];
   return `${mes.charAt(0).toUpperCase()}${mes.slice(1)} ${fecha.getFullYear()}`;
 }
 
-const CANAL: Record<string, string> = {
-  asistente: "Por el asistente de SolversHub",
-  wompi: "Por el panel",
-  plataforma: "Cobro automático",
-};
+const CANAL: Record<string, string> = localized(() => ({
+  asistente: t("Through the SolversHub assistant"),
+  wompi: t("Through the panel"),
+  plataforma: t("Automatic charge"),
+}));
 
 export function canalDelPago(proveedor: string | null | undefined): string {
-  return (proveedor && CANAL[proveedor]) || "Pago registrado";
+  return (proveedor && CANAL[proveedor]) || t("Payment recorded");
 }
 
 /** Estado de un pago en palabras (CYP-06), con qué hacer si no pasó. */
@@ -478,28 +479,28 @@ export function estadoDelPago(estado: string): Etiqueta & { explicacion?: string
     case "approved":
     case "aprobado":
     case "paid":
-      return { label: "Pagado", tono: "success" };
+      return { label: t("Paid"), tono: "success" };
     case "pending":
     case "pendiente":
-      return { label: "Pendiente", tono: "warning" };
+      return { label: t("Pending"), tono: "warning" };
     case "declined":
     case "rechazado":
-      return { label: "Rechazado", tono: "danger", explicacion: "El banco no lo aprobó." };
+      return { label: t("Rejected||rechazado"), tono: "danger", explicacion: t("The bank didn't approve it.") };
     case "failed":
-      return { label: "No se completó", tono: "danger", explicacion: "El pago no terminó. Puedes intentarlo otra vez." };
+      return { label: t("Not completed"), tono: "danger", explicacion: t("The payment didn't finish. You can try again.") };
     case "anulado":
-      return { label: "Anulado", tono: "neutral", explicacion: "Lo reemplazó un cambio de plan." };
+      return { label: t("Voided"), tono: "neutral", explicacion: t("A plan change replaced it.") };
     default:
-      return { label: "En revisión", tono: "neutral" };
+      return { label: t("In review"), tono: "neutral" };
   }
 }
 
 /** «Noviembre 2026 · Plan Basic» o, si es una recarga, «Noviembre 2026 · Recarga de 5.000 créditos». */
 export function tituloDelPago(pago: Pick<Pago, "periodo" | "created_at" | "plan_id" | "concepto" | "creditos">, planes: readonly Pick<Plan, "id" | "name">[]): string {
   if (pago.concepto === "recarga") {
-    return `${mesDelPago(pago)} · ${pago.creditos != null ? `Recarga de ${creditos(pago.creditos)}` : "Recarga de créditos"}`;
+    return pago.creditos != null ? t("{mesDelPago} · Top-up of {creditos}", { mesDelPago: mesDelPago(pago), creditos: creditos(pago.creditos) }) : t("{mesDelPago} · Credit top-up", { mesDelPago: mesDelPago(pago) });
   }
-  return `${mesDelPago(pago)} · Plan ${nombreDelPlan(pago.plan_id, planes)}`;
+  return t("{mesDelPago} · {nombreDelPlan} plan", { mesDelPago: mesDelPago(pago), nombreDelPlan: nombreDelPlan(pago.plan_id, planes) });
 }
 
 /** Nombre del plan de un pago a partir de su id: «Pro» en vez de «pro». */
@@ -510,5 +511,5 @@ export function nombreDelPlan(planId: string | null | undefined, planes: readonl
 
 /** «$ 129.000 al mes» (los planes de pago); «Sin costo» los demás (el plan ya se suele llamar «Gratis»). */
 export function precioDelPlan(plan: Pick<Plan, "is_free" | "price_cop">): string {
-  return plan.is_free ? "Sin costo" : `${formatCop(plan.price_cop)} al mes`;
+  return plan.is_free ? t("Free of charge") : t("{cop} per month", { cop: formatCop(plan.price_cop) });
 }

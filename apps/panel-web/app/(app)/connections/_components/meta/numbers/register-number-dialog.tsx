@@ -8,6 +8,7 @@ import { Field } from "@/components/ui/field";
 import { InputPassword } from "@/components/ui/input-password";
 import { parsePin } from "@/lib/meta-pin";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /** Registro de un número en la Cloud API con el PIN de verificación en dos pasos; se abre desde el menú del número. */
 export function RegisterNumberDialog({
@@ -43,8 +44,8 @@ export function RegisterNumberDialog({
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     return {
       ok: res.ok,
-      error: json.error ?? "No se pudo registrar el número.",
-      success: "Número registrado.",
+      error: json.error ?? t("Couldn't register the number."),
+      success: t("Number registered."),
     };
   }
 
@@ -61,16 +62,15 @@ export function RegisterNumberDialog({
 
   return (
     <Dialog open={abierto} onOpenChange={onOpenChange}>
-      <DialogContent title="Registrar número" description={label} className="max-w-md">
+      <DialogContent title={t("Register number")} description={label} className="max-w-md">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <p className="text-sm text-body">
-            Meta pide registrar el número con un PIN de 6 dígitos antes de que tu agente pueda
-            enviar y recibir mensajes con él.
+            {t("Meta requires registering the number with a 6-digit PIN before your agent can send and receive messages with it.")}
           </p>
           <Field
-            label="PIN de verificación en dos pasos"
+            label={t("Two-step verification PIN")}
             htmlFor={`pin-${phoneNumberId}`}
-            help="Si el número ya tiene verificación en dos pasos, escribe ese PIN. Si lo dejas vacío, se usa el PIN guardado o se crea uno nuevo."
+            help={t("If the number already has two-step verification, type that PIN. If you leave it empty, the saved PIN is used or a new one is created.")}
             error={pinError}
           >
             <InputPassword
@@ -87,11 +87,11 @@ export function RegisterNumberDialog({
           <div className="mt-2 flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost">
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="accent" loading={pending}>
-              Registrar número
+              {t("Register number")}
             </Button>
           </div>
         </form>

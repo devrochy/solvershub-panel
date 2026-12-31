@@ -11,6 +11,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { t } from "@/lib/i18n";
 
 /** Alta de plantilla en la WABA (queda pendiente de revisión de Meta). */
 export function NewTemplateDialog({ connectionId }: { connectionId: string }) {
@@ -49,7 +50,7 @@ export function NewTemplateDialog({ connectionId }: { connectionId: string }) {
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     setStatus({ loading: false });
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo crear la plantilla." });
+      setStatus({ error: json.error ?? t("Couldn't create the template.") });
       return;
     }
     setOpen(false);
@@ -61,95 +62,95 @@ export function NewTemplateDialog({ connectionId }: { connectionId: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="accent">
-          <Plus className="h-4 w-4" aria-hidden /> Nueva plantilla
+          <Plus className="h-4 w-4" aria-hidden /> {t("New template")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Nueva plantilla de WhatsApp"
-        description="Meta la revisa antes de que puedas usarla; suele tardar unos minutos. Por ahora el encabezado solo puede ser texto."
+        title={t("New WhatsApp template")}
+        description={t("Meta reviews it before you can use it; it usually takes a few minutes. For now the header can only be text.")}
         className="max-h-[85vh] overflow-y-auto"
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field
-              label="Nombre"
+              label={t("Name")}
               htmlFor="name"
-              help="En minúsculas y con guion bajo: recordatorio_cita"
+              help={t("Lowercase with underscores: appointment_reminder")}
             >
               <Input id="name" name="name" required />
             </Field>
-            <Field label="Idioma" htmlFor="language">
+            <Field label={t("Language")} htmlFor="language">
               <Select id="language" name="language" defaultValue="es">
-                <option value="es">Español</option>
-                <option value="es_MX">Español (México)</option>
-                <option value="es_AR">Español (Argentina)</option>
-                <option value="es_ES">Español (España)</option>
-                <option value="en_US">Inglés (Estados Unidos)</option>
-                <option value="pt_BR">Portugués (Brasil)</option>
+                <option value="es">{t("Spanish")}</option>
+                <option value="es_MX">{t("Spanish (Mexico)")}</option>
+                <option value="es_AR">{t("Spanish (Argentina)")}</option>
+                <option value="es_ES">{t("Spanish (Spain)")}</option>
+                <option value="en_US">{t("English (United States)")}</option>
+                <option value="pt_BR">{t("Portuguese (Brazil)")}</option>
               </Select>
             </Field>
-            <Field label="Categoría" htmlFor="category">
+            <Field label={t("Category")} htmlFor="category">
               <Select id="category" name="category" defaultValue="UTILITY">
-                <option value="UTILITY">Utilidad</option>
+                <option value="UTILITY">{t("Utility")}</option>
                 <option value="MARKETING">Marketing</option>
-                <option value="AUTHENTICATION">Autenticación</option>
+                <option value="AUTHENTICATION">{t("Authentication")}</option>
               </Select>
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Formato del encabezado" htmlFor="header_format">
+            <Field label={t("Header format")} htmlFor="header_format">
               <Select
                 id="header_format"
                 name="header_format"
                 defaultValue="NONE"
               >
-                <option value="NONE">Sin encabezado</option>
-                <option value="TEXT">Texto</option>
+                <option value="NONE">{t("No header")}</option>
+                <option value="TEXT">{t("Text")}</option>
               </Select>
             </Field>
-            <Field label="Texto del encabezado" htmlFor="header_text">
+            <Field label={t("Header text")} htmlFor="header_text">
               <Input id="header_text" name="header_text" />
             </Field>
           </div>
           <Field
-            label="Mensaje"
+            label={t("Message")}
             htmlFor="body_text"
-            help="Escribe {{1}}, {{2}}… donde va un dato del cliente"
+            help={t("Write {{1}}, {{2}}… where customer data goes")}
           >
             <Textarea id="body_text" name="body_text" required rows={4} />
           </Field>
           <Field
-            label="Pie"
+            label={t("Footer||pie")}
             htmlFor="footer_text"
-            help="Una línea corta debajo del mensaje"
+            help={t("A short line below the message")}
           >
             <Input id="footer_text" name="footer_text" />
           </Field>
           <details className="group rounded-md border border-border-soft px-4 py-3">
             <summary className="cursor-pointer text-sm font-medium text-headline">
-              Opciones avanzadas
+              {t("Advanced options")}
             </summary>
             <div className="mt-4 flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
-                  label="Nombres de variables"
+                  label={t("Variable names")}
                   htmlFor="body_param_names"
-                  help="separados por coma"
+                  help={t("comma-separated")}
                 >
                   <Input id="body_param_names" name="body_param_names" />
                 </Field>
                 <Field
-                  label="Ejemplos de variables"
+                  label={t("Variable examples")}
                   htmlFor="body_param_examples"
-                  help="separados por coma"
+                  help={t("comma-separated")}
                 >
                   <Input id="body_param_examples" name="body_param_examples" />
                 </Field>
               </div>
               <Field
-                label="Botones (JSON)"
+                label={t("Buttons (JSON)")}
                 htmlFor="buttons_json"
-                help='Ej.: [{"type":"QUICK_REPLY","text":"Sí"}]'
+                help={t("E.g.: [{\"type\":\"QUICK_REPLY\",\"text\":\"Yes\"}]")}
               >
                 <Textarea id="buttons_json" name="buttons_json" rows={2} />
               </Field>
@@ -163,10 +164,10 @@ export function NewTemplateDialog({ connectionId }: { connectionId: string }) {
               variant="ghost"
               className="ml-auto"
             >
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="accent" loading={status.loading}>
-              Enviar a revisión
+              {t("Submit for review")}
             </Button>
           </div>
         </form>

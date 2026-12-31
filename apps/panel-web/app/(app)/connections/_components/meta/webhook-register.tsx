@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
+import { t } from "@/lib/i18n";
 
 /**
  * Registra (o re-registra) la suscripción de la APP de una conexión (HU-CONN-05). Sin permiso
@@ -25,7 +26,7 @@ export function WebhookRegister({
   if (!canRegister) {
     return (
       <p className="text-xs text-text-soft">
-        {usesPlatformApp ? "SolversHub lo mantiene registrado por ti." : "Solo el propietario del negocio puede registrarlo."}
+        {usesPlatformApp ? t("SolversHub keeps it registered for you.") : t("Only the business owner can register it.")}
       </p>
     );
   }
@@ -39,17 +40,17 @@ export function WebhookRegister({
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo registrar." });
+      setStatus({ error: json.error ?? t("Couldn't register.") });
       return;
     }
-    setStatus({ success: "Webhook registrado en Meta." });
+    setStatus({ success: t("Webhook registered in Meta.") });
     router.refresh();
   }
 
   return (
     <div className="flex flex-col items-start gap-1">
       <Button variant="outline" onClick={() => void register()} loading={status.loading}>
-        Registrar de nuevo en Meta
+        {t("Register in Meta again")}
       </Button>
       <FormFeedback error={status.error} success={status.success} />
     </div>

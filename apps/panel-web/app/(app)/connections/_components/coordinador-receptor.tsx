@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { components } from "@/lib/api/schema";
 import { TEXTO_ATIENDE_COORDINADOR } from "@/lib/conexiones";
+import { t as texto } from "@/lib/i18n";
 
 type Posibles = components["schemas"]["AgentPosibles"];
 
@@ -19,26 +20,25 @@ export function CoordinadorReceptor({ posibles, puedeCrear }: { posibles: Posibl
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle as="h3">{TEXTO_ATIENDE_COORDINADOR}</CardTitle>
+          <CardTitle as="h3">{TEXTO_ATIENDE_COORDINADOR()}</CardTitle>
           {puedeCrear && (
             <Button asChild variant="accent">
-              <Link href="/agents/new">Crear agente especialista</Link>
+              <Link href="/agents/new">{texto("Create specialist agent")}</Link>
             </Button>
           )}
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <p className="text-sm text-body">
-          Mientras no haya un especialista, el Coordinador contesta, pide los datos del cliente y los guarda como lead.
-          Cuando asignes uno, él atiende y el Coordinador sigue de recepción.
+          {texto("While there's no specialist, the Coordinator replies, asks for the customer's details and saves them as a lead. When you assign one, it serves and the Coordinator stays on reception.")}
         </p>
         {habilidad && (
-          <section aria-label="Habilidades del Coordinador" className="flex flex-col gap-2">
-            <h4 className="text-sm font-medium text-headline">Habilidades fijas</h4>
+          <section aria-label={texto("Coordinator skills")} className="flex flex-col gap-2">
+            <h4 className="text-sm font-medium text-headline">{texto("Fixed skills")}</h4>
             <div className="flex flex-col gap-1 rounded-md border border-border-soft p-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-headline">{habilidad.name}</span>
-                <Badge variant="neutral">Fija</Badge>
+                <Badge variant="neutral">{texto("Fixed")}</Badge>
               </div>
               {habilidad.description && <p className="text-xs text-text-soft">{habilidad.description}</p>}
               {habilidad.tools.length > 0 && (

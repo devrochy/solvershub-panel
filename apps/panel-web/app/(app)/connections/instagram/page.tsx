@@ -8,8 +8,11 @@ import type { CuentaDeInstagram, EstadoInstagram } from "@/lib/instagram-alta";
 import { InstagramAlta } from "./_components/instagram-alta";
 import { InstagramCuentas } from "./_components/instagram-cuentas";
 import { InstagramLogin } from "./_components/instagram-login";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Conectar Instagram" };
+export function generateMetadata() {
+  return { title: t("Connect Instagram") };
+}
 
 /**
  * Alta de Instagram (CON-16): las cuentas ya conectadas arriba; para conectar otra, el inicio de
@@ -21,21 +24,21 @@ export default async function ConectarInstagramPage() {
     apiFetch<{ accounts: CuentaDeInstagram[] }>("/admin/meta/instagram/accounts"),
   ]);
   if (!res.ok) {
-    return <ErrorDeCarga titulo="No se pudo preparar la conexión de Instagram" detalle={res.error} />;
+    return <ErrorDeCarga titulo={t("Couldn't prepare the Instagram connection")} detalle={res.error} />;
   }
   const cuentas = cuentasRes.ok ? cuentasRes.data.accounts : [];
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Conectar Instagram"
-        description="Conecta la cuenta profesional de Instagram de tu negocio para que tu agente responda sus mensajes directos."
+        title={t("Connect Instagram")}
+        description={t("Connect your business's professional Instagram account so your agent can reply to its direct messages.")}
       />
 
-      {!cuentasRes.ok && <ErrorDeCarga titulo="No se pudieron cargar tus cuentas de Instagram" detalle={cuentasRes.error} />}
+      {!cuentasRes.ok && <ErrorDeCarga titulo={t("Couldn't load your Instagram accounts")} detalle={cuentasRes.error} />}
       {cuentas.length > 0 && (
         <section aria-labelledby="titulo-cuentas" className="flex flex-col gap-3">
           <h2 id="titulo-cuentas" className="font-display text-sh-block text-headline">
-            Tus cuentas
+            {t("Your accounts")}
           </h2>
           <InstagramCuentas cuentas={cuentas} />
         </section>
@@ -43,7 +46,7 @@ export default async function ConectarInstagramPage() {
 
       <section aria-labelledby="titulo-conectar" className="flex flex-col gap-4">
         <h2 id="titulo-conectar" className="font-display text-sh-block text-headline">
-          {cuentas.length > 0 ? "Conectar otra cuenta" : "Conectar una cuenta"}
+          {cuentas.length > 0 ? t("Connect another account") : t("Connect an account")}
         </h2>
         {res.data.login_available ? (
           <>
@@ -51,8 +54,8 @@ export default async function ConectarInstagramPage() {
             <details className="group rounded-lg border border-border-soft bg-surface">
               <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-5 py-3">
                 <span className="flex flex-col">
-                  <span className="text-sm font-medium text-headline">Con la Página de Facebook vinculada</span>
-                  <span className="text-xs text-text-soft">Si tu cuenta de Instagram está unida a una Página de Facebook.</span>
+                  <span className="text-sm font-medium text-headline">{t("With the linked Facebook Page")}</span>
+                  <span className="text-xs text-text-soft">{t("If your Instagram account is joined to a Facebook Page.")}</span>
                 </span>
                 <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-text-soft transition-transform group-open:rotate-180" />
               </summary>

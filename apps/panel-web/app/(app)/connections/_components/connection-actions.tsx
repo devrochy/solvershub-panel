@@ -17,6 +17,7 @@ import { EliminarCuentaDialog } from "./eliminar-cuenta-dialog";
 import { DesconectarTelegramDialog } from "./telegram/desconectar-telegram-dialog";
 import { DesconectarTwilioDialog } from "./twilio/desconectar-twilio-dialog";
 import { VerCredencialesDialog } from "./ver-credenciales-dialog";
+import { t } from "@/lib/i18n";
 
 /**
  * Menú de acciones de una conexión, en la cabecera de su ficha: ver y editar los datos de una
@@ -74,7 +75,7 @@ export function ConnectionActions({
       | { schema: Record<string, unknown>; values: Record<string, unknown>; configured_secrets: string[]; error?: string }
       | null;
     if (!res.ok || !json?.schema) {
-      toast.error(json?.error ?? "No se pudo cargar la conexión.");
+      toast.error(json?.error ?? t("Couldn't load the connection."));
       setEditOpen(false);
       return;
     }
@@ -95,9 +96,9 @@ export function ConnectionActions({
   async function runAccion(action: "activate" | "deactivate" | "primary") {
     if (action === "deactivate") {
       const aceptado = await confirm({
-        title: "Desactivar conexión",
-        description: "El negocio dejará de usar esta conexión hasta que la vuelvas a activar.",
-        confirmLabel: "Desactivar",
+        title: t("Deactivate connection"),
+        description: t("The business will stop using this connection until you activate it again."),
+        confirmLabel: t("Deactivate||desactivar"),
         destructive: true,
       });
       if (!aceptado) return;
@@ -107,35 +108,35 @@ export function ConnectionActions({
 
   return (
     <>
-      <MenuDeFila etiqueta={`Más acciones de ${label}`}>
+      <MenuDeFila etiqueta={t("More actions for {label}", { label })}>
         {manual && (
           <DropdownMenuItem icon={<Eye />} onSelect={() => setDatosOpen(true)}>
-            Ver datos
+            {t("View details")}
           </DropdownMenuItem>
         )}
         {manual && typeId && (
           <DropdownMenuItem icon={<KeyRound />} onSelect={() => void openEdit()}>
-            Editar datos
+            {t("Edit details")}
           </DropdownMenuItem>
         )}
         {conActivar && (
           <DropdownMenuItem icon={<Power />} disabled={pending} onSelect={() => void runAccion(active ? "deactivate" : "activate")}>
-            {active ? "Desactivar" : "Activar"}
+            {active ? t("Deactivate||desactivar") : t("Activate")}
           </DropdownMenuItem>
         )}
         {kind === "channel_connection" && !primary && (
           <DropdownMenuItem icon={<Star />} disabled={pending} onSelect={() => void runAccion("primary")}>
-            Hacerla la principal
+            {t("Make it the main one")}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={<Trash2 />} tone="danger" disabled={pending} onSelect={() => setDeleteOpen(true)}>
-          {kind === "meta_connection" ? "Eliminar la cuenta" : twilio || telegram ? "Desconectar" : "Eliminar"}
+          {kind === "meta_connection" ? t("Delete account") : twilio || telegram ? t("Disconnect") : t("Delete")}
         </DropdownMenuItem>
       </MenuDeFila>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent title="Editar datos" description={label} className="max-w-xl">
+        <DialogContent title={t("Edit details")} description={label} className="max-w-xl">
           {form ? (
             <JsonSchemaForm
               resourcePath="/api/connections/manual"
@@ -144,14 +145,14 @@ export function ConnectionActions({
               schema={form.schema}
               initialValues={form.values}
               configuredSecrets={form.configured_secrets}
-              submitLabel="Guardar cambios"
+              submitLabel={t("Save changes")}
               onSaved={() => {
                 setEditOpen(false);
                 router.refresh();
               }}
             />
           ) : (
-            <div role="status" aria-busy="true" aria-label="Cargando los datos de la conexión" className="flex flex-col gap-4">
+            <div role="status" aria-busy="true" aria-label={t("Loading the connection details")} className="flex flex-col gap-4">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="flex flex-col gap-1.5">
                   <Skeleton className="h-4 w-1/3" />

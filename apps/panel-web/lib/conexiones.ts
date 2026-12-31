@@ -1,5 +1,6 @@
 import type { ConnectionsConsole } from "@/lib/api/types";
 import { formatNumber, formatUsd } from "@/lib/format";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Consola de conexiones (HU-AOS-23): reglas puras de presentación. Sin JSX ni fetch.
@@ -19,13 +20,13 @@ export type CampoCredencial = {
   platform?: boolean;
 };
 
-const SALUD: Record<ConexionConsola["health"], { label: string; tono: Tono }> = {
-  ok: { label: "Sana", tono: "success" },
-  degraded: { label: "Degradada", tono: "warning" },
-  error: { label: "Con error", tono: "danger" },
-  paused: { label: "Pausada", tono: "neutral" },
-  pending: { label: "Alta sin terminar", tono: "info" },
-};
+const SALUD: Record<ConexionConsola["health"], { label: string; tono: Tono }> = localized(() => ({
+  ok: { label: t("Healthy"), tono: "success" },
+  degraded: { label: t("Degraded"), tono: "warning" },
+  error: { label: t("With error"), tono: "danger" },
+  paused: { label: t("Paused"), tono: "neutral" },
+  pending: { label: t("Setup unfinished"), tono: "info" },
+}));
 
 export function saludDeConexion(health: ConexionConsola["health"]): { label: string; tono: Tono } {
   return SALUD[health];
@@ -35,11 +36,11 @@ export function saludDeConexion(health: ConexionConsola["health"]): { label: str
 export function versionDeAgente(a: Pick<AgenteConsola, "release_version" | "latest_version">): string {
   if (a.release_version != null) {
     return a.latest_version != null && a.latest_version > a.release_version
-      ? `v${a.release_version} (hay v${a.latest_version})`
+      ? t("v{release_version} (v{latest_version} available)", { release_version: a.release_version, latest_version: a.latest_version })
       : `v${a.release_version}`;
   }
-  if (a.latest_version != null) return `v${a.latest_version} en la próxima versión`;
-  return "sin versión publicada";
+  if (a.latest_version != null) return t("v{latest_version} in the next version", { latest_version: a.latest_version });
+  return t("no published version");
 }
 
 /** Conversacionales (llevan Coordinador y agentes) e integraciones (de todo el negocio). */
@@ -55,7 +56,7 @@ export function separarConexiones(items: ConexionConsola[]): {
 
 /** Alcance de la pausa, junto al botón y en la confirmación (lo pidió el dueño tras confundirse en test). */
 export const TEXTO_ALCANCE_PAUSA =
-  "Pausa solo este canal; los demás canales del negocio siguen atendiendo.";
+  () => t("Pauses only this channel; the business's other channels keep replying.");
 
 /** ¿Es el chat web? Su pausa es el mismo interruptor que Configuración → Chat web. */
 export function esChatWeb(c: Pick<ConexionConsola, "type_id">): boolean {
@@ -65,12 +66,12 @@ export function esChatWeb(c: Pick<ConexionConsola, "type_id">): boolean {
 /** Texto de la confirmación de pausa: en Meta alcanza a todos los números de la cuenta. */
 export function textoConfirmarPausa(c: Pick<ConexionConsola, "pause_scope" | "label" | "type_id">): string {
   if (c.pause_scope === "meta_account") {
-    return `Se pausa la cuenta de Meta de «${c.label}»: alcanza a todos los números de esa cuenta. Lo que entre se guarda sin respuesta hasta que la reactives. ${TEXTO_ALCANCE_PAUSA}`;
+    return t("The Meta account of “{label}” will be paused: it affects every number in that account. Incoming messages are saved without a reply until you resume it. {TEXTO_ALCANCE_PAUSA}", { label: c.label, TEXTO_ALCANCE_PAUSA: TEXTO_ALCANCE_PAUSA() });
   }
   if (esChatWeb(c)) {
-    return `El chat web deja de responder: quien abra el chat verá que está en pausa y no podrá escribir hasta que lo reanudes. Es el mismo interruptor de Configuración → Chat web. ${TEXTO_ALCANCE_PAUSA}`;
+    return t("Web chat stops replying: whoever opens the chat will see it's paused and can't type until you resume it. It's the same switch as in Settings → Web chat. {TEXTO_ALCANCE_PAUSA}", { TEXTO_ALCANCE_PAUSA: TEXTO_ALCANCE_PAUSA() });
   }
-  return `La conexión «${c.label}» deja de responder: lo que entre se guarda sin respuesta y no sale nada por ella hasta que la reactives. ${TEXTO_ALCANCE_PAUSA}`;
+  return t("The connection “{label}” stops replying: incoming messages are saved without a reply and nothing goes out through it until you resume it. {TEXTO_ALCANCE_PAUSA}", { label: c.label, TEXTO_ALCANCE_PAUSA: TEXTO_ALCANCE_PAUSA() });
 }
 
 /**
@@ -136,30 +137,30 @@ export function destinoDeAlta(type: {
 
 /** Lo que atendió en 7 días, en palabras del negocio: «9 conversaciones · 42 respuestas». */
 export function actividadDeLaSemana(u: ConexionConsola["usage_7d"]): string {
-  if (u.turns === 0 && u.conversations === 0) return "Sin actividad";
-  const conversaciones = u.conversations === 1 ? "1 conversación" : `${formatNumber(u.conversations)} conversaciones`;
-  const respuestas = u.turns === 1 ? "1 respuesta" : `${formatNumber(u.turns)} respuestas`;
+  if (u.turns === 0 && u.conversations === 0) return t("No activity||actividad");
+  const conversaciones = u.conversations === 1 ? t("1 conversation") : t("{number} conversations", { number: formatNumber(u.conversations) });
+  const respuestas = u.turns === 1 ? t("1 reply") : t("{number} replies", { number: formatNumber(u.turns) });
   return `${conversaciones} · ${respuestas}`;
 }
 
 /** Lo que atiende una conexión sin especialistas (HU-AOS-95, D-78): el Coordinador recibe y capta leads. */
-export const TEXTO_ATIENDE_COORDINADOR = "Atendiendo con el Coordinador (recepción y captura de leads)";
+export const TEXTO_ATIENDE_COORDINADOR = () => t("Replying with the Coordinator (reception and lead capture)");
 
 /** Quién atiende: el principal primero; sin especialistas, el Coordinador; las integraciones no llevan agentes. */
 export function agentesDeLaConexion(c: Pick<ConexionConsola, "agents" | "conversational"> & { coordinator?: ConexionConsola["coordinator"] }): string {
   if (!c.conversational) return "—";
   const habilitados = c.agents.filter((a) => a.enabled);
-  if (habilitados.length === 0) return c.coordinator?.enabled ? "Coordinador (recepción y leads)" : "Sin agentes";
+  if (habilitados.length === 0) return c.coordinator?.enabled ? t("Coordinator (reception and leads)") : t("No agents");
   return [...habilitados].sort((a, b) => Number(b.is_default) - Number(a.is_default)).map((a) => a.name).join(", ");
 }
 
 export function resumenConsumo(u: ConexionConsola["usage_7d"]): string {
   const partes = [
-    `${formatNumber(u.turns)} turnos`,
-    `${formatNumber(u.conversations)} conversaciones`,
+    t("{number} turns", { number: formatNumber(u.turns) }),
+    t("{number} conversations", { number: formatNumber(u.conversations) }),
     `${formatNumber(u.input_tokens + u.output_tokens)} tokens`,
   ];
   // Costo de proveedor (IA): `formatUsd`, no el dinero del negocio.
-  if (u.cost_usd != null) partes.push(`${formatUsd(u.cost_usd, 2)} de IA`);
+  if (u.cost_usd != null) partes.push(t("{usd} in AI", { usd: formatUsd(u.cost_usd, 2) }));
   return partes.join(" · ");
 }

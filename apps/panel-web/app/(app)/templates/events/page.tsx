@@ -6,8 +6,11 @@ import type { MessageTemplatesSettings } from "@/lib/api/types";
 
 import { AvisosSinPlantillaPorConexion } from "../_components/avisos-sin-plantilla";
 import { EventTemplatesEditor } from "./_components/event-templates-editor";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Avisos por evento" };
+export function generateMetadata() {
+  return { title: t("Event notices") };
+}
 
 export default async function PlantillasPorEventoPage() {
   const res = await apiFetch<MessageTemplatesSettings>("/admin/settings/message-templates");
@@ -15,13 +18,13 @@ export default async function PlantillasPorEventoPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Avisos por evento"
-        description="Lo que le llega al cliente cuando pasa algo. Fuera de las 24 horas solo sale con una plantilla aprobada por Meta."
-        breadcrumbs={[{ label: "Mensajes", href: "/messages" }, { label: "Avisos por evento" }]}
+        title={t("Event notices")}
+        description={t("What the customer receives when something happens. Outside the 24-hour window it's only sent with a Meta-approved template.")}
+        breadcrumbs={[{ label: t("Messages"), href: "/messages" }, { label: t("Event notices") }]}
       />
       <MissingTemplatesBanner enLaPagina="eventos" />
       <AvisosSinPlantillaPorConexion enlace />
-      {res.ok ? <EventTemplatesEditor initial={res.data} /> : <ErrorDeCarga titulo="No pudimos cargar los avisos" detalle={res.error} />}
+      {res.ok ? <EventTemplatesEditor initial={res.data} /> : <ErrorDeCarga titulo={t("We couldn't load the notices")} detalle={res.error} />}
     </div>
   );
 }

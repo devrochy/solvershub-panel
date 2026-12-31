@@ -73,7 +73,7 @@ describe("VistaPreviaWhatsApp", () => {
     const telefono = screen.getByRole("region", { name: "Vista previa en WhatsApp" });
     expect(within(telefono).getByText(/te ayudo con eso: agendar citas/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Alternar" }));
-    expect(within(telefono).getByText(RESPUESTA_SIN_HABILIDAD)).toBeTruthy();
+    expect(within(telefono).getByText(RESPUESTA_SIN_HABILIDAD())).toBeTruthy();
     expect(screen.getByText("Así respondería · vista previa, no envía mensajes")).toBeTruthy();
   });
 

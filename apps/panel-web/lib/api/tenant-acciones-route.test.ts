@@ -73,7 +73,7 @@ describe("BFF de acciones de un negocio (master)", () => {
     );
     const res = await POST(...pedido(TENANT, { action: "purge", confirm_phrase: "ELIMINAR demo" }));
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: MENSAJE_NO_SUSPENDIDO, code: "tenant_not_suspended" });
+    expect(await res.json()).toEqual({ error: MENSAJE_NO_SUSPENDIDO(), code: "tenant_not_suspended" });
   });
 
   it("deja pasar el mensaje del core en los demás errores", async () => {

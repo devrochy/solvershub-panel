@@ -27,6 +27,7 @@ import {
 import { useFormato } from "@/components/shell/formato";
 import { useAction } from "@/lib/use-action";
 import { mensajeDeError } from "@/lib/versiones";
+import { t } from "@/lib/i18n";
 
 type Respuesta = { error?: string; code?: string };
 
@@ -69,35 +70,33 @@ export function PruebaConUnaParte({
 
   const publicar = async () => {
     const ok = await confirm({
-      title: `¿Publicar la versión ${numero} para todos?`,
+      title: t("Publish version {numero} for everyone?", { numero }),
       description:
-        `Las conversaciones nuevas usarán la versión ${numero}. Las que están en curso siguen con la versión ` +
-        "que tenían hasta que terminen. Si algo sale mal, puedes volver a la anterior con un clic.",
-      confirmLabel: `Publicar la versión ${numero}`,
+        t("New conversations will use version {numero}. Ongoing ones keep the version they had until they end. If something goes wrong, you can go back to the previous one with one click.", { numero }),
+      confirmLabel: t("Publish version {numero}", { numero }),
       destructive: false,
     });
     if (!ok) return;
     await run(async () => {
       const r = await enviar(`${base}/publicar`, "POST");
       return r.ok
-        ? { ok: true, success: `La versión ${numero} quedó publicada para todos.` }
+        ? { ok: true, success: t("Version {numero} is published for everyone.", { numero }) }
         : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
     });
   };
 
   const detener = async () => {
     const ok = await confirm({
-      title: "¿Detener la prueba?",
+      title: t("Stop the test?"),
       description:
-        `Las conversaciones que atendía la versión ${numero} pasan a la actual desde su próximo mensaje. ` +
-        "La versión no se borra: puedes volver a probarla cuando quieras.",
-      confirmLabel: "Detener la prueba",
+        t("Conversations served by version {numero} move to the current one from their next message. The version isn't deleted: you can test it again whenever you like.", { numero }),
+      confirmLabel: t("Stop the test"),
     });
     if (!ok) return;
     await run(async () => {
       const r = await enviar(`${base}/detener`, "POST");
       return r.ok
-        ? { ok: true, success: "La prueba quedó detenida." }
+        ? { ok: true, success: t("The test is stopped.") }
         : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
     });
   };
@@ -110,49 +109,48 @@ export function PruebaConUnaParte({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="prueba-titulo" className="flex flex-wrap items-center gap-2 font-display text-base font-semibold text-headline">
           <FlaskConical aria-hidden className="h-4 w-4 text-status-info-fg" />
-          Versión {numero} en prueba con el {prueba.percent} % de los clientes
+          {t("Version {numero} being tested with {percent}% of customers", { numero, percent: prueba.percent })}
           <Badge variant={TONO_BADGE[estado.tono]}>{estado.titulo}</Badge>
         </h3>
-        <span className="text-xs text-text-soft">Desde {fechaHora(prueba.started_at)}</span>
+        <span className="text-xs text-text-soft">{t("Since {fechaHora}", { fechaHora: fechaHora(prueba.started_at) })}</span>
       </div>
 
       <p className="text-sm text-body">{estado.detalle}</p>
 
       <div className="flex flex-col gap-1.5">
         <Progress
-          label="Muestra de la prueba"
+          label={t("Test sample")}
           value={Math.min(muestra.conversaciones, muestra.umbralConversaciones)}
           max={muestra.umbralConversaciones}
           valueText={muestra.texto}
           size="sm"
         />
         <p className="text-xs text-text-soft">
-          {muestra.texto}
-          {prueba.base_release_number != null && ` · se compara con la versión ${prueba.base_release_number}`}
+          {prueba.base_release_number != null ? t("{texto} · compared with version {base_release_number}", { texto: muestra.texto, base_release_number: prueba.base_release_number }) : muestra.texto}
         </p>
       </div>
 
       <DataTable
-        caption="Comparación entre la versión actual y la versión en prueba"
+        caption={t("Comparison between the current version and the version being tested")}
         columns={[
-          { key: "metrica", header: "Métrica", cell: (f) => <span className="text-body">{f.metrica}</span> },
-          { key: "actual", header: "Actual", align: "right", cell: (f) => <span className="whitespace-nowrap tabular-nums text-body">{f.actual}</span> },
-          { key: "nueva", header: "En prueba", align: "right", cell: (f) => <span className="whitespace-nowrap tabular-nums text-body">{f.nueva}</span> },
+          { key: "metrica", header: t("Metric"), cell: (f) => <span className="text-body">{f.metrica}</span> },
+          { key: "actual", header: t("Current||actual"), align: "right", cell: (f) => <span className="whitespace-nowrap tabular-nums text-body">{f.actual}</span> },
+          { key: "nueva", header: t("In trial"), align: "right", cell: (f) => <span className="whitespace-nowrap tabular-nums text-body">{f.nueva}</span> },
           {
             key: "cambio",
-            header: "Cambio",
+            header: t("Change||cambio"),
             align: "right",
             cell: (f) => (
               <span className={f.peor ? "whitespace-nowrap tabular-nums text-status-danger-fg" : "whitespace-nowrap tabular-nums text-text-soft"}>
                 {f.diferencia ?? "—"}
-                {f.diferencia && f.peor && <span className="sr-only"> (peor)</span>}
+                {f.diferencia && f.peor && <span className="sr-only"> {`(${t("worse)")}`}</span>}
               </span>
             ),
           },
         ]}
         rows={filas}
         getRowKey={(f) => f.metrica}
-        emptyTitle="Todavía no hay datos para comparar"
+        emptyTitle={t("No data to compare yet")}
       />
 
       {senal && <p className="text-xs text-text-soft">{senal}</p>}
@@ -165,7 +163,7 @@ export function PruebaConUnaParte({
               className="flex gap-2 rounded-md border border-status-warning-border bg-status-warning-bg px-3 py-2 text-sm text-body"
             >
               <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-fg" />
-              {a} No frena la publicación.
+              {t("{a} It doesn't block publishing.", { a })}
             </li>
           ))}
         </ul>
@@ -181,14 +179,14 @@ export function PruebaConUnaParte({
           <div className="flex flex-wrap items-center gap-2">
             {prueba.puede_publicar && (
               <Button variant="accent" onClick={publicar} disabled={pending}>
-                Publicar para todos
+                {t("Publish for everyone")}
               </Button>
             )}
             <Button variant="outline" onClick={() => setCambiando(true)} disabled={pending}>
-              Cambiar porcentaje
+              {t("Change percentage")}
             </Button>
             <Button variant="ghost" onClick={detener} disabled={pending}>
-              Detener la prueba
+              {t("Stop the test")}
             </Button>
           </div>
         </div>
@@ -198,15 +196,15 @@ export function PruebaConUnaParte({
         key={cambiando ? "abierto" : "cerrado"}
         abierto={cambiando}
         onCerrar={() => setCambiando(false)}
-        titulo="Cambiar el porcentaje de la prueba"
+        titulo={t("Change the test percentage")}
         inicial={prueba.percent}
-        confirmar="Guardar porcentaje"
+        confirmar={t("Save percentage")}
         pending={pending}
         onConfirmar={async (percent) => {
           const ok = await run(async () => {
             const r = await enviar(base, "PATCH", { percent });
             return r.ok
-              ? { ok: true, success: `La prueba ahora atiende el ${percent} % de las conversaciones nuevas.` }
+              ? { ok: true, success: t("The test now serves {percent}% of new conversations.", { percent }) }
               : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
           });
           if (ok) setCambiando(false);
@@ -253,7 +251,7 @@ export function DialogoPorcentaje({
             onConfirmar(percent);
           }}
         >
-          <Field label="Porcentaje de conversaciones nuevas" htmlFor="porcentaje-prueba" help={textoPorcentaje(percent)}>
+          <Field label={t("Percentage of new conversations")} htmlFor="porcentaje-prueba" help={textoPorcentaje(percent)}>
             <InputNumero
               id="porcentaje-prueba"
               value={percent}
@@ -265,7 +263,7 @@ export function DialogoPorcentaje({
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onCerrar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="accent" disabled={pending}>
               {confirmar}

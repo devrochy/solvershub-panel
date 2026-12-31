@@ -10,98 +10,99 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { localized, localizedList, t } from "@/lib/i18n";
 
 type Tipo = "int" | "num" | "bool" | "select";
 type Campo = { name: string; label: string; tipo: Tipo; seccion: string; opciones?: string[]; ayuda?: string; defecto?: number };
 
 /** Espejo de _CONFIG_FIELDS del panel clásico (agrupado para el formulario). */
-const CAMPOS: Campo[] = [
-  { name: "cuotas_minimas_prestamo", label: "Cuotas mínimas del préstamo", tipo: "int", seccion: "Crédito" },
-  { name: "cuotas_atraso_umbral", label: "Umbral de cuotas en atraso", tipo: "int", seccion: "Crédito" },
-  { name: "manejo_cupo_activo", label: "Manejo de cupo activo", tipo: "bool", seccion: "Crédito" },
-  { name: "cupo_default", label: "Cupo por defecto", tipo: "num", seccion: "Crédito" },
-  { name: "recargo_activo", label: "Recargo activo", tipo: "bool", seccion: "Crédito" },
-  { name: "bloquear_cambio_interes", label: "Bloquear cambio de interés", tipo: "bool", seccion: "Crédito" },
+const CAMPOS: Campo[] = localizedList(() => [
+  { name: "cuotas_minimas_prestamo", label: t("Minimum loan installments"), tipo: "int", seccion: t("Loans") },
+  { name: "cuotas_atraso_umbral", label: t("Late installments threshold"), tipo: "int", seccion: t("Loans") },
+  { name: "manejo_cupo_activo", label: t("Credit limit management active"), tipo: "bool", seccion: t("Loans") },
+  { name: "cupo_default", label: t("Default limit"), tipo: "num", seccion: t("Loans") },
+  { name: "recargo_activo", label: t("Surcharge active"), tipo: "bool", seccion: t("Loans") },
+  { name: "bloquear_cambio_interes", label: t("Lock interest changes"), tipo: "bool", seccion: t("Loans") },
   {
     name: "permitir_cambio_fecha_prestamo",
-    label: "Permitir cambio de fecha del préstamo",
+    label: t("Allow changing the loan date"),
     tipo: "bool",
-    seccion: "Crédito",
+    seccion: t("Loans"),
   },
-  { name: "comision_activa", label: "Comisión activa", tipo: "bool", seccion: "Liquidación" },
-  { name: "comision_porcentaje", label: "Comisión %", tipo: "num", seccion: "Liquidación" },
+  { name: "comision_activa", label: t("Commission active"), tipo: "bool", seccion: t("Settlement") },
+  { name: "comision_porcentaje", label: t("Commission %"), tipo: "num", seccion: t("Settlement") },
   {
     name: "periodo_liquidacion",
-    label: "Periodo de liquidación",
+    label: t("Settlement period"),
     tipo: "select",
-    seccion: "Liquidación",
+    seccion: t("Settlement"),
     opciones: ["diario", "semanal", "quincenal", "mensual"],
   },
-  { name: "mostrar_fecha_ultima_liquidada", label: "Mostrar fecha de última liquidación", tipo: "bool", seccion: "Visibilidad APK" },
-  { name: "mostrar_caja", label: "Mostrar caja", tipo: "bool", seccion: "Visibilidad APK" },
-  { name: "mostrar_cobrado_liquidada", label: "Mostrar cobrado liquidado", tipo: "bool", seccion: "Visibilidad APK" },
-  { name: "mostrar_prestamos", label: "Mostrar préstamos", tipo: "bool", seccion: "Visibilidad APK" },
-  { name: "mostrar_cobro_estimado", label: "Mostrar cobro estimado", tipo: "bool", seccion: "Visibilidad APK" },
-  { name: "ocultar_cartera", label: "Ocultar cartera", tipo: "bool", seccion: "Visibilidad APK" },
-  { name: "eliminar_prestamos_apk", label: "APK: eliminar préstamos", tipo: "bool", seccion: "Permisos APK" },
-  { name: "eliminar_pagos_apk", label: "APK: eliminar pagos", tipo: "bool", seccion: "Permisos APK" },
-  { name: "eliminar_abonos_apk", label: "APK: eliminar abonos", tipo: "bool", seccion: "Permisos APK" },
-  { name: "eliminar_gastos_apk", label: "APK: eliminar gastos", tipo: "bool", seccion: "Permisos APK" },
-  { name: "eliminar_inyeccion_apk", label: "APK: eliminar inyecciones", tipo: "bool", seccion: "Permisos APK" },
-  { name: "registrar_inyeccion_apk", label: "APK: registrar inyecciones", tipo: "bool", seccion: "Permisos APK" },
-  { name: "generar_reportes_apk", label: "APK: generar reportes", tipo: "bool", seccion: "Permisos APK" },
-  { name: "reconocimiento_facial_activo", label: "Reconocimiento facial", tipo: "bool", seccion: "Control" },
-  { name: "registro_documento_cliente", label: "Registro de documento del cliente", tipo: "bool", seccion: "Control" },
-  { name: "bloqueo_automatico_clientes", label: "Bloqueo automático de clientes", tipo: "bool", seccion: "Control" },
-  { name: "borrar_clientes_sin_deuda", label: "Borrar clientes sin deuda", tipo: "bool", seccion: "Control" },
+  { name: "mostrar_fecha_ultima_liquidada", label: t("Show last settlement date"), tipo: "bool", seccion: t("APK visibility") },
+  { name: "mostrar_caja", label: t("Show cash register"), tipo: "bool", seccion: t("APK visibility") },
+  { name: "mostrar_cobrado_liquidada", label: t("Show settled collections"), tipo: "bool", seccion: t("APK visibility") },
+  { name: "mostrar_prestamos", label: t("Show loans"), tipo: "bool", seccion: t("APK visibility") },
+  { name: "mostrar_cobro_estimado", label: t("Show estimated collections"), tipo: "bool", seccion: t("APK visibility") },
+  { name: "ocultar_cartera", label: t("Hide portfolio"), tipo: "bool", seccion: t("APK visibility") },
+  { name: "eliminar_prestamos_apk", label: t("APK: delete loans"), tipo: "bool", seccion: t("APK permissions") },
+  { name: "eliminar_pagos_apk", label: t("APK: delete payments"), tipo: "bool", seccion: t("APK permissions") },
+  { name: "eliminar_abonos_apk", label: t("APK: delete partial payments"), tipo: "bool", seccion: t("APK permissions") },
+  { name: "eliminar_gastos_apk", label: t("APK: delete expenses"), tipo: "bool", seccion: t("APK permissions") },
+  { name: "eliminar_inyeccion_apk", label: t("APK: delete cash injections"), tipo: "bool", seccion: t("APK permissions") },
+  { name: "registrar_inyeccion_apk", label: t("APK: record cash injections"), tipo: "bool", seccion: t("APK permissions") },
+  { name: "generar_reportes_apk", label: t("APK: generate reports"), tipo: "bool", seccion: t("APK permissions") },
+  { name: "reconocimiento_facial_activo", label: t("Facial recognition"), tipo: "bool", seccion: t("Controls") },
+  { name: "registro_documento_cliente", label: t("Customer ID document capture"), tipo: "bool", seccion: t("Controls") },
+  { name: "bloqueo_automatico_clientes", label: t("Automatic customer blocking"), tipo: "bool", seccion: t("Controls") },
+  { name: "borrar_clientes_sin_deuda", label: t("Delete customers with no debt"), tipo: "bool", seccion: t("Controls") },
   {
     name: "dias_no_laborables",
-    label: "Días no laborables",
+    label: t("Non-working days"),
     tipo: "select",
-    seccion: "Operación y avisos",
+    seccion: t("Operations & notices"),
     opciones: ["solo_domingos", "domingos_y_feriados"],
   },
   {
     name: "dias_anticipacion_notificacion",
-    label: "Días de anticipación de la notificación",
+    label: t("Days of advance notification"),
     tipo: "int",
-    seccion: "Operación y avisos",
+    seccion: t("Operations & notices"),
   },
-  { name: "aviso_dia_cobro", label: "Aviso el día de cobro", tipo: "bool", seccion: "Operación y avisos" },
+  { name: "aviso_dia_cobro", label: t("Notice on collection day"), tipo: "bool", seccion: t("Operations & notices") },
   {
     name: "umbral_mora_notificacion",
-    label: "Umbral de mora para notificar",
+    label: t("Past-due threshold for notifying"),
     tipo: "int",
-    seccion: "Operación y avisos",
+    seccion: t("Operations & notices"),
   },
-  { name: "ruta_habilitada", label: "Ruta habilitada (función)", tipo: "bool", seccion: "Operación y avisos" },
+  { name: "ruta_habilitada", label: t("Route enabled (feature)"), tipo: "bool", seccion: t("Operations & notices") },
   {
     name: "radio_zona_m",
-    label: "Radio de zona de cobro (metros)",
+    label: t("Collection zone radius (meters)"),
     tipo: "int",
-    seccion: "Operación y avisos",
+    seccion: t("Operations & notices"),
     defecto: 150,
-    ayuda: "Si el gestor registra una visita más lejos del cliente, queda marcada y se te avisa. No bloquea el cobro. Entre 20 y 5000.",
+    ayuda: t("If the collector records a visit farther from the customer, it's flagged and you're notified. It doesn't block the collection. Between 20 and 5000."),
   },
-];
+]);
 
-const DESCRIPCION_SECCION: Record<string, string> = {
-  Crédito: "Parámetros con los que el agente ofrece préstamos y cupos.",
-  Liquidación: "Comisión del gestor y cada cuánto se liquida la caja.",
-  "Operación y avisos": "Días no laborables, avisos de cobro y mora, y si la ruta está habilitada.",
-  "Visibilidad APK": "Qué información ve el gestor en la app de campo.",
-  "Permisos APK": "Acciones destructivas habilitadas desde la app de campo.",
-  Control: "Controles automáticos y de identidad de los clientes.",
-};
+const DESCRIPCION_SECCION: Record<string, string> = localized(() => ({
+  [t("Loans")]: t("Settings the agent uses to offer loans and limits."),
+  [t("Settlement")]: t("The collector's commission and how often cash is settled."),
+  [t("Operations & notices")]: t("Non-working days, collection and past-due notices, and whether the route is enabled."),
+  [t("APK visibility")]: t("What information the collector sees in the field app."),
+  [t("APK permissions")]: t("Destructive actions enabled from the field app."),
+  [t("Controls")]: t("Automatic and identity checks for customers."),
+}));
 
-const SECCIONES = [
-  "Crédito",
-  "Liquidación",
-  "Operación y avisos",
-  "Visibilidad APK",
-  "Permisos APK",
-  "Control",
-];
+const SECCIONES = localizedList(() => [
+  t("Loans"),
+  t("Settlement"),
+  t("Operations & notices"),
+  t("APK visibility"),
+  t("APK permissions"),
+  t("Controls"),
+]);
 
 /** Configuración de la cartera (los campos del clásico y el radio de zona). */
 export function PortfolioConfigDialog({
@@ -147,7 +148,7 @@ export function PortfolioConfigDialog({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo guardar la configuración." });
+      setStatus({ error: json.error ?? t("Couldn't save the settings.") });
       return;
     }
     setOpen(false);
@@ -158,8 +159,8 @@ export function PortfolioConfigDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        title="Configuración de la cartera"
-        description="Crédito, liquidación, avisos, visibilidad y permisos de la app de campo."
+        title={t("Portfolio settings")}
+        description={t("Loans, settlement, notices, visibility and field app permissions.")}
         className="max-h-[85vh] overflow-y-auto"
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-5">
@@ -212,7 +213,7 @@ export function PortfolioConfigDialog({
           ))}
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Guardando…" : "Guardar configuración"}
+              {status.loading ? t("Saving…") : t("Save settings")}
             </Button>
             <FormFeedback error={status.error} />
           </div>

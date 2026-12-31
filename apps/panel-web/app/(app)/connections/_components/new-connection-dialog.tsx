@@ -16,6 +16,7 @@ import { destinoDeAlta } from "@/lib/conexiones";
 import { AltaCorreo } from "./correo/alta-correo";
 import { AltaTelegram } from "./telegram/alta-telegram";
 import { AltaTwilio } from "./twilio/alta-twilio";
+import { t as texto } from "@/lib/i18n";
 
 type TypeItem = {
   id: string;
@@ -48,8 +49,8 @@ function agruparPorUso(categorias: Category[]): Category[] {
   const clientes = categorias.filter((c) => PARA_CLIENTES.has(c.category)).flatMap((c) => c.items);
   const trabajo = categorias.filter((c) => !PARA_CLIENTES.has(c.category)).flatMap((c) => c.items);
   return [
-    { category: "clientes", label: "Para hablar con tus clientes", items: clientes },
-    { category: "trabajo", label: "Para que el agente trabaje", items: trabajo },
+    { category: "clientes", label: texto("To talk with your customers"), items: clientes },
+    { category: "trabajo", label: texto("For the agent to work"), items: trabajo },
   ].filter((g) => g.items.length > 0);
 }
 
@@ -71,7 +72,7 @@ export function NewConnectionDialog() {
     const res = await fetch("/api/connections/catalog");
     const json = (await res.json().catch(() => null)) as { categories?: Category[]; error?: string } | null;
     if (!res.ok || !json?.categories) {
-      setError(json?.error ?? "No se pudo cargar el catálogo.");
+      setError(json?.error ?? texto("Couldn't load the catalog."));
       return;
     }
     setCategories(json.categories);
@@ -79,14 +80,14 @@ export function NewConnectionDialog() {
 
   async function openType(type: TypeItem) {
     if (type.setup_kind !== "manual" || !type.has_schema) {
-      setError("Este tipo todavía no se puede conectar desde aquí. Escríbenos y lo conectamos contigo.");
+      setError(texto("This type can't be connected from here yet. Write to us and we'll connect it with you."));
       return;
     }
     setError(null);
     const res = await fetch(`/api/connections/manual/${encodeURIComponent(type.id)}`);
     const json = (await res.json().catch(() => null)) as (ManualForm & { error?: string }) | null;
     if (!res.ok || !json?.type_id) {
-      setError(json?.error ?? "No se pudo cargar el formulario.");
+      setError(json?.error ?? texto("Couldn't load the form."));
       return;
     }
     setLabel(type.label);
@@ -152,30 +153,30 @@ export function NewConnectionDialog() {
   return (
     <Dialog open={open} onOpenChange={toggle}>
       <DialogTrigger asChild>
-        <Button variant="accent">Agregar conexión</Button>
+        <Button variant="accent">{texto("Add connection")}</Button>
       </DialogTrigger>
       <DialogContent
         title={
           form
-            ? `Nueva conexión · ${form.label}`
+            ? texto("New connection · {label}", { label: form.label })
             : twilio
-              ? "Nueva conexión · WhatsApp vía Twilio"
+              ? texto("New connection · WhatsApp via Twilio")
               : telegram
-                ? "Nueva conexión · Telegram"
+                ? texto("New connection · Telegram")
                 : correo
-                  ? "Nueva conexión · Correo"
-                  : "Agregar conexión"
+                  ? texto("New connection · Email")
+                  : texto("Add connection")
         }
         description={
           form
             ? form.description ?? undefined
             : twilio
-              ? "Conecta un número de WhatsApp que ya tienes en tu cuenta de Twilio."
+              ? texto("Connect a WhatsApp number you already have in your Twilio account.")
               : telegram
-                ? "Conecta un bot de Telegram propio: lo creas en @BotFather y pegas su token."
+                ? texto("Connect your own Telegram bot: create it in @BotFather and paste its token.")
                 : correo
-                  ? "Conecta el correo de tu negocio para que tus clientes reciban confirmaciones con tu nombre."
-                  : "¿Por dónde quieres que atienda tu agente?"
+                  ? texto("Connect your business email so your customers get confirmations with your name.")
+                  : texto("Where do you want your agent to serve?")
         }
         className="max-w-2xl"
       >
@@ -188,9 +189,9 @@ export function NewConnectionDialog() {
 
           {!form && !twilio && !telegram && !correo && categories && (
             <Input
-              aria-label="Buscar tipo de conexión"
+              aria-label={texto("Search connection type")}
               className="mb-4"
-              placeholder="Buscar: WhatsApp, correo, agenda…"
+              placeholder={texto("Search: WhatsApp, email, calendar…")}
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
             />
@@ -221,7 +222,7 @@ export function NewConnectionDialog() {
                       {type.available ? (
                         <ChevronRight className="h-4 w-4 shrink-0 text-text-soft" aria-hidden />
                       ) : (
-                        <Badge variant="neutral">Próximamente</Badge>
+                        <Badge variant="neutral">{texto("Coming soon")}</Badge>
                       )}
                     </Button>
                   </li>
@@ -231,13 +232,13 @@ export function NewConnectionDialog() {
           ))}
 
           {!form && !twilio && !telegram && !correo && filtro && categoriasVisibles.length === 0 && (
-            <p className="text-sm text-text-soft">Ningún canal coincide con «{busqueda}».</p>
+            <p className="text-sm text-text-soft">{texto("No channel matches “{busqueda}”.", { busqueda })}</p>
           )}
 
           {form && (
             <div className="flex flex-col gap-4">
               <Button type="button" variant="ghost" onClick={() => setForm(null)} className="self-start">
-                <ChevronLeft className="h-4 w-4" aria-hidden /> Elegir otro tipo
+                <ChevronLeft className="h-4 w-4" aria-hidden /> {texto("Choose another type")}
               </Button>
               <JsonSchemaForm
                 resourcePath="/api/connections/manual"
@@ -246,7 +247,7 @@ export function NewConnectionDialog() {
                 schema={form.schema}
                 initialValues={form.values}
                 configuredSecrets={form.configured_secrets}
-                submitLabel="Guardar conexión"
+                submitLabel={texto("Save connection")}
                 onSaved={() => {
                   setOpen(false);
                   setForm(null);

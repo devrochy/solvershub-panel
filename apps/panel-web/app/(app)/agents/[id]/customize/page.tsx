@@ -11,8 +11,11 @@ import { pasoDesdeParametro } from "@/lib/agentes-editor";
 import { AvisoAlSalir } from "@/lib/cambios-sin-guardar";
 import { cargarOpcionesDelCoordinador } from "@/lib/coordinador-opciones";
 import { cargarEditorDeAgente } from "@/lib/editor-de-agente-datos";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Personalizar agente" };
+export function generateMetadata() {
+  return { title: t("Customize agent") };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,18 +43,18 @@ export default async function PersonalizarAgentePage({
   if (carga.estado === "error") {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Personalizar agente" breadcrumbs={[{ label: "Agentes", href: "/agents" }, { label: "Personalizar" }]} tabs={false} />
-        <ErrorDeCarga titulo="No pudimos abrir Personalizar" detalle={carga.detalle} />
+        <PageHeader title={t("Customize agent")} breadcrumbs={[{ label: t("Agents"), href: "/agents" }, { label: t("Customize") }]} tabs={false} />
+        <ErrorDeCarga titulo={t("We couldn't open Customize")} detalle={carga.detalle} />
       </div>
     );
   }
-  const titulo = creando ? `Nuevo agente: ${carga.nombre}` : `Personalizar ${carga.nombre}`;
+  const titulo = creando ? t("New agent: {nombre}", { nombre: carga.nombre }) : t("Customize {nombre}", { nombre: carga.nombre });
   const migas = creando
-    ? [{ label: "Agentes", href: "/agents" }, { label: "Nuevo agente" }]
-    : [{ label: "Agentes", href: "/agents" }, { label: carga.nombre, href: `/agents/${id}` }, { label: "Personalizar" }];
+    ? [{ label: t("Agents"), href: "/agents" }, { label: t("New agent") }]
+    : [{ label: t("Agents"), href: "/agents" }, { label: carga.nombre, href: `/agents/${id}` }, { label: t("Customize") }];
   const volver = (
     <Button asChild variant="outline">
-      <Link href={`/agents/${id}`}>{creando ? "Terminar después" : `Volver a ${carga.nombre}`}</Link>
+      <Link href={`/agents/${id}`}>{creando ? t("Finish later") : t("Back to {nombre}", { nombre: carga.nombre })}</Link>
     </Button>
   );
   if (carga.estado === "no_especialista" && carga.coordinador) {
@@ -63,7 +66,7 @@ export default async function PersonalizarAgentePage({
         {opciones.estado === "ok" ? (
           <OpcionesDelCoordinador inicial={opciones.opciones} agenteId={id} puedeEditar={opciones.puedeEditar} />
         ) : (
-          <ErrorDeCarga titulo="No pudimos abrir las opciones del Coordinador" detalle={opciones.detalle} />
+          <ErrorDeCarga titulo={t("We couldn't open the Coordinator options")} detalle={opciones.detalle} />
         )}
       </div>
     );
@@ -73,7 +76,7 @@ export default async function PersonalizarAgentePage({
       <div className="flex flex-col gap-6">
         <PageHeader title={titulo} breadcrumbs={migas} tabs={false} actions={volver} />
         <p className="text-sm text-body">
-          Este agente lo administra el sistema (Coordinador o back-office): el editor por pasos es para especialistas.
+          {t("This agent is managed by the system (Coordinator or back office): the step-by-step editor is for specialists.")}
         </p>
       </div>
     );
@@ -98,7 +101,7 @@ export default async function PersonalizarAgentePage({
         {/* AGT-11: una tarea enfocada, sin las pestañas de la sección y con una salida a la ficha. */}
         <PageHeader
           title={titulo}
-          description="Ve a cualquier paso, guarda cuando quieras y publica la versión nueva al final."
+          description={t("Go to any step, save whenever you like, and publish the new version at the end.")}
           breadcrumbs={migas}
           tabs={false}
           actions={volver}

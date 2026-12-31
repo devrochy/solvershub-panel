@@ -1,5 +1,6 @@
 import { scaleBand, scaleLinear, type ScaleBand, type ScaleLinear } from "d3-scale";
 import { area, line } from "d3-shape";
+import { localeTag, localized, t as texto } from "@/lib/i18n";
 
 /**
  * Geometría y formato de los gráficos (HU-DS-06, D-SPEC-29-2). Funciones puras sobre
@@ -206,7 +207,7 @@ export function agruparEnOtros<S extends SerieBase, F extends FilaBase>(
   const quedan = series.slice(0, maximo);
   const resto = series.slice(maximo).map((s) => s.key);
   return {
-    series: [...quedan, { key: CLAVE_OTROS, label: "Otros" }],
+    series: [...quedan, { key: CLAVE_OTROS, label: texto("Others") }],
     datos: datos.map((fila) => {
       const sumandos = resto.map((k) => fila.values[k]).filter(esFinito);
       const values: Record<string, Valor> = {};
@@ -219,8 +220,8 @@ export function agruparEnOtros<S extends SerieBase, F extends FilaBase>(
 
 // ─── Formato (es-CO) ───────────────────────────────────────────────────────────
 
-const numero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
-const numeroCorto = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
+const numero = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 2 }));
+const numeroCorto = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 }));
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 /**
@@ -230,9 +231,9 @@ const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "o
 export function formatoCompacto(v: number): string {
   const a = Math.abs(v);
   if (a < 1_000) return numeroCorto.format(v);
-  if (a < 1_000_000) return `${numeroCorto.format(v / 1_000)} mil`;
+  if (a < 1_000_000) return texto("{v}K", { v: numeroCorto.format(v / 1_000) });
   if (a < 1_000_000_000) return `${numeroCorto.format(v / 1_000_000)} M`;
-  return `${numeroCorto.format(v / 1_000_000_000)} mil M`;
+  return texto("{v}B", { v: numeroCorto.format(v / 1_000_000_000) });
 }
 
 /** Formatos del único eje Y: un nombre conocido o una función propia (que se usa tal cual). */
@@ -265,7 +266,7 @@ export function fechaCorta(x: string): string {
  */
 export function resumenSerie(valores: readonly Valor[], formato: (v: number) => string = formateadorY()): string {
   const finitos = valores.filter(esFinito);
-  if (finitos.length === 0) return "sin datos";
+  if (finitos.length === 0) return texto("no data");
   const [min, max] = extension(finitos);
-  return `de ${formato(finitos[0])} a ${formato(finitos[finitos.length - 1])}, mínimo ${formato(min)} y máximo ${formato(max)}`;
+  return texto("from {formato} to {formato2}, minimum {formato3} and maximum {formato4}", { formato: formato(finitos[0]), formato2: formato(finitos[finitos.length - 1]), formato3: formato(min), formato4: formato(max) });
 }

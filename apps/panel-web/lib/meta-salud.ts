@@ -5,19 +5,20 @@
  * o a una acción de `/api/meta/health/{id}`.
  */
 import type { components } from "@/lib/api/schema";
+import { localized, t } from "@/lib/i18n";
 
 export type HealthCheck = components["schemas"]["HealthCheck"];
 
-const NOMBRES: Record<string, string> = {
-  token_valid: "Permiso de acceso a Meta",
-  app_subscription_active: "La app de Meta recibe los mensajes",
-  own_app_subscribed: "Tu app de Meta recibe los mensajes",
-  webhook_subscribed: "Recibe mensajes de Meta",
-  number_registered: "Número registrado",
-  webhook_override: "Dirección de mensajes del número",
-  templates: "Plantillas aprobadas",
-  billing: "Método de pago en Meta",
-};
+const NOMBRES: Record<string, string> = localized(() => ({
+  token_valid: t("Meta access permission"),
+  app_subscription_active: t("The Meta app receives the messages"),
+  own_app_subscribed: t("Your Meta app receives the messages"),
+  webhook_subscribed: t("Receives messages from Meta"),
+  number_registered: t("Registered number"),
+  webhook_override: t("Number's message address"),
+  templates: t("Approved templates"),
+  billing: t("Payment method on Meta"),
+}));
 
 /** `number_registered:<id>` (con varios números) → "Número registrado (<id>)". */
 export function nombreDelCheck(key: string): string {
@@ -41,17 +42,17 @@ export function anclaFacturacion(connectionId: string): string {
 export function reparacion(action: string | null | undefined, connectionId: string): Reparacion | null {
   switch (action) {
     case "reauthorize":
-      return { tipo: "enlace", href: "/connections/whatsapp", label: "Reconectar" };
+      return { tipo: "enlace", href: "/connections/whatsapp", label: t("Reconnect") };
     case "refresh_token":
-      return { tipo: "accion", accion: "extend_token", label: "Renovar el permiso" };
+      return { tipo: "accion", accion: "extend_token", label: t("Renew the permission") };
     case "subscribe_waba":
-      return { tipo: "accion", accion: "resubscribe", label: "Volver a conectar" };
+      return { tipo: "accion", accion: "resubscribe", label: t("Connect again") };
     case "resubscribe_app":
-      return { tipo: "enlace", href: `#${ANCLA_WEBHOOKS}`, label: "Registrar la recepción" };
+      return { tipo: "enlace", href: `#${ANCLA_WEBHOOKS}`, label: t("Register receiving") };
     case "sync_templates":
-      return { tipo: "enlace", href: `/connections/meta/${connectionId}/templates`, label: "Ver plantillas" };
+      return { tipo: "enlace", href: `/connections/meta/${connectionId}/templates`, label: t("View templates") };
     case "configure_billing":
-      return { tipo: "enlace", href: `#${anclaFacturacion(connectionId)}`, label: "Marcar el pago" };
+      return { tipo: "enlace", href: `#${anclaFacturacion(connectionId)}`, label: t("Mark payment") };
     default:
       return null;
   }

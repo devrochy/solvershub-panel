@@ -15,6 +15,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { VendedorAltas } from "@/lib/api/types";
 import { toast } from "@/lib/toast-store";
+import { localizedList, t as texto } from "@/lib/i18n";
 
 type Estado = { loading?: boolean; error?: string };
 
@@ -27,7 +28,7 @@ async function enviar(vendedor: string, payload: Record<string, unknown>): Promi
   });
   if (res.ok) return null;
   const json = (await res.json().catch(() => ({}))) as { error?: string };
-  return json.error ?? "No se pudo completar la acción.";
+  return json.error ?? texto("Couldn't complete the action.");
 }
 
 /** Interruptor del alta automática: pausar (con motivo) o reanudar. */
@@ -49,16 +50,16 @@ export function Interruptor({ vendedor }: { vendedor: VendedorAltas }) {
     }
     setEstado({});
     setOpen(false);
-    toast.success("Alta automática pausada: las altas nuevas quedan en revisión.");
+    toast.success(texto("Auto sign-up paused: new sign-ups stay in review."));
     router.refresh();
   }
 
   async function reanudar() {
     const ok = await confirm({
-      title: "Reanudar el alta automática",
+      title: texto("Resume auto sign-up"),
       description:
-        "Las altas nuevas vuelven a crear el negocio solas. Las que quedaron en revisión siguen ahí: apruébalas o descártalas una por una.",
-      confirmLabel: "Reanudar",
+        texto("New sign-ups will create the business automatically again. Those left in review are still there: approve or discard them one by one."),
+      confirmLabel: texto("Resume"),
     });
     if (!ok) return;
     const error = await enviar(vendedor.id, { action: "interruptor", pausado: false });
@@ -66,14 +67,14 @@ export function Interruptor({ vendedor }: { vendedor: VendedorAltas }) {
       toast.error(error);
       return;
     }
-    toast.success("Alta automática reanudada.");
+    toast.success(texto("Auto sign-up resumed."));
     router.refresh();
   }
 
   if (pausado) {
     return (
       <Button variant="outline" size="sm" onClick={() => void reanudar()}>
-        Reanudar
+        {texto("Resume")}
       </Button>
     );
   }
@@ -81,21 +82,21 @@ export function Interruptor({ vendedor }: { vendedor: VendedorAltas }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Pausar alta automática
+          {texto("Pause auto sign-up")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Pausar el alta automática"
-        description="Úsalo ante un ataque. Los pedidos siguen entrando, pero cada alta nueva queda en revisión hasta que alguien la apruebe o la descarte."
+        title={texto("Pause auto sign-up||el")}
+        description={texto("Use it during an attack. Orders keep coming in, but every new sign-up stays in review until someone approves or discards it.")}
       >
         <form onSubmit={(e) => void pausar(e)} className="flex flex-col gap-4">
-          <Field label="Motivo" htmlFor={`motivo-${vendedor.id}`} help="Queda en la auditoría.">
+          <Field label={texto("Reason")} htmlFor={`motivo-${vendedor.id}`} help={texto("It's recorded in the audit log.")}>
             <Textarea id={`motivo-${vendedor.id}`} name="motivo" required maxLength={300} rows={3} />
           </Field>
           <FormFeedback error={estado.error} />
           <div className="flex justify-end">
             <Button type="submit" variant="danger" disabled={estado.loading}>
-              Pausar
+              {texto("Pause")}
             </Button>
           </div>
         </form>
@@ -104,11 +105,11 @@ export function Interruptor({ vendedor }: { vendedor: VendedorAltas }) {
   );
 }
 
-const TIPOS = [
-  { id: "terminos", nombre: "Términos y condiciones" },
-  { id: "privacidad", nombre: "Aviso de privacidad" },
-  { id: "dpa", nombre: "Acuerdo de tratamiento de datos (DPA)" },
-] as const;
+const TIPOS = localizedList(() => [
+  { id: "terminos", nombre: texto("Terms and conditions") },
+  { id: "privacidad", nombre: texto("Privacy notice") },
+  { id: "dpa", nombre: texto("Data processing agreement (DPA)") },
+] as const);
 
 /** Publica una versión nueva de un documento legal (no edita las anteriores). */
 export function PublicarDocumento({ vendedor, tipo }: { vendedor: string; tipo?: string }) {
@@ -132,7 +133,7 @@ export function PublicarDocumento({ vendedor, tipo }: { vendedor: string; tipo?:
     }
     setEstado({});
     setOpen(false);
-    toast.success("Versión publicada: rige para las altas que se pidan desde ahora.");
+    toast.success(texto("Version published: it applies to sign-ups requested from now on."));
     router.refresh();
   }
 
@@ -140,15 +141,15 @@ export function PublicarDocumento({ vendedor, tipo }: { vendedor: string; tipo?:
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Publicar versión
+          {texto("Publish version")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Publicar una versión de un documento legal"
-        description="Rige desde ya. Las aceptaciones anteriores conservan la versión que vieron. Conviene un enlace propio de la versión."
+        title={texto("Publish a version of a legal document")}
+        description={texto("Takes effect now. Earlier acceptances keep the version they saw. It's best to use a link specific to the version.")}
       >
         <form onSubmit={(e) => void publicar(e)} className="flex flex-col gap-4">
-          <Field label="Documento" htmlFor={`tipo-${vendedor}`}>
+          <Field label={texto("Document")} htmlFor={`tipo-${vendedor}`}>
             <Select id={`tipo-${vendedor}`} name="tipo" defaultValue={tipo ?? "terminos"}>
               {TIPOS.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -157,7 +158,7 @@ export function PublicarDocumento({ vendedor, tipo }: { vendedor: string; tipo?:
               ))}
             </Select>
           </Field>
-          <Field label="Versión" htmlFor={`version-${vendedor}`} help="Letras, números, punto o guion. Ej.: 2026-10.">
+          <Field label={texto("Version")} htmlFor={`version-${vendedor}`} help={texto("Letters, numbers, period or hyphen. E.g.: 2026-10.")}>
             <Input
               id={`version-${vendedor}`}
               name="version"
@@ -166,13 +167,13 @@ export function PublicarDocumento({ vendedor, tipo }: { vendedor: string; tipo?:
               pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"
             />
           </Field>
-          <Field label="Enlace" htmlFor={`url-${vendedor}`} help="https://… El comprador lo abre desde el chat.">
+          <Field label={texto("Link||enlace")} htmlFor={`url-${vendedor}`} help={texto("https://… The buyer opens it from the chat.")}>
             <Input id={`url-${vendedor}`} name="url" type="url" required maxLength={500} placeholder="https://" />
           </Field>
           <FormFeedback error={estado.error} />
           <div className="flex justify-end">
             <Button type="submit" disabled={estado.loading}>
-              Publicar
+              {texto("Publish")}
             </Button>
           </div>
         </form>
@@ -190,10 +191,10 @@ export function AccionesDeAlta({ vendedor, referencia }: { vendedor: string; ref
 
   async function aprobar() {
     const ok = await confirm({
-      title: `Aprobar el alta ${referencia}`,
+      title: texto("Approve sign-up {referencia}", { referencia }),
       description:
-        "Se crea el negocio sin los controles de riesgo que la frenaron (interruptor, términos, Free repetido, señales). Queda auditado con tu usuario.",
-      confirmLabel: "Aprobar",
+        texto("The business is created without the risk checks that stopped it (kill switch, terms, repeated Free, signals). It's recorded in the audit log under your user."),
+      confirmLabel: texto("Approve"),
     });
     if (!ok) return;
     setEstado({ loading: true });
@@ -203,7 +204,7 @@ export function AccionesDeAlta({ vendedor, referencia }: { vendedor: string; ref
       toast.error(error);
       return;
     }
-    toast.success(`Alta ${referencia} aprobada: el negocio se crea en unos segundos.`);
+    toast.success(texto("Sign-up {referencia} approved: the business will be created in a few seconds.", { referencia }));
     router.refresh();
   }
 
@@ -218,34 +219,34 @@ export function AccionesDeAlta({ vendedor, referencia }: { vendedor: string; ref
     }
     setEstado({});
     setOpen(false);
-    toast.success(`Alta ${referencia} descartada.`);
+    toast.success(texto("Sign-up {referencia} discarded.", { referencia }));
     router.refresh();
   }
 
   return (
     <span className="flex items-center justify-end gap-1">
       <Button size="sm" variant="accent" onClick={() => void aprobar()} disabled={estado.loading}>
-        Aprobar
+        {texto("Approve")}
       </Button>
       {/* PLT-06: descartar es la acción secundaria; va en «Más acciones» y pide el motivo. */}
-      <MenuDeFila etiqueta={`Más acciones del alta ${referencia}`}>
+      <MenuDeFila etiqueta={texto("More actions for sign-up {referencia}", { referencia })}>
         <DropdownMenuItem tone="danger" disabled={estado.loading} onSelect={() => setOpen(true)}>
-          Descartar el alta
+          {texto("Discard sign-up")}
         </DropdownMenuItem>
       </MenuDeFila>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          title={`Descartar el alta ${referencia}`}
-          description="No se crea el negocio y el pago no se cobra de nuevo. Conviene escribirle al cliente: ya recibió el aviso de que el acceso llega a su correo."
+          title={texto("Discard sign-up {referencia}", { referencia })}
+          description={texto("The business isn't created and the payment isn't charged again. It's a good idea to write to the customer: they were already told their access would arrive by email.")}
         >
           <form onSubmit={(e) => void descartar(e)} className="flex flex-col gap-4">
-            <Field label="Motivo" htmlFor={`descartar-${referencia}`} help="Queda en el alta y en la auditoría.">
+            <Field label={texto("Reason")} htmlFor={`descartar-${referencia}`} help={texto("It's recorded on the sign-up and in the audit log.")}>
               <Textarea id={`descartar-${referencia}`} name="motivo" required minLength={3} maxLength={300} rows={3} />
             </Field>
             <FormFeedback error={estado.error} />
             <div className="flex justify-end">
               <Button type="submit" variant="danger" disabled={estado.loading}>
-                Descartar el alta
+                {texto("Discard sign-up")}
               </Button>
             </div>
           </form>

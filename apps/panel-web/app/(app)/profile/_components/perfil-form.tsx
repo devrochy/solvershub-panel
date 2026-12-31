@@ -24,6 +24,7 @@ import {
 import { indicativoNumerico, parsearTelefono } from "@/lib/paises";
 import { rolLabel } from "@/lib/labels";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Perfil propio (ACP-04/05): «Tus datos» con la foto (agregar/quitar), nombre, rol y negocio y los datos
@@ -71,10 +72,10 @@ export function PerfilForm({ me }: { me: Me }) {
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     setGuardando(false);
     if (!res.ok) {
-      setError(json.error ?? "No se pudo guardar el perfil.");
+      setError(json.error ?? t("Couldn't save the profile."));
       return;
     }
-    toast.success("Perfil actualizado.");
+    toast.success(t("Profile updated."));
     router.refresh();
   }
 
@@ -89,12 +90,12 @@ export function PerfilForm({ me }: { me: Me }) {
     setSubiendo(false);
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      toast.error(json.error ?? "No se pudo subir la foto.");
+      toast.error(json.error ?? t("Couldn't upload the photo."));
       return;
     }
     // Se ve al instante (preview) mientras el servidor refresca el resto del panel.
     marcarAvatarSubido(URL.createObjectURL(archivo));
-    toast.success("Foto actualizada.");
+    toast.success(t("Photo updated."));
     router.refresh();
   }
 
@@ -103,22 +104,22 @@ export function PerfilForm({ me }: { me: Me }) {
     const res = await fetch("/api/profile/avatar", { method: "DELETE" });
     setSubiendo(false);
     if (!res.ok) {
-      toast.error("No se pudo quitar la foto.");
+      toast.error(t("Couldn't remove the photo."));
       return;
     }
     marcarAvatarQuitado();
-    toast.success("Foto quitada.");
+    toast.success(t("Photo removed."));
     router.refresh();
   }
 
   async function cambiarPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (nueva.length < 8) {
-      setPassError("La contraseña nueva debe tener al menos 8 caracteres.");
+      setPassError(t("The new password must be at least 8 characters."));
       return;
     }
     if (nueva !== confirmar) {
-      setPassError("Las contraseñas no coinciden.");
+      setPassError(t("The passwords don't match."));
       return;
     }
     setCambiando(true);
@@ -131,10 +132,10 @@ export function PerfilForm({ me }: { me: Me }) {
     setCambiando(false);
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setPassError(json.error ?? "No se pudo cambiar la contraseña.");
+      setPassError(json.error ?? t("Couldn't change the password."));
       return;
     }
-    toast.success("Contraseña cambiada.");
+    toast.success(t("Password changed."));
     setActual("");
     setNueva("");
     setConfirmar("");
@@ -148,9 +149,9 @@ export function PerfilForm({ me }: { me: Me }) {
       <section aria-labelledby="perfil-datos" className="flex flex-col gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 id="perfil-datos" className="font-display text-sh-block text-headline">
-            Tus datos
+            {t("Your details")}
           </h2>
-          <p className="text-sm text-text-soft">Lo que ve tu equipo y tus clientes cuando el agente te pasa una conversación.</p>
+          <p className="text-sm text-text-soft">{t("What your team and your customers see when the agent hands you a conversation.")}</p>
         </div>
         <div className="rounded-xl border border-border-soft bg-surface p-5 sm:p-6">
           <div className="grid gap-6 md:grid-cols-[13rem_1fr]">
@@ -158,7 +159,7 @@ export function PerfilForm({ me }: { me: Me }) {
               <Avatar name={nombreMostrado} src={avatarSrc} size="xl" />
               <div className="flex w-24 items-center justify-center gap-1">
                 <IconAction
-                  label="Cambiar foto"
+                  label={t("Change photo||cambiar-foto")}
                   tone="editar"
                   onClick={() => fotoRef.current?.click()}
                   disabled={subiendo}
@@ -173,7 +174,7 @@ export function PerfilForm({ me }: { me: Me }) {
                   onChange={(e) => void subirFoto(e)}
                 />
                 {(me.avatar_url || preview) && (
-                  <IconAction label="Quitar foto" tone="eliminar" onClick={() => void quitarFoto()} disabled={subiendo}>
+                  <IconAction label={t("Remove photo")} tone="eliminar" onClick={() => void quitarFoto()} disabled={subiendo}>
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </IconAction>
                 )}
@@ -190,20 +191,20 @@ export function PerfilForm({ me }: { me: Me }) {
 
             <form onSubmit={guardar} className="flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-12">
-                <Field className="sm:col-span-7" label="Nombre completo" htmlFor="perfil-nombre">
+                <Field className="sm:col-span-7" label={t("Full name")} htmlFor="perfil-nombre">
                   <Input
                     id="perfil-nombre"
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
-                    placeholder="Nombre y apellido"
+                    placeholder={t("First and last name")}
                     autoComplete="name"
                   />
                 </Field>
                 <Field
                   className="sm:col-span-5"
-                  label="Usuario"
+                  label={t("Username")}
                   htmlFor="perfil-username"
-                  help="Único y sin espacios. Puedes dejarlo vacío."
+                  help={t("Unique and without spaces. You can leave it empty.")}
                   error={error ?? undefined}
                 >
                   <Input
@@ -227,7 +228,7 @@ export function PerfilForm({ me }: { me: Me }) {
 
               <div className="flex justify-end">
                 <Button type="submit" variant="accent" loading={guardando}>
-                  Guardar cambios
+                  {t("Save changes")}
                 </Button>
               </div>
             </form>
@@ -238,56 +239,56 @@ export function PerfilForm({ me }: { me: Me }) {
       <section aria-labelledby="perfil-acceso" className="flex flex-col gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 id="perfil-acceso" className="font-display text-sh-block text-headline">
-            Acceso
+            {t("Access")}
           </h2>
-          <p className="text-sm text-text-soft">Cómo entras al panel y a la app.</p>
+          <p className="text-sm text-text-soft">{t("How you sign in to the panel and the app.")}</p>
         </div>
         <ul className="overflow-hidden rounded-xl border border-border-soft bg-surface">
           <li className="flex flex-wrap items-center justify-between gap-3 border-b border-border-soft px-5 py-4 sm:px-6">
             <div className="flex min-w-0 flex-col">
-              <span className="font-medium text-headline">Correo</span>
+              <span className="font-medium text-headline">{t("Email")}</span>
               <span className="break-all text-sm text-body">{me.email}</span>
-              <span className="text-xs text-text-soft">No se puede cambiar.</span>
+              <span className="text-xs text-text-soft">{t("It can't be changed.")}</span>
             </div>
           </li>
           <li className="flex flex-wrap items-center justify-between gap-3 border-b border-border-soft px-5 py-4 last:border-b-0 sm:px-6">
             <div className="flex min-w-0 flex-col">
-              <span className="font-medium text-headline">Contraseña</span>
-              <span className="text-sm text-text-soft">La que usas para entrar al panel y a la app.</span>
+              <span className="font-medium text-headline">{t("Password")}</span>
+              <span className="text-sm text-text-soft">{t("The one you use to sign in to the panel and the app.")}</span>
             </div>
           <Dialog open={passOpen} onOpenChange={setPassOpen}>
             <DialogTrigger asChild>
               <Button type="button" variant="outline">
                 <KeyRound aria-hidden className="h-4 w-4" />
-                Cambiar contraseña
+                {t("Change password")}
               </Button>
             </DialogTrigger>
             <DialogContent
-              title="Cambiar contraseña"
-              description="Escribe tu contraseña actual y la nueva."
+              title={t("Change password")}
+              description={t("Enter your current password and the new one.")}
               className="max-w-md"
             >
               <form onSubmit={cambiarPassword} noValidate className="flex flex-col gap-4">
-                <Field label="Contraseña actual" htmlFor="perfil-actual" required>
+                <Field label={t("Current password")} htmlFor="perfil-actual" required>
                   <InputPassword
                     id="perfil-actual"
                     value={actual}
                     onChange={(e) => setActual(e.target.value)}
-                    placeholder="Tu contraseña actual"
+                    placeholder={t("Your current password")}
                     autoComplete="current-password"
                   />
                 </Field>
-                <Field label="Contraseña nueva" htmlFor="perfil-nueva" required>
+                <Field label={t("New password")} htmlFor="perfil-nueva" required>
                   <InputPassword
                     id="perfil-nueva"
                     value={nueva}
                     onChange={(e) => setNueva(e.target.value)}
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder={t("At least 8 characters")}
                     autoComplete="new-password"
                   />
                 </Field>
                 <Field
-                  label="Repite la contraseña nueva"
+                  label={t("Repeat the new password")}
                   htmlFor="perfil-confirmar"
                   required
                   error={passError ?? undefined}
@@ -296,18 +297,18 @@ export function PerfilForm({ me }: { me: Me }) {
                     id="perfil-confirmar"
                     value={confirmar}
                     onChange={(e) => setConfirmar(e.target.value)}
-                    placeholder="Repite la contraseña"
+                    placeholder={t("Repeat the password")}
                     autoComplete="new-password"
                   />
                 </Field>
                 <div className="flex justify-end gap-2">
                   <DialogClose asChild>
                     <Button type="button" variant="ghost">
-                      Cancelar
+                      {t("Cancel")}
                     </Button>
                   </DialogClose>
                   <Button type="submit" variant="accent" loading={cambiando} disabled={!actual || !nueva}>
-                    Guardar contraseña
+                    {t("Save password")}
                   </Button>
                 </div>
               </form>
@@ -317,11 +318,11 @@ export function PerfilForm({ me }: { me: Me }) {
           {veEquipos && (
             <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
               <div className="flex min-w-0 flex-col">
-                <span className="font-medium text-headline">Tus equipos</span>
-                <span className="text-sm text-text-soft">Los teléfonos desde los que entras a la app.</span>
+                <span className="font-medium text-headline">{t("Your devices")}</span>
+                <span className="text-sm text-text-soft">{t("The phones you use to sign in to the app.")}</span>
               </div>
               <Link href="/security" className="text-sm font-medium text-link hover:underline">
-                Ver en Seguridad
+                {t("View in Security")}
               </Link>
             </li>
           )}

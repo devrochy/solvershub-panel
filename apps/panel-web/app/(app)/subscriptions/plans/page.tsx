@@ -10,8 +10,11 @@ import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
 import type { Me, MinimoPagoEnLineaOut, PlanOut } from "@/lib/api/types";
 import { PLAN_ESTADO, estadoDelPlan, precioEnPalabras, textoDePrueba } from "@/lib/planes";
 import { puedeAdministrar } from "@/lib/suscripciones-admin";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Planes" };
+export function generateMetadata() {
+  return { title: t("Plans") };
+}
 
 /**
  * Planes (SUS-10): cada fila dice qué incluye, cuánto y cada cuánto; la fila abre su editor
@@ -29,7 +32,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
   const puedeEscribir = me.ok && puedeAdministrar(me.data);
   const minimo = minimoRes.ok ? minimoRes.data : null;
   const header = {
-    title: "Planes",
+    title: t("Plans"),
     helpSection: "subscriptions",
     actions: puedeEscribir ? <PlanDialog minimo={minimo} moneda={moneda} /> : undefined,
   };
@@ -37,7 +40,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
     return (
       <ListPage header={header}>
         <PestanasDePlanes actual="planes" />
-        <ErrorDeCarga titulo="No pudimos cargar los planes" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the plans")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -56,11 +59,11 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
         </div>
       ),
     },
-    { key: "precio", header: "Precio", cell: (p) => <span className="whitespace-nowrap tabular-nums">{precioEnPalabras(p)}</span> },
-    { key: "prueba", header: "Prueba", cell: (p) => textoDePrueba(p) },
+    { key: "precio", header: t("Price"), cell: (p) => <span className="whitespace-nowrap tabular-nums">{precioEnPalabras(p)}</span> },
+    { key: "prueba", header: t("Test"), cell: (p) => textoDePrueba(p) },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (p) => (
         <span className="whitespace-nowrap">
           <StatusBadge value={estadoDelPlan(p)} map={PLAN_ESTADO} />
@@ -71,7 +74,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
       ? [
           {
             key: "acciones",
-            header: <span className="sr-only">Acciones</span>,
+            header: <span className="sr-only">{t("Actions")}</span>,
             align: "right" as const,
             cell: (p: PlanOut) => (
               <div className="relative z-10 flex justify-end">
@@ -87,27 +90,27 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
     <ListPage header={header}>
       <PestanasDePlanes actual="planes" />
       <TablaResponsiva
-        etiqueta="Planes de suscripción"
+        etiqueta={t("Subscription plans")}
         columns={columns}
         rows={planes}
         getRowKey={(p) => p.id}
         getRowHref={puedeEscribir ? editarHref : undefined}
-        getRowLabel={(p) => `Editar ${p.nombre}`}
+        getRowLabel={(p) => t("Edit {nombre}", { nombre: p.nombre })}
         scrollAlAbrir={false}
         filaCelular={(p) => ({
           titulo: p.nombre,
-          detalle: `${precioEnPalabras(p)} · ${p.trial_dias > 0 ? `${textoDePrueba(p)} de prueba` : "sin prueba"}${p.activo ? "" : " · no se ofrece"}`,
+          detalle: p.trial_dias > 0 ? p.activo ? t("{precioEnPalabras} · {textoDePrueba} trial", { precioEnPalabras: precioEnPalabras(p), textoDePrueba: textoDePrueba(p) }) : t("{precioEnPalabras} · {textoDePrueba} trial · not offered", { precioEnPalabras: precioEnPalabras(p), textoDePrueba: textoDePrueba(p) }) : p.activo ? t("{precioEnPalabras} · no trial", { precioEnPalabras: precioEnPalabras(p) }) : t("{precioEnPalabras} · no trial · not offered", { precioEnPalabras: precioEnPalabras(p) }),
           accion: puedeEscribir ? <AccionesDePlan plan={p} /> : undefined,
           href: puedeEscribir ? editarHref(p) : undefined,
         })}
-        emptyTitle="Todavía no tienes planes"
+        emptyTitle={t("You don't have any plans yet")}
         emptyDescription={
           puedeEscribir
-            ? "Crea el primero para que el agente pueda inscribir clientes."
-            : "Quien administra el negocio puede crear el primero."
+            ? t("Create the first one so the agent can sign customers up.")
+            : t("Whoever manages the business can create the first one.")
         }
         emptyAction={puedeEscribir ? <PlanDialog minimo={minimo} moneda={moneda} /> : undefined}
-        caption="Planes de suscripción"
+        caption={t("Subscription plans")}
       />
       {elegido && <EditorDePlan plan={elegido} minimo={minimo} moneda={moneda} />}
     </ListPage>

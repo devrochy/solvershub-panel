@@ -10,6 +10,7 @@ import type { TipoDePago } from "@/lib/tipos-de-pago";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
 import { violacionesGraves } from "@/lib/testing/axe";
+import { conTextos } from "@/lib/testing/textos";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
@@ -107,7 +108,7 @@ const TIPOS = [
 ];
 const CON_WOMPI = [...TIPOS, tipo("t-l1", "pago_en_linea", "Wompi", { is_default: true, config: { cuenta_id: "c1" } })];
 /** El agente ofrece solo contra entrega. */
-const FORMAS = formasDesde(TIPOS, ["t-ce"]);
+const FORMAS = conTextos(() => formasDesde(TIPOS, ["t-ce"]));
 
 const HORARIO_DEL_NEGOCIO: HorarioDelAgente = {
   schedule: null,

@@ -7,8 +7,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api/server";
 import type { ListaDeAgendas, Me } from "@/lib/api/types";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Agenda" };
+export function generateMetadata() {
+  return { title: t("Scheduling") };
+}
 
 /** Agenda de la cuenta de Google (HU-CAL-08): la que el asistente le ofrece al cliente. */
 export default async function AgendaPage({ params }: { params: Promise<{ id: string }> }) {
@@ -24,8 +27,8 @@ export default async function AgendaPage({ params }: { params: Promise<{ id: str
 
   return (
     <SeccionFicha
-      titulo="Agenda"
-      descripcion="El nombre es el que tu agente le dice al cliente. La descripción y los alias le ayudan a recomendar esta agenda según lo que pide."
+      titulo={t("Scheduling")}
+      descripcion={t("The name is what your agent tells the customer. The description and aliases help it recommend this calendar based on what they ask for.")}
     >
       <Card>
         <CardContent className="pt-5">
@@ -34,16 +37,16 @@ export default async function AgendaPage({ params }: { params: Promise<{ id: str
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col gap-1">
-                <p className="font-display text-sh-block text-headline">Esta cuenta aún no tiene agenda</p>
-                <p className="text-sm text-body">Se crea sola al reconectarla.</p>
+                <p className="font-display text-sh-block text-headline">{t("This account doesn't have a calendar yet")}</p>
+                <p className="text-sm text-body">{t("It's created automatically when you reconnect it.")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Button asChild variant="accent">
                   {/* `<a>` y no `<Link>`: el inicio del OAuth no se pre-carga (HU-CAL-07). */}
-                  <a href={`/api/calendar/oauth?connection_id=${id}&next=${encodeURIComponent(`/connections/${id}/schedule`)}`}>Reconectar</a>
+                  <a href={`/api/calendar/oauth?connection_id=${id}&next=${encodeURIComponent(`/connections/${id}/schedule`)}`}>{t("Reconnect")}</a>
                 </Button>
                 <Button asChild variant="ghost">
-                  <Link href="/calendar?ajustes=agendas">Ajustes de la Agenda</Link>
+                  <Link href="/calendar?ajustes=agendas">{t("Schedule settings")}</Link>
                 </Button>
               </div>
             </div>

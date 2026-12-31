@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { components } from "@/lib/api/schema";
 import { useAction } from "@/lib/use-action";
+import { t as texto } from "@/lib/i18n";
 
 type Opciones = components["schemas"]["TestMessageOptions"];
 
@@ -21,7 +22,7 @@ export function MensajePrueba({ connectionId, opciones }: { connectionId: string
   const [toError, setToError] = useState<string>();
 
   if (!opciones.can_send) {
-    return <p className="text-sm text-body">{opciones.blocked_reason ?? "Esta conexión todavía no puede enviar."}</p>;
+    return <p className="text-sm text-body">{opciones.blocked_reason ?? texto("This connection can't send yet.")}</p>;
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,7 +31,7 @@ export function MensajePrueba({ connectionId, opciones }: { connectionId: string
     const to = String(data.get("to") ?? "").trim();
     const digitos = to.replace(/[\s+\-().]/g, "");
     if (!/^[0-9]{8,15}$/.test(digitos)) {
-      setToError("Escribe el número con el indicativo del país, por ejemplo +57 300 123 4567.");
+      setToError(texto("Type the number with the country code, for example +57 300 123 4567."));
       return;
     }
     setToError(undefined);
@@ -44,8 +45,8 @@ export function MensajePrueba({ connectionId, opciones }: { connectionId: string
       const json = (await res.json().catch(() => ({}))) as { error?: string; template?: { name: string } };
       return {
         ok: res.ok,
-        error: json.error ?? "No se pudo enviar la prueba.",
-        success: `Enviamos «${json.template?.name ?? templateName}». Revisa el WhatsApp de ese número.`,
+        error: json.error ?? texto("Couldn't send the test."),
+        success: texto("We sent “{name}”. Check that number's WhatsApp.", { name: json.template?.name ?? templateName }),
       };
     });
   }
@@ -53,7 +54,7 @@ export function MensajePrueba({ connectionId, opciones }: { connectionId: string
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => void onSubmit(e)}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Enviar a" htmlFor="prueba_to" error={toError} help="Un WhatsApp tuyo, con indicativo del país.">
+        <Field label={texto("Send to")} htmlFor="prueba_to" error={toError} help={texto("A WhatsApp number of yours, with country code.")}>
           <Input
             id="prueba_to"
             name="to"
@@ -64,7 +65,7 @@ export function MensajePrueba({ connectionId, opciones }: { connectionId: string
             aria-invalid={toError ? true : undefined}
           />
         </Field>
-        <Field label="Plantilla" htmlFor="prueba_template" help="Aprobadas y sin variables.">
+        <Field label={texto("Template")} htmlFor="prueba_template" help={texto("Approved and without variables.")}>
           <Select id="prueba_template" name="template" defaultValue={`${opciones.templates[0]?.name}|${opciones.templates[0]?.language}`}>
             {opciones.templates.map((t) => (
               <option key={`${t.name}|${t.language}`} value={`${t.name}|${t.language}`}>
@@ -76,7 +77,7 @@ export function MensajePrueba({ connectionId, opciones }: { connectionId: string
       </div>
       <div>
         <Button type="submit" variant="accent" disabled={pending}>
-          {pending ? "Enviando…" : "Enviar mensaje de prueba"}
+          {pending ? texto("Sending…") : texto("Send test message")}
         </Button>
       </div>
     </form>

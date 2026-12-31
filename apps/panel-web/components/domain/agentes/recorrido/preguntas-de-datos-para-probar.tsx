@@ -63,6 +63,7 @@ import {
   type PreguntaDeCarga,
 } from "@/lib/carga-de-prueba";
 import { IR_A_IDENTIDAD, conteoLegible, llamarDatosDePrueba, resumenDelLote } from "@/lib/datos-de-prueba";
+import { joinList, t, tr } from "@/lib/i18n";
 
 /** Lo que se cargó en esta visita: el resumen largo (pregunta abierta) y el corto (respondida). */
 type Hecho = { resumen: string; corto: string };
@@ -80,14 +81,14 @@ const ICONO: Record<MetodoDeCarga, ReactNode> = {
 };
 
 function tituloDelMetodo(m: MetodoDeCarga): string {
-  return { ia: "Generar con IA", csv: "Subir un archivo (CSV)", fotos: "Desde fotos", despues: "Lo hago después" }[m];
+  return { ia: t("Generate with AI"), csv: t("Upload a file (CSV)"), fotos: t("From photos"), despues: t("I'll do it later") }[m];
 }
 
 function ayudaDelMetodo(m: MetodoDeCarga, varios: string): string {
-  if (m === "ia") return `Crea ${varios} de ejemplo según la frase de tu negocio. Solo en pruebas.`;
-  if (m === "csv") return "Tu lista con tus columnas. Reconocemos las conocidas y revisas antes de cargar.";
-  if (m === "fotos") return "Una foto por producto: la IA propone nombre, categoría y precio. Cuesta créditos y te decimos cuántos antes.";
-  return `Tu agente responde sin ${varios} por ahora. Los cargas después desde su ficha.`;
+  if (m === "ia") return t("Creates sample {varios} from your business's description. Testing only.", { varios });
+  if (m === "csv") return t("Your list with your columns. We recognize the familiar ones and you review before loading.");
+  if (m === "fotos") return t("One photo per product: the AI suggests name, category, and price. It costs credits and we tell you how many first.");
+  return t("Your agent replies without {varios} for now. You can load them later from its profile.", { varios });
 }
 
 /**
@@ -206,7 +207,7 @@ export function useDatosParaProbar({
     if (!r.ok) {
       setError(
         r.code === "descripcion_requerida"
-          ? "Falta la frase de tu negocio: escríbela en Configuración › Identidad y vuelve a intentarlo."
+          ? t("Your business's description is missing: write it in Settings › Identity and try again.")
           : r.error,
       );
       return;
@@ -236,7 +237,7 @@ export function useDatosParaProbar({
     }
     if (r.data.columnas_faltantes.length > 0) {
       setError(
-        `No encontramos en tu archivo: ${r.data.columnas_faltantes.join(", ")}. Asígnalas en «Opciones avanzadas» o completa las celdas antes de confirmar.`,
+        t("We didn't find in your file: {columnas_faltantes}. Assign them in “Advanced options” or fill in the cells before confirming.", { columnas_faltantes: r.data.columnas_faltantes.join(", ") }),
       );
     }
     setArchivo({ nombre: elegido.name, leidas: r.data.filas.length, mapeo: r.data, tabla });
@@ -248,7 +249,7 @@ export function useDatosParaProbar({
   async function alElegirFotos(elegidas: File[]) {
     setError(null);
     const todas = [...fotos, ...elegidas].slice(0, MAX_FOTOS);
-    if (fotos.length + elegidas.length > MAX_FOTOS) setError(`Se toman las primeras ${MAX_FOTOS} fotos de esta tanda.`);
+    if (fotos.length + elegidas.length > MAX_FOTOS) setError(t("The first {MAX_FOTOS} photos of this batch are taken.", { MAX_FOTOS }));
     setFotos(todas);
     setCotizacion(null);
     const r = await cotizarFotos(agenteId, todas.length);
@@ -293,12 +294,12 @@ export function useDatosParaProbar({
 
   async function borrar(que: "generado" | "importado") {
     const ok = await confirm({
-      title: que === "generado" ? "¿Borrar lo generado?" : "¿Borrar lo importado?",
+      title: que === "generado" ? t("Delete the generated data?") : t("Delete the imported data?"),
       description:
         que === "generado"
-          ? `Se retiran todos los datos de prueba que se generaron para este agente. Lo que importaste o creaste a mano no cambia.`
-          : `Se retira todo lo que se importó para este agente. Lo generado y lo creado a mano no cambian.`,
-      confirmLabel: "Borrar",
+          ? t("All test data generated for this agent is removed. What you imported or created manually doesn't change.")
+          : t("Everything imported for this agent is removed. Generated and manually created data don't change."),
+      confirmLabel: t("Delete||borrar"),
       destructive: true,
     });
     if (!ok) return;
@@ -346,16 +347,16 @@ export function useDatosParaProbar({
 
   const pMetodo: PreguntaDeLaLista = {
     id: "metodo",
-    titulo: `¿Cómo le damos ${varios} para probar?`,
+    titulo: t("How do we give it {varios} to test with?", { varios }),
     ayuda: soloDespues
-      ? "Para este agente no hay datos que cargar desde aquí. Puedes probarlo igual y cargarlos después."
+      ? t("There's no data to load from here for this agent. You can still test it and load data later.")
       : prueba
-        ? "Con datos de ejemplo ves cómo responde antes de publicar. Lo que cargues aquí se queda en tu entorno de pruebas."
-        : "Con tus datos ves cómo responde antes de publicar.",
+        ? t("With sample data you see how it replies before publishing. What you load here stays in your test environment.")
+        : t("With your data you see how it replies before publishing."),
     respuesta: tituloDelMetodo(metodoElegido),
     contenido: (
       <div className="flex flex-col gap-3">
-        <GrupoDeOpciones unica titulo={`Cómo cargar los ${varios}`} tituloOculto className="grid gap-3 sm:grid-cols-2">
+        <GrupoDeOpciones unica titulo={t("How to load the {varios}", { varios })} tituloOculto className="grid gap-3 sm:grid-cols-2">
           {metodos.map((m) => (
             <TarjetaElegible
               key={m}
@@ -373,7 +374,7 @@ export function useDatosParaProbar({
         </GrupoDeOpciones>
         {delTipo.length > 0 && (
           <p className="text-sm text-text-soft">
-            Ya tiene {cuantos(deTipo, delTipo.length)} para probar. Los ves y los borras en «Opciones avanzadas».
+            {t("It already has {cuantos} to test with. You can view and delete them in “Advanced options”.", { cuantos: cuantos(deTipo, delTipo.length) })}
           </p>
         )}
       </div>
@@ -386,9 +387,9 @@ export function useDatosParaProbar({
     metodoElegido === "fotos"
       ? {
           id: "archivo",
-          titulo: "Sube las fotos de tus productos",
-          ayuda: "Te mostramos lo que la IA propone para cada foto antes de cargar nada.",
-          respuesta: `${filas.length} ${filas.length === 1 ? "foto reconocida" : "fotos reconocidas"}`,
+          titulo: t("Upload photos of your products"),
+          ayuda: t("We show you what the AI suggests for each photo before loading anything."),
+          respuesta: filas.length === 1 ? t("{length} photo recognized", { length: filas.length }) : t("{length} photos recognized", { length: filas.length }),
           puedeContinuar: filas.length > 0 && !trabajando,
           contenido: (
             <div className="flex flex-col gap-3">
@@ -396,27 +397,27 @@ export function useDatosParaProbar({
                 accept={TIPOS_DE_FOTO}
                 maxBytes={MAX_BYTES_FOTO}
                 disabled={trabajando}
-                label="Arrastra, pega o elige fotos de tus productos"
-                hint={`PNG, JPEG o WebP de hasta 5 MB. Hasta ${MAX_FOTOS} por tanda; una foto es un producto.`}
+                label={t("Drag, paste, or choose photos of your products")}
+                hint={t("PNG, JPEG, or WebP up to 5 MB. Up to {MAX_FOTOS} per batch; one photo is one product.", { MAX_FOTOS })}
                 onFiles={(f) => void alElegirFotos(f)}
                 onReject={(m) => setError(m)}
               />
               {fotos.length > 0 && (
                 <div className="flex flex-col gap-2 rounded-md border border-border-soft p-3" aria-live="polite">
                   <p className="text-sm text-headline">
-                    {fotos.length} {fotos.length === 1 ? "foto elegida" : "fotos elegidas"}
+                    {fotos.length === 1 ? t("{length} photo selected", { length: fotos.length }) : t("{length} photos selected", { length: fotos.length })}
                   </p>
                   {cotizacion ? (
                     <>
                       <p className="text-sm text-body">{textoDeCotizacion(cotizacion)}</p>
                       {!cotizacion.alcanza && (
                         <p className="text-sm text-status-warning-fg">
-                          No te alcanza el crédito del mes para todas. Quita fotos o revisa tu {enlace("/plan", "plan y consumo")}.
+                          {tr("This month's credit isn't enough for all of them. Remove photos or check your {enlace}.", { enlace: enlace("/plan", t("plan and usage")) })}
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="text-sm text-text-soft">Calculando cuántos créditos cuesta…</p>
+                    <p className="text-sm text-text-soft">{t("Calculating how many credits it costs…")}</p>
                   )}
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -426,8 +427,8 @@ export function useDatosParaProbar({
                       disabled={trabajando || !cotizacion || !cotizacion.alcanza}
                     >
                       {cotizacion
-                        ? `Reconocer ${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"} por ${cotizacion.creditos} ${cotizacion.creditos === 1 ? "crédito" : "créditos"}`
-                        : "Reconocer fotos"}
+                        ? (fotos.length === 1 ? cotizacion.creditos === 1 ? t("Recognize {length} photo for {creditos} credit", { length: fotos.length, creditos: cotizacion.creditos }) : t("Recognize {length} photo for {creditos} credits", { length: fotos.length, creditos: cotizacion.creditos }) : cotizacion.creditos === 1 ? t("Recognize {length} photos for {creditos} credit", { length: fotos.length, creditos: cotizacion.creditos }) : t("Recognize {length} photos for {creditos} credits", { length: fotos.length, creditos: cotizacion.creditos }))
+                        : t("Recognize photos")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -437,19 +438,19 @@ export function useDatosParaProbar({
                         setCotizacion(null);
                       }}
                     >
-                      Quitar las fotos
+                      {t("Remove the photos")}
                     </Button>
                   </div>
                 </div>
               )}
               {avance && trabajando && (
                 <p className="text-sm text-text-soft" aria-live="polite">
-                  Reconociendo {Math.min(avance.hechas + 1, avance.total)} de {avance.total}…
+                  {t("Recognizing {min} of {total}…", { min: Math.min(avance.hechas + 1, avance.total), total: avance.total })}
                 </p>
               )}
               {filas.length > 0 && !trabajando && (
                 <p role="status" className="text-sm text-body">
-                  {filas.length} {filas.length === 1 ? "foto reconocida" : "fotos reconocidas"}: las revisas en la siguiente pregunta.
+                  {filas.length === 1 ? t("{length} photo recognized: you review it in the next question.", { length: filas.length }) : t("{length} photos recognized: you review them in the next question.", { length: filas.length })}
                 </p>
               )}
               <FormFeedback error={error} />
@@ -458,18 +459,18 @@ export function useDatosParaProbar({
         }
       : {
           id: "archivo",
-          titulo: "Sube tu archivo",
-          ayuda: "La primera fila lleva los nombres de las columnas.",
-          respuesta: archivo ? `${archivo.nombre} · ${archivo.leidas} ${archivo.leidas === 1 ? "fila" : "filas"}` : undefined,
+          titulo: t("Upload your file"),
+          ayuda: t("The first row holds the column names."),
+          respuesta: archivo ? (archivo.leidas === 1 ? t("{nombre} · {leidas} row", { nombre: archivo.nombre, leidas: archivo.leidas }) : t("{nombre} · {leidas} rows", { nombre: archivo.nombre, leidas: archivo.leidas })) : undefined,
           puedeContinuar: filas.length > 0 && !trabajando,
           contenido: (
             <div className="flex flex-col gap-3">
               <Field
-                label="Tu archivo CSV"
+                label={t("Your CSV file")}
                 htmlFor={`archivo-de-prueba-${agenteId}`}
                 help={
                   plantilla
-                    ? `Hasta ${plantilla.tope_filas} filas y ${Math.round(plantilla.tope_bytes / 1_000_000)} MB, separado por comas o punto y coma. Desde Excel: «Guardar como» CSV.`
+                    ? t("Up to {tope_filas} rows and {round} MB, separated by commas or semicolons. From Excel: “Save as” CSV.", { tope_filas: plantilla.tope_filas, round: Math.round(plantilla.tope_bytes / 1_000_000) })
                     : undefined
                 }
               >
@@ -483,7 +484,7 @@ export function useDatosParaProbar({
               </Field>
               {visibles.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-sm text-text-soft">
-                  <span>Reconocemos columnas como:</span>
+                  <span>{t("We recognize columns like:")}</span>
                   {visibles.slice(0, 5).map((c) => (
                     <code key={c} className="rounded-sm bg-surface-2 px-2 py-0.5 font-mono text-xs text-headline">
                       {c}
@@ -491,17 +492,16 @@ export function useDatosParaProbar({
                   ))}
                 </div>
               )}
-              {trabajando && <p className="text-sm text-text-soft">Leyendo tu archivo…</p>}
+              {trabajando && <p className="text-sm text-text-soft">{t("Reading your file…")}</p>}
               {archivo && avisoDeIa(archivo.mapeo) && <p className="text-sm text-body">{avisoDeIa(archivo.mapeo)}</p>}
               {sinAsignar.length > 0 && (
                 <p className="text-sm text-body">
-                  No reconocimos {sinAsignar.map((c) => `«${c}»`).join(", ")}: no se carga. Si es una columna que sirve,
-                  asígnala en «Opciones avanzadas».
+                  {t("We didn't recognize {sinAsignar}: it isn't loaded. If it's a useful column, assign it in “Advanced options”.", { sinAsignar: sinAsignar.map((c) => `«${c}»`).join(", ") })}
                 </p>
               )}
               {archivo && filas.length > 0 && (
                 <p role="status" className="text-sm text-body">
-                  Leímos {archivo.leidas} {archivo.leidas === 1 ? "fila" : "filas"}: las revisas en la siguiente pregunta.
+                  {archivo.leidas === 1 ? t("We read {leidas} row: you review it in the next question.", { leidas: archivo.leidas }) : t("We read {leidas} rows: you review them in the next question.", { leidas: archivo.leidas })}
                 </p>
               )}
               <FormFeedback error={error} />
@@ -511,16 +511,15 @@ export function useDatosParaProbar({
 
   const pGenerar: PreguntaDeLaLista = {
     id: "generar",
-    titulo: `Genera ${varios} de ejemplo`,
-    ayuda: "La IA los crea según la frase de tu negocio. Si ya tenía datos de prueba, se reemplazan por los nuevos.",
+    titulo: t("Generate sample {varios}", { varios }),
+    ayuda: t("The AI creates them from your business's description. If there was already test data, the new data replaces it."),
     respuesta: hecho?.corto,
     puedeContinuar: hecho !== null && !trabajando,
     contenido: (
       <div className="flex flex-col gap-3">
         {prueba?.falta_descripcion && (
           <p className="text-sm text-body">
-            Para generar hace falta la frase de tu negocio. Escríbela en{" "}
-            {enlace(IR_A_IDENTIDAD, "Configuración › Identidad")} y vuelve a intentarlo.
+            {tr("Generating needs your business's description. Write it in {enlace} and try again.", { enlace: enlace(IR_A_IDENTIDAD, t("Settings › Identity")) })}
           </p>
         )}
         {hecho && (
@@ -536,7 +535,7 @@ export function useDatosParaProbar({
             loading={trabajando}
             disabled={trabajando}
           >
-            <Sparkles aria-hidden /> {trabajando ? "Generando…" : hecho ? `Generar otros ${varios}` : `Generar ${varios}`}
+            <Sparkles aria-hidden /> {trabajando ? t("Generating…") : hecho ? t("Generate other {varios}", { varios }) : t("Generate {varios}", { varios })}
           </Button>
         </div>
         <FormFeedback error={error} />
@@ -546,8 +545,8 @@ export function useDatosParaProbar({
 
   const pRevision: PreguntaDeLaLista = {
     id: "revision",
-    titulo: "Revisa lo que vamos a cargar",
-    ayuda: "Corrige lo que haga falta, quita las filas que no quieras y confirma la carga.",
+    titulo: t("Review what we're going to load"),
+    ayuda: t("Fix whatever's needed, remove the rows you don't want, and confirm the upload."),
     respuesta: hecho?.corto,
     puedeContinuar: hecho !== null,
     contenido: hecho ? (
@@ -565,23 +564,23 @@ export function useDatosParaProbar({
         ocupado={trabajando}
       />
     ) : (
-      <p className="text-sm text-body">Ya no quedan filas: vuelve a subir el archivo o las fotos.</p>
+      <p className="text-sm text-body">{t("No rows left: upload the file or photos again.")}</p>
     ),
   };
 
   const pPrueba: PreguntaDeLaLista = {
     id: "prueba",
-    titulo: `Pruébalo con tus ${varios}`,
-    ayuda: "Toca una pregunta en el celular: te responde con lo que cargaste.",
-    respuesta: delTipo.length > 0 ? `${cuantos(deTipo, delTipo.length)} · listo para probar` : "Listo para probar",
+    titulo: t("Test it with your {varios}", { varios }),
+    ayuda: t("Tap a question on the phone: it replies with what you loaded."),
+    respuesta: delTipo.length > 0 ? t("{cuantos} · ready to test", { cuantos: cuantos(deTipo, delTipo.length) }) : t("Ready to test"),
     contenido:
       delTipo.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-headline">Lo que tiene para responder:</p>
+          <p className="text-sm font-medium text-headline">{t("What it has to reply with:")}</p>
           <ListaDeCargados registros={delTipo} />
         </div>
       ) : (
-        <p className="text-sm text-body">Ya quedó cargado. El celular lo usa en sus respuestas.</p>
+        <p className="text-sm text-body">{t("It's loaded. The phone uses it in its replies.")}</p>
       ),
   };
 
@@ -597,13 +596,13 @@ export function useDatosParaProbar({
 
   // «Opciones avanzadas» (dueño, 2026-11-26): lo que haya para este agente.
   const partes = [
-    plantilla && "plantilla CSV",
-    plantilla && "columnas a mano",
-    plantilla?.importa_fotos && "costo de las fotos",
-    registros !== null && "lo ya cargado",
+    plantilla && t("CSV template"),
+    plantilla && t("manual columns"),
+    plantilla?.importa_fotos && t("photo cost"),
+    registros !== null && t("already loaded"),
   ].filter((x): x is string => Boolean(x));
   const descripcion = partes.length
-    ? `${partes.slice(0, -1).join(", ")}${partes.length > 1 ? " y " : ""}${partes[partes.length - 1]}.`.replace(/^./, (c) => c.toUpperCase())
+    ? `${joinList(partes)}.`.replace(/^./, (c) => c.toUpperCase())
     : "";
   const origenes = origenesCargados(registros ?? []);
 
@@ -615,13 +614,12 @@ export function useDatosParaProbar({
             {plantilla && (
               <section aria-labelledby="carga-plantilla" className="flex flex-col gap-2">
                 <h3 id="carga-plantilla" className="font-display text-base font-semibold text-headline">
-                  Plantilla CSV
+                  {t("CSV template||plantilla-csv")}
                 </h3>
                 <p className="text-sm text-body">
-                  Descárgala, llénala con tus {varios} y súbela en «Subir un archivo (CSV)». Estas son sus columnas (con *
-                  las obligatorias):
+                  {t("Download it, fill it with your {varios}, and upload it in “Upload a file (CSV)”. These are its columns (* = required):", { varios })}
                 </p>
-                <ul className="flex flex-wrap gap-1.5" aria-label="Columnas de la plantilla">
+                <ul className="flex flex-wrap gap-1.5" aria-label={t("Template columns")}>
                   {plantilla.columnas
                     .filter((c) => visibles.includes(c.nombre))
                     .map((c) => (
@@ -636,7 +634,7 @@ export function useDatosParaProbar({
                 <div>
                   <Button asChild variant="outline" size="sm">
                     <a href={`/api/agents/${agenteId}/import-data/template.csv`} download={`plantilla-${plantilla.id}.csv`}>
-                      <Download aria-hidden /> Descargar la plantilla
+                      <Download aria-hidden /> {t("Download the template")}
                     </a>
                   </Button>
                 </div>
@@ -645,7 +643,7 @@ export function useDatosParaProbar({
             {plantilla && (
               <section aria-labelledby="carga-columnas" className="flex flex-col gap-2">
                 <h3 id="carga-columnas" className="font-display text-base font-semibold text-headline">
-                  Asignar columnas a mano
+                  {t("Assign columns manually")}
                 </h3>
                 {archivo?.tabla ? (
                   <ColumnasAMano
@@ -658,8 +656,7 @@ export function useDatosParaProbar({
                   />
                 ) : (
                   <p className="text-sm text-body">
-                    Sube tu archivo en «Subir un archivo (CSV)» y aquí eliges a qué columna va cada una de las suyas, si no
-                    la reconocimos.
+                    {t("Upload your file in “Upload a file (CSV)” and choose here which column each of yours goes to, if we didn't recognize it.")}
                   </p>
                 )}
               </section>
@@ -667,30 +664,30 @@ export function useDatosParaProbar({
             {plantilla?.importa_fotos && (
               <section aria-labelledby="carga-costo" className="flex flex-col gap-2">
                 <h3 id="carga-costo" className="font-display text-base font-semibold text-headline">
-                  Costo de la carga con fotos
+                  {t("Cost of loading from photos")}
                 </h3>
                 <p className="text-sm text-body">
-                  {costoPorFoto ? textoDelCostoPorFoto(costoPorFoto) : "Reconocer fotos cuesta créditos: te decimos cuántos antes."}
+                  {costoPorFoto ? textoDelCostoPorFoto(costoPorFoto) : t("Recognizing photos costs credits: we tell you how many first.")}
                 </p>
               </section>
             )}
             {registros !== null && (
               <section aria-labelledby="carga-lo-cargado" className="flex flex-col gap-2">
                 <h3 id="carga-lo-cargado" className="font-display text-base font-semibold text-headline">
-                  Lo ya cargado
+                  {t("Already loaded")}
                 </h3>
                 {registros.length === 0 ? (
-                  <p className="text-sm text-body">Todavía no tiene datos para probar.</p>
+                  <p className="text-sm text-body">{t("It has no test data yet.")}</p>
                 ) : (
                   <ul
-                    aria-label="Lo ya cargado"
+                    aria-label={t("Already loaded")}
                     className="flex max-h-60 flex-col divide-y divide-border-soft overflow-y-auto rounded-md border border-border-soft"
                   >
                     {registros.map((r, i) => (
                       <li key={`${r.tipo}-${r.nombre}-${i}`} className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 text-sm">
                         <span className="text-headline">{r.nombre}</span>
                         {r.detalle && <span className="text-text-soft">· {r.detalle}</span>}
-                        <span className="ml-auto text-xs text-text-soft">{r.origen === "importacion" ? "Importado" : "Generado"}</span>
+                        <span className="ml-auto text-xs text-text-soft">{r.origen === "importacion" ? t("Imported") : t("Generated")}</span>
                       </li>
                     ))}
                   </ul>
@@ -699,12 +696,12 @@ export function useDatosParaProbar({
                   <div className="flex flex-wrap gap-2">
                     {origenes.generado && (
                       <Button variant="outline" size="sm" onClick={() => void borrar("generado")} loading={borrando === "generado"} disabled={borrando !== null}>
-                        <Trash2 aria-hidden /> Borrar lo generado
+                        <Trash2 aria-hidden /> {t("Delete generated data")}
                       </Button>
                     )}
                     {origenes.importado && (
                       <Button variant="outline" size="sm" onClick={() => void borrar("importado")} loading={borrando === "importado"} disabled={borrando !== null}>
-                        <Trash2 aria-hidden /> Borrar lo importado
+                        <Trash2 aria-hidden /> {t("Delete imported data")}
                       </Button>
                     )}
                   </div>
@@ -733,7 +730,7 @@ export function useDatosParaProbar({
 function ListaDeCargados({ registros }: { registros: readonly RegistroDePrueba[] }) {
   const vistos = registros.slice(0, 8);
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Lo cargado">
+    <ul className="flex flex-wrap gap-2" aria-label={t("What's loaded")}>
       {vistos.map((r, i) => (
         <li
           key={`${r.nombre}-${i}`}
@@ -744,7 +741,7 @@ function ListaDeCargados({ registros }: { registros: readonly RegistroDePrueba[]
         </li>
       ))}
       {registros.length > vistos.length && (
-        <li className="inline-flex min-h-10 items-center px-1 text-sm text-text-soft">y {registros.length - vistos.length} más</li>
+        <li className="inline-flex min-h-10 items-center px-1 text-sm text-text-soft">{t("and {length} more", { length: registros.length - vistos.length })}</li>
       )}
     </ul>
   );
@@ -770,7 +767,7 @@ function ColumnasAMano({
   const cambio = mapeo.some((a) => (asignacion[a.cabecera] ?? null) !== (propuesta[a.cabecera] ?? null));
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-body">Elige a qué columna va cada una de tu archivo. «No se usa» la deja fuera.</p>
+      <p className="text-sm text-body">{t("Choose which column each one in your file goes to. “Not used” leaves it out.")}</p>
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         {mapeo.map((a, i) => {
           const id = `columna-a-mano-${i}`;
@@ -778,11 +775,11 @@ function ColumnasAMano({
             <div key={a.cabecera} className="flex flex-col gap-1">
               <label htmlFor={id} className="text-sm text-headline">
                 «{a.cabecera}»
-                {a.origen === "ninguno" && <span className="text-text-soft"> · no la reconocimos</span>}
-                {a.origen === "ia" && <span className="text-text-soft"> · la propuso la IA</span>}
+                {a.origen === "ninguno" && <span className="text-text-soft"> {`· ${t("we didn't recognize it")}`}</span>}
+                {a.origen === "ia" && <span className="text-text-soft"> {`· ${t("suggested by the AI")}`}</span>}
               </label>
               <Select id={id} value={asignacion[a.cabecera] ?? ""} onChange={(e) => onAsignar(a.cabecera, e.target.value || null)}>
-                <option value="">No se usa</option>
+                <option value="">{t("Not used")}</option>
                 {columnas.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -794,11 +791,11 @@ function ColumnasAMano({
         })}
       </div>
       {faltantes.length > 0 && (
-        <p className="text-sm text-status-warning-fg">Ninguna columna llena {faltantes.map((c) => `«${c}»`).join(", ")}: complétalas en la revisión.</p>
+        <p className="text-sm text-status-warning-fg">{t("No column fills {faltantes}: complete them during review.", { faltantes: faltantes.map((c) => `«${c}»`).join(", ") })}</p>
       )}
       <div>
         <Button variant="outline" size="sm" onClick={onUsar} disabled={!cambio}>
-          Usar estas columnas
+          {t("Use these columns")}
         </Button>
       </div>
     </div>

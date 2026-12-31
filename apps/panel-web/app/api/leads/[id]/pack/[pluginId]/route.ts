@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { LeadDetail } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** BFF: cambia los campos que un pack deja editar desde la ficha (estado e interés del lead, ADR-0149). */
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string; pluginId: string }> }) {
@@ -9,7 +10,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   const body = (await request.json().catch(() => null)) as { valores?: unknown } | null;
   const valores = body?.valores;
   if (!valores || typeof valores !== "object" || Array.isArray(valores)) {
-    return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid data.") }, { status: 400 });
   }
   const res = await apiFetch<LeadDetail>(
     `/admin/leads/${encodeURIComponent(id)}/pack/${encodeURIComponent(pluginId)}`,

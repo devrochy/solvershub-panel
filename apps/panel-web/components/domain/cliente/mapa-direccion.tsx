@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map, Marker } from "leaflet";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 const CENTRO_POR_DEFECTO: [number, number] = [4.65, -74.1];
 
@@ -104,7 +105,7 @@ export function MapaDireccion({
   if (error) {
     return (
       <div className={cn("rounded-md border border-border-soft bg-surface-2 p-4 text-sm text-text-soft", className)}>
-        No se pudo cargar el mapa.{" "}
+        {t("Couldn't load the map.")}{" "}
         {typeof latitud === "number" && typeof longitud === "number" ? (
           <a
             className="text-link hover:underline"
@@ -112,7 +113,7 @@ export function MapaDireccion({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Abrir en OpenStreetMap
+            {t("Open in OpenStreetMap")}
           </a>
         ) : null}
       </div>
@@ -124,12 +125,12 @@ export function MapaDireccion({
       <div
         ref={contenedor}
         role="application"
-        aria-label={`Mapa de la ubicación de ${nombre}`}
+        aria-label={t("Map of {nombre}'s location", { nombre })}
         style={{ height: alto }}
       />
       {!listo && (
         <div className="absolute inset-0 flex items-center justify-center bg-surface-2 text-sm text-text-soft">
-          Cargando mapa…
+          {t("Loading map…")}
         </div>
       )}
     </div>

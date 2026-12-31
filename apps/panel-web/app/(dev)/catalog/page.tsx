@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import { Catalogo } from "@/app/(dev)/catalog/_components/catalogo";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { catalogoHabilitado } from "@/lib/catalogo";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Catálogo de componentes" };
+export function generateMetadata() {
+  return { title: t("Component catalog") };
+}
 
 /**
  * Catálogo vivo del kit (HU-DS-03, D-SPEC-29-3): cada componente con sus variantes y

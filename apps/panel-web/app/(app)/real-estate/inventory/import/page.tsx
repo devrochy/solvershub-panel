@@ -1,15 +1,18 @@
 import { PageHeader } from "@/components/ui/page-header";
 import { Importador } from "@/app/(app)/real-estate/inventory/import/importador";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Importar inmuebles" };
+export function generateMetadata() {
+  return { title: t("Import properties") };
+}
 
 export default function ImportarInmueblesPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Importar inmuebles"
-        description="Sube el archivo de Excel o CSV que ya tienes. Primero ves qué pasaría; nada se guarda hasta que confirmes."
-        breadcrumbs={[{ label: "Inmobiliaria" }, { label: "Inventario", href: "/real-estate/inventory" }, { label: "Importar" }]}
+        title={t("Import properties")}
+        description={t("Upload the Excel or CSV file you already have. First you see what would happen; nothing is saved until you confirm.")}
+        breadcrumbs={[{ label: t("Real estate") }, { label: t("Inventory"), href: "/real-estate/inventory" }, { label: t("Import") }]}
       />
       <Importador />
     </div>

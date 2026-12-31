@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import type { PagoRegistradoOut } from "@/lib/api/types";
 import { descripcionDeRegistroDePago, mensajeDePagoRegistrado } from "@/lib/suscripciones-admin";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Registra que el cliente pagó un cobro por transferencia (HU-SUB-26). Pide la referencia
@@ -48,7 +49,7 @@ export function RegistrarPago({
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo registrar el pago." };
+        return { ok: false, status: res.status, error: json.error ?? t("Couldn't record the payment.") };
       }
       return { ok: true, success: mensajeDePagoRegistrado((await res.json()) as PagoRegistradoOut) };
     });
@@ -65,21 +66,21 @@ export function RegistrarPago({
           type="button"
           variant={boton}
           size={boton === "accent" ? "default" : "sm"}
-          aria-label={`Registrar pago por transferencia de ${cliente}`}
+          aria-label={t("Record bank transfer payment from {cliente}", { cliente })}
           onClick={() => setAbierto(true)}
           disabled={pending}
         >
           <Landmark className="h-4 w-4" aria-hidden />
-          Registrar pago
+          {t("Record payment")}
         </Button>
       )}
       <Dialog open={abierto} onOpenChange={setAbierto}>
-        <DialogContent title="Registrar pago por transferencia" description={descripcionDeRegistroDePago(cargo, cliente)}>
+        <DialogContent title={t("Record bank transfer payment")} description={descripcionDeRegistroDePago(cargo, cliente)}>
           <form onSubmit={registrar} className="flex flex-col gap-4">
             <Field
-              label="Referencia de la transferencia"
+              label={t("Transfer reference")}
               htmlFor={`referencia-${cargo.id}`}
-              help="Número del comprobante o un texto que la identifique (mínimo 3 caracteres)."
+              help={t("Receipt number or a text that identifies it (at least 3 characters).")}
               required
             >
               <Input
@@ -93,10 +94,10 @@ export function RegistrarPago({
             </Field>
             <div className="flex items-center gap-3">
               <Button type="submit" disabled={!valida || pending}>
-                {pending ? "Registrando…" : "Registrar pago"}
+                {pending ? t("Recording…") : t("Record payment")}
               </Button>
               <Button type="button" variant="outline" onClick={() => setAbierto(false)} disabled={pending}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </div>
           </form>

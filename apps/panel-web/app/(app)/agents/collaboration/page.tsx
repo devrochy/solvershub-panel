@@ -5,11 +5,14 @@ import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
 import type { AgentSummary, ConnectionsConsole, Graph, Me } from "@/lib/api/types";
 import { desdeEnlaces, puedeEditarPermisos } from "@/lib/colaboracion";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Colaboración" };
+export function generateMetadata() {
+  return { title: t("Collaboration") };
+}
 
 const DESCRIPCION =
-  "Quién puede pasarle la conversación, encargarle o consultarle a quién, y a qué agente le llega cada mensaje.";
+  () => t("Who can hand the conversation to, delegate to, or consult whom, and which agent each message reaches.");
 
 /**
  * Colaboración entre agentes (HU-AOS-26): los permisos como lista accesible (con mapa opcional de
@@ -26,8 +29,8 @@ export default async function ColaboracionPage() {
     const error = !grafo.ok ? grafo.error : !agentesRes.ok ? agentesRes.error : "";
     return (
       <div className="flex flex-col gap-8">
-        <PageHeader title="Colaboración" description={DESCRIPCION} helpSection="agents" />
-        <ErrorDeCarga titulo="No pudimos cargar los permisos entre agentes" detalle={error} />
+        <PageHeader title={t("Collaboration")} description={DESCRIPCION()} helpSection="agents" />
+        <ErrorDeCarga titulo={t("We couldn't load the permissions between agents")} detalle={error} />
       </div>
     );
   }
@@ -46,18 +49,18 @@ export default async function ColaboracionPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Colaboración"
-        description={DESCRIPCION}
+        title={t("Collaboration")}
+        description={DESCRIPCION()}
         helpSection="agents"
       />
 
       <section aria-labelledby="permisos" className="flex flex-col gap-3">
         <div>
           <h2 id="permisos" className="font-display text-lg font-semibold text-headline">
-            Permisos entre agentes
+            {t("Permissions between agents")}
           </h2>
           <p className="text-sm text-soft">
-            Los cambios aplican cuando publicas la próxima versión de cada conexión.
+            {t("Changes apply when you publish the next version of each connection.")}
           </p>
         </div>
         <EditorDePermisos
@@ -71,11 +74,10 @@ export default async function ColaboracionPage() {
         <section aria-labelledby="probar" className="flex flex-col gap-3">
           <div>
             <h2 id="probar" className="font-display text-lg font-semibold text-headline">
-              Probar una frase
+              {t("Test a phrase")}
             </h2>
             <p className="text-sm text-soft">
-              Escribe lo que diría un cliente y mira qué agente lo atendería con la versión activa, y por qué. No envía
-              nada ni gasta.
+              {t("Type what a customer would say and see which agent would handle it with the active version, and why. Nothing is sent or spent.")}
             </p>
           </div>
           <ProbarFrase conexiones={conexiones} nombresPorKey={nombresPorKey} />

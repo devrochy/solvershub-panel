@@ -12,6 +12,7 @@ import { etiquetaDeDuracion } from "@/lib/calendario/formulario";
 import { BusinessHoursForm } from "./business-hours-form";
 import { SeccionAgendas } from "./seccion-agendas";
 import { MenuTipo, quienAtiende, TipoDialog, type Responsable, type TipoCita } from "./type-actions";
+import { t as texto } from "@/lib/i18n";
 
 export type SeccionAjustes = "tipos" | "horario" | "agendas";
 
@@ -54,19 +55,19 @@ export function AjustesSheet({
   datos: DatosAjustes;
 }) {
   const pestanas = [
-    datos.tipos ? { id: "tipos", label: "Tipos de cita" } : null,
-    datos.horario !== null ? { id: "horario", label: "Horario" } : null,
-    datos.agendas ? { id: "agendas", label: "Agendas" } : null,
+    datos.tipos ? { id: "tipos", label: texto("Appointment types") } : null,
+    datos.horario !== null ? { id: "horario", label: texto("Business hours") } : null,
+    datos.agendas ? { id: "agendas", label: texto("Calendars") } : null,
   ].filter((p): p is { id: SeccionAjustes; label: string } => p !== null);
   const actual = pestanas.find((p) => p.id === seccion)?.id ?? pestanas[0]?.id ?? null;
 
   return (
     <Sheet open={abierto} onOpenChange={(o) => !o && onCerrar()}>
-      <SheetContent title="Ajustes de la Agenda" className="sm:max-w-xl">
+      <SheetContent title={texto("Schedule settings")} className="sm:max-w-xl">
         {pestanas.length === 0 || !actual ? (
           <EmptyState
-            title="No tienes permiso para cambiar la Agenda"
-            description="Pídele a un propietario del negocio acceso a Tipos de cita, Horario o Agendas."
+            title={texto("You don't have permission to change the Schedule")}
+            description={texto("Ask a business owner for access to Appointment types, Business hours, or Calendars.")}
           />
         ) : (
           <div className="flex flex-col gap-5">
@@ -87,8 +88,7 @@ function Detalle({ seccion, datos }: { seccion: SeccionAjustes; datos: DatosAjus
     return (
       <div className="flex flex-col gap-4">
         <p className="text-sm text-body">
-          Cuándo puede agendar tu agente. Cada agenda puede tener el suyo; este es el que usan las que no lo cambian. No
-          cambia cuándo responde el chat: eso está en Configuración.
+          {texto("When your agent can book. Each calendar can have its own; this one is used by those that don't change it. It doesn't change when the chat replies: that's in Settings.")}
         </p>
         <BusinessHoursForm pluginId={PLUGIN_ID} initialHours={datos.horario} />
       </div>
@@ -103,13 +103,13 @@ function SeccionTipos({ tipos, responsables }: { tipos: DatosAjustes["tipos"] & 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-body">Los servicios que tu agente puede agendar.</p>
+        <p className="text-sm text-body">{texto("The services your agent can book.")}</p>
         <Button variant="outline" onClick={() => setNuevo(true)}>
-          Nuevo tipo
+          {texto("New type")}
         </Button>
       </div>
       {tipos.length === 0 ? (
-        <EmptyState title="Todavía no hay tipos de cita" description="Crea el primero (una valoración, una asesoría) para que tu agente agende." />
+        <EmptyState title={texto("No appointment types yet")} description={texto("Create the first one (an assessment, a consultation) so your agent can book.")} />
       ) : (
         <ul className="flex flex-col overflow-hidden rounded-lg border border-border-soft">
           {tipos.map((t) => (
@@ -117,8 +117,7 @@ function SeccionTipos({ tipos, responsables }: { tipos: DatosAjustes["tipos"] & 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-headline">{t.name}</p>
                 <p className="truncate text-xs text-text-soft">
-                  {etiquetaDeDuracion(t.duration_minutes)} · {quienAtiende(t, responsables)}
-                  {t.active === false ? " · Inactivo" : ""}
+                  {t.active === false ? texto("{etiquetaDeDuracion} · {quienAtiende} · Inactive", { etiquetaDeDuracion: etiquetaDeDuracion(t.duration_minutes), quienAtiende: quienAtiende(t, responsables) }) : `${etiquetaDeDuracion(t.duration_minutes)} · ${quienAtiende(t, responsables)}`}
                 </p>
               </div>
               <MenuTipo tipo={t} responsables={responsables} />

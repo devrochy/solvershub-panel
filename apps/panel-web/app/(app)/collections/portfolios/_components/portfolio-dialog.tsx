@@ -13,6 +13,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { t } from "@/lib/i18n";
 
 export type Gestor = { id: string; nombre: string };
 
@@ -74,7 +75,7 @@ export function PortfolioFormDialog({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo guardar la cartera." });
+      setStatus({ error: json.error ?? t("Couldn't save the portfolio.") });
       return;
     }
     setOpen(false);
@@ -85,19 +86,19 @@ export function PortfolioFormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
-        title={editando ? "Editar cartera" : "Nueva cartera"}
-        description="El gestor y el interés se aplican a los préstamos que se creen en la cartera."
+        title={editando ? t("Edit portfolio") : t("New portfolio")}
+        description={t("The collector and interest apply to loans created in the portfolio.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Nombre" htmlFor="nombre">
+          <Field label={t("Name")} htmlFor="nombre">
             <Input id="nombre" name="nombre" defaultValue={cartera?.nombre} required />
           </Field>
-          <Field label="Descripción" htmlFor="descripcion">
+          <Field label={t("Description")} htmlFor="descripcion">
             <Input id="descripcion" name="descripcion" defaultValue={cartera?.descripcion ?? ""} />
           </Field>
-          <Field label="Gestor" htmlFor="gestor_id">
+          <Field label={t("Collector")} htmlFor="gestor_id">
             <Select id="gestor_id" name="gestor_id" defaultValue={cartera?.gestor_id ?? ""}>
-              <option value="">Sin gestor</option>
+              <option value="">{t("No collector")}</option>
               {gestores.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.nombre}
@@ -106,7 +107,7 @@ export function PortfolioFormDialog({
             </Select>
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Interés (%)" htmlFor="tipo_interes">
+            <Field label={t("Interest (%)")} htmlFor="tipo_interes">
               <Input
                 id="tipo_interes"
                 name="tipo_interes"
@@ -116,7 +117,7 @@ export function PortfolioFormDialog({
                 defaultValue={cartera?.tipo_interes ?? 0}
               />
             </Field>
-            <Field label="Cuotas" htmlFor="num_cuotas">
+            <Field label={t("Installments")} htmlFor="num_cuotas">
               <Input
                 id="num_cuotas"
                 name="num_cuotas"
@@ -125,7 +126,7 @@ export function PortfolioFormDialog({
                 defaultValue={cartera?.num_cuotas ?? 12}
               />
             </Field>
-            <Field label="Costo de cobro" htmlFor="costo_cobro">
+            <Field label={t("Collection cost")} htmlFor="costo_cobro">
               <Input
                 id="costo_cobro"
                 name="costo_cobro"
@@ -136,12 +137,12 @@ export function PortfolioFormDialog({
               />
             </Field>
           </div>
-          <Field label="Moneda" htmlFor="moneda">
+          <Field label={t("Currency")} htmlFor="moneda">
             <Input id="moneda" name="moneda" defaultValue={cartera?.moneda ?? "COP"} />
           </Field>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Guardando…" : editando ? "Guardar cambios" : "Crear cartera"}
+              {status.loading ? t("Saving…") : editando ? t("Save changes") : t("Create portfolio")}
             </Button>
             <FormFeedback error={status.error} />
           </div>
@@ -166,9 +167,9 @@ export function PortfolioRowActions({
 
   async function eliminar() {
     const ok = await confirmar({
-      title: `¿Eliminar la cartera ${cartera.nombre}?`,
-      description: "Sus clientes y préstamos dejan de verse en Cobranza.",
-      confirmLabel: "Eliminar cartera",
+      title: t("Delete the portfolio {nombre}?", { nombre: cartera.nombre }),
+      description: t("Its customers and loans no longer show in Collections."),
+      confirmLabel: t("Delete portfolio"),
       destructive: true,
     });
     if (!ok) return;
@@ -176,7 +177,7 @@ export function PortfolioRowActions({
     const res = await fetch(`/api/pack/cobranza/portfolios/${cartera.id}`, { method: "DELETE" });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? "No se pudo eliminar la cartera.");
+      setError(json.error ?? t("Couldn't delete the portfolio."));
       return;
     }
     router.refresh();
@@ -185,12 +186,12 @@ export function PortfolioRowActions({
   return (
     <div className="flex items-center justify-end gap-1">
       <FormFeedback error={error} className="text-xs" />
-      <MenuDeFila etiqueta={`Más acciones de ${cartera.nombre}`}>
+      <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre: cartera.nombre })}>
         <DropdownMenuItem icon={<Pencil />} onSelect={() => setEditando(true)}>
-          Editar
+          {t("Edit")}
         </DropdownMenuItem>
         <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => void eliminar()}>
-          Eliminar
+          {t("Delete")}
         </DropdownMenuItem>
       </MenuDeFila>
       <PortfolioFormDialog cartera={cartera} gestores={gestores} abierto={editando} onAbiertoChange={setEditando} />

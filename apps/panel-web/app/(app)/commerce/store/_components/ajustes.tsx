@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ENTREGAS, POLITICAS, type Config, type Entrega } from "@/lib/tienda";
+import { t } from "@/lib/i18n";
 
 export function Ajustes({ config, cambiar, errores, chatSinAbrir, direccion }: ParteProps & {
   /** El asistente está publicado y encendido, pero el chat web del negocio no responde. */
@@ -27,8 +28,8 @@ export function Ajustes({ config, cambiar, errores, chatSinAbrir, direccion }: P
       {direccion}
       <Card>
         <CardHeader>
-          <CardTitle as="h2">Entregas</CardTitle>
-          <CardDescription>Lo que el comprador puede elegir al hacer su pedido. Deja al menos una.</CardDescription>
+          <CardTitle as="h2">{t("Deliveries")}</CardTitle>
+          <CardDescription>{t("What the buyer can choose when placing their order. Leave at least one.")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {ENTREGAS.map(({ clave, nombre }) => (
@@ -39,8 +40,8 @@ export function Ajustes({ config, cambiar, errores, chatSinAbrir, direccion }: P
 
       <Card>
         <CardHeader>
-          <CardTitle as="h2">Políticas</CardTitle>
-          <CardDescription>El comprador las lee antes de pedir.</CardDescription>
+          <CardTitle as="h2">{t("Policies")}</CardTitle>
+          <CardDescription>{t("The buyer reads them before ordering.")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {POLITICAS.map(({ clave, nombre, ayuda }) => (
@@ -53,18 +54,18 @@ export function Ajustes({ config, cambiar, errores, chatSinAbrir, direccion }: P
 
       <Card>
         <CardHeader>
-          <CardTitle as="h2">Asistente</CardTitle>
-          <CardDescription>Un botón en la tienda que abre el chat con tu agente.</CardDescription>
+          <CardTitle as="h2">{t("Assistant")}</CardTitle>
+          <CardDescription>{t("A button in the store that opens the chat with your agent.")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Interruptor id="t-asistente" nombre="Mostrar el botón" activo={asistente.activo} alCambiar={(activo) => ponerAsistente({ activo })} />
-          {chatSinAbrir && <p className="text-sm text-status-warning-fg">El botón no se ve todavía. Revisa en Conexiones que el chat web esté encendido.</p>}
+          <Interruptor id="t-asistente" nombre={t("Show button")} activo={asistente.activo} alCambiar={(activo) => ponerAsistente({ activo })} />
+          {chatSinAbrir && <p className="text-sm text-status-warning-fg">{t("The button isn't visible yet. Check in Connections that the web chat is on.")}</p>}
           {asistente.activo && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Texto del botón" htmlFor="t-etiqueta" error={errores["asistente.etiqueta"]}>
+              <Field label={t("Button text")} htmlFor="t-etiqueta" error={errores["asistente.etiqueta"]}>
                 <Input id="t-etiqueta" maxLength={30} value={asistente.etiqueta ?? ""} onChange={(e) => ponerAsistente({ etiqueta: e.target.value })} />
               </Field>
-              <Field label="Color del botón" htmlFor="t-color-asistente" help="Vacío usa el color de tus botones." error={errores["asistente.color"]}>
+              <Field label={t("Button color")} htmlFor="t-color-asistente" help={t("Empty uses your buttons' color.")} error={errores["asistente.color"]}>
                 <Input id="t-color-asistente" maxLength={7} placeholder="#1f3a8a" spellCheck={false} value={asistente.color ?? ""} onChange={(e) => ponerAsistente({ color: e.target.value })} />
               </Field>
             </div>

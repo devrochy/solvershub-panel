@@ -28,6 +28,7 @@ import {
   rangoCompatible,
   superpoderesFueraDelEnfoque,
 } from "./agentes-editor";
+import { conTextos } from "@/lib/testing/textos";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -35,10 +36,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 /** Con formas de pago la ruta tiene las 5 estaciones; sin ellas, «Cobros» no sale. */
-const FORMAS = formasDesde(
+const FORMAS = conTextos(() => formasDesde(
   [{ id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false }],
   ["ce"],
-);
+));
 
 const PEDIDO: Superpower = {
   id: "pack_commerce.consultar_catalogo",

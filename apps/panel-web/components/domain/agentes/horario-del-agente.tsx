@@ -9,6 +9,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { Franja } from "@/lib/horario-atencion";
 import { enPalabras, franjasDe, problemaDelHorario, zonaDe, type HorarioDelAgente } from "@/lib/horario-del-agente";
 import { toast } from "@/lib/toast-store";
+import { t, tr } from "@/lib/i18n";
 
 type Modo = "negocio" | "agente";
 
@@ -62,15 +63,15 @@ export function HorarioDelAgenteEditable({
       });
       const cuerpo = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(typeof cuerpo?.error === "string" ? cuerpo.error : "No pudimos guardar el horario. Inténtalo de nuevo.");
+        setError(typeof cuerpo?.error === "string" ? cuerpo.error : t("We couldn't save the business hours. Try again."));
         return;
       }
       const nuevo = cuerpo as HorarioDelAgente;
       setGuardado(nuevo);
       onLockVersion(nuevo.lock_version);
-      toast.success(modo === "agente" ? "Horario de este agente guardado. Entra con la próxima publicación." : "Vuelve al horario del negocio con la próxima publicación.");
+      toast.success(modo === "agente" ? t("This agent's business hours saved. They take effect with the next publish.") : t("It goes back to the business hours with the next publish."));
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo de nuevo.");
+      setError(t("No connection to the server. Try again."));
     } finally {
       setGuardando(false);
     }
@@ -79,26 +80,26 @@ export function HorarioDelAgenteEditable({
   return (
     <section aria-labelledby={`${id}-titulo`} className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
       <h3 id={`${id}-titulo`} className="text-sm font-medium text-headline">
-        Horario de este agente
+        {t("This agent's business hours")}
       </h3>
       <SegmentedControl
-        label="De dónde sale el horario de este agente"
+        label={t("Where this agent's business hours come from")}
         value={modo}
         onChange={(v) => {
           if (puedeEditar && !guardando) setModo(v as Modo);
         }}
         options={[
-          { value: "negocio", label: "Heredado del negocio" },
-          { value: "agente", label: "Cambiar solo para este agente" },
+          { value: "negocio", label: t("Inherited from the business") },
+          { value: "agente", label: t("Change for this agent only") },
         ]}
       />
       {modo === "negocio" ? (
         <p className="text-sm text-body">
-          Usa el horario del negocio: <span className="text-headline">{deNegocio}</span>.
+          {tr("Uses the business hours: <0>{deNegocio}</0>.", { deNegocio }, [(dentro) => <span className="text-headline">{dentro}</span>])}
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-text-soft">Solo cambia para este agente; los demás siguen con el del negocio.</p>
+          <p className="text-sm text-text-soft">{t("Only changes for this agent; the others keep the business's.")}</p>
           <EditorDeFranjas id={`${id}-franjas`} franjas={franjas} onChange={setFranjas} disabled={!puedeEditar || guardando} />
         </div>
       )}
@@ -106,7 +107,7 @@ export function HorarioDelAgenteEditable({
       {puedeEditar && (
         <div>
           <Button type="button" variant="outline" className="min-h-11" loading={guardando} disabled={sinCambios} onClick={() => void guardar()}>
-            Guardar horario del agente
+            {t("Save agent hours")}
           </Button>
         </div>
       )}

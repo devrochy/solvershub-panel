@@ -2,8 +2,11 @@ import { ChecklistMeta } from "@/components/domain/checklist-meta";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Requisitos de Meta" };
+export function generateMetadata() {
+  return { title: t("Meta requirements") };
+}
 
 type Checklist = {
   steps: { key: string; label: string; link: string; done: boolean; notes: string }[];
@@ -16,13 +19,13 @@ export default async function RequisitosPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Requisitos de Meta"
-        description="Lo que Meta pide antes de atender clientes reales por WhatsApp. Marca cada paso cuando lo termines."
+        title={t("Meta requirements")}
+        description={t("What Meta asks for before serving real customers on WhatsApp. Check off each step when you finish it.")}
       />
       {res.ok ? (
         <ChecklistMeta checks={res.data.checks} steps={res.data.steps} />
       ) : (
-        <ErrorDeCarga titulo="No se pudieron cargar los requisitos" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the requirements")} detalle={res.error} />
       )}
     </div>
   );

@@ -5,9 +5,10 @@ import { NAV_GROUPS } from "@/components/shell/nav";
 import { gruposVisibles, hojaDe, itemActivo, migasPara, pestanasPara, rutasDelMenu } from "./navegacion";
 import { cookieModoSidebar, leerModoSidebar } from "./preferencias";
 import { puedeVerRuta } from "./sesion";
+import { conTextos } from "@/lib/testing/textos";
 
-const TODO = Object.fromEntries(rutasDelMenu().map((r) => [hojaDe(r).section, "write"]));
-const grupos = gruposVisibles(TODO);
+const TODO = conTextos(() => Object.fromEntries(rutasDelMenu().map((r) => [hojaDe(r).section, "write"])));
+const grupos = conTextos(() => gruposVisibles(TODO));
 const etiquetas = (gs: ReturnType<typeof gruposVisibles>) => gs.flatMap((g) => g.visible.map((i) => i.label));
 
 /**

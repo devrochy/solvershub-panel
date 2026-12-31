@@ -25,6 +25,7 @@ import {
   textoVolverAtras,
   type Estado,
 } from "@/lib/versiones";
+import { t } from "@/lib/i18n";
 
 type Respuesta = { error?: string; code?: string };
 
@@ -81,7 +82,7 @@ export function ListaDeVersiones({
   if (versiones.length === 0) {
     return (
       <p className="rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm text-body">
-        Esta conexión todavía no tiene versiones. Se crean al publicar un agente desde «Agentes».
+        {t("This connection has no versions yet. They're created when you publish an agent from “Agents”.")}
       </p>
     );
   }
@@ -89,15 +90,15 @@ export function ListaDeVersiones({
   const volverAtras = async () => {
     if (!anterior) return;
     const ok = await confirm({
-      title: `¿Volver a la versión ${anterior.number}?`,
+      title: t("Go back to version {number}?", { number: anterior.number }),
       description: textoVolverAtras(anterior.number),
-      confirmLabel: `Volver a la versión ${anterior.number}`,
+      confirmLabel: t("Go back to version {number}", { number: anterior.number }),
     });
     if (!ok) return;
     await run(async () => {
       const r = await enviar(`/api/connections/${conexionId}/rollback`);
       return r.ok
-        ? { ok: true, success: `La conexión volvió a la versión ${anterior.number}.` }
+        ? { ok: true, success: t("The connection went back to version {number}.", { number: anterior.number }) }
         : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
     });
   };
@@ -128,19 +129,19 @@ export function ListaDeVersiones({
     <div className="flex flex-col gap-4">
       {hayPrueba && puedeOperar && (
         <p className="rounded-lg border border-status-info-border bg-status-info-bg px-4 py-3 text-sm text-body">
-          Hay una versión en prueba: publícala o detén la prueba antes de publicar otra o volver a la anterior.
+          {t("There's a version being tested: publish it or stop the test before publishing another or going back to the previous one.")}
         </p>
       )}
-      <ul className="flex flex-col gap-4" aria-label="Versión activa y candidatas">
+      <ul className="flex flex-col gap-4" aria-label={t("Active version and candidates")}>
         {vigentes.map(tarjeta)}
       </ul>
       {historial.length > 0 && (
         <details className="group rounded-lg border border-border-soft bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-headline">
-            Versiones anteriores ({historial.length})
+            {t("Previous versions ({length})", { length: historial.length })}
             <ChevronDown aria-hidden className="h-4 w-4 text-text-soft transition-transform group-open:rotate-180" />
           </summary>
-          <ul className="flex flex-col gap-3 border-t border-border-soft p-4" aria-label="Versiones anteriores">
+          <ul className="flex flex-col gap-3 border-t border-border-soft p-4" aria-label={t("Previous versions")}>
             {historial.map(tarjeta)}
           </ul>
         </details>
@@ -197,16 +198,16 @@ function TarjetaVersion({
 
   const publicar = async () => {
     const ok = await confirm({
-      title: `¿Publicar la versión ${v.number} a todos?`,
+      title: t("Publish version {number} to everyone?", { number: v.number }),
       description: textoPublicar(v.number),
-      confirmLabel: `Publicar la versión ${v.number}`,
+      confirmLabel: t("Publish version {number}", { number: v.number }),
       destructive: false,
     });
     if (!ok) return;
     await run(async () => {
       const r = await enviar(`${base}/publicar`);
       return r.ok
-        ? { ok: true, success: `La versión ${v.number} quedó publicada.` }
+        ? { ok: true, success: t("Version {number} is published.", { number: v.number }) }
         : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
     });
   };
@@ -215,7 +216,7 @@ function TarjetaVersion({
     const ok = await run(async () => {
       const r = await enviar(`${base}/probar`, { percent });
       return r.ok
-        ? { ok: true, success: `La versión ${v.number} quedó en prueba con el ${percent} % de las conversaciones nuevas.` }
+        ? { ok: true, success: t("Version {number} is being tested with {percent}% of new conversations.", { number: v.number, percent }) }
         : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
     });
     if (ok) setProbando(false);
@@ -225,22 +226,22 @@ function TarjetaVersion({
     run(async () => {
       const r = await enviar(`${base}/medir`);
       return r.ok
-        ? { ok: true, success: "La medición quedó en camino. Puede tardar unos minutos." }
+        ? { ok: true, success: t("The measurement is on its way. It may take a few minutes.") }
         : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
     });
 
   const detener = async () => {
     const ok = await confirm({
-      title: `¿Detener la versión ${v.number}?`,
+      title: t("Stop version {number}?", { number: v.number }),
       description:
-        "No se podrá publicar. Si después quieres esos mismos cambios, haz un ajuste en el agente para crear una versión nueva.",
-      confirmLabel: `Detener la versión ${v.number}`,
+        t("It can't be published. If you want those same changes later, make an adjustment to the agent to create a new version."),
+      confirmLabel: t("Stop version {number}", { number: v.number }),
     });
     if (!ok) return;
     await run(async () => {
       const r = await enviar(`${base}/detener`);
       return r.ok
-        ? { ok: true, success: `La versión ${v.number} quedó detenida.` }
+        ? { ok: true, success: t("Version {number} is stopped.", { number: v.number }) }
         : { ok: false, status: r.status, error: mensajeDeError(r.json.code, r.json.error) };
     });
   };
@@ -252,10 +253,10 @@ function TarjetaVersion({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={`version-${v.id}`} className="flex flex-wrap items-center gap-2 font-display text-base font-semibold text-headline">
-          Versión {v.number}
+          {t("Version {number}", { number: v.number })}
           <Badge variant={TONO[estado]}>{ETIQUETA_ESTADO[estado]}</Badge>
-          {deLaPlataforma && <Badge variant="info">De la plataforma</Badge>}
-          {v.canary && <Badge variant="info">En prueba con una parte</Badge>}
+          {deLaPlataforma && <Badge variant="info">{t("From the platform")}</Badge>}
+          {v.canary && <Badge variant="info">{t("Testing with a share")}</Badge>}
         </h3>
         <span className="text-xs text-text-soft">{fechaHora(v.created_at)}</span>
       </div>
@@ -263,14 +264,13 @@ function TarjetaVersion({
       {deLaPlataforma && esCandidata && (
         <p className="flex gap-2 rounded-md border border-status-info-border bg-status-info-bg px-3 py-2 text-sm text-body">
           <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-status-info-fg" />
-          SolversHub preparó esta versión con una actualización de una habilidad. Revisa qué cambia; si no la quieres,
-          puedes detenerla.
+          {t("SolversHub prepared this version with a skill update. Review what changes; if you don't want it, you can stop it.")}
         </p>
       )}
 
       {esCandidata && (
         <p className={pub.puede ? "text-sm text-text-soft" : "text-sm text-body"} role={pub.puede ? undefined : "status"}>
-          {pub.motivo ?? "Pasó las pruebas automáticas."}
+          {pub.motivo ?? t("Passed the automatic tests.")}
         </p>
       )}
 
@@ -278,32 +278,32 @@ function TarjetaVersion({
         {estado !== "activa" && (
           <Button variant="outline" size="sm" onClick={verDiferencias} aria-expanded={abierto}>
             {abierto ? <ChevronUp aria-hidden className="h-4 w-4" /> : <ChevronDown aria-hidden className="h-4 w-4" />}
-            Ver diferencias
+            {t("View differences")}
           </Button>
         )}
         {esCandidata && puedeOperar && pub.puede && !hayPrueba && (
           <Button variant="accent" size="sm" onClick={publicar} disabled={pending}>
-            Publicar a todos
+            {t("Publish to everyone")}
           </Button>
         )}
         {esCandidata && puedeProbar && pub.puede && !hayPrueba && (
           <Button variant="outline" size="sm" onClick={() => setProbando(true)} disabled={pending}>
-            Probar con una parte
+            {t("Test with a share")}
           </Button>
         )}
         {esCandidata && puedeOperar && pub.medir && (
           <Button variant="outline" size="sm" onClick={medir} disabled={pending}>
-            Medir ahora
+            {t("Measure now")}
           </Button>
         )}
         {esCandidata && puedeOperar && !v.canary && (
           <Button variant="ghost" size="sm" onClick={detener} disabled={pending}>
-            Detener
+            {t("Stop")}
           </Button>
         )}
         {onVolverAtras && (
           <Button variant="outline" size="sm" onClick={onVolverAtras} disabled={pending}>
-            Volver a la versión {numeroAnterior}
+            {t("Go back to version {numeroAnterior}", { numeroAnterior })}
           </Button>
         )}
       </div>
@@ -312,9 +312,9 @@ function TarjetaVersion({
         key={probando ? "abierto" : "cerrado"}
         abierto={probando}
         onCerrar={() => setProbando(false)}
-        titulo={`Probar la versión ${v.number} con una parte de los clientes`}
-        descripcion={TEXTO_PROBAR}
-        confirmar="Empezar la prueba"
+        titulo={t("Test version {number} with a share of customers", { number: v.number })}
+        descripcion={TEXTO_PROBAR()}
+        confirmar={t("Start the test")}
         pending={pending}
         onConfirmar={probar}
       />
@@ -323,7 +323,7 @@ function TarjetaVersion({
         <div className="rounded-md border border-border-soft bg-bg-deep p-3 text-sm" aria-live="polite">
           <FormFeedback error={errorDiff} />
           {!diff && !errorDiff && (
-            <div role="status" aria-busy="true" aria-label="Cargando las diferencias" className="flex flex-col gap-2">
+            <div role="status" aria-busy="true" aria-label={t("Loading the differences")} className="flex flex-col gap-2">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
               <Skeleton className="h-4 w-2/3" />
@@ -342,9 +342,9 @@ function Diferencias({ diff }: { diff: ReleaseDiff }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-text-soft">
-        {diff.base ? `Frente a la versión ${diff.base}:` : "Es la primera versión de la conexión:"}
+        {diff.base ? t("Compared with version {base}:", { base: diff.base }) : t("It's the connection's first version:")}
       </p>
-      {grupos.length === 0 && <p className="text-body">No cambia nada que se vea en la conversación.</p>}
+      {grupos.length === 0 && <p className="text-body">{t("It changes nothing visible in the conversation.")}</p>}
       {grupos.map((g) => (
         <section key={g.titulo} aria-label={g.titulo}>
           <h3 className="font-medium text-headline">{g.titulo}</h3>
@@ -356,7 +356,7 @@ function Diferencias({ diff }: { diff: ReleaseDiff }) {
         </section>
       ))}
       {medira.length > 0 && (
-        <p className="text-text-soft">Recorridos que se prueban antes de publicar: {medira.join(", ")}.</p>
+        <p className="text-text-soft">{t("Paths tested before publishing: {medira}.", { medira: medira.join(", ") })}</p>
       )}
     </div>
   );

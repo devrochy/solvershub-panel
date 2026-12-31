@@ -6,8 +6,11 @@ import type { components } from "@/lib/api/schema";
 import type { Me } from "@/lib/api/types";
 import { modoDeAlta, puedeAdministrarAcceso } from "@/lib/acceso-conexion";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Acceso" };
+export function generateMetadata() {
+  return { title: t("Access") };
+}
 
 type Acceso = components["schemas"]["AccesoConexion"];
 type Rechazos = components["schemas"]["RechazosRecientes"];
@@ -20,8 +23,8 @@ export default async function AccesoPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const ficha = await fichaDePestana(id, "acceso");
   if (!ficha) return null;
-  const titulo = "Acceso";
-  const descripcion = "Quién puede escribirle a esta conexión.";
+  const titulo = t("Access");
+  const descripcion = t("Who can message this connection.");
 
   if (modoDeAlta(ficha.tipo) === "ninguno") {
     return (
@@ -45,7 +48,7 @@ export default async function AccesoPage({ params }: { params: Promise<{ id: str
   if (!accesoRes.ok) {
     return (
       <SeccionFicha titulo={titulo} descripcion={descripcion}>
-        <ErrorDeCarga titulo="No se pudo cargar el acceso de la conexión" detalle={accesoRes.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the connection's access")} detalle={accesoRes.error} />
       </SeccionFicha>
     );
   }

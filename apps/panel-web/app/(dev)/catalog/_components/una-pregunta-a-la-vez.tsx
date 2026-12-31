@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { FRASES_DE_PRUEBA, TIPOS_DE_NEGOCIO, type TipoDeNegocio } from "@/lib/onboarding";
 import type { ChatDePrueba, TurnoDePrueba } from "@/lib/use-chat-de-prueba";
+import { t as texto } from "@/lib/i18n";
 
 /*
  * Demostraciones del kit «Una pregunta a la vez» (HU-UX-26, SPEC-52) para `/catalogo`. Como el resto del
@@ -38,11 +39,11 @@ export function DemoListaDePreguntas() {
         preguntas={[
           {
             id: "tipo",
-            titulo: "¿Qué hará tu agente?",
-            ayuda: "Cada tipo ya sabe hacer su trabajo. Solo te preguntamos lo que cambia en tu negocio.",
+            titulo: texto("What will your agent do?"),
+            ayuda: texto("Each type already knows how to do its job. We only ask you what's different about your business."),
             respuesta: tipoElegido?.titulo,
             contenido: (
-              <GrupoDeOpciones titulo="Tipo de agente" unica className="grid gap-3 sm:grid-cols-2">
+              <GrupoDeOpciones titulo={texto("Agent type")} unica className="grid gap-3 sm:grid-cols-2">
                 {TIPOS_DE_NEGOCIO.map((t) => (
                   <TarjetaElegible
                     key={t.id}
@@ -51,7 +52,7 @@ export function DemoListaDePreguntas() {
                     elegida={tipo === t.id}
                     onElegir={(v) => setTipo(v as TipoDeNegocio)}
                     titulo={t.titulo}
-                    etiqueta={t.id === "ventas" ? "Recomendado" : undefined}
+                    etiqueta={t.id === "ventas" ? texto("Recommended") : undefined}
                   />
                 ))}
               </GrupoDeOpciones>
@@ -59,31 +60,31 @@ export function DemoListaDePreguntas() {
           },
           {
             id: "nombre",
-            titulo: "¿Cómo se llama?",
-            ayuda: "Un nombre de persona hace que la conversación se sienta cercana.",
-            respuesta: nombre.trim() || "Sin nombre",
+            titulo: texto("What's its name?"),
+            ayuda: texto("A person's name makes the conversation feel personal."),
+            respuesta: nombre.trim() || texto("Unnamed"),
             puedeContinuar: nombre.trim().length > 0,
             contenido: (
-              <Field label="Nombre del agente" htmlFor={`${id}-nombre`} help="Así lo verán tus clientes." className="max-w-sm">
+              <Field label={texto("Agent name")} htmlFor={`${id}-nombre`} help={texto("This is how your customers will see it.")} className="max-w-sm">
                 <Input id={`${id}-nombre`} value={nombre} onChange={(e) => setNombre(e.target.value)} />
               </Field>
             ),
           },
           {
             id: "negocio",
-            titulo: "¿Cómo se llama tu negocio?",
-            ayuda: "Tu agente lo dice al presentarse.",
-            respuesta: negocio.trim() || "Sin nombre",
+            titulo: texto("What's your business called?"),
+            ayuda: texto("Your agent says it when introducing itself."),
+            respuesta: negocio.trim() || texto("Unnamed"),
             puedeContinuar: negocio.trim().length > 0,
             contenido: (
-              <Field label="Nombre del negocio" htmlFor={`${id}-negocio`} className="max-w-sm">
+              <Field label={texto("Business name")} htmlFor={`${id}-negocio`} className="max-w-sm">
                 <Input id={`${id}-negocio`} value={negocio} onChange={(e) => setNegocio(e.target.value)} />
               </Field>
             ),
           },
         ]}
       />
-      <p className="text-sm text-text-soft">Pie de la estación: «{textoDeFaltan(3 - abierta)}»</p>
+      <p className="text-sm text-text-soft">{texto("Stop footer: “{textoDeFaltan}”", { textoDeFaltan: textoDeFaltan(3 - abierta) })}</p>
     </div>
   );
 }
@@ -93,10 +94,10 @@ export function DemoOpcionesAvanzadas() {
   const id = useId();
   const [corto, setCorto] = useState(true);
   return (
-    <OpcionesAvanzadas descripcion="Largo de las respuestas y para qué sirve el agente.">
+    <OpcionesAvanzadas descripcion={texto("Reply length and what the agent is for.")}>
       <div className="flex items-center justify-between gap-4">
         <label htmlFor={`${id}-corto`} className="text-sm text-headline">
-          Respuestas cortas
+          {texto("Short replies")}
         </label>
         <Switch id={`${id}-corto`} checked={corto} onCheckedChange={setCorto} />
       </div>
@@ -112,7 +113,7 @@ export function DemoCelular() {
       estacion="habilidades"
       agente="Laura"
       negocio={NEGOCIO}
-      aviso="Escribe aquí para probar a Laura"
+      aviso={texto("Type here to test Laura")}
       className="max-w-[30rem]"
     />
   );
@@ -126,7 +127,7 @@ export function DemoBurbuja() {
         <CelularDeVistaPrevia tipo="agenda" estacion="tipo" agente="Tomás" negocio={NEGOCIO} />
       </BurbujaDePrueba>
       <BurbujaDePrueba enLinea conAviso>
-        <CelularDeVistaPrevia tipo="ventas" estacion="revisar" agente="Laura" negocio={NEGOCIO} aviso="Escribe aquí para probar a Laura" />
+        <CelularDeVistaPrevia tipo="ventas" estacion="revisar" agente="Laura" negocio={NEGOCIO} aviso={texto("Type here to test Laura")} />
       </BurbujaDePrueba>
     </div>
   );
@@ -151,7 +152,7 @@ export function DemoUltimaPrueba() {
       setTurnos((t) => [...t, { role: "user", text: frase }]);
       setCargando(true);
       temporizador.current = setTimeout(() => {
-        setTurnos((t) => [...t, { role: "assistant", text: "¡Hola! Hoy tenemos pan de masa madre y torta de zanahoria. ¿Qué se te antoja?" }]);
+        setTurnos((t) => [...t, { role: "assistant", text: texto("Hi! Today we have sourdough bread and carrot cake. What are you craving?") }]);
         setCargando(false);
       }, 900);
       return true;

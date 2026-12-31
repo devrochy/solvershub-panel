@@ -7,6 +7,7 @@
 import { cookies } from "next/headers";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 type Metodo = "GET" | "POST" | "PUT" | "DELETE";
 
@@ -51,11 +52,11 @@ export async function reenviarQa(request: Request, segmentos: string[]): Promise
   const ruta = segmentos.join("/");
   const metodo = request.method.toUpperCase();
   if (!rutaPermitida(metodo, ruta)) {
-    return Response.json({ error: "Ruta no disponible." }, { status: 404 });
+    return Response.json({ error: t("Route not available.") }, { status: 404 });
   }
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
-  if (!token) return Response.json({ error: "Sesión requerida." }, { status: 401 });
+  if (!token) return Response.json({ error: t("Session required.") }, { status: 401 });
   const tenant = store.get(TENANT_COOKIE)?.value;
   const query = new URL(request.url).search;
 
@@ -73,7 +74,7 @@ export async function reenviarQa(request: Request, segmentos: string[]): Promise
       cache: "no-store",
     });
   } catch {
-    return Response.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return Response.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
 
   const tipoDeVuelta = res.headers.get("content-type") ?? "";

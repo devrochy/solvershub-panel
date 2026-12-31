@@ -1,3 +1,5 @@
+import { localeTag, localized, t } from "@/lib/i18n";
+
 /** Agenda de promesas: agrupa por cuándo toca cobrar. Las fechas son días («2026-11-09»), sin hora. */
 
 export type PromesaDeAgenda = {
@@ -13,12 +15,12 @@ export type PromesaDeAgenda = {
 
 export type GrupoDeAgenda = "vencidas" | "hoy" | "semana" | "despues";
 
-export const TITULO_DE_GRUPO: Record<GrupoDeAgenda, string> = {
-  vencidas: "Vencidas",
-  hoy: "Hoy",
-  semana: "Esta semana",
-  despues: "Más adelante",
-};
+export const TITULO_DE_GRUPO: Record<GrupoDeAgenda, string> = localized(() => ({
+  vencidas: t("Overdue||vencidas"),
+  hoy: t("Today"),
+  semana: t("This week"),
+  despues: t("Later"),
+}));
 
 const DIA_MS = 86_400_000;
 
@@ -62,16 +64,16 @@ export function agruparPromesas(promesas: PromesaDeAgenda[], hoy: string) {
 }
 
 function conFormato(fecha: string, opciones: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("es-CO", { ...opciones, timeZone: "UTC" }).format(new Date(diaUtc(fecha)));
+  return new Intl.DateTimeFormat(localeTag(), { ...opciones, timeZone: "UTC" }).format(new Date(diaUtc(fecha)));
 }
 
 /** Cuándo, como se dice: «Hoy», «Hace 7 días», «Jueves 12», «3 de diciembre». */
 export function cuandoEs(fecha: string, hoy: string): string {
   const dias = diasHasta(fecha, hoy);
-  if (dias === 0) return "Hoy";
-  if (dias === 1) return "Mañana";
-  if (dias === -1) return "Ayer";
-  if (dias < 0) return `Hace ${-dias} días`;
+  if (dias === 0) return t("Today");
+  if (dias === 1) return t("Morning");
+  if (dias === -1) return t("Yesterday");
+  if (dias < 0) return t("{dias} days ago", { dias: -dias });
   if (dias <= diasParaDomingo(hoy)) {
     const texto = conFormato(fecha, { weekday: "long", day: "numeric" }).replace(",", "");
     return `${texto[0].toUpperCase()}${texto.slice(1)}`;

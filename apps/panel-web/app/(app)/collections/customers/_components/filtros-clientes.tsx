@@ -7,6 +7,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { CarteraOpcion } from "./client-dialog";
+import { t } from "@/lib/i18n";
 
 /** Filtros de la búsqueda de clientes: cada cambio navega con la query nueva, sin botón «Filtrar». */
 export function FiltrosClientes({
@@ -45,18 +46,18 @@ export function FiltrosClientes({
         }}
       >
         <SearchInput
-          label="Buscar clientes"
+          label={t("Search customers")}
           value={texto}
           onChange={(valor) => {
             setTexto(valor);
             if (!valor && texto) navegar({ q: "" });
           }}
-          placeholder="Buscar nombre o documento"
+          placeholder={t("Search name or ID number")}
           shortcut="/"
         />
       </form>
-      <Select key={cartera ?? ""} aria-label="Cartera" className="md:w-56" defaultValue={cartera ?? ""} onChange={(e) => navegar({ cartera: e.target.value })}>
-        <option value="">Todas las carteras</option>
+      <Select key={cartera ?? ""} aria-label={t("Portfolio")} className="md:w-56" defaultValue={cartera ?? ""} onChange={(e) => navegar({ cartera: e.target.value })}>
+        <option value="">{t("All portfolios")}</option>
         {carteras.map((c) => (
           <option key={c.id} value={c.id}>
             {c.nombre}
@@ -65,7 +66,7 @@ export function FiltrosClientes({
       </Select>
       {(cartera || q) && (
         <button type="button" onClick={limpiar} className="min-h-11 self-start rounded-sm text-sh-label text-link hover:underline focus-visible:outline-2 md:min-h-0 md:self-center">
-          Limpiar filtros
+          {t("Clear filters")}
         </button>
       )}
     </div>

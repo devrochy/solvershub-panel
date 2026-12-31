@@ -25,6 +25,7 @@ import { EVENTO_REPORTAR } from "@/lib/feedback";
 import { SIN_OBSERVABILIDAD, type EnlacesObservabilidad } from "@/lib/observabilidad-url";
 import { THEME_COOKIE, toggleTheme, type ThemeName } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Tarjeta del usuario al pie del menú (D-SPEC-34): avatar + nombre en una tarjeta resaltada y
@@ -61,7 +62,7 @@ export function UserCard({
   const nombre = me.nombre?.trim() || me.username || me.email;
   const src = urlAvatarPropio(me.avatar_url, { version, preview });
   // La tarjeta muestra el negocio y el rol; el correo queda en el encabezado del menú.
-  const rol = me.tenant?.role === "owner" ? "Dueño" : me.tenant?.role === "colaborador" ? "Colaborador" : null;
+  const rol = me.tenant?.role === "owner" ? t("Owner") : me.tenant?.role === "colaborador" ? t("Collaborator") : null;
   const contexto = [me.tenant?.name, rol].filter(Boolean).join(" · ") || me.email;
 
   function aplicarTema(next: ThemeName) {
@@ -89,7 +90,7 @@ export function UserCard({
         <button
           type="button"
           title={collapsed ? nombre : contexto}
-          aria-label={collapsed ? nombre : "Menú de tu cuenta"}
+          aria-label={collapsed ? nombre : t("Your account menu")}
           className={cn(
             "group flex items-center rounded-md text-left transition-colors",
             "hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
@@ -133,7 +134,7 @@ export function UserCard({
         <DropdownMenuSeparator />
         <DropdownMenuLinkItem href="/profile" current={pathname === "/profile"} onClick={onNavigate}>
           <UserRound className="h-4 w-4 text-text-soft" aria-hidden />
-          Editar perfil
+          {t("Edit profile")}
         </DropdownMenuLinkItem>
         {docsUrl && (
           <DropdownMenuExternalLinkItem
@@ -186,7 +187,7 @@ export function UserCard({
         <div className="flex items-center justify-between gap-3 px-2 py-1.5">
           <span className="flex items-center gap-2 text-sm text-body">
             <Palette className="h-4 w-4 text-text-soft" aria-hidden />
-            Tema
+            {t("Theme")}
           </span>
           <ThemeSwitch
             oscuro={theme === "sh-dark"}
@@ -195,7 +196,7 @@ export function UserCard({
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void salir()} tone="danger" icon={<LogOut aria-hidden />}>
-          Cerrar sesión
+          {t("Sign out")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

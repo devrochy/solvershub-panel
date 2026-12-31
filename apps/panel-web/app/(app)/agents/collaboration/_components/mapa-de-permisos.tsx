@@ -6,8 +6,9 @@ import { Background, Controls, MarkerType, ReactFlow, type Edge, type Node } fro
 import { useMemo } from "react";
 
 import { MODOS, type AgenteMin, type Permiso } from "@/lib/colaboracion";
+import { localized, t } from "@/lib/i18n";
 
-const ETIQUETA_CORTA: Record<string, string> = { handoff: "pasa", delegate: "encarga", query: "consulta" };
+const ETIQUETA_CORTA: Record<string, string> = localized(() => ({ handoff: t("hands off"), delegate: t("delegates"), query: t("consults") }));
 
 /**
  * Mapa de solo lectura de los permisos (HU-AOS-26). No reemplaza a la lista, que es la vista
@@ -51,13 +52,13 @@ export function MapaDePermisos({ agentes, permisos }: { agentes: AgenteMin[]; pe
       ? visibles
           .map((p) => `${nombre[p.from_agent_id]} → ${nombre[p.to_agent_id]}: ${p.modes.map((m) => etiqueta[m]).join(", ")}`)
           .join(". ")
-      : "Todavía no hay permisos entre agentes.";
+      : t("There are no permissions between agents yet.");
     return { nodes, edges, resumen };
   }, [agentes, permisos]);
 
   return (
     <figure className="flex flex-col gap-2">
-      <div className="h-[420px] rounded-lg border border-border-soft bg-bg-deep" role="img" aria-label={`Mapa de permisos. ${resumen}`}>
+      <div className="h-[420px] rounded-lg border border-border-soft bg-bg-deep" role="img" aria-label={t("Permissions map. {resumen}", { resumen })}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -71,7 +72,7 @@ export function MapaDePermisos({ agentes, permisos }: { agentes: AgenteMin[]; pe
         </ReactFlow>
       </div>
       <figcaption className="text-sm text-soft">
-        Solo para ver: los permisos se cambian en la lista. Las flechas animadas son para pasar la conversación.
+        {t("View only: permissions are changed in the list. Animated arrows are for passing the conversation.")}
       </figcaption>
     </figure>
   );

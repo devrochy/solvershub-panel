@@ -14,6 +14,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { InputPassword } from "@/components/ui/input-password";
 import { CollectorPermissionsDialog } from "./collector-permissions-dialog";
+import { t } from "@/lib/i18n";
 
 export type Collector = {
   id: string;
@@ -73,12 +74,12 @@ export function CollectorFormDialog({
       resultado?: string;
     };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo guardar el gestor." });
+      setStatus({ error: json.error ?? t("Couldn't save the collector.") });
       return;
     }
     if (json.resultado === "invitado") {
       setStatus({
-        success: "Ese correo ya tiene cuenta: se envió una invitación al gestor.",
+        success: t("That email already has an account: an invitation was sent to the collector."),
       });
       router.refresh();
       return;
@@ -91,41 +92,41 @@ export function CollectorFormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
-        title={editando ? "Editar gestor" : "Nuevo gestor"}
+        title={editando ? t("Edit collector") : t("New collector")}
         description={
           editando
-            ? "Los datos de contacto del gestor. Su acceso se gestiona en Colaboradores."
-            : "Se crea su cuenta de acceso con el correo y la contraseña (aparece en Colaboradores). Si el correo ya existe, se le envía una invitación."
+            ? t("The collector's contact details. Their access is managed in Collaborators.")
+            : t("Their login account is created with the email and password (it appears in Collaborators). If the email already exists, they're sent an invitation.")
         }
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nombre" htmlFor="nombre">
+            <Field label={t("Name")} htmlFor="nombre">
               <Input id="nombre" name="nombre" defaultValue={nombre} required />
             </Field>
-            <Field label="Apellido" htmlFor="apellido">
+            <Field label={t("Last name")} htmlFor="apellido">
               <Input id="apellido" name="apellido" defaultValue={editando ? apellido : ""} />
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Correo" htmlFor="correo">
+            <Field label={t("Email")} htmlFor="correo">
               <Input id="correo" name="correo" type="email" defaultValue={collector?.correo ?? ""} />
             </Field>
-            <Field label="Teléfono" htmlFor="telefono">
+            <Field label={t("Phone")} htmlFor="telefono">
               <Input id="telefono" name="telefono" defaultValue={collector?.telefono ?? ""} />
             </Field>
           </div>
-          <Field label="Código interno" htmlFor="codigo">
+          <Field label={t("Internal code")} htmlFor="codigo">
             <Input id="codigo" name="codigo" defaultValue={collector?.codigo ?? ""} />
           </Field>
           {!editando && (
-            <Field label="Contraseña" htmlFor="password" help="Mínimo 8 caracteres.">
+            <Field label={t("Password")} htmlFor="password" help={t("At least 8 characters.")}>
               <InputPassword id="password" name="password" minLength={8} required />
             </Field>
           )}
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Guardando…" : editando ? "Guardar cambios" : "Crear gestor"}
+              {status.loading ? t("Saving…") : editando ? t("Save changes") : t("Create collector")}
             </Button>
             <FormFeedback error={status.error} success={status.success} />
           </div>
@@ -145,9 +146,9 @@ export function CollectorRowActions({ collector }: { collector: Collector }) {
 
   async function eliminar() {
     const ok = await confirmar({
-      title: `¿Eliminar a ${collector.nombre}?`,
-      description: "Deja de ser gestor del negocio y pierde el acceso a la app de campo.",
-      confirmLabel: "Eliminar gestor",
+      title: t("Delete {nombre}?", { nombre: collector.nombre }),
+      description: t("They stop being a collector for the business and lose access to the field app."),
+      confirmLabel: t("Delete collector"),
       destructive: true,
     });
     if (!ok) return;
@@ -155,7 +156,7 @@ export function CollectorRowActions({ collector }: { collector: Collector }) {
     const res = await fetch(`/api/pack/cobranza/collectors/${collector.id}`, { method: "DELETE" });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? "No se pudo eliminar el gestor.");
+      setError(json.error ?? t("Couldn't delete the collector."));
       return;
     }
     router.refresh();
@@ -164,15 +165,15 @@ export function CollectorRowActions({ collector }: { collector: Collector }) {
   return (
     <div className="flex items-center justify-end gap-1">
       <FormFeedback error={error} className="text-xs" />
-      <MenuDeFila etiqueta={`Más acciones de ${collector.nombre}`}>
+      <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre: collector.nombre })}>
         <DropdownMenuItem icon={<ShieldCheck />} onSelect={() => setPermisos(true)}>
-          Permisos
+          {t("Permissions")}
         </DropdownMenuItem>
         <DropdownMenuItem icon={<Pencil />} onSelect={() => setEditando(true)}>
-          Editar
+          {t("Edit")}
         </DropdownMenuItem>
         <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => void eliminar()}>
-          Eliminar
+          {t("Delete")}
         </DropdownMenuItem>
       </MenuDeFila>
       <CollectorPermissionsDialog collectorId={collector.id} nombre={collector.nombre} abierto={permisos} onAbiertoChange={setPermisos} />

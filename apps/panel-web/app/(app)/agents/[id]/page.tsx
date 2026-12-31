@@ -95,8 +95,11 @@ import { fichaDeConfiguracion } from "@/lib/ficha-de-configuracion";
 import { formasDeSeleccion } from "@/lib/formas-de-pago";
 import { automaticosDe, conAutomaticos } from "@/lib/superpoderes-automaticos";
 import type { SeleccionDePagos, TiposDePago } from "@/lib/tipos-de-pago";
+import { localized, t, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Agente" };
+export function generateMetadata() {
+  return { title: t("Agent") };
+}
 
 type Paginada = { total: number; page: number; has_more: boolean };
 
@@ -117,12 +120,12 @@ async function cargarConsola(): Promise<{ items: ConnectionsConsole["items"] } |
 
 function indicador<T, R>(res: ApiResult<T> | null, valor: (data: T) => R): Indicador<R> {
   if (!res) return null;
-  return res.ok ? { valor: valor(res.data) } : { error: "Sin datos por ahora." };
+  return res.ok ? { valor: valor(res.data) } : { error: t("No data for now.") };
 }
 
 /** Una parte de la ficha que no cargó: la cabecera y las pestañas siguen en pie (AGT-15). */
 function NoCargo({ que, res }: { que: string; res: ApiResult<unknown> }) {
-  return <ErrorDeCarga titulo={`No pudimos cargar ${que}`} detalle={res.ok ? undefined : res.error} />;
+  return <ErrorDeCarga titulo={t("We couldn't load {que}", { que })} detalle={res.ok ? undefined : res.error} />;
 }
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
@@ -134,7 +137,7 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
   );
 }
 
-const SINGULAR: Record<string, string> = { conversaciones: "conversación", tareas: "tarea", clientes: "cliente", registros: "registro" };
+const SINGULAR: Record<string, string> = localized(() => ({ conversaciones: t("conversation"), tareas: t("task"), clientes: t("customer"), registros: t("record") }));
 
 export default async function AgentePage({
   params,
@@ -159,8 +162,8 @@ export default async function AgentePage({
   if (!overviewRes.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Agente" breadcrumbs={[{ label: "Agentes", href: "/agents" }]} tabs={false} />
-        <NoCargo que="el agente" res={overviewRes} />
+        <PageHeader title={t("Agent")} breadcrumbs={[{ label: t("Agents"), href: "/agents" }]} tabs={false} />
+        <NoCargo que={t("the agent")} res={overviewRes} />
       </div>
     );
   }
@@ -204,7 +207,7 @@ export default async function AgentePage({
   const resueltas: Indicador<{ porcentaje: number | null; turnos: number }> = !agente.id
     ? null
     : !fiabilidad?.ok || !consolaItems
-      ? { error: "Sin datos por ahora." }
+      ? { error: t("No data for now.") }
       : {
           valor: resueltasSinPersona(
             fiabilidad.data.operational.by_agent,
@@ -222,20 +225,20 @@ export default async function AgentePage({
       contenido = <ConversacionesDelAgente page={res.data} nombre={agente.name} verCosto={esMaster} timezone={zona} />;
       paginada = res.data;
       etiqueta = "conversaciones";
-    } else contenido = <NoCargo que="las conversaciones" res={res} />;
+    } else contenido = <NoCargo que={t("the conversations")} res={res} />;
   } else if (actual === "actividad" && ver === "tareas") {
     const res = await apiFetch<AgentTaskPage>(`${base}/tasks?${qs}`);
     if (res.ok) {
       contenido = (
         <div className="flex flex-col gap-4">
           <SegmentedControl
-            label="Estado de las tareas"
+            label={t("Task status")}
             value={filtros.estado ?? "todas"}
             className="self-start"
             options={[
-              { value: "todas", label: "Todas", href: hrefDeAgente(ref, vigente, { estado: null }) },
-              { value: "open", label: "En curso", href: hrefDeAgente(ref, vigente, { estado: "open" }) },
-              { value: "closed", label: "Cerradas", href: hrefDeAgente(ref, vigente, { estado: "closed" }) },
+              { value: "todas", label: t("All||todas"), href: hrefDeAgente(ref, vigente, { estado: null }) },
+              { value: "open", label: t("In progress"), href: hrefDeAgente(ref, vigente, { estado: "open" }) },
+              { value: "closed", label: t("Closed||cerradas"), href: hrefDeAgente(ref, vigente, { estado: "closed" }) },
             ]}
           />
           <TareasDelAgente page={res.data} nombre={agente.name} timezone={zona} />
@@ -243,21 +246,21 @@ export default async function AgentePage({
       );
       paginada = res.data;
       etiqueta = "tareas";
-    } else contenido = <NoCargo que="las tareas" res={res} />;
+    } else contenido = <NoCargo que={t("the tasks")} res={res} />;
   } else if (actual === "actividad" && ver === "clientes") {
     const res = await apiFetch<AgentCustomerPage>(`${base}/customers?${qs}`);
     if (res.ok) {
       contenido = <ClientesDelAgente customers={res.data} nombre={agente.name} timezone={zona} />;
       paginada = res.data;
       etiqueta = "clientes";
-    } else contenido = <NoCargo que="los clientes" res={res} />;
+    } else contenido = <NoCargo que={t("the customers")} res={res} />;
   } else if (actual === "actividad") {
     const res = await apiFetch<AgentRecordPage>(`${base}/records?${qs}`);
     if (res.ok) {
       contenido = <RegistrosDelAgente records={res.data} nombre={agente.name} timezone={zona} />;
       paginada = res.data;
       etiqueta = "registros";
-    } else contenido = <NoCargo que="los registros" res={res} />;
+    } else contenido = <NoCargo que={t("the records")} res={res} />;
   } else if (actual === "atiende") {
     contenido = (
       <ConexionesDelAgente
@@ -314,10 +317,7 @@ export default async function AgentePage({
         {/* HU-AOS-80: los interruptores siguen aquí (decisión del dueño, 2026-11-17); el resto se ajusta en Personalizar. */}
         {puedeEditar && agente.kind === "specialist" && !estaArchivado(agente) && (
           <p className="text-sm text-soft">
-            Aquí enciendes o apagas lo que {agente.name} sabe hacer.{" "}
-            <Link className="text-link underline underline-offset-2" href={rutaDePersonalizar(agente.id, { paso: "habilidades" })}>
-              Personalizar lo que sabe
-            </Link>
+            {tr("Here you turn on or off what {name} knows how to do. <0>Customize what it knows</0>", { name: agente.name }, [(dentro) => <Link className="text-link underline underline-offset-2" href={rutaDePersonalizar(agente.id ?? "", { paso: "habilidades" })}>{dentro}</Link>])}
           </p>
         )}
         <FichaDeConfiguracion ficha={ficha} puedeDescargar={esMaster} />
@@ -326,9 +326,9 @@ export default async function AgentePage({
           {superpoderes && (
             <div className="flex flex-col gap-3">
               {!superpoderes.ok ? (
-                <NoCargo que="los superpoderes" res={superpoderes} />
+                <NoCargo que={t("the superpowers")} res={superpoderes} />
               ) : !detalle ? (
-                <NoCargo que="los superpoderes" res={detalleRes ?? superpoderes} />
+                <NoCargo que={t("the superpowers")} res={detalleRes ?? superpoderes} />
               ) : (
                 <SuperpoderesDelAgente
                   key={detalle.draft.lock_version}
@@ -345,9 +345,9 @@ export default async function AgentePage({
             </div>
           )}
           {habilidades && (
-            <Seccion titulo="Habilidades">
+            <Seccion titulo={t("Skills")}>
               {!habilidades.ok ? (
-                <NoCargo que="las habilidades" res={habilidades} />
+                <NoCargo que={t("the skills")} res={habilidades} />
               ) : (
                 <HabilidadesDelAgente
                   key={detalle?.draft.lock_version ?? 0}
@@ -371,7 +371,7 @@ export default async function AgentePage({
   } else if (actual === "pruebas" && agente.id) {
     const listado = await apiFetch<EscenariosDePrueba>(`${base}/pruebas`);
     if (!listado.ok) {
-      contenido = <NoCargo que="las pruebas" res={listado} />;
+      contenido = <NoCargo que={t("the tests")} res={listado} />;
     } else {
       const ultima = listado.data.ultima_corrida;
       const aprobados = listado.data.escenarios.filter((e) => e.estado === "aprobado").map((e) => e.id);
@@ -403,13 +403,13 @@ export default async function AgentePage({
     const consumo = res.ok ? (
       <ConsumoDelAgente usage={res.data} nombre={agente.name} creditosDelMes={creditosDelMes} verCosto={esMaster} />
     ) : (
-      <NoCargo que="el consumo" res={res} />
+      <NoCargo que={t("the usage")} res={res} />
     );
     // HU-BILL-24/27: el nivel de IA solo es de los especialistas (el Coordinador responde 409); nunca el modelo.
     contenido =
       detalle && agente.id && agente.kind === "specialist" && !estaArchivado(agente) ? (
         <div className="flex flex-col gap-6">
-          <Seccion titulo="Nivel de IA">
+          <Seccion titulo={t("AI level")}>
             <NivelDeIa
               agenteId={agente.id}
               inicial={detalle.nivel_ia ?? "estandar"}
@@ -445,16 +445,16 @@ export default async function AgentePage({
       header={{
         title: agente.name,
         description: descripcion,
-        breadcrumbs: [{ label: "Agentes", href: "/agents" }, { label: agente.name }],
+        breadcrumbs: [{ label: t("Agents"), href: "/agents" }, { label: agente.name }],
         despuesDelTitulo: (
           <>
             <SelectorDeAgentes
               agentes={overviewRes.data.items.map((a) => ({ ref: a.ref, key: a.key, name: a.name, published: a.published }))}
               actual={ref}
             />
-            {pausado && !archivado && <Badge variant="warning">En pausa</Badge>}
+            {pausado && !archivado && <Badge variant="warning">{t("Paused||en-pausa")}</Badge>}
             {archivado ? (
-              <Badge variant="neutral">Archivado</Badge>
+              <Badge variant="neutral">{t("Archived")}</Badge>
             ) : (
               !agente.virtual &&
               (publicacion.tono === "success" ? (
@@ -499,7 +499,7 @@ export default async function AgentePage({
               costoUsd={indicador(uso7, (d) => d.total.cost_usd)}
             />
             <TabLinks
-              label={`Pestañas de ${agente.name}`}
+              label={t("{name} tabs", { name: agente.name })}
               size="compact"
               current={hrefDeAgente(ref, vigente, { tab: actual })}
               items={pestanas.map((p) => ({ label: p.label, href: hrefDeAgente(ref, vigente, { tab: p.id }) }))}
@@ -514,7 +514,7 @@ export default async function AgentePage({
             // En el celular el control se desplaza en vez de apretar las opciones.
             <div className="max-w-full overflow-x-auto">
               <SegmentedControl
-                label="Qué ver"
+                label={t("What to view")}
                 value={ver}
                 className="w-max"
                 options={vistas.map((v) => ({ value: v.id, label: v.label, href: hrefDeAgente(ref, vigente, { ver: v.id }) }))}

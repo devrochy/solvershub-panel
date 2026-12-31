@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api/server";
 import type { ConexionDeEnvio, VistaPreviaEnvio } from "@/lib/api/types";
 import { consultaClientes, type FiltrosClientes } from "@/lib/clientes";
+import { t } from "@/lib/i18n";
 
 /** BFF (HU-CRM-06): conexiones de WhatsApp con sus plantillas de marketing aprobadas. */
 export async function GET() {
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   };
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body.connection_id !== "string" || typeof body.template_id !== "string") {
-    return NextResponse.json({ error: "Elige la conexión y la plantilla." }, { status: 400 });
+    return NextResponse.json({ error: t("Choose the connection and the template.") }, { status: 400 });
   }
   const leadId = typeof body.lead_id === "string" ? body.lead_id : "";
   const qs = leadId

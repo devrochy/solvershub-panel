@@ -15,6 +15,7 @@ import {
   urlDelQr,
   type TipoDePago,
 } from "@/lib/tipos-de-pago";
+import { t } from "@/lib/i18n";
 
 /**
  * Código QR de una cuenta de transferencia (HU-PAG-09), opcional. Con la cuenta ya creada sube, reemplaza y quita
@@ -122,9 +123,9 @@ export function CodigoQrDeLaCuenta({
       return onPendiente(null);
     }
     const ok = await confirmar({
-      title: "¿Quitar el código QR?",
-      description: "Los agentes dejan de enviarlo con los datos de esta cuenta. Puedes subir otro cuando quieras.",
-      confirmLabel: "Quitar",
+      title: t("Remove the QR code?"),
+      description: t("Agents stop sending it with this account's details. You can upload another whenever you want."),
+      confirmLabel: t("Remove"),
       destructive: true,
     });
     if (!ok) return;
@@ -142,28 +143,28 @@ export function CodigoQrDeLaCuenta({
 
   return (
     <fieldset className="flex flex-col gap-2 rounded-md border border-border-soft p-3">
-      <legend className="px-1 text-sm font-medium text-headline">Código QR (opcional)</legend>
+      <legend className="px-1 text-sm font-medium text-headline">{t("QR code (optional)")}</legend>
       <p className="text-xs text-text-soft">
-        Si la cuenta tiene un QR (Bre-B, Nequi, el del banco), el agente lo envía junto a los datos. PNG, JPEG o WEBP, hasta 2 MB.
+        {t("If the account has a QR (Bre-B, Nequi, your bank's), the agent sends it along with the details. PNG, JPEG, or WEBP, up to 2 MB.")}
       </p>
       {imagen ? (
         // La URL firmada es de otro origen y caduca: <img> simple, sin el optimizador de Next.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imagen}
-          alt="Código QR de la cuenta"
+          alt={t("Account QR code")}
           className="h-40 w-40 rounded-md border border-border bg-white object-contain"
           onError={() => {
             // Una caducada se renueva una vez; si sigue fallando, se avisa en lugar de dejar un hueco roto.
             if (local) return;
             if (reintento.current++ < 1) void cargar();
-            else setFallo("No se pudo mostrar el código QR.");
+            else setFallo(t("Couldn't show the QR code."));
           }}
         />
       ) : hay ? (
-        <p className="text-sm text-text-soft">{fallo ?? "Cargando el código QR…"}</p>
+        <p className="text-sm text-text-soft">{fallo ?? t("Loading the QR code…")}</p>
       ) : (
-        !puedeCambiar && <p className="text-sm text-text-soft">Esta cuenta no tiene código QR.</p>
+        !puedeCambiar && <p className="text-sm text-text-soft">{t("This account has no QR code.")}</p>
       )}
       {aviso && (
         <p role="alert" className="text-sm text-status-danger-fg">
@@ -172,26 +173,26 @@ export function CodigoQrDeLaCuenta({
       )}
       {puedeCambiar ? (
         <>
-          {pendiente && <p className="text-xs text-text-soft">«{pendiente.name}» se sube al guardar la cuenta.</p>}
+          {pendiente && <p className="text-xs text-text-soft">{t("“{name}” is uploaded when you save the account.", { name: pendiente.name })}</p>}
           <Dropzone
             accept={QR_TIPOS_ADMITIDOS}
             maxBytes={QR_MAX_BYTES}
             disabled={ocupado}
-            label={hay ? "Reemplazar el código QR" : "Sube el código QR"}
-            hint="Arrastra la imagen o elígela"
+            label={hay ? t("Replace the QR code") : t("Upload the QR code")}
+            hint={t("Drag the image or choose it")}
             onFiles={elegido}
             onReject={(motivo) => onError(motivo)}
           />
           {hay && (
             <div>
               <Button type="button" variant="ghost" size="sm" disabled={ocupado} onClick={() => void quitar()}>
-                Quitar el código QR
+                {t("Remove the QR code")}
               </Button>
             </div>
           )}
         </>
       ) : (
-        hay && <p className="text-xs text-text-soft">Solo el propietario del negocio puede cambiarlo.</p>
+        hay && <p className="text-xs text-text-soft">{t("Only the business owner can change it.")}</p>
       )}
     </fieldset>
   );

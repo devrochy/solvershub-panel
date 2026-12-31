@@ -2,6 +2,7 @@ import { AlertCircle, AlertTriangle } from "lucide-react";
 
 import type { OpcionesHallazgo } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Hallazgos del lint junto al campo al que apuntan su `path` (HU-OPC-06). El error lleva ícono y
@@ -31,7 +32,7 @@ export function MensajesDeCampo({
           >
             <Icono className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>
-              <span className="sr-only">{error ? "Error: " : "Aviso: "}</span>
+              <span className="sr-only">{error ? "Error: " : `${t("Warning:")} `}</span>
               {h.mensaje}
             </span>
           </li>

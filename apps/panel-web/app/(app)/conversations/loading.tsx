@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Carga con la forma de la bandeja (lista y panel del chat): el layout no salta al llegar los datos. */
 export default function CargandoConversaciones() {
@@ -7,7 +8,7 @@ export default function CargandoConversaciones() {
       data-ancho-completo
       className="flex min-h-0 flex-1 flex-col gap-4"
       aria-busy="true"
-      aria-label="Cargando las conversaciones"
+      aria-label={t("Loading the conversations")}
     >
       <div className="flex flex-col gap-2">
         <Skeleton className="h-3 w-40" />

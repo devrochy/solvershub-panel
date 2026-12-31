@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { RIESGO_STATUS } from "@/lib/cobranza/presentacion";
 import { ETIQUETA_GEO } from "@/lib/cobranza/ubicacion";
+import { t } from "@/lib/i18n";
 
 export type CarteraOpcion = { id: string; nombre: string };
 
@@ -86,7 +87,7 @@ export function ClientFormDialog({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo guardar el cliente." });
+      setStatus({ error: json.error ?? t("Couldn't save the customer.") });
       return;
     }
     setOpen(false);
@@ -97,34 +98,34 @@ export function ClientFormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
-        title={editando ? "Editar cliente" : "Nuevo cliente"}
-        description="El cliente pertenece a una cartera; los préstamos se registran desde su ficha."
+        title={editando ? t("Edit customer") : t("New customer")}
+        description={t("The customer belongs to a portfolio; loans are recorded from their profile.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nombre" htmlFor="nombre">
+            <Field label={t("Name")} htmlFor="nombre">
               <Input id="nombre" name="nombre" defaultValue={cliente?.nombre} required />
             </Field>
-            <Field label="Apellido" htmlFor="apellido">
+            <Field label={t("Last name")} htmlFor="apellido">
               <Input id="apellido" name="apellido" defaultValue={cliente?.apellido ?? ""} />
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Teléfono (WhatsApp)" htmlFor="telefono">
+            <Field label={t("Phone (WhatsApp)")} htmlFor="telefono">
               <Input id="telefono" name="telefono" defaultValue={cliente?.telefono ?? ""} />
             </Field>
-            <Field label="Negocio" htmlFor="negocio">
+            <Field label={t("Business")} htmlFor="negocio">
               <Input id="negocio" name="negocio" defaultValue={cliente?.negocio ?? ""} />
             </Field>
           </div>
-          <Field label="Cartera" htmlFor="cartera_id">
+          <Field label={t("Portfolio")} htmlFor="cartera_id">
             <Select
               id="cartera_id"
               name="cartera_id"
               defaultValue={cliente?.cartera_id ?? defaultCarteraId ?? ""}
               required
             >
-              <option value="">Elige una cartera</option>
+              <option value="">{t("Choose a portfolio")}</option>
               {carteras.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nombre}
@@ -133,12 +134,12 @@ export function ClientFormDialog({
             </Select>
           </Field>
           <Field
-            label="Dirección del negocio"
+            label={t("Business address")}
             htmlFor="direccion_negocio"
             help={
               cliente?.geo_estado
-                ? `Ubicación: ${ETIQUETA_GEO[cliente.geo_estado] ?? cliente.geo_estado}. Con la dirección se calcula la ruta de cobro.`
-                : "Con la dirección se calcula la ruta de cobro. Incluye barrio y ciudad."
+                ? t("Location: {ETIQUETA_GEO}. The address is used to calculate the collection route.", { ETIQUETA_GEO: ETIQUETA_GEO[cliente.geo_estado] ?? cliente.geo_estado })
+                : t("The address is used to calculate the collection route. Include neighborhood and city.")
             }
           >
             <Input
@@ -148,7 +149,7 @@ export function ClientFormDialog({
               placeholder="Cra 7 #10-20, Chapinero, Bogotá"
             />
           </Field>
-          <Field label="Dirección del domicilio (opcional)" htmlFor="direccion_domicilio">
+          <Field label={t("Home address (optional)")} htmlFor="direccion_domicilio">
             <Input
               id="direccion_domicilio"
               name="direccion_domicilio"
@@ -156,15 +157,15 @@ export function ClientFormDialog({
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tipo de documento" htmlFor="tipo_documento">
+            <Field label={t("ID type")} htmlFor="tipo_documento">
               <Input id="tipo_documento" name="tipo_documento" defaultValue={cliente?.tipo_documento ?? ""} />
             </Field>
-            <Field label="Número de documento" htmlFor="numero_documento">
+            <Field label={t("Document number")} htmlFor="numero_documento">
               <Input id="numero_documento" name="numero_documento" defaultValue={cliente?.numero_documento ?? ""} />
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tope de deuda" htmlFor="tope_maximo_deuda">
+            <Field label={t("Debt limit")} htmlFor="tope_maximo_deuda">
               <Input
                 id="tope_maximo_deuda"
                 name="tope_maximo_deuda"
@@ -174,7 +175,7 @@ export function ClientFormDialog({
                 defaultValue={cliente?.tope_maximo_deuda ?? 0}
               />
             </Field>
-            <Field label="Color de riesgo" htmlFor="color_riesgo">
+            <Field label={t("Risk color")} htmlFor="color_riesgo">
               <Select id="color_riesgo" name="color_riesgo" defaultValue={cliente?.color_riesgo ?? "blanco"}>
                 {Object.entries(RIESGO_STATUS).map(([valor, { label }]) => (
                   <option key={valor} value={valor}>
@@ -186,7 +187,7 @@ export function ClientFormDialog({
           </div>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Guardando…" : editando ? "Guardar cambios" : "Crear cliente"}
+              {status.loading ? t("Saving…") : editando ? t("Save changes") : t("Create customer")}
             </Button>
             <FormFeedback error={status.error} />
           </div>
@@ -212,9 +213,9 @@ export function ClientRowActions({
 
   async function eliminar() {
     const ok = await confirmar({
-      title: `¿Eliminar a ${nombre}?`,
-      description: "Sale de su cartera y deja de verse en Cobranza.",
-      confirmLabel: "Eliminar cliente",
+      title: t("Delete {nombre}?", { nombre }),
+      description: t("They're removed from their portfolio and no longer show in Collections."),
+      confirmLabel: t("Delete customer"),
       destructive: true,
     });
     if (!ok) return;
@@ -222,7 +223,7 @@ export function ClientRowActions({
     const res = await fetch(`/api/pack/cobranza/clients/${cliente.id}`, { method: "DELETE" });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? "No se pudo eliminar el cliente.");
+      setError(json.error ?? t("Couldn't delete the customer."));
       return;
     }
     router.refresh();
@@ -231,12 +232,12 @@ export function ClientRowActions({
   return (
     <div className="flex items-center justify-end gap-1">
       <FormFeedback error={error} className="text-xs" />
-      <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
+      <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
         <DropdownMenuItem icon={<Pencil />} onSelect={() => setEditando(true)}>
-          Editar
+          {t("Edit")}
         </DropdownMenuItem>
         <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => void eliminar()}>
-          Eliminar
+          {t("Delete")}
         </DropdownMenuItem>
       </MenuDeFila>
       <ClientFormDialog carteras={carteras} cliente={cliente} abierto={editando} onAbiertoChange={setEditando} />

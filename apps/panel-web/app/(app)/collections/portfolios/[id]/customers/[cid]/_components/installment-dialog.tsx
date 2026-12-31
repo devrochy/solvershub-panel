@@ -12,15 +12,16 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { formatCop, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
 type Cuota = { id: string; numero: number; valor: number; vence: string; estatus: string };
 
-const ESTATUS: Record<string, string> = {
-  pendiente: "Pendiente",
-  pagada: "Pagada",
-  atrasada: "Atrasada",
-  parcial: "Parcial",
-};
+const ESTATUS: Record<string, string> = localized(() => ({
+  pendiente: t("Pending"),
+  pagada: t("Paid||pagada"),
+  atrasada: t("Late"),
+  parcial: t("Partial"),
+}));
 
 /** Edición y borrado de una cuota del plan (paridad con el clásico). */
 export function InstallmentEditor({
@@ -51,7 +52,7 @@ export function InstallmentEditor({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo guardar la cuota." });
+      setStatus({ error: json.error ?? t("Couldn't save the installment.") });
       return;
     }
     setOpen(false);
@@ -66,7 +67,7 @@ export function InstallmentEditor({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo eliminar la cuota." });
+      setStatus({ error: json.error ?? t("Couldn't delete the installment.") });
       return;
     }
     setOpen(false);
@@ -77,12 +78,12 @@ export function InstallmentEditor({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        title={`Cuota #${installment.numero}`}
-        description="Ajusta el valor, el vencimiento o el estado; también puedes eliminarla del plan."
+        title={t("Installment #{numero}", { numero: installment.numero })}
+        description={t("Adjust the amount, due date or status; you can also remove it from the schedule.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Valor" htmlFor="valor">
+            <Field label={t("Value")} htmlFor="valor">
               <Input
                 id="valor"
                 name="valor"
@@ -93,11 +94,11 @@ export function InstallmentEditor({
                 required
               />
             </Field>
-            <Field label="Vence" htmlFor="vence">
+            <Field label={t("Due")} htmlFor="vence">
               <Input id="vence" name="vence" type="date" defaultValue={installment.vence} required />
             </Field>
           </div>
-          <Field label="Estado" htmlFor="estatus">
+          <Field label={t("Status")} htmlFor="estatus">
             <Select id="estatus" name="estatus" defaultValue={installment.estatus}>
               {Object.entries(ESTATUS).map(([valor, etiqueta]) => (
                 <option key={valor} value={valor}>
@@ -108,7 +109,7 @@ export function InstallmentEditor({
           </Field>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Guardando…" : "Guardar cuota"}
+              {status.loading ? t("Saving…") : t("Save installment")}
             </Button>
             {confirmando ? (
               <>
@@ -119,16 +120,16 @@ export function InstallmentEditor({
                   type="button"
                   variant="outline"
                 >
-                  {status.loading ? "…" : "Confirmar eliminación"}
+                  {status.loading ? "…" : t("Confirm deletion")}
                 </Button>
-                <Button onClick={() => setConfirmando(false)} type="button" aria-label="Cancelar" size="icon" title="Cancelar" variant="outline"><X className="h-4 w-4" aria-hidden /></Button>
+                <Button onClick={() => setConfirmando(false)} type="button" aria-label={t("Cancel")} size="icon" title={t("Cancel")} variant="outline"><X className="h-4 w-4" aria-hidden /></Button>
               </>
             ) : (
               <Button
-                aria-label="Eliminar cuota"
+                aria-label={t("Delete installment")}
                 onClick={() => setConfirmando(true)}
                 size="icon"
-                title="Eliminar cuota"
+                title={t("Delete installment")}
                 type="button"
                 variant="ghost"
               >
@@ -153,7 +154,7 @@ export function CuotaDelPlan({ cuota }: { cuota: Cuota }) {
       trigger={
         <button
           type="button"
-          aria-label={`Cuota ${cuota.numero}: ${formatCop(cuota.valor)}, ${ESTATUS[cuota.estatus] ?? cuota.estatus}, vence ${formatDate(cuota.vence)}`}
+          aria-label={t("Installment {numero}: {cop}, {ESTATUS}, due {date}", { numero: cuota.numero, cop: formatCop(cuota.valor), ESTATUS: ESTATUS[cuota.estatus] ?? cuota.estatus, date: formatDate(cuota.vence) })}
           className={cn(
             "flex min-h-15 flex-col gap-0.5 rounded-md border px-2.5 py-2 text-left text-xs text-body transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus",
             pagada && "border-status-success-border bg-status-success-bg",
@@ -161,7 +162,7 @@ export function CuotaDelPlan({ cuota }: { cuota: Cuota }) {
             !pagada && !atrasada && "border-border-soft",
           )}
         >
-          <span>Cuota {cuota.numero}</span>
+          <span>{t("Installment {numero}", { numero: cuota.numero })}</span>
           <span className="text-sm font-semibold tabular-nums text-headline">{formatCop(cuota.valor)}</span>
           <span>{pagada || atrasada || cuota.estatus === "parcial" ? ESTATUS[cuota.estatus] : formatDate(cuota.vence)}</span>
         </button>
@@ -184,7 +185,7 @@ export function CreditDelete({ creditId }: { creditId: string }) {
     setLoading(false);
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? "No se pudo eliminar el abono.");
+      setError(json.error ?? t("Couldn't delete the partial payment."));
       return;
     }
     router.refresh();
@@ -201,12 +202,12 @@ export function CreditDelete({ creditId }: { creditId: string }) {
             size="sm"
             variant="outline"
           >
-            {loading ? "…" : "Confirmar"}
+            {loading ? "…" : t("Confirm")}
           </Button>
-          <Button onClick={() => setConfirmando(false)} aria-label="Cancelar" size="icon" title="Cancelar" variant="outline"><X className="h-4 w-4" aria-hidden /></Button>
+          <Button onClick={() => setConfirmando(false)} aria-label={t("Cancel")} size="icon" title={t("Cancel")} variant="outline"><X className="h-4 w-4" aria-hidden /></Button>
         </>
       ) : (
-        <Button onClick={() => setConfirmando(true)} aria-label="Eliminar abono" size="icon" title="Eliminar abono" variant="ghost" className="pointer-coarse:h-11 pointer-coarse:w-11"><Trash2 className="h-4 w-4 text-status-danger-fg" aria-hidden /></Button>
+        <Button onClick={() => setConfirmando(true)} aria-label={t("Delete partial payment")} size="icon" title={t("Delete partial payment")} variant="ghost" className="pointer-coarse:h-11 pointer-coarse:w-11"><Trash2 className="h-4 w-4 text-status-danger-fg" aria-hidden /></Button>
       )}
       <FormFeedback error={error} className="text-xs" />
     </div>

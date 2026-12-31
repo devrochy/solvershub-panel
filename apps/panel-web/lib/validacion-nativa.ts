@@ -1,30 +1,32 @@
+import { t } from "@/lib/i18n";
+
 /**
  * Mensajes de validación en español (HU-UX-13). Un solo lugar para el texto, para que lo escriba igual
  * el formulario generado desde JSON Schema (`errorDeCampo`) y el gestor de la validación nativa del
  * navegador (`mensajeDeValidacion`), cuya burbuja sale en el idioma del navegador (en inglés en un Chrome en-US).
  */
 
-export const mensajeObligatorio = (etiqueta: string) => `${etiqueta} es obligatorio.`;
+export const mensajeObligatorio = (etiqueta: string) => t("{etiqueta} is required.", { etiqueta });
 
 /** Rango numérico: «debe estar entre A y B» si hay los dos límites, o «mayor/menor o igual a». `null` si cumple. */
 export function mensajeDeRango(etiqueta: string, n: number, minimo?: number | null, maximo?: number | null): string | null {
   const hayMin = minimo != null && Number.isFinite(minimo);
   const hayMax = maximo != null && Number.isFinite(maximo);
-  if (hayMin && hayMax && (n < minimo! || n > maximo!)) return `${etiqueta} debe estar entre ${minimo} y ${maximo}.`;
-  if (hayMin && n < minimo!) return `${etiqueta} debe ser mayor o igual a ${minimo}.`;
-  if (hayMax && n > maximo!) return `${etiqueta} debe ser menor o igual a ${maximo}.`;
+  if (hayMin && hayMax && (n < minimo! || n > maximo!)) return t("{etiqueta} must be between {minimo} and {maximo}.", { etiqueta, minimo, maximo });
+  if (hayMin && n < minimo!) return t("{etiqueta} must be greater than or equal to {minimo}.", { etiqueta, minimo });
+  if (hayMax && n > maximo!) return t("{etiqueta} must be less than or equal to {maximo}.", { etiqueta, maximo });
   return null;
 }
 
-export const mensajeEntero = (etiqueta: string) => `${etiqueta} debe ser un número entero.`;
-export const mensajeNumero = (etiqueta: string) => `${etiqueta} debe ser un número.`;
-export const CORREO_INVALIDO = "Escribe un correo válido, por ejemplo ana@correo.com.";
+export const mensajeEntero = (etiqueta: string) => t("{etiqueta} must be a whole number.", { etiqueta });
+export const mensajeNumero = (etiqueta: string) => t("{etiqueta} must be a number.", { etiqueta });
+export const CORREO_INVALIDO = () => t("Enter a valid email, for example ana@correo.com.");
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 function humanizar(nombre: string): string {
   const texto = nombre.replace(/[_-]+/g, " ").trim();
-  return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : "Este campo";
+  return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : t("This field");
 }
 
 /** Nombre del campo entre «», tomado de su `<label>` (sin el « *(obligatorio)» que agrega `Field`). */
@@ -48,18 +50,18 @@ export function mensajeDeValidacion(el: Control): string {
 
   if (v.customError) return el.validationMessage;
   if (v.valueMissing) {
-    if (tipo === "checkbox") return `Marca ${etiqueta} para continuar.`;
-    if (tipo === "radio") return "Elige una opción.";
-    if (tipo === "select" || tipo === "select-one") return `Elige una opción en ${etiqueta}.`;
-    if (tipo === "file") return `Elige un archivo en ${etiqueta}.`;
+    if (tipo === "checkbox") return t("Check {etiqueta} to continue.", { etiqueta });
+    if (tipo === "radio") return t("Choose an option.");
+    if (tipo === "select" || tipo === "select-one") return t("Choose an option in {etiqueta}.", { etiqueta });
+    if (tipo === "file") return t("Choose a file in {etiqueta}.", { etiqueta });
     return mensajeObligatorio(etiqueta);
   }
   if (v.typeMismatch) {
-    if (tipo === "email") return CORREO_INVALIDO;
-    if (tipo === "url") return `${etiqueta} debe ser una dirección web completa, por ejemplo https://ejemplo.com.`;
-    return `${etiqueta} no es válido.`;
+    if (tipo === "email") return CORREO_INVALIDO();
+    if (tipo === "url") return t("{etiqueta} must be a full web address, for example https://ejemplo.com.", { etiqueta });
+    return t("{etiqueta} isn't valid.", { etiqueta });
   }
-  if (v.badInput) return numerico ? mensajeNumero(etiqueta) : `${etiqueta} no es válido.`;
+  if (v.badInput) return numerico ? mensajeNumero(etiqueta) : t("{etiqueta} isn't valid.", { etiqueta });
   if (v.rangeUnderflow || v.rangeOverflow) {
     const el_ = el as HTMLInputElement;
     if (numerico) {
@@ -67,15 +69,15 @@ export function mensajeDeValidacion(el: Control): string {
       if (msg) return msg;
     }
     return v.rangeUnderflow
-      ? `${etiqueta} no puede ser anterior a ${el_.min}.`
-      : `${etiqueta} no puede ser posterior a ${el_.max}.`;
+      ? t("{etiqueta} can't be before {min}.", { etiqueta, min: el_.min })
+      : t("{etiqueta} can't be after {max}.", { etiqueta, max: el_.max });
   }
   if (v.stepMismatch) {
     const paso = (el as HTMLInputElement).step;
-    return numerico && (paso === "" || paso === "1") ? mensajeEntero(etiqueta) : `${etiqueta} no es un valor válido.`;
+    return numerico && (paso === "" || paso === "1") ? mensajeEntero(etiqueta) : t("{etiqueta} isn't a valid value.", { etiqueta });
   }
-  if (v.tooShort) return `${etiqueta} debe tener al menos ${(el as HTMLInputElement).minLength} caracteres.`;
-  if (v.tooLong) return `${etiqueta} admite como máximo ${(el as HTMLInputElement).maxLength} caracteres.`;
-  if (v.patternMismatch) return el.title || `${etiqueta} no tiene el formato esperado.`;
-  return `${etiqueta} no es válido.`;
+  if (v.tooShort) return t("{etiqueta} must be at least {minLength} characters.", { etiqueta, minLength: (el as HTMLInputElement).minLength });
+  if (v.tooLong) return t("{etiqueta} allows at most {maxLength} characters.", { etiqueta, maxLength: (el as HTMLInputElement).maxLength });
+  if (v.patternMismatch) return el.title || t("{etiqueta} doesn't have the expected format.", { etiqueta });
+  return t("{etiqueta} isn't valid.", { etiqueta });
 }

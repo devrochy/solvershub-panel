@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
+import { t, tr } from "@/lib/i18n";
 
 export const RUTA_EXPORTAR_CONVERSACIONES = "/api/conversations/export";
 
@@ -18,7 +19,7 @@ export function ExportarConversaciones({ incluido }: { incluido: boolean | null 
       <Button asChild variant="outline">
         <a href={RUTA_EXPORTAR_CONVERSACIONES} download>
           <Download aria-hidden className="h-4 w-4" />
-          Exportar conversaciones
+          {t("Export conversations")}
         </a>
       </Button>
     );
@@ -27,13 +28,10 @@ export function ExportarConversaciones({ incluido }: { incluido: boolean | null 
     <div className="flex flex-wrap items-center gap-2">
       <Button variant="outline" disabled aria-describedby="exportar-solo-premium">
         <Download aria-hidden className="h-4 w-4" />
-        Exportar conversaciones
+        {t("Export conversations")}
       </Button>
       <span id="exportar-solo-premium" className="text-xs text-text-soft">
-        Disponible en Premium.{" "}
-        <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">
-          {TEXTO_MEJORAR_PLAN}
-        </Link>
+        {tr("Available on Premium. <0>{TEXTO_MEJORAR_PLAN}</0>", { TEXTO_MEJORAR_PLAN: TEXTO_MEJORAR_PLAN() }, [(dentro) => <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">{dentro}</Link>])}
       </span>
     </div>
   );

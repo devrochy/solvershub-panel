@@ -22,8 +22,11 @@ import {
   veBandejaDeReportes,
 } from "@/lib/feedback-revision";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { t, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Reporte de cliente" };
+export function generateMetadata() {
+  return { title: t("Customer report") };
+}
 
 /**
  * Plataforma → Reportes de clientes → un reporte (ADR-0213): lo que escribió el cliente, su evidencia,
@@ -42,7 +45,7 @@ export default async function ReporteDeClientePage({ params }: { params: Promise
   if (!me.ok || !veBandejaDeReportes(me.data) || (!res.ok && res.status === 403)) redirect("/dashboard");
   if (!res.ok) {
     if (res.status === 404) notFound();
-    return <ErrorDeCarga titulo="No pudimos cargar el reporte" detalle={res.error} />;
+    return <ErrorDeCarga titulo={t("We couldn't load the report")} detalle={res.error} />;
   }
   const r = res.data;
   const area = (catalogo.ok ? catalogo.data.areas.find((a) => a.clave === r.area)?.etiqueta : undefined) ?? estadoLegible(r.area);
@@ -52,37 +55,37 @@ export default async function ReporteDeClientePage({ params }: { params: Promise
     <DetailPage
       header={{
         title: r.titulo,
-        description: `${TIPO_LABEL[r.tipo]} · ${area} · ${r.tenant_name || "Sin nombre"}`,
+        description: `${TIPO_LABEL[r.tipo]} · ${area} · ${r.tenant_name || t("Unnamed")}`,
         actions: decide ? <AccionesDeRevision reporte={r} /> : undefined,
       }}
       summary={
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <KpiTile
-            label="Estado"
+            label={t("Status")}
             value={<StatusBadge value={r.estado} map={FEEDBACK_STATUS} />}
-            hint={r.revisor ? `${r.estado === "en_revision" ? "Lo tomó" : "Lo decidió"} ${nombreDePersona(r.revisor)}` : "Sin tomar"}
+            hint={r.revisor ? (r.estado === "en_revision" ? t("Taken by {nombreDePersona}", { nombreDePersona: nombreDePersona(r.revisor) }) : t("Decided by {nombreDePersona}", { nombreDePersona: nombreDePersona(r.revisor) })) : t("Not taken")}
           />
           <KpiTile
-            label="Negocio"
+            label={t("Business")}
             value={
               <Link href={enlaceDeBandeja({}, { tenant_id: r.tenant_id })} className="block text-base leading-snug text-link hover:underline">
-                {r.tenant_name || "Sin nombre"}
+                {r.tenant_name || t("Unnamed")}
               </Link>
             }
-            hint="Ver sus otros reportes"
+            hint={t("View their other reports")}
           />
           <KpiTile
-            label="Autor"
+            label={t("Author")}
             value={<span className="block break-words text-base leading-snug">{nombreDePersona(r.autor)}</span>}
             hint={r.autor.nombre?.trim() ? (r.autor.email ?? undefined) : undefined}
           />
-          <KpiTile label="Recibido" value={<span className="block text-base leading-snug">{antiguedad(r.created_at)}</span>} hint={formatDateTime(r.created_at, zona)} />
+          <KpiTile label={t("Received")} value={<span className="block text-base leading-snug">{antiguedad(r.created_at)}</span>} hint={formatDateTime(r.created_at, zona)} />
         </div>
       }
     >
       {!decide && (r.estado === "recibido" || r.estado === "en_revision") && (
         <p role="note" className="rounded-md border border-border-soft bg-surface-raised px-4 py-3 text-sm text-body">
-          Puedes ver el reporte, pero solo el master lo toma, lo aprueba o lo rechaza.
+          {t("You can view the report, but only the master takes, approves or rejects it.")}
         </p>
       )}
 
@@ -90,27 +93,27 @@ export default async function ReporteDeClientePage({ params }: { params: Promise
 
       <section aria-labelledby="descripcion" className="flex flex-col gap-2">
         <h2 id="descripcion" className="text-sh-block font-display text-headline">
-          Lo que escribió el cliente
+          {t("What the customer wrote")}
         </h2>
         <p className="whitespace-pre-wrap break-words text-sm text-body">{r.descripcion}</p>
       </section>
 
       <section aria-labelledby="adjuntos" className="flex flex-col gap-2">
         <h2 id="adjuntos" className="text-sh-block font-display text-headline">
-          Evidencia
+          {t("Evidence")}
         </h2>
         <AdjuntosDeReporte reporteId={r.id} adjuntos={r.adjuntos} />
       </section>
 
       <section aria-labelledby="nota-interna" className="flex flex-col gap-2">
         <h2 id="nota-interna" className="text-sh-block font-display text-headline">
-          Nota interna
+          {t("Internal note")}
         </h2>
-        <p className="text-xs text-text-soft">Solo la ve el equipo de SolversHub.</p>
-        <p className="whitespace-pre-wrap break-words text-sm text-body">{r.nota_interna?.trim() || "Sin nota interna."}</p>
+        <p className="text-xs text-text-soft">{t("Only the SolversHub team sees it.")}</p>
+        <p className="whitespace-pre-wrap break-words text-sm text-body">{r.nota_interna?.trim() || t("No internal note.")}</p>
       </section>
 
-      <p className="font-mono text-xs text-text-soft">Id del reporte: {r.id}</p>
+      <p className="font-mono text-xs text-text-soft">{t("Report ID: {id}", { id: r.id })}</p>
     </DetailPage>
   );
 }
@@ -120,8 +123,7 @@ function Decision({ reporte: r, zona }: { reporte: FeedbackReporteMaster; zona: 
   if (r.estado === "aprobado") {
     return (
       <p role="status" className="rounded-md border border-status-success-border bg-status-success-bg px-4 py-3 text-sm text-status-success-fg">
-        Aprobado{r.decidido_en ? ` el ${formatDateTime(r.decidido_en, zona)}` : ""}: {formatNumber(r.creditos_otorgados ?? 0)} créditos de regalo para{" "}
-        {r.tenant_name || "el negocio"}.
+        {r.decidido_en ? t("Approved on {dateTime}: {number} gift credits for {tenant_name}.", { dateTime: formatDateTime(r.decidido_en, zona), number: formatNumber(r.creditos_otorgados ?? 0), tenant_name: r.tenant_name || t("the business") }) : t("Approved: {number} gift credits for {tenant_name}.", { number: formatNumber(r.creditos_otorgados ?? 0), tenant_name: r.tenant_name || t("the business") })}
       </p>
     );
   }
@@ -129,16 +131,12 @@ function Decision({ reporte: r, zona }: { reporte: FeedbackReporteMaster; zona: 
     return (
       <div role="status" className="flex flex-col gap-1 rounded-md border border-border-soft bg-surface-raised px-4 py-3 text-sm text-body">
         <p className="font-medium text-headline">
-          Rechazado{r.motivo_codigo ? `: ${MOTIVO_LABEL[r.motivo_codigo]}` : ""}
-          {r.decidido_en ? ` · ${formatDateTime(r.decidido_en, zona)}` : ""}
+          {t("Rejected{value}{value2}", { value: r.motivo_codigo ? `: ${MOTIVO_LABEL[r.motivo_codigo]}` : "", value2: r.decidido_en ? ` · ${formatDateTime(r.decidido_en, zona)}` : "" })}
         </p>
-        {r.motivo && <p>El cliente ve: «{r.motivo}»</p>}
+        {r.motivo && <p>{t("The customer sees: “{motivo}”", { motivo: r.motivo })}</p>}
         {r.duplicado_de && (
           <p>
-            Duplica a{" "}
-            <Link href={`/platform/feedback/${r.duplicado_de}`} className="font-mono text-link hover:underline">
-              {r.duplicado_de}
-            </Link>
+            {tr("Duplicate of <0>{duplicado_de}</0>", { duplicado_de: r.duplicado_de }, [(dentro) => <Link href={`/platform/feedback/${r.duplicado_de}`} className="font-mono text-link hover:underline">{dentro}</Link>])}
           </p>
         )}
       </div>

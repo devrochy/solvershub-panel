@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { FormularioArgumentos } from "./formulario-argumentos";
 import { MensajesDeCampo } from "./mensajes-de-campo";
 import { TextoConChips, type ChipDeTexto } from "./texto-con-chips";
+import { t } from "@/lib/i18n";
 
 function corto(texto: string, max = 90): string {
   const una = texto.replace(/\s+/g, " ").trim();
@@ -32,11 +33,11 @@ function corto(texto: string, max = 90): string {
 
 /** «Confirma la próxima cita · pide confirmación · responde «Listo…»»: la opción plegada en una línea (PLA-01). */
 function resumenDeOpcion(opcion: OpcionesOpcion, ficha: OpcionesAccionDelCatalogo | undefined, variables: OpcionesVariable[]): string {
-  const partes = [ficha ? corto(ficha.descripcion || ficha.tool, 60) : "Todavía no elegiste qué hace"];
-  if (opcion.accion.confirmar) partes.push("pide confirmación");
+  const partes = [ficha ? corto(ficha.descripcion || ficha.tool, 60) : t("You haven't chosen what it does yet")];
+  if (opcion.accion.confirmar) partes.push(t("asks for confirmation"));
   if (opcion.respuesta_ok.trim()) {
     const enPalabras = opcion.respuesta_ok.replace(/\{ctx\.([^{}]+)\}/g, (m, ruta: string) => variables.find((v) => v.ruta === ruta)?.descripcion ?? m);
-    partes.push(`responde «${corto(enPalabras, 50)}»`);
+    partes.push(t("replies “{corto}”", { corto: corto(enPalabras, 50) }));
   }
   return partes.join(" · ");
 }
@@ -86,11 +87,11 @@ export function TarjetaOpcion({
   const conTool = opcion.accion.tool !== "";
   const herramientaPerdida = conTool && !ficha;
 
-  const chipsCtx: ChipDeTexto[] = variables.map((v) => ({ etiqueta: v.descripcion, texto: `{ctx.${v.ruta}}`, ayuda: `Dato del contexto: ${v.ruta}` }));
+  const chipsCtx: ChipDeTexto[] = variables.map((v) => ({ etiqueta: v.descripcion, texto: `{ctx.${v.ruta}}`, ayuda: t("Context detail: {ruta}", { ruta: v.ruta }) }));
   const chipsResultado: ChipDeTexto[] = (opcion.result_keys ?? []).map((k) => ({
-    etiqueta: `Resultado: ${k}`,
+    etiqueta: t("Result: {k}", { k }),
     texto: `{result.${k}}`,
-    ayuda: "Dato que devuelve la acción",
+    ayuda: t("Detail returned by the action"),
   }));
 
   const mTitulo = hallazgosDe(hallazgos, `${base}.titulo`);
@@ -119,7 +120,7 @@ export function TarjetaOpcion({
   }
 
   return (
-    <Card data-opcion={opcion.id} aria-label={`Opción ${indice + 1}`}>
+    <Card data-opcion={opcion.id} aria-label={t("Option {indice}", { indice: indice + 1 })}>
       <div className="flex items-center gap-3 p-4">
         <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs text-body">
           {indice + 1}
@@ -133,22 +134,22 @@ export function TarjetaOpcion({
             className="flex w-full min-w-0 flex-col rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <span className="truncate text-sm font-medium text-headline">
-              <span className="sr-only">Opción {indice + 1}: </span>
-              {opcion.titulo || "Sin texto todavía"}
+              <span className="sr-only">{t("Option {indice}:", { indice: indice + 1 })} </span>
+              {opcion.titulo || t("No text yet")}
             </span>
             {!abierta && <span className="truncate text-xs text-text-soft">{resumenDeOpcion(opcion, ficha, variables)}</span>}
           </button>
         </h3>
-        {conErrores && !abierta && <Badge variant="danger">Revisar</Badge>}
+        {conErrores && !abierta && <Badge variant="danger">{t("Review")}</Badge>}
         {!disabled && (
             <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="icon" aria-label={`Subir la opción ${indice + 1}`} disabled={indice === 0} onClick={() => onMover(-1)}>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("Move option {indice} up", { indice: indice + 1 })} disabled={indice === 0} onClick={() => onMover(-1)}>
                 <ArrowUp className="h-4 w-4" aria-hidden />
               </Button>
-              <Button type="button" variant="ghost" size="icon" aria-label={`Bajar la opción ${indice + 1}`} disabled={indice === total - 1} onClick={() => onMover(1)}>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("Move option {indice} down", { indice: indice + 1 })} disabled={indice === total - 1} onClick={() => onMover(1)}>
                 <ArrowDown className="h-4 w-4" aria-hidden />
               </Button>
-              <Button type="button" variant="ghost" size="icon" aria-label={`Quitar la opción ${indice + 1}`} disabled={total <= 1} onClick={onQuitar}>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("Remove option {indice}", { indice: indice + 1 })} disabled={total <= 1} onClick={onQuitar}>
                 <Trash2 className="h-4 w-4" aria-hidden />
               </Button>
             </div>
@@ -162,11 +163,11 @@ export function TarjetaOpcion({
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3">
             <label htmlFor={`${id}-titulo`} className="text-sh-label font-medium text-body">
-              Texto del botón
+              {t("Button text")}
             </label>
             <span className={cn("text-xs tabular-nums", titulo > MAX_TITULO ? "font-medium text-status-danger-fg" : "text-text-soft")}>
               {titulo}/{MAX_TITULO}
-              <span className="sr-only"> caracteres</span>
+              <span className="sr-only"> {t("characters")}</span>
             </span>
           </div>
           <Input
@@ -174,7 +175,7 @@ export function TarjetaOpcion({
             value={opcion.titulo}
             maxLength={MAX_TITULO}
             disabled={disabled}
-            placeholder="Ej.: Confirmar cita"
+            placeholder={t("E.g.: Confirm appointment")}
             aria-invalid={mTitulo.some((h) => h.severity === "error") || undefined}
             onChange={(e) => onChange({ ...opcion, titulo: e.target.value })}
           />
@@ -183,7 +184,7 @@ export function TarjetaOpcion({
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-accion`} className="text-sh-label font-medium text-body">
-            Qué hace al tocarla
+            {t("What it does when tapped")}
           </label>
           <Select
             id={`${id}-accion`}
@@ -192,8 +193,8 @@ export function TarjetaOpcion({
             aria-invalid={mTool.some((h) => h.severity === "error") || undefined}
             onChange={(e) => elegirAccion(e.target.value)}
           >
-            <option value="">Elige una acción…</option>
-            {herramientaPerdida && <option value={opcion.accion.tool}>{opcion.accion.tool} (no disponible)</option>}
+            <option value="">{t("Choose an action…")}</option>
+            {herramientaPerdida && <option value={opcion.accion.tool}>{t("{tool} (not available)", { tool: opcion.accion.tool })}</option>}
             {acciones.map((a) => (
               <option key={a.tool} value={a.tool}>
                 {corto(a.descripcion || a.tool, 90)}
@@ -203,15 +204,15 @@ export function TarjetaOpcion({
           {ficha?.descripcion && <p className="text-xs text-text-soft">{ficha.descripcion}</p>}
           {acciones.length === 0 && (
             <p className="text-xs text-status-warning-fg">
-              Tu negocio todavía no tiene acciones habilitadas para las opciones. Pide que habiliten alguna herramienta del asistente.
+              {t("Your business doesn't have any actions enabled for options yet. Ask for one of the assistant's tools to be enabled.")}
             </p>
           )}
           {herramientaPerdida && (
-            <p className="text-xs text-status-warning-fg">Esta acción ya no está disponible en tu negocio. Elige otra para poder publicar.</p>
+            <p className="text-xs text-status-warning-fg">{t("This action is no longer available in your business. Choose another one to publish.")}</p>
           )}
           {sensible && (
             <p className="mt-1">
-              <Badge variant="warning">Acción sensible: siempre pide confirmación</Badge>
+              <Badge variant="warning">{t("Sensitive action: always asks for confirmation")}</Badge>
             </p>
           )}
           <MensajesDeCampo hallazgos={mTool} />
@@ -219,8 +220,8 @@ export function TarjetaOpcion({
 
         {ficha && conTool && (
           <div className="flex flex-col gap-2">
-            <p className="text-sh-label font-medium text-body">Datos de la acción</p>
-            <p className="text-xs text-text-soft">Cada dato lo escribes tú o sale de la conversación; nunca de lo que escriba el cliente.</p>
+            <p className="text-sh-label font-medium text-body">{t("Action details")}</p>
+            <p className="text-xs text-text-soft">{t("Each detail is typed by you or comes from the conversation; never from what the customer types.")}</p>
             <FormularioArgumentos
               key={ficha.tool}
               ficha={ficha}
@@ -241,7 +242,7 @@ export function TarjetaOpcion({
             <div className="flex items-start justify-between gap-3">
               <label htmlFor={`${id}-confirmar`} className="flex items-start gap-2 text-sh-label font-medium text-body">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-link" aria-hidden />
-                Pedir confirmación al cliente antes de ejecutar
+                {t("Ask the customer to confirm before running")}
               </label>
               <Switch
                 id={`${id}-confirmar`}
@@ -253,41 +254,41 @@ export function TarjetaOpcion({
             <p className="text-xs text-text-soft">
               {fija
                 ? sensible
-                  ? "No se puede quitar: es una acción sensible, así que el cliente siempre confirma con dos botones («Confirmar» y «Cancelar») antes de que se ejecute."
-                  : "No se puede quitar: el permiso del asistente para esta acción exige que el cliente confirme antes de que se ejecute."
+                  ? t("It can't be removed: it's a sensitive action, so the customer always confirms with two buttons (“Confirm” and “Cancel”) before it runs.")
+                  : t("It can't be removed: the assistant's permission for this action requires the customer to confirm before it runs.")
                 : opcion.accion.confirmar
-                  ? "El cliente verá un resumen y dos botones («Confirmar» y «Cancelar») antes de que se ejecute."
-                  : "Se ejecuta apenas el cliente toca la opción."}
+                  ? t("The customer will see a summary and two buttons (“Confirm” and “Cancel”) before it runs.")
+                  : t("It runs as soon as the customer taps the option.")}
             </p>
             <MensajesDeCampo hallazgos={mConfirmar} />
           </div>
         )}
 
         <TextoConChips
-          label="Qué responde si sale bien"
+          label={t("What it replies if it goes well")}
           value={opcion.respuesta_ok}
           onChange={(respuesta_ok) => onChange({ ...opcion, respuesta_ok })}
           max={MAX_RESPUESTA}
           rows={3}
           disabled={disabled}
           chips={[...chipsCtx, ...chipsResultado]}
-          chipsLabel="Citar un dato"
+          chipsLabel={t("Quote a detail")}
           hallazgos={mOk}
-          placeholder="Ej.: ¡Listo! Tu cita quedó confirmada."
-          help="Es un texto fijo: el asistente no lo reescribe."
+          placeholder={t("E.g.: Done! Your appointment is confirmed.")}
+          help={t("It's fixed text: the assistant doesn't rewrite it.")}
         />
 
         <TextoConChips
-          label="Qué responde si algo falla"
+          label={t("What it replies if something fails")}
           value={opcion.respuesta_error}
           onChange={(respuesta_error) => onChange({ ...opcion, respuesta_error })}
           max={MAX_RESPUESTA}
           rows={3}
           disabled={disabled}
           chips={chipsCtx}
-          chipsLabel="Citar un dato"
+          chipsLabel={t("Quote a detail")}
           hallazgos={mError}
-          placeholder="Ej.: No pudimos confirmarla. Te escribe una persona del equipo."
+          placeholder={t("E.g.: We couldn't confirm it. A team member will message you.")}
         />
 
         {conTool && (
@@ -299,7 +300,7 @@ export function TarjetaOpcion({
               onClick={() => setAvanzado((v) => !v)}
               className="flex items-center justify-between rounded-md border border-dashed border-border px-3 py-2.5 text-left text-sm text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
             >
-              Avanzado: datos que devuelve la acción
+              {t("Advanced: details returned by the action")}
               <ChevronDown aria-hidden className={cn("h-4 w-4 text-text-soft transition-transform duration-150", avanzado && "rotate-180")} />
             </button>
             {avanzado && (
@@ -348,18 +349,18 @@ function ResultKeys({
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sh-label font-medium text-body">
-        Datos de la respuesta que quieres citar
+        {t("Details from the response you want to quote")}
       </label>
       <Input
         id={id}
         value={texto}
         disabled={disabled}
-        placeholder="Ej.: numero, fecha"
+        placeholder={t("E.g.: numero, fecha")}
         aria-invalid={hallazgos.some((h) => h.severity === "error") || undefined}
         onChange={(e) => aplicar(e.target.value)}
       />
       <p className="text-xs text-text-soft">
-        Escribe sus nombres separados por coma (hasta {MAX_RESULT_KEYS}), por ejemplo «numero, fecha». Aparecen como datos para citar en «Si sale bien».
+        {t("Enter their names separated by commas (up to {MAX_RESULT_KEYS}), for example “numero, fecha”. They appear as details to quote in “If it goes well”.", { MAX_RESULT_KEYS })}
       </p>
       <MensajesDeCampo hallazgos={hallazgos} />
     </div>

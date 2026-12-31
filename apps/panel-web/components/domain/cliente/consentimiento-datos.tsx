@@ -15,6 +15,7 @@ import {
 } from "@/lib/aviso-datos";
 import { useFormato } from "@/components/shell/formato";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Tratamiento de datos del cliente (HU-CRM-16): si ya se le mostró el aviso y qué respondió, con quién y
@@ -49,10 +50,10 @@ export function ConsentimientoDatosDelCliente({
 
   async function retirar() {
     const ok = await confirm({
-      title: "¿Retirar los datos de este cliente?",
+      title: t("Withdraw this customer's data?"),
       description:
-        "Se borran los datos personales que el asistente guardó en su perfil y queda anotado que no autoriza guardarlos. Sus pedidos, citas y demás registros se conservan.",
-      confirmLabel: "Retirar datos",
+        t("The personal data the assistant saved in their profile is deleted, and it's noted that they don't authorize storing it. Their orders, appointments, and other records are kept."),
+      confirmLabel: t("Withdraw data"),
       destructive: true,
     });
     if (!ok) return;
@@ -64,7 +65,7 @@ export function ConsentimientoDatosDelCliente({
         ok: res.ok,
         status: res.status,
         error: mensajeDeErrorAlRetirar(res.status, json.error),
-        success: "Datos retirados.",
+        success: t("Data withdrawn."),
       };
     });
     if (hecho) await cargar();
@@ -78,26 +79,25 @@ export function ConsentimientoDatosDelCliente({
     <section aria-labelledby="ficha-consentimiento-datos" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h3 id="ficha-consentimiento-datos" className="text-sm font-semibold text-headline">
-          Tratamiento de datos
+          {t("Data processing")}
         </h3>
         <Badge variant={estado.tono}>{estado.etiqueta}</Badge>
       </div>
       {ultimo && (
         <p className="text-xs text-text-soft">
-          {ORIGEN_AVISO[ultimo.origen] ?? ultimo.origen}, por {ultimo.quien}, {fechaHora(ultimo.created_at)}
-          {ultimo.evidencia ? ` · ${ultimo.evidencia}` : ""}
+          {t("{ORIGEN_AVISO}, by {quien}, {fechaHora}{value}", { ORIGEN_AVISO: ORIGEN_AVISO[ultimo.origen] ?? ultimo.origen, quien: ultimo.quien, fechaHora: fechaHora(ultimo.created_at), value: ultimo.evidencia ? ` · ${ultimo.evidencia}` : "" })}
         </p>
       )}
       {retirados && (
         <p role="status" className="text-xs text-text-soft">
           {retirados.length > 0
-            ? `Se retiraron ${retirados.length} dato(s) del perfil. Los registros de pedidos, citas y otros módulos se conservan.`
-            : "No había datos del perfil por retirar. Los registros de los módulos se conservan."}
+            ? t("{length} item(s) removed from the profile. Records of orders, appointments, and other modules are kept.", { length: retirados.length })
+            : t("There was no profile data to withdraw. Module records are kept.")}
         </p>
       )}
       {puedeRetirar && puedeRetirarDatos(datos) && (
         <Button size="sm" variant="outline" onClick={() => void retirar()} disabled={accion.pending}>
-          Retirar sus datos
+          {t("Withdraw their data")}
         </Button>
       )}
     </section>

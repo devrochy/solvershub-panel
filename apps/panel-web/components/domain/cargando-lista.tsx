@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Una página de lista mientras carga (PLT-12): la cabecera, una línea de filtros y filas con su forma. */
 export function CargandoLista({ que, filas = 5 }: { que: string; filas?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label={`Cargando ${que}`} className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading {que}", { que })} className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-10 w-32" />

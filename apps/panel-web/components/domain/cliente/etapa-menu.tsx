@@ -14,6 +14,7 @@ import { cambiarEtapaEnServidor, MotivoDePerdidaDialog } from "@/components/doma
 import { ETAPA_PERDIDA, TONO_DE_ETAPA } from "@/lib/clientes";
 import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Etapa de un lead con menú para cambiarla desde la lista (HU-CRM-19). El cambio se ve al instante y
@@ -102,7 +103,7 @@ export function EtapaMenu({
           <button
             type="button"
             disabled={accion.pending}
-            aria-label={`Etapa: ${etiqueta}. Cambiar la etapa de ${nombre}`}
+            aria-label={t("Stage: {etiqueta}. Change {nombre}'s stage", { etiqueta, nombre })}
             className={cn(
               "inline-flex items-center gap-1 rounded-md px-1 text-left outline-none transition-colors",
               "hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60",

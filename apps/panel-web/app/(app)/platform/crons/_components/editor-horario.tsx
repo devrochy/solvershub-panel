@@ -20,6 +20,7 @@ import {
   validarCron,
 } from "@/lib/crons";
 import { toast } from "@/lib/toast-store";
+import { t, tr } from "@/lib/i18n";
 
 type Props = {
   cron: Pick<Cron, "name" | "label" | "sensitive" | "acciones" | "schedule" | "default_schedule" | "overridden" | "interval_s">;
@@ -49,12 +50,12 @@ export function EditorHorario({ cron }: Props) {
       body: metodo === "PUT" ? JSON.stringify({ schedule: limpio }) : undefined,
     }).catch(() => null);
     if (!res) {
-      setStatus({ error: "No se pudo contactar el servidor." });
+      setStatus({ error: t("Couldn't reach the server.") });
       return;
     }
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: unknown };
-      setStatus({ error: typeof json.error === "string" && json.error ? json.error : "No se pudo guardar el horario." });
+      setStatus({ error: typeof json.error === "string" && json.error ? json.error : t("Couldn't save the business hours.") });
       return;
     }
     setStatus({});
@@ -72,16 +73,16 @@ export function EditorHorario({ cron }: Props) {
     }
     const confirmacion = confirmacionDeHorario(cron, limpio);
     if (confirmacion && !(await confirm(confirmacion))) return;
-    await llamar("PUT", "Horario actualizado. El beat lo aplica en menos de un minuto.");
+    await llamar("PUT", t("Schedule updated. The beat applies it in under a minute."));
   }
 
   async function restaurar() {
     if (!(await confirm({
-      title: `¿Restaurar el horario de «${cron.label}»?`,
-      description: `Volverá a correr así: ${describirCron(cron.default_schedule, cron.interval_s)}.`,
-      confirmLabel: "Restaurar",
+      title: t("Restore the schedule of “{label}”?", { label: cron.label }),
+      description: t("It will run like this again: {describirCron}.", { describirCron: describirCron(cron.default_schedule, cron.interval_s) }),
+      confirmLabel: t("Restore"),
     }))) return;
-    await llamar("DELETE", "Horario restaurado al del código.");
+    await llamar("DELETE", t("Schedule restored to the one in code."));
   }
 
   return (
@@ -102,19 +103,19 @@ export function EditorHorario({ cron }: Props) {
         </Button>
       </DialogTrigger>
       <DialogContent
-        title={`Horario de «${cron.label}»`}
-        description="Cinco campos separados por espacio: minuto, hora, día del mes, mes y día de la semana. Las horas son UTC."
+        title={t("Schedule of “{label}”", { label: cron.label })}
+        description={t("Five fields separated by spaces: minute, hour, day of month, month and day of week. Hours are UTC.")}
         className="max-w-xl"
       >
         <form onSubmit={guardar} className="flex flex-col gap-4">
           <p className="text-sm text-body">
-            Horario del código: <span className="font-medium text-headline">{describirCron(cron.default_schedule, cron.interval_s)}</span>
+            {tr("Schedule in code: <0>{describirCron}</0>", { describirCron: describirCron(cron.default_schedule, cron.interval_s) }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}
             {cron.default_schedule && <code className="ml-2 rounded bg-surface-raised px-1.5 py-0.5 text-xs">{cron.default_schedule}</code>}
           </p>
           {puedeCambiar && (
             <>
               <fieldset className="flex flex-wrap gap-2">
-                <legend className="mb-1.5 text-sh-label font-medium text-body">Horarios frecuentes</legend>
+                <legend className="mb-1.5 text-sh-label font-medium text-body">{t("Common schedules")}</legend>
                 {PRESETS_CRON.map((p) => (
                   <Button key={p.value} type="button" size="sm" variant="outline" onClick={() => setValor(p.value)}>
                     {p.label}
@@ -122,9 +123,9 @@ export function EditorHorario({ cron }: Props) {
                 ))}
               </fieldset>
               <Field
-                label="Expresión"
+                label={t("Expression")}
                 htmlFor="cron-expresion"
-                help={error ? undefined : valor.trim() ? describirCron(limpio) : "Por ejemplo: 0 13 * * *"}
+                help={error ? undefined : valor.trim() ? describirCron(limpio) : t("For example: 0 13 * * *")}
                 error={error ?? undefined}
                 required
               >
@@ -144,19 +145,19 @@ export function EditorHorario({ cron }: Props) {
             <div>
               {puedeRestaurar && (
                 <Button type="button" variant="ghost" disabled={status.loading} onClick={restaurar}>
-                  Restaurar horario
+                  {t("Restore schedule")}
                 </Button>
               )}
             </div>
             <div className="flex gap-2">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
               </DialogClose>
               {puedeCambiar && (
                 <Button type="submit" variant="accent" disabled={status.loading || Boolean(error) || !valor.trim()}>
-                  {status.loading ? "Guardando…" : "Guardar horario"}
+                  {status.loading ? t("Saving…") : t("Save hours")}
                 </Button>
               )}
             </div>

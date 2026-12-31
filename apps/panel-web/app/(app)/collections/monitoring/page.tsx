@@ -3,8 +3,11 @@ import { ListPage } from "@/components/templates/list-page";
 import { KpiTile } from "@/components/ui/kpi-tile";
 import { apiFetch } from "@/lib/api/server";
 import { formatNumber } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Actividad del agente" };
+export function generateMetadata() {
+  return { title: t("Agent activity") };
+}
 
 type Monitoring = {
   conversaciones: number;
@@ -16,11 +19,11 @@ type Monitoring = {
 
 export default async function MonitoreoPage() {
   const res = await apiFetch<Monitoring>("/pack/cobranza/monitoring");
-  const header = { title: "Actividad del agente", description: "Lo que atendió el agente y cómo van las promesas de pago.", helpSection: "cobranza" };
+  const header = { title: t("Agent activity"), description: t("What the agent handled and how promises to pay are going."), helpSection: "cobranza" };
   if (!res.ok) {
     return (
       <ListPage header={header}>
-        <ErrorDeCarga titulo="No se pudo cargar la actividad del agente" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the agent's activity")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -28,10 +31,10 @@ export default async function MonitoreoPage() {
 
   return (
     <ListPage header={header}>
-      <section aria-label="Conversaciones" className="grid gap-4 sm:grid-cols-2">
-        <KpiTile label="Conversaciones" value={formatNumber(m.conversaciones)} href="/conversations" />
+      <section aria-label={t("Conversations")} className="grid gap-4 sm:grid-cols-2">
+        <KpiTile label={t("Conversations")} value={formatNumber(m.conversaciones)} href="/conversations" />
         <KpiTile
-          label="Escalaciones"
+          label={t("Escalations")}
           value={formatNumber(m.escalaciones)}
           tone={m.escalaciones > 0 ? "warning" : "default"}
           href="/escalations?estado=pendiente"
@@ -39,13 +42,13 @@ export default async function MonitoreoPage() {
       </section>
       <section aria-labelledby="promesas" className="flex flex-col gap-3">
         <h2 id="promesas" className="font-display text-sh-block text-headline">
-          Promesas de pago
+          {t("Promises to pay")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <KpiTile label="Pendientes" value={formatNumber(m.promesas_pendientes)} href="/collections/promises" />
-          <KpiTile label="Cumplidas" value={formatNumber(m.promesas_cumplidas)} tone="success" href="/collections/promises?estado=cumplida" />
+          <KpiTile label={t("Pending||pendientes")} value={formatNumber(m.promesas_pendientes)} href="/collections/promises" />
+          <KpiTile label={t("Kept||cumplidas")} value={formatNumber(m.promesas_cumplidas)} tone="success" href="/collections/promises?estado=cumplida" />
           <KpiTile
-            label="Incumplidas"
+            label={t("Broken||incumplidas")}
             value={formatNumber(m.promesas_incumplidas)}
             tone={m.promesas_incumplidas > 0 ? "danger" : "default"}
             href="/collections/promises?estado=incumplida"

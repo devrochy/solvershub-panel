@@ -13,6 +13,7 @@ import {
   type AccionDePlan,
 } from "@/lib/planes";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Activar, desactivar y eliminar un plan (HU-SUB-31). Desactivar lo deja de ofrecer pero se puede
@@ -37,25 +38,25 @@ export function AccionesDePlan({ plan }: { plan: PlanOut }) {
             });
       if (res.ok) return { ok: true, success: ACCION_DE_PLAN_EXITO[accion] };
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: false, status: res.status, error: json.error ?? "No se pudo completar la acción." };
+      return { ok: false, status: res.status, error: json.error ?? t("Couldn't complete the action.") };
     });
   }
 
   return (
-    <MenuDeFila etiqueta={`Más acciones de ${plan.nombre}`}>
+    <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre: plan.nombre })}>
       <DropdownMenuLinkItem href={`/subscriptions/plans?plan=${plan.id}`} scroll={false}>
         <Pencil aria-hidden className="h-4 w-4 text-text-soft" />
-        Editar
+        {t("Edit")}
       </DropdownMenuLinkItem>
       <DropdownMenuItem
         icon={<Power aria-hidden />}
         onSelect={() => void ejecutar(plan.activo ? "desactivar" : "activar")}
         disabled={pending}
       >
-        {plan.activo ? "Dejar de ofrecer" : "Volver a ofrecer"}
+        {plan.activo ? t("Stop offering") : t("Offer again")}
       </DropdownMenuItem>
       <DropdownMenuItem tone="danger" icon={<Trash2 aria-hidden />} onSelect={() => void ejecutar("eliminar")} disabled={pending}>
-        Eliminar plan
+        {t("Delete plan")}
       </DropdownMenuItem>
     </MenuDeFila>
   );

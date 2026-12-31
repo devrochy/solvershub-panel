@@ -1,4 +1,5 @@
 import type { PublishTarget } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /**
  * El asistente personal en el recorrido de creación (HU-PERS-09, ADR-0227 §8 y ADR-0228 §9). Un personal tiene la
@@ -43,16 +44,16 @@ export function motivoNoElegible(
   if (CANALES_SIN_RESTRINGIR.has(d.channel)) {
     return {
       texto:
-        "Es un chat web: le escribe cualquier visitante anónimo y no se puede restringir.",
+        t("It's a web chat: any anonymous visitor writes to it and it can't be restricted."),
       href: null,
       enlace: null,
     };
   }
   return {
     texto:
-      "Es una conexión pública: cualquiera podría escribirle a tu asistente personal.",
+      t("It's a public connection: anyone could write to your personal assistant."),
     href: `/connections/${d.connection_id}/access`,
-    enlace: "Restringir en Acceso",
+    enlace: t("Restrict in Access"),
   };
 }
 
@@ -85,8 +86,7 @@ export function sinConexionRestringida(
 }
 
 export const TEXTO_SIN_CONEXION_RESTRINGIDA =
-  "Tu asistente personal solo atiende en una conexión restringida, para que nadie más pueda escribirle. " +
-  "Restringe una de tus conexiones o conecta una nueva y restríngela.";
+  () => t("Your personal assistant only serves on a restricted connection, so no one else can write to it. Restrict one of your connections, or connect a new one and restrict it.");
 
 /**
  * ¿Un asistente personal que aún no atiende por ningún canal? El build no deja un personal en una conexión pública,
@@ -98,5 +98,4 @@ export function aunNoAtiende(personal: boolean, conexiones: readonly { atiende: 
 }
 
 export const AVISO_SIN_CANAL =
-  "Tu asistente personal aún no atiende por ningún canal. Puedes probarlo aquí; para que te conteste en tu WhatsApp o " +
-  "Telegram, publícalo en una conexión restringida.";
+  () => t("Your personal assistant isn't serving on any channel yet. You can test it here; for it to answer you on your WhatsApp or Telegram, publish it on a restricted connection.");

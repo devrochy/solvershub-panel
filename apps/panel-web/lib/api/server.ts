@@ -8,6 +8,7 @@
 import { cookies } from "next/headers";
 
 import { mensajeDeValidacion } from "@/lib/api/validacion";
+import { t } from "@/lib/i18n";
 
 export const API_BASE = (process.env.AGENT_CORE_API_URL ?? "http://localhost:8000").replace(
   /\/$/,
@@ -64,7 +65,7 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
       cache: "no-store",
     });
   } catch {
-    return { ok: false, status: 502, error: "No se pudo contactar el backend." };
+    return { ok: false, status: 502, error: t("Couldn't reach the backend.") };
   }
 
   if (res.status === 204) return { ok: true, status: 204, data: undefined as T };

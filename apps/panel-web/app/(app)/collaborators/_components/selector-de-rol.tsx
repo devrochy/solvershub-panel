@@ -3,6 +3,7 @@
 import { Crown, User, UserCog } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
 export type RolSeleccion = { role: string; pack_roles: string[] };
 
@@ -15,9 +16,9 @@ type OpcionDeRol = {
 };
 
 /** Lo que hace cada rol de pack conocido, en palabras del negocio (EQU-11). */
-const QUE_HACE: Record<string, { titulo: string; descripcion: string }> = {
-  gestor: { titulo: "Salir a cobrar", descripcion: "Usa la app del celular y solo ve las carteras que le asignes." },
-};
+const QUE_HACE: Record<string, { titulo: string; descripcion: string }> = localized(() => ({
+  gestor: { titulo: t("Go out to collect"), descripcion: t("Uses the phone app and only sees the portfolios you assign.") },
+}));
 
 /**
  * Selector de rol de «Invitar a alguien»: tarjetas que dicen qué va a hacer la persona. Combina
@@ -38,8 +39,8 @@ export function SelectorDeRol({
   const opciones: OpcionDeRol[] = [
     {
       key: "colaborador",
-      label: "Ayudar en el panel",
-      descripcion: "Colaborador. Atiende conversaciones y clientes; después ajustas qué más puede ver.",
+      label: t("Help in the panel"),
+      descripcion: t("Collaborator. Handles conversations and customers; later you adjust what else they can see."),
       icono: User,
       seleccion: { role: "colaborador", pack_roles: [] },
     },
@@ -49,7 +50,7 @@ export function SelectorDeRol({
       return {
         key: p.value,
         label: queHace?.titulo ?? p.label,
-        descripcion: queHace ? `${p.label}. ${queHace.descripcion}` : `${p.label}, además de lo de un colaborador.`,
+        descripcion: queHace ? `${p.label}. ${queHace.descripcion}` : t("{label}, on top of what a collaborator can do.", { label: p.label }),
         icono: UserCog,
         seleccion: { role: "colaborador", pack_roles: [p.value] },
       };
@@ -59,7 +60,7 @@ export function SelectorDeRol({
           {
             key: "master",
             label: "Master",
-            descripcion: "Administra toda la plataforma.",
+            descripcion: t("Manages the whole platform."),
             icono: Crown,
             seleccion: { role: "master", pack_roles: [] },
           },
@@ -72,7 +73,7 @@ export function SelectorDeRol({
     JSON.stringify(value.pack_roles) === JSON.stringify(o.seleccion.pack_roles);
 
   return (
-    <div role="radiogroup" aria-label="Qué va a hacer" className="flex flex-col gap-2">
+    <div role="radiogroup" aria-label={t("What they'll do")} className="flex flex-col gap-2">
       {opciones.map((o) => {
         const Icono = o.icono;
         const elegida = activa(o);

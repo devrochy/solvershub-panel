@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /**
  * Errores de validación de la API (422 de FastAPI): llegan como `detail: [{loc, msg, type}]`
  * con mensajes en inglés. El panel no los muestra tal cual: dice en español qué campos
@@ -21,6 +23,6 @@ export function camposConError(detail: unknown): string[] {
 /** Mensaje en español para un 422. */
 export function mensajeDeValidacion(detail: unknown): string {
   const campos = camposConError(detail);
-  if (campos.length === 0) return "Hay datos que no se pudieron guardar. Revisa el formulario e inténtalo de nuevo.";
-  return `Hay datos que no se pudieron guardar. Revisa: ${campos.join(", ")}.`;
+  if (campos.length === 0) return t("Some data couldn't be saved. Check the form and try again.");
+  return t("Some data couldn't be saved. Check: {campos}.", { campos: campos.join(", ") });
 }

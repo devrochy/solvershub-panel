@@ -12,22 +12,23 @@ import { toast } from "@/lib/toast-store";
 
 import { PantallaFinal } from "./pantalla-final";
 import { SeguirDespues } from "./seguir-despues";
+import { localized, t } from "@/lib/i18n";
 
-const FALTA: Record<string, string> = {
-  datos_negocio: "Falta contar de tu negocio.",
-  agente: "Falta crear tu agente.",
-  agente_publicado: "Falta dejar tu agente listo para probar.",
-  prueba: "Falta probar a tu agente: escríbele un mensaje.",
-};
+const FALTA: Record<string, string> = localized(() => ({
+  datos_negocio: t("You still need to tell us about your business."),
+  agente: t("You still need to create your agent."),
+  agente_publicado: t("You still need to get your agent ready to test."),
+  prueba: t("You still need to test your agent: send it a message."),
+}));
 
 async function post<T>(url: string, cuerpo?: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string; faltan?: string[] }> {
   try {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo ?? {}) });
     const json = (await res.json().catch(() => ({}))) as T & { error?: string; details?: { faltan?: string[] } };
-    if (!res.ok) return { ok: false, error: typeof json.error === "string" ? json.error : "Algo salió mal. Inténtalo de nuevo.", faltan: json.details?.faltan };
+    if (!res.ok) return { ok: false, error: typeof json.error === "string" ? json.error : t("Something went wrong. Try again."), faltan: json.details?.faltan };
     return { ok: true, data: json };
   } catch {
-    return { ok: false, error: "No se pudo contactar el servidor." };
+    return { ok: false, error: t("Couldn't reach the server.") };
   }
 }
 

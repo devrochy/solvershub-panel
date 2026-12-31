@@ -14,8 +14,11 @@ import type {
 } from "@/lib/api/types";
 import { formatDuracion } from "@/lib/crons";
 import { formatDateTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Historial de la automatización" };
+export function generateMetadata() {
+  return { title: t("Automation history") };
+}
 
 type Filtros = { page?: string; status?: string };
 const ESTADOS = ["success", "failed", "skipped"];
@@ -50,7 +53,7 @@ export default async function HistorialAutomatizacionPage({
   ]);
   const volver = (
     <Link href="/settings/automations" className="text-sm font-medium text-focus underline-offset-4 hover:underline">
-      ← Volver a Automatizaciones
+      {t("← Back to Automations")}
     </Link>
   );
   if (!detalle.ok) {
@@ -58,7 +61,7 @@ export default async function HistorialAutomatizacionPage({
     return (
       <div className="flex flex-col gap-6">
         {volver}
-        <ErrorDeCarga titulo="No pudimos cargar la automatización" detalle={detalle.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the automation")} detalle={detalle.error} />
       </div>
     );
   }
@@ -66,31 +69,31 @@ export default async function HistorialAutomatizacionPage({
   const columns: Column<CronNegocioEjecucion>[] = [
     {
       key: "inicio",
-      header: "Inicio",
+      header: t("Home"),
       cell: (r) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(r.started_at, zona)}</span>,
     },
-    { key: "estado", header: "Estado", cell: (r) => <StatusBadge value={r.status} map={CRON_RUN_STATUS} /> },
+    { key: "estado", header: t("Status"), cell: (r) => <StatusBadge value={r.status} map={CRON_RUN_STATUS} /> },
     {
       key: "disparador",
-      header: "Disparador",
-      cell: (r) => <span className="text-body">{r.trigger === "manual" ? "Manual" : "Programada"}</span>,
+      header: t("Trigger||disparador"),
+      cell: (r) => <span className="text-body">{r.trigger === "manual" ? "Manual" : t("Scheduled")}</span>,
     },
     {
       key: "acciones",
-      header: "Acciones",
+      header: t("Actions"),
       align: "right",
       cell: (r) => <span className="tabular-nums">{r.acciones}</span>,
     },
     {
       key: "resumen",
-      header: "Qué hizo",
+      header: t("What it did"),
       cell: (r) => (
         <span className="text-body">{r.resumen ?? r.error_class ?? r.detail ?? "—"}</span>
       ),
     },
     {
       key: "duracion",
-      header: "Duración",
+      header: t("Duration"),
       align: "right",
       cell: (r) => <span className="tabular-nums text-text-soft">{r.duration_ms !== null ? formatDuracion(r.duration_ms) : "—"}</span>,
     },
@@ -100,23 +103,23 @@ export default async function HistorialAutomatizacionPage({
       {volver}
       <PageHeader title={item.label} description={item.description} helpSection="settings" />
       {!ejecuciones.ok ? (
-        <ErrorDeCarga titulo="No pudimos cargar el historial" detalle={ejecuciones.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the history")} detalle={ejecuciones.error} />
       ) : (
-        <section className="flex flex-col gap-4" aria-label="Historial de ejecuciones">
+        <section className="flex flex-col gap-4" aria-label={t("Run history")}>
           <DataTable
             columns={columns}
             rows={ejecuciones.data.items}
             getRowKey={(r) => r.id}
-            emptyTitle="Sin ejecuciones con efecto"
-            emptyDescription="Cuando la automatización envíe algo, cobre o falle, quedará aquí por 90 días."
+            emptyTitle={t("No runs with effect")}
+            emptyDescription={t("When the automation sends something, charges or fails, it will stay here for 90 days.")}
           />
           {ejecuciones.data.total > 0 && (
             <Pagination
               page={ejecuciones.data.page}
               hasMore={ejecuciones.data.has_more}
               total={ejecuciones.data.total}
-              label="ejecuciones"
-              singular="ejecución"
+              label={t("runs")}
+              singular={t("run")}
               makeHref={(p) => enlace(cron, sp, p)}
             />
           )}

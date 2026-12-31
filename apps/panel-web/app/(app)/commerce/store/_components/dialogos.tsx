@@ -6,6 +6,7 @@ import { CampoDireccion } from "@/app/(app)/commerce/store/_components/direccion
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { Tienda } from "@/lib/tienda";
+import { t } from "@/lib/i18n";
 
 type Comun = { tienda: Tienda; pendiente: boolean; alCerrar: () => void };
 
@@ -20,23 +21,23 @@ export function DialogoPublicar({ tienda, pendiente, alCerrar, marca, alVerPrevi
   return (
     <Dialog open onOpenChange={(si) => !si && alCerrar()}>
       <DialogContent
-        title={primera ? "Publica tu tienda" : "Publicar los cambios"}
+        title={primera ? t("Publish your store") : t("Publish changes||los")}
         description={
           tienda.status === "pausada"
-            ? "Se publica lo que guardaste, pero la tienda sigue pausada hasta que la reanudes."
-            : "Lo que guardaste queda a la vista de todos. Si no lo has revisado, abre antes la vista previa."
+            ? t("What you saved is published, but the store stays paused until you resume it.")
+            : t("What you saved becomes visible to everyone. If you haven't reviewed it, open the preview first.")
         }
       >
         <div className="flex flex-col gap-5">
           {primera && (
             <>
               <CampoDireccion inicial={marca} alElegir={setDireccion} />
-              <p className="text-sm text-body">Esta dirección queda reservada para tu negocio. Podrás cambiarla y la anterior seguirá llevando a tu tienda.</p>
+              <p className="text-sm text-body">{t("This address is reserved for your business. You can change it and the previous one will keep leading to your store.")}</p>
             </>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={alVerPrevia}>Vista previa</Button>
-            <Button type="button" variant="accent" loading={pendiente} disabled={primera && !direccion} onClick={() => alPublicar(direccion ?? undefined)}>Publicar</Button>
+            <Button type="button" variant="outline" onClick={alVerPrevia}>{t("Preview")}</Button>
+            <Button type="button" variant="accent" loading={pendiente} disabled={primera && !direccion} onClick={() => alPublicar(direccion ?? undefined)}>{t("Publish")}</Button>
           </div>
         </div>
       </DialogContent>
@@ -48,12 +49,12 @@ export function DialogoDireccion({ tienda, pendiente, alCerrar, alCambiar }: Com
   const [direccion, setDireccion] = useState<string | null>(null);
   return (
     <Dialog open onOpenChange={(si) => !si && alCerrar()}>
-      <DialogContent title="Cambiar la dirección" description="Cambia de inmediato. La dirección anterior seguirá llevando a tu tienda.">
+      <DialogContent title={t("Change the address")} description={t("It changes immediately. The previous address will keep leading to your store.")}>
         <div className="flex flex-col gap-5">
           <CampoDireccion inicial={tienda.subdominio ?? ""} actual={tienda.subdominio} alElegir={setDireccion} />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={alCerrar}>Cancelar</Button>
-            <Button type="button" variant="accent" loading={pendiente} disabled={!direccion} onClick={() => direccion && alCambiar(direccion)}>Cambiar dirección</Button>
+            <Button type="button" variant="ghost" onClick={alCerrar}>{t("Cancel")}</Button>
+            <Button type="button" variant="accent" loading={pendiente} disabled={!direccion} onClick={() => direccion && alCambiar(direccion)}>{t("Change address")}</Button>
           </div>
         </div>
       </DialogContent>

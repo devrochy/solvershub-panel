@@ -8,8 +8,11 @@ import { apiFetch } from "@/lib/api/server";
 import type { CanaryState, Evaluation, Me, ReleaseSummary } from "@/lib/api/types";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { estadoDe, puedeOperarVersiones } from "@/lib/versiones";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Versiones" };
+export function generateMetadata() {
+  return { title: t("Versions") };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Candidatas cuya medición se lee al abrir (las más nuevas): el resto se mide desde la tarjeta.
@@ -33,8 +36,8 @@ export default async function VersionesPage({ params }: { params: Promise<{ id: 
   if (!releases.ok) {
     if (releases.status === 404) notFound();
     return (
-      <SeccionFicha titulo="Versiones">
-        <ErrorDeCarga titulo="No se pudieron cargar las versiones" detalle={releases.error} />
+      <SeccionFicha titulo={t("Versions")}>
+        <ErrorDeCarga titulo={t("Couldn't load the versions")} detalle={releases.error} />
       </SeccionFicha>
     );
   }
@@ -55,8 +58,8 @@ export default async function VersionesPage({ params }: { params: Promise<{ id: 
 
   return (
     <SeccionFicha
-      titulo="Versiones"
-      descripcion="Cada cambio de tus agentes crea una versión. Revisa qué cambia, pruébala y publícala, o vuelve a la anterior."
+      titulo={t("Versions")}
+      descripcion={t("Every change to your agents creates a version. Review what changes, test it and publish it, or go back to the previous one.")}
     >
       {prueba && <PruebaConUnaParte conexionId={id} prueba={prueba} puedeOperar={puedeOperar} />}
       <ListaDeVersiones

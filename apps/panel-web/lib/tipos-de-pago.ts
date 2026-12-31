@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { localized, t as i18nT } from "@/lib/i18n";
 
 /**
  * Tipos de pago del negocio (ADR-0220, SPEC-59): contra entrega, una cuenta bancaria por tipo de transferencia y
@@ -11,17 +12,17 @@ export type TiposDePago = components["schemas"]["TiposDePagoOut"];
 export type SeleccionDePagos = components["schemas"]["SeleccionOut"];
 export type Kind = TipoDePago["kind"];
 
-export const NOMBRE_DE_KIND: Record<Kind, string> = {
-  contra_entrega: "Contra entrega",
-  transferencia: "Pago con transferencia",
-  pago_en_linea: "Pago en línea",
-};
+export const NOMBRE_DE_KIND: Record<Kind, string> = localized(() => ({
+  contra_entrega: i18nT("Cash on delivery"),
+  transferencia: i18nT("Payment by bank transfer"),
+  pago_en_linea: i18nT("Online payment"),
+}));
 
-export const DESCRIPCION_DE_KIND: Record<Kind, string> = {
-  contra_entrega: "El cliente paga al recibir. No necesita comprobación y no cuenta para el tope del plan.",
-  transferencia: "El agente envía esta cuenta y pide el comprobante.",
-  pago_en_linea: "El agente envía un link de pago de esta cuenta Wompi y confirma cuando se paga.",
-};
+export const DESCRIPCION_DE_KIND: Record<Kind, string> = localized(() => ({
+  contra_entrega: i18nT("The customer pays on receipt. It needs no verification and doesn't count toward the plan limit."),
+  transferencia: i18nT("The agent sends this account and asks for the receipt."),
+  pago_en_linea: i18nT("The agent sends a payment link from this Wompi account and confirms when it's paid."),
+}));
 
 const MAX_CAMPO = 80;
 
@@ -97,22 +98,22 @@ export function configDe(kind: Kind, f: FormularioDeTipo): Record<string, unknow
 
 /** Qué falta antes de enviar, o `null`. El servidor repite estas reglas. */
 export function problemaDelFormulario(kind: Kind, f: FormularioDeTipo): string | null {
-  if (!f.nombre.trim()) return "Ponle un nombre al tipo de pago.";
+  if (!f.nombre.trim()) return i18nT("Give the payment type a name.");
   if (kind === "transferencia") {
-    if (!f.entity.trim()) return "Indica el banco o la entidad.";
-    if (!f.accountNumber.trim()) return "Indica el número de la cuenta.";
-    if (f.documentType.trim() && !f.holderDocument.trim()) return "Indica el documento del titular o quita su tipo.";
+    if (!f.entity.trim()) return i18nT("Enter the bank or institution.");
+    if (!f.accountNumber.trim()) return i18nT("Enter the account number.");
+    if (f.documentType.trim() && !f.holderDocument.trim()) return i18nT("Enter the account holder's ID number or remove its type.");
     const largo = [f.entity, f.accountType, f.accountNumber, f.holderName, f.documentType, f.holderDocument].some((t) => t.trim().length > MAX_CAMPO);
-    if (largo) return `Cada dato de la cuenta admite hasta ${MAX_CAMPO} caracteres.`;
+    if (largo) return i18nT("Each account field allows up to {MAX_CAMPO} characters.", { MAX_CAMPO });
   }
-  if (kind === "pago_en_linea" && !f.cuenta_id) return "Elige la cuenta Wompi con la que se cobra.";
+  if (kind === "pago_en_linea" && !f.cuenta_id) return i18nT("Choose the Wompi account used to collect.");
   return null;
 }
 
 /** «2 de 4 tipos de pago»: contra entrega no cuenta; sin tope, solo lo usado. */
 export function usoEnPalabras(uso: TiposDePago["uso"]): string {
-  const cuantos = uso.usados === 1 ? "1 tipo de pago" : `${uso.usados} tipos de pago`;
-  return uso.limite === null ? cuantos : `${uso.usados} de ${uso.limite} tipos de pago`;
+  const cuantos = uso.usados === 1 ? i18nT("1 payment type") : i18nT("{usados} payment types", { usados: uso.usados });
+  return uso.limite === null ? cuantos : i18nT("{usados} of {limite} payment types", { usados: uso.usados, limite: uso.limite });
 }
 
 export function topeAlcanzado(uso: TiposDePago["uso"]): boolean {
@@ -122,7 +123,7 @@ export function topeAlcanzado(uso: TiposDePago["uso"]): boolean {
 /** Resumen de la fila de Configuración: lo que el negocio ofrece hoy. */
 export function resumenDePagos(items: TipoDePago[]): string {
   const activos = items.filter((t) => t.enabled);
-  if (activos.length === 0) return "Sin formas de pago activas";
+  if (activos.length === 0) return i18nT("No active payment methods");
   const kinds = (["contra_entrega", "transferencia", "pago_en_linea"] as const).filter((k) => activos.some((t) => t.kind === k));
   return kinds.map((k) => NOMBRE_DE_KIND[k]).join(" · ");
 }
@@ -151,12 +152,12 @@ export function mismosIds(a: string[], b: string[]): boolean {
 export type CatalogoDeEntidades = components["schemas"]["CatalogoEntidadesOut"];
 
 /** Respaldo corto si el catálogo del servidor no carga: la fuente única es la API, el campo sigue admitiendo texto libre. */
-export const CATALOGO_DE_RESPALDO: CatalogoDeEntidades = {
+export const CATALOGO_DE_RESPALDO: CatalogoDeEntidades = localized(() => ({
   bancos: ["Bancolombia", "Davivienda", "BBVA", "Banco de Bogotá"],
   billeteras: ["Nequi", "Daviplata"],
-  tipos_de_cuenta: ["Ahorros", "Corriente"],
-  tipos_de_documento: ["CC", "NIT", "CE", "Pasaporte", "TI"],
-};
+  tipos_de_cuenta: [i18nT("Savings"), i18nT("Checking")],
+  tipos_de_documento: ["CC", "NIT", "CE", i18nT("Passport"), "TI"],
+}));
 
 /** Banco o billetera, sin repetir. */
 export function entidadesSugeridas(c: CatalogoDeEntidades): string[] {
@@ -172,25 +173,25 @@ export const QR_MAX_BYTES = 2 * 1024 * 1024;
 
 /** Por qué no sirve el archivo antes de subirlo, o `null`. El servidor repite estas reglas. */
 export function problemaDelArchivoQr(archivo: { name: string; type: string; size: number }): string | null {
-  const nombre = archivo.name ? `«${archivo.name}»` : "El archivo";
-  if (archivo.size === 0) return `${nombre} está vacío.`;
-  if (!QR_TIPOS_ADMITIDOS.includes(archivo.type)) return `${nombre} no es una imagen PNG, JPEG o WEBP.`;
-  if (archivo.size > QR_MAX_BYTES) return `${nombre} pesa más de 2 MB.`;
+  const nombre = archivo.name ? `«${archivo.name}»` : i18nT("The file");
+  if (archivo.size === 0) return i18nT("{nombre} is empty.", { nombre });
+  if (!QR_TIPOS_ADMITIDOS.includes(archivo.type)) return i18nT("{nombre} isn't a PNG, JPEG or WEBP image.", { nombre });
+  if (archivo.size > QR_MAX_BYTES) return i18nT("{nombre} is larger than 2 MB.", { nombre });
   return null;
 }
 
-const MOTIVO_QR: Record<string, string> = {
-  formato: "El código QR debe ser una imagen PNG, JPEG o WEBP.",
-  muy_grande: "El código QR pesa más de 2 MB.",
-  vacio: "El archivo está vacío.",
-};
+const MOTIVO_QR: Record<string, string> = localized(() => ({
+  formato: i18nT("The QR code must be a PNG, JPEG or WEBP image."),
+  muy_grande: i18nT("The QR code is larger than 2 MB."),
+  vacio: i18nT("The file is empty."),
+}));
 
 /** Texto para quien sube el QR: el motivo conocido por `code`, si no el mensaje del servidor, si no uno genérico. */
 export function motivoDeErrorQr(status: number, code: string | null | undefined, mensaje?: string | null): string {
   if (code && MOTIVO_QR[code]) return MOTIVO_QR[code];
-  if (status === 403) return "Solo el propietario del negocio puede subir o quitar el código QR.";
-  if (status === 404) return "Esta cuenta ya no existe o no tiene código QR.";
-  return mensaje || "No se pudo guardar el código QR.";
+  if (status === 403) return i18nT("Only the business owner can upload or remove the QR code.");
+  if (status === 404) return i18nT("This account no longer exists or has no QR code.");
+  return mensaje || i18nT("Couldn't save the QR code.");
 }
 
 export type ResultadoQr<T = undefined> = { ok: true; datos: T } | { ok: false; status: number; mensaje: string };
@@ -216,7 +217,7 @@ export async function subirQr(id: string, archivo: File): Promise<ResultadoQr<Ti
     if (!res.ok) return await leerError(res);
     return { ok: true, datos: (await res.json()) as TipoDePago };
   } catch {
-    return { ok: false, status: 0, mensaje: "No se pudo contactar el servidor. Intenta de nuevo." };
+    return { ok: false, status: 0, mensaje: i18nT("Couldn't reach the server. Try again.") };
   }
 }
 
@@ -226,7 +227,7 @@ export async function quitarQr(id: string): Promise<ResultadoQr> {
     if (!res.ok && res.status !== 204) return await leerError(res);
     return { ok: true, datos: undefined };
   } catch {
-    return { ok: false, status: 0, mensaje: "No se pudo contactar el servidor. Intenta de nuevo." };
+    return { ok: false, status: 0, mensaje: i18nT("Couldn't reach the server. Try again.") };
   }
 }
 
@@ -237,7 +238,7 @@ export async function urlDelQr(id: string): Promise<ResultadoQr<{ url: string; e
     if (!res.ok) return await leerError(res);
     return { ok: true, datos: (await res.json()) as { url: string; expires_in: number } };
   } catch {
-    return { ok: false, status: 0, mensaje: "No se pudo cargar el código QR." };
+    return { ok: false, status: 0, mensaje: i18nT("Couldn't load the QR code.") };
   }
 }
 

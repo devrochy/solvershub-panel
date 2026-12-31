@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { cambiarCampo, coloresPropuestos, erroresPorCampo, hayCambios, leerCampo, mover, paraGuardar, parteDelError, tiendaInicial, type Bloque, type Config } from "@/lib/tienda";
+import { conTextos } from "@/lib/testing/textos";
 
-const COMPLETA: Config = {
+const COMPLETA: Config = conTextos(() => ({
   ...tiendaInicial("Café Alba"),
   buscadores: { titulo: "Café Alba" },
   bloques: [
     { tipo: "destacados", visible: true, producto_ids: ["11111111-1111-4111-8111-111111111111"], titulo: "" },
     { tipo: "portada", visible: true, titulo: "", texto: "  ", boton: { texto: " ", destino: "catalogo" } },
   ] as Config["bloques"],
-};
+}));
 
 describe("tienda (HU-TDA-11)", () => {
   it("guarda la configuración completa y manda `null` donde se dejó en blanco, salvo lo obligatorio", () => {

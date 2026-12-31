@@ -9,14 +9,17 @@ import { Pagination } from "@/components/ui/pagination";
 import { apiFetch } from "@/lib/api/server";
 import { formatCop } from "@/lib/format";
 import { BASE, ESTADOS_CONTRATO, ESTADOS_COBRO, type ContratoResumen, type Pagina } from "@/lib/inmobiliario";
+import { localizedList, t } from "@/lib/i18n";
 
-export const metadata = { title: "Contratos" };
+export function generateMetadata() {
+  return { title: t("Contracts") };
+}
 
-const FILTROS = [
-  { value: "vigente", label: "Vigentes" },
-  { value: "borrador", label: "Borradores" },
-  { value: "terminado", label: "Terminados" },
-];
+const FILTROS = localizedList(() => [
+  { value: "vigente", label: t("In force") },
+  { value: "borrador", label: t("Drafts") },
+  { value: "terminado", label: t("Ended") },
+]);
 
 /** Contratos de arriendo (HU-INMO-23): el registro y el estado del cobro del canon. */
 export default async function ContratosPage({
@@ -30,11 +33,11 @@ export default async function ContratosPage({
   const lista = await apiFetch<Pagina<ContratoResumen>>(`${BASE}/contratos?estado=${estado}&page=${page}`);
   const header = (
     <PageHeader
-      title="Contratos"
-      description="Contratos de arriendo y el cobro del canon de cada uno."
+      title={t("Contracts")}
+      description={t("Lease contracts and the rent collection for each one.")}
       actions={
         <Link href="/real-estate/contracts/new" className={buttonVariants()}>
-          Nuevo contrato
+          {t("New contract")}
         </Link>
       }
     />
@@ -43,36 +46,36 @@ export default async function ContratosPage({
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los contratos" detalle={lista.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the contracts")} detalle={lista.error} />
       </div>
     );
   }
   const columns: Column<ContratoResumen>[] = [
     {
       key: "canon",
-      header: "Canon",
+      header: t("Rent||canon"),
       cell: (c) => (
         <div className="flex min-w-0 flex-col">
-          <span className="font-medium text-headline">{formatCop(Number(c.canon))}/mes</span>
-          <span className="text-xs text-text-soft">Paga el día {c.dia_pago} · desde {c.fecha_inicio}</span>
+          <span className="font-medium text-headline">{t("{cop}/month", { cop: formatCop(Number(c.canon)) })}</span>
+          <span className="text-xs text-text-soft">{t("Pays on day {dia_pago} · from {fecha_inicio}", { dia_pago: c.dia_pago, fecha_inicio: c.fecha_inicio })}</span>
         </div>
       ),
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (c) => <Badge variant={ESTADOS_CONTRATO[c.estado]?.tono ?? "neutral"}>{ESTADOS_CONTRATO[c.estado]?.label ?? c.estado}</Badge>,
     },
     {
       key: "cobro",
-      header: "Cobro",
+      header: t("Charge"),
       cell: (c) => <Badge variant={ESTADOS_COBRO[c.estado_cobro]?.tono ?? "neutral"}>{ESTADOS_COBRO[c.estado_cobro]?.label ?? c.estado_cobro}</Badge>,
     },
   ];
   return (
     <div className="flex flex-col gap-6">
       {header}
-      <nav aria-label="Estado de los contratos" className="flex gap-2">
+      <nav aria-label={t("Contract status")} className="flex gap-2">
         {FILTROS.map((f) => (
           <Link
             key={f.value}
@@ -93,18 +96,18 @@ export default async function ContratosPage({
         rows={lista.data.items}
         getRowKey={(c) => c.id}
         getRowHref={(c) => `/real-estate/contracts/${c.id}`}
-        getRowLabel={(c) => `Abrir contrato de ${formatCop(Number(c.canon))}`}
+        getRowLabel={(c) => t("Open {cop} contract", { cop: formatCop(Number(c.canon)) })}
         serverPaginated
-        emptyTitle="No hay contratos con ese estado"
-        emptyDescription="Crea un contrato para empezar a cobrar el canon."
-        caption="Contratos"
+        emptyTitle={t("No contracts with that status")}
+        emptyDescription={t("Create a contract to start collecting rent.")}
+        caption={t("Contracts")}
       />
       <Pagination
         page={page}
         hasMore={lista.data.has_more}
         total={lista.data.total}
-        label="contratos"
-        singular="contrato"
+        label={t("contracts")}
+        singular={t("contract")}
         makeHref={(p) => `/real-estate/contracts?estado=${estado}&page=${p}`}
       />
     </div>

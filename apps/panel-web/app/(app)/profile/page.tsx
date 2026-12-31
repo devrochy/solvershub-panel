@@ -4,8 +4,11 @@ import { apiFetch } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 
 import { PerfilForm } from "./_components/perfil-form";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Perfil" };
+export function generateMetadata() {
+  return { title: t("Profile") };
+}
 
 /** Perfil propio (SPEC-34): datos, foto, usuario y contraseña. */
 export default async function PerfilPage() {
@@ -13,11 +16,11 @@ export default async function PerfilPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Perfil"
-        description="Tu cuenta: nombre, contacto, foto, usuario y contraseña."
-        breadcrumbs={[{ label: "Cuenta" }, { label: "Perfil" }]}
+        title={t("Profile")}
+        description={t("Your account: name, contact, photo, username and password.")}
+        breadcrumbs={[{ label: t("Account") }, { label: t("Profile") }]}
       />
-      {res.ok ? <PerfilForm me={res.data} /> : <ErrorDeCarga titulo="No pudimos cargar tu perfil" detalle={res.error} />}
+      {res.ok ? <PerfilForm me={res.data} /> : <ErrorDeCarga titulo={t("We couldn't load your profile")} detalle={res.error} />}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { InputNumero } from "@/components/ui/input-numero";
 import { Switch } from "@/components/ui/switch";
 import { MAX_TOPE, TOPE_SUGERIDO, resumenDeAccion, type AccionEnEditor } from "@/lib/acciones-del-agente";
 import { agruparAcciones, nombreDeAccion } from "@/lib/grupos-de-acciones";
+import { t, tr } from "@/lib/i18n";
 
 function ErrorDeAccion({ id, mensaje }: { id: string; mensaje?: string }) {
   if (!mensaje) return null;
@@ -57,14 +58,14 @@ export function AccionesDelAgente({
   const grupos = agruparAcciones(Object.keys(acciones).map((tool) => ({ tool, grupo: gruposDeLaApi[tool] })));
   const nota = conConocimiento && (
     <p className="text-sm text-text-soft">
-      La búsqueda en tus documentos se enciende y se ajusta en el paso «Memoria y conocimiento».
+      {t("Document search is turned on and adjusted in the “Memory and knowledge” step.")}
     </p>
   );
 
   if (grupos.length === 0) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-body">Este agente todavía no tiene acciones. Las trae la plantilla con la que lo creaste.</p>
+        <p className="text-sm text-body">{t("This agent has no actions yet. They come with the template you used to create it.")}</p>
         {nota}
       </div>
     );
@@ -73,8 +74,7 @@ export function AccionesDelAgente({
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-body">
-        Esto es lo que el agente puede hacer por tus clientes. Apaga lo que no quieras que haga, ponle un tope de veces por
-        conversación o pide que el cliente confirme antes: cuando la usa fuera de un superpoder, primero le pregunta.
+        {t("This is what the agent can do for your customers. Turn off what you don't want it to do, cap how many times per conversation or require the customer to confirm first: when it uses it outside a superpower, it asks first.")}
       </p>
       {errores.map((mensaje, i) => (
         <ErrorDeAccion key={mensaje} id={`acciones-error-${i}`} mensaje={mensaje} />
@@ -98,10 +98,10 @@ export function AccionesDelAgente({
                 return (
                   <li key={tool} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-border-soft p-4">
                     <p className="text-sm text-text-soft">
-                      <span className="text-headline line-through">{nombre}</span>: se quita al guardar.
+                      {tr("<0>{nombre}</0>: removed on save.", { nombre }, [(dentro) => <span className="text-headline line-through">{dentro}</span>])}
                     </p>
                     <Button type="button" variant="outline" size="sm" disabled={soloLectura} onClick={() => poner(tool, { quitada: false })}>
-                      Deshacer
+                      {t("Undo")}
                     </Button>
                   </li>
                 );
@@ -128,7 +128,7 @@ export function AccionesDelAgente({
                       <ErrorDeAccion id={`${id}-error`} mensaje={error} />
                       <div>
                         <Button type="button" variant="outline" size="sm" disabled={soloLectura} onClick={() => poner(tool, { quitada: true })}>
-                          Quitar del agente
+                          {t("Remove from agent")}
                         </Button>
                       </div>
                     </div>
@@ -138,7 +138,7 @@ export function AccionesDelAgente({
                       <div className="flex flex-wrap items-center gap-3">
                         <Checkbox
                           id={`${id}-con-tope`}
-                          label="Ponerle un tope por conversación"
+                          label={t("Set a limit per conversation")}
                           checked={accion.tope !== null}
                           onCheckedChange={(conTope) => poner(tool, { tope: conTope ? TOPE_SUGERIDO : null })}
                         />
@@ -146,20 +146,20 @@ export function AccionesDelAgente({
                           <span className="flex items-center gap-2 text-sm text-body">
                             <InputNumero
                               id={`${id}-tope`}
-                              aria-label={`Veces por conversación para ${nombre}`}
+                              aria-label={t("Times per conversation for {nombre}", { nombre })}
                               min={1}
                               max={MAX_TOPE}
                               value={accion.tope}
                               onValueChange={(tope) => poner(tool, { tope })}
                               className="w-24"
                             />
-                            veces como máximo
+                            {t("times at most")}
                           </span>
                         )}
                       </div>
                       <Checkbox
                         id={`${id}-confirmar`}
-                        label="Pedir confirmación antes de hacerla"
+                        label={t("Ask for confirmation before doing it")}
                         checked={accion.confirmar}
                         onCheckedChange={(confirmar) => poner(tool, { confirmar })}
                       />

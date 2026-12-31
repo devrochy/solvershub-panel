@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
 import { RegisterNumberDialog } from "./register-number-dialog";
+import { t } from "@/lib/i18n";
 
 /** Menú de un número: verificarlo con el código de Meta y, si falta, registrarlo. */
 export function MenuNumero({
@@ -32,13 +33,13 @@ export function MenuNumero({
   const [registrar, setRegistrar] = useState(false);
   return (
     <>
-      <MenuDeFila etiqueta={`Más acciones de ${label}`}>
+      <MenuDeFila etiqueta={t("More actions for {label}", { label })}>
         <DropdownMenuItem icon={<BadgeCheck />} onSelect={() => setVerificar(true)}>
-          Verificar con código
+          {t("Verify with code")}
         </DropdownMenuItem>
         {!registrado && (
           <DropdownMenuItem icon={<KeyRound />} onSelect={() => setRegistrar(true)}>
-            Registrar
+            {t("Register")}
           </DropdownMenuItem>
         )}
       </MenuDeFila>
@@ -80,10 +81,10 @@ function NumberActions({
     );
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo completar la acción." });
+      setStatus({ error: json.error ?? t("Couldn't complete the action.") });
       return false;
     }
-    setStatus({ success: "Listo." });
+    setStatus({ success: t("Done.") });
     router.refresh();
     return true;
   }
@@ -97,21 +98,21 @@ function NumberActions({
   return (
     <Dialog open={abierto} onOpenChange={onAbiertoChange}>
       <DialogContent
-        title="Verificar con código"
+        title={t("Verify with code")}
         description={label}
         className="max-w-md"
       >
         <div className="flex flex-col gap-5">
-          <p className="text-sm text-body">Meta envía un código al número; escríbelo aquí para confirmar que es tuyo.</p>
+          <p className="text-sm text-body">{t("Meta sends a code to the number; type it here to confirm it's yours.")}</p>
           <div className="flex flex-wrap items-end gap-2">
-            <Field label="Recibirlo por" htmlFor={`method-${phoneNumberId}`} className="w-40">
+            <Field label={t("Receive it by")} htmlFor={`method-${phoneNumberId}`} className="w-40">
               <Select
                 id={`method-${phoneNumberId}`}
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
               >
-                <option value="SMS">Mensaje de texto</option>
-                <option value="VOICE">Llamada</option>
+                <option value="SMS">{t("Text message")}</option>
+                <option value="VOICE">{t("Call||llamada")}</option>
               </Select>
             </Field>
             <Button
@@ -120,17 +121,17 @@ function NumberActions({
               onClick={() => void post({ action: "request-code", code_method: method })}
               disabled={status.loading}
             >
-              Enviar código
+              {t("Send code")}
             </Button>
           </div>
 
           <form onSubmit={onVerify} className="flex flex-col gap-3">
-            <Field label="Código recibido" htmlFor={`code-${phoneNumberId}`} required>
+            <Field label={t("Code received")} htmlFor={`code-${phoneNumberId}`} required>
               <Input id={`code-${phoneNumberId}`} name="code" required autoComplete="one-time-code" />
             </Field>
             <div>
               <Button type="submit" variant="accent" size="sm" disabled={status.loading}>
-                Verificar código
+                {t("Verify code")}
               </Button>
             </div>
           </form>
@@ -140,7 +141,7 @@ function NumberActions({
           <div className="flex justify-end">
             <DialogClose asChild>
               <Button type="button" variant="ghost" size="sm">
-                Cerrar
+                {t("Close")}
               </Button>
             </DialogClose>
           </div>

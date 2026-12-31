@@ -7,10 +7,11 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import type { TipoDePago } from "@/lib/tipos-de-pago";
 import { formasDesde, idsDeLasElegidas, sePuedeEncender } from "@/lib/formas-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
+import { conTextos } from "@/lib/testing/textos";
 
 // SPEC-48, HU-COM-21: formas de pago del agente en Personalizar › Habilidades.
 
-const SIN_CONFIGURAR = formasDesde([], []);
+const SIN_CONFIGURAR = conTextos(() => formasDesde([], []));
 
 afterEach(() => {
   cleanup();

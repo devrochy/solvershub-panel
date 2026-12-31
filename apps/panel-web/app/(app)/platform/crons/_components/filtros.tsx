@@ -1,13 +1,14 @@
 import { BuscarEnUrl } from "@/components/domain/buscar-en-url";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { FiltrosCrons } from "@/lib/crons";
+import { localizedList, t } from "@/lib/i18n";
 
-const VISTAS = [
-  { value: "", label: "Todos" },
-  { value: "failing", label: "Con fallo" },
-  { value: "paused", label: "En pausa" },
-  { value: "atrasados", label: "Atrasados" },
-];
+const VISTAS = localizedList(() => [
+  { value: "", label: t("All") },
+  { value: "failing", label: t("Failing") },
+  { value: "paused", label: t("Paused||en-pausa") },
+  { value: "atrasados", label: t("Late||atrasados") },
+]);
 
 /**
  * Filtros de Crons (PLT-09): la búsqueda filtra al escribir y el estado es un control segmentado
@@ -25,10 +26,10 @@ export function FiltrosDeCrons({ sp }: { sp: FiltrosCrons & { vista?: string } }
   };
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <BuscarEnUrl label="Buscar un cron" placeholder="Buscar un cron" className="w-72 max-w-full" />
+      <BuscarEnUrl label={t("Search for a cron")} placeholder={t("Search for a cron")} className="w-72 max-w-full" />
       <div className="max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:overflow-x-auto max-sm:px-4">
         <SegmentedControl
-          label="Qué crons ver"
+          label={t("Which crons to view")}
           value={VISTAS.some((v) => v.value === actual) ? actual : ""}
           options={VISTAS.map((v) => ({ value: v.value, label: v.label, href: href(v.value) }))}
           className="w-max"

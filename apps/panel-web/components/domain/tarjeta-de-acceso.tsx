@@ -5,15 +5,16 @@ import { ChannelIcon } from "@/components/domain/channel-icon";
 import { TemaDeAcceso } from "@/components/domain/tema-de-acceso";
 import { Marca } from "@/components/ui/marca";
 import { THEME_COOKIE, normalizeTheme } from "@/lib/theme";
+import { localizedList, t } from "@/lib/i18n";
 
 /** Los canales por los que atiende el agente, en la portada del acceso (solo en escritorio). */
-const CANALES = [
+const CANALES = localizedList(() => [
   { id: "whatsapp", label: "WhatsApp" },
   { id: "instagram", label: "Instagram" },
   { id: "messenger", label: "Messenger" },
   { id: "telegram", label: "Telegram" },
-  { id: "webchat", label: "Chat web" },
-];
+  { id: "webchat", label: t("Web chat") },
+]);
 
 /**
  * Marco de las pantallas sin sesión (entrar, definir la contraseña de la invitación y recuperarla).
@@ -43,13 +44,13 @@ export async function TarjetaDeAcceso({
         <Marca pieza="logo-vertical" className="sh-acceso-logo h-auto w-[150px] lg:w-[240px]" />
         <div className="sh-acceso-sube flex max-w-[460px] flex-col gap-3">
           <p className="font-display text-xl font-semibold text-headline lg:text-sh-hero lg:leading-tight">
-            Tu agente atiende, vende, cobra y agenda por WhatsApp.
+            {t("Your agent serves, sells, collects, and books on WhatsApp.")}
           </p>
-          <p className="hidden text-base text-body lg:block">Desde aquí ves cómo va y lo ajustas.</p>
+          <p className="hidden text-base text-body lg:block">{t("From here you see how it's doing and adjust it.")}</p>
         </div>
         <div className="hidden flex-col items-center gap-3 lg:flex">
           <p className="sh-acceso-sube text-sh-caption text-text-soft" style={{ animationDelay: "800ms" }}>
-            Atiende por
+            {t("Serves on")}
           </p>
           <ul className="flex items-start gap-5">
             {CANALES.map((c, i) => (
@@ -77,7 +78,7 @@ export async function TarjetaDeAcceso({
 
           <footer className="mt-10 flex flex-col items-center justify-between gap-4 sm:flex-row">
             <p className="text-center text-sh-caption text-text-soft sm:text-left">
-              Centro de soluciones impulsado con IA
+              {t("AI-powered solutions center")}
             </p>
             <TemaDeAcceso inicial={tema} />
           </footer>

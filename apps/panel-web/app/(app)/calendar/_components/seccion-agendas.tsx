@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import type { AgendaCalendario, ListaDeAgendas } from "@/lib/api/types";
 
 import { FormularioAgenda } from "./formulario-agenda";
+import { t } from "@/lib/i18n";
 
 /** Destino de «Conectar otra cuenta»: vuelve al cajón de Agendas con el aviso de Google. */
 const CONECTAR_OTRA = `/api/calendar/oauth?next=${encodeURIComponent("/calendar?ajustes=agendas")}`;
@@ -58,34 +59,33 @@ export function SeccionAgendas({
     });
     if (!res.ok) {
       setModo(previo);
-      setEstado({ error: "No se pudo guardar el cambio." });
+      setEstado({ error: t("Couldn't save the change.") });
       return;
     }
-    setEstado({ success: encendido ? "El cliente elige con quién." : "Todo va a la agenda principal." });
+    setEstado({ success: encendido ? t("The customer chooses who.") : t("Everything goes to the main calendar.") });
     router.refresh();
   }
 
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-body">
-        Una agenda por persona o sala que atiende. Cada una tiene su disponibilidad y su color en el calendario.
+        {t("One calendar per person or room that takes appointments. Each has its own availability and color on the calendar.")}
       </p>
       <div className="flex items-start justify-between gap-4 rounded-lg border border-border-soft bg-surface-2 p-4">
         <div className="flex flex-col gap-0.5">
           <label htmlFor="multi-agenda" className="text-sm font-medium text-headline">
-            El cliente elige con quién
+            {t("The customer chooses who")}
           </label>
           <p className="text-sm text-body">
-            Tu agente le pregunta con quién quiere la cita y le dice quién tiene espacio a esa hora. Apagado, todo va a la
-            agenda principal.
+            {t("Your agent asks who they want the appointment with and tells them who's free at that time. Off, everything goes to the main calendar.")}
           </p>
           {activas.length < 2 && modo === "cliente_elige" && (
-            <p className="text-sm text-text-soft">Se activa cuando haya al menos 2 agendas activas.</p>
+            <p className="text-sm text-text-soft">{t("Turns on once there are at least 2 active calendars.")}</p>
           )}
         </div>
         <Switch
           id="multi-agenda"
-          aria-label="El cliente elige con quién"
+          aria-label={t("The customer chooses who")}
           checked={modo === "cliente_elige"}
           disabled={!puedeEscribir}
           onCheckedChange={(v) => void cambiarModo(v)}
@@ -95,8 +95,8 @@ export function SeccionAgendas({
 
       {datos.calendars.length === 0 ? (
         <EmptyState
-          title="Todavía no hay agendas"
-          description="Crea la agenda del negocio o conecta un Google Calendar, y tu agente empieza a agendar."
+          title={t("No calendars yet")}
+          description={t("Create the business calendar or connect a Google Calendar, and your agent starts booking.")}
         />
       ) : (
         <ul className="flex flex-col overflow-hidden rounded-lg border border-border-soft">
@@ -131,17 +131,17 @@ export function SeccionAgendas({
         <div className="flex flex-wrap gap-2">
           {bloqueado ? (
             <Button variant="ghost" disabled>
-              Conectar con Google
+              {t("Connect with Google")}
             </Button>
           ) : (
             <Button asChild variant="ghost">
               {/* `<a>` y no `<Link>`: el prefetch de Next llamaba al inicio del OAuth y renovaba el
                   `state` (HU-CAL-07). */}
-              <a href={CONECTAR_OTRA}>Conectar con Google</a>
+              <a href={CONECTAR_OTRA}>{t("Connect with Google")}</a>
             </Button>
           )}
           <Button variant="outline" onClick={() => setEditando(editando === "nueva" ? null : "nueva")}>
-            <Plus className="h-4 w-4" aria-hidden /> Agregar agenda
+            <Plus className="h-4 w-4" aria-hidden /> {t("Add calendar")}
           </Button>
         </div>
       )}
@@ -174,12 +174,12 @@ function FilaAgenda({
 
   async function eliminar(destino?: string) {
     const ok = await confirm({
-      title: `Eliminar «${agenda.name}»`,
+      title: t("Delete “{name}”", { name: agenda.name }),
       description:
         agenda.source === "google"
-          ? "Se quita la agenda del módulo. La cuenta de Google sigue conectada: se desconecta desde Conexiones."
-          : "Se quita la agenda. Esta acción no se puede deshacer.",
-      confirmLabel: "Eliminar",
+          ? t("The calendar is removed from the module. The Google account stays connected: disconnect it from Connections.")
+          : t("The calendar is removed. This action can't be undone."),
+      confirmLabel: t("Delete"),
       destructive: true,
     });
     if (!ok) return;
@@ -190,19 +190,19 @@ function FilaAgenda({
     });
     if (res.status === 409) {
       setMoverA(otras[0]?.id ?? "");
-      setError("Tiene citas futuras: elige a qué agenda pasarlas para eliminarla.");
+      setError(t("It has upcoming appointments: choose which calendar to move them to before deleting it."));
       return;
     }
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? "No se pudo eliminar la agenda.");
+      setError(json.error ?? t("Couldn't delete the calendar."));
       return;
     }
     router.refresh();
   }
 
   const origen =
-    agenda.source === "google" ? `Conectada con Google${agenda.account_email ? ` · ${agenda.account_email}` : ""}` : "Agenda interna";
+    agenda.source === "google" ? t("Connected with Google{value}", { value: agenda.account_email ? ` · ${agenda.account_email}` : "" }) : t("Built-in calendar");
 
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
@@ -211,27 +211,27 @@ function FilaAgenda({
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-headline">
             {agenda.name}
-            {agenda.is_default && <Badge variant="info">Principal</Badge>}
-            {!agenda.active && <Badge variant="neutral">Inactiva</Badge>}
-            {agenda.source === "google" && !agenda.connected && <Badge variant="warning">Sin conexión</Badge>}
+            {agenda.is_default && <Badge variant="info">{t("Main")}</Badge>}
+            {!agenda.active && <Badge variant="neutral">{t("Inactive||inactiva")}</Badge>}
+            {agenda.source === "google" && !agenda.connected && <Badge variant="warning">{t("No connection")}</Badge>}
           </p>
           <p className="truncate text-xs text-text-soft">
             {origen}
             {agenda.description ? ` · ${agenda.description}` : ""}
           </p>
         </div>
-        <MenuDeFila etiqueta={`Más acciones de ${agenda.name}`}>
+        <MenuDeFila etiqueta={t("More actions for {name}", { name: agenda.name })}>
           <DropdownMenuItem icon={<Pencil />} onSelect={onEditar}>
-            {abierta ? "Cerrar la edición" : puedeEscribir ? "Editar" : "Ver datos"}
+            {abierta ? t("Close editing") : puedeEscribir ? t("Edit") : t("View details")}
           </DropdownMenuItem>
           {agenda.source === "google" && agenda.connection_id && (
             <DropdownMenuLinkItem href={`/connections/${agenda.connection_id}`}>
-              Ver la conexión de Google
+              {t("View the Google connection")}
             </DropdownMenuLinkItem>
           )}
           {puedeEscribir && !agenda.is_default && (
             <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => void eliminar()}>
-              Eliminar
+              {t("Delete")}
             </DropdownMenuItem>
           )}
         </MenuDeFila>
@@ -239,7 +239,7 @@ function FilaAgenda({
       <FormFeedback error={error} />
       {moverA !== null && otras.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <Select aria-label="Pasar las citas a" value={moverA} onChange={(e) => setMoverA(e.target.value)} className="w-56">
+          <Select aria-label={t("Move appointments to")} value={moverA} onChange={(e) => setMoverA(e.target.value)} className="w-56">
             {otras.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -247,7 +247,7 @@ function FilaAgenda({
             ))}
           </Select>
           <Button variant="outline" onClick={() => void eliminar(moverA)}>
-            Pasar las citas y eliminar
+            {t("Move appointments and delete")}
           </Button>
         </div>
       )}

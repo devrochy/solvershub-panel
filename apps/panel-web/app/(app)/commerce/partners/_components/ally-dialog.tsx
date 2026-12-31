@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { contactoDelFormulario, type Aliado } from "@/lib/aliados";
 import { useAction } from "@/lib/use-action";
 import { cuantosProductos, hrefAliado } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
 /** Alta o edición de un aliado (proveedor) del negocio (HU-CRM-03), abierta desde la URL. */
 export function EditorDeAliado({ aliado, alCerrar }: { aliado?: Aliado; alCerrar: string }) {
@@ -38,7 +39,7 @@ export function EditorDeAliado({ aliado, alCerrar }: { aliado?: Aliado; alCerrar
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setEstado({ error: json.error ?? "No se pudo guardar el aliado." });
+      setEstado({ error: json.error ?? t("Couldn't save the partner.") });
       return;
     }
     setEstado({});
@@ -50,39 +51,39 @@ export function EditorDeAliado({ aliado, alCerrar }: { aliado?: Aliado; alCerrar
   return (
     <Dialog open onOpenChange={(abierto) => !abierto && cerrar()}>
       <DialogContent
-        title={aliado ? `Editar ${aliado.name}` : "Nuevo aliado"}
-        description="Un proveedor cuyos productos vendes. Sirve para agruparlos y para limitar promociones."
+        title={aliado ? t("Edit {name}", { name: aliado.name }) : t("New partner")}
+        description={t("A supplier whose products you sell. Used to group them and to limit promotions.")}
         className="max-w-lg"
       >
         <form onSubmit={guardar} className="flex flex-col gap-4">
-          <Field label="Nombre" htmlFor="a-name" required help="Es el que va en la columna «aliado» del archivo de productos.">
+          <Field label={t("Name")} htmlFor="a-name" required help={t("It's what goes in the “aliado” column of the product file.")}>
             <Input id="a-name" name="name" required maxLength={120} defaultValue={aliado?.name ?? ""} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Persona de contacto" htmlFor="a-contacto">
+            <Field label={t("Contact person")} htmlFor="a-contacto">
               <Input id="a-contacto" name="contacto" maxLength={120} defaultValue={c.contacto ?? ""} />
             </Field>
-            <Field label="Teléfono" htmlFor="a-telefono">
+            <Field label={t("Phone")} htmlFor="a-telefono">
               <Input id="a-telefono" name="telefono" type="tel" maxLength={40} defaultValue={c.telefono ?? ""} />
             </Field>
           </div>
-          <Field label="Correo" htmlFor="a-email">
+          <Field label={t("Email")} htmlFor="a-email">
             <Input id="a-email" name="email" type="email" maxLength={254} defaultValue={c.email ?? ""} />
           </Field>
-          <Field label="Notas" htmlFor="a-notas">
+          <Field label={t("Notes")} htmlFor="a-notas">
             <Input id="a-notas" name="notas" maxLength={500} defaultValue={c.notas ?? ""} />
           </Field>
           <label className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-headline">Activo</span>
-            <Switch checked={activo} onCheckedChange={setActivo} aria-label="Aliado activo" />
+            <span className="text-headline">{t("Active||activo")}</span>
+            <Switch checked={activo} onCheckedChange={setActivo} aria-label={t("Active partner")} />
           </label>
           <FormFeedback error={estado.error} />
           <div className="mt-2 flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={cerrar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="accent" loading={estado.guardando}>
-              {aliado ? "Guardar aliado" : "Crear aliado"}
+              {aliado ? t("Save partner") : t("Create partner")}
             </Button>
           </div>
         </form>
@@ -98,30 +99,30 @@ export function AccionesDeAliado({ aliado }: { aliado: Aliado }) {
 
   async function eliminar() {
     const ok = await confirmar({
-      title: `¿Eliminar a ${aliado.name}?`,
+      title: t("Delete {name}?||a", { name: aliado.name }),
       description:
         aliado.products > 0
-          ? `${cuantosProductos(aliado.products)} quedan como tuyos (sin aliado) y sus promociones se apagan.`
-          : "Sus promociones se apagan.",
-      confirmLabel: "Eliminar aliado",
+          ? t("{cuantosProductos} become yours (no partner) and their promotions are turned off.", { cuantosProductos: cuantosProductos(aliado.products) })
+          : t("Their promotions are turned off."),
+      confirmLabel: t("Delete partner"),
       destructive: true,
     });
     if (!ok) return;
     void run(async () => {
       const res = await fetch(`/api/pack/commerce/allies/${encodeURIComponent(aliado.id)}`, { method: "DELETE" });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return res.ok ? { ok: true, success: `${aliado.name} eliminado.` } : { ok: false, status: res.status, error: json.error ?? "No se pudo eliminar." };
+      return res.ok ? { ok: true, success: t("{name} deleted.||eliminado", { name: aliado.name }) } : { ok: false, status: res.status, error: json.error ?? t("Couldn't delete.") };
     });
   }
 
   return (
-    <MenuDeFila etiqueta={`Más acciones de ${aliado.name}`}>
+    <MenuDeFila etiqueta={t("More actions for {name}", { name: aliado.name })}>
       <DropdownMenuLinkItem href={hrefAliado(aliado.id)} scroll={false}>
-        Editar
+        {t("Edit")}
       </DropdownMenuLinkItem>
-      <DropdownMenuLinkItem href={`/commerce/products?aliado=${aliado.id}`}>Ver sus productos</DropdownMenuLinkItem>
+      <DropdownMenuLinkItem href={`/commerce/products?aliado=${aliado.id}`}>{t("View its products")}</DropdownMenuLinkItem>
       <DropdownMenuItem tone="danger" onSelect={() => void eliminar()}>
-        Eliminar aliado
+        {t("Delete partner")}
       </DropdownMenuItem>
     </MenuDeFila>
   );

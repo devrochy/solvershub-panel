@@ -7,6 +7,7 @@ import { RadioGroup } from "@/components/ui/radio-group";
 import { creditosEnPalabras, NIVELES_IA, SE_APLICA_AL_PUBLICAR, type NivelIa } from "@/lib/nivel-ia";
 import { RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { useAction } from "@/lib/use-action";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Nivel de IA de un agente especialista (HU-BILL-24, HU-BILL-27): Estándar o Avanzado con su gasto
@@ -51,17 +52,17 @@ export function NivelDeIa({
       if (!res.ok) {
         // La API no escribió nada (409 del plan, Coordinador…): vuelve el nivel que había.
         setNivel(previo);
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo cambiar el nivel de IA.", code: json.code };
+        return { ok: false, status: res.status, error: json.error ?? t("Couldn't change the AI level."), code: json.code };
       }
       onCambio?.(nuevo);
-      return { ok: true, success: `Nivel ${nuevo === "avanzado" ? "Avanzado" : "Estándar"} guardado. Se aplica al publicar.` };
+      return { ok: true, success: nuevo === "avanzado" ? t("Advanced level saved. It applies on publish.") : t("Standard level saved. It applies on publish.") };
     });
   }
 
   return (
     <div className="flex max-w-xl flex-col gap-3">
       <RadioGroup
-        label="Nivel de IA"
+        label={t("AI level")}
         name={`nivel-ia-${agenteId}`}
         value={nivel}
         onValueChange={elegir}
@@ -69,20 +70,17 @@ export function NivelDeIa({
         options={NIVELES_IA.map((n) => ({
           value: n.value,
           label: `${n.label} · ${creditosEnPalabras(n.value)}`,
-          description: n.value === "avanzado" && bloqueado ? "Tu plan no incluye el nivel Avanzado." : n.descripcion,
+          description: n.value === "avanzado" && bloqueado ? t("Your plan doesn't include the Advanced level.") : n.descripcion,
           // El nivel vigente nunca se atenúa: si el plan ya no lo incluye, se puede volver a Estándar.
           disabled: n.value === "avanzado" && bloqueado && nivel !== "avanzado",
         }))}
       />
       {bloqueado && (
         <p className="text-sm text-body">
-          {nivel === "avanzado" ? "Tu plan ya no incluye Avanzado: este agente atiende en Estándar. " : "Avanzado viene en Premium y Empresarial. "}
-          <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">
-            {TEXTO_MEJORAR_PLAN}
-          </Link>
+          {nivel === "avanzado" ? tr("Your plan no longer includes Advanced: this agent serves on Standard. <0>{TEXTO_MEJORAR_PLAN}</0>", { TEXTO_MEJORAR_PLAN: TEXTO_MEJORAR_PLAN() }, [(dentro) => <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">{dentro}</Link>]) : tr("Advanced comes with Premium and Enterprise. <0>{TEXTO_MEJORAR_PLAN}</0>", { TEXTO_MEJORAR_PLAN: TEXTO_MEJORAR_PLAN() }, [(dentro) => <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">{dentro}</Link>])}
         </p>
       )}
-      <p className="text-xs text-text-soft">{SE_APLICA_AL_PUBLICAR}</p>
+      <p className="text-xs text-text-soft">{SE_APLICA_AL_PUBLICAR()}</p>
     </div>
   );
 }

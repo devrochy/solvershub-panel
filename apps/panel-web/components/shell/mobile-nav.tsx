@@ -8,6 +8,7 @@ import type { Me } from "@/lib/api/types";
 import type { EstadoModulo } from "@/lib/shell/modulos";
 import { SIN_OBSERVABILIDAD, type EnlacesObservabilidad } from "@/lib/observabilidad-url";
 import { DEFAULT_THEME, type ThemeName } from "@/lib/theme";
+import { t } from "@/lib/i18n";
 
 /**
  * Menú del panel en celular (< md): la barra lateral no cabe al lado del contenido,
@@ -52,7 +53,7 @@ export function MobileNav({
     <>
       <button
         type="button"
-        aria-label="Abrir menú"
+        aria-label={t("Open menu")}
         aria-expanded={open}
         onClick={() => setOpen(true)}
         className="-ml-2 rounded-md p-2 text-body hover:bg-hover hover:text-headline md:hidden"
@@ -61,7 +62,7 @@ export function MobileNav({
       </button>
 
       {open && (
-        <div role="dialog" aria-modal="true" aria-label="Menú del panel" className="fixed inset-0 z-50 md:hidden">
+        <div role="dialog" aria-modal="true" aria-label={t("Panel menu")} className="fixed inset-0 z-50 md:hidden">
           <div
             data-testid="mobile-nav-fondo"
             aria-hidden
@@ -82,7 +83,7 @@ export function MobileNav({
             />
             <button
               type="button"
-              aria-label="Cerrar menú"
+              aria-label={t("Close menu")}
               onClick={() => setOpen(false)}
               className="absolute top-4 right-3 rounded-md p-1.5 text-text-soft hover:text-headline"
             >

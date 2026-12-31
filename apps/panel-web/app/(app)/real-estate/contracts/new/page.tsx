@@ -5,8 +5,11 @@ import { BASE, type InmuebleResumen, type Pagina } from "@/lib/inmobiliario";
 import type { components } from "@/lib/api/schema";
 
 import { FormularioContrato } from "./formulario";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Nuevo contrato" };
+export function generateMetadata() {
+  return { title: t("New contract") };
+}
 
 type LeadRow = components["schemas"]["LeadRow"];
 
@@ -21,9 +24,9 @@ export default async function NuevoContratoPage({ searchParams }: { searchParams
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Nuevo contrato"
-        description="Nace en borrador. Al marcarlo vigente se crea el cobro mensual del canon."
-        breadcrumbs={[{ label: "Inmobiliaria" }, { label: "Contratos", href: "/real-estate/contracts" }, { label: "Nuevo" }]}
+        title={t("New contract")}
+        description={t("It starts as a draft. Marking it as in force creates the monthly rent charge.")}
+        breadcrumbs={[{ label: t("Real estate") }, { label: t("Contracts"), href: "/real-estate/contracts" }, { label: t("New") }]}
       />
       {inmuebles.ok ? (
         <FormularioContrato
@@ -33,7 +36,7 @@ export default async function NuevoContratoPage({ searchParams }: { searchParams
           errorClientes={clientes && !clientes.ok ? clientes.error : undefined}
         />
       ) : (
-        <ErrorDeCarga titulo="No pudimos cargar los inmuebles" detalle={inmuebles.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the properties")} detalle={inmuebles.error} />
       )}
     </div>
   );

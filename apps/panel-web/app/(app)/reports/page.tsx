@@ -10,8 +10,11 @@ import { areasDelCatalogo, queryDeReportes } from "@/lib/feedback";
 import { BotonReportar } from "./_components/boton-reportar";
 import { ListaDeReportes } from "./_components/lista-de-reportes";
 import { opcionesDeAlcance, opcionesDeEstado } from "./_components/filtros";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Mis reportes" };
+export function generateMetadata() {
+  return { title: t("My reports") };
+}
 
 /**
  * Mis reportes (SPEC-54, HU-FB-05): lo que la persona envió con «Reportar un problema», con su estado y los
@@ -35,20 +38,20 @@ export default async function ReportesPage({
   return (
     <ListPage
       header={{
-        title: alcance === "negocio" ? "Reportes del negocio" : "Mis reportes",
+        title: alcance === "negocio" ? t("Business reports") : t("My reports"),
         description:
           alcance === "negocio"
-            ? "Errores, mejoras e ideas que envió tu equipo. Revisamos cada uno y, si lo aprobamos, tu negocio recibe créditos de regalo."
-            : "Errores, mejoras e ideas que enviaste. Revisamos cada uno y, si lo aprobamos, tu negocio recibe créditos de regalo.",
-        breadcrumbs: [{ label: "Cuenta" }, { label: "Mis reportes" }],
+            ? t("Bugs, improvements and ideas your team sent. We review each one and, if we approve it, your business gets gift credits.")
+            : t("Bugs, improvements and ideas you sent. We review each one and, if we approve it, your business gets gift credits."),
+        breadcrumbs: [{ label: t("Account") }, { label: t("My reports") }],
         actions: catalogoRes.ok ? <BotonReportar /> : undefined,
       }}
       filters={
         <>
           {esOwner && (
-            <SegmentedControl label="De quién" options={opcionesDeAlcance(estado)} value={alcance} />
+            <SegmentedControl label={t("Whose")} options={opcionesDeAlcance(estado)} value={alcance} />
           )}
-          <SegmentedControl label="Estado" options={opcionesDeEstado(alcance)} value={estado ?? "todos"} />
+          <SegmentedControl label={t("Status")} options={opcionesDeEstado(alcance)} value={estado ?? "todos"} />
         </>
       }
     >
@@ -63,7 +66,7 @@ export default async function ReportesPage({
           adminId={meRes.ok ? meRes.data.admin_id : null}
         />
       ) : (
-        <ErrorDeCarga titulo="No pudimos cargar tus reportes" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load your reports")} detalle={res.error} />
       )}
     </ListPage>
   );

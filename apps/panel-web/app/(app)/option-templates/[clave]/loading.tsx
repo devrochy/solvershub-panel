@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras carga una plantilla: la cabecera, el mensaje, las opciones plegadas y la vista previa (PLA-12). */
 export default function CargandoPlantilla() {
   return (
-    <div role="status" className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando la plantilla">
+    <div role="status" className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading the template")}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-8 w-56" />

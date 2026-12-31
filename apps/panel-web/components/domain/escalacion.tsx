@@ -7,6 +7,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import type { EscalationItem } from "@/lib/api/types";
 import { ESCALACION, ESCALACION_RIESGO, escalacionCodigo, escalacionLabel } from "@/lib/labels";
+import { localizedList, t } from "@/lib/i18n";
 
 type Motivo = Pick<EscalationItem, "reason"> & Partial<Pick<EscalationItem, "reason_code" | "reason_label">>;
 type Tono = "neutral" | "info" | "warning" | "danger" | "accent";
@@ -45,12 +46,12 @@ export function MotivoBadge({ esc }: { esc: Motivo }) {
   return <Badge variant={tono} className="whitespace-nowrap">{etiqueta}</Badge>;
 }
 
-const ESTADOS = [
-  { value: "", label: "Todas" },
-  { value: "pendiente", label: "Pendientes" },
-  { value: "asignada", label: "Asignadas" },
-  { value: "resuelta", label: "Resueltas" },
-];
+const ESTADOS = localizedList(() => [
+  { value: "", label: t("All||todas") },
+  { value: "pendiente", label: t("Pending||pendientes") },
+  { value: "asignada", label: t("Assigned||asignadas") },
+  { value: "resuelta", label: t("Resolved||resueltas") },
+]);
 
 function hrefDeFiltros(motivo?: string, estado?: string): string {
   const qs = new URLSearchParams();
@@ -65,7 +66,7 @@ export function EscalacionFilters({ motivo, estado }: { motivo?: string; estado?
   return (
     <div className="flex flex-wrap items-center gap-4">
       <SegmentedControl
-        label="Filtrar por estado"
+        label={t("Filter by status")}
         className="w-full sm:w-96"
         value={estado ?? ""}
         options={ESTADOS.map((opcion) => ({ ...opcion, href: hrefDeFiltros(motivo, opcion.value) }))}
@@ -73,7 +74,7 @@ export function EscalacionFilters({ motivo, estado }: { motivo?: string; estado?
       <span aria-hidden className="h-6 w-px bg-border max-sm:hidden" />
       <div className="flex items-center gap-2">
         <label htmlFor="reason_code" className="text-sh-label text-body">
-          Motivo
+          {t("Reason")}
         </label>
         <Select
           key={motivo ?? ""}
@@ -82,7 +83,7 @@ export function EscalacionFilters({ motivo, estado }: { motivo?: string; estado?
           defaultValue={motivo ?? ""}
           onChange={(e) => router.push(hrefDeFiltros(e.target.value, estado))}
         >
-          <option value="">Todos los motivos</option>
+          <option value="">{t("All reasons")}</option>
           {Object.entries(ESCALACION).map(([value, label]) => (
             <option key={value} value={value}>
               {label}

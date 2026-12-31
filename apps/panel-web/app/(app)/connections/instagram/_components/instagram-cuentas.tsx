@@ -16,6 +16,7 @@ import {
   nombreDeCuenta,
   type CuentaDeInstagram,
 } from "@/lib/instagram-alta";
+import { t } from "@/lib/i18n";
 
 const INTERVALO_MS = 3000;
 
@@ -32,7 +33,7 @@ type Prueba =
 export function InstagramCuentas({ cuentas }: { cuentas: CuentaDeInstagram[] }) {
   if (cuentas.length === 0) return null;
   return (
-    <ul className="flex flex-col gap-3" aria-label="Cuentas de Instagram conectadas">
+    <ul className="flex flex-col gap-3" aria-label={t("Connected Instagram accounts")}>
       {cuentas.map((c) => (
         <li key={c.ig_user_id}>
           <TarjetaDeCuenta cuenta={c} />
@@ -64,7 +65,7 @@ function TarjetaDeCuenta({ cuenta }: { cuenta: CuentaDeInstagram }) {
     const json = (await res.json().catch(() => ({}))) as { error?: string; arrived?: boolean; likely_cause?: string | null };
     if (!activa.current) return;
     if (!res.ok) {
-      setError(json.error ?? "No se pudo consultar la prueba.");
+      setError(json.error ?? t("Couldn't check the test."));
       setPrueba(null);
       return;
     }
@@ -86,7 +87,7 @@ function TarjetaDeCuenta({ cuenta }: { cuenta: CuentaDeInstagram }) {
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string; since?: string; wait_seconds?: number };
     if (!res.ok || !json.since) {
-      setError(json.error ?? "No se pudo empezar la prueba.");
+      setError(json.error ?? t("Couldn't start the test."));
       return;
     }
     const hasta = Date.now() + (json.wait_seconds ?? 90) * 1000;
@@ -108,12 +109,12 @@ function TarjetaDeCuenta({ cuenta }: { cuenta: CuentaDeInstagram }) {
         {estado.ayuda && <p className="text-body">{estado.ayuda}</p>}
         {vencimiento && <p className="text-body">{vencimiento}</p>}
         {cuenta.token_expires_at && !vencimiento && (
-          <p className="text-text-soft">Acceso vigente hasta el {formatDate(cuenta.token_expires_at)}; se renueva solo.</p>
+          <p className="text-text-soft">{t("Access valid until {date}; it renews itself.", { date: formatDate(cuenta.token_expires_at) })}</p>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" size="sm" disabled={esperando} onClick={() => void empezar()}>
-            {esperando ? "Esperando tu mensaje…" : "Probar que llegan los mensajes"}
+            {esperando ? t("Waiting for your message…") : t("Test that messages arrive")}
           </Button>
         </div>
         <FormFeedback error={error} />
@@ -121,13 +122,13 @@ function TarjetaDeCuenta({ cuenta }: { cuenta: CuentaDeInstagram }) {
         {prueba?.fase === "esperando" && (
           <p role="status" className="flex items-start gap-2 text-body">
             <Hourglass className="mt-0.5 h-4 w-4 text-text-soft" aria-hidden />
-            Envía ahora un mensaje directo a esta cuenta desde OTRO perfil de Instagram. Esperamos hasta 90 segundos.
+            {t("Now send a direct message to this account from ANOTHER Instagram profile. We'll wait up to 90 seconds.")}
           </p>
         )}
         {prueba?.fase === "llego" && (
           <p role="status" className="flex items-start gap-2 text-status-success-fg">
             <CheckCircle2 className="mt-0.5 h-4 w-4" aria-hidden />
-            Llegó el mensaje de prueba: la cuenta está recibiendo mensajes.
+            {t("The test message arrived: the account is receiving messages.")}
           </p>
         )}
         {prueba?.fase === "no_llego" && <NoLlego causa={prueba.causa} />}

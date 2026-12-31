@@ -7,8 +7,11 @@ import { apiFetch } from "@/lib/api/server";
 import type { WawebState } from "@/lib/api/types";
 import { unicaDeTipo } from "@/lib/conexion-ficha";
 import { cargarConsola } from "@/lib/conexion-ficha-servidor";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "WhatsApp con QR" };
+export function generateMetadata() {
+  return { title: t("WhatsApp with QR") };
+}
 
 /**
  * Alta de WhatsApp Web (HU-UX-09). La conexión nace al vincular el número: si ya existe, su
@@ -21,12 +24,12 @@ export default async function WawebPage() {
 
   const res = await apiFetch<WawebState>("/admin/meta/waweb");
   if (!res.ok) {
-    return <ErrorDeCarga titulo="No se pudo preparar WhatsApp con QR" detalle={res.error} />;
+    return <ErrorDeCarga titulo={t("Couldn't prepare WhatsApp with QR")} detalle={res.error} />;
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Conectar WhatsApp con QR" description="Vincula el WhatsApp de un teléfono escaneando un código, como en WhatsApp Web." />
+      <PageHeader title={t("Connect WhatsApp with QR")} description={t("Link a phone's WhatsApp by scanning a code, like in WhatsApp Web.")} />
 
       <WawebPanel initial={res.data} />
     </div>

@@ -13,6 +13,7 @@ import type { ConversationSummary, OpcionesPrueba } from "@/lib/api/types";
 import { canalLabel } from "@/lib/labels";
 import { claveDeIdempotencia, mensajeDeEnvio, resumenDePrueba } from "@/lib/plantillas-opciones";
 import { opcionesApi } from "@/lib/plantillas-opciones-cliente";
+import { t } from "@/lib/i18n";
 
 type Conversaciones = { items: ConversationSummary[] };
 
@@ -50,13 +51,13 @@ export function EnviarPrueba({
         const res = await fetch(`/api/conversations${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`, { signal: control.signal });
         const json = (await res.json().catch(() => null)) as (Conversaciones & { error?: string }) | null;
         if (!res.ok || !json) {
-          setErrorLista(typeof json?.error === "string" ? json.error : "No se pudieron cargar las conversaciones.");
+          setErrorLista(typeof json?.error === "string" ? json.error : t("Couldn't load the conversations."));
           return;
         }
         setErrorLista(null);
         setLista(json.items.slice(0, 20));
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) setErrorLista("No se pudo contactar el servidor.");
+        if (!(e instanceof DOMException && e.name === "AbortError")) setErrorLista(t("Couldn't reach the server."));
       }
     }, q ? 300 : 0);
     return () => {
@@ -80,18 +81,18 @@ export function EnviarPrueba({
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
         <DialogContent
-          title="Enviar una prueba"
-          description={`Se envía la versión${version ? ` ${version}` : ""} publicada a una conversación de tu negocio.`}
+          title={t("Send a test")}
+          description={t("The published version{value} is sent to a conversation in your business.", { value: version ? ` ${version}` : "" })}
           className="max-h-[90vh] max-w-xl overflow-y-auto"
         >
           {resultado ? (
             <div className="flex flex-col gap-4">
               <p role="status" className="rounded-md bg-status-success-bg p-3 text-sm text-status-success-fg">
-                {resultado.ya_enviado ? "Listo." : "Mensaje enviado."} {resumenDePrueba(resultado)}
+                {resultado.ya_enviado ? t("Done. {resumenDePrueba}", { resumenDePrueba: resumenDePrueba(resultado) }) : t("Message sent. {resumenDePrueba}", { resumenDePrueba: resumenDePrueba(resultado) })}
               </p>
               <div className="flex justify-end">
                 <Button type="button" onClick={onCerrar}>
-                  Cerrar
+                  {t("Close")}
                 </Button>
               </div>
             </div>
@@ -99,16 +100,16 @@ export function EnviarPrueba({
             <div className="flex flex-col gap-4">
               {hayCambiosSinPublicar && (
                 <p className="rounded-md bg-status-info-bg p-3 text-xs text-status-info-fg">
-                  Tienes cambios sin publicar: la prueba envía la versión {version} publicada, no el borrador.
+                  {t("You have unpublished changes: the test sends the published version {version}, not the draft.", { version })}
                 </p>
               )}
-              <SearchInput label="Buscar una conversación" placeholder="Nombre o teléfono del cliente" value={q} onChange={setQ} />
+              <SearchInput label={t("Search for a conversation")} placeholder={t("Customer's name or phone")} value={q} onChange={setQ} />
               <fieldset className="flex max-h-56 flex-col gap-1 overflow-y-auto">
-                <legend className="sr-only">Conversación a la que se envía</legend>
+                <legend className="sr-only">{t("Conversation to send it to")}</legend>
                 <FormFeedback error={errorLista} />
-                {lista && lista.length === 0 && !errorLista && <p className="text-sm text-text-soft">No hay conversaciones que coincidan.</p>}
+                {lista && lista.length === 0 && !errorLista && <p className="text-sm text-text-soft">{t("No matching conversations.")}</p>}
                 {lista === null && !errorLista && (
-                  <div role="status" aria-label="Cargando las conversaciones" className="flex flex-col gap-2">
+                  <div role="status" aria-label={t("Loading the conversations")} className="flex flex-col gap-2">
                     {[0, 1, 2].map((i) => (
                       <Skeleton key={i} className="h-14 w-full rounded-md" />
                     ))}
@@ -128,7 +129,7 @@ export function EnviarPrueba({
                       className="mt-1 accent-[var(--sh-blue-500)]"
                     />
                     <span className="flex min-w-0 flex-col">
-                      <span className="font-medium text-headline">{c.customer_name || c.external_id || "Cliente sin nombre"}</span>
+                      <span className="font-medium text-headline">{c.customer_name || c.external_id || t("Unnamed customer")}</span>
                       <span className="text-xs text-text-soft">
                         {canalLabel(c.channel)}
                         {c.last_message ? ` · ${c.last_message.slice(0, 60)}` : ""}
@@ -141,15 +142,14 @@ export function EnviarPrueba({
               <div className="flex flex-col gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-3">
                 <p className="flex items-start gap-2 text-sm font-medium text-status-warning-fg">
                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  Esto envía un mensaje real a un cliente real.
+                  {t("This sends a real message to a real customer.")}
                 </p>
                 <p className="text-xs text-status-warning-fg">
-                  {elegidaFila ? `Lo recibirá ${elegidaFila.customer_name || elegidaFila.external_id || "ese cliente"} en su chat. ` : ""}
-                  Si toca una opción, se ejecuta la acción de verdad.
+                  {elegidaFila ? t("{customer_name} will get it in their chat. If they tap an option, the action really runs.", { customer_name: elegidaFila.customer_name || elegidaFila.external_id || t("that customer") }) : t("If they tap an option, the action really runs.")}
                 </p>
                 <Checkbox
                   id="entiendo-envio-real"
-                  label="Entiendo que se enviará un mensaje real a este cliente"
+                  label={t("I understand a real message will be sent to this customer")}
                   checked={entendido}
                   onCheckedChange={setEntendido}
                 />
@@ -158,10 +158,10 @@ export function EnviarPrueba({
               <FormFeedback error={error} />
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={onCerrar}>
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
                 <Button type="button" variant="accent" loading={enviando} disabled={!elegida || !entendido} onClick={enviar}>
-                  Enviar mensaje real
+                  {t("Send real message")}
                 </Button>
               </div>
             </div>

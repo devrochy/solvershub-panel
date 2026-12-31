@@ -6,8 +6,11 @@ import { type Column } from "@/components/ui/data-table";
 import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import { OPERACION_STATUS, cambiosDeAuditoria, entidadLegible, fechaHoraDeApi } from "@/lib/cobranza/presentacion";
 import { FiltrosAuditoria, type FiltrosDeAuditoria } from "./_components/filtros-auditoria";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Auditoría" };
+export function generateMetadata() {
+  return { title: t("Audit log") };
+}
 
 type AuditRow = {
   fecha: string;
@@ -42,26 +45,26 @@ export default async function AuditoriaPage({
     getBusinessTimezone(),
   ]);
   const header = {
-    title: "Auditoría",
-    description: "Cambios sobre cuotas, abonos, pagos, promesas y préstamos (hasta 200).",
+    title: t("Audit log"),
+    description: t("Changes to installments, partial payments, payments, promises and loans (up to 200)."),
     helpSection: "cobranza",
   };
   if (!res.ok) {
     return (
       <ListPage header={header}>
-        <ErrorDeCarga titulo="No se pudo cargar la auditoría" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the audit log")} detalle={res.error} />
       </ListPage>
     );
   }
   const { entidades, operaciones, filas } = res.data;
 
   const columns: Column<AuditRow>[] = [
-    { key: "fecha", header: "Fecha", cell: (r) => <span className="whitespace-nowrap text-body">{fechaHoraDeApi(r.fecha, zona)}</span> },
-    { key: "entidad", header: "Qué cambió", cell: (r) => <span className="font-medium text-headline">{entidadLegible(r.entidad)}</span> },
-    { key: "operacion", header: "Operación", cell: (r) => <StatusBadge value={r.operacion} map={OPERACION_STATUS} /> },
+    { key: "fecha", header: t("Date"), cell: (r) => <span className="whitespace-nowrap text-body">{fechaHoraDeApi(r.fecha, zona)}</span> },
+    { key: "entidad", header: t("What changed"), cell: (r) => <span className="font-medium text-headline">{entidadLegible(r.entidad)}</span> },
+    { key: "operacion", header: t("Operations"), cell: (r) => <StatusBadge value={r.operacion} map={OPERACION_STATUS} /> },
     {
       key: "cambios",
-      header: "Cambios",
+      header: t("Changes"),
       className: "w-full",
       cell: (r) => (
         <ul className="flex flex-col gap-0.5 text-body">
@@ -71,8 +74,8 @@ export default async function AuditoriaPage({
         </ul>
       ),
     },
-    { key: "actor", header: "Quién", cell: (r) => <span className="text-body">{estadoLegible(r.actor)}</span> },
-    { key: "motivo", header: "Motivo", cell: (r) => <span className="text-body">{r.motivo || "—"}</span> },
+    { key: "actor", header: t("Who"), cell: (r) => <span className="text-body">{estadoLegible(r.actor)}</span> },
+    { key: "motivo", header: t("Reason"), cell: (r) => <span className="text-body">{r.motivo || "—"}</span> },
   ];
 
   return (
@@ -87,12 +90,12 @@ export default async function AuditoriaPage({
       }
     >
       <TablaResponsiva
-        etiqueta="Movimientos auditados"
+        etiqueta={t("Audited activity")}
         columns={columns}
         rows={filas}
         getRowKey={(r, i) => `${r.fecha}-${r.entidad_id}-${i}`}
-        emptyTitle="Sin movimientos"
-        emptyDescription="Los cambios auditados de la cartera aparecerán aquí."
+        emptyTitle={t("No activity")}
+        emptyDescription={t("Audited portfolio changes will appear here.")}
         filaCelular={(r) => ({
           titulo: `${entidadLegible(r.entidad)} · ${etiquetaDeOperacion(r.operacion)}`,
           detalle: [cambiosDeAuditoria(r.antes, r.despues).join(" · "), `${estadoLegible(r.actor)}, ${fechaHoraDeApi(r.fecha, zona)}`].filter(Boolean).join(" · "),

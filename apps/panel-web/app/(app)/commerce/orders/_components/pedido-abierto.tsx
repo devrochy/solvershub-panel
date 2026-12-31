@@ -15,6 +15,7 @@ import type { Order, OrderDetail } from "@/lib/api/types";
 import { enlaceTelefono, enlaceWhatsApp } from "@/lib/clientes";
 import { formatMoney } from "@/lib/format";
 import { cuandoFue, formaDeEntrega, metodoDePago, pagoDePedido } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -27,8 +28,8 @@ function Bloque({ titulo, children }: { titulo: string; children: React.ReactNod
 
 /** Quién compró en la tienda. Lo escribió el comprador y nadie lo comprobó: por eso se sugiere llamar antes de confirmar. */
 function Comprador({ comprador: c }: { comprador: OrderDetail | "sin-cargar" }) {
-  if (c === "sin-cargar") return <p className="text-sm text-text-soft">No pudimos cargar el contacto. Cierra el pedido y vuelve a abrirlo.</p>;
-  if (!c.buyer_phone && !c.buyer_email) return <p className="text-sm text-text-soft">Este pedido ya no guarda los datos del comprador.</p>;
+  if (c === "sin-cargar") return <p className="text-sm text-text-soft">{t("We couldn't load the contact. Close the order and open it again.")}</p>;
+  if (!c.buyer_phone && !c.buyer_email) return <p className="text-sm text-text-soft">{t("This order no longer keeps the buyer's details.")}</p>;
   const llamar = enlaceTelefono({ phone: c.buyer_phone });
   const escribir = enlaceWhatsApp({ phone: c.buyer_phone });
   return (
@@ -37,11 +38,11 @@ function Comprador({ comprador: c }: { comprador: OrderDetail | "sin-cargar" }) 
       {c.buyer_email && <a href={`mailto:${c.buyer_email}`} className="self-start break-all text-link hover:underline">{c.buyer_email}</a>}
       {llamar && (
         <p className="flex gap-4">
-          <a href={llamar} className="text-link hover:underline">Llamar</a>
-          {escribir && <a href={escribir} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">Escribir por WhatsApp</a>}
+          <a href={llamar} className="text-link hover:underline">{t("Call")}</a>
+          {escribir && <a href={escribir} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">{t("Message on WhatsApp")}</a>}
         </p>
       )}
-      <p className="text-text-soft">Estos datos los escribió quien compró. Compruébalos antes de despachar.</p>
+      <p className="text-text-soft">{t("Whoever bought entered these details. Check them before shipping.")}</p>
     </div>
   );
 }
@@ -69,7 +70,7 @@ export function PedidoAbierto({
   puedeRevisarPagos?: boolean;
 }) {
   const router = useRouter();
-  const nombre = pedido.customer_name ?? pedido.delivery_full_name ?? "Cliente sin nombre";
+  const nombre = pedido.customer_name ?? pedido.delivery_full_name ?? t("Unnamed customer");
   const estado = etiquetaDelPedido(pedido);
   const pago = pagoDePedido(pedido.payment_status);
   const subtotal = pedido.line_items.reduce((suma, l) => suma + l.quantity * l.unit_price, 0);
@@ -84,7 +85,7 @@ export function PedidoAbierto({
           <div className="flex flex-wrap gap-1.5">
             <Badge variant={pago.tono}>{pago.label}</Badge>
             <Badge variant={estado.tono}>{estado.label}</Badge>
-            {pedido.origin === "tienda" && <Badge>Tienda</Badge>}
+            {pedido.origin === "tienda" && <Badge>{t("Store")}</Badge>}
           </div>
         }
         footer={
@@ -97,24 +98,24 @@ export function PedidoAbierto({
       >
         <div className="flex flex-col gap-6">
           {puedeRevisarPagos && esperaConfirmacion(pedido) && (
-            <Bloque titulo="Confirmación">
+            <Bloque titulo={t("Confirmation")}>
               <PorConfirmar pedido={pedido} />
             </Bloque>
           )}
-          {pedido.confirmed_at && !pedidoCerrado(pedido.status) && <p className="text-sm text-text-soft">Pedido confirmado: {cuandoFue(pedido.confirmed_at).toLowerCase().replace(/\.$/, "")}.</p>}
+          {pedido.confirmed_at && !pedidoCerrado(pedido.status) && <p className="text-sm text-text-soft">{t("Order confirmed: {replace}.", { replace: cuandoFue(pedido.confirmed_at).toLowerCase().replace(/\.$/, "") })}</p>}
           {pedidoCerrado(pedido.status) && pedido.status_reason && (
-            <p className="text-sm text-body">Motivo del cierre: {pedido.status_reason}</p>
+            <p className="text-sm text-body">{t("Reason for closing: {status_reason}", { status_reason: pedido.status_reason })}</p>
           )}
 
           {comprador && (
-            <Bloque titulo="Comprador">
+            <Bloque titulo={t("Buyer")}>
               <Comprador comprador={comprador} />
             </Bloque>
           )}
 
-          <Bloque titulo="Productos">
+          <Bloque titulo={t("Products")}>
             <ul className="flex flex-col gap-2 text-sm">
-              {pedido.line_items.length === 0 && <li className="text-text-soft">El pedido no tiene productos.</li>}
+              {pedido.line_items.length === 0 && <li className="text-text-soft">{t("The order has no products.")}</li>}
               {pedido.line_items.map((l, i) => (
                 <li key={`${l.name}-${i}`} className="flex items-baseline justify-between gap-3">
                   <span className="text-body">
@@ -126,7 +127,7 @@ export function PedidoAbierto({
               ))}
               {Math.abs(otros) >= 1 && (
                 <li className="flex items-baseline justify-between gap-3">
-                  <span className="text-text-soft">{otros > 0 ? "Envío y otros cargos" : "Descuentos"}</span>
+                  <span className="text-text-soft">{otros > 0 ? t("Delivery and other charges") : t("Discounts")}</span>
                   <span className="shrink-0 tabular-nums text-body">{formatMoney(otros, moneda)}</span>
                 </li>
               )}
@@ -137,17 +138,17 @@ export function PedidoAbierto({
             </ul>
           </Bloque>
 
-          <Bloque titulo="Entrega">
+          <Bloque titulo={t("Delivery||entrega")}>
             <p className="text-sm text-body">
               {formaDeEntrega(pedido.delivery_method)}
               {pedido.delivery_address ? `: ${[pedido.delivery_address, comprador && comprador !== "sin-cargar" ? comprador.delivery_city : null].filter(Boolean).join(", ")}` : ""}
             </p>
             {pedido.delivery_full_name && pedido.delivery_full_name !== nombre && (
-              <p className="text-sm text-text-soft">Recibe {pedido.delivery_full_name}</p>
+              <p className="text-sm text-text-soft">{t("{delivery_full_name} receives it", { delivery_full_name: pedido.delivery_full_name })}</p>
             )}
           </Bloque>
 
-          <Bloque titulo="Pago">
+          <Bloque titulo={t("Payment")}>
             <p className="text-sm text-body">
               {metodoDePago(pedido.payment_method)} · {pago.label.toLowerCase()}
             </p>
@@ -155,14 +156,14 @@ export function PedidoAbierto({
           </Bloque>
 
           {pedido.payment_method === "transferencia" && (
-            <Bloque titulo="Comprobante">
+            <Bloque titulo={t("Receipt")}>
               <ComprobanteDelPedido key={`${pedido.status}-${pedido.payment_status}`} pedidoId={pedido.id} moneda={moneda} puedeEditar={Boolean(puedeRevisarPagos) && !pedidoCerrado(pedido.status) && pedido.payment_status !== "devuelto"} />
             </Bloque>
           )}
 
           {hrefFicha && (
             <Link href={hrefFicha} className="self-start text-sm text-link hover:underline">
-              Ver la ficha de {nombre}
+              {t("View {nombre}'s profile", { nombre })}
             </Link>
           )}
         </div>

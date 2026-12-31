@@ -19,6 +19,7 @@ import {
 } from "@/lib/conexion-telegram";
 
 import { AvisoWebhookAjeno } from "./aviso-webhook-ajeno";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Alta de un bot de Telegram (HU-CONN-27, ADR-0199), dentro del diálogo «Agregar conexión»: los pasos para crear el
@@ -82,7 +83,7 @@ export function AltaTelegram({ onVolver, onConectada }: { onVolver: () => void; 
       abrirFicha(guardada);
       return;
     }
-    setError(mensajeErrorTelegram(data.code, data.error ?? "No se pudo conectar el bot."));
+    setError(mensajeErrorTelegram(data.code, data.error ?? t("Couldn't connect the bot.")));
     setCodigo(data.code);
   }
 
@@ -90,16 +91,12 @@ export function AltaTelegram({ onVolver, onConectada }: { onVolver: () => void; 
     <form className="flex flex-col gap-4" onSubmit={(e) => void conectar(e)} noValidate>
       <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-body">
         <li>
-          En Telegram, abre{" "}
-          <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="underline">
-            @BotFather
-          </a>{" "}
-          y escribe <span className="font-mono">/newbot</span>.
+          {tr("In Telegram, open <0>@BotFather</0> and type <1>/newbot</1>.", {}, [(dentro) => <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="underline">{dentro}</a>, (dentro) => <span className="font-mono">{dentro}</span>])}
         </li>
-        <li>Elige el nombre que verán tus clientes y un usuario que termine en «bot» (por ejemplo, mitienda_bot).</li>
-        <li>Copia el token que te entrega y pégalo aquí. No lo compartas con nadie más.</li>
+        <li>{t("Choose the name your customers will see and a username ending in “bot” (for example, mystore_bot).")}</li>
+        <li>{t("Copy the token it gives you and paste it here. Don't share it with anyone else.")}</li>
       </ol>
-      <Field label="Token del bot" htmlFor="telegram_token" error={errorToken} required>
+      <Field label={t("Bot token")} htmlFor="telegram_token" error={errorToken} required>
         <InputPassword
           id="telegram_token"
           etiqueta="token"
@@ -108,7 +105,7 @@ export function AltaTelegram({ onVolver, onConectada }: { onVolver: () => void; 
           onChange={(e) => setToken(e.target.value)}
         />
       </Field>
-      <Field label="Nombre en solvershub" htmlFor="telegram_nombre" help="Opcional. Si lo dejas vacío, usamos el @usuario del bot.">
+      <Field label={t("Name in solvershub")} htmlFor="telegram_nombre" help={t("Optional. If you leave it empty, we use the bot's @username.")}>
         <Input
           id="telegram_nombre"
           autoComplete="off"
@@ -124,10 +121,10 @@ export function AltaTelegram({ onVolver, onConectada }: { onVolver: () => void; 
       <div className="flex flex-wrap justify-between gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
           <ChevronLeft className="h-4 w-4" aria-hidden />
-          Volver
+          {t("Back")}
         </Button>
         <Button type="submit" variant="accent" loading={cargando} disabled={ajeno !== null && !confirma}>
-          Conectar el bot
+          {t("Connect bot")}
         </Button>
       </div>
     </form>

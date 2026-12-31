@@ -7,17 +7,18 @@ import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FormFeedback } from "@/components/ui/form-feedback";
+import { localized, t } from "@/lib/i18n";
 
-const OTROS_ESTADOS: Record<string, { estado: string; label: string }[]> = {
+const OTROS_ESTADOS: Record<string, { estado: string; label: string }[]> = localized(() => ({
   cumplida: [
-    { estado: "pendiente", label: "Volver a pendiente" },
-    { estado: "incumplida", label: "Marcar incumplida" },
+    { estado: "pendiente", label: t("Back to pending") },
+    { estado: "incumplida", label: t("Mark as broken") },
   ],
   incumplida: [
-    { estado: "pendiente", label: "Volver a pendiente" },
-    { estado: "cumplida", label: "Marcar cumplida" },
+    { estado: "pendiente", label: t("Back to pending") },
+    { estado: "cumplida", label: t("Mark as kept") },
   ],
-};
+}));
 
 /** Decide una promesa de un toque; una ya decidida se corrige desde su menú. */
 export function PromiseStatus({ promiseId, estado, cliente }: { promiseId: string; estado: string; cliente: string }) {
@@ -33,7 +34,7 @@ export function PromiseStatus({ promiseId, estado, cliente }: { promiseId: strin
     });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setState({ error: json.error ?? "No se pudo cambiar el estado." });
+      setState({ error: json.error ?? t("Couldn't change the status.") });
       return;
     }
     setState({});
@@ -50,8 +51,8 @@ export function PromiseStatus({ promiseId, estado, cliente }: { promiseId: strin
               variant="ghost"
               size="icon"
               className="pointer-coarse:h-11 pointer-coarse:w-11"
-              aria-label={`Cambiar el estado de la promesa de ${cliente}`}
-              title="Cambiar el estado"
+              aria-label={t("Change the status of {cliente}'s promise", { cliente })}
+              title={t("Change status")}
               disabled={Boolean(state.loading)}
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -76,19 +77,19 @@ export function PromiseStatus({ promiseId, estado, cliente }: { promiseId: strin
         variant="ghost"
         className="pointer-coarse:h-11"
         disabled={Boolean(state.loading)}
-        aria-label={`${cliente} no cumplió la promesa`}
+        aria-label={t("{cliente} broke the promise", { cliente })}
         onClick={() => void guardar("incumplida")}
       >
-        {state.loading === "incumplida" ? "Guardando…" : "No cumplió"}
+        {state.loading === "incumplida" ? t("Saving…") : t("Broke it")}
       </Button>
       <Button
         variant="outline"
         className="pointer-coarse:h-11"
         disabled={Boolean(state.loading)}
-        aria-label={`${cliente} cumplió la promesa`}
+        aria-label={t("{cliente} kept the promise", { cliente })}
         onClick={() => void guardar("cumplida")}
       >
-        {state.loading === "cumplida" ? "Guardando…" : "Cumplió"}
+        {state.loading === "cumplida" ? t("Saving…") : t("Kept it")}
       </Button>
     </div>
   );

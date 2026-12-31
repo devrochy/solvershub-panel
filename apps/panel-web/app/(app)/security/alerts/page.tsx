@@ -14,24 +14,27 @@ import {
   type EventoAcceso,
   type PaginaDeEventos,
 } from "@/lib/seguridad";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Historial de accesos" };
+export function generateMetadata() {
+  return { title: t("Access history") };
+}
 
 /** «Hoy», «Ayer» o «12 de oct.»: el día que agrupa las alertas. */
 function diaDe(iso: string, ahora: Date): string {
   const fecha = new Date(iso);
   const dia = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-  if (dia(fecha) === dia(ahora)) return "Hoy";
+  if (dia(fecha) === dia(ahora)) return t("Today");
   const ayer = new Date(ahora.getTime() - 86400_000);
-  if (dia(fecha) === dia(ayer)) return "Ayer";
+  if (dia(fecha) === dia(ayer)) return t("Yesterday");
   return diaEnPalabras(iso);
 }
 
 /** Qué se puede hacer con una alerta (SEG-08): revisar el equipo en Seguridad. */
 function accionDe(e: EventoAcceso): { label: string; href: string } | null {
-  if (e.tipo === "dispositivo_pendiente") return { label: "Revisar", href: "/security" };
+  if (e.tipo === "dispositivo_pendiente") return { label: t("Review"), href: "/security" };
   if (e.tipo === "dispositivo_bloqueado_usado" || e.tipo === "dispositivo_compartido") {
-    return { label: "Ver el equipo", href: "/security?equipos=bloqueado" };
+    return { label: t("View the device"), href: "/security?equipos=bloqueado" };
   }
   return null;
 }
@@ -48,12 +51,12 @@ export default async function AlertasPage({ searchParams }: { searchParams: Prom
   if (vista.severidad) consulta.set("severidad", vista.severidad);
   if (cursor) consulta.set("cursor", cursor);
   const res = await apiFetch<PaginaDeEventos>(`/access/events${consulta.size ? `?${consulta}` : ""}`);
-  const header = <PageHeader title="Historial de accesos" helpSection="seguridad" />;
+  const header = <PageHeader title={t("Access history")} helpSection="seguridad" />;
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar el historial" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the history")} detalle={res.error} />
       </div>
     );
   }
@@ -73,7 +76,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Prom
       {header}
       <div className="max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:overflow-x-auto max-sm:px-4">
         <SegmentedControl
-          label="Qué alertas ver"
+          label={t("Which alerts to view")}
           value={vista.value}
           options={VISTAS_DE_ALERTAS.map((v) => ({ value: v.value, label: v.label, href: href(v.value) }))}
           className="w-max"
@@ -81,7 +84,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Prom
       </div>
       {grupos.length === 0 ? (
         <p className="rounded-lg border border-border-soft bg-surface p-6 text-sm text-text-soft">
-          {vista.value ? "No hay alertas de este tipo." : "Cuando alguien entre desde un equipo nuevo o falle un acceso, aparecerá aquí."}
+          {vista.value ? t("No alerts of this type.") : t("When someone signs in from a new device or a sign-in fails, it will appear here.")}
         </p>
       ) : (
         grupos.map((g) => (
@@ -117,7 +120,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Prom
         <div className="flex justify-end gap-4 text-sm">
           {cursor && (
             <Link href={href(vista.value)} className="text-link hover:underline">
-              Volver al inicio
+              {t("Back to home")}
             </Link>
           )}
           {res.data.next_cursor && (
@@ -125,7 +128,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Prom
               href={`${href(vista.value)}${vista.value ? "&" : "?"}cursor=${encodeURIComponent(res.data.next_cursor)}`}
               className="text-link hover:underline"
             >
-              Ver alertas anteriores
+              {t("View earlier alerts")}
             </Link>
           )}
         </div>

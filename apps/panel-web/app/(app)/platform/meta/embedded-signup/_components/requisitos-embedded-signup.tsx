@@ -12,6 +12,7 @@ import type { components } from "@/lib/api/schema";
 import { diaEnPalabras } from "@/lib/plataforma";
 import { faltaEnPalabras, resumenRevision } from "@/lib/requisitos-embedded-signup";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 type Requisitos = components["schemas"]["EmbeddedSignupRequirements"];
 
@@ -31,7 +32,7 @@ export function RequisitosEmbeddedSignup({ inicial }: { inicial: Requisitos }) {
         body: JSON.stringify({ key, done }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: res.ok, error: json.error ?? "No se pudo guardar.", success: done ? "Requisito confirmado." : "Requisito desmarcado." };
+      return { ok: res.ok, error: json.error ?? t("Couldn't save."), success: done ? t("Requirement confirmed.") : t("Requirement unchecked.") };
     });
     if (!ok) {
       setEstado(previo);
@@ -45,14 +46,14 @@ export function RequisitosEmbeddedSignup({ inicial }: { inicial: Requisitos }) {
     <div className="flex flex-col gap-5">
       {/* PLT-08: lo que falta en una frase; los identificadores, en «Detalles». */}
       <div className="flex flex-wrap items-center gap-3 text-sm text-body">
-        <Badge variant={estado.ready ? "success" : "warning"}>{estado.ready ? "Lista" : "Faltan requisitos"}</Badge>
+        <Badge variant={estado.ready ? "success" : "warning"}>{estado.ready ? t("List") : t("Requirements missing")}</Badge>
         <span>{faltaEnPalabras(estado)}</span>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Revisión del servidor</CardTitle>
-          <p className="text-xs text-text-soft">Se toma de la revisión de «App de Meta» y vale 30 días.</p>
+          <CardTitle className="text-sm">{t("Server review")}</CardTitle>
+          <p className="text-xs text-text-soft">{t("Taken from the “Meta app” review and valid for 30 days.")}</p>
         </CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm">
           <div className="flex flex-wrap items-center gap-2">
@@ -73,18 +74,18 @@ export function RequisitosEmbeddedSignup({ inicial }: { inicial: Requisitos }) {
             </ul>
           )}
           <Link className="text-xs text-link underline-offset-2 hover:underline" href="/platform/meta">
-            {revision.expired ? "Revisar de nuevo en App de Meta" : "Ver y revisar en App de Meta"}
+            {revision.expired ? t("Check again in Meta app") : t("View and check in Meta app")}
           </Link>
           {!revision.expired && revision.expires_at && (
-            <span className="text-xs text-text-soft">Vale hasta el {diaEnPalabras(revision.expires_at)}</span>
+            <span className="text-xs text-text-soft">{t("Valid until {diaEnPalabras}", { diaEnPalabras: diaEnPalabras(revision.expires_at) })}</span>
           )}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Aprobaciones de Meta</CardTitle>
-          <p className="text-xs text-text-soft">Se confirman a mano con el enlace a cada pantalla de Meta.</p>
+          <CardTitle className="text-sm">{t("Meta approvals")}</CardTitle>
+          <p className="text-xs text-text-soft">{t("Confirmed by hand with the link to each Meta screen.")}</p>
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col divide-y divide-border-soft">
@@ -99,16 +100,16 @@ export function RequisitosEmbeddedSignup({ inicial }: { inicial: Requisitos }) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs text-link underline-offset-2 hover:underline"
                   >
-                    Abrir en Meta <ExternalLink className="h-3 w-3" aria-hidden />
+                    {t("Open in Meta")} <ExternalLink className="h-3 w-3" aria-hidden />
                   </a>
                   {m.updated_at && (
-                    <span className="text-xs text-text-soft">Confirmado el {diaEnPalabras(m.updated_at)}</span>
+                    <span className="text-xs text-text-soft">{t("Confirmed on {diaEnPalabras}", { diaEnPalabras: diaEnPalabras(m.updated_at) })}</span>
                   )}
                 </span>
                 <Switch
                   checked={m.done}
                   disabled={pending}
-                  aria-label={`${m.label}: ${m.done ? "confirmado" : "pendiente"}`}
+                  aria-label={m.done ? t("{label}: confirmed", { label: m.label }) : t("{label}: pending", { label: m.label })}
                   onCheckedChange={(v: boolean) => void marcar(m.key, v)}
                 />
               </li>
@@ -118,13 +119,13 @@ export function RequisitosEmbeddedSignup({ inicial }: { inicial: Requisitos }) {
       </Card>
 
       <details className="text-sm text-text-soft">
-        <summary className="cursor-pointer">Detalles</summary>
+        <summary className="cursor-pointer">{t("Details||detalles")}</summary>
         <dl className="mt-2 grid gap-1 sm:grid-cols-[max-content_1fr] sm:gap-x-4">
-          <dt>App de Meta</dt>
-          <dd className="font-mono text-xs text-body">{estado.app_id || "sin configurar"}</dd>
-          <dt>Configuración del registro</dt>
-          <dd className="font-mono text-xs text-body">{estado.config_id || "sin configurar"}</dd>
-          <dt>Versión de la API de Meta</dt>
+          <dt>{t("Meta app")}</dt>
+          <dd className="font-mono text-xs text-body">{estado.app_id || t("not configured")}</dd>
+          <dt>{t("Sign-up settings")}</dt>
+          <dd className="font-mono text-xs text-body">{estado.config_id || t("not configured")}</dd>
+          <dt>{t("Meta API version")}</dt>
           <dd className="font-mono text-xs text-body">{estado.graph_api_version}</dd>
         </dl>
       </details>

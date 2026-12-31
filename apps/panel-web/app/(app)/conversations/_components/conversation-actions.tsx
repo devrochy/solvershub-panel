@@ -34,6 +34,7 @@ import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 
 import { TemplatePicker } from "./template-picker";
+import { t } from "@/lib/i18n";
 
 async function accion(conversationId: string, action: string, body?: Record<string, unknown>) {
   const res = await fetch(`/api/conversations/${conversationId}`, {
@@ -58,12 +59,12 @@ export function TomarConversacion({ conversationId }: { conversationId: string }
       onClick={() =>
         void actuar.run(async () => ({
           ...(await accion(conversationId, "take")),
-          success: "Tomaste la conversación. El agente queda en pausa en este chat.",
+          success: t("You took over the conversation. The agent is paused in this chat."),
         }))
       }
     >
       {!actuar.pending && <Hand aria-hidden className="h-4 w-4" />}
-      Tomar conversación
+      {t("Take over conversation")}
     </Button>
   );
 }
@@ -75,21 +76,21 @@ export function DevolverAlAgente({ conversationId }: { conversationId: string })
 
   async function devolver() {
     const aceptado = await confirm({
-      title: "Devolver al agente",
+      title: t("Hand back to agent"),
       description:
-        "Se cierra la atención de una persona y el agente vuelve a responder en esta conversación.",
-      confirmLabel: "Devolver al agente",
+        t("The handoff to a person ends and the agent replies in this conversation again."),
+      confirmLabel: t("Hand back to agent"),
     });
     if (!aceptado) return;
     await actuar.run(async () => ({
       ...(await accion(conversationId, "return-to-bot")),
-      success: "El agente vuelve a atender esta conversación.",
+      success: t("The agent is handling this conversation again."),
     }));
   }
 
   return (
     <Button type="button" variant="outline" className="shrink-0" loading={actuar.pending} onClick={() => void devolver()}>
-      Devolver al agente
+      {t("Hand back to agent")}
     </Button>
   );
 }
@@ -146,10 +147,10 @@ export function AccionesDeCabecera({
 
   async function resolver() {
     const aceptado = await confirm({
-      title: "Resolver conversación",
+      title: t("Resolve conversation"),
       description:
-        "Se cerrará la conversación y el cliente dejará de recibir respuestas del asistente.",
-      confirmLabel: "Resolver",
+        t("The conversation will be closed and the customer will stop getting replies from the assistant."),
+      confirmLabel: t("Resolve"),
       destructive: true,
     });
     if (!aceptado) return;
@@ -159,7 +160,7 @@ export function AccionesDeCabecera({
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
       {escalation == null && status !== "closed" && (
-        <Tooltip label={pausado ? "Reanudar el agente" : "Pausar el agente"} focusable={false}>
+        <Tooltip label={pausado ? t("Resume the agent") : t("Pause the agent")} focusable={false}>
           <span className="flex h-10 items-center gap-2 rounded-full border border-border-soft bg-surface px-2.5">
             <Bot
               aria-hidden
@@ -170,20 +171,20 @@ export function AccionesDeCabecera({
               onCheckedChange={() => void alternarAgente()}
               disabled={actuar.pending}
               tone="success"
-              aria-label={pausado ? "Reanudar el agente" : "Pausar el agente"}
+              aria-label={pausado ? t("Resume the agent") : t("Pause the agent")}
             />
           </span>
         </Tooltip>
       )}
 
-      <Tooltip label="Notas internas" focusable={false}>
+      <Tooltip label={t("Internal notes")} focusable={false}>
         <Button
           type="button"
           variant="ghost"
           size="icon"
           className="relative h-10 w-10 rounded-full"
           onClick={onAbrirNotas}
-          aria-label={`Notas internas${notas ? ` (${notas})` : ""}`}
+          aria-label={t("Internal notes{value}", { value: notas ? ` (${notas})` : "" })}
         >
           <NotebookPen aria-hidden className="h-4 w-4" />
           {notas > 0 && <Contador valor={notas} tamano="sm" className="absolute -right-0.5 -top-0.5" />}
@@ -197,7 +198,7 @@ export function AccionesDeCabecera({
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full"
-            aria-label="Más acciones de la conversación"
+            aria-label={t("More conversation actions")}
           >
             <MoreVertical aria-hidden className="h-4 w-4" />
           </Button>
@@ -205,23 +206,23 @@ export function AccionesDeCabecera({
         <DropdownMenuContent>
           {puedeResponder && (
             <DropdownMenuItem icon={<FileText />} onSelect={() => setPlantillas(true)}>
-              Enviar plantilla
+              {t("Send template")}
             </DropdownMenuItem>
           )}
           {hrefFicha && (
             <DropdownMenuLinkItem href={hrefFicha}>
               <UserRound aria-hidden className="h-4 w-4" />
-              Ver ficha del cliente
+              {t("View customer profile")}
             </DropdownMenuLinkItem>
           )}
           <DropdownMenuItem icon={<Info />} onSelect={() => setDetalles(true)}>
-            Detalles de la conversación
+            {t("Conversation details")}
           </DropdownMenuItem>
           {status === "escalated" && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem icon={<ShieldCheck />} tone="danger" onSelect={() => void resolver()}>
-                Resolver conversación
+                {t("Resolve conversation")}
               </DropdownMenuItem>
             </>
           )}
@@ -229,11 +230,11 @@ export function AccionesDeCabecera({
       </DropdownMenu>
 
       <Dialog open={detalles} onOpenChange={setDetalles}>
-        <DialogContent title="Detalles de la conversación" className="max-w-md">
+        <DialogContent title={t("Conversation details")} className="max-w-md">
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
-            <dt className="text-text-soft">Identificador externo</dt>
+            <dt className="text-text-soft">{t("External ID")}</dt>
             <dd className="break-all text-headline">{externalId ?? "—"}</dd>
-            <dt className="text-text-soft">Costo</dt>
+            <dt className="text-text-soft">{t("Cost")}</dt>
             <dd className="tabular-nums text-headline">{formatUsd(uso.cost_usd)}</dd>
             <dt className="text-text-soft">Tokens</dt>
             <dd className="tabular-nums text-headline">{formatNumber(uso.input_tokens + uso.output_tokens)} tokens</dd>
@@ -243,8 +244,8 @@ export function AccionesDeCabecera({
 
       <Dialog open={plantillas} onOpenChange={setPlantillas}>
         <DialogContent
-          title="Enviar plantilla"
-          description="WhatsApp solo permite plantillas aprobadas fuera de la ventana de 24 h."
+          title={t("Send template")}
+          description={t("WhatsApp only allows approved templates outside the 24 h window.")}
           className="max-w-xl"
         >
           <TemplatePicker conversationId={conversationId} onSent={() => setPlantillas(false)} />
@@ -275,7 +276,7 @@ export function ComposerDeRespuesta({ conversationId }: { conversationId: string
       .run(async () => {
         const resultado = await accion(conversationId, "message", { content: texto });
         if (!resultado.ok && resultado.code === "window_expired") setVentanaVencida(true);
-        return { ...resultado, success: "Mensaje enviado." };
+        return { ...resultado, success: t("Message sent.") };
       })
       .then((ok) => {
         if (ok) {
@@ -306,8 +307,8 @@ export function ComposerDeRespuesta({ conversationId }: { conversationId: string
               mandar();
             }
           }}
-          placeholder="Escribe como persona del equipo…"
-          aria-label="Mensaje para el cliente"
+          placeholder={t("Type as a team member…")}
+          aria-label={t("Message for the customer")}
           maxLength={4000}
           className="min-h-11 flex-1 resize-none border-0 bg-transparent px-2 py-2.5 text-sm shadow-none focus-visible:outline-none"
         />
@@ -319,13 +320,13 @@ export function ComposerDeRespuesta({ conversationId }: { conversationId: string
           onClick={mandar}
           disabled={!contenido.trim()}
           loading={enviando}
-          aria-label="Enviar mensaje"
+          aria-label={t("Send message")}
         >
           {!enviando && <Send aria-hidden className="h-5 w-5" />}
         </Button>
       </div>
       <p className="hidden px-1 text-xs text-text-soft group-focus-within/composer:block">
-        Enter envía · Shift + Enter hace un salto de línea.
+        {t("Enter sends · Shift + Enter adds a line break.")}
       </p>
     </div>
   );

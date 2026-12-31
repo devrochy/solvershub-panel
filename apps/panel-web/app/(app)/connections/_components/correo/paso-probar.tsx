@@ -12,6 +12,7 @@ import {
   type ProveedorCorreo,
   type ResultadoPruebaCorreo,
 } from "@/lib/conexion-correo";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Paso 4: probar con un correo real y guardar. La prueba va al correo con el que entras al panel. «Guardar y activar»
@@ -71,15 +72,14 @@ export function PasoProbar({
         tabIndex={-1}
         className="font-display text-base font-semibold text-headline outline-none focus-visible:outline-none"
       >
-        Probemos la conexión
+        {t("Let's test the connection")}
       </h3>
       <p className="text-sm text-body">
-        Te enviamos un correo de prueba, desde <span className="break-all text-headline">{datos.remitente}</span>, al correo con el que
-        entras al panel. Si llega, tus clientes también recibirán los suyos.
+        {tr("We'll send you a test email, from <0>{remitente}</0>, to the email you use to sign in to the panel. If it arrives, your customers will get theirs too.", { remitente: datos.remitente }, [(dentro) => <span className="break-all text-headline">{dentro}</span>])}
       </p>
 
       {sinContrasena && (
-        <Field label="Contraseña" htmlFor="correo_contrasena_prueba" help={proveedor.contrasena} required>
+        <Field label={t("Password")} htmlFor="correo_contrasena_prueba" help={proveedor.contrasena} required>
           <InputPassword
             id="correo_contrasena_prueba"
             autoComplete="new-password"
@@ -90,7 +90,7 @@ export function PasoProbar({
       )}
 
       <div role="status" aria-live="polite" className="flex flex-col gap-2">
-        {probando && <p className="text-sm text-text-soft">Conectando con {datos.host} y enviando el correo de prueba…</p>}
+        {probando && <p className="text-sm text-text-soft">{t("Connecting to {host} and sending the test email…", { host: datos.host })}</p>}
         {resultado && !probando && (
           <div
             className={
@@ -105,10 +105,10 @@ export function PasoProbar({
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             )}
             <span className="flex min-w-0 flex-col gap-1">
-              <strong className="font-medium">{PRUEBA_CORREO[resultado.codigo] ?? "No se pudo probar"}</strong>
+              <strong className="font-medium">{PRUEBA_CORREO[resultado.codigo] ?? t("Couldn't test")}</strong>
               <span>{resultado.mensaje}</span>
               {!resultado.ok && (resultado.codigo === "auth_invalida" || resultado.codigo === "auth_requiere_app_password") && (
-                <span>Por seguridad borramos la contraseña: escríbela de nuevo.</span>
+                <span>{t("For security we cleared the password: type it again.")}</span>
               )}
             </span>
           </div>
@@ -134,14 +134,14 @@ export function PasoProbar({
           disabled={sinContrasena}
           onClick={onProbar}
         >
-          {probando ? "Probando…" : vigente ? "Probar otra vez" : "Probar conexión"}
+          {probando ? t("Testing…") : vigente ? t("Test again") : t("Test connection")}
         </Button>
         <Button ref={botonGuardar} type="button" variant="accent" disabled={!vigente || guardando} loading={guardando} onClick={onGuardar}>
-          Guardar y activar
+          {t("Save and activate")}
         </Button>
         {!vigente && (
           <Button type="button" variant="ghost" disabled={guardando || sinContrasena} onClick={onGuardarSinProbar}>
-            Guardar sin probar
+            {t("Save without testing")}
           </Button>
         )}
       </div>

@@ -20,6 +20,7 @@ import { formatNumber } from "@/lib/format";
 import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { t as texto } from "@/lib/i18n";
 
 /** Filtros de la vista, para pedir más tarjetas de una columna con los mismos criterios. */
 export type ConsultaDelTablero = { agente?: string; q?: string; filtros: string[]; orden?: string };
@@ -105,13 +106,13 @@ export function TableroEmbudo({
         error?: unknown;
       };
       if (!res.ok || !Array.isArray(json.tarjetas)) {
-        toast.error(typeof json.error === "string" && json.error ? json.error : "No se pudieron cargar más clientes.");
+        toast.error(typeof json.error === "string" && json.error ? json.error : texto("Couldn't load more customers."));
         return;
       }
       const tarjetas = json.tarjetas;
       setColumnas((actual) => sumarPagina(actual, columna.value, tarjetas, Boolean(json.hay_mas)));
     } catch {
-      toast.error("No se pudo contactar el servidor.");
+      toast.error(texto("Couldn't reach the server."));
     } finally {
       setCargando(null);
     }
@@ -162,7 +163,7 @@ export function TableroEmbudo({
             {c.error ? (
               <FormFeedback error={c.error} className="px-1" />
             ) : c.tarjetas.length === 0 ? (
-              <p className="px-1 text-sm text-text-soft">Sin clientes en esta etapa.</p>
+              <p className="px-1 text-sm text-text-soft">{texto("No customers in this stage.")}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {c.tarjetas.map((t) => (
@@ -182,7 +183,7 @@ export function TableroEmbudo({
             {c.hayMas && (
               <div className="flex flex-col items-center gap-1 pt-1">
                 <p className="text-xs text-text-soft">
-                  Mostrando {formatNumber(c.tarjetas.length)} de {formatNumber(c.total)}
+                  {texto("Showing {number} of {number2}", { number: formatNumber(c.tarjetas.length), number2: formatNumber(c.total) })}
                 </p>
                 <Button
                   type="button"
@@ -190,9 +191,9 @@ export function TableroEmbudo({
                   size="sm"
                   disabled={cargando === c.value}
                   onClick={() => void verMas(c)}
-                  aria-label={`Ver más clientes en ${c.label}`}
+                  aria-label={texto("View more customers in {label}", { label: c.label })}
                 >
-                  {cargando === c.value ? "Cargando…" : "Ver más"}
+                  {cargando === c.value ? texto("Loading…") : texto("View more")}
                 </Button>
               </div>
             )}
@@ -249,13 +250,13 @@ function Tarjeta({
         {tarjeta.nombre}
       </Link>
       <p className="flex flex-wrap items-center gap-x-3 text-xs text-body">
-        {tarjeta.puntaje !== null && <span>Puntaje {formatNumber(tarjeta.puntaje)}</span>}
+        {tarjeta.puntaje !== null && <span>{texto("Score {number}", { number: formatNumber(tarjeta.puntaje) })}</span>}
         <span>{textoDeValor(tarjeta.valor)}</span>
       </p>
-      <p className="text-xs text-text-soft">Última actividad: {textoDeActividad(tarjeta.actividad)}</p>
+      <p className="text-xs text-text-soft">{texto("Last activity: {textoDeActividad}", { textoDeActividad: textoDeActividad(tarjeta.actividad) })}</p>
       {tarjeta.vencido && (
         <div>
-          <Badge variant="danger">Seguimiento vencido</Badge>
+          <Badge variant="danger">{texto("Overdue follow-up")}</Badge>
         </div>
       )}
       {puedeMover && (
@@ -264,10 +265,10 @@ function Tarjeta({
             <button
               type="button"
               disabled={deshabilitada}
-              aria-label={`Mover a ${tarjeta.nombre} a otra etapa`}
+              aria-label={texto("Move {nombre} to another stage", { nombre: tarjeta.nombre })}
               className="inline-flex min-h-11 items-center gap-1 self-start rounded-md px-1 text-sm text-link outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60 md:min-h-9"
             >
-              Mover a…
+              {texto("Move to…")}
               <ChevronDown className="h-4 w-4" aria-hidden />
             </button>
           </DropdownMenuTrigger>

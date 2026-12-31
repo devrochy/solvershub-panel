@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { campoLegible } from "@/lib/cobranza/presentacion";
+import { t, tr } from "@/lib/i18n";
 
 type Cambio = {
   id: string;
@@ -37,17 +38,17 @@ export function ChangeActions({ cambios }: { cambios: Cambio[] }) {
     setStatus({});
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo procesar el cambio." });
+      setStatus({ error: json.error ?? t("Couldn't process the change.") });
       return;
     }
     setRechazando(undefined);
     setMotivo("");
-    setStatus({ success: decision === "aprobar" ? "Cambio aprobado y aplicado." : "Cambio rechazado." });
+    setStatus({ success: decision === "aprobar" ? t("Change approved and applied.") : t("Change rejected.") });
     router.refresh();
   }
 
   return (
-    <section aria-label="Cambios por aprobar" className="flex flex-col gap-2">
+    <section aria-label={t("Changes to approve")} className="flex flex-col gap-2">
       <FormFeedback error={status.error} success={status.success} />
       {cambios.map((cambio) => {
         const propuesta = Object.entries(cambio.campos_propuestos)
@@ -60,31 +61,31 @@ export function ChangeActions({ cambios }: { cambios: Cambio[] }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline"
           >
             <p>
-              <strong className="font-semibold">{cambio.solicitado_por || "Un gestor"}</strong> propone cambiar {propuesta}
+              {tr("<0>{solicitado_por}</0> proposes changing {propuesta}", { solicitado_por: cambio.solicitado_por || t("A collector"), propuesta }, [(dentro) => <strong className="font-semibold">{dentro}</strong>])}
             </p>
             {rechazando === cambio.id ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Input
-                  aria-label="Motivo del rechazo"
+                  aria-label={t("Rejection reason")}
                   className="w-56"
                   onChange={(e) => setMotivo(e.target.value)}
-                  placeholder="Motivo del rechazo"
+                  placeholder={t("Rejection reason")}
                   value={motivo}
                 />
                 <Button variant="ghost" onClick={() => setRechazando(undefined)}>
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
                 <Button variant="outline" disabled={ocupado} onClick={() => void decidir(cambio.id, "rechazar")}>
-                  {ocupado ? "Rechazando…" : "Confirmar rechazo"}
+                  {ocupado ? t("Declining…") : t("Confirm rejection")}
                 </Button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={() => setRechazando(cambio.id)}>
-                  Rechazar
+                  {t("Decline")}
                 </Button>
                 <Button variant="outline" disabled={ocupado} onClick={() => void decidir(cambio.id, "aprobar")}>
-                  {ocupado ? "Aprobando…" : "Aprobar"}
+                  {ocupado ? t("Approving…") : t("Approve")}
                 </Button>
               </div>
             )}

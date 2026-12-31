@@ -8,6 +8,7 @@ import { ShieldOff } from "lucide-react";
 import { useShell } from "@/components/shell/shell-context";
 import { Button } from "@/components/ui/button";
 import { primeraSeccionVisible, puedeVerRuta, type SesionRenderizada } from "@/lib/shell/sesion";
+import { t } from "@/lib/i18n";
 
 /**
  * Bloquea la página de una sección que la sesión ya no puede ver (P0 de pruebas): misma
@@ -29,14 +30,13 @@ export function SinAcceso({ destino }: { destino: { href: string; label: string 
   return (
     <div role="alert" className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center">
       <ShieldOff className="h-8 w-8 text-status-warning-fg" aria-hidden />
-      <h1 className="font-display text-sh-h1 text-headline">No tienes acceso a esta sección</h1>
+      <h1 className="font-display text-sh-h1 text-headline">{t("You don't have access to this section")}</h1>
       <p className="text-sm text-body">
-        Tus permisos cambiaron o esta sección no está incluida en tu rol. Si la necesitas, pídesela a
-        quien administra el negocio.
+        {t("Your permissions changed or this section isn't included in your role. If you need it, ask whoever manages the business.")}
       </p>
       {destino && (
         <Button asChild variant="outline">
-          <Link href={destino.href}>Ir a {destino.label}</Link>
+          <Link href={destino.href}>{t("Go to {label}", { label: destino.label })}</Link>
         </Button>
       )}
     </div>

@@ -24,6 +24,7 @@ import {
   tiposVisibles,
   variableEnPalabras,
 } from "@/lib/mensajes";
+import { t as texto } from "@/lib/i18n";
 
 const MAX_VARIABLES_VISIBLES = 3;
 
@@ -47,7 +48,7 @@ function columnas(timeZone: string): Column<MensajeDelCatalogo>[] {
   return [
   {
     key: "mensaje",
-    header: "Mensaje",
+    header: texto("Message"),
     cell: (m) => {
       const href = enlaceAlEditor(m.fuente);
       const nombre = nombreDeMensaje(m);
@@ -65,10 +66,10 @@ function columnas(timeZone: string): Column<MensajeDelCatalogo>[] {
       );
     },
   },
-  { key: "tipo", header: "Tipo", cell: (m) => tipoLabel(m.tipo) },
+  { key: "tipo", header: texto("Type"), cell: (m) => tipoLabel(m.tipo) },
   {
     key: "estado",
-    header: "Estado",
+    header: texto("Status"),
     cell: (m) => {
       const { etiqueta, tono } = estadoDeMensaje(m);
       const detalle = detalleDeEstado(m);
@@ -80,12 +81,12 @@ function columnas(timeZone: string): Column<MensajeDelCatalogo>[] {
       );
     },
   },
-  { key: "canales", header: "Canales", cell: (m) => canalesLabel(m.canales_soportados) },
-  { key: "variables", header: "Lo que completa", cell: (m) => <Variables variables={m.variables} /> },
+  { key: "canales", header: texto("Channels"), cell: (m) => canalesLabel(m.canales_soportados) },
+  { key: "variables", header: texto("What completes it"), cell: (m) => <Variables variables={m.variables} /> },
   {
     key: "actualizado",
-    header: "Actualizado",
-    info: "En las plantillas de WhatsApp es la última sincronización con Meta: el estado puede haber cambiado desde entonces.",
+    header: texto("Updated"),
+    info: texto("For WhatsApp templates it's the last sync with Meta: the status may have changed since then."),
     cell: (m) => (m.actualizado_en ? formatDateTime(m.actualizado_en, timeZone) : "—"),
   },
   ];
@@ -102,7 +103,7 @@ export function CatalogoMensajes({
   const [tipo, setTipo] = useState("todos");
   const cuentas = contarPorTipo(catalogo.mensajes);
   const pestanas = [
-    { id: "todos", label: `Todos (${catalogo.mensajes.length})` },
+    { id: "todos", label: texto("All ({length})", { length: catalogo.mensajes.length }) },
     // AGT-15: un filtro sin mensajes no se muestra.
     ...tiposVisibles(catalogo.mensajes, catalogo.omitidas)
       .filter((t) => (cuentas[t] ?? 0) > 0)
@@ -115,7 +116,7 @@ export function CatalogoMensajes({
       {catalogo.omitidas.length > 0 && (
         <Card>
           <CardContent className="flex flex-col gap-1 pt-5 text-sm text-body">
-            <p className="font-medium text-headline">Hay mensajes que no se muestran</p>
+            <p className="font-medium text-headline">{texto("Some messages aren't shown")}</p>
             <ul className="list-disc pl-5">
               {catalogo.omitidas.map((o) => (
                 <li key={o.tipo}>{motivoOmitido(o)}</li>
@@ -126,7 +127,7 @@ export function CatalogoMensajes({
       )}
       {catalogo.truncado.length > 0 && (
         <p role="status" className="rounded-md bg-status-warning-bg p-3 text-sm text-status-warning-fg">
-          La lista de {catalogo.truncado.map(tipoLabel).join(" y ").toLowerCase()} es muy larga y se muestra recortada.
+          {texto("The {truncado} list is very long and is shown trimmed.", { truncado: catalogo.truncado.map(tipoLabel).join(" y ").toLowerCase() })}
         </p>
       )}
       <Tabs items={pestanas} value={tipo} onValueChange={setTipo} />
@@ -135,9 +136,9 @@ export function CatalogoMensajes({
         columns={columnas(timezone)}
         rows={filas}
         getRowKey={(m) => m.id}
-        caption="Mensajes del negocio"
-        emptyTitle="Todavía no hay mensajes de este tipo"
-        emptyDescription="Cuando crees uno en su editor, aparecerá aquí."
+        caption={texto("Business messages")}
+        emptyTitle={texto("No messages of this type yet")}
+        emptyDescription={texto("When you create one in its editor, it will appear here.")}
       />
     </div>
   );

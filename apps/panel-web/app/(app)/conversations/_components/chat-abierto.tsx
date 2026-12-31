@@ -28,6 +28,7 @@ import {
 import { DetalleDelTurno } from "./detalle-del-turno";
 import { EnCurso } from "./en-curso";
 import { MessageThread } from "./message-thread";
+import { t } from "@/lib/i18n";
 
 /** Mensajes que se pintan de entrada; el resto se suma al llegar al inicio del hilo. */
 const VENTANA_MENSAJES = 60;
@@ -50,12 +51,12 @@ function Ticket({ detalle, miCorreo }: { detalle: ConversationDetail; miCorreo?:
   const { etiqueta } = motivoDe({ reason: "", reason_code: esc.reason_code, reason_label: esc.reason_label });
   const atiende =
     miCorreo && esc.assigned_admin_email === miCorreo
-      ? "La atiendes tú"
-      : `La atiende ${esc.assigned_admin_email ?? "una persona del equipo"}`;
+      ? t("You're handling it")
+      : t("{assigned_admin_email} is handling it", { assigned_admin_email: esc.assigned_admin_email ?? t("a team member") });
 
   return (
     <section
-      aria-label="Escalación"
+      aria-label={t("Escalation")}
       className={cn(
         "flex flex-col gap-3 rounded-md border px-4 py-3 sm:flex-row sm:items-center sm:gap-4",
         atendida ? "border-border bg-surface-2" : "border-status-warning-border bg-status-warning-bg",
@@ -64,16 +65,14 @@ function Ticket({ detalle, miCorreo }: { detalle: ConversationDetail; miCorreo?:
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className={cn("text-xs font-medium", atendida ? "text-body" : "text-status-warning-fg")}>{etiqueta}</span>
         <span className="text-sm font-medium text-headline">
-          {atendida ? atiende : "Esperando a una persona del equipo"}
+          {atendida ? atiende : t("Waiting for a team member")}
         </span>
         <p className="text-sm text-body">
           {atendida ? (
-            "El agente está en pausa. Cuando termines, devuélvesela para que siga atendiendo."
+            t("The agent is paused. When you're done, hand it back so it keeps replying.")
           ) : (
             <>
-              {esc.summary}
-              {esc.summary && detalle.bot_paused ? " " : ""}
-              {detalle.bot_paused ? "El agente está en pausa." : ""}
+              {detalle.bot_paused ? t("{summary}{value}The agent is paused.", { summary: esc.summary, value: esc.summary && detalle.bot_paused ? " " : "" }) : `${esc.summary}${esc.summary && detalle.bot_paused ? " " : ""}`}
             </>
           )}
         </p>
@@ -105,7 +104,7 @@ function NotasInternasDialog({
     void guardar
       .run(async () => ({
         ...(await accion(conversationId, "note", { text: limpio })),
-        success: "Nota guardada.",
+        success: t("Note saved."),
       }))
       .then((ok) => {
         if (ok) setTexto("");
@@ -115,14 +114,14 @@ function NotasInternasDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        title="Notas internas"
-        description="Solo las ve el equipo; nunca se envían al cliente."
+        title={t("Internal notes")}
+        description={t("Only the team sees them; they're never sent to the customer.")}
         className="max-w-xl"
       >
         <div className="flex max-h-[45vh] flex-col gap-2 overflow-y-auto pr-1">
           {notas.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border-soft px-4 py-6 text-center text-sm text-text-soft">
-              Sin notas todavía. Deja la primera para el equipo.
+              {t("No notes yet. Leave the first one for the team.")}
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -133,8 +132,7 @@ function NotasInternasDialog({
                 >
                   <p className="whitespace-pre-wrap break-words text-headline">{nota.text}</p>
                   <p className="mt-1 text-xs text-text-soft">
-                    {nota.source === "human" ? (nota.author_email ?? "Equipo") : "Agente"}
-                    {nota.created_at ? ` · ${fechaHora(nota.created_at)}` : ""}
+                    {nota.source === "human" ? `${(nota.author_email ?? t("Team"))}${nota.created_at ? ` · ${fechaHora(nota.created_at)}` : ""}` : t("Agent{value}", { value: nota.created_at ? ` · ${fechaHora(nota.created_at)}` : "" })}
                   </p>
                 </li>
               ))}
@@ -146,8 +144,8 @@ function NotasInternasDialog({
             rows={3}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            placeholder="Nota para el equipo (el cliente no la ve)…"
-            aria-label="Nota interna"
+            placeholder={t("Note for the team (the customer doesn't see it)…")}
+            aria-label={t("Internal note")}
             maxLength={2000}
           />
           <div className="flex justify-end">
@@ -158,7 +156,7 @@ function NotasInternasDialog({
               onClick={enviar}
               disabled={!texto.trim() || guardar.pending}
             >
-              Guardar nota
+              {t("Save note")}
             </Button>
           </div>
         </div>
@@ -261,7 +259,7 @@ export function ChatAbierto({
         <Button asChild variant="ghost" size="sm" className="-ml-2 lg:hidden">
           <Link href={hrefVolver} scroll={false}>
             <ArrowLeft aria-hidden className="h-4 w-4" />
-            Volver
+            {t("Back")}
           </Link>
         </Button>
         {/* En el celular las acciones van arriba con «Volver» y el cliente ocupa su propia fila. */}
@@ -320,7 +318,7 @@ export function ChatAbierto({
           {hayAnteriores && (
             <div className="flex justify-center pb-1">
               <Button type="button" variant="ghost" size="sm" onClick={cargarAnteriores}>
-                Ver mensajes anteriores
+                {t("View earlier messages")}
               </Button>
             </div>
           )}
@@ -335,7 +333,7 @@ export function ChatAbierto({
             className="absolute bottom-3 right-4 bg-surface shadow-elev-2"
           >
             <ArrowDown aria-hidden className="h-3.5 w-3.5" />
-            Mensajes nuevos
+            {t("New messages")}
           </Button>
         )}
       </div>
@@ -345,14 +343,14 @@ export function ChatAbierto({
           <ComposerDeRespuesta conversationId={detalle.id} />
         ) : detalle.status !== "closed" && detalle.escalation?.status === "pendiente" ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <p className="text-sm text-body">Toma la conversación para responder como persona.</p>
+            <p className="text-sm text-body">{t("Take over the conversation to reply as a person.")}</p>
             <TomarConversacion conversationId={detalle.id} />
           </div>
         ) : (
           <p className="text-sm text-text-soft">
             {detalle.status === "closed"
-              ? "Esta conversación está cerrada."
-              : "El agente está atendiendo esta conversación. Pausa el agente para escribir como persona."}
+              ? t("This conversation is closed.")
+              : t("The agent is handling this conversation. Pause the agent to type as a person.")}
           </p>
         )}
       </div>

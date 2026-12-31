@@ -8,6 +8,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { OpcionesVistaPrevia } from "@/lib/api/types";
 import { MAX_BOTONES } from "@/lib/plantillas-opciones";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 type Interactivo = {
   type?: string;
@@ -46,17 +47,17 @@ export function VistaPreviaTelefono({
   const [pestana, setPestana] = useState("interactivo");
 
   return (
-    <section aria-label="Vista previa" className="flex flex-col gap-3">
+    <section aria-label={t("Preview")} className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-base font-semibold text-headline">Vista previa</h2>
-        {cargando && <span className="text-xs text-text-soft" role="status">Actualizando…</span>}
+        <h2 className="font-display text-base font-semibold text-headline">{t("Preview")}</h2>
+        {cargando && <span className="text-xs text-text-soft" role="status">{t("Updating…")}</span>}
       </div>
       <SegmentedControl
-        label="Cómo se ve el mensaje"
+        label={t("How the message looks")}
         options={[
-          { value: "interactivo", label: "Interactivo" },
-          { value: "plantilla", label: "Plantilla de Meta" },
-          { value: "respaldo", label: "Texto" },
+          { value: "interactivo", label: t("Interactive") },
+          { value: "plantilla", label: t("Meta template") },
+          { value: "respaldo", label: t("Text") },
         ]}
         value={pestana}
         onChange={setPestana}
@@ -67,7 +68,7 @@ export function VistaPreviaTelefono({
           desactualizada && "opacity-70",
         )}
       >
-        <div className="border-b border-border-soft bg-surface px-4 py-2.5 text-center text-xs font-medium text-body">Tu negocio</div>
+        <div className="border-b border-border-soft bg-surface px-4 py-2.5 text-center text-xs font-medium text-body">{t("Your business")}</div>
         <div className="flex flex-1 flex-col gap-1 p-3" aria-live="polite">
           {vista ? (
             pestana === "interactivo" ? (
@@ -79,7 +80,7 @@ export function VistaPreviaTelefono({
             )
           ) : (
             <p className="m-auto max-w-[230px] text-center text-sm text-text-soft">
-              {motivoSinVista ?? (cargando ? "Armando la vista previa…" : "Completa el cuerpo y las opciones para ver cómo se verá.")}
+              {motivoSinVista ?? (cargando ? t("Building the preview…") : t("Fill in the body and the options to see the preview."))}
             </p>
           )}
         </div>
@@ -87,7 +88,7 @@ export function VistaPreviaTelefono({
       {desactualizada && vista && (
         <p className="text-center text-xs text-status-warning-fg">
           <TriangleAlert className="mr-1 inline h-3.5 w-3.5" aria-hidden />
-          Hay errores: se muestra la última vista sin errores.
+          {t("There are errors: the last view without errors is shown.")}
         </p>
       )}
     </section>
@@ -106,8 +107,8 @@ function PanelInteractivo({ vista }: { vista: OpcionesVistaPrevia }) {
       </Burbuja>
       {lista ? (
         <>
-          <Boton icono>{m.button ?? "Ver opciones"}</Boton>
-          <ul className="mt-2 max-w-[92%] divide-y divide-border-soft rounded-lg border border-border-soft bg-surface text-sm" aria-label="Opciones de la lista">
+          <Boton icono>{m.button ?? t("View options")}</Boton>
+          <ul className="mt-2 max-w-[92%] divide-y divide-border-soft rounded-lg border border-border-soft bg-surface text-sm" aria-label={t("List options")}>
             {filas.map((f, i) => (
               <li key={i} className="px-3 py-2 text-headline">
                 {f.title}
@@ -119,11 +120,11 @@ function PanelInteractivo({ vista }: { vista: OpcionesVistaPrevia }) {
         filas.map((f, i) => <Boton key={i}>{f.title}</Boton>)
       )}
       <p className="mt-auto pt-3 text-center text-xs text-text-soft">
-        {lista ? `Lista de ${filas.length} opciones` : `${filas.length} ${filas.length === 1 ? "botón" : "botones"} (hasta ${MAX_BOTONES}; con más sale una lista)`}
+        {lista ? t("List of {length} options", { length: filas.length }) : (filas.length === 1 ? t("{length} button (up to {MAX_BOTONES}; with more, a list is sent)", { length: filas.length, MAX_BOTONES }) : t("{length} buttons (up to {MAX_BOTONES}; with more, a list is sent)", { length: filas.length, MAX_BOTONES }))}
       </p>
       {!vista.cabe_en_whatsapp && (
         <p role="status" className="text-center text-xs text-status-warning-fg">
-          No cabe en un mensaje interactivo de WhatsApp: saldría como texto con las opciones numeradas.
+          {t("It doesn't fit in a WhatsApp interactive message: it would go out as text with numbered options.")}
         </p>
       )}
     </>
@@ -143,7 +144,7 @@ function PanelPlantilla({ vista }: { vista: OpcionesVistaPrevia }) {
       {botones.map((b, i) => (
         <Boton key={i}>{b.text}</Boton>
       ))}
-      <p className="mt-auto pt-3 text-center text-xs text-text-soft">Así se vería fuera de las 24 horas, cuando Meta apruebe la plantilla.</p>
+      <p className="mt-auto pt-3 text-center text-xs text-text-soft">{t("This is how it would look outside the 24 hours, once Meta approves the template.")}</p>
     </>
   );
 }
@@ -155,7 +156,7 @@ function PanelRespaldo({ vista }: { vista: OpcionesVistaPrevia }) {
         <p className="whitespace-pre-wrap break-words">{vista.texto_de_respaldo}</p>
       </Burbuja>
       <p className="mt-auto pt-3 text-center text-xs text-text-soft">
-        En canales sin botones el cliente responde con el número y tocar no ejecuta nada.
+        {t("In channels without buttons the customer replies with the number, and tapping runs nothing.")}
       </p>
     </>
   );

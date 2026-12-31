@@ -5,9 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api/server";
 import type { CaptarLeadsConfigResponse } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 export const DESCRIPCION_CAPTAR_LEADS =
-  "El formulario de tu página y los avisos de seguimiento de tus leads. Funciona con cualquier agente que tenga Captar leads, aunque no vendas productos.";
+  () => t("Your page's form and the follow-up notices for your leads. It works with any agent that has Lead capture, even if you don't sell products.");
 
 type Resultado = Awaited<ReturnType<typeof apiFetch<CaptarLeadsConfigResponse>>>;
 
@@ -22,7 +23,7 @@ export function intakeActivo(res: Resultado): boolean | null {
 }
 
 export function EstadoCaptarLeads({ activo }: { activo: boolean }) {
-  return <Badge variant={activo ? "success" : "neutral"}>{activo ? "Formulario activo" : "Formulario apagado"}</Badge>;
+  return <Badge variant={activo ? "success" : "neutral"}>{activo ? t("Form on") : t("Form off")}</Badge>;
 }
 
 /**
@@ -38,15 +39,15 @@ export function CaptarLeadsContenido({
   /** ¿Escribe en Automatizaciones? Sin ello, el cajón de seguimiento de leads se ve sin controles. */
   puedeEditarAutomatizaciones?: boolean;
 }) {
-  if (!res.ok) return <ErrorDeCarga titulo="No pudimos cargar la configuración de Captar leads" detalle={res.error} />;
+  if (!res.ok) return <ErrorDeCarga titulo={t("We couldn't load the Lead capture settings")} detalle={res.error} />;
   const config = res.data;
   return (
     <>
       {!config.configured && (
-        <p className="text-sm text-body">Todavía no has guardado esta configuración: ves los valores por defecto.</p>
+        <p className="text-sm text-body">{t("You haven't saved these settings yet: you're seeing the default values.")}</p>
       )}
       {/* HU-CFG-19: «Recordatorios de seguimiento» y «Seguimiento de leads» viven aquí, no en Ventas ni en Configuración. */}
-      <AutomatizacionesDelAjuste ajuste="captar_leads" titulo="Seguimiento de leads" puedeEditar={puedeEditarAutomatizaciones} />
+      <AutomatizacionesDelAjuste ajuste="captar_leads" titulo={t("Lead follow-up")} puedeEditar={puedeEditarAutomatizaciones} />
       <Card>
         <CardContent className="pt-5">
           <JsonSchemaForm
@@ -54,7 +55,7 @@ export function CaptarLeadsContenido({
             schema={config.schema}
             initialValues={config.values}
             configuredSecrets={config.configured_secrets}
-            submitLabel="Guardar"
+            submitLabel={t("Save")}
           />
         </CardContent>
       </Card>

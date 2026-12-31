@@ -5,34 +5,35 @@
  */
 import type { ReferidoFila, ReferidosProgramaIn, ReferidosProgramaOut } from "@/lib/api/types";
 import { ESTADOS_DE_REFERIDO, estadoValido } from "@/lib/referidos";
+import { localized, localizedList, t } from "@/lib/i18n";
 
 export const PLANES_CON_RECOMPENSA = ["basic", "premium", "empresarial"] as const;
-export const PROVEEDORES = [
-  { value: "wompi", label: "Wompi (pago con tarjeta o PSE)" },
-  { value: "asistente", label: "Asistente (cobro por WhatsApp)" },
-  { value: "plataforma", label: "Plataforma (cobro desde el panel)" },
-] as const;
-export const PLANES_MINIMOS = [
-  { value: "free", label: "Cualquiera (incluido Free)" },
-  { value: "basic", label: "Básico o superior" },
-  { value: "premium", label: "Premium o superior" },
-  { value: "empresarial", label: "Solo Empresarial" },
-] as const;
+export const PROVEEDORES = localizedList(() => [
+  { value: "wompi", label: t("Wompi (card or PSE payment)") },
+  { value: "asistente", label: t("Assistant (charge via WhatsApp)") },
+  { value: "plataforma", label: t("Platform (charge from the panel)") },
+] as const);
+export const PLANES_MINIMOS = localizedList(() => [
+  { value: "free", label: t("Any (including Free)") },
+  { value: "basic", label: t("Basic or higher") },
+  { value: "premium", label: t("Premium or higher") },
+  { value: "empresarial", label: t("Enterprise only") },
+] as const);
 
 export const LIMITE_DE_LA_BANDEJA = 25;
 export const MOTIVO_MIN_ANULAR = 3;
 export const MOTIVO_MAX = 300;
 
 /** Campos enteros del programa, con su etiqueta y unidad. */
-export const CAMPOS_ENTEROS = [
-  { clave: "espera_dias", etiqueta: "Espera hasta el abono", unidad: "días", ayuda: "Días entre el primer pago del referido y el abono de los créditos.", min: 0 },
-  { clave: "vigencia_atribucion_dias", etiqueta: "Vigencia del código", unidad: "días", ayuda: "Cuánto vale el código registrado por un prospecto antes de que se dé de alta.", min: 1 },
-  { clave: "vigencia_pago_dias", etiqueta: "Plazo para el primer pago", unidad: "días", ayuda: "Tiempo que tiene el referido para pagar su primer plan.", min: 1 },
-  { clave: "espera_sin_ciclo_max_dias", etiqueta: "Espera máxima sin ciclo", unidad: "días", ayuda: "Tope de espera si el referidor aún no tiene ciclo de consumo abierto.", min: 1 },
-  { clave: "tope_otorgados_mes_referidor", etiqueta: "Referidos pagados por referidor al mes", unidad: "referidos", ayuda: "Más allá de este número el referido queda en espera hasta el mes siguiente.", min: 0 },
-  { clave: "tope_creditos_mes_referidor", etiqueta: "Créditos por referidor al mes", unidad: "créditos", ayuda: "Tope de créditos que un referidor puede recibir en un mes.", min: 0 },
-  { clave: "tope_creditos_mes_programa", etiqueta: "Créditos del programa al mes", unidad: "créditos", ayuda: "Tope global de créditos regalados por el programa en un mes.", min: 0 },
-] as const;
+export const CAMPOS_ENTEROS = localizedList(() => [
+  { clave: "espera_dias", etiqueta: t("Wait before credits are added"), unidad: t("days"), ayuda: t("Days between the referral's first payment and the credits being added."), min: 0 },
+  { clave: "vigencia_atribucion_dias", etiqueta: t("Code validity"), unidad: t("days"), ayuda: t("How long a code registered by a prospect is valid before they sign up."), min: 1 },
+  { clave: "vigencia_pago_dias", etiqueta: t("Deadline for the first payment"), unidad: t("days"), ayuda: t("Time the referral has to pay for their first plan."), min: 1 },
+  { clave: "espera_sin_ciclo_max_dias", etiqueta: t("Maximum wait without a cycle"), unidad: t("days"), ayuda: t("Maximum wait if the referrer doesn't have an open usage cycle yet."), min: 1 },
+  { clave: "tope_otorgados_mes_referidor", etiqueta: t("Paid referrals per referrer per month"), unidad: t("referrals"), ayuda: t("Beyond this number, the referral waits until the following month."), min: 0 },
+  { clave: "tope_creditos_mes_referidor", etiqueta: t("Credits per referrer per month"), unidad: t("credits"), ayuda: t("Maximum credits a referrer can receive in a month."), min: 0 },
+  { clave: "tope_creditos_mes_programa", etiqueta: t("Program credits per month"), unidad: t("credits"), ayuda: t("Overall cap on credits the program gives away in a month."), min: 0 },
+] as const);
 export type ClaveEntera = (typeof CAMPOS_ENTEROS)[number]["clave"];
 
 export type Recompensas = Record<string, { referidor: number; referido: number }>;
@@ -88,10 +89,10 @@ export function cambiosDelPrograma(actual: ReferidosProgramaOut, v: ValoresDelPr
 /** Problemas que el panel puede ver antes de enviar (el servidor sigue siendo la autoridad). */
 export function validarPrograma(v: ValoresDelPrograma, techo: number): string[] {
   const errores: string[] = [];
-  if (v.proveedores.length === 0) errores.push("Elige al menos un medio de pago que califique.");
+  if (v.proveedores.length === 0) errores.push(t("Choose at least one qualifying payment method."));
   for (const plan of PLANES_CON_RECOMPENSA) {
     for (const rol of ["referidor", "referido"] as const) {
-      if (v.recompensas[plan][rol] > techo) errores.push(`El monto de ${plan} (${rol}) supera el techo de ${techo} créditos por abono.`);
+      if (v.recompensas[plan][rol] > techo) errores.push(t("The amount for {plan} ({rol}) exceeds the ceiling of {techo} credits per grant.", { plan, rol, techo }));
     }
   }
   return errores;
@@ -102,39 +103,39 @@ export type ErrorDelBff = { error?: string; code?: string; fields?: Record<strin
 /** Mensaje y si hay que recargar la vista (el estado real cambió) tras anular. */
 export function mensajeDeAnulacion(status: number, json: ErrorDelBff): { mensaje: string; recargar: boolean } {
   if (status === 409 && json?.code === "ya_otorgado")
-    return { mensaje: "Este referido ya recibió sus créditos: no se puede anular. Si hubo un error, se resuelve a mano.", recargar: true };
-  if (status === 409) return { mensaje: json?.error || "El referido cambió de estado. Revisa la bandeja.", recargar: true };
-  if (status === 404) return { mensaje: "Este referido ya no existe.", recargar: true };
-  if (status === 403) return { mensaje: "Solo el equipo de plataforma puede anular referidos.", recargar: false };
-  if (status === 400 || status === 422) return { mensaje: json?.fields?.motivo ?? json?.error ?? "Revisa el motivo.", recargar: false };
-  return { mensaje: json?.error || "No se pudo anular el referido.", recargar: false };
+    return { mensaje: t("This referral already received its credits: it can't be voided. If there was a mistake, it's resolved by hand."), recargar: true };
+  if (status === 409) return { mensaje: json?.error || t("The referral changed status. Check the inbox."), recargar: true };
+  if (status === 404) return { mensaje: t("This referral no longer exists."), recargar: true };
+  if (status === 403) return { mensaje: t("Only the platform team can void referrals."), recargar: false };
+  if (status === 400 || status === 422) return { mensaje: json?.fields?.motivo ?? json?.error ?? t("Check the reason."), recargar: false };
+  return { mensaje: json?.error || t("Couldn't void the referral."), recargar: false };
 }
 
-export const MOTIVO_CODIGO_LABEL: Record<string, string> = {
-  pago_revertido: "El pago se revirtió",
-  anulado_por_master: "Anulado por el equipo",
-  referido_suspendido: "El referido fue suspendido",
-  referido_eliminado: "El referido fue eliminado",
-  pago_no_vigente: "El pago dejó de estar vigente",
-  referidor_sin_ciclo: "El referidor no tiene ciclo",
-  sin_pago_en_vigencia: "No pagó a tiempo",
-};
+export const MOTIVO_CODIGO_LABEL: Record<string, string> = localized(() => ({
+  pago_revertido: t("The payment was reversed"),
+  anulado_por_master: t("Voided by the team"),
+  referido_suspendido: t("The referral was suspended"),
+  referido_eliminado: t("The referral was deleted"),
+  pago_no_vigente: t("The payment is no longer valid"),
+  referidor_sin_ciclo: t("The referrer has no cycle"),
+  sin_pago_en_vigencia: t("Didn't pay in time"),
+}));
 
 export function motivoLegible(codigo: string | null | undefined): string {
   if (!codigo) return "";
-  return MOTIVO_CODIGO_LABEL[codigo] ?? `Regla antiabuso: ${codigo.replace(/_/g, " ")}`;
+  return MOTIVO_CODIGO_LABEL[codigo] ?? t("Anti-abuse rule: {replace}", { replace: codigo.replace(/_/g, " ") });
 }
 
 // Las vías que escribe agent-core (`referrals.via`): asistente, revision, landing y manual. `automatica` y `panel` son
 // nombres anteriores y se conservan por si quedan filas con ellos.
-export const VIA_LABEL: Record<string, string> = {
-  asistente: "Por el chat con el asistente",
-  revision: "Alta aprobada en revisión",
-  landing: "Formulario de la landing",
-  manual: "Alta manual",
-  automatica: "Alta automática",
-  panel: "Alta manual",
-};
+export const VIA_LABEL: Record<string, string> = localized(() => ({
+  asistente: t("Through the chat with the assistant"),
+  revision: t("Sign-up approved on review"),
+  landing: t("Landing page form"),
+  manual: t("Manual sign-up"),
+  automatica: t("Auto sign-up"),
+  panel: t("Manual sign-up"),
+}));
 export const viaLegible = (via: string) => VIA_LABEL[via] ?? via;
 
 export type FiltrosDeBandeja = { estado?: string; tenant_id?: string; cursor?: string };

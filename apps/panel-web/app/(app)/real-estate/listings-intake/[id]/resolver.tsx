@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Textarea } from "@/components/ui/textarea";
 import { BFF, mensajeDeError } from "@/lib/inmobiliario";
+import { t } from "@/lib/i18n";
 
 /** Aprobar o rechazar una captación (HU-INMO-11). Son acciones humanas: el asistente no las ve. */
 export function Resolver({ captacionId, duplicados }: { captacionId: string; duplicados: number }) {
@@ -20,18 +21,17 @@ export function Resolver({ captacionId, duplicados }: { captacionId: string; dup
 
   async function aprobar() {
     const ok = await confirmar({
-      title: "¿Aprobar esta captación?",
+      title: t("Approve this listing intake?"),
       description:
-        (duplicados ? `Hay ${duplicados} inmueble(s) a menos de 30 m: revisa que no sea un duplicado. ` : "") +
-        "Se crea el inmueble en borrador con sus fotos; lo publicas cuando esté listo.",
-      confirmLabel: "Aprobar",
+        duplicados ? t("There are {duplicados} properties within 30 m: check that this isn't a duplicate. The property is created as a draft with its photos; you publish it when it's ready.", { duplicados }) : t("The property is created as a draft with its photos; you publish it when it's ready."),
+      confirmLabel: t("Approve"),
     });
     if (!ok) return;
     setEstado({ cargando: true });
     const res = await fetch(`${BFF}/captaciones/${captacionId}/aprobar`, { method: "POST" });
     const json = (await res.json().catch(() => null)) as { inmueble_id?: string } | null;
     if (!res.ok || !json?.inmueble_id) {
-      setEstado({ error: mensajeDeError(json, "No se pudo aprobar la captación.") });
+      setEstado({ error: mensajeDeError(json, t("Couldn't approve the listing intake.")) });
       return;
     }
     router.push(`/real-estate/inventory/${json.inmueble_id}`);
@@ -39,7 +39,7 @@ export function Resolver({ captacionId, duplicados }: { captacionId: string; dup
 
   async function rechazar() {
     if (!motivo.trim()) {
-      setEstado({ error: "Escribe el motivo del rechazo." });
+      setEstado({ error: t("Enter the reason for rejection.") });
       return;
     }
     setEstado({ cargando: true });
@@ -49,7 +49,7 @@ export function Resolver({ captacionId, duplicados }: { captacionId: string; dup
       body: JSON.stringify({ motivo: motivo.trim() }),
     });
     if (!res.ok) {
-      setEstado({ error: mensajeDeError(await res.json().catch(() => null), "No se pudo rechazar la captación.") });
+      setEstado({ error: mensajeDeError(await res.json().catch(() => null), t("Couldn't reject the listing intake.")) });
       return;
     }
     router.push("/real-estate/listings-intake");
@@ -57,28 +57,28 @@ export function Resolver({ captacionId, duplicados }: { captacionId: string; dup
   }
 
   return (
-    <section aria-label="Resolver" className="flex max-w-xl flex-col gap-3 rounded-lg border border-border-soft p-4">
+    <section aria-label={t("Resolve")} className="flex max-w-xl flex-col gap-3 rounded-lg border border-border-soft p-4">
       {rechazando ? (
         <>
-          <Field label="Motivo del rechazo" htmlFor="motivo" required>
+          <Field label={t("Rejection reason")} htmlFor="motivo" required>
             <Textarea id="motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={500} />
           </Field>
           <div className="flex gap-2">
             <Button variant="danger" onClick={rechazar} disabled={estado.cargando}>
-              Rechazar captación
+              {t("Reject intake")}
             </Button>
             <Button variant="outline" onClick={() => setRechazando(false)} disabled={estado.cargando}>
-              Cancelar
+              {t("Cancel")}
             </Button>
           </div>
         </>
       ) : (
         <div className="flex gap-2">
           <Button onClick={aprobar} disabled={estado.cargando}>
-            Aprobar
+            {t("Approve")}
           </Button>
           <Button variant="outline" onClick={() => setRechazando(true)} disabled={estado.cargando}>
-            Rechazar
+            {t("Decline")}
           </Button>
         </div>
       )}

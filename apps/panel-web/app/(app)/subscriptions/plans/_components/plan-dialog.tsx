@@ -23,6 +23,7 @@ import {
   type PlanFormulario,
 } from "@/lib/planes";
 import { codigoDesdeNombre, periodicidadLabel } from "@/lib/suscripciones-admin";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Alta y edición de un plan del catálogo de Suscripciones (HU-SUB-31). Guardar un plan bajo el mínimo
@@ -75,12 +76,12 @@ export function PlanDialog({
       body: JSON.stringify(r.cuerpo),
     }).catch(() => null);
     if (!res) {
-      setStatus({ error: "No se pudo contactar el servidor." });
+      setStatus({ error: t("Couldn't reach the server.") });
       return;
     }
     const json = (await res.json().catch(() => ({}))) as { error?: unknown };
     if (!res.ok) {
-      setStatus({ error: typeof json.error === "string" && json.error ? json.error : "No se pudo guardar el plan." });
+      setStatus({ error: typeof json.error === "string" && json.error ? json.error : t("Couldn't save the plan.") });
       return;
     }
     setStatus({});
@@ -103,25 +104,25 @@ export function PlanDialog({
       {!controlado && (
         <DialogTrigger asChild>
           {plan ? (
-            <Button aria-label={`Editar ${plan.nombre}`} size="icon" title="Editar" variant="outline">
+            <Button aria-label={t("Edit {nombre}", { nombre: plan.nombre })} size="icon" title={t("Edit")} variant="outline">
               <Pencil className="h-4 w-4" aria-hidden />
             </Button>
           ) : (
-            <Button variant="accent">Nuevo plan</Button>
+            <Button variant="accent">{t("New plan")}</Button>
           )}
         </DialogTrigger>
       )}
       <DialogContent
-        title={plan ? "Editar plan" : "Nuevo plan"}
+        title={plan ? t("Edit plan") : t("New plan")}
         description={
           plan
-            ? "Los cambios aplican a quienes se inscriban desde ahora: las suscripciones que ya existen conservan su precio."
-            : "Lo que el agente ofrece y cobra: nombre, precio y cada cuánto se paga."
+            ? t("Changes apply to those who sign up from now on: existing subscriptions keep their price.")
+            : t("What the agent offers and charges: name, price and how often it's paid.")
         }
         className="max-w-xl"
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Nombre" htmlFor="plan-nombre" required>
+          <Field label={t("Name")} htmlFor="plan-nombre" required>
             <Input
               id="plan-nombre"
               value={form.nombre}
@@ -133,11 +134,11 @@ export function PlanDialog({
               required
             />
           </Field>
-          <Field label="Qué incluye" htmlFor="plan-descripcion">
+          <Field label={t("What it includes")} htmlFor="plan-descripcion">
             <Input id="plan-descripcion" value={form.descripcion} onChange={(e) => cambiar("descripcion", e.target.value)} maxLength={2000} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label={`Precio (${monedaDelPlan})`} htmlFor="plan-precio" help="$0 = plan gratis.">
+            <Field label={t("Price ({monedaDelPlan})", { monedaDelPlan })} htmlFor="plan-precio" help={t("$0 = free plan.")}>
               <Input
                 id="plan-precio"
                 type="number"
@@ -147,7 +148,7 @@ export function PlanDialog({
                 onChange={(e) => cambiar("precio", e.target.value)}
               />
             </Field>
-            <Field label="Periodicidad" htmlFor="plan-periodicidad">
+            <Field label={t("Billing period")} htmlFor="plan-periodicidad">
               <Select id="plan-periodicidad" value={form.periodicidad} onChange={(e) => cambiar("periodicidad", e.target.value)}>
                 {PERIODICIDADES_DE_PLAN.map((p) => (
                   <option key={p} value={p}>
@@ -157,9 +158,9 @@ export function PlanDialog({
               </Select>
             </Field>
             <Field
-              label="Días de prueba"
+              label={t("Trial days")}
               htmlFor="plan-prueba"
-              help={puedeProbar ? undefined : "Solo un plan de $0 tiene prueba."}
+              help={puedeProbar ? undefined : t("Only a $0 plan has a trial.")}
             >
               <Input
                 id="plan-prueba"
@@ -174,16 +175,16 @@ export function PlanDialog({
           </div>
           <Checkbox
             id="plan-activo"
-            label="Ofrecer este plan a los clientes nuevos"
+            label={t("Offer this plan to new customers")}
             checked={form.activo}
             onCheckedChange={(v) => cambiar("activo", v)}
           />
 
           <details className="text-sm" open={Boolean(status.error && !form.codigo.trim())}>
-            <summary className="w-fit cursor-pointer text-link hover:underline">Avanzado</summary>
+            <summary className="w-fit cursor-pointer text-link hover:underline">{t("Advanced")}</summary>
             <div className="mt-3">
               {/* Sin `required`: dentro de un <details> cerrado el navegador no podría enfocarlo; lo valida cuerpoDePlan. */}
-              <Field label="Código" htmlFor="plan-codigo" help="Identifica el plan; no se repite en tu negocio. Sale del nombre.">
+              <Field label={t("Code")} htmlFor="plan-codigo" help={t("Identifies the plan; it can't repeat in your business. It comes from the name.")}>
                 <Input
                   id="plan-codigo"
                   value={form.codigo}
@@ -199,19 +200,16 @@ export function PlanDialog({
 
           {aviso && (
             <div role="status" className="rounded-lg border border-status-warning-border bg-status-warning-bg p-3 text-sm text-body">
-              <p className="font-medium text-headline">Este plan no podrá cobrarse con link de pago</p>
+              <p className="font-medium text-headline">{t("This plan can't be charged with a payment link")}</p>
               <p className="mt-1">{aviso.mensaje}</p>
               {aviso.sinCuentas && (
                 <p className="mt-1">
-                  Todavía no configuraste cuentas de transferencia: sin ellas el cliente no sabría cómo pagar.{" "}
-                  <Link href="/skills/pack_commerce" className="font-medium underline underline-offset-2">
-                    Configurarlas
-                  </Link>
+                  {tr("You haven't set up transfer accounts yet: without them the customer wouldn't know how to pay. <0>Set them up</0>", {}, [(dentro) => <Link href="/skills/pack_commerce" className="font-medium underline underline-offset-2">{dentro}</Link>])}
                 </p>
               )}
               {aviso.alternativas.length > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span>Con una periodicidad más larga sí llega al mínimo:</span>
+                  <span>{t("With a longer billing period it does reach the minimum:")}</span>
                   {aviso.alternativas.map((a) => (
                     <Button
                       key={a.value}
@@ -220,12 +218,12 @@ export function PlanDialog({
                       variant="outline"
                       onClick={() => setForm((actual) => ({ ...actual, periodicidad: a.value, precio: String(a.precio) }))}
                     >
-                      {a.label} a {formatMoney(a.precio, monedaDelPlan)}
+                      {t("{label} at {money}", { label: a.label, money: formatMoney(a.precio, monedaDelPlan) })}
                     </Button>
                   ))}
                 </div>
               )}
-              <p className="mt-2 text-xs text-text-soft">Puedes guardarlo igual: ese cobro se hará por transferencia.</p>
+              <p className="mt-2 text-xs text-text-soft">{t("You can save it anyway: that charge will be made by bank transfer.")}</p>
             </div>
           )}
 
@@ -234,11 +232,11 @@ export function PlanDialog({
           <div className="mt-2 flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="accent" disabled={status.loading}>
-              {status.loading ? "Guardando…" : "Guardar plan"}
+              {status.loading ? t("Saving…") : t("Save plan")}
             </Button>
           </div>
         </form>

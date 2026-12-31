@@ -4,6 +4,7 @@
  * cambio del diff en lenguaje claro.
  */
 import type { Evaluation, ReleaseDiff, ReleaseSummary } from "@/lib/api/types";
+import { localized, t } from "@/lib/i18n";
 
 export type Estado = "activa" | "candidata" | "detenida" | "anterior" | "retirada";
 
@@ -22,13 +23,13 @@ export function estadoDe(r: ReleaseSummary, numeroActiva: number | null): Estado
   return "anterior";
 }
 
-export const ETIQUETA_ESTADO: Record<Estado, string> = {
-  activa: "Activa",
-  candidata: "Candidata",
-  detenida: "Detenida",
-  anterior: "Anterior",
-  retirada: "Retirada de la prueba",
-};
+export const ETIQUETA_ESTADO: Record<Estado, string> = localized(() => ({
+  activa: t("Active"),
+  candidata: t("Candidate"),
+  detenida: t("Stopped||detenida"),
+  anterior: t("Previous"),
+  retirada: t("Removed from testing"),
+}));
 
 export interface Publicacion {
   /** ¿Se muestra «Publicar a todos» habilitado? */
@@ -39,14 +40,14 @@ export interface Publicacion {
   medir: boolean;
 }
 
-const MOTIVO_MEDICION: Record<string, string> = {
-  en_curso: "Las pruebas automáticas de esta versión están corriendo.",
-  vencida: "La última medición no terminó a tiempo. Vuelve a medirla.",
-  fallida: "La última medición falló por un problema técnico (no es un rechazo). Vuelve a medirla.",
-  tope_alcanzado: "Se alcanzó el tope mensual de pruebas automáticas de tu negocio.",
-  demasiados_intentos: "La medición falló varias veces hoy. Pide ayuda al equipo de SolversHub.",
+const MOTIVO_MEDICION: Record<string, string> = localized(() => ({
+  en_curso: t("This version's automated tests are running."),
+  vencida: t("The last check didn't finish in time. Run it again."),
+  fallida: t("The last check failed because of a technical problem (it isn't a rejection). Run it again."),
+  tope_alcanzado: t("Your business reached the monthly limit of automated tests."),
+  demasiados_intentos: t("The check failed several times today. Ask the SolversHub team for help."),
   sin_escenarios: "",
-};
+}));
 
 /**
  * ¿Se puede publicar la candidata? (decisión del dueño, 2026-10-25)
@@ -58,7 +59,7 @@ export function publicacion(ev: Evaluation | null): Publicacion {
   if (!ev || !ev.gate_cerrado) {
     return {
       puede: true,
-      motivo: "Esta versión no tiene pruebas automáticas: pruébala en «Probar asistente» antes de publicarla.",
+      motivo: t("This version has no automated tests: try it in “Test assistant” before publishing."),
       medir: false,
     };
   }
@@ -66,13 +67,13 @@ export function publicacion(ev: Evaluation | null): Publicacion {
     if (ev.veredicto.aprobado) return { puede: true, motivo: null, medir: false };
     return {
       puede: false,
-      motivo: "No pasó las pruebas automáticas: algún recorrido quedó por debajo del mínimo o peor que la versión activa.",
+      motivo: t("It didn't pass the automated tests: some flow scored below the minimum or worse than the active version."),
       medir: false,
     };
   }
   const estado = ev.medicion?.estado ?? null;
   if (estado === "sin_escenarios") {
-    return { puede: true, motivo: "Los recorridos que cambian no tienen pruebas automáticas todavía: se publica sin medir.", medir: false };
+    return { puede: true, motivo: t("The flows that change don't have automated tests yet: it publishes without being checked."), medir: false };
   }
   if (estado === "en_curso") return { puede: false, motivo: MOTIVO_MEDICION.en_curso, medir: false };
   if (estado === "demasiados_intentos" || estado === "tope_alcanzado") {
@@ -80,7 +81,7 @@ export function publicacion(ev: Evaluation | null): Publicacion {
   }
   return {
     puede: false,
-    motivo: (estado && MOTIVO_MEDICION[estado]) || "Antes de publicarla hay que medirla con las pruebas automáticas.",
+    motivo: (estado && MOTIVO_MEDICION[estado]) || t("Before publishing it, it has to be checked with the automated tests."),
     medir: true,
   };
 }
@@ -88,57 +89,53 @@ export function publicacion(ev: Evaluation | null): Publicacion {
 /** El aviso de volver a la versión anterior: qué pasa con las conversaciones abiertas. */
 export function textoVolverAtras(numero: number): string {
   return (
-    `Desde el próximo mensaje de cada cliente se usa la versión ${numero} (en segundos). ` +
-    "Las conversaciones en curso cambian ya, sin esperar a que terminen. Las tareas a medio hacer se " +
-    "conservan si esa versión las tiene; si no, se cancelan, o pasan a una persona cuando ya hubo un pago " +
-    "u otra acción que no se puede deshacer."
+    t("Starting with each customer's next message, version {numero} is used (within seconds). Ongoing conversations switch right away, without waiting for them to end. Half-done tasks are kept if that version has them; if not, they're canceled, or handed off to a person when there was already a payment or another action that can't be undone.", { numero })
   );
 }
 
 /** Al publicar una candidata, las conversaciones en curso terminan con la versión que tenían. */
 export function textoPublicar(numero: number): string {
   return (
-    `Las conversaciones nuevas usarán la versión ${numero}. Las que están en curso siguen con la ` +
-    "versión anterior hasta que terminen. Si algo sale mal, puedes volver a la anterior con un clic."
+    t("New conversations will use version {numero}. Ongoing ones stay on the previous version until they end. If something goes wrong, you can go back to the previous one with one click.", { numero })
   );
 }
 
 // ---------------------------------------------------------------- diferencias en lenguaje claro
 
-const SECCION: Record<string, string> = {
-  persona: "personalidad y estilo",
-  model: "modelo de lenguaje",
-  tools: "superpoderes del agente",
-  declarativeTools: "herramientas propias",
-  procedures: "recorridos",
-  playbooks: "guías",
-  memory: "memoria",
-  knowledge: "conocimiento",
-  guardrails: "límites de lo que dice",
-  exposes: "lo que ofrece a otros agentes",
-  policies: "políticas",
-  description: "descripción",
-  extensions: "ajustes avanzados",
-  voice: "voz del asistente",
-  episode: "duración de las conversaciones",
-  routing: "reparto entre agentes",
-  modelPolicy: "modelo para pasos delicados",
-  a2a: "límites de colaboración",
-  composition: "forma de las respuestas",
-  responses: "textos del Coordinador",
-};
+const SECCION: Record<string, string> = localized(() => ({
+  persona: t("personality and style"),
+  model: t("language model"),
+  tools: t("agent superpowers"),
+  declarativeTools: t("custom tools"),
+  procedures: t("flows"),
+  playbooks: t("guides"),
+  memory: t("memory"),
+  knowledge: t("knowledge"),
+  guardrails: t("limits on what it says"),
+  exposes: t("what it offers other agents"),
+  policies: t("policies"),
+  description: t("description"),
+  extensions: t("advanced settings"),
+  voice: t("assistant voice"),
+  episode: t("conversation length"),
+  routing: t("split between agents"),
+  modelPolicy: t("model for sensitive steps"),
+  a2a: t("collaboration limits"),
+  composition: t("reply format"),
+  responses: t("Coordinator texts"),
+}));
 
-const AJUSTE: Record<string, string> = {
-  assistant_name: "nombre del asistente",
-  business_description: "descripción del negocio",
-  language: "idioma",
-  brand_voice: "voz de marca",
-};
+const AJUSTE: Record<string, string> = localized(() => ({
+  assistant_name: t("assistant name"),
+  business_description: t("business description"),
+  language: t("language"),
+  brand_voice: t("brand voice"),
+}));
 
-const MODO: Record<string, string> = { handoff: "pasar la conversación", delegate: "encargar", query: "consultar" };
+const MODO: Record<string, string> = localized(() => ({ handoff: t("handing off the conversation"), delegate: t("delegating"), query: t("consulting") }));
 
 export function seccionLegible(clave: string): string {
-  return SECCION[clave] ?? "otros ajustes";
+  return SECCION[clave] ?? t("other settings");
 }
 
 export interface Grupo {
@@ -155,48 +152,48 @@ export function gruposDelDiff(d: ReleaseDiff): Grupo[] {
   const grupos: Grupo[] = [];
   const agentes: string[] = [];
   for (const a of d.agentes) {
-    const nombre = a.rol === "core" ? "Coordinador" : a.nombre;
-    if (a.cambio === "nuevo") agentes.push(`${nombre}: agente nuevo.`);
-    else if (a.cambio === "retirado") agentes.push(`${nombre}: sale de la conexión.`);
+    const nombre = a.rol === "core" ? t("Coordinator") : a.nombre;
+    if (a.cambio === "nuevo") agentes.push(t("{nombre}: new agent.", { nombre }));
+    else if (a.cambio === "retirado") agentes.push(t("{nombre}: leaves the connection.", { nombre }));
     else {
       const partes: string[] = [];
       const secciones = [...new Set((a.secciones ?? []).map(seccionLegible))];
-      if (secciones.length) partes.push(`cambia ${lista(secciones)}`);
-      if (a.herramientas_agregadas?.length) partes.push(`suma ${lista(a.herramientas_agregadas)}`);
-      if (a.herramientas_quitadas?.length) partes.push(`quita ${lista(a.herramientas_quitadas)}`);
+      if (secciones.length) partes.push(t("changes {lista}", { lista: lista(secciones) }));
+      if (a.herramientas_agregadas?.length) partes.push(t("adds {lista}", { lista: lista(a.herramientas_agregadas) }));
+      if (a.herramientas_quitadas?.length) partes.push(t("removes {lista}", { lista: lista(a.herramientas_quitadas) }));
       if (a.procedimientos_agregados?.length) partes.push(`nuevos recorridos: ${lista(a.procedimientos_agregados)}`);
-      if (a.procedimientos_quitados?.length) partes.push(`deja ${lista(a.procedimientos_quitados)}`);
-      if (a.por_defecto != null) partes.push(a.por_defecto ? "pasa a ser el agente por defecto" : "deja de ser el agente por defecto");
-      agentes.push(`${nombre}: ${partes.length ? partes.join("; ") : "otra versión"}.`);
+      if (a.procedimientos_quitados?.length) partes.push(t("leaves {lista}", { lista: lista(a.procedimientos_quitados) }));
+      if (a.por_defecto != null) partes.push(a.por_defecto ? t("becomes the default agent") : t("is no longer the default agent"));
+      agentes.push(partes.length ? `${nombre}: ${partes.join("; ")}.` : t("{nombre}: another version.", { nombre }));
     }
   }
-  if (agentes.length) grupos.push({ titulo: "Agentes", lineas: agentes });
+  if (agentes.length) grupos.push({ titulo: t("Agents"), lineas: agentes });
 
   const sp = d.superpoderes;
   const superpoderes = sp.habilidades.map((h) =>
     h.cambio === "agregada"
-      ? `Se activa ${h.nombre}.`
+      ? t("{nombre} is turned on.", { nombre: h.nombre })
       : h.cambio === "quitada"
-        ? `Se desactiva ${h.nombre}.`
-        : `${h.nombre} pasa de la versión ${h.antes} a la ${h.ahora}.`,
+        ? t("{nombre} is turned off.", { nombre: h.nombre })
+        : t("{nombre} moves from version {antes} to {ahora}.", { nombre: h.nombre, antes: h.antes, ahora: h.ahora }),
   );
-  if (sp.plugins_agregados.length) superpoderes.push(`Plugins nuevos: ${lista(sp.plugins_agregados)}.`);
-  if (sp.plugins_quitados.length) superpoderes.push(`Plugins que salen: ${lista(sp.plugins_quitados)}.`);
-  if (superpoderes.length) grupos.push({ titulo: "Superpoderes", lineas: superpoderes });
+  if (sp.plugins_agregados.length) superpoderes.push(t("New plugins: {lista}.", { lista: lista(sp.plugins_agregados) }));
+  if (sp.plugins_quitados.length) superpoderes.push(t("Plugins being removed: {lista}.", { lista: lista(sp.plugins_quitados) }));
+  if (superpoderes.length) grupos.push({ titulo: t("Superpowers"), lineas: superpoderes });
 
   const permisos = d.permisos.map((p) => {
     const modos = (ms: string[]) => lista(ms.map((m) => MODO[m] ?? m));
-    if (p.cambio === "agregado") return `${p.desde} podrá ${modos(p.modos_ahora)} a ${p.hacia}.`;
-    if (p.cambio === "quitado") return `${p.desde} ya no podrá ${modos(p.modos_antes)} a ${p.hacia}.`;
-    return `${p.desde} con ${p.hacia}: de ${modos(p.modos_antes)} a ${modos(p.modos_ahora)}.`;
+    if (p.cambio === "agregado") return t("{desde} will be able to {modos} {hacia}.", { desde: p.desde, modos: modos(p.modos_ahora), hacia: p.hacia });
+    if (p.cambio === "quitado") return t("{desde} will no longer be able to {modos} {hacia}.", { desde: p.desde, modos: modos(p.modos_antes), hacia: p.hacia });
+    return t("{desde} with {hacia}: from {modos} to {modos2}.", { desde: p.desde, hacia: p.hacia, modos: modos(p.modos_antes), modos2: modos(p.modos_ahora) });
   });
-  if (permisos.length) grupos.push({ titulo: "Permisos entre agentes", lineas: permisos });
+  if (permisos.length) grupos.push({ titulo: t("Permissions between agents"), lineas: permisos });
 
   const otros: string[] = [];
-  if (d.otros.ajustes.length) otros.push(`Ajustes del asistente: ${lista(d.otros.ajustes.map((a) => AJUSTE[a] ?? a))}.`);
-  if (d.otros.playbooks.length) otros.push(`Guías del negocio: ${lista(d.otros.playbooks)}.`);
-  if (d.otros.flujo) otros.push("Cambia el flujo de la conversación.");
-  if (otros.length) grupos.push({ titulo: "Otros", lineas: otros });
+  if (d.otros.ajustes.length) otros.push(t("Assistant settings: {lista}.", { lista: lista(d.otros.ajustes.map((a) => AJUSTE[a] ?? a)) }));
+  if (d.otros.playbooks.length) otros.push(t("Business guides: {lista}.", { lista: lista(d.otros.playbooks) }));
+  if (d.otros.flujo) otros.push(t("Changes the conversation flow."));
+  if (otros.length) grupos.push({ titulo: t("Others"), lineas: otros });
   return grupos;
 }
 
@@ -209,43 +206,43 @@ export function recorridosAMedir(d: ReleaseDiff): string[] {
 export function mensajeDeError(code: string | undefined, porDefecto?: string): string {
   switch (code) {
     case "gate_pendiente":
-      return "Antes de publicarla hay que medirla con las pruebas automáticas. La medición quedó en camino.";
+      return t("Before publishing it, it has to be checked with the automated tests. The check is on its way.");
     case "gate_rechazado":
-      return "No pasó las pruebas automáticas.";
+      return t("It didn't pass the automated tests.");
     case "release_retirada":
-      return "Esa versión fue retirada y no se puede publicar.";
+      return t("That version was retired and can't be published.");
     case "habilidad_retirada":
-      return "Esa versión usa una habilidad retirada por seguridad: no se puede publicar.";
+      return t("That version uses a skill withdrawn for security reasons: it can't be published.");
     case "ya_activa":
-      return "Esa versión ya es la activa.";
+      return t("That version is already the active one.");
     case "ya_detenida":
-      return "Esa versión ya estaba detenida.";
+      return t("That version was already stopped.");
     case "es_canary":
-      return "Esa versión está en prueba con una parte de los clientes: detén la prueba o publícala desde su bloque.";
+      return t("That version is being tested with some customers: stop the test or publish it from its block.");
     case "canary_en_curso":
-      return "Hay una versión en prueba en esta conexión: publícala o detén la prueba primero.";
+      return t("There's a version being tested on this connection: publish it or stop the test first.");
     case "canary_peor":
-      return "Atiende peor que la versión actual: no se puede publicar.";
+      return t("It does worse than the current version: it can't be published.");
     case "canary_sin_muestra":
-      return "Todavía no hay suficientes conversaciones para compararla con la versión actual.";
+      return t("There aren't enough conversations yet to compare it with the current version.");
     case "canary_senal_dura":
-      return "Varias respuestas de la versión en prueba llegaron mal al cliente: no se puede publicar.";
+      return t("Several replies from the test version reached customers badly: it can't be published.");
     case "canary_cambiado":
-      return "La prueba cambió mientras se publicaba. Revisa su estado y vuelve a intentarlo.";
+      return t("The test changed while publishing. Check its status and try again.");
     case "canary_no_disponible":
-      return "La prueba con una parte de los clientes todavía no está disponible.";
+      return t("Testing with some customers isn't available yet.");
     case "sin_canary":
-      return "No hay ninguna versión en prueba en esta conexión.";
+      return t("There's no version being tested on this connection.");
     case "porcentaje_invalido":
-      return "El porcentaje debe estar entre 1 y 50.";
+      return t("The percentage must be between 1 and 50.");
     case "sin_release_activa":
-      return "La conexión no tiene una versión activa con la cual comparar.";
+      return t("The connection has no active version to compare against.");
     case "sin_version_anterior":
-      return "No hay una versión anterior a la cual volver.";
+      return t("There's no previous version to go back to.");
     case "gate_abierto":
-      return "Las pruebas automáticas no están activas en tu negocio.";
+      return t("Automated tests aren't turned on for your business.");
     default:
-      return porDefecto ?? "No se pudo completar. Inténtalo de nuevo.";
+      return porDefecto ?? t("Couldn't complete it. Try again.");
   }
 }
 

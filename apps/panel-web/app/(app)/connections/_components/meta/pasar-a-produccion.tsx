@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { components } from "@/lib/api/schema";
 import { bloquean, pasoActual } from "@/lib/promocion";
 import { useAction } from "@/lib/use-action";
+import { localized, t } from "@/lib/i18n";
 
 type PromotionState = components["schemas"]["PromotionState"];
 type PromotionCheck = components["schemas"]["ReadinessItem"];
@@ -29,12 +30,12 @@ async function promocion(connectionId: string, payload: Record<string, unknown>)
   return { ok: res.ok, error: json.error, data: json };
 }
 
-const ESTADOS: Record<string, string> = {
-  connected: "conectada",
-  pending: "pendiente",
-  error: "con error",
-  disconnected: "desconectada",
-};
+const ESTADOS: Record<string, string> = localized(() => ({
+  connected: t("connected"),
+  pending: t("pending"),
+  error: t("with error"),
+  disconnected: t("disconnected"),
+}));
 
 /**
  * Guía de "Pasar a producción" (HU-CONN-06, un paso a la vez en CON-25): número real, registro,
@@ -62,7 +63,7 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
         phone_number_id: String(data.get("phone_number_id") ?? ""),
         access_token: String(data.get("access_token") ?? ""),
       });
-      return { ok: res.ok, error: res.error, success: "Número real guardado." };
+      return { ok: res.ok, error: res.error, success: t("Real number saved.") };
     });
   }
 
@@ -74,7 +75,7 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
         body: JSON.stringify({ action: "sync" }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: res.ok, error: json.error, success: "Plantillas sincronizadas." };
+      return { ok: res.ok, error: json.error, success: t("Templates synced.") };
     });
   }
 
@@ -90,8 +91,8 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
           ok: false,
           error:
             fallan > 0
-              ? `Todavía no: ${fallan} chequeo(s) con problemas. Revísalos abajo.`
-              : "Todavía no: hay chequeos obligatorios sin dato. Vuelve a verificar en unos segundos.",
+              ? t("Not yet: {fallan} check(s) with problems. Review them below.", { fallan })
+              : t("Not yet: some required checks have no data. Verify again in a few seconds."),
         };
       }
       if (terminar && prod) {
@@ -100,7 +101,7 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
       }
       return {
         ok: true,
-        success: terminar ? "La conexión quedó en producción." : "Chequeos actualizados.",
+        success: terminar ? t("The connection is now in production.") : t("Checks updated."),
       };
     });
   }
@@ -112,30 +113,29 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
   const pasoNumero = (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-body">
-        Agrega tu número real a una cuenta de WhatsApp Business en tu app de Meta (en modo Live) y pega aquí sus
-        identificadores. La conexión de prueba sigue funcionando hasta que termines.
+        {t("Add your real number to a WhatsApp Business account in your Meta app (in Live mode) and paste its identifiers here. The test connection keeps working until you finish.")}
       </p>
-      {pasos.real_number?.done && <p className="text-sm text-headline">Número actual: {pasos.real_number.detail}</p>}
+      {pasos.real_number?.done && <p className="text-sm text-headline">{t("Current number: {detail}", { detail: pasos.real_number.detail })}</p>}
       {!promovida && (
         <form className="flex flex-col gap-3" onSubmit={(e) => void onNumero(e)}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Cuenta de WhatsApp Business (WABA ID)" htmlFor="promo_waba">
+            <Field label={t("WhatsApp Business account (WABA ID)")} htmlFor="promo_waba">
               <Input id="promo_waba" name="waba_id" required disabled={bloqueada} inputMode="numeric" />
             </Field>
-            <Field label="Identificador del número (Phone number ID)" htmlFor="promo_phone">
+            <Field label={t("Number identifier (Phone number ID)")} htmlFor="promo_phone">
               <Input id="promo_phone" name="phone_number_id" required disabled={bloqueada} inputMode="numeric" />
             </Field>
           </div>
           <Field
-            label="Token de acceso permanente"
+            label={t("Permanent access token")}
             htmlFor="promo_token"
-            help="De un usuario del sistema con acceso a esa cuenta. Si lo dejas vacío, se usa el que ya está guardado."
+            help={t("From a system user with access to that account. If you leave it empty, the saved one is used.")}
           >
             <Textarea id="promo_token" name="access_token" rows={2} autoComplete="off" disabled={bloqueada} />
           </Field>
           <div>
             <Button type="submit" loading={pending} disabled={bloqueada} variant={pasos.real_number?.done ? "outline" : "accent"}>
-              {pasos.real_number?.done ? "Cambiar número" : "Guardar y seguir"}
+              {pasos.real_number?.done ? t("Change number") : t("Save and continue")}
             </Button>
           </div>
         </form>
@@ -144,7 +144,7 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
   );
 
   const pasoRegistro = !pasos.real_number?.done ? (
-    <p className="text-sm text-text-soft">Primero guarda el número real.</p>
+    <p className="text-sm text-text-soft">{t("First save the real number.")}</p>
   ) : pasos.number_registered?.done ? (
     <p className="text-sm text-body">{pasos.number_registered.detail}</p>
   ) : (
@@ -157,17 +157,16 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
   const pasoPlantillas = (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-body">
-        Necesitas al menos una plantilla aprobada por Meta para escribirle a un cliente después de 24 horas sin respuesta.
-        {pasos.templates?.detail ? ` Ahora: ${pasos.templates.detail}.` : ""}
+        {pasos.templates?.detail ? t("You need at least one Meta-approved template to write to a customer after 24 hours without a reply. Now: {detail}.", { detail: pasos.templates.detail }) : t("You need at least one Meta-approved template to write to a customer after 24 hours without a reply.")}
       </p>
       <div className="flex flex-wrap gap-2">
         {prod && (
           <Button asChild variant="outline">
-            <Link href={`/connections/meta/${prod}/templates`}>Ir a Plantillas</Link>
+            <Link href={`/connections/meta/${prod}/templates`}>{t("Go to Templates")}</Link>
           </Button>
         )}
         <Button variant="ghost" disabled={pending || !prod} onClick={() => void sincronizarPlantillas()}>
-          Traer de Meta
+          {t("Pull from Meta")}
         </Button>
       </div>
     </div>
@@ -176,17 +175,16 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
   const pasoVerificar = (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-body">
-        Revisamos la conexión con tu propia app de Meta. Si nada falla, la conexión de prueba se da de baja; sus
-        conversaciones de prueba no pasan a tu número real.
+        {t("We check the connection with your own Meta app. If nothing fails, the test connection is removed; its test conversations don't move to your real number.")}
       </p>
       {checks && checks.length > 0 && <ItemsChecklist items={checks} connectionId={prod ?? id} />}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" disabled={pending || bloqueada || !prod} onClick={() => void verificar(false)}>
-          Revisar
+          {t("Review")}
         </Button>
         {!promovida && (
           <Button variant="accent" disabled={pending || bloqueada || !prod} onClick={() => void verificar(true)}>
-            Pasar a producción
+            {t("Move to production")}
           </Button>
         )}
       </div>
@@ -194,31 +192,29 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
   );
 
   const pasosDeLaGuia: StepItem[] = [
-    { id: "real_number", title: "Número real", state: estadoDe("real_number", pasos.real_number?.done ?? false), stateLabel: "Listo", content: pasoNumero },
+    { id: "real_number", title: t("Real number"), state: estadoDe("real_number", pasos.real_number?.done ?? false), stateLabel: t("Done"), content: pasoNumero },
     {
       id: "number_registered",
-      title: "Registro con PIN",
+      title: t("Registration with PIN"),
       state: estadoDe("number_registered", pasos.number_registered?.done ?? false),
-      stateLabel: "Listo",
+      stateLabel: t("Done"),
       content: pasoRegistro,
     },
-    { id: "templates", title: "Plantillas aprobadas", state: estadoDe("templates", pasos.templates?.done ?? false), stateLabel: "Listo", content: pasoPlantillas },
-    { id: "verify", title: "Revisar y pasar a producción", state: estadoDe("verify", promovida), stateLabel: "Listo", content: pasoVerificar },
+    { id: "templates", title: t("Approved templates"), state: estadoDe("templates", pasos.templates?.done ?? false), stateLabel: t("Done"), content: pasoPlantillas },
+    { id: "verify", title: t("Check and move to production"), state: estadoDe("verify", promovida), stateLabel: t("Done"), content: pasoVerificar },
   ];
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-body">
-        {promovida ? "La conexión está en producción" : "La conexión está en prueba"} y{" "}
-        {ESTADOS[estado.status] ?? estado.status}.
-        {prod && prod !== id && ` La conexión del número real está ${ESTADOS[estado.production_status ?? ""] ?? "sin crear"}.`}
+        {promovida ? prod && prod !== id ? t("The connection is in production and {ESTADOS}. The real number's connection is {ESTADOS2}.", { ESTADOS: ESTADOS[estado.status] ?? estado.status, ESTADOS2: ESTADOS[estado.production_status ?? ""] ?? t("not created") }) : t("The connection is in production and {ESTADOS}.", { ESTADOS: ESTADOS[estado.status] ?? estado.status }) : prod && prod !== id ? t("The connection is in test and {ESTADOS}. The real number's connection is {ESTADOS2}.", { ESTADOS: ESTADOS[estado.status] ?? estado.status, ESTADOS2: ESTADOS[estado.production_status ?? ""] ?? t("not created") }) : t("The connection is in test and {ESTADOS}.", { ESTADOS: ESTADOS[estado.status] ?? estado.status })}
       </p>
       {estado.production_status_reason && prod !== id && <p className="text-sm text-body">{estado.production_status_reason}</p>}
 
       {promovida && (
         <div role="status" className="rounded-lg border border-status-success-border bg-status-success-bg p-4 text-sm">
-          <p className="font-medium text-headline">La conexión ya está en producción.</p>
-          <p className="text-body">Tus clientes ya pueden escribirle a tu número real.</p>
+          <p className="font-medium text-headline">{t("The connection is already in production.")}</p>
+          <p className="text-body">{t("Your customers can now write to your real number.")}</p>
         </div>
       )}
       {bloqueada && (
@@ -229,7 +225,7 @@ export function PasarAProduccion({ estado }: { estado: PromotionState }) {
 
       <Card>
         <CardContent className="pt-5">
-          <Stepper label="Pasos para pasar a producción" steps={pasosDeLaGuia} onSelect={setAbierto} />
+          <Stepper label={t("Steps to move to production")} steps={pasosDeLaGuia} onSelect={setAbierto} />
         </CardContent>
       </Card>
     </div>

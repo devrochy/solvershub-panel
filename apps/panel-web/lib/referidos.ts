@@ -1,6 +1,7 @@
 import type { StatusMap } from "@/components/domain/status-badge";
 import type { ReferidosPrograma, ReferidosReferido } from "@/lib/api/types";
 import { ZONA_POR_DEFECTO } from "@/lib/fechas";
+import { localeTag, localized, t } from "@/lib/i18n";
 
 /**
  * Programa de referidos del owner (SPEC-55, ADR-0214, HU-REF-11). Los textos hablan de «créditos de
@@ -10,22 +11,22 @@ import { ZONA_POR_DEFECTO } from "@/lib/fechas";
 export const ESTADOS_DE_REFERIDO = ["atribuido", "en_espera", "otorgado", "anulado", "rechazado"] as const;
 export type EstadoDeReferido = (typeof ESTADOS_DE_REFERIDO)[number];
 
-export const REFERIDO_STATUS: StatusMap = {
-  atribuido: { label: "Esperando su primer pago", variant: "neutral" },
-  en_espera: { label: "En espera", variant: "warning" },
-  otorgado: { label: "Créditos entregados", variant: "success" },
-  anulado: { label: "Anulado", variant: "neutral" },
-  rechazado: { label: "No aplicó", variant: "danger" },
-};
+export const REFERIDO_STATUS: StatusMap = localized(() => ({
+  atribuido: { label: t("Waiting for their first payment"), variant: "neutral" },
+  en_espera: { label: t("On hold"), variant: "warning" },
+  otorgado: { label: t("Credits delivered"), variant: "success" },
+  anulado: { label: t("Voided"), variant: "neutral" },
+  rechazado: { label: t("Didn't apply"), variant: "danger" },
+}));
 
 /** Etiquetas cortas del filtro (las del badge son más largas y no caben seis en una fila). */
-export const REFERIDO_FILTRO: Record<EstadoDeReferido, string> = {
-  atribuido: "Sin pagar",
-  en_espera: "En espera",
-  otorgado: "Entregados",
-  anulado: "Anulados",
-  rechazado: "No aplicaron",
-};
+export const REFERIDO_FILTRO: Record<EstadoDeReferido, string> = localized(() => ({
+  atribuido: t("Unpaid"),
+  en_espera: t("On hold"),
+  otorgado: t("Delivered||entregados"),
+  anulado: t("Voided||anulados"),
+  rechazado: t("Didn't apply||aplicaron"),
+}));
 
 export const LIMITE_DE_REFERIDOS = 10;
 
@@ -34,7 +35,7 @@ export function fechaCorta(valor: string | null | undefined, timeZone: string = 
   if (!valor) return "";
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return "";
-  return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone })
+  return new Intl.DateTimeFormat(localeTag(), { day: "numeric", month: "short", timeZone })
     .format(fecha)
     .replace(/\./g, "")
     .replace(" de ", " ");
@@ -42,8 +43,8 @@ export function fechaCorta(valor: string | null | undefined, timeZone: string = 
 
 /** La línea de fecha de un referido: «En espera · libera el 12 dic», «Entregado el 3 dic» o vacío. */
 export function fechaDelReferido(r: Pick<ReferidosReferido, "estado" | "libera_en" | "otorgado_en">, timeZone?: string): string {
-  if (r.estado === "en_espera" && r.libera_en) return `libera el ${fechaCorta(r.libera_en, timeZone)}`;
-  if (r.estado === "otorgado" && r.otorgado_en) return `entregado el ${fechaCorta(r.otorgado_en, timeZone)}`;
+  if (r.estado === "en_espera" && r.libera_en) return t("released on {fechaCorta}", { fechaCorta: fechaCorta(r.libera_en, timeZone) });
+  if (r.estado === "otorgado" && r.otorgado_en) return t("delivered on {fechaCorta}", { fechaCorta: fechaCorta(r.otorgado_en, timeZone) });
   return "";
 }
 
@@ -58,7 +59,7 @@ export function detalleDelReferido(r: ReferidosReferido, timeZone?: string): str
 
 /** Texto que se manda por WhatsApp; el enlace lo arma la API (`enlace`), no el panel. */
 export function textoParaCompartir(enlace: string): string {
-  return `Te recomiendo SolversHub: un asistente de IA por WhatsApp para tu negocio. Entra con mi enlace y recibe créditos de regalo: ${enlace}`;
+  return t("I recommend SolversHub: an AI assistant on WhatsApp for your business. Join with my link and get free credits: {enlace}", { enlace });
 }
 
 export function enlaceDeWhatsApp(enlace: string): string {
@@ -67,18 +68,18 @@ export function enlaceDeWhatsApp(enlace: string): string {
 
 /** «15 días» / «1 día»; sin dato, una frase que no promete un número. */
 export function esperaEnPalabras(dias: number | null | undefined): string {
-  if (!dias || dias < 1) return "unos días";
-  return dias === 1 ? "1 día" : `${dias} días`;
+  if (!dias || dias < 1) return t("a few days");
+  return dias === 1 ? t("1 day") : t("{dias} days", { dias });
 }
 
 export function reglasDelPrograma(programa: Pick<ReferidosPrograma, "espera_dias">): string[] {
   const espera = esperaEnPalabras(programa.espera_dias);
   return [
-    "Comparte tu código o tu enlace con otro negocio que pueda usar SolversHub.",
-    "Cuando ese negocio se da de alta y paga su primer plan, los dos reciben créditos de regalo.",
-    `Los créditos se entregan ${espera} después de ese primer pago, para confirmar que el pago quedó firme.`,
-    "Si el pago se revierte durante la espera, el referido se anula y no se entregan créditos.",
-    "Un negocio solo cuenta una vez y no puedes referirte a ti mismo.",
+    t("Share your code or link with another business that could use SolversHub."),
+    t("When that business signs up and pays for its first plan, you both get free credits."),
+    t("Credits are delivered {espera} after that first payment, to confirm the payment holds.", { espera }),
+    t("If the payment is reversed during the wait, the referral is voided and no credits are delivered."),
+    t("A business only counts once, and you can't refer yourself."),
   ];
 }
 

@@ -8,6 +8,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Textarea } from "@/components/ui/textarea";
 import { DECISIONES_DE_PAGO, decisionesDePago, efectoDeLaDecision, explicacionDelPago, type DecisionDePago, type PagoPorResolver } from "@/lib/pago-por-resolver";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Salidas de un pago que quedó por resolver (HU-TDA-06): llegó con el pedido cerrado o por otro monto, o el
@@ -34,7 +35,7 @@ export function ResolverPago({ pedido }: { pedido: PagoPorResolver & { id: strin
       });
       if (!res.ok) {
         const cuerpo = await res.json().catch(() => null);
-        setError(cuerpo?.error ?? "No pudimos guardar la decisión. Inténtalo de nuevo.");
+        setError(cuerpo?.error ?? t("We couldn't save the decision. Try again."));
         return;
       }
       toast.success(DECISIONES_DE_PAGO[accion].hecho);
@@ -42,7 +43,7 @@ export function ResolverPago({ pedido }: { pedido: PagoPorResolver & { id: strin
       setMotivo("");
       router.refresh();
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo de nuevo.");
+      setError(t("No connection to the server. Try again."));
     } finally {
       setEnviando(false);
     }
@@ -63,7 +64,7 @@ export function ResolverPago({ pedido }: { pedido: PagoPorResolver & { id: strin
         <div className="flex flex-col gap-2">
           <p className="text-sm text-text-soft">{efectoDeLaDecision(decision, pedido)}</p>
           <label htmlFor={idMotivo} className="text-sm font-medium text-headline">
-            Motivo
+            {t("Reason")}
           </label>
           <Textarea id={idMotivo} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} placeholder={DECISIONES_DE_PAGO[decision].ejemplo} />
           <div className="flex flex-wrap gap-2">
@@ -71,7 +72,7 @@ export function ResolverPago({ pedido }: { pedido: PagoPorResolver & { id: strin
               {DECISIONES_DE_PAGO[decision].label}
             </Button>
             <Button type="button" variant="ghost" className="min-h-11" disabled={enviando} onClick={() => setDecision(null)}>
-              Volver
+              {t("Back")}
             </Button>
           </div>
         </div>

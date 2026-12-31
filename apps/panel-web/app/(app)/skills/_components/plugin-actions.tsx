@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/lib/use-action";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Acciones de una habilidad en el negocio. Desde ADR-0206 (HU-AOS-91) no hay interruptor a
@@ -29,7 +30,7 @@ export function PluginActions({
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) return { ok: false, status: res.status, error: json.error };
-    return { ok: true, success: "Salud reiniciada. Si vuelve a fallar, revisa su configuración." };
+    return { ok: true, success: t("Health reset. If it fails again, check its settings.") };
   }
 
   if (enabled && !hasError) return null;
@@ -38,10 +39,7 @@ export function PluginActions({
     <div className="flex items-start gap-3">
       {!enabled && (
         <p className="text-sm text-body">
-          Se instala en el agente que la usa, por ejemplo al crear un agente desde una plantilla.{" "}
-          <Link className="text-link underline underline-offset-2" href="/agents">
-            Ir a Agentes
-          </Link>
+          {tr("It's installed in the agent that uses it, for example when you create an agent from a template. <0>Go to Agents</0>", {}, [(dentro) => <Link className="text-link underline underline-offset-2" href="/agents">{dentro}</Link>])}
         </p>
       )}
       {hasError && (
@@ -53,7 +51,7 @@ export function PluginActions({
           onClick={() => void run(reintentar)}
           disabled={pending}
         >
-          Reintentar
+          {t("Retry")}
         </Button>
       )}
     </div>

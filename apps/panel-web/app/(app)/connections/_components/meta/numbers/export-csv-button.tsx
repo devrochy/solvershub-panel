@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toCsv } from "@/lib/csv";
 import { calidadNumeroLabel, estadoNumeroMetaLabel, verificacionNumeroLabel } from "@/lib/labels";
+import { localizedList, t } from "@/lib/i18n";
 
 export type BusinessNumberRow = {
   waba_id: string;
@@ -21,19 +22,19 @@ export type BusinessNumberRow = {
   in_this_connection: boolean;
 };
 
-const COLUMNAS = [
-  { header: "Cuenta de WhatsApp", value: (n: BusinessNumberRow) => n.waba_name ?? "" },
+const COLUMNAS = localizedList(() => [
+  { header: t("WhatsApp account"), value: (n: BusinessNumberRow) => n.waba_name ?? "" },
   { header: "WABA ID", value: (n: BusinessNumberRow) => n.waba_id },
-  { header: "Número", value: (n: BusinessNumberRow) => n.display_phone_number ?? "" },
+  { header: t("Number"), value: (n: BusinessNumberRow) => n.display_phone_number ?? "" },
   { header: "Phone number ID", value: (n: BusinessNumberRow) => n.phone_number_id },
-  { header: "Nombre verificado", value: (n: BusinessNumberRow) => n.verified_name ?? "" },
-  { header: "Estado", value: (n: BusinessNumberRow) => estadoNumeroMetaLabel(n.status) },
-  { header: "Verificación", value: (n: BusinessNumberRow) => verificacionNumeroLabel(n.code_verification_status) },
-  { header: "Calidad", value: (n: BusinessNumberRow) => calidadNumeroLabel(n.quality_rating) },
-  { header: "Plataforma", value: (n: BusinessNumberRow) => n.platform_type ?? "" },
-  { header: "Cuenta de esta conexión", value: (n: BusinessNumberRow) => (n.is_connection_waba ? "Sí" : "No") },
-  { header: "En esta conexión", value: (n: BusinessNumberRow) => (n.in_this_connection ? "Sí" : "No") },
-];
+  { header: t("Verified name"), value: (n: BusinessNumberRow) => n.verified_name ?? "" },
+  { header: t("Status"), value: (n: BusinessNumberRow) => estadoNumeroMetaLabel(n.status) },
+  { header: t("Verification"), value: (n: BusinessNumberRow) => verificacionNumeroLabel(n.code_verification_status) },
+  { header: t("Quality"), value: (n: BusinessNumberRow) => calidadNumeroLabel(n.quality_rating) },
+  { header: t("Platform"), value: (n: BusinessNumberRow) => n.platform_type ?? "" },
+  { header: t("This connection's account"), value: (n: BusinessNumberRow) => (n.is_connection_waba ? t("Yes") : "No") },
+  { header: t("In this connection"), value: (n: BusinessNumberRow) => (n.in_this_connection ? t("Yes") : "No") },
+]);
 
 /** Descarga los números del portafolio como CSV (se arma en el navegador con los datos ya cargados). */
 export function ExportCsvButton({ rows }: { rows: BusinessNumberRow[] }) {
@@ -50,7 +51,7 @@ export function ExportCsvButton({ rows }: { rows: BusinessNumberRow[] }) {
   return (
     <Button variant="outline" onClick={onExport} disabled={rows.length === 0}>
       <Download className="h-4 w-4" aria-hidden />
-      Exportar CSV
+      {t("Export CSV")}
     </Button>
   );
 }

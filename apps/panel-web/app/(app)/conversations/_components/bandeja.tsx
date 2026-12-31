@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { ChatAbierto } from "./chat-abierto";
 import { ConversationFilters } from "./conversation-filters";
 import { ListaDeChats } from "./lista-de-chats";
+import { t } from "@/lib/i18n";
 
 /**
  * Bandeja estilo WhatsApp Web (HU-UX-15): la lista a la izquierda y el chat elegido
@@ -100,7 +101,7 @@ export function Bandeja({
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-lg border border-border-soft bg-surface shadow-elev-1 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <nav
-        aria-label="Lista de conversaciones"
+        aria-label={t("Conversation list")}
         className={cn(
           "flex min-h-0 min-w-0 flex-col border-border-soft lg:border-r",
           panelAbierto && "hidden lg:flex",
@@ -131,7 +132,7 @@ export function Bandeja({
         </div>
       </nav>
       <section
-        aria-label="Conversación"
+        aria-label={t("Conversation")}
         className={cn(
           "min-h-0 min-w-0",
           seleccion ? "flex flex-col" : panelAbierto ? "flex items-center justify-center" : "hidden lg:flex lg:items-center lg:justify-center",
@@ -152,13 +153,13 @@ export function Bandeja({
               <div className="flex flex-wrap justify-center gap-2">
                 {errorDeChat.mejorarPlan && (
                   <Button asChild variant="accent">
-                    <Link href={RUTA_MEJORAR_PLAN}>{TEXTO_MEJORAR_PLAN}</Link>
+                    <Link href={RUTA_MEJORAR_PLAN}>{TEXTO_MEJORAR_PLAN()}</Link>
                   </Button>
                 )}
                 <Button asChild variant="outline" className="lg:hidden">
                   <Link href={hrefVolver} scroll={false}>
                     <ArrowLeft aria-hidden className="h-4 w-4" />
-                    Volver a la bandeja
+                    {t("Back to the inbox")}
                   </Link>
                 </Button>
               </div>
@@ -169,9 +170,9 @@ export function Bandeja({
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-text-soft">
               <MessageSquare aria-hidden className="h-5 w-5" />
             </span>
-            <p className="font-display text-sh-block text-headline">Elige una conversación</p>
+            <p className="font-display text-sh-block text-headline">{t("Choose a conversation")}</p>
             <p className="max-w-sm text-sm text-text-soft">
-              Los mensajes nuevos llegan solos y el conteo desaparece al abrir el chat.
+              {t("New messages arrive on their own and the count clears when you open the chat.")}
             </p>
           </div>
         )}

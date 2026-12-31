@@ -14,6 +14,7 @@ import type { IdentitySettings } from "@/lib/api/types";
 import { enPalabras } from "@/lib/horario-del-agente";
 import { EMOJIS, LARGOS, MOTIVOS_DE_ESCALAR, TONOS, estadoDesdeIdentidad } from "@/lib/onboarding";
 import type { VozDeVistaPrevia } from "@/lib/vista-previa";
+import { localizedList, t } from "@/lib/i18n";
 
 /**
  * Los nueve pasos de Personalizar (SPEC-47, D-75; SPEC-49, HU-AOS-85). «Proveedor y modelo» ya no es
@@ -31,44 +32,44 @@ export type PasoId =
   | "probar"
   | "publicar";
 
-export const PASOS: { id: PasoId; titulo: string; corto?: string; descripcion: string; pregunta: string }[] = [
-  { id: "identidad", titulo: "Identidad", descripcion: "Nombre y para qué sirve.", pregunta: "¿Cómo se llama tu agente y para qué sirve?" },
-  { id: "voz", titulo: "Cómo habla", descripcion: "Su voz y lo que nunca dice.", pregunta: "¿Cómo quieres que hable {nombre}?" },
+export const PASOS: { id: PasoId; titulo: string; corto?: string; descripcion: string; pregunta: string }[] = localizedList(() => [
+  { id: "identidad", titulo: t("Identity"), descripcion: t("Name and what it's for."), pregunta: t("What's your agent's name and what is it for?") },
+  { id: "voz", titulo: t("How it talks"), descripcion: t("Its voice and what it never says."), pregunta: t("How do you want {nombre} to talk?") },
   {
     id: "reglas",
-    titulo: "Horario y reglas",
-    corto: "Horario",
-    descripcion: "Cuándo atiende tu equipo y cuándo pasa a una persona.",
-    pregunta: "¿Cuándo atiende tu equipo?",
+    titulo: t("Business hours and rules"),
+    corto: t("Business hours"),
+    descripcion: t("When your team is available and when it hands off to a person."),
+    pregunta: t("When is your team available?"),
   },
   {
     id: "habilidades",
-    titulo: "Habilidades",
-    descripcion: "Qué sabe hacer y qué acciones usa.",
-    pregunta: "¿Qué sabe hacer {nombre}?",
+    titulo: t("Skills"),
+    descripcion: t("What it can do and which actions it uses."),
+    pregunta: t("What can {nombre} do?"),
   },
   {
     id: "datos-cliente",
-    titulo: "Datos del cliente",
-    descripcion: "Qué le pide a cada cliente y qué tipos de pedido ofrece.",
-    pregunta: "¿Qué datos pide {nombre}?",
+    titulo: t("Customer details"),
+    descripcion: t("What it asks each customer for and which order types it offers."),
+    pregunta: t("What details does {nombre} ask for?"),
   },
-  { id: "flujo", titulo: "Flujo de atención", corto: "Flujo", descripcion: "Las etapas con las que atiende.", pregunta: "¿Con qué pasos atiende {nombre}?" },
+  { id: "flujo", titulo: t("Service flow"), corto: t("Flow"), descripcion: t("The stages it follows to serve customers."), pregunta: t("What steps does {nombre} follow?") },
   {
     id: "conocimiento",
-    titulo: "Conocimiento y datos",
-    corto: "Conocimiento",
-    descripcion: "Cuánto recuerda y si responde con tus documentos.",
-    pregunta: "¿Qué recuerda y qué conoce {nombre}?",
+    titulo: t("Knowledge and data"),
+    corto: t("Knowledge"),
+    descripcion: t("How much it remembers and whether it replies with your documents."),
+    pregunta: t("What does {nombre} remember and know?"),
   },
-  { id: "probar", titulo: "Pruébalo", descripcion: "Escríbele como un cliente.", pregunta: "Pruébalo antes de publicar" },
-  { id: "publicar", titulo: "Publicar", descripcion: "Dónde atiende y su nueva versión.", pregunta: "¿Dónde atiende {nombre}?" },
-];
+  { id: "probar", titulo: t("Try it"), descripcion: t("Write to it like a customer."), pregunta: t("Try it before publishing") },
+  { id: "publicar", titulo: t("Publish"), descripcion: t("Where it serves and its new version."), pregunta: t("Where does {nombre} serve?") },
+]);
 
 /** La pregunta del paso con el nombre del agente (sin nombre, «tu agente»). */
 export function preguntaDelPaso(id: PasoId, nombre: string): string {
   const paso = PASOS.find((p) => p.id === id) ?? PASOS[0];
-  return paso.pregunta.replace("{nombre}", nombre.trim() || "tu agente");
+  return paso.pregunta.replace("{nombre}", nombre.trim() || t("your agent"));
 }
 
 /** Ids de los pasos del editor anterior (`?paso=`), para que los enlaces viejos sigan abriendo algo. */
@@ -89,11 +90,11 @@ export function pasoDesdeParametro(valor: string | undefined): PasoId | undefine
 
 export const MIN_FRASES_POR_DEFECTO = 3;
 export const MAX_FRASES_PROPIAS = 50;
-export const ALCANCES_DE_MEMORIA = [
-  { id: "customer", label: "Lo que sabe del cliente" },
-  { id: "connection", label: "Lo que pasó en esta conexión" },
-  { id: "tenant", label: "Lo que sabe el negocio" },
-] as const;
+export const ALCANCES_DE_MEMORIA = localizedList(() => [
+  { id: "customer", label: t("What it knows about the customer") },
+  { id: "connection", label: t("What happened on this connection") },
+  { id: "tenant", label: t("What the business knows") },
+] as const);
 
 export type Contenido = Record<string, unknown>;
 
@@ -317,34 +318,34 @@ export function erroresDelPaso(
   },
 ): Errores {
   const errores: Errores = {};
-  if (paso === "identidad" && !estado.nombre.trim()) errores.name = "Ponle un nombre a tu agente.";
+  if (paso === "identidad" && !estado.nombre.trim()) errores.name = t("Give your agent a name.");
   if (paso === "habilidades") {
     const activos = catalogo.filter((p) => estado.superpoderes[p.id]?.activo);
-    if (activos.length === 0) errores.procedures = "Marca al menos un superpoder para este agente.";
+    if (activos.length === 0) errores.procedures = t("Check at least one superpower for this agent.");
     activos.forEach((poder, i) => {
       const total = frasesDistintas(poder, estado.superpoderes[poder.id]?.frases ?? []);
       if (total < opciones.minFrases) {
         errores[`procedures[${i}].overrides.examples`] =
-          `«${poder.title}» necesita al menos ${opciones.minFrases} frases distintas de clientes: agrega ${opciones.minFrases - total} más.`;
+          t("“{title}” needs at least {minFrases} different customer phrases: add {minFrases2} more.", { title: poder.title, minFrases: opciones.minFrases, minFrases2: opciones.minFrases - total });
       }
     });
   }
   // Un agente de Ventas sin ningún tipo de pedido no puede cerrar pedidos (el backend responde 422
   // `metodos_entrega_vacios`). Solo se mira si el paso conoce los métodos del agente.
   if (paso === "datos-cliente" && opciones.metodosDeEntrega && opciones.metodosDeEntrega.length === 0) {
-    errores["datos.metodos_entrega"] = "Deja al menos un tipo de pedido para que pueda cerrar pedidos.";
+    errores["datos.metodos_entrega"] = t("Keep at least one order type so it can close orders.");
   }
-  if (paso === "conocimiento" && estado.alcances.length === 0) errores["memory.readScopes"] = "Elige al menos qué puede recordar.";
+  if (paso === "conocimiento" && estado.alcances.length === 0) errores["memory.readScopes"] = t("Choose at least what it can remember.");
   if (paso === "flujo") {
     const ids = new Set<string>();
     estado.flujo.sections.forEach((seccion, i) => {
-      if (!seccion.label.trim()) errores[`flow.sections[${i}].label`] = "Ponle un nombre a la sección.";
-      if (ids.has(seccion.id)) errores[`flow.sections[${i}].id`] = "Esta sección está repetida.";
+      if (!seccion.label.trim()) errores[`flow.sections[${i}].label`] = t("Give the section a name.");
+      if (ids.has(seccion.id)) errores[`flow.sections[${i}].id`] = t("This section is repeated.");
       ids.add(seccion.id);
     });
   }
   if (paso === "publicar" && (opciones.conexiones ?? []).length === 0) {
-    errores.connection_ids = "Elige al menos una conexión donde instalar el agente.";
+    errores.connection_ids = t("Choose at least one connection to install the agent on.");
   }
   return errores;
 }
@@ -418,11 +419,11 @@ export function textoDeConexionPublicada(c: {
   release_created: boolean | null;
   error: string | null;
 }): string {
-  if (c.error) return `No se pudo preparar (${c.error}). Vuelve a publicar para reintentar.`;
-  const instalado = c.instance === "created" ? "Agente instalado" : "El agente ya estaba instalado";
+  if (c.error) return t("Couldn't prepare it ({error}). Publish again to retry.", { error: c.error });
+  const instalado = c.instance === "created" ? t("Agent installed") : t("The agent was already installed");
   const version = c.release_created
-    ? `la conexión tiene lista su configuración n.º ${c.release_number}, sin activar`
-    : `la configuración n.º ${c.release_number} de la conexión ya estaba lista`;
+    ? t("the connection has its configuration no. {release_number} ready, not activated", { release_number: c.release_number })
+    : t("the connection's configuration no. {release_number} was already ready", { release_number: c.release_number });
   return `${instalado}; ${version}.`;
 }
 
@@ -450,7 +451,7 @@ export function negocioDesdeIdentidad(nombre: string, identidad: IdentitySetting
   return {
     nombre,
     voz,
-    resumenDeVoz: `${tono} · calidez ${e.calidez} · emojis: ${emojis} · respuestas ${largo}.`,
+    resumenDeVoz: t("{tono} · warmth {calidez} · emojis: {emojis} · {largo} replies.", { tono, calidez: e.calidez, emojis, largo }),
     // Lo guardado, no el horario sugerido del asistente: sin franjas, el negocio no tiene horario.
     horario: enPalabras({ ranges: identidad.business_ranges }),
     motivos: MOTIVOS_DE_ESCALAR.filter((m) => e.motivos.includes(m.id)).map((m) => m.titulo),

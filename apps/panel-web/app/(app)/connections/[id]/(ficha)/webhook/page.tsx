@@ -11,16 +11,17 @@ import { apiFetch } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
 import type { ConnectionsResponse } from "@/lib/api/types";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
+import { localized, t } from "@/lib/i18n";
 
 export const metadata = { title: "Webhook" };
 
 type Subscription = components["schemas"]["SubscriptionItem"];
 
-const ORIGENES: Record<string, string> = {
-  byok: "Tu propia app de Meta",
-  embedded_signup: "Conectada con Facebook",
-  manual: "Datos cargados a mano",
-};
+const ORIGENES: Record<string, string> = localized(() => ({
+  byok: t("Your own Meta app"),
+  embedded_signup: t("Connected with Facebook"),
+  manual: t("Details entered by hand"),
+}));
 
 /**
  * Webhook de la cuenta de Meta (CON-17): por dónde Meta le avisa a SolversHub de cada mensaje.
@@ -41,22 +42,22 @@ export default async function WebhookPage({ params }: { params: Promise<{ id: st
   return (
     <SeccionFicha
       titulo="Webhook"
-      descripcion="La dirección por la que Meta le avisa a SolversHub de cada mensaje que llega a esta cuenta."
+      descripcion={t("The address Meta uses to notify SolversHub of each message that arrives at this account.")}
       acciones={
         <Button asChild variant="ghost">
-          <Link href={`/connections/${id}/webhook/credentials`}>Datos de la cuenta</Link>
+          <Link href={`/connections/${id}/webhook/credentials`}>{t("Account details")}</Link>
         </Button>
       }
     >
       {webhookUrl && (
         <Card>
           <CardHeader>
-            <CardTitle as="h3">Dirección del webhook</CardTitle>
+            <CardTitle as="h3">{t("Webhook address")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <code className="block break-all rounded-md bg-bg-deep px-3 py-2 font-mono text-xs text-body">{webhookUrl}</code>
             <div>
-              <BotonCopiar texto={webhookUrl} etiqueta="Copiar dirección" />
+              <BotonCopiar texto={webhookUrl} etiqueta={t("Copy address")} />
             </div>
           </CardContent>
         </Card>
@@ -64,35 +65,35 @@ export default async function WebhookPage({ params }: { params: Promise<{ id: st
 
       <Card>
         <CardHeader>
-          <CardTitle as="h3">Registro en Meta</CardTitle>
+          <CardTitle as="h3">{t("Registration in Meta")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {!webhooksRes.ok ? (
-            <ErrorDeCarga titulo="No se pudo leer el registro del webhook" detalle={webhooksRes.error} />
+            <ErrorDeCarga titulo={t("Couldn't read the webhook registration")} detalle={webhooksRes.error} />
           ) : !suscripcion ? (
-            <p className="text-sm text-text-soft">Esta cuenta todavía no tiene el webhook registrado en Meta.</p>
+            <p className="text-sm text-text-soft">{t("This account doesn't have the webhook registered in Meta yet.")}</p>
           ) : (
             <>
               <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
-                <dt className="text-text-soft">Estado</dt>
+                <dt className="text-text-soft">{t("Status")}</dt>
                 <dd>
                   {suscripcion.active === null ? (
-                    <Badge variant="neutral">Sin datos</Badge>
+                    <Badge variant="neutral">{t("No data||datos")}</Badge>
                   ) : (
-                    <Badge variant={suscripcion.active ? "success" : "danger"}>{suscripcion.active ? "Recibe mensajes" : "No recibe mensajes"}</Badge>
+                    <Badge variant={suscripcion.active ? "success" : "danger"}>{suscripcion.active ? t("Receives messages") : t("Doesn't receive messages")}</Badge>
                   )}
                 </dd>
-                <dt className="text-text-soft">App de Meta</dt>
+                <dt className="text-text-soft">{t("Meta app")}</dt>
                 <dd className="text-body">
-                  {suscripcion.uses_platform_app ? "La de SolversHub" : (ORIGENES[suscripcion.origin] ?? suscripcion.origin)}
+                  {suscripcion.uses_platform_app ? t("SolversHub's") : (ORIGENES[suscripcion.origin] ?? suscripcion.origin)}
                 </dd>
-                <dt className="text-text-soft">Dirección registrada</dt>
+                <dt className="text-text-soft">{t("Registered address")}</dt>
                 <dd className="break-all font-mono text-xs text-body">{suscripcion.callback_url ?? "—"}</dd>
-                <dt className="text-text-soft">Avisos que recibe</dt>
+                <dt className="text-text-soft">{t("Notifications it receives")}</dt>
                 <dd className="text-body">{suscripcion.fields.length > 0 ? suscripcion.fields.join(", ") : "—"}</dd>
                 {suscripcion.last_error && (
                   <>
-                    <dt className="text-text-soft">Último error</dt>
+                    <dt className="text-text-soft">{t("Last error")}</dt>
                     <dd className="break-all text-status-danger-fg">{suscripcion.last_error}</dd>
                   </>
                 )}

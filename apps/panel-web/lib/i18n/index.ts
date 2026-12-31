@@ -126,3 +126,11 @@ export const localized = <T extends object>(crear: () => T): T => perezoso(crear
 
 /** Lo mismo para listas (`Array.isArray` sigue siendo cierto). */
 export const localizedList = <T extends readonly unknown[]>(crear: () => T): T => perezoso(crear, []);
+
+/** «a, b y c» / “a, b, and c” en el idioma de la petición. */
+export function joinList(partes: readonly string[]): string {
+  if (partes.length <= 1) return partes.join("");
+  const ultima = partes[partes.length - 1];
+  if (locale() === "es") return `${partes.slice(0, -1).join(", ")} y ${ultima}`;
+  return `${partes.slice(0, -1).join(", ")}${partes.length > 2 ? "," : ""} and ${ultima}`;
+}

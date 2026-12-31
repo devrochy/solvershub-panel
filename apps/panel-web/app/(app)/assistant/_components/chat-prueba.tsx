@@ -19,6 +19,7 @@ import { textoDelTurno as texto, useChatDePrueba, type TurnoDePrueba as Turno } 
 
 import { MensajeConBotones } from "./mensaje-con-botones";
 import { ProbarPlantilla } from "./probar-plantilla";
+import { t as i18nT } from "@/lib/i18n";
 
 /** Mensajes de `/options` y `/tap` → turnos del chat (los que traen botones se pintan tocables). */
 function turnosDe(mensajes: PlaygroundMensaje[]): Turno[] {
@@ -94,11 +95,11 @@ export function ChatPrueba({
       return;
     }
     setTurnos((previos) => [...previos, ...turnosDe(res.data.mensajes)]);
-    if (res.data.ya_enviado) setAviso({ tono: "info", texto: "Esa plantilla ya estaba en el chat." });
+    if (res.data.ya_enviado) setAviso({ tono: "info", texto: i18nT("That template was already in the chat.") });
     else if (res.data.via === "texto") {
       setAviso({
         tono: "warning",
-        texto: `«${nombre}» salió como texto con las opciones numeradas, sin botones: no cabe en un mensaje interactivo. Revisa los topes en el editor.`,
+        texto: i18nT("“{nombre}” went out as text with numbered options, without buttons: it doesn't fit in an interactive message. Check the limits in the editor.", { nombre }),
       });
     }
   }
@@ -140,8 +141,7 @@ export function ChatPrueba({
         <CardContent className="flex max-h-[60vh] min-h-72 flex-col gap-3 overflow-y-auto pt-5">
           {turnos.length === 0 ? (
             <p className="text-sm text-text-soft">
-              Escribe un mensaje como lo haría un cliente. Te responde igual que en WhatsApp, pero no se
-              envía nada por ningún canal.
+              {i18nT("Type a message as a customer would. It replies just like on WhatsApp, but nothing is sent through any channel.")}
             </p>
           ) : (
             turnos.map((t, i) => (
@@ -167,7 +167,7 @@ export function ChatPrueba({
                     {texto(t)}
                     {t.simulado && (
                       <span className="mt-2 block text-sh-caption text-text-soft" role="status">
-                        Acción simulada: no se creó ni modificó data real.
+                        {i18nT("Simulated action: no real data was created or changed.")}
                       </span>
                     )}
                   </div>
@@ -190,7 +190,7 @@ export function ChatPrueba({
 
       <div className="flex flex-col gap-3">
         {sugerencias && sugerencias.length > 0 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Frases para probar">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={i18nT("Phrases to try")}>
             {sugerencias.map((frase) => (
               <button
                 key={frase}
@@ -205,7 +205,7 @@ export function ChatPrueba({
           </div>
         )}
         <Textarea
-          aria-label="Mensaje de prueba"
+          aria-label={i18nT("Test message")}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -213,18 +213,18 @@ export function ChatPrueba({
               void enviar();
             }
           }}
-          placeholder="Escribe como si fueras el cliente… (Enter envía, Shift+Enter salto de línea)"
+          placeholder={i18nT("Type as if you were the customer… (Enter sends, Shift+Enter adds a line break)")}
           rows={3}
           value={texto_}
         />
         <div className="flex flex-wrap items-center gap-3">
           <Button disabled={status.loading} onClick={() => void enviar()} variant="accent">
-            {status.loading ? "Procesando…" : "Enviar"}
+            {status.loading ? i18nT("Processing…") : i18nT("Send")}
           </Button>
           <Button disabled={status.loading} onClick={() => void reiniciar()} variant="outline">
-            Reiniciar prueba
+            {i18nT("Restart test")}
           </Button>
-          <span className="text-sh-caption text-text-soft">No se envía nada a tus clientes.</span>
+          <span className="text-sh-caption text-text-soft">{i18nT("Nothing is sent to your customers.")}</span>
           <FormFeedback error={status.error} />
         </div>
       </div>

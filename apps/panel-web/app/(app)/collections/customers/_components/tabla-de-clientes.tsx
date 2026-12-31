@@ -4,6 +4,7 @@ import { type Column } from "@/components/ui/data-table";
 import { RIESGO_STATUS, etiquetaDeRiesgo } from "@/lib/cobranza/presentacion";
 import { formatCop } from "@/lib/format";
 import { ClientRowActions, type CarteraOpcion, type Cliente } from "./client-dialog";
+import { t } from "@/lib/i18n";
 
 function nombreDe(cliente: Cliente): string {
   return `${cliente.nombre} ${cliente.apellido}`.trim();
@@ -30,7 +31,7 @@ export function TablaDeClientes({
   const columns: Column<Cliente>[] = [
     {
       key: "cliente",
-      header: "Cliente",
+      header: t("Customer"),
       cell: (c) => (
         <div className="flex flex-col">
           <span className="font-medium text-headline">{nombreDe(c)}</span>
@@ -39,12 +40,12 @@ export function TablaDeClientes({
       ),
     },
     ...(conCartera
-      ? ([{ key: "cartera", header: "Cartera", cell: (c) => <span className="text-body">{c.cartera}</span> }] satisfies Column<Cliente>[])
+      ? ([{ key: "cartera", header: t("Portfolio"), cell: (c) => <span className="text-body">{c.cartera}</span> }] satisfies Column<Cliente>[])
       : []),
-    { key: "telefono", header: "Teléfono", cell: (c) => <span className="whitespace-nowrap tabular-nums text-body">{c.telefono || "—"}</span> },
+    { key: "telefono", header: t("Phone"), cell: (c) => <span className="whitespace-nowrap tabular-nums text-body">{c.telefono || "—"}</span> },
     {
       key: "documento",
-      header: "Documento",
+      header: t("Document"),
       className: "max-xl:hidden",
       cell: (c) => (
         <span className="whitespace-nowrap text-body">
@@ -54,14 +55,14 @@ export function TablaDeClientes({
     },
     {
       key: "tope",
-      header: "Tope de deuda",
+      header: t("Debt limit"),
       align: "right",
       cell: (c) => (c.tope_maximo_deuda > 0 ? formatCop(c.tope_maximo_deuda) : "—"),
     },
-    { key: "riesgo", header: "Riesgo", cell: (c) => <StatusBadge value={c.color_riesgo} map={RIESGO_STATUS} /> },
+    { key: "riesgo", header: t("Risk"), cell: (c) => <StatusBadge value={c.color_riesgo} map={RIESGO_STATUS} /> },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       className: "w-10",
       cell: (c) => (
@@ -74,12 +75,12 @@ export function TablaDeClientes({
 
   return (
     <TablaResponsiva
-      etiqueta="Clientes"
+      etiqueta={t("Customers")}
       columns={columns}
       rows={clientes}
       getRowKey={(c) => c.id}
       getRowHref={hrefDe}
-      getRowLabel={(c) => `Abrir la ficha de ${nombreDe(c)}`}
+      getRowLabel={(c) => t("Open {nombreDe}'s profile", { nombreDe: nombreDe(c) })}
       emptyTitle={emptyTitle}
       emptyDescription={emptyDescription}
       filaCelular={(c) => ({

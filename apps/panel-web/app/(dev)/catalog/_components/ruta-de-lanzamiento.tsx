@@ -23,6 +23,7 @@ import {
   type EstacionDeLaRuta,
 } from "@/lib/ruta-de-lanzamiento";
 import type { CargadoDeVistaPrevia } from "@/lib/vista-previa";
+import { localizedList, t as texto } from "@/lib/i18n";
 
 /*
  * Demostraciones del kit «Ruta de lanzamiento» (HU-UX-24, SPEC-49) para `/catalogo`. Cada una guarda
@@ -33,13 +34,13 @@ import type { CargadoDeVistaPrevia } from "@/lib/vista-previa";
 const NEGOCIO = "Panadería La Espiga";
 
 /** Lo cargado de ejemplo en «Datos para probar»: el detalle (precio) es el que puso el dueño. */
-const CARGADOS: CargadoDeVistaPrevia[] = [
-  { tipo: "producto", nombre: "Torta de zanahoria", detalle: "$ 45.000 · Porción para 8" },
-  { tipo: "producto", nombre: "Pan de masa madre", detalle: "$ 18.000" },
-  { tipo: "tipo", nombre: "Degustación de tortas", detalle: "45 min" },
-  { tipo: "cliente", nombre: "Andrés Rojas", detalle: "Saldo $ 350.000" },
-  { tipo: "plan", nombre: "Trimestral", detalle: "$ 330.000" },
-];
+const CARGADOS: CargadoDeVistaPrevia[] = localizedList(() => [
+  { tipo: "producto", nombre: texto("Carrot cake"), detalle: texto("$45,000 · Serves 8") },
+  { tipo: "producto", nombre: texto("Sourdough bread"), detalle: "$ 18.000" },
+  { tipo: "tipo", nombre: texto("Cake tasting"), detalle: "45 min" },
+  { tipo: "cliente", nombre: "Andrés Rojas", detalle: texto("Balance $350,000") },
+  { tipo: "plan", nombre: texto("Quarterly"), detalle: "$ 330.000" },
+]);
 
 /** Ruta de estaciones: Nuevo agente en «Datos del cliente», con las dos primeras hechas. */
 export function DemoRutaDeEstaciones() {
@@ -48,7 +49,7 @@ export function DemoRutaDeEstaciones() {
     <div className="flex flex-col gap-6">
       <BarraDePasos
         forma="estaciones"
-        etiqueta="Ruta de Nuevo agente"
+        etiqueta={texto("New agent path")}
         modo="en-orden"
         pasos={ESTACIONES_DE_NUEVO_AGENTE}
         actual={actual}
@@ -56,7 +57,7 @@ export function DemoRutaDeEstaciones() {
       />
       <BarraDePasos
         forma="estaciones"
-        etiqueta="Ruta de la bienvenida"
+        etiqueta={texto("Welcome path")}
         modo="en-orden"
         pasos={ESTACIONES_DE_LA_BIENVENIDA}
         actual="negocio"
@@ -76,26 +77,26 @@ export function DemoOpcionesRecomendadas() {
   return (
     <div className="flex flex-col gap-5">
       <BarraRecomendado cambios={cambios.length} onUsar={() => setValores({ ...RECOMENDADO })} />
-      <GrupoDeOpciones titulo="¿Qué quieres que haga tu agente?" unica className="grid gap-3 sm:grid-cols-2">
+      <GrupoDeOpciones titulo={texto("What do you want your agent to do?")} unica className="grid gap-3 sm:grid-cols-2">
         <TarjetaElegible
           nombre={`${id}-tipo`}
           valor="agenda"
           elegida={valores.tipo === "agenda"}
           onElegir={elegir("tipo")}
-          titulo="Agenda"
-          ayuda="Agenda citas y entregas"
+          titulo={texto("Scheduling")}
+          ayuda={texto("Books appointments and deliveries")}
           icono={<CalendarCheck className="h-5 w-5" />}
           baldosa
-          etiqueta="Recomendado"
-          razon="Laura ya vende; Tomás agenda."
+          etiqueta={texto("Recommended")}
+          razon={texto("Laura already sells; Tomás books.")}
         />
         <TarjetaElegible
           nombre={`${id}-tipo`}
           valor="cobranza"
           elegida={valores.tipo === "cobranza"}
           onElegir={elegir("tipo")}
-          titulo="Cobranza"
-          ayuda="Recuerda pagos pendientes"
+          titulo={texto("Collections")}
+          ayuda={texto("Reminds about pending payments")}
           icono={<HandCoins className="h-5 w-5" />}
           baldosa
         />
@@ -104,34 +105,34 @@ export function DemoOpcionesRecomendadas() {
           valor="suscripciones"
           elegida={false}
           onElegir={elegir("tipo")}
-          titulo="Suscripciones"
+          titulo={texto("Subscriptions")}
           icono={<Repeat className="h-5 w-5" />}
           baldosa
           deshabilitada
-          nota="No está en tu servicio por ahora."
+          nota={texto("It's not part of your service for now.")}
         />
         <TarjetaElegible
           nombre={`${id}-tipo`}
           valor="ventas"
           elegida={false}
           onElegir={elegir("tipo")}
-          titulo="Ventas"
+          titulo={texto("Sales")}
           icono={<ShoppingBag className="h-5 w-5" />}
           baldosa
           deshabilitada
-          nota="Ya tienes un agente «Ventas»: edítalo en vez de crear otro."
+          nota={texto("You already have a “Sales” agent: edit it instead of creating another.")}
           accion={
             <a href="#ruta-opciones" className="font-medium text-link underline underline-offset-2">
-              Editar a Laura
+              {texto("Edit Laura")}
             </a>
           }
         />
       </GrupoDeOpciones>
       <div className="grid gap-5 sm:grid-cols-2">
-        <GrupoDeOpciones titulo="¿Qué va a agendar?" unica className="flex-col">
+        <GrupoDeOpciones titulo={texto("What will it book?")} unica className="flex-col">
           {[
-            { v: "degustaciones", t: "Degustaciones", a: "Prueban sabores aquí", i: <Clock className="h-5 w-5" /> },
-            { v: "las-dos", t: "Las dos", a: "Degustación y entrega", i: <Layers className="h-5 w-5" /> },
+            { v: "degustaciones", t: texto("Tastings"), a: texto("They taste flavors here"), i: <Clock className="h-5 w-5" /> },
+            { v: "las-dos", t: texto("Both"), a: texto("Tasting and delivery"), i: <Layers className="h-5 w-5" /> },
           ].map((o) => (
             <TarjetaElegible
               key={o.v}
@@ -143,12 +144,12 @@ export function DemoOpcionesRecomendadas() {
               ayuda={o.a}
               icono={o.i}
               baldosa
-              etiqueta={o.v === RECOMENDADO.guion ? "Recomendado" : undefined}
+              etiqueta={o.v === RECOMENDADO.guion ? texto("Recommended") : undefined}
               className="w-full"
             />
           ))}
         </GrupoDeOpciones>
-        <GrupoDeOpciones titulo="¿Cuánto dura cada cita?" unica className="flex-col">
+        <GrupoDeOpciones titulo={texto("How long is each appointment?")} unica className="flex-col">
           {["30", "45", "60"].map((m) => (
             <TarjetaElegible
               key={m}
@@ -156,10 +157,10 @@ export function DemoOpcionesRecomendadas() {
               valor={m}
               elegida={valores.duracion === m}
               onElegir={elegir("duracion")}
-              titulo={`${m} minutos`}
+              titulo={texto("{m} minutes", { m })}
               icono={<Timer className="h-5 w-5" />}
               baldosa
-              etiqueta={m === RECOMENDADO.duracion ? "Recomendado" : undefined}
+              etiqueta={m === RECOMENDADO.duracion ? texto("Recommended") : undefined}
               className="w-full"
             />
           ))}
@@ -175,12 +176,12 @@ export function DemoNombreSugerido() {
   return <NombreSugerido valor={nombre} onCambiar={setNombre} ideas={ideasDeNombre(NOMBRE_SUGERIDO_DE_LA_BIENVENIDA, "ventas")} />;
 }
 
-const TIPOS: { valor: TipoDeNegocio; texto: string }[] = [
-  { valor: "ventas", texto: "Ventas" },
-  { valor: "agenda", texto: "Agenda y encargos" },
-  { valor: "cobranza", texto: "Cobranza" },
-  { valor: "suscripciones", texto: "Suscripciones" },
-];
+const TIPOS: { valor: TipoDeNegocio; texto: string }[] = localizedList(() => [
+  { valor: "ventas", texto: texto("Sales") },
+  { valor: "agenda", texto: texto("Scheduling and custom orders") },
+  { valor: "cobranza", texto: texto("Collections") },
+  { valor: "suscripciones", texto: texto("Subscriptions") },
+]);
 
 /** Chat simulado por estación y tipo: sin modelo ni red. Desde la estación 4 usa lo cargado. */
 export function DemoChatSimulado() {
@@ -191,7 +192,7 @@ export function DemoChatSimulado() {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Tipo de agente" htmlFor={`${id}-tipo`}>
+        <Field label={texto("Agent type")} htmlFor={`${id}-tipo`}>
           <Select id={`${id}-tipo`} value={tipo} onChange={(e) => setTipo(e.target.value as TipoDeNegocio)}>
             {TIPOS.map((t) => (
               <option key={t.valor} value={t.valor}>
@@ -200,7 +201,7 @@ export function DemoChatSimulado() {
             ))}
           </Select>
         </Field>
-        <Field label="Estación" htmlFor={`${id}-estacion`}>
+        <Field label={texto("Stop||estacion")} htmlFor={`${id}-estacion`}>
           <Select id={`${id}-estacion`} value={estacion} onChange={(e) => setEstacion(e.target.value as EstacionDeLaRuta)}>
             {ESTACIONES_DE_LA_BIENVENIDA.map((e, i) => (
               <option key={e.id} value={e.id}>
@@ -236,19 +237,19 @@ export function DemoRecorridoEnRuta() {
       actual={actual}
       modo="en-orden"
       onIr={setActual}
-      etiquetaDePasos="Ruta de ejemplo"
-      pregunta="¿Cómo se llama tu agente?"
-      bajada="Tomás agenda las degustaciones y la entrega de tus encargos."
+      etiquetaDePasos={texto("Sample path")}
+      pregunta={texto("What's your agent's name?")}
+      bajada={texto("Tomás books the tastings and the delivery of your custom orders.")}
       queSigue={siguiente ? `Sigue: ${siguiente.titulo}.` : undefined}
-      atras={{ texto: "Atrás", onClick: () => setActual(ESTACIONES_DE_NUEVO_AGENTE[Math.max(0, indice - 1)].id), deshabilitado: indice === 0 }}
+      atras={{ texto: texto("Back||atras"), onClick: () => setActual(ESTACIONES_DE_NUEVO_AGENTE[Math.max(0, indice - 1)].id), deshabilitado: indice === 0 }}
       principal={{
-        texto: siguiente ? `Guardar y seguir: ${siguiente.titulo}` : "Publicar a Tomás",
+        texto: siguiente ? texto("Save and continue: {titulo}", { titulo: siguiente.titulo }) : texto("Publish Tomás"),
         onClick: () => siguiente && setActual(siguiente.id),
       }}
-      estado="Falta 1 pregunta"
+      estado={texto("1 question left")}
       celular={<CelularDeVistaPrevia tipo="agenda" estacion="tipo" agente={nombre} negocio={NEGOCIO} />}
     >
-      <NombreSugerido valor={nombre} onCambiar={setNombre} ideas={ideasDeNombre(nombreSugeridoDelTipo("agenda"), "agenda", 3)} etiqueta="Nombre del agente" />
+      <NombreSugerido valor={nombre} onCambiar={setNombre} ideas={ideasDeNombre(nombreSugeridoDelTipo("agenda"), "agenda", 3)} etiqueta={texto("Agent name")} />
     </RecorridoDelAgente>
   );
 }

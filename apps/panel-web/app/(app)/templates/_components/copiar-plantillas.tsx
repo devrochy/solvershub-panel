@@ -21,6 +21,7 @@ import {
   type ResultadoDeCopia,
   type ResumenDeCopia,
 } from "@/lib/plantillas-negocio";
+import { t } from "@/lib/i18n";
 
 async function postear<T>(ruta: string, cuerpo: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try {
@@ -30,10 +31,10 @@ async function postear<T>(ruta: string, cuerpo: unknown): Promise<{ ok: true; da
       body: JSON.stringify(cuerpo),
     });
     const json = (await res.json().catch(() => ({}))) as T & { error?: unknown };
-    if (!res.ok) return { ok: false, error: typeof json.error === "string" ? json.error : "No se pudo copiar." };
+    if (!res.ok) return { ok: false, error: typeof json.error === "string" ? json.error : t("Couldn't copy.") };
     return { ok: true, data: json };
   } catch {
-    return { ok: false, error: "No se pudo conectar. Intenta de nuevo." };
+    return { ok: false, error: t("Couldn't connect. Try again.") };
   }
 }
 
@@ -43,7 +44,7 @@ function etiqueta(c: ConexionDePlantillas): string {
 
 function ListaDeResultados({ resultados, conexiones }: { resultados: ResultadoDeCopia[]; conexiones: readonly ConexionDePlantillas[] }) {
   if (resultados.length === 0) return null;
-  const nombre = (clave: string) => conexiones.find((c) => c.clave === clave)?.etiqueta ?? "Conexión";
+  const nombre = (clave: string) => conexiones.find((c) => c.clave === clave)?.etiqueta ?? t("Connection");
   return (
     <ul role="status" className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 p-3 text-sm">
       {resultados.map((r) => (
@@ -97,7 +98,7 @@ export function CopiarPlantilla({
     }
     setResultados(res.data);
     const creadas = res.data.filter((r) => r.resultado === "creada").length;
-    if (creadas > 0) toast.success(creadas === 1 ? "Plantilla copiada y enviada a aprobación." : `${creadas} copias enviadas a aprobación.`);
+    if (creadas > 0) toast.success(creadas === 1 ? t("Template copied and sent for approval.") : t("{creadas} copies sent for approval.", { creadas }));
     router.refresh();
   }
 
@@ -110,17 +111,17 @@ export function CopiarPlantilla({
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Copiar ${nombre} a otras conexiones`}>
-          <Copy className="h-4 w-4" aria-hidden /> Copiar
+        <Button variant="ghost" size="sm" aria-label={t("Copy {nombre} to other connections", { nombre })}>
+          <Copy className="h-4 w-4" aria-hidden /> {t("Copy")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title={`Copiar «${nombre}» a otras conexiones`}
-        description="Se crea con el mismo nombre, idioma, texto, variables y categoría, y se envía a aprobación de WhatsApp en cada conexión."
+        title={t("Copy “{nombre}” to other connections", { nombre })}
+        description={t("It's created with the same name, language, text, variables and category, and sent for WhatsApp approval on each connection.")}
       >
         <div className="flex flex-col gap-4">
           {origenes.length > 1 && (
-            <Field label="Copiar desde" htmlFor="copiar-origen">
+            <Field label={t("Copy from")} htmlFor="copiar-origen">
               <Select id="copiar-origen" value={desde.clave} onChange={(e) => setOrigen(e.target.value)}>
                 {origenes.map((c) => (
                   <option key={c.clave} value={c.clave}>
@@ -131,7 +132,7 @@ export function CopiarPlantilla({
             </Field>
           )}
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium text-headline">Copiar a</legend>
+            <legend className="mb-1 text-sm font-medium text-headline">{t("Copy to")}</legend>
             {destinos.map((d) => (
               <Checkbox
                 key={d.clave}
@@ -145,10 +146,10 @@ export function CopiarPlantilla({
           <ListaDeResultados resultados={resultados} conexiones={conexiones} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-              Cerrar
+              {t("Close")}
             </Button>
             <Button type="button" variant="accent" loading={pendiente} disabled={marcados.length === 0} onClick={() => void copiar()}>
-              Copiar
+              {t("Copy")}
             </Button>
           </div>
         </div>
@@ -211,17 +212,17 @@ export function CopiarTodas({
     >
       <DialogTrigger asChild>
         <Button variant="outline">
-          <CopyPlus className="h-4 w-4" aria-hidden /> Copiar todas a…
+          <CopyPlus className="h-4 w-4" aria-hidden /> {t("Copy all to…")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Copiar todas las plantillas a otra conexión"
-        description="Se copian las plantillas aprobadas que le falten. Las que ya están no se tocan, aunque tengan otro texto."
+        title={t("Copy all templates to another connection")}
+        description={t("Missing approved templates are copied. Existing ones aren't touched, even if their text differs.")}
         className="max-h-[85vh] overflow-y-auto"
       >
         <div className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Desde" htmlFor="todas-origen">
+            <Field label={t("From")} htmlFor="todas-origen">
               <Select id="todas-origen" value={origen} onChange={(e) => setOrigen(e.target.value)}>
                 {origenes.map((c) => (
                   <option key={c.clave} value={c.clave}>
@@ -230,9 +231,9 @@ export function CopiarTodas({
                 ))}
               </Select>
             </Field>
-            <Field label="Hacia" htmlFor="todas-destino">
+            <Field label={t("To||hacia")} htmlFor="todas-destino">
               <Select id="todas-destino" value={destino} onChange={(e) => setDestino(e.target.value)}>
-                <option value="">Elige una conexión</option>
+                <option value="">{t("Choose a connection")}</option>
                 {destinos
                   .filter((c) => c.clave !== origen)
                   .map((c) => (
@@ -253,10 +254,10 @@ export function CopiarTodas({
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-              Cerrar
+              {t("Close")}
             </Button>
             <Button type="button" variant="accent" loading={pendiente} disabled={!desde || !hacia} onClick={() => void copiar()}>
-              Copiar todas
+              {t("Copy all")}
             </Button>
           </div>
         </div>

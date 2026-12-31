@@ -17,8 +17,11 @@ import {
   idiomaLabel,
   rechazoPlantillaMetaLabel,
 } from "@/lib/labels";
+import { t as texto, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Plantillas" };
+export function generateMetadata() {
+  return { title: texto("Templates") };
+}
 
 type TemplateItem = {
   id: string;
@@ -58,8 +61,8 @@ export default async function TemplatesPage({ params }: { params: Promise<{ id: 
   }>(`/admin/meta/connections/${connectionId}/templates`);
   if (!res.ok) {
     return (
-      <SeccionFicha titulo="Plantillas">
-        <ErrorDeCarga titulo="No se pudieron cargar las plantillas" detalle={res.error} />
+      <SeccionFicha titulo={texto("Templates")}>
+        <ErrorDeCarga titulo={texto("Couldn't load the templates")} detalle={res.error} />
       </SeccionFicha>
     );
   }
@@ -77,20 +80,20 @@ export default async function TemplatesPage({ params }: { params: Promise<{ id: 
     puedeEditar ? <MenuPlantilla connectionId={connectionId} templateId={t.id} nombre={t.name} /> : null;
 
   const columns: Column<TemplateItem>[] = [
-    { key: "nombre", header: "Plantilla", cell: (t) => <span className="font-medium text-headline">{t.name}</span> },
-    { key: "estado", header: "Estado", cell: estado },
-    { key: "categoria", header: "Categoría", cell: (t) => <span className="text-body">{categoriaPlantillaMetaLabel(t.category)}</span> },
-    { key: "idioma", header: "Idioma", cell: (t) => <span className="text-body">{idiomaLabel(t.language)}</span> },
+    { key: "nombre", header: texto("Template"), cell: (t) => <span className="font-medium text-headline">{t.name}</span> },
+    { key: "estado", header: texto("Status"), cell: estado },
+    { key: "categoria", header: texto("Category"), cell: (t) => <span className="text-body">{categoriaPlantillaMetaLabel(t.category)}</span> },
+    { key: "idioma", header: texto("Language"), cell: (t) => <span className="text-body">{idiomaLabel(t.language)}</span> },
     {
       key: "calidad",
-      header: "Calidad",
-      info: "Cómo califica Meta la plantilla según cómo responden tus clientes.",
+      header: texto("Quality"),
+      info: texto("How Meta rates the template based on how your customers respond."),
       className: "max-lg:hidden",
       cell: (t) => <span className="text-body">{t.quality_score ? calidadNumeroLabel(t.quality_score) : "—"}</span>,
     },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{texto("Actions")}</span>,
       align: "right",
       className: "w-10",
       cell: menu,
@@ -99,12 +102,10 @@ export default async function TemplatesPage({ params }: { params: Promise<{ id: 
 
   return (
     <SeccionFicha
-      titulo="Plantillas"
+      titulo={texto("Templates")}
       descripcion={
         <>
-          Los mensajes que Meta aprueba para escribirle a un cliente fuera de la conversación. Los que se envían solos
-          están en <Link className="text-link underline-offset-4 hover:underline" href="/templates/events">Avisos por evento</Link> y{" "}
-          <Link className="text-link underline-offset-4 hover:underline" href="/option-templates">Plantillas con opciones</Link>.
+          {tr("The messages Meta approves for writing to a customer outside the conversation. The ones sent automatically are in <0>Event notifications</0> and <1>Templates with options</1>.", {}, [(dentro) => <Link className="text-link underline-offset-4 hover:underline" href="/templates/events">{dentro}</Link>, (dentro) => <Link className="text-link underline-offset-4 hover:underline" href="/option-templates">{dentro}</Link>])}
         </>
       }
       acciones={
@@ -116,18 +117,18 @@ export default async function TemplatesPage({ params }: { params: Promise<{ id: 
     >
       {(sync_error || at_limit) && (
         <div role="status" className="rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
-          {at_limit && <p>La cuenta llegó al máximo de plantillas que permite Meta. Elimina las que ya no uses.</p>}
-          {sync_error && <p>Meta respondió con un aviso al traerlas: {sync_error}</p>}
+          {at_limit && <p>{texto("The account reached the maximum number of templates Meta allows. Delete the ones you no longer use.")}</p>}
+          {sync_error && <p>{texto("Meta replied with a warning while pulling them: {sync_error}", { sync_error })}</p>}
         </div>
       )}
 
       <TablaResponsiva
-        etiqueta="Plantillas de WhatsApp"
+        etiqueta={texto("WhatsApp templates")}
         columns={columns}
         rows={templates}
         getRowKey={(t) => t.id}
-        emptyTitle="Todavía no hay plantillas"
-        emptyDescription="Crea la primera o tráelas de Meta si ya las tienes en WhatsApp Manager."
+        emptyTitle={texto("No templates yet")}
+        emptyDescription={texto("Create the first one or pull them from Meta if you already have them in WhatsApp Manager.")}
         filaCelular={(t) => ({
           titulo: t.name,
           detalle: `${estadoPlantillaMetaLabel(t.status)} · ${categoriaPlantillaMetaLabel(t.category)} · ${idiomaLabel(t.language)}${rechazoPlantillaMetaLabel(t.rejected_reason) ? ` · ${rechazoPlantillaMetaLabel(t.rejected_reason)}` : ""}`,

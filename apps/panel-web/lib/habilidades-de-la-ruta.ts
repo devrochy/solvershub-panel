@@ -5,10 +5,11 @@
  */
 import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
 import { enPalabras, type HorarioDelAgente } from "@/lib/horario-del-agente";
+import { t } from "@/lib/i18n";
 
 /** La bajada de la estación: cuántas preguntas tiene. */
 export function bajadaDeCobros(preguntas: number): string {
-  return `${preguntas === 1 ? "Una pregunta" : "Dos preguntas"}. Lo demás ya lo sabe hacer.`;
+  return preguntas === 1 ? t("One question. It already knows how to do the rest.") : t("Two questions. It already knows how to do the rest.");
 }
 
 /**
@@ -16,9 +17,9 @@ export function bajadaDeCobros(preguntas: number): string {
  * respuesta de la API usa el horario del negocio de Configuración (`negocio.horario`).
  */
 export function lineaDelHorario(horario: HorarioDelAgente | null | undefined, delNegocio: string | null): string {
-  if (horario?.source === "agente") return `Atiende en su propio horario: ${enPalabras(horario.schedule)}`;
+  if (horario?.source === "agente") return t("Replies on its own schedule: {enPalabras}", { enPalabras: enPalabras(horario.schedule) });
   const delNegocioEnPalabras = horario ? enPalabras(horario.business_hours) : delNegocio;
-  return `Atiende en el horario del negocio: ${delNegocioEnPalabras || "sin horario definido"}`;
+  return t("Replies during business hours: {delNegocioEnPalabras}", { delNegocioEnPalabras: delNegocioEnPalabras || t("no schedule set") });
 }
 
 /** Qué formas de pago están encendidas. */

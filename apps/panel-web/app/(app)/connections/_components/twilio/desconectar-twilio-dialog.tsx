@@ -11,6 +11,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { InputPassword } from "@/components/ui/input-password";
 import { avisoDesconectado, BFF_TWILIO, mensajeErrorTwilio } from "@/lib/conexion-twilio";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Desconecta un número de WhatsApp vía Twilio (ADR-0186) con `POST /twilio/{id}/disconnect` en vez del borrado
@@ -66,7 +67,7 @@ export function DesconectarTwilioDialog({
     setEnviando(false);
     if (!res.ok) {
       setSinRestaurar(json.code === "webhooks_no_restaurados");
-      setError(mensajeErrorTwilio(json.code, json.error ?? "No se pudo desconectar el número."));
+      setError(mensajeErrorTwilio(json.code, json.error ?? t("Couldn't disconnect the number.")));
       return;
     }
     toast.success(
@@ -88,19 +89,18 @@ export function DesconectarTwilioDialog({
 
   return (
     <Dialog open={open} onOpenChange={alCambiar}>
-      <DialogContent title="Desconectar el número" description={label} className="max-w-md">
+      <DialogContent title={t("Disconnect number")} description={label} className="max-w-md">
         <form onSubmit={enviar} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2 text-sm text-body">
-            <p>El negocio deja de recibir y mandar mensajes por este número, y el número queda libre. El historial se conserva.</p>
+            <p>{t("The business stops receiving and sending messages through this number, and the number is freed. The history is kept.")}</p>
             <p>
-              Sus plantillas se dan de baja en solvershub: siguen en tu cuenta de Twilio, pero si vuelves a conectar el
-              número no reaparecen aquí.
+              {t("Its templates are removed from solvershub: they remain in your Twilio account, but if you connect the number again they won't reappear here.")}
             </p>
           </div>
           <div className="flex flex-col gap-1">
             <Checkbox
               id={`twilio-restaurar-${connectionId}`}
-              label="Devolverle al número los webhooks que tenía antes de conectarlo"
+              label={t("Restore the webhooks the number had before connecting it")}
               checked={restaurar}
               onCheckedChange={(v) => {
                 setRestaurar(v);
@@ -108,17 +108,16 @@ export function DesconectarTwilioDialog({
               }}
             />
             <p className="pl-6 text-xs text-text-muted">
-              Si no, quedan apuntando a solvershub y Twilio sigue avisando a una dirección que ya no los recibe. Si en la
-              consola de Twilio ya los moviste a otra integración, no se tocan.
+              {t("Otherwise, they keep pointing to solvershub and Twilio keeps notifying an address that no longer receives them. If you already moved them to another integration in the Twilio console, they aren't touched.")}
             </p>
           </div>
           <Checkbox
             id={`twilio-desconectar-confirmo-${connectionId}`}
-            label="Entiendo que el número se desconecta de solvershub."
+            label={t("I understand the number will be disconnected from solvershub.")}
             checked={confirmo}
             onCheckedChange={setConfirmo}
           />
-          <Field label="Contraseña actual" htmlFor={`twilio-desconectar-${connectionId}`} required>
+          <Field label={t("Current password")} htmlFor={`twilio-desconectar-${connectionId}`} required>
             <InputPassword
               id={`twilio-desconectar-${connectionId}`}
               value={password}
@@ -130,7 +129,7 @@ export function DesconectarTwilioDialog({
           <div className="flex flex-wrap justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" size="sm">
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             {sinRestaurar && (
@@ -141,11 +140,11 @@ export function DesconectarTwilioDialog({
                 disabled={enviando || !confirmo || !password}
                 onClick={() => void desconectar(true)}
               >
-                Desconectar sin devolverlos
+                {t("Disconnect without restoring them")}
               </Button>
             )}
             <Button type="submit" variant="danger" size="sm" loading={enviando} disabled={!confirmo || !password}>
-              {sinRestaurar ? "Reintentar" : "Desconectar"}
+              {sinRestaurar ? t("Retry") : t("Disconnect")}
             </Button>
           </div>
         </form>

@@ -31,12 +31,15 @@ import {
   tramosEnUnaLinea,
   variacion,
 } from "@/lib/suscripciones-admin";
+import { t, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Resumen de suscripciones" };
+export function generateMetadata() {
+  return { title: t("Subscriptions overview") };
+}
 
-const ANTERIOR = "el mes anterior";
+const ANTERIOR = () => t("last month");
 
-function delta(actual: number, anterior: number, versus = ANTERIOR) {
+function delta(actual: number, anterior: number, versus = ANTERIOR()) {
   const v = variacion(actual, anterior);
   return v == null ? undefined : { value: v, versus };
 }
@@ -66,16 +69,16 @@ export default async function ResumenSuscripcionesPage() {
     </>
   );
   const cabecera = {
-    title: "Suscripciones",
+    title: t("Subscriptions"),
     helpSection: "subscriptions",
-    actions: <BotonAjustesModulo pack="pack_subscriptions" modulo="Suscripciones" />,
+    actions: <BotonAjustesModulo pack="pack_subscriptions" modulo={t("Subscriptions")} />,
   };
 
   if (!metricas.ok) {
     return (
       <DashboardPage header={cabecera} notices={aviso}>
         <div className="col-span-full">
-          <ErrorDeCarga titulo="No pudimos cargar el resumen" detalle={metricas.error} />
+          <ErrorDeCarga titulo={t("We couldn't load the overview")} detalle={metricas.error} />
         </div>
       </DashboardPage>
     );
@@ -86,15 +89,15 @@ export default async function ResumenSuscripcionesPage() {
   const totalDeben = conMora.ok ? conMora.data.total : 0;
   const descuento = textoDeDescuentoVigente(m, m.moneda);
   const noSuman = [
-    m.en_prueba > 0 && contar(m.en_prueba, "en prueba", "en prueba"),
-    m.pausadas > 0 && contar(m.pausadas, "pausada", "pausadas"),
-    m.vencidas > 0 && contar(m.vencidas, "vencida", "vencidas"),
+    m.en_prueba > 0 && contar(m.en_prueba, t("on trial"), t("on trial")),
+    m.pausadas > 0 && contar(m.pausadas, t("paused"), t("paused||pausadas")),
+    m.vencidas > 0 && contar(m.vencidas, t("past due"), t("past due||vencidas")),
   ].filter(Boolean);
 
   const debenColumns: Column<SuscripcionItem>[] = [
     {
       key: "cliente",
-      header: "Cliente",
+      header: t("Customer"),
       cell: (s) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{nombreDelCliente(s.cliente)}</span>
@@ -102,10 +105,10 @@ export default async function ResumenSuscripcionesPage() {
         </div>
       ),
     },
-    { key: "estado", header: "Estado", cell: (s) => <StatusBadge value={situacion(s)} map={SUBSCRIPTION_SITUATION} /> },
+    { key: "estado", header: t("Status"), cell: (s) => <StatusBadge value={situacion(s)} map={SUBSCRIPTION_SITUATION} /> },
     {
       key: "debe",
-      header: "Debe",
+      header: t("Owes"),
       align: "right",
       cell: (s) => (
         <div className="flex flex-col items-end">
@@ -117,13 +120,13 @@ export default async function ResumenSuscripcionesPage() {
   ];
 
   const cohorteColumns: Column<CohorteSuscripciones>[] = [
-    { key: "cohorte", header: "Mes de alta", cell: (c) => mesLegible(c.cohorte) },
+    { key: "cohorte", header: t("Sign-up month"), cell: (c) => mesLegible(c.cohorte) },
     { key: "plan", header: "Plan", cell: (c) => c.plan },
-    { key: "altas", header: "Altas", align: "right", cell: (c) => <span className="tabular-nums">{c.altas}</span> },
-    { key: "siguen", header: "Siguen hoy", align: "right", cell: (c) => <span className="tabular-nums">{c.vigentes}</span> },
+    { key: "altas", header: t("Sign-ups"), align: "right", cell: (c) => <span className="tabular-nums">{c.altas}</span> },
+    { key: "siguen", header: t("Still active"), align: "right", cell: (c) => <span className="tabular-nums">{c.vigentes}</span> },
     {
       key: "retencion",
-      header: "Se quedan",
+      header: t("Stay"),
       align: "right",
       cell: (c) => <span className="tabular-nums text-headline">{retencion(c.altas, c.vigentes)}</span>,
     },
@@ -134,62 +137,58 @@ export default async function ResumenSuscripcionesPage() {
     <DashboardPage header={cabecera} notices={aviso}>
       <div className="col-span-full flex flex-col gap-1">
         <p className="text-lg text-body">
-          Cobras <strong className="text-headline">{dinero(m.mrr)} al mes</strong> de{" "}
-          {contar(m.activas, "suscripción activa", "suscripciones activas")}.{" "}
+          {tr("You charge <0>{dinero} per month</0> from {contar}.", { dinero: dinero(m.mrr), contar: contar(m.activas, t("active subscription"), t("active subscriptions")) }, [(dentro) => <strong className="text-headline">{dentro}</strong>])}{" "}
           {m.mora.monto > 0 && (
             <span className="text-status-danger-fg">
               {totalDeben > 0
-                ? `${contar(totalDeben, "suscripción debe", "suscripciones deben")} ${dinero(m.mora.monto)}.`
-                : `Te deben ${dinero(m.mora.monto)}.`}
+                ? `${contar(totalDeben, t("subscription owes"), t("subscriptions owe"))} ${dinero(m.mora.monto)}.`
+                : t("You're owed {dinero}.", { dinero: dinero(m.mora.monto) })}
             </span>
           )}
         </p>
         {m.pendientes_de_pago > 0 && (
           <Link href="/subscriptions/list?estado=pendiente_pago" className="w-fit text-sm text-link hover:underline">
             {m.pendientes_de_pago === 1
-              ? "1 inscripción espera su primer pago"
-              : `${formatNumber(m.pendientes_de_pago)} inscripciones esperan su primer pago`}
+              ? t("1 sign-up awaiting its first payment")
+              : t("{number} sign-ups awaiting their first payment", { number: formatNumber(m.pendientes_de_pago) })}
           </Link>
         )}
       </div>
 
       <div className="col-span-full grid gap-4 sm:grid-cols-3">
         <KpiTile
-          label="Ingreso recurrente"
+          label={t("Recurring revenue")}
           value={dinero(m.mrr)}
           delta={delta(m.mrr, m.mrr_mes_anterior)}
-          hint={descuento ? `Lo que cobras cada mes. ${descuento}` : "Lo que cobras cada mes."}
+          hint={descuento ? t("What you charge each month. {descuento}", { descuento }) : t("What you charge each month.")}
         />
         <KpiTile
-          label="En mora"
+          label={t("Past due")}
           value={dinero(m.mora.monto)}
           tone={m.mora.cargos > 0 ? "danger" : "default"}
           href="/subscriptions/payments?vencidos=1"
-          hint={m.mora.cargos > 0 ? `${contar(m.mora.cargos, "cobro vencido", "cobros vencidos")} sin pagar` : "Nadie te debe."}
+          hint={m.mora.cargos > 0 ? t("{contar} unpaid", { contar: contar(m.mora.cargos, t("overdue charge"), t("overdue charges")) }) : t("Nobody owes you.")}
         />
         <KpiTile
-          label="Este mes"
-          value={`${contar(m.altas_mes, "alta", "altas", "Sin altas")} · ${contar(m.bajas_mes, "baja", "bajas", "sin bajas")}`}
-          hint={`El mes pasado: ${contar(m.altas_mes_anterior, "alta", "altas", "ninguna alta")} y ${contar(m.bajas_mes_anterior, "baja", "bajas", "ninguna baja")}.`}
+          label={t("This month")}
+          value={`${contar(m.altas_mes, t("new subscription"), t("new subscriptions"), t("No sign-ups"))} · ${contar(m.bajas_mes, t("cancellation"), t("cancellations"), t("no cancellations"))}`}
+          hint={t("Last month: {contar} and {contar2}.", { contar: contar(m.altas_mes_anterior, t("new subscription"), t("new subscriptions"), t("no sign-ups")), contar2: contar(m.bajas_mes_anterior, t("cancellation"), t("cancellations"), t("no cancellations||ninguna-baja")) })}
         />
       </div>
 
       <details className="col-span-full text-sm text-body">
-        <summary className="w-fit cursor-pointer text-link hover:underline">¿Cómo se calcula?</summary>
+        <summary className="w-fit cursor-pointer text-link hover:underline">{t("How is it calculated?")}</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
           <li>
-            El ingreso recurrente suma lo que pagan al mes las suscripciones activas: un plan trimestral cuenta un tercio y uno
-            anual, un doceavo. No suman las pruebas, los planes de $0 ni las inscripciones sin pagar
-            {noSuman.length > 0 ? ` (hoy: ${noSuman.join(", ")})` : ""}.
+            {noSuman.length > 0 ? t("Recurring revenue adds up what active subscriptions pay per month: a quarterly plan counts as one third and a yearly one as one twelfth. Trials, $0 plans and unpaid sign-ups don't count (today: {noSuman}).", { noSuman: noSuman.join(", ") }) : t("Recurring revenue adds up what active subscriptions pay per month: a quarterly plan counts as one third and a yearly one as one twelfth. Trials, $0 plans and unpaid sign-ups don't count.")}
           </li>
-          <li>Frente al mes anterior se compara con el cierre de ese mes; es una cifra aproximada.</li>
+          <li>{t("The comparison with last month uses that month's closing figure; it's approximate.")}</li>
           {m.churn_mes != null && (
-            <li>Este mes se fue el {porcentaje(m.churn_mes)} de las suscripciones que estaban vigentes el primer día.</li>
+            <li>{t("This month, {porcentaje} of the subscriptions that were current on the first day left.", { porcentaje: porcentaje(m.churn_mes) })}</li>
           )}
           {m.otras_monedas > 0 && (
             <li>
-              Las cifras son en {m.moneda}. Hay {contar(m.otras_monedas, "suscripción activa", "suscripciones activas")} en otra
-              moneda que no suman aquí.
+              {t("Figures are in {moneda}. There are {contar} in another currency that aren't included here.", { moneda: m.moneda, contar: contar(m.otras_monedas, t("active subscription"), t("active subscriptions")) })}
             </li>
           )}
         </ul>
@@ -198,53 +197,53 @@ export default async function ResumenSuscripcionesPage() {
       <section aria-labelledby="deben" className="col-span-full flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="deben" className="text-sh-block font-display text-headline">
-            Quién debe
+            {t("Who owes")}
           </h2>
           {m.mora.cargos > 0 && <span className="text-sm text-text-soft">{tramosEnUnaLinea(m.mora.tramos)}</span>}
         </div>
         <TablaResponsiva
-          etiqueta="Quién debe"
+          etiqueta={t("Who owes")}
           columns={debenColumns}
           rows={deben}
           getRowKey={(s) => s.id}
           getRowHref={(s) => `/subscriptions/list/${s.id}`}
-          getRowLabel={(s) => `Abrir la suscripción de ${nombreDelCliente(s.cliente)}`}
+          getRowLabel={(s) => t("Open {nombreDelCliente}'s subscription", { nombreDelCliente: nombreDelCliente(s.cliente) })}
           filaCelular={(s) => ({
             titulo: nombreDelCliente(s.cliente),
             detalle: `${s.plan} · ${textoDeMora(s.dias_mora)}`,
             fin: formatMoney(s.deuda, s.moneda),
             href: `/subscriptions/list/${s.id}`,
           })}
-          emptyTitle="Nadie te debe"
-          emptyDescription="Todos los cobros vencidos están pagados."
-          caption="Quién debe"
+          emptyTitle={t("Nobody owes you")}
+          emptyDescription={t("All overdue charges are paid.")}
+          caption={t("Who owes")}
         />
         {totalDeben > deben.length && (
           <Link href="/subscriptions/list?con_mora=1" className="w-fit text-sm text-link hover:underline">
-            Ver las {formatNumber(totalDeben)} que deben
+            {t("View the {number} that owe", { number: formatNumber(totalDeben) })}
           </Link>
         )}
       </section>
 
       <section aria-labelledby="quedan" className="col-span-full flex flex-col gap-2">
         <h2 id="quedan" className="text-sh-block font-display text-headline">
-          Cuánto se quedan
+          {t("How many stay")}
         </h2>
         {quedan.length === 0 ? (
           <p className="text-sm text-text-soft">
-            Cuando tengas altas de planes de pago en los últimos seis meses, verás cuántas siguen vigentes.
+            {t("Once you have paid-plan sign-ups in the last six months, you'll see how many are still active.")}
           </p>
         ) : (
           <>
             <p className="text-body">{quedan.join(" · ")}.</p>
             <details className="text-sm">
-              <summary className="w-fit cursor-pointer text-link hover:underline">Ver por mes de alta</summary>
+              <summary className="w-fit cursor-pointer text-link hover:underline">{t("View by sign-up month")}</summary>
               <div className="mt-3">
                 <DataTable
                   columns={cohorteColumns}
                   rows={m.cohortes}
                   getRowKey={(c) => `${c.cohorte}-${c.plan}`}
-                  caption="Cuánto se quedan por mes de alta y plan"
+                  caption={t("How many stay, by sign-up month and plan")}
                 />
               </div>
             </details>

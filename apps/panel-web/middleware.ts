@@ -33,7 +33,7 @@ export function middleware(request: NextRequest): NextResponse {
   const extra = parseExtraOrigins(process.env.ORIGINS_PERMITIDAS);
   if (!origenPermitido(request.headers.get("origin"), request.headers, extra)) {
     // `error` es texto, como en todas las rutas del BFF: los formularios lo muestran tal cual.
-    return NextResponse.json({ error: ORIGIN_REJECTED_MESSAGE }, { status: 403 });
+    return NextResponse.json({ error: ORIGIN_REJECTED_MESSAGE() }, { status: 403 });
   }
   return NextResponse.next();
 }

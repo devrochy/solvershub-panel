@@ -6,15 +6,16 @@ import {
   formatFechaHora,
   formatFechaLarga as formatFechaLargaZona,
 } from "@/lib/fechas";
+import { localeTag, localized, t } from "@/lib/i18n";
 
-const numberFmt = new Intl.NumberFormat("es-CO");
+const numberFmt = localized(() => new Intl.NumberFormat(localeTag()));
 
 export function formatNumber(value: number): string {
   return numberFmt.format(value);
 }
 
 export function formatUsd(value: number, maximumFractionDigits = 4): string {
-  return new Intl.NumberFormat("es-CO", {
+  return new Intl.NumberFormat(localeTag(), {
     style: "currency",
     currency: "USD",
     maximumFractionDigits,
@@ -27,7 +28,7 @@ export function formatUsd(value: number, maximumFractionDigits = 4): string {
  */
 export function formatMoney(value: number, currency = "COP"): string {
   const code = (currency || "COP").toUpperCase();
-  return new Intl.NumberFormat("es-CO", {
+  return new Intl.NumberFormat(localeTag(), {
     style: "currency",
     currency: code,
     maximumFractionDigits: code === "COP" ? 0 : 2,
@@ -72,7 +73,7 @@ export function formatHoraChat(
   timeZone: string = ZONA_POR_DEFECTO,
 ): string {
   if (!value) return "";
-  const formatoDia = new Intl.DateTimeFormat("es-CO", { dateStyle: "short", timeZone });
+  const formatoDia = new Intl.DateTimeFormat(localeTag(), { dateStyle: "short", timeZone });
   const deHoy = formatoDia.format(new Date(value)) === formatoDia.format(ahora);
   return deHoy ? formatFechaHora(value, timeZone).split(" ")[1] ?? "" : formatDate(value, timeZone);
 }
@@ -88,9 +89,9 @@ export function contadorPendientes(n: number): string {
 
 /** Texto accesible de los mensajes que esperan respuesta. */
 export function textoPendientes(n: number): string {
-  if (n > 99) return "Más de 99 mensajes sin responder";
-  if (n === 1) return "1 mensaje sin responder";
-  return `${n} mensajes sin responder`;
+  if (n > 99) return t("More than 99 unanswered messages");
+  if (n === 1) return t("1 unanswered message");
+  return t("{n} unanswered messages", { n });
 }
 
 export function formatList(value: string[]): string {
@@ -107,7 +108,7 @@ export function parseList(value: string): string[] {
 /** Valor arbitrario de un pack → texto legible (nunca "undefined"/"[object Object]"). */
 export function formatCellValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
-  if (typeof value === "boolean") return value ? "Sí" : "No";
+  if (typeof value === "boolean") return value ? t("Yes") : "No";
   if (Array.isArray(value)) return value.map((v) => formatCellValue(v)).join(", ");
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);

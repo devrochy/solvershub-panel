@@ -8,10 +8,13 @@ import { esBanderaApagada, puedeEscribirOpciones } from "@/lib/plantillas-opcion
 
 import { ListaPlantillas } from "./_components/lista-plantillas";
 import { SinBandera } from "./_components/sin-bandera";
+import { localizedList, t } from "@/lib/i18n";
 
-export const metadata = { title: "Plantillas con opciones" };
+export function generateMetadata() {
+  return { title: t("Templates with options") };
+}
 
-const MIGAS = [{ label: "Mensajes", href: "/messages" }, { label: "Plantillas con opciones" }];
+const MIGAS = localizedList(() => [{ label: t("Messages"), href: "/messages" }, { label: t("Templates with options") }]);
 
 export default async function PlantillasConOpcionesPage() {
   const [res, me] = await Promise.all([
@@ -24,11 +27,11 @@ export default async function PlantillasConOpcionesPage() {
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Plantillas con opciones" breadcrumbs={MIGAS} />
+        <PageHeader title={t("Templates with options")} breadcrumbs={MIGAS} />
         {esBanderaApagada(res) ? (
           <SinBandera enlaceActivar={enlaceActivar} />
         ) : (
-          <ErrorDeCarga titulo="No pudimos cargar las plantillas" detalle={res.error} />
+          <ErrorDeCarga titulo={t("We couldn't load the templates")} detalle={res.error} />
         )}
       </div>
     );

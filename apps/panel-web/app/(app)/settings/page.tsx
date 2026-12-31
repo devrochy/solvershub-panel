@@ -24,8 +24,11 @@ import type {
   SettingsResponse,
   WebChatSettings,
 } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Configuración" };
+export function generateMetadata() {
+  return { title: t("Settings") };
+}
 
 // Fallback si el backend todavía no tiene los endpoints de multimedia: no se
 // rompe toda la pantalla de Configuración en un despliegue desfasado.
@@ -66,7 +69,7 @@ export default async function SettingsPage({
   ]);
   const [fallidosRes, avisosRes, zona] = fallidosTodo;
   const cabecera = (
-    <PageHeader title="Configuración" description="Cómo se presenta y cómo responde el asistente de este negocio." helpSection="settings" />
+    <PageHeader title={t("Settings")} description={t("How this business's assistant introduces itself and how it replies.")} helpSection="settings" />
   );
   if ((!res.ok && res.status === 403) || (!advancedRes.ok && advancedRes.status === 403)) {
     return (
@@ -74,8 +77,8 @@ export default async function SettingsPage({
         {cabecera}
         <div className="rounded-lg border border-border-soft bg-surface">
           <EstadoDeError
-            titulo="No tienes acceso a la configuración"
-            descripcion="Pídele acceso a quien administra el negocio."
+            titulo={t("You don't have access to settings")}
+            descripcion={t("Ask whoever manages the business for access.")}
           />
         </div>
       </div>
@@ -85,7 +88,7 @@ export default async function SettingsPage({
     return (
       <div className="flex flex-col gap-6">
         {cabecera}
-        <ErrorDeCarga titulo="No pudimos cargar la configuración" detalle={res.ok ? (advancedRes as { error: string }).error : res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the settings")} detalle={res.ok ? (advancedRes as { error: string }).error : res.error} />
       </div>
     );
   }

@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { estadoDeConexion, iconoDeConexion, numerosDeLaCuenta, pestanasDeFicha, subtituloDeFicha } from "@/lib/conexion-ficha";
 import { cargarFicha } from "@/lib/conexion-ficha-servidor";
 import { puedePausar, textoConfirmarPausa } from "@/lib/conexiones";
+import { t } from "@/lib/i18n";
 
 /**
  * Ficha de una conexión (HU-UX-09, D-37): migas «Conexiones › nombre», ícono y estado junto al
@@ -29,8 +30,8 @@ export default async function FichaDeConexionLayout({
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Conexión" breadcrumbs={[{ label: "Conexiones", href: "/connections" }, { label: "Conexión" }]} tabs={false} />
-        <ErrorDeCarga titulo="No se pudo cargar la conexión" detalle={res.error} />
+        <PageHeader title={t("Connection")} breadcrumbs={[{ label: t("Connections"), href: "/connections" }, { label: t("Connection") }]} tabs={false} />
+        <ErrorDeCarga titulo={t("Couldn't load the connection")} detalle={res.error} />
       </div>
     );
   }
@@ -38,7 +39,7 @@ export default async function FichaDeConexionLayout({
   const { conexion: c, tipo, consola } = res.ficha;
   const estado = estadoDeConexion(c);
   const numeros = tipo === "whatsapp_meta" ? numerosDeLaCuenta(consola.items, c.meta_connection_id) : [];
-  const descripcion = [subtituloDeFicha(c, tipo), numeros.length > 1 ? `Cuenta de Meta con ${numeros.length} números` : null]
+  const descripcion = [subtituloDeFicha(c, tipo), numeros.length > 1 ? t("Meta account with {length} numbers", { length: numeros.length }) : null]
     .filter(Boolean)
     .join(" · ");
   const pestanas = pestanasDeFicha(c.id, tipo);
@@ -52,7 +53,7 @@ export default async function FichaDeConexionLayout({
         antesDelTitulo={<ChannelIcon id={iconoDeConexion(c)} />}
         despuesDelTitulo={<Badge variant={estado.tono}>{estado.label}</Badge>}
         description={descripcion}
-        breadcrumbs={[{ label: "Conexiones", href: "/connections" }, { label: c.label }]}
+        breadcrumbs={[{ label: t("Connections"), href: "/connections" }, { label: c.label }]}
         actions={
           consola.can_edit ? (
             <>

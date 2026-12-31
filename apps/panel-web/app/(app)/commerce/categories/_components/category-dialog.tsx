@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/lib/use-action";
 import { cuantosProductos, hrefCategoria, hrefProductos, type Categoria } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
 async function guardarCategoria(cuerpo: { category_id: string | null; name: string; parent_id: string | null; sort_order: number }) {
   const res = await fetch("/api/pack/commerce/categories", {
@@ -69,7 +70,7 @@ export function EditorDeCategoria({
       sort_order: mismaMadre ? categoria.sort_order : Math.max(0, ...hermanas.map((c) => c.sort_order + 1)),
     });
     if (!r.ok) {
-      setEstado({ error: r.error ?? "No se pudo guardar la categoría." });
+      setEstado({ error: r.error ?? t("Couldn't save the category.") });
       return;
     }
     setEstado({});
@@ -79,14 +80,14 @@ export function EditorDeCategoria({
 
   return (
     <Dialog open onOpenChange={(abierto) => !abierto && cerrar()}>
-      <DialogContent title={categoria ? `Editar ${categoria.name}` : "Nueva categoría"} className="max-w-md">
+      <DialogContent title={categoria ? t("Edit {name}", { name: categoria.name }) : t("New category")} className="max-w-md">
         <form onSubmit={guardar} className="flex flex-col gap-4">
-          <Field label="Nombre" htmlFor="c-name" required>
+          <Field label={t("Name")} htmlFor="c-name" required>
             <Input id="c-name" name="name" required maxLength={120} defaultValue={categoria?.name ?? ""} />
           </Field>
-          <Field label="Dentro de" htmlFor="c-parent" help="Una subcategoría hereda las promociones de su categoría, si así se eligen.">
+          <Field label={t("Inside")} htmlFor="c-parent" help={t("A subcategory inherits its category's promotions, if set that way.")}>
             <Select id="c-parent" name="parent_id" defaultValue={categoria?.parent_id ?? ""}>
-              <option value="">Ninguna (categoría principal)</option>
+              <option value="">{t("None (top-level category)")}</option>
               {madres.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -97,10 +98,10 @@ export function EditorDeCategoria({
           <FormFeedback error={estado.error} />
           <div className="mt-2 flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={cerrar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="accent" loading={estado.guardando}>
-              {categoria ? "Guardar categoría" : "Crear categoría"}
+              {categoria ? t("Save category") : t("Create category")}
             </Button>
           </div>
         </form>
@@ -123,7 +124,7 @@ export function MoverCategoria({ categoria, anterior, siguiente }: { categoria: 
         [vecina, suyo],
       ] as const) {
         const r = await guardarCategoria({ category_id: c.id, name: c.name, parent_id: c.parent_id, sort_order: orden });
-        if (!r.ok) return { ok: false, status: r.status, error: r.error ?? "No se pudo cambiar el orden." };
+        if (!r.ok) return { ok: false, status: r.status, error: r.error ?? t("Couldn't change the order.") };
       }
       return { ok: true };
     });
@@ -135,7 +136,7 @@ export function MoverCategoria({ categoria, anterior, siguiente }: { categoria: 
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={`Subir ${categoria.name}`}
+        aria-label={t("Move {name} up", { name: categoria.name })}
         disabled={!anterior || pending}
         onClick={() => anterior && mover(anterior, true)}
         className="pointer-coarse:h-11 pointer-coarse:w-11"
@@ -146,7 +147,7 @@ export function MoverCategoria({ categoria, anterior, siguiente }: { categoria: 
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={`Bajar ${categoria.name}`}
+        aria-label={t("Move {name} down", { name: categoria.name })}
         disabled={!siguiente || pending}
         onClick={() => siguiente && mover(siguiente, false)}
         className="pointer-coarse:h-11 pointer-coarse:w-11"
@@ -174,33 +175,33 @@ export function AccionesDeCategoria({
 
   async function eliminar() {
     const partes = [
-      productos > 0 ? `${cuantosProductos(productos)} quedan sin categoría` : null,
-      subcategorias > 0 ? `${subcategorias === 1 ? "su subcategoría pasa" : `sus ${subcategorias} subcategorías pasan`} a ser principal${subcategorias === 1 ? "" : "es"}` : null,
+      productos > 0 ? t("{cuantosProductos} left without a category", { cuantosProductos: cuantosProductos(productos) }) : null,
+      subcategorias > 0 ? (subcategorias === 1 ? t("its subcategory becomes top-level") : t("its {subcategorias} subcategories become top-level", { subcategorias })) : null,
     ].filter(Boolean);
     const ok = await confirmar({
-      title: `¿Eliminar ${categoria.name}?`,
-      description: `${partes.length ? `${partes.join(" y ")}.`.replace(/^./, (l) => l.toUpperCase()) : "No tiene productos."} El asistente deja de usarla para filtrar y sugerir.`,
-      confirmLabel: "Eliminar categoría",
+      title: t("Delete {name}?", { name: categoria.name }),
+      description: partes.length ? t("{replace} The assistant stops using it to filter and suggest.", { replace: `${partes.join(" y ")}.`.replace(/^./, (l) => l.toUpperCase()) }) : t("It has no products. The assistant stops using it to filter and suggest."),
+      confirmLabel: t("Delete category"),
       destructive: true,
     });
     if (!ok) return;
     void run(async () => {
       const res = await fetch(`/api/pack/commerce/categories/${encodeURIComponent(categoria.id)}/delete`, { method: "POST" });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return res.ok ? { ok: true, success: `${categoria.name} eliminada.` } : { ok: false, status: res.status, error: json.error ?? "No se pudo eliminar." };
+      return res.ok ? { ok: true, success: t("{name} deleted.", { name: categoria.name }) } : { ok: false, status: res.status, error: json.error ?? t("Couldn't delete.") };
     });
   }
 
   return (
-    <MenuDeFila etiqueta={`Más acciones de ${categoria.name}`}>
+    <MenuDeFila etiqueta={t("More actions for {name}", { name: categoria.name })}>
       <DropdownMenuLinkItem href={hrefCategoria(categoria.id, vista)} scroll={false}>
-        Editar
+        {t("Edit")}
       </DropdownMenuLinkItem>
       <DropdownMenuLinkItem href={hrefProductos({ categoria: categoria.id })}>
-        Ver sus productos
+        {t("View its products")}
       </DropdownMenuLinkItem>
       <DropdownMenuItem tone="danger" onSelect={() => void eliminar()}>
-        Eliminar categoría
+        {t("Delete category")}
       </DropdownMenuItem>
     </MenuDeFila>
   );

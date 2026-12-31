@@ -22,6 +22,7 @@ import {
   type VarianteVendible,
 } from "@/lib/pedido-de-mostrador";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 type Respuesta = { id?: string; public_order_number?: string; error?: string; code?: string };
 
@@ -65,13 +66,13 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
       if (json.code === "sin_stock") {
         // Con otro contenido la misma clave daría 409: un reintento «vendiendo igual» lleva clave nueva.
         clave.current = crypto.randomUUID();
-        setEstado({ sinStock: true, error: "No hay stock suficiente de algún producto." });
+        setEstado({ sinStock: true, error: t("Not enough stock of some product.") });
         return;
       }
-      setEstado({ error: json.error ?? "No se pudo crear el pedido. Vuelve a intentarlo." });
+      setEstado({ error: json.error ?? t("Couldn't create the order. Try again.") });
       return;
     }
-    toast.success(`Pedido ${json.public_order_number ?? ""} creado. Falta registrar el pago.`);
+    toast.success(t("Order {public_order_number} created. The payment still needs to be recorded.", { public_order_number: json.public_order_number ?? "" }));
     clave.current = crypto.randomUUID();
     router.replace(json.id ? `/commerce/orders?pedido=${encodeURIComponent(json.id)}` : alCerrar, { scroll: false });
     router.refresh();
@@ -89,15 +90,15 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
   return (
     <Sheet open onOpenChange={(abierto) => !abierto && cerrar()}>
       <SheetContent
-        title="Nuevo pedido"
-        description="Una venta en el mostrador. El pedido queda abierto y el stock baja al crearlo."
+        title={t("New order")}
+        description={t("A sale at the counter. The order stays open and stock goes down when you create it.")}
         footer={
           <>
             <Button type="button" variant="outline" onClick={cerrar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" form="nuevo-pedido" variant="accent" loading={estado.enviando} disabled={Boolean(pendiente)}>
-              Crear pedido
+              {t("Create order")}
             </Button>
           </>
         }
@@ -106,7 +107,7 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
         <form id="nuevo-pedido" onSubmit={enviar} className="flex flex-col gap-5">
           <section className="flex flex-col gap-2" aria-labelledby="np-productos">
             <h3 id="np-productos" className="text-sm font-medium text-headline">
-              Productos
+              {t("Products")}
             </h3>
             {lineas.length > 0 && (
               <ul className="flex flex-col">
@@ -118,12 +119,12 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
                       <span className="flex min-w-0 flex-col">
                         <span className="text-body">{v.nombre}</span>
                         <span className="text-xs text-text-soft">
-                          {formatMoney(v.precio, moneda)} · {v.stock > 0 ? `${v.stock} en stock` : "Sin stock"}
+                          {v.stock > 0 ? t("{money} · {stock} in stock", { money: formatMoney(v.precio, moneda), stock: v.stock }) : t("{money} · Out of stock", { money: formatMoney(v.precio, moneda) })}
                         </span>
                       </span>
                       <span className="flex items-center gap-2">
                         <InputNumero
-                          aria-label={`Cantidad de ${v.nombre}`}
+                          aria-label={t("Quantity of {nombre}", { nombre: v.nombre })}
                           className="w-20"
                           value={l.cantidad}
                           min={1}
@@ -133,7 +134,7 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
                           type="button"
                           variant="ghost"
                           size="sm"
-                          aria-label={`Quitar ${v.nombre}`}
+                          aria-label={t("Remove {nombre}", { nombre: v.nombre })}
                           onClick={() => setLineas((ls) => ls.filter((x) => x.variantId !== l.variantId))}
                         >
                           <Trash2 aria-hidden className="h-4 w-4" />
@@ -144,9 +145,9 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
                 })}
               </ul>
             )}
-            <Field label="Agregar un producto" htmlFor="np-agregar">
+            <Field label={t("Add a product")} htmlFor="np-agregar">
               <Select id="np-agregar" value={agregar} onChange={(e) => anadir(e.target.value)}>
-                <option value="">{disponibles.length ? "Elige un producto…" : "No hay más productos"}</option>
+                <option value="">{disponibles.length ? t("Choose a product…") : t("No more products")}</option>
                 {disponibles.map((v) => (
                   <option key={v.variantId} value={v.variantId}>
                     {v.nombre} — {formatMoney(v.precio, moneda)}
@@ -156,12 +157,12 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
             </Field>
           </section>
 
-          <Field label="Descuento del pedido" htmlFor="np-descuento" help="Opcional. No puede superar el subtotal.">
+          <Field label={t("Order discount")} htmlFor="np-descuento" help={t("Optional. It can't exceed the subtotal.")}>
             <InputNumero id="np-descuento" value={descuento} onValueChange={setDescuento} min={0} decimal={moneda !== "COP"} />
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Cómo paga" htmlFor="np-metodo">
+            <Field label={t("How they pay")} htmlFor="np-metodo">
               <Select id="np-metodo" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
                 {METODOS_DE_MOSTRADOR.map((m) => (
                   <option key={m.valor} value={m.valor}>
@@ -170,32 +171,32 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
                 ))}
               </Select>
             </Field>
-            <Field label="Cliente" htmlFor="np-cliente">
+            <Field label={t("Customer")} htmlFor="np-cliente">
               <Select
                 id="np-cliente"
                 value={cliente.modo}
                 onChange={(e) => setCliente((c) => ({ ...c, modo: e.target.value === "nuevo" ? "nuevo" : "generico" }))}
               >
-                <option value="generico">Mostrador / sin datos</option>
-                <option value="nuevo">Cliente nuevo</option>
+                <option value="generico">{t("Counter / no details")}</option>
+                <option value="nuevo">{t("New customer||cliente-nuevo")}</option>
               </Select>
             </Field>
           </div>
 
           {cliente.modo === "nuevo" && (
             <div className="flex flex-col gap-4">
-              <Field label="Nombre" htmlFor="np-nombre" required>
+              <Field label={t("Name")} htmlFor="np-nombre" required>
                 <Input id="np-nombre" value={cliente.nombre} maxLength={120} onChange={(e) => setCliente((c) => ({ ...c, nombre: e.target.value }))} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Teléfono" htmlFor="np-tel" help="Teléfono o correo.">
+                <Field label={t("Phone")} htmlFor="np-tel" help={t("Phone or email.")}>
                   <Input id="np-tel" type="tel" inputMode="tel" value={cliente.telefono} maxLength={40} onChange={(e) => setCliente((c) => ({ ...c, telefono: e.target.value }))} />
                 </Field>
-                <Field label="Correo" htmlFor="np-correo">
+                <Field label={t("Email")} htmlFor="np-correo">
                   <Input id="np-correo" type="email" value={cliente.correo} maxLength={254} onChange={(e) => setCliente((c) => ({ ...c, correo: e.target.value }))} />
                 </Field>
               </div>
-              <p className="text-xs text-text-soft">Si ya existe un cliente con ese contacto, se usa ese.</p>
+              <p className="text-xs text-text-soft">{t("If a customer with that contact already exists, that one is used.")}</p>
             </div>
           )}
 
@@ -206,7 +207,7 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
             </div>
             {descuento > 0 && (
               <div className="flex justify-between">
-                <dt className="text-text-soft">Descuento</dt>
+                <dt className="text-text-soft">{t("Discount")}</dt>
                 <dd className="tabular-nums text-body">−{formatMoney(descuento, moneda)}</dd>
               </div>
             )}
@@ -219,10 +220,10 @@ export function NuevoPedido({ catalogo, moneda, alCerrar }: { catalogo: Variante
           {estado.sinStock && (
             <div className="flex flex-col gap-2 rounded-md border border-border p-3 text-sm">
               <p className="text-body">
-                Si el negocio permite vender sin stock, puedes vender igual: el stock queda en 0, nunca en negativo. Si no lo permite, el pedido se rechaza.
+                {t("If the business allows selling without stock, you can sell anyway: stock stays at 0, never negative. If it doesn't, the order is rejected.")}
               </p>
               <Button type="button" variant="outline" size="sm" className="self-start" loading={estado.enviando} onClick={() => void vender(true)}>
-                Vender igual
+                {t("Sell anyway")}
               </Button>
             </div>
           )}

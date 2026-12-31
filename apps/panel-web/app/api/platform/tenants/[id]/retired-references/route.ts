@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { TENANT_COOKIE, apiFetch } from "@/lib/api/server";
 import type { RetiredReferencesReport } from "@/lib/api/types";
 import { esUuid } from "@/lib/referencias-retiradas";
+import { t } from "@/lib/i18n";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -13,7 +14,7 @@ type Ctx = { params: Promise<{ id: string }> };
  */
 export async function GET(_request: Request, { params }: Ctx) {
   const { id } = await params;
-  if (!esUuid(id)) return NextResponse.json({ error: "Negocio inválido." }, { status: 400 });
+  if (!esUuid(id)) return NextResponse.json({ error: t("Invalid business.") }, { status: 400 });
   const activo = (await cookies()).get(TENANT_COOKIE)?.value;
   const res = await apiFetch<RetiredReferencesReport>(`/admin/platform/tenants/${id}/retired-references`, {
     ...(activo === id ? { tenant: null } : {}),

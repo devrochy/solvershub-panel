@@ -14,6 +14,7 @@ import {
   WEEKDAYS as DIAS,
   type BusinessHours,
 } from "@/lib/business-hours";
+import { t } from "@/lib/i18n";
 
 function partir(valor: string): { inicio: string; fin: string } {
   const [inicio = "", fin = ""] = (valor || "").split("-");
@@ -54,20 +55,20 @@ export function HorarioEditor({
               <span className="text-sm text-headline">{label}</span>
               <Switch
                 id={`${idBase}-${key}-abierto`}
-                aria-label={`${label} abierto`}
+                aria-label={t("{label} open", { label })}
                 checked={abierto}
                 onCheckedChange={(v) => onChange({ ...horas, [key]: v ? "08:00-18:00" : "" })}
               />
               {abierto ? (
                 <div className="grid grid-cols-2 gap-2">
-                  <Select aria-label={`${label}, abre`} value={inicio} onChange={(e) => setRango(key, e.target.value, fin || "18:00")}>
+                  <Select aria-label={t("{label}, opens", { label })} value={inicio} onChange={(e) => setRango(key, e.target.value, fin || "18:00")}>
                     {opcionesDeHora(30, 0, 23.5, inicio).map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
                     ))}
                   </Select>
-                  <Select aria-label={`${label}, cierra`} value={fin} onChange={(e) => setRango(key, inicio || "08:00", e.target.value)}>
+                  <Select aria-label={t("{label}, closes", { label })} value={fin} onChange={(e) => setRango(key, inicio || "08:00", e.target.value)}>
                     {opcionesDeHora(30, 0, 23.5, fin).map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
@@ -76,7 +77,7 @@ export function HorarioEditor({
                   </Select>
                 </div>
               ) : (
-                <span className="text-sm text-text-soft">Cerrado</span>
+                <span className="text-sm text-text-soft">{t("Closed")}</span>
               )}
             </li>
           );
@@ -84,7 +85,7 @@ export function HorarioEditor({
       </ul>
       <div className="pt-2">
         <Button type="button" variant="ghost" onClick={copiarLunes}>
-          Copiar el lunes a los demás días
+          {t("Copy Monday to the other days")}
         </Button>
       </div>
     </div>
@@ -123,10 +124,10 @@ export function BusinessHoursForm({
     const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } | string };
     if (!res.ok) {
       const msg = typeof json.error === "string" ? json.error : json.error?.message;
-      setStatus({ error: msg ?? "No se pudo guardar el horario." });
+      setStatus({ error: msg ?? t("Couldn't save the business hours.") });
       return;
     }
-    setStatus({ success: "Horario guardado." });
+    setStatus({ success: t("Business hours saved.") });
     router.refresh();
   }
 
@@ -134,14 +135,14 @@ export function BusinessHoursForm({
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       {ilegible && (
         <p role="status" className="rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
-          No pudimos leer el horario guardado, así que todos los días aparecen cerrados. Si guardas, se reemplaza por este.
+          {t("We couldn't read the saved business hours, so every day shows as closed. If you save, they'll be replaced with these.")}
         </p>
       )}
       <HorarioEditor horas={horas} onChange={setHoras} idBase="negocio" />
       <FormFeedback error={status.error} success={status.success} />
       <div>
         <Button type="submit" variant="accent" loading={status.loading}>
-          Guardar horario
+          {t("Save hours")}
         </Button>
       </div>
     </form>

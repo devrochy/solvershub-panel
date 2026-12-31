@@ -8,6 +8,7 @@ import {
   resumenDeHorario,
   type HorarioElegido,
 } from "@/lib/onboarding";
+import { t, tr } from "@/lib/i18n";
 
 const hora = (h: string) => `${Number(h.slice(0, 2))}:${h.slice(3)}`;
 
@@ -30,7 +31,7 @@ export function SelectorDeHorario({
 
   return (
     <div className="flex flex-col gap-5">
-      <GrupoDeOpciones titulo="¿Qué días atiende tu equipo?">
+      <GrupoDeOpciones titulo={t("Which days is your team available?")}>
         {PRESETS_DE_DIAS.map((p) => (
           <FichaUnica
             key={p.id}
@@ -43,7 +44,7 @@ export function SelectorDeHorario({
           </FichaUnica>
         ))}
       </GrupoDeOpciones>
-      <GrupoDeOpciones titulo="Ajusta los días" className="gap-1.5">
+      <GrupoDeOpciones titulo={t("Adjust the days")} className="gap-1.5">
         {DIAS.map((dia, i) => (
           <FichaMultiple
             key={dia}
@@ -56,7 +57,7 @@ export function SelectorDeHorario({
           </FichaMultiple>
         ))}
       </GrupoDeOpciones>
-      <GrupoDeOpciones titulo="¿En qué horas?">
+      <GrupoDeOpciones titulo={t("What hours?")}>
         {BLOQUES_DE_HORAS.map((b) => (
           <FichaUnica
             key={b.id}
@@ -72,15 +73,15 @@ export function SelectorDeHorario({
       <p className="text-sm text-body" aria-live="polite">
         {resumen ? (
           <>
-            Tu equipo atiende: <span className="font-medium text-headline">{resumen}</span>. Tu agente responde siempre.
+            {tr("Your team is available: <0>{resumen}</0>. Your agent always replies.", { resumen }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}
           </>
         ) : (
-          "Sin horario: el agente no mencionará cuándo atiende tu equipo."
+          t("No business hours: the agent won't mention when your team is available.")
         )}
       </p>
       {valor && (
         <button type="button" onClick={() => onCambiar(null)} className="self-start text-sm text-link underline underline-offset-2">
-          Prefiero no definir un horario
+          {t("I'd rather not set business hours")}
         </button>
       )}
     </div>

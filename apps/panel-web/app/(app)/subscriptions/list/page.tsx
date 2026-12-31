@@ -32,10 +32,13 @@ import {
   situacion,
   type FiltrosSuscripciones as Filtros,
 } from "@/lib/suscripciones-admin";
+import { localized, t, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Suscripciones" };
+export function generateMetadata() {
+  return { title: t("Subscriptions") };
+}
 
-const cabecera = { title: "Suscripciones", helpSection: "subscriptions" };
+const cabecera = localized(() => ({ title: t("Subscriptions"), helpSection: "subscriptions" }));
 
 /**
  * Lista de suscripciones (SUS-05, SUS-06): filtra al tocar, la fila abre la suscripción, el estado
@@ -55,7 +58,7 @@ export default async function SuscripcionesListaPage({ searchParams }: { searchP
   if (!res.ok) {
     return (
       <ListPage header={cabecera} filters={filtros}>
-        <ErrorDeCarga titulo="No pudimos cargar las suscripciones" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the subscriptions")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -84,7 +87,7 @@ export default async function SuscripcionesListaPage({ searchParams }: { searchP
   const columns: Column<SuscripcionItem>[] = [
     {
       key: "cliente",
-      header: "Cliente",
+      header: t("Customer"),
       cell: (s) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{nombreDelCliente(s.cliente)}</span>
@@ -108,7 +111,7 @@ export default async function SuscripcionesListaPage({ searchParams }: { searchP
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (s) => (
         <span className="whitespace-nowrap">
           <StatusBadge value={situacion(s)} map={SUBSCRIPTION_SITUATION} />
@@ -117,12 +120,12 @@ export default async function SuscripcionesListaPage({ searchParams }: { searchP
     },
     {
       key: "sigue",
-      header: "Qué sigue",
+      header: t("What's next"),
       cell: (s) => <span className={s.en_mora > 0 ? "text-status-danger-fg" : "text-body"}>{linea(s)}</span>,
     },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       cell: (s) => <div className="relative z-10 flex justify-end">{confirmar(s)}</div>,
     },
@@ -135,19 +138,16 @@ export default async function SuscripcionesListaPage({ searchParams }: { searchP
       <AvisoDeAlcance proveedor={proveedor.ok ? proveedor.data : null} />
       {sp.cliente_id && (
         <p className="text-sm text-body">
-          Solo las suscripciones de {deUnCliente ? nombreDelCliente(deUnCliente) : "un cliente"}.{" "}
-          <Link href="/subscriptions/list" className="text-link hover:underline">
-            Ver todas
-          </Link>
+          {deUnCliente ? tr("Only {nombreDelCliente}'s subscriptions. <0>View all</0>", { nombreDelCliente: nombreDelCliente(deUnCliente) }, [(dentro) => <Link href="/subscriptions/list" className="text-link hover:underline">{dentro}</Link>]) : tr("Only one customer's subscriptions. <0>View all</0>", {}, [(dentro) => <Link href="/subscriptions/list" className="text-link hover:underline">{dentro}</Link>])}
         </p>
       )}
       <TablaResponsiva
-        etiqueta="Suscripciones"
+        etiqueta={t("Subscriptions")}
         columns={columns}
         rows={items}
         getRowKey={(s) => s.id}
         getRowHref={(s) => `/subscriptions/list/${s.id}`}
-        getRowLabel={(s) => `Abrir la suscripción de ${nombreDelCliente(s.cliente)}`}
+        getRowLabel={(s) => t("Open {nombreDelCliente}'s subscription", { nombreDelCliente: nombreDelCliente(s.cliente) })}
         filaCelular={(s) => ({
           titulo: nombreDelCliente(s.cliente),
           detalle: (
@@ -160,16 +160,16 @@ export default async function SuscripcionesListaPage({ searchParams }: { searchP
           accion: confirmar(s),
           href: `/subscriptions/list/${s.id}`,
         })}
-        emptyTitle="Sin suscripciones"
-        emptyDescription="Cuando un cliente se inscriba a un plan, su suscripción aparecerá aquí."
-        caption="Suscripciones"
+        emptyTitle={t("No subscriptions")}
+        emptyDescription={t("When a customer signs up for a plan, their subscription will appear here.")}
+        caption={t("Subscriptions")}
         serverPaginated
       />
       <Pagination
         page={page}
         hasMore={has_more}
         total={total}
-        label="suscripciones" singular="suscripción"
+        label={t("subscriptions||suscripciones")} singular={t("subscription")}
         makeHref={(target) => enlaceDePagina("/subscriptions/list", qs, target)}
       />
     </ListPage>

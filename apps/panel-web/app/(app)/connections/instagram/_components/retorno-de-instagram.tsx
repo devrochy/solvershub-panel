@@ -9,6 +9,7 @@ import { AvisoLimiteDePlan } from "@/components/domain/aviso-limite-de-plan";
 import { Button } from "@/components/ui/button";
 import { nombreDeCuenta } from "@/lib/instagram-alta";
 import { esLimiteDePlan } from "@/lib/plan-limite";
+import { t } from "@/lib/i18n";
 
 type Resultado =
   | { fase: "conectando" }
@@ -43,7 +44,7 @@ export function RetornoDeInstagram({ code, state }: { code: string; state: strin
         subscribed?: boolean;
       };
       if (!res.ok || !json.ig_user_id) {
-        setResultado({ fase: "error", mensaje: json.error ?? "No se pudo conectar la cuenta.", delPlan: esLimiteDePlan(json.code) });
+        setResultado({ fase: "error", mensaje: json.error ?? t("Couldn't connect the account."), delPlan: esLimiteDePlan(json.code) });
         return;
       }
       setResultado({ fase: "listo", usuario: json.username ?? null, id: json.ig_user_id, suscrita: json.subscribed === true });
@@ -54,7 +55,7 @@ export function RetornoDeInstagram({ code, state }: { code: string; state: strin
   if (resultado.fase === "conectando") {
     return (
       <p role="status" className="text-sm text-body">
-        Conectando tu cuenta de Instagram…
+        {t("Connecting your Instagram account…")}
       </p>
     );
   }
@@ -72,7 +73,7 @@ export function RetornoDeInstagram({ code, state }: { code: string; state: strin
         )}
         <div>
           <Button asChild variant="accent">
-            <Link href="/connections/instagram">Volver a intentar</Link>
+            <Link href="/connections/instagram">{t("Try again||volver-a")}</Link>
           </Button>
         </div>
       </div>
@@ -84,23 +85,20 @@ export function RetornoDeInstagram({ code, state }: { code: string; state: strin
         <div role="status" className="flex items-start gap-2 rounded-lg border border-status-success-border bg-status-success-bg p-4 text-sm">
           <CheckCircle2 className="mt-0.5 h-4 w-4 text-status-success-fg" aria-hidden />
           <p className="text-body">
-            Tu cuenta {nombreDeCuenta({ ig_user_id: resultado.id, username: resultado.usuario })} quedó conectada y recibiendo
-            mensajes.
+            {t("Your account {nombreDeCuenta} is connected and receiving messages.", { nombreDeCuenta: nombreDeCuenta({ ig_user_id: resultado.id, username: resultado.usuario }) })}
           </p>
         </div>
       ) : (
         <div role="alert" className="flex items-start gap-2 rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm">
           <AlertTriangle className="mt-0.5 h-4 w-4 text-status-warning-fg" aria-hidden />
           <p className="text-body">
-            La cuenta {nombreDeCuenta({ ig_user_id: resultado.id, username: resultado.usuario })} quedó guardada, pero Meta no
-            confirmó que pueda recibir mensajes. Revisa en Instagram que esté activada «Permitir acceso a los mensajes» y prueba
-            la recepción desde la lista de cuentas.
+            {t("The account {nombreDeCuenta} was saved, but Meta didn't confirm it can receive messages. Check in Instagram that “Allow access to messages” is turned on, then test reception from the account list.", { nombreDeCuenta: nombreDeCuenta({ ig_user_id: resultado.id, username: resultado.usuario }) })}
           </p>
         </div>
       )}
       <div>
         <Button asChild variant="accent">
-          <Link href="/connections/instagram">Ver mis cuentas</Link>
+          <Link href="/connections/instagram">{t("View my accounts")}</Link>
         </Button>
       </div>
     </div>

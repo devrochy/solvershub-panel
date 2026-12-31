@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { PlanOut, PromocionOut } from "@/lib/api/types";
 import { cuerpoDePromocion, formularioDePromocion, type PromocionFormulario } from "@/lib/promociones";
+import { t } from "@/lib/i18n";
 
 /**
  * Alta y edición de una promoción (HU-SUB-34). Editar no toca lo ya canjeado: quien usó el código
@@ -58,7 +59,7 @@ export function PromocionDialog({
       },
     ).catch(() => null);
     if (!res) {
-      setStatus({ error: "No se pudo contactar el servidor." });
+      setStatus({ error: t("Couldn't reach the server.") });
       return;
     }
     const json = (await res.json().catch(() => ({}))) as { error?: unknown };
@@ -66,10 +67,10 @@ export function PromocionDialog({
       setStatus({
         error:
           res.status === 409
-            ? "Ya tienes una promoción con ese código. Elige otro."
+            ? t("You already have a promotion with that code. Choose another.")
             : typeof json.error === "string" && json.error
               ? json.error
-              : "No se pudo guardar la promoción.",
+              : t("Couldn't save the promotion."),
       });
       return;
     }
@@ -91,20 +92,20 @@ export function PromocionDialog({
     >
       {!controlado && (
         <DialogTrigger asChild>
-          <Button variant="accent">Nueva promoción</Button>
+          <Button variant="accent">{t("New promotion")}</Button>
         </DialogTrigger>
       )}
       <DialogContent
-        title={promocion ? "Editar promoción" : "Nueva promoción"}
+        title={promocion ? t("Edit promotion") : t("New promotion")}
         description={
           promocion
-            ? "Los cambios aplican a quienes la canjeen desde ahora: los canjes que ya se hicieron conservan su descuento."
-            : "Un descuento que el cliente canjea con un código al inscribirse a un plan."
+            ? t("Changes apply to those who redeem it from now on: redemptions already made keep their discount.")
+            : t("A discount the customer redeems with a code when signing up for a plan.")
         }
         className="max-w-xl"
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Nombre" htmlFor="promo-etiqueta" required help="Solo lo ves tú, por ejemplo «Lanzamiento».">
+          <Field label={t("Name")} htmlFor="promo-etiqueta" required help={t("Only you see it, for example “Launch”.")}>
             <Input
               id="promo-etiqueta"
               value={form.etiqueta}
@@ -113,7 +114,7 @@ export function PromocionDialog({
               required
             />
           </Field>
-          <Field label="Código" htmlFor="promo-codigo" help="Lo escribe el cliente. De 3 a 40 letras, números, - o _; no distingue mayúsculas.">
+          <Field label={t("Code")} htmlFor="promo-codigo" help={t("The customer types it. 3 to 40 letters, numbers, - or _; not case-sensitive.")}>
             <Input
               id="promo-codigo"
               value={form.codigo}
@@ -124,7 +125,7 @@ export function PromocionDialog({
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Tipo de descuento" htmlFor="promo-tipo">
+            <Field label={t("Discount type")} htmlFor="promo-tipo">
               <Select
                 id="promo-tipo"
                 value={form.tipo_descuento}
@@ -133,14 +134,14 @@ export function PromocionDialog({
                   setForm((actual) => ({ ...actual, tipo_descuento: tipo, periodos: tipo === "monto" ? "1" : actual.periodos }));
                 }}
               >
-                <option value="porcentaje">Porcentaje</option>
-                <option value="monto">Monto fijo</option>
+                <option value="porcentaje">{t("Percentage")}</option>
+                <option value="monto">{t("Fixed amount")}</option>
               </Select>
             </Field>
             <Field
-              label={esPorcentaje ? "Descuento (%)" : "Descuento ($)"}
+              label={esPorcentaje ? t("Discount (%)") : t("Discount ($)")}
               htmlFor="promo-valor"
-              help={esPorcentaje ? "Un número de 1 a 99." : undefined}
+              help={esPorcentaje ? t("A number from 1 to 99.") : undefined}
               required
             >
               <Input
@@ -155,9 +156,9 @@ export function PromocionDialog({
               />
             </Field>
             <Field
-              label="Cobros que descuenta"
+              label={t("Charges it discounts")}
               htmlFor="promo-periodos"
-              help={esPorcentaje ? "De 1 a 12." : "Un monto fijo descuenta un solo cobro."}
+              help={esPorcentaje ? t("From 1 to 12.") : t("A fixed amount discounts a single charge.")}
             >
               <Input
                 id="promo-periodos"
@@ -170,25 +171,24 @@ export function PromocionDialog({
               />
             </Field>
           </div>
-          <Field label="Plan al que aplica" htmlFor="promo-plan">
+          <Field label={t("Plan it applies to")} htmlFor="promo-plan">
             <Select id="promo-plan" value={form.plan_id} onChange={(e) => cambiar("plan_id", e.target.value)}>
-              <option value="">Cualquier plan de pago</option>
+              <option value="">{t("Any paid plan")}</option>
               {planes.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.nombre}
-                  {p.activo ? "" : " (no se ofrece)"}
+                  {p.activo ? p.nombre : t("{nombre} (not offered)", { nombre: p.nombre })}
                 </option>
               ))}
             </Select>
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Vale desde" htmlFor="promo-desde" help="Vacío = ya.">
+            <Field label={t("Valid from")} htmlFor="promo-desde" help={t("Empty = right away.")}>
               <Input id="promo-desde" type="date" value={form.desde} onChange={(e) => cambiar("desde", e.target.value)} />
             </Field>
-            <Field label="Vale hasta" htmlFor="promo-hasta" help="Último día. Vacío = sin fecha final.">
+            <Field label={t("Valid until")} htmlFor="promo-hasta" help={t("Last day. Empty = no end date.")}>
               <Input id="promo-hasta" type="date" value={form.hasta} min={form.desde || undefined} onChange={(e) => cambiar("hasta", e.target.value)} />
             </Field>
-            <Field label="Tope de canjes" htmlFor="promo-max" help="Vacío = sin tope.">
+            <Field label={t("Redemption limit")} htmlFor="promo-max" help={t("Empty = no limit.")}>
               <Input
                 id="promo-max"
                 type="number"
@@ -201,7 +201,7 @@ export function PromocionDialog({
           </div>
           <Checkbox
             id="promo-activa"
-            label="Aplicar esta promoción (si la pausas, su código no funciona)"
+            label={t("Apply this promotion (if you pause it, its code won't work)")}
             checked={form.activa}
             onCheckedChange={(v) => cambiar("activa", v)}
           />
@@ -211,11 +211,11 @@ export function PromocionDialog({
           <div className="mt-2 flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="accent" disabled={status.loading}>
-              {status.loading ? "Guardando…" : "Guardar promoción"}
+              {status.loading ? t("Saving…") : t("Save promotion")}
             </Button>
           </div>
         </form>

@@ -8,8 +8,11 @@ import { formatCop } from "@/lib/format";
 import { BASE, ESTADOS_CARGO, ESTADOS_COBRO, ESTADOS_CONTRATO, type ContratoDetalle } from "@/lib/inmobiliario";
 
 import { Acciones } from "./acciones";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Contrato" };
+export function generateMetadata() {
+  return { title: t("Contract") };
+}
 
 /** Un contrato de arriendo (HU-INMO-23): sus datos, el estado del cobro y los cargos del canon. */
 export default async function ContratoPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,36 +22,36 @@ export default async function ContratoPage({ params }: { params: Promise<{ id: s
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Contrato" />
-        <ErrorDeCarga titulo="No pudimos cargar el contrato" detalle={res.error} />
+        <PageHeader title={t("Contract")} />
+        <ErrorDeCarga titulo={t("We couldn't load the contract")} detalle={res.error} />
       </div>
     );
   }
   const c = res.data;
   const datos: [string, string][] = [
-    ["Canon", `${formatCop(Number(c.canon))} / mes`],
-    ["Día de pago", String(c.dia_pago)],
-    ["Inicio", c.fecha_inicio],
-    ["Fin", c.fecha_fin ?? "Sin fecha de fin"],
+    [t("Rent||canon"), `${formatCop(Number(c.canon))} / mes`],
+    [t("Payment day"), String(c.dia_pago)],
+    [t("Home"), c.fecha_inicio],
+    [t("End"), c.fecha_fin ?? t("No end date")],
   ];
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title={`Contrato de ${formatCop(Number(c.canon))}/mes`}
-        description="Contrato de arriendo"
+        title={t("Contract of {cop}/month", { cop: formatCop(Number(c.canon)) })}
+        description={t("Lease contract")}
         despuesDelTitulo={
           <>
             <Badge variant={ESTADOS_CONTRATO[c.estado]?.tono ?? "neutral"}>{ESTADOS_CONTRATO[c.estado]?.label ?? c.estado}</Badge>
             <Badge variant={ESTADOS_COBRO[c.estado_cobro]?.tono ?? "neutral"}>{ESTADOS_COBRO[c.estado_cobro]?.label ?? c.estado_cobro}</Badge>
           </>
         }
-        breadcrumbs={[{ label: "Inmobiliaria" }, { label: "Contratos", href: "/real-estate/contracts" }, { label: "Contrato" }]}
+        breadcrumbs={[{ label: t("Real estate") }, { label: t("Contracts"), href: "/real-estate/contracts" }, { label: t("Contract") }]}
       />
 
       <Acciones id={c.id} estado={c.estado} sinCobro={c.estado_cobro === "sin_suscripcion"} />
 
-      <section aria-label="Datos" className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold text-headline">Datos</h2>
+      <section aria-label={t("Details")} className="flex flex-col gap-2">
+        <h2 className="text-base font-semibold text-headline">{t("Details")}</h2>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           {datos.map(([k, v]) => (
             <div key={k} className="flex flex-col">
@@ -59,17 +62,16 @@ export default async function ContratoPage({ params }: { params: Promise<{ id: s
         </dl>
       </section>
 
-      <section aria-label="Cargos" className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold text-headline">Cargos del canon</h2>
+      <section aria-label={t("Charges")} className="flex flex-col gap-2">
+        <h2 className="text-base font-semibold text-headline">{t("Rent charges")}</h2>
         {c.cargos.length === 0 ? (
-          <p className="text-sm text-text-soft">Todavía no hay cargos.</p>
+          <p className="text-sm text-text-soft">{t("No charges yet.")}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border-soft text-sm">
             {c.cargos.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-3 py-2">
                 <span className="text-body">
-                  {x.periodo}
-                  {x.vencimiento ? ` · vence ${x.vencimiento}` : ""}
+                  {x.vencimiento ? t("{periodo} · due {vencimiento}", { periodo: x.periodo, vencimiento: x.vencimiento }) : x.periodo}
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="text-headline">{formatCop(Number(x.monto))}</span>

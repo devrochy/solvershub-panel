@@ -9,6 +9,7 @@ import type { AgentDetail, LlmModelCatalog, PublishTarget, Superpower } from "@/
 import { formasDesde } from "@/lib/formas-de-pago";
 import type { TipoDePago } from "@/lib/tipos-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
+import { conTextos } from "@/lib/testing/textos";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -454,7 +455,7 @@ const tipo = (id: string, kind: TipoDePago["kind"], nombre: string, extra: Parti
 });
 const CONTRA_ENTREGA = tipo("t-ce", "contra_entrega", "Efectivo contra entrega");
 /** El agente ofrece «Pago en línea», pero el negocio ya apagó ese tipo (se quitó Wompi). */
-const SIN_COBRO_EN_LINEA = formasDesde([CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi", { enabled: false })], ["t-ce", "t-l1"]);
+const SIN_COBRO_EN_LINEA = conTextos(() => formasDesde([CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi", { enabled: false })], ["t-ce", "t-l1"]));
 const CON_COBRO_EN_LINEA = [CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi")];
 
 describe("estación 5: antes de publicar", () => {

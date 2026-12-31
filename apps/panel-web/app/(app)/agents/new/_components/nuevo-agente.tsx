@@ -44,12 +44,13 @@ import { ESTACIONES_DE_NUEVO_AGENTE, errorDelNombre, estacionesDelTipo, ideasDeN
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { useAction } from "@/lib/use-action";
 import { tipoDeChatDe } from "@/lib/vista-previa";
+import { t } from "@/lib/i18n";
 
 /** Ids de pasos del guion que no son preguntas de opción (los toma el propio recorrido). */
 const PROPIOS = new Set(["tipo", "nombre", "contenido", "revisar", "datos", "cargado", "probar"]);
 
 /** La línea visible de «Opciones avanzadas» de la estación 1 en Nuevo agente (decisión del dueño, 2026-11-26). */
-export const AVANZADAS_DE_NUEVO_AGENTE = "Largo de las respuestas, tono de voz y para qué sirve el agente.";
+export const AVANZADAS_DE_NUEVO_AGENTE = () => t("Reply length, tone of voice, and what the agent is for.");
 
 /**
  * Nuevo agente, estación 1 de la ruta de lanzamiento (HU-AOS-86 y HU-UX-27, tablero `E1-E-nuevo`): Tipo, con dos
@@ -116,12 +117,12 @@ export function NuevoAgente({
   }
 
   function validar(): string | null {
-    if (!plantilla) return "Selecciona el tipo de agente.";
-    if (!plantilla.available) return "Este tipo de agente no está disponible en tu servicio por ahora.";
+    if (!plantilla) return t("Select the agent type.");
+    if (!plantilla.available) return t("This agent type isn't available on your service right now.");
     const delNombre = errorDelNombre(estado.nombre);
     if (delNombre) return delNombre;
     const sinRespuesta = preguntas.find((q) => !q.options.some((o) => o.id === estado.respuestas[q.id]));
-    return sinRespuesta ? `Elige una opción en «${sinRespuesta.text}».` : null;
+    return sinRespuesta ? t("Choose an option under “{text}”.", { text: sinRespuesta.text }) : null;
   }
 
   async function crear() {
@@ -159,10 +160,10 @@ export function NuevoAgente({
           setLimite(null);
           return { ok: false, status: res.status, error: texto };
         }
-        setLimite(esLimiteDePlan(json.code) ? (json.error ?? "Llegaste al tope de agentes de tu plan.") : null);
+        setLimite(esLimiteDePlan(json.code) ? (json.error ?? t("You've reached your plan's agent limit.")) : null);
         const mensaje = Object.entries(json.fields ?? {}).find(([k]) => k !== "agent_id")?.[1];
         setError(mensaje ?? null);
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo crear el agente." };
+        return { ok: false, status: res.status, error: json.error ?? t("Couldn't create the agent.") };
       }
       if (descripcion.trim()) {
         // `from-script` no recibe la descripción: va aparte. Si falla, el borrador ya existe y se edita en Personalizar.
@@ -174,16 +175,16 @@ export function NuevoAgente({
       }
       // Sigue en el editor en modo crear, que abre en la primera estación que este tipo tenga.
       router.push(rutaDePersonalizar(json.agentId, { paso: "habilidades", modo: "crear" }));
-      return { ok: true, success: `Borrador de ${nombre} creado.` };
+      return { ok: true, success: t("Draft of {nombre} created.", { nombre }) };
     });
   }
 
   /** «Desarchívalo»: el mismo PATCH que «Reactivar» de la ficha; si sale bien, va a la ficha del agente. */
   async function desarchivarAgente(ocupado: Ocupado) {
     const ok = await confirm({
-      title: `¿Desarchivar a ${ocupado.nombre}?`,
-      description: "Vuelve a poder editarse y publicarse. Para que atienda, agrégalo a una conexión.",
-      confirmLabel: "Desarchivar",
+      title: t("Unarchive {nombre}?", { nombre: ocupado.nombre }),
+      description: t("It can be edited and published again. To have it serve customers, add it to a connection."),
+      confirmLabel: t("Unarchive"),
       destructive: false,
     });
     if (!ok) return;
@@ -195,10 +196,10 @@ export function NuevoAgente({
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        return { ok: false, status: res.status, error: json.error || "No se pudo desarchivar el agente." };
+        return { ok: false, status: res.status, error: json.error || t("Couldn't unarchive the agent.") };
       }
       router.push(`/agents/${ocupado.id}`);
-      return { ok: true, success: `Desarchivaste a ${ocupado.nombre}.` };
+      return { ok: true, success: t("You unarchived {nombre}.", { nombre: ocupado.nombre }) };
     });
   }
 
@@ -210,26 +211,26 @@ export function NuevoAgente({
         onClick={() => void desarchivarAgente(ocupado)}
         disabled={desarchivar.pending}
       >
-        Desarchívalo
+        {t("Unarchive it")}
       </button>
     ) : (
       <Link className="font-medium text-link underline underline-offset-2" href={`/agents/${ocupado.id}/customize`}>
-        Editar a {ocupado.nombre}
+        {t("Edit {nombre}||a", { nombre: ocupado.nombre })}
       </Link>
     );
   }
 
-  const quien = nombre || "tu agente";
+  const quien = nombre || t("your agent");
   const TipoIcono = agentMeta(plantilla?.key ?? "", plantilla?.name ?? "").icon;
   const tipos = (
-    <GrupoDeOpciones titulo="Tipo de agente" tituloOculto unica className="grid gap-3 sm:grid-cols-2">
+    <GrupoDeOpciones titulo={t("Agent type")} tituloOculto unica className="grid gap-3 sm:grid-cols-2">
       {plantillas.map((p) => {
         const ocupado = ocupadoDe(p.key, agentes);
         const Icono = agentMeta(p.key, p.name).icon;
         const nota = ocupado
           ? textoDeOcupado(p.name, ocupado.archivado)
           : !p.available
-            ? "No está en tu servicio por ahora. Pídelo a SolversHub."
+            ? t("It's not on your service right now. Ask SolversHub for it.")
             : undefined;
         return (
           <TarjetaElegible
@@ -256,9 +257,9 @@ export function NuevoAgente({
   const lista: PreguntaDeLaLista[] = [
     {
       id: "tipo",
-      titulo: "Selecciona el tipo de agente",
-      ayuda: "Cada tipo ya sabe hacer su trabajo. Solo te preguntamos lo que cambia en tu negocio.",
-      respuesta: plantilla?.name ?? "Sin elegir",
+      titulo: t("Select the agent type"),
+      ayuda: t("Each type already knows how to do its job. We only ask you what's different about your business."),
+      respuesta: plantilla?.name ?? t("Not chosen"),
       puedeContinuar: Boolean(plantilla?.available),
       contenido: (
         <Dialog open={tiposAbierto} onOpenChange={setTiposAbierto}>
@@ -275,13 +276,13 @@ export function NuevoAgente({
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
                 <Pencil className="h-4 w-4" aria-hidden />
-                {plantilla ? "Cambiar tipo de agente" : "Seleccionar tipo de agente"}
+                {plantilla ? t("Change agent type") : t("Select agent type")}
               </Button>
             </DialogTrigger>
           </div>
           <DialogContent
-            title="Selecciona el tipo de agente"
-            description="Cada tipo trae su propio guion. Puedes crear los demás después."
+            title={t("Select the agent type")}
+            description={t("Each type comes with its own script. You can create the others later.")}
             className="max-w-2xl"
           >
             {tipos}
@@ -291,16 +292,16 @@ export function NuevoAgente({
     },
     {
       id: "nombre",
-      titulo: "¿Cómo se llama?",
-      ayuda: "Un nombre de persona hace que la conversación se sienta cercana.",
-      respuesta: nombre || "Sin nombre",
+      titulo: t("What's its name?"),
+      ayuda: t("A person's name makes the conversation feel personal."),
+      respuesta: nombre || t("Unnamed"),
       puedeContinuar: errorDelNombre(estado.nombre) === null,
       contenido: (
         <NombreSugerido
           valor={estado.nombre}
           onCambiar={(n) => setEstado({ ...estado, nombre: n })}
           ideas={ideasDeNombre(sugerido, tipo, 3)}
-          etiqueta="Nombre del agente"
+          etiqueta={t("Agent name")}
         />
       ),
     },
@@ -312,15 +313,15 @@ export function NuevoAgente({
       pasos={estaciones}
       actual="tipo"
       modo="en-orden"
-      etiquetaDePasos="Pasos para crear el agente"
-      pregunta="Nuevo agente"
+      etiquetaDePasos={t("Steps to create the agent")}
+      pregunta={t("New agent")}
       nivelDePregunta="h1"
-      bajada="Dos preguntas."
+      bajada={t("Two questions.")}
       queSigue={`Sigue: ${estaciones[1].titulo}.`}
       estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
       dentroDelPanel
       principal={{
-        texto: nombre ? `Crear a ${nombre} y seguir` : "Crear y seguir",
+        texto: nombre ? t("Create {nombre} and continue", { nombre }) : t("Create and continue"),
         onClick: () => void crear(),
         cargando: pending,
         deshabilitado: pending || faltan > 0,
@@ -329,7 +330,7 @@ export function NuevoAgente({
     >
       <div className="flex flex-col gap-6">
         <ListaDePreguntas preguntas={lista} abierta={abierta} onAbrir={setAbierta} />
-        <OpcionesAvanzadas descripcion={AVANZADAS_DE_NUEVO_AGENTE} abierta={avanzadasAbiertas}>
+        <OpcionesAvanzadas descripcion={AVANZADAS_DE_NUEVO_AGENTE()} abierta={avanzadasAbiertas}>
           {preguntas.map((q) => (
             <GrupoDeOpciones key={q.id} titulo={q.text} ayuda={q.help || undefined} unica className="grid gap-3 sm:grid-cols-3">
               {q.options.map((o) => (
@@ -347,16 +348,16 @@ export function NuevoAgente({
             </GrupoDeOpciones>
           ))}
           <div className="flex flex-col gap-1">
-            <p className="font-display text-base font-semibold text-headline">Tono de voz</p>
+            <p className="font-display text-base font-semibold text-headline">{t("Tone of voice")}</p>
             <p className="text-sm text-body">
-              {negocio.resumenDeVoz ?? "No pudimos leer la voz de tu negocio."}{" "}
-              <BotonDeAjuste onClick={() => setAjuste("voz")} ariaLabel="Cambiar el tono de voz del negocio">
-                Cambiar
+              {negocio.resumenDeVoz ?? t("We couldn't read your business's voice.")}{" "}
+              <BotonDeAjuste onClick={() => setAjuste("voz")} ariaLabel={t("Change the business's tone of voice")}>
+                {t("Change")}
               </BotonDeAjuste>
             </p>
-            <p className="text-sm text-text-soft">Es la voz de tu negocio: la usan todos tus agentes.</p>
+            <p className="text-sm text-text-soft">{t("It's your business's voice: all your agents use it.")}</p>
           </div>
-          <Field label="Para qué sirve" htmlFor={`${id}-descripcion`} help="Una frase para tu equipo. Los clientes no la ven. Es opcional.">
+          <Field label={t("What it's for")} htmlFor={`${id}-descripcion`} help={t("A sentence for your team. Customers don't see it. It's optional.")}>
             <Textarea
               id={`${id}-descripcion`}
               value={descripcion}

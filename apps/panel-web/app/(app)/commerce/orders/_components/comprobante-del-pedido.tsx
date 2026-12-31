@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { datosLeidos, motivosEnPalabras, RESULTADO, type Comprobantes } from "@/lib/comprobantes";
 import { formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 type Carga = { estado: "cargando" } | { estado: "error"; detalle: string } | { estado: "ok"; datos: Comprobantes };
 
@@ -49,10 +50,10 @@ export function ComprobanteDelPedido({
           setCarga(
             res.ok
               ? { estado: "ok", datos: cuerpo as Comprobantes }
-              : { estado: "error", detalle: cuerpo?.error ?? "El servidor no respondió." },
+              : { estado: "error", detalle: cuerpo?.error ?? t("The server didn't respond.") },
           );
         })
-        .catch(() => setCarga({ estado: "error", detalle: "No hay conexión con el servidor." })),
+        .catch(() => setCarga({ estado: "error", detalle: t("No connection to the server.||no-hay") })),
     [ruta],
   );
 
@@ -76,17 +77,17 @@ export function ComprobanteDelPedido({
       });
       const cuerpo = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(cuerpo?.error ?? "No pudimos cambiar el pago. Inténtalo de nuevo.");
+        setError(cuerpo?.error ?? t("We couldn't change the payment. Try again."));
         return;
       }
       setCarga({ estado: "ok", datos: cuerpo as Comprobantes });
       setRechazando(false);
       setMarcando(false);
       setMotivo("");
-      toast.success(accion === "rechazar" ? "Comprobante rechazado." : "Pago confirmado.");
+      toast.success(accion === "rechazar" ? t("Receipt rejected.") : t("Payment confirmed."));
       router.refresh();
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo de nuevo.");
+      setError(t("No connection to the server. Try again."));
     } finally {
       setEnviando(false);
     }
@@ -94,7 +95,7 @@ export function ComprobanteDelPedido({
 
   if (carga.estado === "cargando") {
     return (
-      <div aria-busy="true" aria-label="Cargando el comprobante">
+      <div aria-busy="true" aria-label={t("Loading receipt")}>
         <Skeleton lines={3} />
       </div>
     );
@@ -103,12 +104,12 @@ export function ComprobanteDelPedido({
     return (
       <EstadoDeError
         forma="en-linea"
-        titulo="No pudimos cargar el comprobante"
-        descripcion="Revisa tu conexión y vuelve a intentarlo."
+        titulo={t("We couldn't load the receipt")}
+        descripcion={t("Check your connection and try again.")}
         detalle={carga.detalle}
         accion={
           <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={cargar}>
-            Reintentar
+            {t("Retry")}
           </Button>
         }
       />
@@ -123,21 +124,21 @@ export function ComprobanteDelPedido({
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-text-soft">
-          {datos.payment_status === "devuelto" ? "El pago se devolvió. No hay comprobante." : pagado ? "El pago se marcó a mano, sin comprobante." : "Aún no llega un comprobante. El agente lo pide cuando el cliente dice que transfirió."}
+          {datos.payment_status === "devuelto" ? t("The payment was refunded. There's no receipt.") : pagado ? t("The payment was marked by hand, without a receipt.") : t("No receipt yet. The agent asks for it when the customer says they've transferred.")}
         </p>
         {puedeEditar && !pagado && marcando && (
           <div className="flex flex-col gap-2">
-            <p className="text-sm text-text-soft">El pago está en revisión: escribe cómo lo verificaste. El agente le podrá decir al cliente que quedó confirmado.</p>
+            <p className="text-sm text-text-soft">{t("The payment is under review: write how you verified it. The agent will be able to tell the customer it's confirmed.")}</p>
             <label htmlFor={idMotivo} className="text-sm font-medium text-headline">
-              Motivo
+              {t("Reason")}
             </label>
-            <Textarea id={idMotivo} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} placeholder="Por ejemplo: la transferencia aparece en el banco." />
+            <Textarea id={idMotivo} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} placeholder={t("For example: the transfer shows up at the bank.")} />
             <div className="flex flex-wrap gap-2">
               <Button type="button" className="min-h-11" loading={enviando} disabled={!motivo.trim()} onClick={() => void enviar("marcar_pagado", { nota: motivo.trim() })}>
-                Marcar pagado
+                {t("Mark as paid")}
               </Button>
               <Button type="button" variant="ghost" className="min-h-11" disabled={enviando} onClick={() => setMarcando(false)}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </div>
           </div>
@@ -153,14 +154,14 @@ export function ComprobanteDelPedido({
                 // Con el pago en revisión el servidor exige el motivo.
                 if (datos.payment_status === "en_revision") return setMarcando(true);
                 const ok = await confirmar({
-                  title: "¿Marcar el pedido como pagado?",
-                  description: "Úsalo si verificaste la transferencia en tu banco. El agente le podrá decir al cliente que su pago quedó confirmado.",
-                  confirmLabel: "Marcar pagado",
+                  title: t("Mark the order as paid?"),
+                  description: t("Use it if you verified the transfer in your bank. The agent will be able to tell the customer their payment is confirmed."),
+                  confirmLabel: t("Mark as paid"),
                 });
                 if (ok) void enviar("marcar_pagado");
               }}
             >
-              Marcar pagado
+              {t("Mark as paid")}
             </Button>
           </div>
         )}
@@ -178,17 +179,17 @@ export function ComprobanteDelPedido({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={resultado.tono}>{resultado.label}</Badge>
-        {datos.items.length > 1 && <span className="text-sm text-text-soft">{datos.items.length} comprobantes</span>}
+        {datos.items.length > 1 && <span className="text-sm text-text-soft">{t("{length} receipts", { length: datos.items.length })}</span>}
       </div>
       <div className="flex flex-col gap-4 sm:flex-row">
         {ultimo.image_url ? (
           <a href={ultimo.image_url} target="_blank" rel="noreferrer" className="shrink-0 self-start rounded-md focus-visible:outline-2 focus-visible:outline-focus">
             {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de vida corta, fuera del optimizador */}
-            <img src={ultimo.image_url} alt="Comprobante que mandó el cliente" className="max-h-56 w-40 rounded-md border border-border-soft object-contain" />
-            <span className="sr-only"> (abre la foto en otra pestaña)</span>
+            <img src={ultimo.image_url} alt={t("Receipt the customer sent")} className="max-h-56 w-40 rounded-md border border-border-soft object-contain" />
+            <span className="sr-only"> {`(${t("opens the photo in another tab)")}`}</span>
           </a>
         ) : (
-          <p className="text-sm text-text-soft">La foto ya no está disponible.</p>
+          <p className="text-sm text-text-soft">{t("The photo is no longer available.")}</p>
         )}
         <div className="flex min-w-0 flex-col gap-2">
           {leidos.length > 0 ? (
@@ -201,34 +202,34 @@ export function ComprobanteDelPedido({
               ))}
             </dl>
           ) : (
-            <p className="text-sm text-text-soft">No se leyeron datos del comprobante.</p>
+            <p className="text-sm text-text-soft">{t("No data was read from the receipt.")}</p>
           )}
           {motivos.length > 0 && (
-            <ul className="list-disc pl-5 text-sm text-body" aria-label="Por qué no se confirmó solo">
+            <ul className="list-disc pl-5 text-sm text-body" aria-label={t("Why it wasn't confirmed automatically")}>
               {motivos.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
           )}
-          {ultimo.review_note && <p className="text-sm text-text-soft">Nota: {ultimo.review_note}</p>}
+          {ultimo.review_note && <p className="text-sm text-text-soft">{t("Note: {review_note}", { review_note: ultimo.review_note })}</p>}
         </div>
       </div>
       {puedeEditar && enRevision && !rechazando && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" className="min-h-11" loading={enviando} onClick={() => void enviar("confirmar", { proofId: ultimo.id })}>
-            Confirmar pago
+            {t("Confirm payment")}
           </Button>
           <Button type="button" variant="outline" className="min-h-11" disabled={enviando} onClick={() => setRechazando(true)}>
-            Rechazar
+            {t("Decline")}
           </Button>
         </div>
       )}
       {puedeEditar && enRevision && rechazando && (
         <div className="flex flex-col gap-2">
           <label htmlFor={idMotivo} className="text-sm font-medium text-headline">
-            Motivo del rechazo
+            {t("Rejection reason")}
           </label>
-          <Textarea id={idMotivo} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} placeholder="Por ejemplo: el monto no coincide con el pedido." />
+          <Textarea id={idMotivo} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} placeholder={t("For example: the amount doesn't match the order.")} />
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -238,10 +239,10 @@ export function ComprobanteDelPedido({
               disabled={!motivo.trim()}
               onClick={() => void enviar("rechazar", { proofId: ultimo.id, nota: motivo.trim() })}
             >
-              Rechazar comprobante
+              {t("Reject receipt")}
             </Button>
             <Button type="button" variant="ghost" className="min-h-11" disabled={enviando} onClick={() => setRechazando(false)}>
-              Cancelar
+              {t("Cancel")}
             </Button>
           </div>
         </div>

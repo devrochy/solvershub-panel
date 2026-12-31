@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import type { PagoConfirmadoOut } from "@/lib/api/types";
 import { descripcionDeConfirmacionDePago, mensajeDePagoConfirmado } from "@/lib/suscripciones-admin";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Confirma a mano el pago de una inscripción que espera pago (transferencia) o de un cambio de plan
@@ -43,7 +44,7 @@ export function ConfirmarPago({
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo confirmar el pago." };
+        return { ok: false, status: res.status, error: json.error ?? t("Couldn't confirm the payment.") };
       }
       return { ok: true, success: mensajeDePagoConfirmado((await res.json()) as PagoConfirmadoOut) };
     });
@@ -59,20 +60,20 @@ export function ConfirmarPago({
         type="button"
         size="sm"
         variant="outline"
-        aria-label={`Confirmar pago de ${cliente}`}
+        aria-label={t("Confirm {cliente}'s payment", { cliente })}
         onClick={() => setAbierto(true)}
         disabled={pending}
       >
         <BadgeCheck className="h-4 w-4" aria-hidden />
-        Confirmar pago
+        {t("Confirm payment")}
       </Button>
       <Dialog open={abierto} onOpenChange={setAbierto}>
-        <DialogContent title="Confirmar pago" description={descripcionDeConfirmacionDePago(cargo, plan, cliente)}>
+        <DialogContent title={t("Confirm payment")} description={descripcionDeConfirmacionDePago(cargo, plan, cliente)}>
           <form onSubmit={confirmar} className="flex flex-col gap-4">
             <Field
-              label="Referencia de la transferencia"
+              label={t("Transfer reference")}
               htmlFor={`confirmar-${suscripcionId}`}
-              help="Número del comprobante o un texto que la identifique (mínimo 3 caracteres)."
+              help={t("Receipt number or a text that identifies it (at least 3 characters).")}
               required
             >
               <Input
@@ -86,10 +87,10 @@ export function ConfirmarPago({
             </Field>
             <div className="flex items-center gap-3">
               <Button type="submit" disabled={!valida || pending}>
-                {pending ? "Confirmando…" : "Confirmar pago"}
+                {pending ? t("Confirming…") : t("Confirm payment")}
               </Button>
               <Button type="button" variant="outline" onClick={() => setAbierto(false)} disabled={pending}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </div>
           </form>

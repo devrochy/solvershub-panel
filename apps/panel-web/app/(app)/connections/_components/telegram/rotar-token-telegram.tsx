@@ -9,6 +9,7 @@ import { BFF_TELEGRAM, errorDeToken, mensajeErrorTelegram, webhookAjeno } from "
 import { useAction } from "@/lib/use-action";
 
 import { AvisoWebhookAjeno } from "./aviso-webhook-ajeno";
+import { t } from "@/lib/i18n";
 
 /**
  * Cambiar el token del mismo bot (`PUT …/credentials`), por ejemplo tras revocarlo en @BotFather. Pide la contraseña
@@ -42,8 +43,8 @@ export function RotarTokenTelegram({ connectionId }: { connectionId: string }) {
       return {
         ok: res.ok,
         status: res.status,
-        error: mensajeErrorTelegram(json.code, json.error ?? "No se pudo cambiar el token."),
-        success: "Token cambiado.",
+        error: mensajeErrorTelegram(json.code, json.error ?? t("Couldn't change the token.")),
+        success: t("Token changed."),
       };
     });
     if (ok) {
@@ -56,7 +57,7 @@ export function RotarTokenTelegram({ connectionId }: { connectionId: string }) {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => void onSubmit(e)} noValidate>
-      <Field label="Token nuevo" htmlFor="telegram_rotar_token" error={errorToken} required>
+      <Field label={t("New token")} htmlFor="telegram_rotar_token" error={errorToken} required>
         <InputPassword
           id="telegram_rotar_token"
           etiqueta="token"
@@ -65,7 +66,7 @@ export function RotarTokenTelegram({ connectionId }: { connectionId: string }) {
           onChange={(e) => setToken(e.target.value)}
         />
       </Field>
-      <Field label="Tu contraseña" htmlFor="telegram_rotar_password" help="La pedimos para confirmar el cambio." required>
+      <Field label={t("Your password")} htmlFor="telegram_rotar_password" help={t("We ask for it to confirm the change.")} required>
         <InputPassword
           id="telegram_rotar_password"
           autoComplete="current-password"
@@ -79,7 +80,7 @@ export function RotarTokenTelegram({ connectionId }: { connectionId: string }) {
       )}
       <div>
         <Button type="submit" variant="accent" loading={pending} disabled={!password || (ajeno !== null && !confirma)}>
-          Cambiar el token
+          {t("Change token")}
         </Button>
       </div>
     </form>

@@ -9,6 +9,7 @@
  */
 import type { HealthConnectionMeta, OpcionesMetaEstado, OpcionesMetaResultado } from "@/lib/api/types";
 import type { ErrorDeApi } from "@/lib/plantillas-opciones";
+import { localized, localizedList, t as i18nT } from "@/lib/i18n";
 
 export const MAX_BOTON_META = 25;
 export const MAX_BOTONES_META = 10;
@@ -19,38 +20,38 @@ export type Tono = "success" | "warning" | "danger" | "info" | "neutral";
 // ------------------------------------------------------------------ categoría e idioma
 export type CategoriaMeta = "UTILITY" | "MARKETING";
 
-export const CATEGORIAS_META: readonly { valor: CategoriaMeta; etiqueta: string; ayuda: string }[] = [
+export const CATEGORIAS_META: readonly { valor: CategoriaMeta; etiqueta: string; ayuda: string }[] = localizedList(() => [
   {
     valor: "UTILITY",
-    etiqueta: "Utilidad",
+    etiqueta: i18nT("Utility"),
     ayuda:
-      "Para avisos sobre algo que el cliente ya pidió o hizo: confirmar una cita, un pedido o un pago. Suele costar menos y aprobarse más fácil.",
+      i18nT("For notices about something the customer already requested or did: confirming an appointment, an order or a payment. It usually costs less and is approved more easily."),
   },
   {
     valor: "MARKETING",
     etiqueta: "Marketing",
     ayuda:
-      "Para promociones, ofertas o invitaciones. Cuesta más y requiere que el cliente haya aceptado recibir mensajes promocionales (consentimiento).",
+      i18nT("For promotions, offers or invitations. It costs more and requires the customer to have agreed to receive promotional messages (consent)."),
   },
-];
+]);
 
 /** Meta decide la categoría final: lo que elige el dueño es una petición, y el cobro cambia con ella. */
 export const AVISO_CATEGORIA =
-  "Meta revisa el mensaje y puede rechazarlo o cambiarle la categoría después; el cobro cambia con la categoría que quede.";
+  () => i18nT("Meta reviews the message and may reject it or change its category later; the charge changes with the final category.");
 
-export const IDIOMAS_META: readonly { valor: string; etiqueta: string }[] = [
-  { valor: "es", etiqueta: "Español" },
-  { valor: "es_CO", etiqueta: "Español (Colombia)" },
-  { valor: "es_MX", etiqueta: "Español (México)" },
-  { valor: "es_AR", etiqueta: "Español (Argentina)" },
-  { valor: "en", etiqueta: "Inglés" },
-  { valor: "pt_BR", etiqueta: "Portugués (Brasil)" },
-];
+export const IDIOMAS_META: readonly { valor: string; etiqueta: string }[] = localizedList(() => [
+  { valor: "es", etiqueta: i18nT("Spanish") },
+  { valor: "es_CO", etiqueta: i18nT("Spanish (Colombia)") },
+  { valor: "es_MX", etiqueta: i18nT("Spanish (Mexico)") },
+  { valor: "es_AR", etiqueta: i18nT("Spanish (Argentina)") },
+  { valor: "en", etiqueta: i18nT("English") },
+  { valor: "pt_BR", etiqueta: i18nT("Portuguese (Brazil)") },
+]);
 
 export const IDIOMA_POR_DEFECTO = "es";
 
 export function categoriaEtiqueta(categoria: string | null | undefined): string {
-  if (!categoria) return "Sin categoría";
+  if (!categoria) return i18nT("No category");
   return CATEGORIAS_META.find((c) => c.valor === categoria)?.etiqueta ?? categoria;
 }
 
@@ -62,11 +63,11 @@ export const esCategoriaMeta = (v: string): v is CategoriaMeta => v === "UTILITY
  * sirviendo) con el token vigente. `error`, `revoked`, `draft` y `pending` no pueden crear plantillas.
  */
 export function motivoNoLista(c: HealthConnectionMeta, ahora: Date = new Date()): string | null {
-  if (c.channel !== "whatsapp") return "No es una conexión de WhatsApp.";
-  if (c.status === "revoked") return "Está pausada.";
-  if (c.status === "error") return "Tiene un error: revisa su salud.";
-  if (c.status !== "connected" && c.status !== "degraded") return "Todavía no termina de conectarse.";
-  if (c.token_expires_at && new Date(c.token_expires_at).getTime() <= ahora.getTime()) return "Su token venció: reconéctala.";
+  if (c.channel !== "whatsapp") return i18nT("It isn't a WhatsApp connection.");
+  if (c.status === "revoked") return i18nT("It's paused.");
+  if (c.status === "error") return i18nT("It has an error: check its health.");
+  if (c.status !== "connected" && c.status !== "degraded") return i18nT("It hasn't finished connecting yet.");
+  if (c.token_expires_at && new Date(c.token_expires_at).getTime() <= ahora.getTime()) return i18nT("Its token expired: reconnect it.");
   return null;
 }
 
@@ -84,8 +85,8 @@ export function conexionesParaPublicar(conexiones: readonly HealthConnectionMeta
 
 /** Nombre corto de una conexión para el selector: lo que la distingue sin enseñar ids. */
 export function nombreDeConexion(c: Pick<HealthConnectionMeta, "id" | "environment" | "origin">): string {
-  const origen = c.origin === "embedded_signup" ? "Conectada con Facebook" : c.origin === "byok" ? "App propia" : "WhatsApp";
-  const entorno = c.environment === "production" ? "Producción" : "Prueba";
+  const origen = c.origin === "embedded_signup" ? i18nT("Connected with Facebook") : c.origin === "byok" ? i18nT("Own app") : "WhatsApp";
+  const entorno = c.environment === "production" ? i18nT("Production") : i18nT("Test");
   return `${origen} · ${entorno} · …${c.id.slice(-6)}`;
 }
 
@@ -99,61 +100,61 @@ export function enlacePlantillasMeta(conexiones: readonly Pick<HealthConnectionM
 // ------------------------------------------------------------------ estado de la plantilla en Meta
 export type Presentacion = { etiqueta: string; tono: Tono; explicacion: string };
 
-const ESTADOS_META: Record<string, Presentacion> = {
+const ESTADOS_META: Record<string, Presentacion> = localized(() => ({
   DRAFT: {
-    etiqueta: "Enviando a Meta",
+    etiqueta: i18nT("Sending to Meta"),
     tono: "info",
-    explicacion: "Reservamos la plantilla en tu cuenta de WhatsApp, pero Meta todavía no responde.",
+    explicacion: i18nT("We reserved the template in your WhatsApp account, but Meta hasn't responded yet."),
   },
   PENDING: {
-    etiqueta: "En revisión",
+    etiqueta: i18nT("In review"),
     tono: "warning",
-    explicacion: "Meta la está revisando. Suele tardar de unos minutos a un día; te aparecerá aquí aprobada o rechazada.",
+    explicacion: i18nT("Meta is reviewing it. It usually takes from a few minutes to a day; it will show here as approved or rejected."),
   },
   APPROVED: {
-    etiqueta: "Aprobada",
+    etiqueta: i18nT("Approved||aprobada"),
     tono: "success",
-    explicacion: "Meta la aprobó: fuera de las 24 horas el mensaje sale con sus botones y el cliente puede tocarlos.",
+    explicacion: i18nT("Meta approved it: outside the 24 hours the message goes out with its buttons and the customer can tap them."),
   },
   REJECTED: {
-    etiqueta: "Rechazada",
+    etiqueta: i18nT("Rejected"),
     tono: "danger",
-    explicacion: "Meta no la aceptó. Una plantilla rechazada no se edita: corrige el mensaje y publica una versión nueva.",
+    explicacion: i18nT("Meta didn't accept it. A rejected template can't be edited: fix the message and publish a new version."),
   },
   PAUSED: {
-    etiqueta: "Pausada",
+    etiqueta: i18nT("Paused"),
     tono: "warning",
-    explicacion: "Meta la pausó, normalmente por mala calidad (clientes que la reportan o no la leen). Mientras siga pausada no se puede usar.",
+    explicacion: i18nT("Meta paused it, usually for poor quality (customers report it or don't read it). While it stays paused it can't be used."),
   },
   DISABLED: {
-    etiqueta: "Desactivada",
+    etiqueta: i18nT("Disabled"),
     tono: "danger",
-    explicacion: "Meta la desactivó y no se puede volver a usar. Publica una versión nueva si quieres seguir enviándola.",
+    explicacion: i18nT("Meta disabled it and it can't be used again. Publish a new version if you want to keep sending it."),
   },
   IN_APPEAL: {
-    etiqueta: "En apelación",
+    etiqueta: i18nT("In appeal"),
     tono: "warning",
-    explicacion: "Meta está revisando una apelación sobre esta plantilla.",
+    explicacion: i18nT("Meta is reviewing an appeal for this template."),
   },
   DELETED: {
-    etiqueta: "Borrada en Meta",
+    etiqueta: i18nT("Deleted in Meta"),
     tono: "danger",
-    explicacion: "La plantilla se borró en Meta. Publica una versión nueva para volver a enviarla.",
+    explicacion: i18nT("The template was deleted in Meta. Publish a new version to send it again."),
   },
   PENDING_DELETION: {
-    etiqueta: "Borrada en Meta",
+    etiqueta: i18nT("Deleted in Meta"),
     tono: "danger",
-    explicacion: "La plantilla se está borrando en Meta. Publica una versión nueva para volver a enviarla.",
+    explicacion: i18nT("The template is being deleted in Meta. Publish a new version to send it again."),
   },
-};
+}));
 
 export function presentacionDeEstado(estado: string | null | undefined): Presentacion {
   const clave = (estado ?? "").toUpperCase();
   return (
     ESTADOS_META[clave] ?? {
-      etiqueta: estado ? `Estado de Meta: ${estado}` : "Sin estado",
+      etiqueta: estado ? i18nT("Meta status: {estado}", { estado }) : i18nT("No status"),
       tono: "neutral",
-      explicacion: "Meta devolvió un estado que el panel no conoce. Revísalo en las plantillas de la conexión.",
+      explicacion: i18nT("Meta returned a status the panel doesn't recognize. Check it in the connection's templates."),
     }
   );
 }
@@ -164,125 +165,125 @@ export type PresentacionResultado = Presentacion & {
   siguiente?: string;
 };
 
-const RESULTADOS: Record<string, PresentacionResultado> = {
+const RESULTADOS: Record<string, PresentacionResultado> = localized(() => ({
   published: {
-    etiqueta: "Enviada a Meta",
+    etiqueta: i18nT("Sent to Meta"),
     tono: "success",
-    explicacion: "La plantilla se creó en tu cuenta de WhatsApp y Meta la está revisando.",
-    siguiente: "Cuando la apruebe, fuera de las 24 horas el mensaje saldrá con botones. Mientras tanto sale como texto.",
+    explicacion: i18nT("The template was created in your WhatsApp account and Meta is reviewing it."),
+    siguiente: i18nT("Once approved, the message will go out with buttons outside the 24 hours. Meanwhile it goes out as text."),
   },
   already_published: {
-    etiqueta: "Ya estaba en Meta",
+    etiqueta: i18nT("Already in Meta"),
     tono: "info",
-    explicacion: "Esta versión ya había sido enviada a Meta: no se creó otra plantilla ni se gastó otro cupo.",
+    explicacion: i18nT("This version had already been sent to Meta: no other template was created and no other slot was used."),
   },
   network_error: {
-    etiqueta: "Sin confirmar",
+    etiqueta: i18nT("Unconfirmed"),
     tono: "warning",
-    explicacion: "Hubo un corte al hablar con Meta y no sabemos si la plantilla llegó a crearse.",
-    siguiente: "Puedes reintentar: antes de crear nada se revisa si Meta ya la tiene, así que no se duplica.",
+    explicacion: i18nT("The connection to Meta dropped and we don't know if the template was created."),
+    siguiente: i18nT("You can retry: before creating anything we check whether Meta already has it, so it isn't duplicated."),
   },
   rate_limited: {
-    etiqueta: "Límite de creación",
+    etiqueta: i18nT("Creation limit"),
     tono: "warning",
-    explicacion: "Meta limita cuántas plantillas se pueden crear por hora en una cuenta de WhatsApp.",
-    siguiente: "Espera un rato y reintenta.",
+    explicacion: i18nT("Meta limits how many templates can be created per hour in a WhatsApp account."),
+    siguiente: i18nT("Wait a while and retry."),
   },
   in_progress: {
-    etiqueta: "Ya se está enviando",
+    etiqueta: i18nT("Already being sent"),
     tono: "info",
-    explicacion: "Otro intento de publicar esta misma versión sigue en curso.",
-    siguiente: "Espera unos segundos, revisa el estado y reintenta solo si no avanza.",
+    explicacion: i18nT("Another attempt to publish this same version is still in progress."),
+    siguiente: i18nT("Wait a few seconds, check the status and retry only if it doesn't progress."),
   },
   internal_error: {
-    etiqueta: "Falló de nuestro lado",
+    etiqueta: i18nT("Failed on our side"),
     tono: "warning",
-    explicacion: "Algo falló al procesar la publicación. La versión sigue publicada como mensaje interactivo.",
-    siguiente: "Reintenta en unos minutos: no se duplica la plantilla.",
+    explicacion: i18nT("Something failed while processing the publication. The version is still published as an interactive message."),
+    siguiente: i18nT("Retry in a few minutes: the template won't be duplicated."),
   },
   meta_rejected: {
-    etiqueta: "Meta no la aceptó",
+    etiqueta: i18nT("Meta didn't accept it"),
     tono: "danger",
-    explicacion: "Meta respondió con un error al crear la plantilla y no se creó nada.",
-    siguiente: "Revisa el motivo, corrige el mensaje y publica una versión nueva.",
+    explicacion: i18nT("Meta returned an error while creating the template and nothing was created."),
+    siguiente: i18nT("Check the reason, fix the message and publish a new version."),
   },
   invalid_definition: {
-    etiqueta: "No cumple las reglas de Meta",
+    etiqueta: i18nT("Doesn't meet Meta's rules"),
     tono: "danger",
-    explicacion: "El mensaje no cumple los límites de una plantilla de Meta. No se envió nada a Meta.",
-    siguiente: "Corrige el borrador y publica una versión nueva.",
+    explicacion: i18nT("The message doesn't meet the limits of a Meta template. Nothing was sent to Meta."),
+    siguiente: i18nT("Fix the draft and publish a new version."),
   },
   name_taken: {
-    etiqueta: "Nombre ya usado",
+    etiqueta: i18nT("Name already used"),
     tono: "danger",
-    explicacion: "Ya existe en tu cuenta de WhatsApp otra plantilla con el nombre de esta versión.",
-    siguiente: "Publica una versión nueva: tendrá otro nombre.",
+    explicacion: i18nT("Your WhatsApp account already has another template with this version's name."),
+    siguiente: i18nT("Publish a new version: it will have a different name."),
   },
   other_account: {
-    etiqueta: "Es de otra cuenta",
+    etiqueta: i18nT("Belongs to another account"),
     tono: "danger",
-    explicacion: "Esta versión ya está ligada a una plantilla de otra cuenta de WhatsApp.",
-    siguiente: "Publica una versión nueva para usar esta conexión.",
+    explicacion: i18nT("This version is already linked to a template from another WhatsApp account."),
+    siguiente: i18nT("Publish a new version to use this connection."),
   },
   template_deleted: {
-    etiqueta: "Borrada en Meta",
+    etiqueta: i18nT("Deleted in Meta"),
     tono: "danger",
-    explicacion: "La plantilla que tenía esta versión se borró en Meta.",
-    siguiente: "Publica una versión nueva para volver a enviarla.",
+    explicacion: i18nT("The template this version had was deleted in Meta."),
+    siguiente: i18nT("Publish a new version to send it again."),
   },
   meta_id_taken: {
-    etiqueta: "Plantilla repetida",
+    etiqueta: i18nT("Duplicate template"),
     tono: "danger",
-    explicacion: "Meta devolvió una plantilla que ya está registrada en otra versión de tu negocio.",
-    siguiente: "No la repitas: escribe al equipo de SolversHub para que lo revise.",
+    explicacion: i18nT("Meta returned a template that's already registered in another version of your business."),
+    siguiente: i18nT("Don't repeat it: write to the SolversHub team so they can check it."),
   },
   connection_not_ready: {
-    etiqueta: "Conexión no lista",
+    etiqueta: i18nT("Connection not ready"),
     tono: "danger",
-    explicacion: "La conexión de WhatsApp elegida no está lista para crear plantillas (cuenta o acceso).",
-    siguiente: "Revisa su salud en Conexiones, o elige otra, y vuelve a publicar.",
+    explicacion: i18nT("The chosen WhatsApp connection isn't ready to create templates (account or access)."),
+    siguiente: i18nT("Check its health in Connections, or choose another one, and publish again."),
   },
   template_quota_full: {
-    etiqueta: "Cuenta llena",
+    etiqueta: i18nT("Account full"),
     tono: "danger",
-    explicacion: "Tu cuenta de WhatsApp ya tiene el máximo de plantillas que permite Meta. No se llamó a Meta.",
-    siguiente: "Borra plantillas que no uses y vuelve a publicar esta versión.",
+    explicacion: i18nT("Your WhatsApp account already has the maximum number of templates Meta allows. Meta wasn't called."),
+    siguiente: i18nT("Delete templates you don't use and publish this version again."),
   },
   version_retired: {
-    etiqueta: "Versión retirada",
+    etiqueta: i18nT("Version retired"),
     tono: "danger",
-    explicacion: "Esta versión está retirada y ya no se envía.",
-    siguiente: "Publica una versión nueva.",
+    explicacion: i18nT("This version is retired and is no longer sent."),
+    siguiente: i18nT("Publish a new version."),
   },
   version_not_found: {
-    etiqueta: "No encontrada",
+    etiqueta: i18nT("Not found"),
     tono: "danger",
-    explicacion: "No encontramos esa versión de la plantilla.",
-    siguiente: "Recarga la página.",
+    explicacion: i18nT("We couldn't find that template version."),
+    siguiente: i18nT("Reload the page."),
   },
   invalid_category: {
-    etiqueta: "Categoría inválida",
+    etiqueta: i18nT("Invalid category"),
     tono: "danger",
-    explicacion: "La categoría debe ser Utilidad o Marketing.",
+    explicacion: i18nT("The category must be Utility or Marketing."),
   },
   invalid_language: {
-    etiqueta: "Idioma inválido",
+    etiqueta: i18nT("Invalid language"),
     tono: "danger",
-    explicacion: "El idioma elegido no es válido. Usa uno de la lista.",
+    explicacion: i18nT("The chosen language isn't valid. Use one from the list."),
   },
-};
+}));
 
 export function presentacionDeResultado(outcome: string): PresentacionResultado {
   return (
     RESULTADOS[outcome] ?? {
-      etiqueta: "No se pudo publicar",
+      etiqueta: i18nT("Couldn't publish"),
       tono: "warning",
-      explicacion: "La publicación en Meta no terminó. La versión sigue publicada como mensaje interactivo.",
+      explicacion: i18nT("Publishing to Meta didn't finish. The version is still published as an interactive message."),
     }
   );
 }
 
-export const FALLO_NO_ROMPE_LA_VERSION = "La versión sigue publicada como mensaje interactivo: lo ven los clientes que escribieron en las últimas 24 horas.";
+export const FALLO_NO_ROMPE_LA_VERSION = () => i18nT("The version is still published as an interactive message: customers who wrote in the last 24 hours see it.");
 
 // ------------------------------------------------------------------ estado de una versión (lo persistido + lo último intentado)
 export type EstadoDeVersion = {
@@ -325,8 +326,8 @@ export function estadoDeVersion(meta: OpcionesMetaEstado | null | undefined, ult
     return {
       enMeta: false,
       aprobada: false,
-      insignia: { etiqueta: "Sin enviar a Meta", tono: "neutral" },
-      explicacion: "Esta versión solo existe como mensaje interactivo. Publícala en Meta para que también salga fuera de las 24 horas.",
+      insignia: { etiqueta: i18nT("Not sent to Meta"), tono: "neutral" },
+      explicacion: i18nT("This version only exists as an interactive message. Publish it to Meta so it also goes out outside the 24 hours."),
       reintentable: false,
       categoriaCambiada: null,
     };
@@ -344,7 +345,7 @@ export function estadoDeVersion(meta: OpcionesMetaEstado | null | undefined, ult
         aprobada: false,
         insignia: { etiqueta: base.etiqueta, tono: base.tono },
         explicacion: base.explicacion,
-        siguiente: "Si en unos minutos no cambia, vuelve a abrir esta página.",
+        siguiente: i18nT("If it doesn't change in a few minutes, open this page again."),
         reintentable: false,
         categoriaCambiada: cambio,
       };
@@ -354,9 +355,9 @@ export function estadoDeVersion(meta: OpcionesMetaEstado | null | undefined, ult
     return {
       enMeta: true,
       aprobada: false,
-      insignia: { etiqueta: conocido?.etiqueta ?? "No se pudo enviar", tono: conocido?.tono ?? "warning" },
-      explicacion: conocido?.explicacion ?? "El último intento de enviarla a Meta no terminó.",
-      siguiente: conocido?.siguiente ?? "Puedes reintentar: se revisa primero si Meta ya la tiene, así que no se duplica.",
+      insignia: { etiqueta: conocido?.etiqueta ?? i18nT("Couldn't send"), tono: conocido?.tono ?? "warning" },
+      explicacion: conocido?.explicacion ?? i18nT("The last attempt to send it to Meta didn't finish."),
+      siguiente: conocido?.siguiente ?? i18nT("You can retry: we first check whether Meta already has it, so it isn't duplicated."),
       motivo: conocido ? undefined : error,
       reintentable: conocido ? REINTENTABLES.has(error) : true,
       categoriaCambiada: cambio,
@@ -386,12 +387,11 @@ export const REINTENTABLES: ReadonlySet<string> = new Set(["network_error", "rat
 export function avisoDeDegradacion(estado: EstadoDeVersion): { titulo: string; texto: string } | null {
   if (estado.aprobada) return null;
   const texto =
-    "Dentro de las 24 horas desde el último mensaje del cliente, el mensaje sale con botones y tocar una opción ejecuta la acción. " +
-    "Fuera de ese plazo sale como texto con las opciones numeradas y tocarlas no ejecuta nada.";
+    i18nT("Within 24 hours of the customer's last message, the message goes out with buttons and tapping an option runs the action. After that window it goes out as text with numbered options and tapping them does nothing.");
   return {
     titulo: estado.enMeta
-      ? "Mientras Meta no la apruebe, fuera de las 24 horas sale como texto"
-      : "Sin plantilla de Meta, fuera de las 24 horas sale como texto",
+      ? i18nT("Until Meta approves it, outside the 24 hours it goes out as text")
+      : i18nT("Without a Meta template, outside the 24 hours it goes out as text"),
     texto,
   };
 }
@@ -427,14 +427,14 @@ export function resumirComponentes(componentes: readonly unknown[] | null | unde
 
 // ------------------------------------------------------------------ valores de muestra de las variables
 /** Meta exige un ejemplo por variable y lo revisa: nunca datos de un cliente real. */
-export const EJEMPLOS_SUGERIDOS: Record<string, string> = {
+export const EJEMPLOS_SUGERIDOS: Record<string, string> = localized(() => ({
   "cliente.nombre": "Ana",
   "cliente.telefono": "3001234567",
-  "negocio.nombre": "Mi negocio",
-};
+  "negocio.nombre": i18nT("My business"),
+}));
 
 export function ejemplosIniciales(variables: readonly string[]): Record<string, string> {
-  return Object.fromEntries(variables.map((v) => [v, EJEMPLOS_SUGERIDOS[v] ?? "Ejemplo"]));
+  return Object.fromEntries(variables.map((v) => [v, EJEMPLOS_SUGERIDOS[v] ?? i18nT("Example")]));
 }
 
 /** Solo viaja lo escrito, recortado al tope; una variable sin valor la completa el backend. */
@@ -457,9 +457,9 @@ export type PedidoMeta = {
 
 /** Por qué no se puede enviar todavía (o null). La confirmación explícita es parte de la validación. */
 export function motivoNoEnviar(p: { conexion: string | null; categoria: string | null; entendido: boolean }): string | null {
-  if (!p.conexion) return "Elige la conexión de WhatsApp.";
-  if (!p.categoria || !esCategoriaMeta(p.categoria)) return "Elige la categoría.";
-  if (!p.entendido) return "Confirma que entiendes lo que va a pasar.";
+  if (!p.conexion) return i18nT("Choose the WhatsApp connection.");
+  if (!p.categoria || !esCategoriaMeta(p.categoria)) return i18nT("Choose the category.");
+  if (!p.entendido) return i18nT("Confirm that you understand what will happen.");
   return null;
 }
 
@@ -474,19 +474,19 @@ export const nombreEnMeta = (clave: string, version: number): string => `${clave
  */
 export function mensajeDePublicacion(e: Pick<ErrorDeApi, "status" | "code" | "mensaje" | "campos">): string {
   const campos = e.campos ?? [];
-  if (e.status === 403) return "Solo el propietario del negocio puede publicar en Meta.";
-  if (e.status === 404) return "Esa plantilla o versión ya no existe. Recarga la página.";
-  if (e.status === 409) return e.code === "version_retirada" ? "Esa versión está retirada. Publica una versión nueva." : e.mensaje;
+  if (e.status === 403) return i18nT("Only the business owner can publish to Meta.");
+  if (e.status === 404) return i18nT("That template or version no longer exists. Reload the page.");
+  if (e.status === 409) return e.code === "version_retirada" ? i18nT("That version is retired. Publish a new version.") : e.mensaje;
   if (e.status === 422) {
     if (e.code === "categoria_invalida" || campos.includes("categoria") || /categoria/i.test(e.mensaje)) {
-      return "Elige una categoría válida: Utilidad o Marketing.";
+      return i18nT("Choose a valid category: Utility or Marketing.");
     }
-    if (e.code === "idioma_invalido" || campos.includes("idioma")) return "Elige un idioma de la lista.";
-    if (e.code === "conexion_invalida" || campos.includes("connection_id")) return "Elige una conexión de WhatsApp de la lista.";
+    if (e.code === "idioma_invalido" || campos.includes("idioma")) return i18nT("Choose a language from the list.");
+    if (e.code === "conexion_invalida" || campos.includes("connection_id")) return i18nT("Choose a WhatsApp connection from the list.");
     return e.mensaje;
   }
   if (e.status === 0 || e.status >= 500) {
-    return "No se pudo completar la solicitud. Puedes reintentar: no se duplica la plantilla en Meta.";
+    return i18nT("Couldn't complete the request. You can retry: the template won't be duplicated in Meta.");
   }
   return e.mensaje;
 }

@@ -1,3 +1,5 @@
+import { localized, t } from "@/lib/i18n";
+
 /**
  * Ajustes por módulo (HU-CFG-14): cada módulo (pack) trae un botón «Ajustes» que abre `/habilidades/<pack>`.
  * Allí se muestra una lista corta de campos, no todo el esquema del pack: lo que ya tiene pantalla propia
@@ -14,9 +16,9 @@ export interface AjustesDeModulo {
   conValidaciones: boolean;
 }
 
-export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = {
+export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = localized(() => ({
   pack_cobranza: {
-    titulo: "Cobranza",
+    titulo: t("Collections"),
     campos: [
       "umbral_mora_dias",
       "aviso_vencimiento_dias",
@@ -28,7 +30,7 @@ export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = {
     conValidaciones: true,
   },
   pack_subscriptions: {
-    titulo: "Suscripciones",
+    titulo: t("Subscriptions"),
     campos: [
       "dias_gracia",
       "dias_anticipacion",
@@ -48,7 +50,7 @@ export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = {
     conValidaciones: true,
   },
   pack_calendar: {
-    titulo: "Agenda",
+    titulo: t("Scheduling"),
     campos: [
       "event_duration_minutes",
       "slot_minutes",
@@ -62,7 +64,7 @@ export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = {
     conValidaciones: true,
   },
   pack_commerce: {
-    titulo: "Ventas",
+    titulo: t("Sales"),
     campos: [
       "follow_up_hours",
       "seguimiento_recordatorios",
@@ -79,7 +81,7 @@ export const AJUSTES_POR_MODULO: Readonly<Record<string, AjustesDeModulo>> = {
     ],
     conValidaciones: false,
   },
-};
+}));
 
 /** Dónde abre el botón «Ajustes» de un módulo. */
 export const rutaDeAjustes = (pack: string): string => `/skills/${encodeURIComponent(pack)}`;

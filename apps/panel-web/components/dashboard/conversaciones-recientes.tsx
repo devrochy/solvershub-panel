@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Dashboard } from "@/lib/api/types";
 import { nombreDelChat } from "@/lib/conversaciones/nombre";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
+import { t } from "@/lib/i18n";
 
 type Reciente = Dashboard["recent"][number];
 
@@ -19,14 +20,14 @@ export function ConversacionesRecientes({ recientes, ahora }: { recientes: Recie
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-3">
-        <CardTitle as="h2">Conversaciones recientes</CardTitle>
+        <CardTitle as="h2">{t("Recent conversations")}</CardTitle>
         <Link href="/conversations" className="text-sm text-link hover:underline">
-          Ver todas
+          {t("View all")}
         </Link>
       </CardHeader>
       <CardContent>
         {recientes.length === 0 ? (
-          <p className="text-sm text-text-soft">Aún no hay conversaciones.</p>
+          <p className="text-sm text-text-soft">{t("No conversations yet.")}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border-soft text-sm">
             {recientes.map((conv) => {

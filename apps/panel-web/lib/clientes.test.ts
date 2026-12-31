@@ -335,7 +335,7 @@ describe("motivo de pérdida y valor estimado (HU-CRM-23)", () => {
   it("el valor estimado es vacío o un número simple con hasta dos decimales", () => {
     for (const bueno of ["", "  ", "0", "250000", "250000.5", "250000,50"]) expect(valorEstimadoValido(bueno)).toBe(true);
     for (const malo of ["150.000", "$150000", "-5", "1e3", "12.345", "abc"]) expect(valorEstimadoValido(malo)).toBe(false);
-    expect(MENSAJE_VALOR_INVALIDO).toContain("sin puntos de miles");
+    expect(MENSAJE_VALOR_INVALIDO()).toContain("sin puntos de miles");
   });
 
   it("el valor se muestra en pesos y sin valor es «—»", () => {

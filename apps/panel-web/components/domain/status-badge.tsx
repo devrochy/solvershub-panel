@@ -1,138 +1,139 @@
 import { Badge } from "@/components/ui/badge";
+import { localized, t } from "@/lib/i18n";
 
 type Variant = "neutral" | "success" | "warning" | "danger" | "accent";
 
 export type StatusMap = Record<string, { label: string; variant: Variant }>;
 
 /** Mapa estado→etiqueta/variante por dominio (una sola fuente por concepto). */
-export const CONVERSATION_STATUS: StatusMap = {
-  open: { label: "Abierta", variant: "accent" },
-  escalated: { label: "Escalada", variant: "warning" },
-  closed: { label: "Cerrada", variant: "neutral" },
-  resolved: { label: "Resuelta", variant: "neutral" },
-};
+export const CONVERSATION_STATUS: StatusMap = localized(() => ({
+  open: { label: t("Open"), variant: "accent" },
+  escalated: { label: t("Escalated"), variant: "warning" },
+  closed: { label: t("Closed||cerrada"), variant: "neutral" },
+  resolved: { label: t("Resolved"), variant: "neutral" },
+}));
 
-export const ESCALATION_STATUS: StatusMap = {
-  pendiente: { label: "Pendiente", variant: "warning" },
-  asignada: { label: "Asignada", variant: "accent" },
-  resuelta: { label: "Resuelta", variant: "success" },
-  pending: { label: "Pendiente", variant: "warning" },
-  assigned: { label: "Asignada", variant: "accent" },
-  resolved: { label: "Resuelta", variant: "success" },
-};
+export const ESCALATION_STATUS: StatusMap = localized(() => ({
+  pendiente: { label: t("Pending"), variant: "warning" },
+  asignada: { label: t("Assigned"), variant: "accent" },
+  resuelta: { label: t("Resolved"), variant: "success" },
+  pending: { label: t("Pending"), variant: "warning" },
+  assigned: { label: t("Assigned"), variant: "accent" },
+  resolved: { label: t("Resolved"), variant: "success" },
+}));
 
-export const PLUGIN_STATUS: StatusMap = {
-  active: { label: "Activa", variant: "success" },
-  configured: { label: "Configurada", variant: "accent" },
+export const PLUGIN_STATUS: StatusMap = localized(() => ({
+  active: { label: t("Active"), variant: "success" },
+  configured: { label: t("Set up||configurada"), variant: "accent" },
   error: { label: "Error", variant: "danger" },
-  detected: { label: "Disponible", variant: "neutral" },
-};
+  detected: { label: t("Available"), variant: "neutral" },
+}));
 
 /** Gestor en campo (HU-COB-11). */
-export const EN_CAMPO_STATUS: StatusMap = {
-  en_linea: { label: "En línea", variant: "success" },
-  sin_senal: { label: "Sin señal", variant: "warning" },
-  sin_jornada: { label: "Sin jornada", variant: "neutral" },
-};
+export const EN_CAMPO_STATUS: StatusMap = localized(() => ({
+  en_linea: { label: t("Online"), variant: "success" },
+  sin_senal: { label: t("No signal"), variant: "warning" },
+  sin_jornada: { label: t("No shift"), variant: "neutral" },
+}));
 
-export const TENANT_STATUS: StatusMap = {
-  active: { label: "Activo", variant: "success" },
-  suspended: { label: "Suspendido", variant: "warning" },
-};
+export const TENANT_STATUS: StatusMap = localized(() => ({
+  active: { label: t("Active||activo"), variant: "success" },
+  suspended: { label: t("Suspended"), variant: "warning" },
+}));
 
-export const PAYMENT_STATUS: StatusMap = {
-  approved: { label: "Aprobado", variant: "success" },
-  paid: { label: "Pagado", variant: "success" },
-  pending: { label: "Pendiente", variant: "warning" },
-  declined: { label: "Rechazado", variant: "danger" },
-  failed: { label: "Fallido", variant: "danger" },
+export const PAYMENT_STATUS: StatusMap = localized(() => ({
+  approved: { label: t("Approved"), variant: "success" },
+  paid: { label: t("Paid"), variant: "success" },
+  pending: { label: t("Pending"), variant: "warning" },
+  declined: { label: t("Rejected||rechazado"), variant: "danger" },
+  failed: { label: t("Failed||fallido"), variant: "danger" },
   // Pagos del plan (`subscription_payments`, ADR-0123): el backend los manda en español.
-  aprobado: { label: "Aprobado", variant: "success" },
-  pendiente: { label: "Pendiente", variant: "warning" },
-  rechazado: { label: "Rechazado", variant: "danger" },
-  anulado: { label: "Anulado", variant: "neutral" },
-  duplicado: { label: "Pago doble", variant: "danger" },
-};
+  aprobado: { label: t("Approved"), variant: "success" },
+  pendiente: { label: t("Pending"), variant: "warning" },
+  rechazado: { label: t("Rejected||rechazado"), variant: "danger" },
+  anulado: { label: t("Voided"), variant: "neutral" },
+  duplicado: { label: t("Double payment"), variant: "danger" },
+}));
 
 /**
  * Estado de la suscripción de un cliente (`pack_subscriptions`, ADR-0106). `trialing` es la prueba
  * del plan Free; `vencida` = un cobro quedó sin pagar pasados los días de gracia.
  */
-export const SUBSCRIPTION_STATUS: StatusMap = {
-  pendiente_pago: { label: "Pendiente de pago", variant: "warning" },
-  activa: { label: "Activa", variant: "success" },
-  trialing: { label: "En prueba", variant: "accent" },
-  pausada: { label: "Pausada", variant: "warning" },
-  vencida: { label: "Vencida", variant: "danger" },
-  cancelada: { label: "Cancelada", variant: "neutral" },
-};
+export const SUBSCRIPTION_STATUS: StatusMap = localized(() => ({
+  pendiente_pago: { label: t("Pending payment"), variant: "warning" },
+  activa: { label: t("Active"), variant: "success" },
+  trialing: { label: t("In trial"), variant: "accent" },
+  pausada: { label: t("Paused"), variant: "warning" },
+  vencida: { label: t("Expired"), variant: "danger" },
+  cancelada: { label: t("Canceled"), variant: "neutral" },
+}));
 
 /** Lo que ve el negocio de una suscripción (SUS-06): un solo estado, la pausa por mora incluida. */
-export const SUBSCRIPTION_SITUATION: StatusMap = {
+export const SUBSCRIPTION_SITUATION: StatusMap = localized(() => ({
   ...SUBSCRIPTION_STATUS,
-  pendiente_pago: { label: "Esperando el primer pago", variant: "warning" },
-  pausada_mora: { label: "Pausada por mora", variant: "warning" },
-  pausada_negocio: { label: "Pausada por el negocio", variant: "warning" },
-};
+  pendiente_pago: { label: t("Waiting for first payment"), variant: "warning" },
+  pausada_mora: { label: t("Paused: past due"), variant: "warning" },
+  pausada_negocio: { label: t("Paused by the business"), variant: "warning" },
+}));
 
 /**
  * Estado de un cobro de suscripción. No reutiliza `PAYMENT_STATUS`: el cobro solo es
  * `pendiente`, `pagado` o `anulado` (reemplazado por otro cambio de plan); no hay «rechazado».
  */
-export const CHARGE_STATUS: StatusMap = {
-  pendiente: { label: "Pendiente", variant: "warning" },
-  pagado: { label: "Pagado", variant: "success" },
-  anulado: { label: "Anulado", variant: "neutral" },
-};
+export const CHARGE_STATUS: StatusMap = localized(() => ({
+  pendiente: { label: t("Pending"), variant: "warning" },
+  pagado: { label: t("Paid"), variant: "success" },
+  anulado: { label: t("Voided"), variant: "neutral" },
+}));
 
 /**
  * Estado de un cron de la plataforma (ADR-0183). «Sin historial» = el cron no guarda sus
  * ejecuciones exitosas (latido, outbox): no es «nunca corrió».
  */
-export const CRON_STATUS: StatusMap = {
-  ok: { label: "Al día", variant: "success" },
-  running: { label: "Ejecutando", variant: "accent" },
-  failing: { label: "Con fallo", variant: "danger" },
-  paused: { label: "Pausado", variant: "warning" },
-  never: { label: "Sin ejecutar", variant: "neutral" },
-  untracked: { label: "Sin historial", variant: "neutral" },
-};
+export const CRON_STATUS: StatusMap = localized(() => ({
+  ok: { label: t("Up to date"), variant: "success" },
+  running: { label: t("Running"), variant: "accent" },
+  failing: { label: t("Failing"), variant: "danger" },
+  paused: { label: t("Paused||pausado"), variant: "warning" },
+  never: { label: t("Never run"), variant: "neutral" },
+  untracked: { label: t("No history"), variant: "neutral" },
+}));
 
 /** Resultado de una ejecución de un cron (`cron_runs.status`). */
-export const CRON_RUN_STATUS: StatusMap = {
-  success: { label: "Exitosa", variant: "success" },
-  failed: { label: "Fallida", variant: "danger" },
-  running: { label: "En curso", variant: "accent" },
-  skipped: { label: "Omitida", variant: "neutral" },
-};
+export const CRON_RUN_STATUS: StatusMap = localized(() => ({
+  success: { label: t("Successful"), variant: "success" },
+  failed: { label: t("Failed||fallida"), variant: "danger" },
+  running: { label: t("In progress"), variant: "accent" },
+  skipped: { label: t("Skipped"), variant: "neutral" },
+}));
 
 /** Estado de una conexión de Meta (`meta_connections.status`, SPEC-08). */
-export const META_CONNECTION_STATUS: StatusMap = {
-  draft: { label: "Borrador", variant: "neutral" },
-  pending: { label: "Pendiente", variant: "warning" },
-  connected: { label: "Conectada", variant: "success" },
-  degraded: { label: "Degradada", variant: "warning" },
-  revoked: { label: "Pausada", variant: "neutral" },
+export const META_CONNECTION_STATUS: StatusMap = localized(() => ({
+  draft: { label: t("Draft"), variant: "neutral" },
+  pending: { label: t("Pending"), variant: "warning" },
+  connected: { label: t("Connected||conectada"), variant: "success" },
+  degraded: { label: t("Degraded"), variant: "warning" },
+  revoked: { label: t("Paused"), variant: "neutral" },
   error: { label: "Error", variant: "danger" },
-};
+}));
 
-const ESTADO_COMUN: Record<string, string> = {
-  open: "Abierta",
-  closed: "Cerrada",
-  escalated: "Escalada",
-  resolved: "Resuelta",
-  pending: "Pendiente",
-  assigned: "Asignada",
-  active: "Activa",
-  failed: "Fallida",
-};
+const ESTADO_COMUN: Record<string, string> = localized(() => ({
+  open: t("Open"),
+  closed: t("Closed||cerrada"),
+  escalated: t("Escalated"),
+  resolved: t("Resolved"),
+  pending: t("Pending"),
+  assigned: t("Assigned"),
+  active: t("Active"),
+  failed: t("Failed||fallida"),
+}));
 
 /** Texto para un estado fuera del mapa de su dominio: nunca se muestra el enum crudo. */
 export function estadoLegible(value: string): string {
   const comun = ESTADO_COMUN[value];
   if (comun) return comun;
   const texto = value.replace(/[_-]+/g, " ").trim();
-  return texto ? `${texto[0].toUpperCase()}${texto.slice(1)}` : "Sin estado";
+  return texto ? `${texto[0].toUpperCase()}${texto.slice(1)}` : t("No status");
 }
 
 export function StatusBadge({
@@ -154,8 +155,8 @@ export function StatusBadge({
 /** Estado binario activo/inactivo con etiquetas propias del dominio. */
 export function BinaryBadge({
   active,
-  activeLabel = "Activo",
-  inactiveLabel = "Inactivo",
+  activeLabel = t("Active||activo"),
+  inactiveLabel = t("Inactive"),
   tone = "success",
 }: {
   active: boolean;

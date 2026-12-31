@@ -1,5 +1,6 @@
 /** Tienda virtual (SPEC-63, HU-TDA-11): lo que la página «Tienda» decide sin pintar nada. */
 import type { components } from "@/lib/api/schema";
+import { localized, localizedList, t as texto } from "@/lib/i18n";
 
 type E = components["schemas"];
 export type Tienda = E["TiendaOut"];
@@ -17,29 +18,29 @@ export type Color = keyof typeof COLORES_BASE;
 export const COLORES_BASE = {
   fondo: "#ffffff", superficie: "#f5f5f5", texto: "#1a1a1a", primario: "#1f3a8a", texto_primario: "#ffffff", acento: "#1f3a8a",
 };
-export const COLORES: { clave: Color; nombre: string; ayuda: string }[] = [
-  { clave: "primario", nombre: "Botones", ayuda: "El color principal de tu marca." },
-  { clave: "texto_primario", nombre: "Texto de los botones", ayuda: "Va sobre el color de los botones." },
-  { clave: "acento", nombre: "Enlaces y precios", ayuda: "Resalta lo que se puede tocar." },
-  { clave: "texto", nombre: "Texto", ayuda: "Títulos y párrafos." },
-  { clave: "fondo", nombre: "Fondo", ayuda: "El de toda la página." },
-  { clave: "superficie", nombre: "Tarjetas", ayuda: "Fondo de tarjetas y secciones alternas." },
-];
-export const TIPOGRAFIAS: Record<string, string> = {
-  sistema: "La del dispositivo", inter: "Inter", lora: "Lora", montserrat: "Montserrat", nunito: "Nunito",
+export const COLORES: { clave: Color; nombre: string; ayuda: string }[] = localizedList(() => [
+  { clave: "primario", nombre: texto("Buttons"), ayuda: texto("Your brand's main color.") },
+  { clave: "texto_primario", nombre: texto("Button text||de-los-botones"), ayuda: texto("Goes on top of the button color.") },
+  { clave: "acento", nombre: texto("Links and prices"), ayuda: texto("Highlights what can be tapped.") },
+  { clave: "texto", nombre: texto("Text"), ayuda: texto("Headings and paragraphs.") },
+  { clave: "fondo", nombre: texto("Background"), ayuda: texto("The one for the whole page.") },
+  { clave: "superficie", nombre: texto("Cards"), ayuda: texto("Background of cards and alternate sections.") },
+]);
+export const TIPOGRAFIAS: Record<string, string> = localized(() => ({
+  sistema: texto("The device's font"), inter: "Inter", lora: "Lora", montserrat: "Montserrat", nunito: "Nunito",
   playfair: "Playfair", poppins: "Poppins", roboto: "Roboto",
-};
-export const BORDES = [
-  { value: "rectos", label: "Rectos" }, { value: "suaves", label: "Suaves" }, { value: "redondos", label: "Redondos" },
-];
-export const POLITICAS: { clave: Politica; nombre: string; ayuda: string }[] = [
-  { clave: "envios", nombre: "Envíos", ayuda: "A dónde llegas, cuánto tarda y cuánto cuesta." },
-  { clave: "cambios", nombre: "Cambios y devoluciones", ayuda: "Plazos y condiciones." },
-  { clave: "datos_personales", nombre: "Datos personales", ayuda: "Sin este texto la tienda muestra los productos, pero no recibe pedidos." },
-];
-export const ENTREGAS: { clave: Entrega; nombre: string }[] = [
-  { clave: "domicilio", nombre: "Domicilio" }, { clave: "recoger_en_tienda", nombre: "Recoger en tu negocio" },
-];
+}));
+export const BORDES = localizedList(() => [
+  { value: "rectos", label: texto("Square") }, { value: "suaves", label: texto("Soft") }, { value: "redondos", label: texto("Round") },
+]);
+export const POLITICAS: { clave: Politica; nombre: string; ayuda: string }[] = localizedList(() => [
+  { clave: "envios", nombre: texto("Shipping"), ayuda: texto("Where you deliver, how long it takes and what it costs.") },
+  { clave: "cambios", nombre: texto("Exchanges and returns"), ayuda: texto("Time limits and conditions.") },
+  { clave: "datos_personales", nombre: texto("Personal data"), ayuda: texto("Without this text the store shows the products but doesn't take orders.") },
+]);
+export const ENTREGAS: { clave: Entrega; nombre: string }[] = localizedList(() => [
+  { clave: "domicilio", nombre: texto("Delivery") }, { clave: "recoger_en_tienda", nombre: texto("Pickup at your business") },
+]);
 
 // ------------------------------------------------------------------ secciones
 export type Campo = {
@@ -51,57 +52,57 @@ export type Campo = {
   ayuda?: string;
   opciones?: { value: string; label: string }[];
 };
-const TITULO: Campo = { clave: "titulo", nombre: "Título", max: 80 };
+const TITULO: Campo = localized(() => ({ clave: "titulo", nombre: texto("Title"), max: 80 }));
 
 /** Los campos de texto de cada sección. Lo demás (productos elegidos, categorías) se conserva como llegó. */
-export const SECCIONES: Record<Bloque["tipo"], { nombre: string; campos: Campo[] }> = {
-  anuncio: { nombre: "Anuncio", campos: [{ clave: "texto", nombre: "Texto", max: 160, obligatorio: true }] },
+export const SECCIONES: Record<Bloque["tipo"], { nombre: string; campos: Campo[] }> = localized(() => ({
+  anuncio: { nombre: texto("Announcement"), campos: [{ clave: "texto", nombre: texto("Text"), max: 160, obligatorio: true }] },
   portada: {
-    nombre: "Portada",
+    nombre: texto("Hero"),
     campos: [
       { ...TITULO, obligatorio: true },
-      { clave: "texto", nombre: "Texto", max: 160 },
-      { clave: "boton.texto", nombre: "Texto del botón", max: 30, ayuda: "Sin texto no hay botón." },
+      { clave: "texto", nombre: texto("Text"), max: 160 },
+      { clave: "boton.texto", nombre: texto("Button text"), max: 30, ayuda: texto("No text, no button.") },
       {
-        clave: "boton.destino", nombre: "El botón lleva a", max: 0,
-        opciones: [{ value: "catalogo", label: "Los productos" }, { value: "contacto", label: "El contacto" }],
+        clave: "boton.destino", nombre: texto("The button goes to"), max: 0,
+        opciones: [{ value: "catalogo", label: texto("The products") }, { value: "contacto", label: texto("The contact info") }],
       },
     ],
   },
-  categorias: { nombre: "Categorías", campos: [TITULO] },
-  destacados: { nombre: "Productos destacados", campos: [TITULO] },
+  categorias: { nombre: texto("Categories"), campos: [TITULO] },
+  destacados: { nombre: texto("Featured products"), campos: [TITULO] },
   cuadricula: {
-    nombre: "Productos",
+    nombre: texto("Products"),
     campos: [
       TITULO,
-      { clave: "columnas", nombre: "Productos por fila", max: 0, ayuda: "En el celular se ajusta solo.", opciones: ["2", "3", "4"].map((n) => ({ value: n, label: n })) },
+      { clave: "columnas", nombre: texto("Products per row"), max: 0, ayuda: texto("Adjusts itself on phones."), opciones: ["2", "3", "4"].map((n) => ({ value: n, label: n })) },
     ],
   },
   texto_imagen: {
-    nombre: "Texto con imagen",
+    nombre: texto("Text with image"),
     campos: [
       TITULO,
-      { clave: "texto", nombre: "Texto", max: 1000, forma: "largo", obligatorio: true },
-      { clave: "imagen_a_la", nombre: "Imagen a la", max: 0, opciones: [{ value: "derecha", label: "Derecha" }, { value: "izquierda", label: "Izquierda" }] },
+      { clave: "texto", nombre: texto("Text"), max: 1000, forma: "largo", obligatorio: true },
+      { clave: "imagen_a_la", nombre: texto("Image on the"), max: 0, opciones: [{ value: "derecha", label: texto("Right") }, { value: "izquierda", label: texto("Left") }] },
     ],
   },
-  preguntas: { nombre: "Preguntas frecuentes", campos: [TITULO] },
+  preguntas: { nombre: texto("FAQ"), campos: [TITULO] },
   contacto: {
-    nombre: "Contacto",
+    nombre: texto("Contact"),
     campos: [
       TITULO,
-      { clave: "whatsapp", nombre: "WhatsApp", max: 30, ayuda: "Con indicativo: +57 300 123 4567." },
-      { clave: "telefono", nombre: "Teléfono", max: 20 },
-      { clave: "correo", nombre: "Correo", max: 254 },
-      { clave: "direccion", nombre: "Dirección", max: 160 },
-      { clave: "horario", nombre: "Horario", max: 160 },
-      { clave: "instagram", nombre: "Instagram", max: 50, ayuda: "Solo el usuario, sin @." },
-      { clave: "facebook", nombre: "Facebook", max: 50, ayuda: "Solo el usuario, sin @." },
-      { clave: "tiktok", nombre: "TikTok", max: 50, ayuda: "Solo el usuario, sin @." },
+      { clave: "whatsapp", nombre: "WhatsApp", max: 30, ayuda: texto("With country code: +57 300 123 4567.") },
+      { clave: "telefono", nombre: texto("Phone"), max: 20 },
+      { clave: "correo", nombre: texto("Email"), max: 254 },
+      { clave: "direccion", nombre: texto("Address"), max: 160 },
+      { clave: "horario", nombre: texto("Business hours"), max: 160 },
+      { clave: "instagram", nombre: "Instagram", max: 50, ayuda: texto("Just the username, without @.") },
+      { clave: "facebook", nombre: "Facebook", max: 50, ayuda: texto("Just the username, without @.") },
+      { clave: "tiktok", nombre: "TikTok", max: 50, ayuda: texto("Just the username, without @.") },
     ],
   },
-  pie: { nombre: "Pie de página", campos: [{ clave: "texto", nombre: "Texto", max: 160, ayuda: "Sin texto sale el nombre de tu marca." }] },
-};
+  pie: { nombre: texto("Footer"), campos: [{ clave: "texto", nombre: texto("Text"), max: 160, ayuda: texto("With no text, your brand name is shown.") }] },
+}));
 
 export function leerCampo(bloque: Bloque, clave: string): string {
   const [uno, dos] = clave.split(".") as [string, string?];
@@ -152,12 +153,12 @@ export const hayCambios = (a: Config, b: Config) => JSON.stringify(paraGuardar(a
 
 /** La tienda sencilla con la que se empieza. Se llena después: el contacto vacío no se ve. */
 export function tiendaInicial(nombre: string): Config {
-  const marca = nombre.trim().slice(0, 60) || "Mi tienda";
+  const marca = nombre.trim().slice(0, 60) || texto("My store");
   return {
     schema_version: 1,
     marca: { nombre: marca },
     bloques: [
-      { tipo: "portada", visible: true, titulo: marca, boton: { texto: "Ver los productos", destino: "catalogo" } },
+      { tipo: "portada", visible: true, titulo: marca, boton: { texto: texto("View products"), destino: "catalogo" } },
       { tipo: "cuadricula", visible: true, columnas: 3 },
       { tipo: "contacto", visible: true },
       { tipo: "pie", visible: true },
@@ -196,12 +197,12 @@ export type Tono = "success" | "neutral" | "warning";
 export function estadoEnPalabras(t: Tienda): { nombre: string; tono: Tono; detalle: string } {
   switch (t.status) {
     case "publicada":
-      return { nombre: "Publicada", tono: "success", detalle: "Cualquiera con la dirección puede verla." };
+      return { nombre: texto("Published||publicada"), tono: "success", detalle: texto("Anyone with the address can see it.") };
     case "pausada":
-      return { nombre: "Pausada", tono: "warning", detalle: "El público no la ve. Los pedidos ya hechos siguen su curso." };
+      return { nombre: texto("Paused"), tono: "warning", detalle: texto("The public can't see it. Orders already placed carry on.") };
     case "retirada":
-      return { nombre: "Retirada", tono: "warning", detalle: "Se cerró porque el plan o la suscripción no la cubren. Tu trabajo está guardado." };
+      return { nombre: texto("Taken down"), tono: "warning", detalle: texto("It was closed because the plan or subscription doesn't cover it. Your work is saved.") };
     default:
-      return { nombre: "Sin publicar", tono: "neutral", detalle: "Solo la ves tú. Se abre al público cuando la publiques." };
+      return { nombre: texto("Unpublished"), tono: "neutral", detalle: texto("Only you can see it. It opens to the public when you publish it.") };
   }
 }

@@ -14,8 +14,11 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { apiFetch } from "@/lib/api/server";
 import type { ConnectionsConsole, ConnectionsResponse, Me } from "@/lib/api/types";
 import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Conexiones" };
+export function generateMetadata() {
+  return { title: t("Connections") };
+}
 
 const POR_PAGINA = 50;
 
@@ -46,30 +49,30 @@ export default async function ConnectionsPage({
     <>
       {resConsola.data.items.length > 0 && (
         <SegmentedControl
-          label="Cómo ver las conexiones"
+          label={t("How to view connections")}
           value={vista}
           options={[
-            { value: "lista", label: "Lista", icon: <List />, href: enlace("lista") },
-            { value: "cuadricula", label: "Cuadrícula", icon: <LayoutGrid />, href: enlace("cuadricula") },
+            { value: "lista", label: t("List"), icon: <List />, href: enlace("lista") },
+            { value: "cuadricula", label: t("Grid"), icon: <LayoutGrid />, href: enlace("cuadricula") },
           ]}
         />
       )}
       <Button asChild variant="outline">
-        <Link href="/settings?seccion=pagos">Pagos</Link>
+        <Link href="/settings?seccion=pagos">{t("Payments")}</Link>
       </Button>
       {resConsola.data.can_edit && <NewConnectionDialog />}
     </>
   ) : undefined;
   const header = {
-    title: "Conexiones",
-    description: "Los canales por los que tu agente atiende a tus clientes.",
+    title: t("Connections"),
+    description: t("The channels your agent uses to serve your customers."),
     helpSection: "connections",
     actions: acciones,
   };
   if (!resConsola.ok) {
     return (
       <ListPage header={header}>
-        <ErrorDeCarga titulo="No se pudieron cargar las conexiones" detalle={resConsola.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the connections")} detalle={resConsola.error} />
       </ListPage>
     );
   }
@@ -97,7 +100,7 @@ export default async function ConnectionsPage({
           page={pagina}
           hasMore={consola.has_more}
           total={consola.total}
-          label="conexiones" singular="conexión"
+          label={t("connections")} singular={t("connection")}
           makeHref={hrefDePagina}
         />
       )}

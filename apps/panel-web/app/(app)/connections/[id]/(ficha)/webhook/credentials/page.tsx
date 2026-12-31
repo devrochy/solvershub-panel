@@ -4,8 +4,11 @@ import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { apiFetch } from "@/lib/api/server";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import type { CampoCredencial } from "@/lib/conexiones";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Datos de la cuenta" };
+export function generateMetadata() {
+  return { title: t("Account details") };
+}
 
 /** Datos de registro de la cuenta de Meta; los secretos se revelan con contraseña (antes `meta/[id]/credenciales`). */
 export default async function CredencialesMetaPage({ params }: { params: Promise<{ id: string }> }) {
@@ -17,8 +20,8 @@ export default async function CredencialesMetaPage({ params }: { params: Promise
 
   return (
     <SeccionFicha
-      titulo="Datos de la cuenta de Meta"
-      descripcion="Con estos datos se conectó la cuenta. Para mostrar un secreto te pedimos tu contraseña; se vuelve a ocultar solo."
+      titulo={t("Meta account details")}
+      descripcion={t("The account was connected with these details. To show a secret we ask for your password; it hides itself again.")}
     >
       {res.ok ? (
         <CredencialesConexion
@@ -26,7 +29,7 @@ export default async function CredencialesMetaPage({ params }: { params: Promise
           revealUrl={`/api/meta/connections/${encodeURIComponent(metaId)}/credentials/reveal`}
         />
       ) : (
-        <ErrorDeCarga titulo="No se pudieron cargar los datos de la cuenta" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the account details")} detalle={res.error} />
       )}
     </SeccionFicha>
   );

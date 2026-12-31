@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /**
  * El cliente cuelga de su cartera: la ficha vive en `/cobranza/carteras/<cartera>/clientes/<cliente>`.
@@ -15,8 +16,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     if (res.status === 404) notFound();
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Cliente" tabs={false} />
-        <ErrorDeCarga titulo="No se pudo cargar el cliente" detalle={res.error} />
+        <PageHeader title={t("Customer")} tabs={false} />
+        <ErrorDeCarga titulo={t("Couldn't load the customer")} detalle={res.error} />
       </div>
     );
   }

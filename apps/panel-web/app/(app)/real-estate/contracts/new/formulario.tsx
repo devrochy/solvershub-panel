@@ -9,6 +9,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { BFF, mensajeDeError } from "@/lib/inmobiliario";
+import { t } from "@/lib/i18n";
 
 type Opcion = { id: string; etiqueta: string };
 type Cliente = { id: string; nombre: string };
@@ -33,7 +34,7 @@ export function FormularioContrato({
     const datos = new FormData(e.currentTarget);
     const texto = (k: string) => String(datos.get(k) ?? "").trim();
     if (!texto("arrendatario")) {
-      setEstado({ error: "Busca y elige al arrendatario." });
+      setEstado({ error: t("Search for and choose the tenant.") });
       return;
     }
     setEstado({ cargando: true });
@@ -51,7 +52,7 @@ export function FormularioContrato({
     });
     const json = (await res.json().catch(() => null)) as { id?: string } | null;
     if (!res.ok || !json?.id) {
-      setEstado({ error: mensajeDeError(json, "No se pudo crear el contrato.") });
+      setEstado({ error: mensajeDeError(json, t("Couldn't create the contract.")) });
       return;
     }
     router.push(`/real-estate/contracts/${json.id}`);
@@ -59,18 +60,18 @@ export function FormularioContrato({
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <form method="get" role="search" aria-label="Buscar arrendatario" className="flex items-end gap-2">
-        <Field label="Buscar arrendatario" htmlFor="q" help="Por nombre o teléfono.">
+      <form method="get" role="search" aria-label={t("Search tenant")} className="flex items-end gap-2">
+        <Field label={t("Search tenant")} htmlFor="q" help={t("By name or phone.")}>
           <Input id="q" name="q" defaultValue={q} />
         </Field>
         <Button type="submit" variant="outline">
-          Buscar
+          {t("Search")}
         </Button>
       </form>
       {errorClientes && <FormFeedback error={errorClientes} />}
 
-      <form onSubmit={guardar} className="flex flex-col gap-5" aria-label="Datos del contrato">
-        <Field label="Inmueble" htmlFor="inmueble_id" required>
+      <form onSubmit={guardar} className="flex flex-col gap-5" aria-label={t("Contract details")}>
+        <Field label={t("Property")} htmlFor="inmueble_id" required>
           <Select id="inmueble_id" name="inmueble_id" required>
             {inmuebles.map((i) => (
               <option key={i.id} value={i.id}>
@@ -79,10 +80,10 @@ export function FormularioContrato({
             ))}
           </Select>
         </Field>
-        <Field label="Arrendatario" htmlFor="arrendatario" required help={q && clientes.length === 0 ? "Sin resultados." : undefined}>
+        <Field label={t("Tenant")} htmlFor="arrendatario" required help={q && clientes.length === 0 ? t("No results.") : undefined}>
           <Select id="arrendatario" name="arrendatario" defaultValue="" required>
             <option value="" disabled>
-              {clientes.length ? "Elige al arrendatario" : "Busca primero"}
+              {clientes.length ? t("Choose the tenant") : t("Search first")}
             </option>
             {clientes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -92,23 +93,23 @@ export function FormularioContrato({
           </Select>
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Canon mensual (COP)" htmlFor="canon" required>
+          <Field label={t("Monthly rent (COP)")} htmlFor="canon" required>
             <Input id="canon" name="canon" inputMode="decimal" required />
           </Field>
-          <Field label="Día de pago" htmlFor="dia_pago" required help="De 1 a 31.">
+          <Field label={t("Payment day")} htmlFor="dia_pago" required help={t("From 1 to 31.")}>
             <Input id="dia_pago" name="dia_pago" type="number" min={1} max={31} required />
           </Field>
-          <Field label="Inicio" htmlFor="fecha_inicio" required>
+          <Field label={t("Home")} htmlFor="fecha_inicio" required>
             <Input id="fecha_inicio" name="fecha_inicio" type="date" required />
           </Field>
-          <Field label="Fin" htmlFor="fecha_fin" help="Opcional.">
+          <Field label={t("End")} htmlFor="fecha_fin" help={t("Optional.")}>
             <Input id="fecha_fin" name="fecha_fin" type="date" />
           </Field>
         </div>
         <FormFeedback error={estado.error} />
         <div>
           <Button type="submit" disabled={estado.cargando}>
-            Crear contrato
+            {t("Create contract")}
           </Button>
         </div>
       </form>

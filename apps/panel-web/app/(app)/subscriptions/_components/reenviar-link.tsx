@@ -7,6 +7,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import type { ReenvioLinkOut } from "@/lib/api/types";
 import { confirmacionDeReenvio, mensajeDeReenvio } from "@/lib/suscripciones-admin";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 export type CargoParaAccion = { id: string; periodo: string; monto: number; moneda?: string | null };
 
@@ -31,14 +32,14 @@ export function useReenviarLink(cargo: CargoParaAccion, cliente: string) {
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo reenviar el link." };
+        return { ok: false, status: res.status, error: json.error ?? t("Couldn't resend the link.") };
       }
       const r = (await res.json()) as ReenvioLinkOut;
       let mensaje = mensajeDeReenvio(r);
       if (!r.enviado && r.link) {
         try {
           await navigator.clipboard.writeText(r.link);
-          mensaje += " Ya quedó copiado.";
+          mensaje += ` ${t("It's already copied.")}`;
         } catch {
           mensaje += ` Link: ${r.link}`;
         }
@@ -54,9 +55,9 @@ export function useReenviarLink(cargo: CargoParaAccion, cliente: string) {
 export function ReenviarLink({ cargo, cliente }: { cargo: CargoParaAccion; cliente: string }) {
   const { reenviar, pending } = useReenviarLink(cargo, cliente);
   return (
-    <Button type="button" variant="outline" size="sm" aria-label={`Reenviar link de pago a ${cliente}`} onClick={reenviar} disabled={pending}>
+    <Button type="button" variant="outline" size="sm" aria-label={t("Resend payment link to {cliente}", { cliente })} onClick={reenviar} disabled={pending}>
       <Send className="h-4 w-4" aria-hidden />
-      Reenviar link
+      {t("Resend link")}
     </Button>
   );
 }

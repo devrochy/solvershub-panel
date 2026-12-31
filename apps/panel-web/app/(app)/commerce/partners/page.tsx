@@ -12,11 +12,14 @@ import { PageHeader } from "@/components/ui/page-header";
 import { type Aliado, type ModulosComercio } from "@/lib/aliados";
 import { apiFetch } from "@/lib/api/server";
 import { cuantosProductos, hrefAliado } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Aliados" };
+export function generateMetadata() {
+  return { title: t("Partners") };
+}
 
 const estadoDe = (a: Aliado) =>
-  a.active ? { label: "Activo", tono: "success" as const } : { label: "Pausado", tono: "neutral" as const };
+  a.active ? { label: t("Active||activo"), tono: "success" as const } : { label: t("Paused||pausado"), tono: "neutral" as const };
 
 /**
  * Aliados (VEN-14): una fila por proveedor con su contacto, cuántos productos vende y su estado en
@@ -30,13 +33,13 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
   const [sp, res] = await Promise.all([searchParams, apiFetch<Aliado[]>("/pack/commerce/allies")]);
   const header = (
     <PageHeader
-      title="Aliados"
-      description="Proveedores cuyos productos vendes. Asígnalos en cada producto o en el archivo, y úsalos para limitar promociones."
+      title={t("Partners")}
+      description={t("Suppliers whose products you sell. Assign them on each product or in the file, and use them to limit promotions.")}
       helpSection="ventas"
       actions={
         <Button asChild variant="accent">
           <Link href={hrefAliado("nuevo")} scroll={false}>
-            <Plus className="h-4 w-4" aria-hidden /> Nuevo aliado
+            <Plus className="h-4 w-4" aria-hidden /> {t("New partner")}
           </Link>
         </Button>
       }
@@ -46,7 +49,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los aliados" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the partners")} detalle={res.error} />
       </div>
     );
   }
@@ -55,7 +58,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
   const columns: Column<Aliado>[] = [
     {
       key: "aliado",
-      header: "Aliado",
+      header: t("Partner"),
       cell: (a) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{a.name}</span>
@@ -65,10 +68,10 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
     },
     {
       key: "contacto",
-      header: "Contacto",
+      header: t("Contact"),
       cell: (a) => {
         const c = a.contact_info;
-        if (!c.telefono && !c.email) return <span className="text-text-soft">Sin teléfono ni correo</span>;
+        if (!c.telefono && !c.email) return <span className="text-text-soft">{t("No phone or email")}</span>;
         return (
           <div className="flex flex-col text-sm text-body">
             {c.telefono && <span>{c.telefono}</span>}
@@ -79,7 +82,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
     },
     {
       key: "productos",
-      header: "Productos",
+      header: t("Products"),
       className: "relative z-10",
       cell: (a) =>
         a.products > 0 ? (
@@ -87,12 +90,12 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
             {cuantosProductos(a.products)}
           </Link>
         ) : (
-          <span className="text-text-soft">Sin productos</span>
+          <span className="text-text-soft">{t("No products")}</span>
         ),
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (a) => {
         const e = estadoDe(a);
         return <Badge variant={e.tono}>{e.label}</Badge>;
@@ -100,7 +103,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
     },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       className: "relative z-10 w-12",
       cell: (a) => <AccionesDeAliado aliado={a} />,
@@ -111,16 +114,16 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
     <div className="flex flex-col gap-6">
       {header}
       <TablaResponsiva
-        etiqueta="Aliados"
-        caption="Aliados"
+        etiqueta={t("Partners")}
+        caption={t("Partners")}
         columns={columns}
         rows={res.data}
         getRowKey={(a) => a.id}
         getRowHref={(a) => hrefAliado(a.id)}
-        getRowLabel={(a) => `Editar ${a.name}`}
+        getRowLabel={(a) => t("Edit {name}", { name: a.name })}
         scrollAlAbrir={false}
-        emptyTitle="Aún no hay aliados"
-        emptyDescription="Crea el primero y asígnale sus productos."
+        emptyTitle={t("No partners yet")}
+        emptyDescription={t("Create the first one and assign it its products.")}
         filaCelular={(a) => ({
           titulo: a.name,
           detalle: [estadoDe(a).label, cuantosProductos(a.products), a.contact_info.telefono].filter(Boolean).join(" · "),

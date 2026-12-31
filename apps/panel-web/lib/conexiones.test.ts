@@ -90,13 +90,13 @@ describe("consola de conexiones", () => {
   });
 
   it("toda confirmación aclara que la pausa es solo de ese canal", () => {
-    expect(TEXTO_ALCANCE_PAUSA).toBe("Pausa solo este canal; los demás canales del negocio siguen atendiendo.");
+    expect(TEXTO_ALCANCE_PAUSA()).toBe("Pausa solo este canal; los demás canales del negocio siguen atendiendo.");
     for (const parcial of [
       {},
       { meta_connection_id: null, pause_scope: "connection" as const },
       { meta_connection_id: null, type_id: "webchat", pause_scope: "connection" as const },
     ]) {
-      expect(textoConfirmarPausa(conexion(parcial))).toContain(TEXTO_ALCANCE_PAUSA);
+      expect(textoConfirmarPausa(conexion(parcial))).toContain(TEXTO_ALCANCE_PAUSA());
     }
   });
 

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { InputPassword } from "@/components/ui/input-password";
 import { BFF_TWILIO, erroresDeCredenciales, mensajeErrorTwilio, webhookPrevio } from "@/lib/conexion-twilio";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Cambiar el Auth Token (o la cuenta) del número ya conectado (HU-CONN-13, `PUT …/credentials`). Pide la
@@ -49,8 +50,8 @@ export function RotarCredencialesTwilio({ connectionId, accountSid }: { connecti
       return {
         ok: res.ok,
         status: res.status,
-        error: mensajeErrorTwilio(json.code, json.error ?? "No se pudieron cambiar las credenciales."),
-        success: "Credenciales cambiadas.",
+        error: mensajeErrorTwilio(json.code, json.error ?? t("Couldn't change the credentials.")),
+        success: t("Credentials changed."),
       };
     });
     if (ok) {
@@ -73,7 +74,7 @@ export function RotarCredencialesTwilio({ connectionId, accountSid }: { connecti
             onChange={(e) => setSid(e.target.value)}
           />
         </Field>
-        <Field label="Auth Token nuevo" htmlFor="twilio_rotar_token" error={errores.auth_token} required>
+        <Field label={t("New Auth Token")} htmlFor="twilio_rotar_token" error={errores.auth_token} required>
           <InputPassword
             id="twilio_rotar_token"
             etiqueta="Auth Token"
@@ -83,7 +84,7 @@ export function RotarCredencialesTwilio({ connectionId, accountSid }: { connecti
           />
         </Field>
       </div>
-      <Field label="Tu contraseña" htmlFor="twilio_rotar_password" help="La pedimos para confirmar el cambio." required>
+      <Field label={t("Your password")} htmlFor="twilio_rotar_password" help={t("We ask for it to confirm the change.")} required>
         <InputPassword
           id="twilio_rotar_password"
           autoComplete="current-password"
@@ -100,11 +101,10 @@ export function RotarCredencialesTwilio({ connectionId, accountSid }: { connecti
           <p className="flex items-start gap-2 text-headline">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-fg" aria-hidden />
             <span>
-              El número ahora manda sus mensajes a otra dirección{previo ? <> (<span className="break-all">{previo}</span>)</> : null}.
-              Si sigues, la reemplazamos por la de solvershub.
+              {t("The number now sends its messages to another address")}{previo ? <> (<span className="break-all">{previo}</span>)</> : null}{`. ${t("If you continue, we'll replace it with the solvershub one.")}`}
             </span>
           </p>
-          <Checkbox id="twilio_rotar_confirma" label="Entiendo, reemplazar la dirección" checked={confirma} onCheckedChange={setConfirma} />
+          <Checkbox id="twilio_rotar_confirma" label={t("I understand, replace the address")} checked={confirma} onCheckedChange={setConfirma} />
         </div>
       )}
       <div>
@@ -114,7 +114,7 @@ export function RotarCredencialesTwilio({ connectionId, accountSid }: { connecti
           loading={pending}
           disabled={!password || (previo !== null && !confirma)}
         >
-          Cambiar credenciales
+          {t("Change credentials")}
         </Button>
       </div>
     </form>

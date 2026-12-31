@@ -6,14 +6,17 @@ import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
 import type { CollaboratorItem, Me } from "@/lib/api/types";
 import { esMasterDePlataforma, seccionesOtorgables } from "@/lib/colaboradores";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Equipo" };
+export function generateMetadata() {
+  return { title: t("Team") };
+}
 
 /** «5 personas en tu equipo y 1 invitación pendiente.» (EQU-10) */
 function resumenDelEquipo(personas: number, pendientes: number): string {
-  const base = `${personas} ${personas === 1 ? "persona" : "personas"} en tu equipo`;
+  const base = personas === 1 ? t("{personas} person on your team", { personas }) : t("{personas} people on your team", { personas });
   if (pendientes === 0) return `${base}.`;
-  return `${base} y ${pendientes} ${pendientes === 1 ? "invitación pendiente" : "invitaciones pendientes"}.`;
+  return pendientes === 1 ? t("{base} and {pendientes} pending invitation.", { base, pendientes }) : t("{base} and {pendientes} pending invitations.", { base, pendientes });
 }
 
 function fichaDeLaUrl(params: Record<string, string | string[] | undefined>): FichaAbierta | null {
@@ -43,8 +46,8 @@ export default async function CollaboratorsPage({
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Equipo" helpSection="collaborators" actions={invitar} />
-        <ErrorDeCarga titulo="No pudimos cargar tu equipo" detalle={res.error} />
+        <PageHeader title={t("Team")} helpSection="collaborators" actions={invitar} />
+        <ErrorDeCarga titulo={t("We couldn't load your team")} detalle={res.error} />
       </div>
     );
   }
@@ -55,7 +58,7 @@ export default async function CollaboratorsPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Equipo"
+        title={t("Team")}
         description={resumenDelEquipo(res.data.length, invitaciones.length)}
         helpSection="collaborators"
         actions={invitar}

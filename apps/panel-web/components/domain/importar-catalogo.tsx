@@ -22,6 +22,7 @@ import {
   textoDeCotizacion,
   type FilaEditable,
 } from "@/lib/carga-de-datos";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Importar el catálogo desde un CSV cualquiera (HU-COM-19) o desde fotos (HU-COM-20), con la precarga editable.
@@ -62,7 +63,7 @@ export function ImportarCatalogo({
     }
     if (r.data.columnas_faltantes.length > 0) {
       setError(
-        `No encontramos en tu archivo: ${r.data.columnas_faltantes.join(", ")}. Agrega esas columnas o completa las celdas antes de confirmar.`,
+        t("We didn't find in your file: {columnas_faltantes}. Add those columns or fill in the cells before confirming.", { columnas_faltantes: r.data.columnas_faltantes.join(", ") }),
       );
     }
     setAvisoIa(avisoDeIa(r.data));
@@ -72,7 +73,7 @@ export function ImportarCatalogo({
   async function alElegirFotos(elegidas: File[]) {
     setError(null);
     const todas = [...fotos, ...elegidas].slice(0, MAX_FOTOS);
-    if (fotos.length + elegidas.length > MAX_FOTOS) setError(`Se toman las primeras ${MAX_FOTOS} fotos de esta tanda.`);
+    if (fotos.length + elegidas.length > MAX_FOTOS) setError(t("The first {MAX_FOTOS} photos of this batch are taken.", { MAX_FOTOS }));
     setFotos(todas);
     setCotizacion(null);
     const r = await cotizarFotos(agenteId, todas.length);
@@ -102,9 +103,9 @@ export function ImportarCatalogo({
       {modo === "csv" && (
         <>
           <Field
-            label="Tu archivo CSV"
+            label={t("Your CSV file")}
             htmlFor={`archivo-catalogo-${agenteId}`}
-            help={`Hasta ${plantilla.tope_filas} filas y ${Math.round(plantilla.tope_bytes / 1_000_000)} MB, separado por comas o punto y coma. Desde Excel: «Guardar como» CSV.`}
+            help={t("Up to {tope_filas} rows and {round} MB, separated by commas or semicolons. From Excel: “Save as” CSV.", { tope_filas: plantilla.tope_filas, round: Math.round(plantilla.tope_bytes / 1_000_000) })}
           >
             <Input
               ref={entrada}
@@ -115,7 +116,7 @@ export function ImportarCatalogo({
               onChange={(e) => void alElegirCsv(e.target.files?.[0] ?? null)}
             />
           </Field>
-          {trabajando && filas.length === 0 && <p className="text-sm text-text-soft">Leyendo tu archivo…</p>}
+          {trabajando && filas.length === 0 && <p className="text-sm text-text-soft">{t("Reading your file…")}</p>}
           {avisoIa && <p className="text-sm text-body">{avisoIa}</p>}
         </>
       )}
@@ -126,31 +127,27 @@ export function ImportarCatalogo({
             accept={TIPOS_DE_FOTO}
             maxBytes={MAX_BYTES_FOTO}
             disabled={trabajando}
-            label="Arrastra, pega o elige fotos de tus productos"
-            hint={`PNG, JPEG o WebP de hasta 5 MB. Hasta ${MAX_FOTOS} por tanda; una foto es un producto.`}
+            label={t("Drag, paste, or choose photos of your products")}
+            hint={t("PNG, JPEG, or WebP up to 5 MB. Up to {MAX_FOTOS} per batch; one photo is one product.", { MAX_FOTOS })}
             onFiles={(f) => void alElegirFotos(f)}
             onReject={(m) => setError(m)}
           />
           {fotos.length > 0 && (
             <div className="flex flex-col gap-2 rounded-md border border-border-soft p-3" aria-live="polite">
               <p className="text-sm text-headline">
-                {fotos.length} {fotos.length === 1 ? "foto elegida" : "fotos elegidas"}
+                {fotos.length === 1 ? t("{length} photo selected", { length: fotos.length }) : t("{length} photos selected", { length: fotos.length })}
               </p>
               {cotizacion ? (
                 <>
                   <p className="text-sm text-body">{textoDeCotizacion(cotizacion)}</p>
                   {!cotizacion.alcanza && (
                     <p className="text-sm text-status-warning-fg">
-                      No te alcanza el crédito del mes para todas. Quita fotos o revisa tu{" "}
-                      <Link className="text-link underline" href="/plan" target="_blank">
-                        plan y consumo
-                      </Link>
-                      .
+                      {tr("This month's credit isn't enough for all of them. Remove photos or check your <0>plan and usage</0>.", {}, [(dentro) => <Link className="text-link underline" href="/plan" target="_blank">{dentro}</Link>])}
                     </p>
                   )}
                 </>
               ) : (
-                <p className="text-sm text-text-soft">Calculando cuántos créditos cuesta…</p>
+                <p className="text-sm text-text-soft">{t("Calculating how many credits it costs…")}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -160,8 +157,8 @@ export function ImportarCatalogo({
                   disabled={trabajando || !cotizacion || !cotizacion.alcanza}
                 >
                   {cotizacion
-                    ? `Reconocer ${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"} por ${cotizacion.creditos} ${cotizacion.creditos === 1 ? "crédito" : "créditos"}`
-                    : "Reconocer fotos"}
+                    ? (fotos.length === 1 ? cotizacion.creditos === 1 ? t("Recognize {length} photo for {creditos} credit", { length: fotos.length, creditos: cotizacion.creditos }) : t("Recognize {length} photo for {creditos} credits", { length: fotos.length, creditos: cotizacion.creditos }) : cotizacion.creditos === 1 ? t("Recognize {length} photos for {creditos} credit", { length: fotos.length, creditos: cotizacion.creditos }) : t("Recognize {length} photos for {creditos} credits", { length: fotos.length, creditos: cotizacion.creditos }))
+                    : t("Recognize photos")}
                 </Button>
                 <Button
                   variant="ghost"
@@ -171,14 +168,14 @@ export function ImportarCatalogo({
                     setCotizacion(null);
                   }}
                 >
-                  Quitar las fotos
+                  {t("Remove the photos")}
                 </Button>
               </div>
             </div>
           )}
           {avance && trabajando && (
             <p className="text-sm text-text-soft" aria-live="polite">
-              Reconociendo {Math.min(avance.hechas + 1, avance.total)} de {avance.total}…
+              {t("Recognizing {min} of {total}…", { min: Math.min(avance.hechas + 1, avance.total), total: avance.total })}
             </p>
           )}
         </>

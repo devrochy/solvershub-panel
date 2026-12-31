@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /**
  * Eliminar un negocio (borrado físico, invariante 8). agent-core solo purga negocios
  * suspendidos (`tenants.status = 'suspended'`, agent-core #408): con el negocio activo
@@ -10,13 +12,13 @@ export function sePuedeEliminar(status: string): boolean {
 }
 
 export const AVISO_DESACTIVAR_PRIMERO =
-  "Para eliminar un negocio, primero hay que desactivarlo. Desactívalo y luego escribe la frase de confirmación.";
+  () => t("To delete a business, you first have to deactivate it. Deactivate it and then type the confirmation phrase.");
 
 export const MENSAJE_NO_SUSPENDIDO =
-  "No se eliminó: el negocio sigue activo. Desactívalo primero y vuelve a intentarlo.";
+  () => t("Not deleted: the business is still active. Deactivate it first and try again.");
 
 /** Mensaje para el usuario a partir del error de la API (código estable + texto del core). */
 export function mensajeErrorNegocio(error: { code?: string; error: string }): string {
-  if (error.code === "tenant_not_suspended") return MENSAJE_NO_SUSPENDIDO;
+  if (error.code === "tenant_not_suspended") return MENSAJE_NO_SUSPENDIDO();
   return error.error;
 }

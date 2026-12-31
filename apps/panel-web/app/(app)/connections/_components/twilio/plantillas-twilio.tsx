@@ -26,6 +26,7 @@ import {
 } from "@/lib/conexion-twilio";
 import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 const base = (connectionId: string) => `${BFF_TWILIO}/${encodeURIComponent(connectionId)}/templates`;
 
@@ -38,7 +39,7 @@ async function llamar(url: string, method: "POST" | "DELETE", exito: string, bod
   return {
     ok: res.ok,
     status: res.status,
-    error: mensajeErrorTwilio(json.code, json.error ?? "No se pudo completar la acción."),
+    error: mensajeErrorTwilio(json.code, json.error ?? t("Couldn't complete the action.")),
     success: exito,
   };
 }
@@ -50,9 +51,9 @@ export function SincronizarPlantillasTwilio({ connectionId }: { connectionId: st
     <Button
       variant="ghost"
       loading={pending}
-      onClick={() => void run(() => llamar(`${base(connectionId)}/sync`, "POST", "Plantillas al día."))}
+      onClick={() => void run(() => llamar(`${base(connectionId)}/sync`, "POST", t("Templates up to date.")))}
     >
-      {!pending && <RefreshCw className="h-4 w-4" aria-hidden />} Sincronizar
+      {!pending && <RefreshCw className="h-4 w-4" aria-hidden />} {t("Sync")}
     </Button>
   );
 }
@@ -75,35 +76,35 @@ export function MenuPlantillaTwilio({
 
   async function borrar() {
     const ok = await confirm({
-      title: `¿Borrar «${plantilla.nombre}»?`,
-      description: "Se borra también en tu cuenta de Twilio. No se puede deshacer.",
-      confirmLabel: "Borrar",
+      title: t("Delete “{nombre}”?", { nombre: plantilla.nombre }),
+      description: t("It's also deleted in your Twilio account. It can't be undone."),
+      confirmLabel: t("Delete||borrar"),
       destructive: true,
     });
-    if (ok) await run(() => llamar(url, "DELETE", "Plantilla borrada."));
+    if (ok) await run(() => llamar(url, "DELETE", t("Template deleted.||borrada")));
   }
 
   return (
-    <MenuDeFila etiqueta={`Más acciones de ${plantilla.nombre}`}>
+    <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre: plantilla.nombre })}>
       {acciones.enviar && (
         <DropdownMenuItem
           icon={<Send />}
-          onSelect={() => void run(() => llamar(`${url}/submit`, "POST", "Enviada a aprobación de WhatsApp."))}
+          onSelect={() => void run(() => llamar(`${url}/submit`, "POST", t("Submitted for WhatsApp approval.")))}
         >
-          Enviar a aprobación
+          {t("Submit for approval")}
         </DropdownMenuItem>
       )}
       {acciones.refrescar && (
         <DropdownMenuItem
           icon={<RefreshCw />}
-          onSelect={() => void run(() => llamar(`${url}/refresh`, "POST", "Estado actualizado."))}
+          onSelect={() => void run(() => llamar(`${url}/refresh`, "POST", t("Status updated.")))}
         >
-          Consultar estado
+          {t("Check status")}
         </DropdownMenuItem>
       )}
       {acciones.borrar && (
         <DropdownMenuItem icon={<Trash2 />} tone="danger" onSelect={() => void borrar()}>
-          Borrar
+          {t("Delete||borrar")}
         </DropdownMenuItem>
       )}
     </MenuDeFila>
@@ -145,14 +146,14 @@ export function NuevaPlantillaTwilio({ connectionId }: { connectionId: string })
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
     if (!res.ok) {
-      setEstado({ error: mensajeErrorTwilio(json.code, json.error ?? "No se pudo crear la plantilla.") });
+      setEstado({ error: mensajeErrorTwilio(json.code, json.error ?? t("Couldn't create the template.")) });
       return;
     }
     setEstado({});
     setOpen(false);
     setForm(VACIA);
     setIntentado(false);
-    toast.success("Plantilla creada. Envíala a aprobación desde su menú para poder usarla.");
+    toast.success(t("Template created. Submit it for approval from its menu to use it."));
     router.refresh();
   }
 
@@ -160,17 +161,17 @@ export function NuevaPlantillaTwilio({ connectionId }: { connectionId: string })
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="accent">
-          <Plus className="h-4 w-4" aria-hidden /> Nueva plantilla
+          <Plus className="h-4 w-4" aria-hidden /> {t("New template")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Nueva plantilla de WhatsApp"
-        description="Se crea en tu cuenta de Twilio. Después la envías a aprobación de WhatsApp, que suele tardar unos minutos."
+        title={t("New WhatsApp template")}
+        description={t("It's created in your Twilio account. Then you submit it for WhatsApp approval, which usually takes a few minutes.")}
         className="max-h-[85vh] overflow-y-auto"
       >
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Nombre" htmlFor="tw-nombre" help="Minúsculas y guion bajo: recordatorio_cita" error={visibles.nombre}>
+            <Field label={t("Name")} htmlFor="tw-nombre" help={t("Lowercase and underscores: appointment_reminder")} error={visibles.nombre}>
               <Input
                 id="tw-nombre"
                 value={form.nombre}
@@ -179,29 +180,29 @@ export function NuevaPlantillaTwilio({ connectionId }: { connectionId: string })
                 onChange={(e) => cambiar("nombre", e.target.value)}
               />
             </Field>
-            <Field label="Idioma" htmlFor="tw-idioma" error={visibles.idioma}>
+            <Field label={t("Language")} htmlFor="tw-idioma" error={visibles.idioma}>
               <Select id="tw-idioma" value={form.idioma} onChange={(e) => cambiar("idioma", e.target.value)}>
-                <option value="es">Español</option>
-                <option value="es_CO">Español (Colombia)</option>
-                <option value="es_MX">Español (México)</option>
-                <option value="es_AR">Español (Argentina)</option>
-                <option value="es_ES">Español (España)</option>
-                <option value="en_US">Inglés (Estados Unidos)</option>
-                <option value="pt_BR">Portugués (Brasil)</option>
+                <option value="es">{t("Spanish")}</option>
+                <option value="es_CO">{t("Spanish (Colombia)")}</option>
+                <option value="es_MX">{t("Spanish (Mexico)")}</option>
+                <option value="es_AR">{t("Spanish (Argentina)")}</option>
+                <option value="es_ES">{t("Spanish (Spain)")}</option>
+                <option value="en_US">{t("English (United States)")}</option>
+                <option value="pt_BR">{t("Portuguese (Brazil)")}</option>
               </Select>
             </Field>
-            <Field label="Categoría" htmlFor="tw-categoria" error={visibles.categoria}>
+            <Field label={t("Category")} htmlFor="tw-categoria" error={visibles.categoria}>
               <Select id="tw-categoria" value={form.categoria} onChange={(e) => cambiar("categoria", e.target.value)}>
-                <option value="UTILITY">Utilidad</option>
+                <option value="UTILITY">{t("Utility")}</option>
                 <option value="MARKETING">Marketing</option>
-                <option value="AUTHENTICATION">Autenticación</option>
+                <option value="AUTHENTICATION">{t("Authentication")}</option>
               </Select>
             </Field>
           </div>
           <Field
-            label="Mensaje"
+            label={t("Message")}
             htmlFor="tw-cuerpo"
-            help="Escribe {{1}}, {{2}}… donde va un dato del cliente, en orden y sin saltos."
+            help={t("Write {{1}}, {{2}}… where customer data goes, in order and without gaps.")}
             error={visibles.cuerpo}
           >
             <Textarea
@@ -214,8 +215,8 @@ export function NuevaPlantillaTwilio({ connectionId }: { connectionId: string })
           </Field>
           {variables.length > 0 && !conSaltos && (
             <fieldset className="flex flex-col gap-3 rounded-md border border-border-soft px-4 py-3">
-              <legend className="px-1 text-sm font-medium text-headline">Ejemplos de las variables</legend>
-              <p className="text-xs text-text-soft">WhatsApp los usa para revisar la plantilla; no se envían a tus clientes.</p>
+              <legend className="px-1 text-sm font-medium text-headline">{t("Variable examples||las")}</legend>
+              <p className="text-xs text-text-soft">{t("WhatsApp uses them to review the template; they aren't sent to your customers.")}</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {variables.map((n) => (
                   <Field key={n} label={`{{${n}}}`} htmlFor={`tw-ejemplo-${n}`}>
@@ -238,10 +239,10 @@ export function NuevaPlantillaTwilio({ connectionId }: { connectionId: string })
           <div className="flex flex-wrap items-center gap-3">
             <FormFeedback error={estado.error} />
             <Button onClick={() => setOpen(false)} type="button" variant="ghost" className="ml-auto">
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="accent" loading={estado.loading}>
-              Crear plantilla
+              {t("Create template")}
             </Button>
           </div>
         </form>

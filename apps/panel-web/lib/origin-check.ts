@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /**
  * Verificación de origen del BFF (HU-ARCH-04), separada del middleware para probarla.
  *
@@ -9,7 +11,7 @@
  * preflight de CORS que el panel no concede.
  */
 
-export const ORIGIN_REJECTED_MESSAGE = "Origen no permitido.";
+export const ORIGIN_REJECTED_MESSAGE = () => t("Origin not allowed.");
 
 /** Cabeceras que importan, en minúsculas (como `Headers.get`). */
 export type HeaderLookup = { get(name: string): string | null };

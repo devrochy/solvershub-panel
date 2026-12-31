@@ -9,6 +9,7 @@ import { useAction } from "@/lib/use-action";
 import type { Order } from "@/lib/api/types";
 import { cambiosDelPedido, esperaConfirmacion, sePuedeDespachar } from "@/lib/confirmar-pedido";
 import { estadoDePedido, siguientePaso, type CambioDeEstado } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
 /** Cambia el estado de un pedido; cancelar pide confirmación porque el cliente ya no lo recibirá. */
 export function useCambiarEstado(pedido: { id: string; public_order_number: string }) {
@@ -18,10 +19,10 @@ export function useCambiarEstado(pedido: { id: string; public_order_number: stri
   async function cambiar(cambio: CambioDeEstado): Promise<boolean> {
     if (cambio.destructivo) {
       const ok = await confirmar({
-        title: `¿Cancelar el pedido ${pedido.public_order_number}?`,
-        description: "El pedido queda cancelado y deja de contar como venta. Si el cliente ya pagó, la devolución se hace por fuera del panel.",
-        confirmLabel: "Cancelar el pedido",
-        cancelLabel: "No, dejarlo",
+        title: t("Cancel order {public_order_number}?", { public_order_number: pedido.public_order_number }),
+        description: t("The order is canceled and no longer counts as a sale. If the customer already paid, the refund is handled outside the panel."),
+        confirmLabel: t("Cancel the order"),
+        cancelLabel: t("No, keep it"),
         destructive: true,
       });
       if (!ok) return false;
@@ -34,7 +35,7 @@ export function useCambiarEstado(pedido: { id: string; public_order_number: stri
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo cambiar el estado del pedido." };
+        return { ok: false, status: res.status, error: json.error ?? t("Couldn't change the order status.") };
       }
       return { ok: true, success: `${pedido.public_order_number}: ${estadoDePedido(cambio.estado).label.toLowerCase()}.` };
     });
@@ -83,7 +84,7 @@ export function MasAccionesDePedido({ pedido }: { pedido: Order }) {
   const cambios = cambiosDelPedido(pedido);
   if (cambios.length === 0) return null;
   return (
-    <MenuDeFila etiqueta={`Más acciones del pedido ${pedido.public_order_number}`}>
+    <MenuDeFila etiqueta={t("More actions for order {public_order_number}", { public_order_number: pedido.public_order_number })}>
       {cambios.map((c) => (
         <DropdownMenuItem key={c.estado} tone={c.destructivo ? "danger" : "default"} onSelect={() => void cambiar(c)}>
           {c.label}

@@ -4,34 +4,35 @@
  * admitidos y lo que el borrador del agente tiene que declarar para usar sus documentos.
  */
 import type { KnowledgeDocument } from "@/lib/api/types";
+import { localeTag, localized, localizedList, t as texto } from "@/lib/i18n";
 
 export type EstadoDeDocumento = KnowledgeDocument["estado"];
 type Tono = "neutral" | "info" | "success" | "warning" | "danger";
 
-const ESTADOS: Record<string, { label: string; tono: Tono }> = {
-  pendiente: { label: "En cola", tono: "neutral" },
-  procesando: { label: "Procesando", tono: "info" },
-  listo: { label: "Listo", tono: "success" },
-  fallido: { label: "No se pudo leer", tono: "danger" },
-};
+const ESTADOS: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  pendiente: { label: texto("Queued"), tono: "neutral" },
+  procesando: { label: texto("Processing"), tono: "info" },
+  listo: { label: texto("Done"), tono: "success" },
+  fallido: { label: texto("Couldn't be read"), tono: "danger" },
+}));
 
 export function estadoDeDocumento(estado: string): { label: string; tono: Tono } {
-  return ESTADOS[estado] ?? { label: "Otro estado", tono: "neutral" };
+  return ESTADOS[estado] ?? { label: texto("Other status"), tono: "neutral" };
 }
 
-const MOTIVOS: Record<string, string> = {
-  sin_texto: "No tiene texto que leer (¿es un PDF escaneado?). Súbelo como PDF con texto o como DOCX.",
-  muy_grande: "Es muy largo: pasa de 300 páginas o de 2.000 fragmentos. Divídelo en partes.",
-  formato: "El archivo está dañado o no es del tipo que dice ser. Sube un PDF, DOCX, TXT o Markdown.",
-  formato_no_soportado: "No sabemos leer este tipo de archivo. Sube un PDF, DOCX, TXT o Markdown.",
-  limite_plan: "Tu plan no admite más documentos.",
-  proveedor: "El servicio que lee los documentos no respondió. Vuelve a leerlo en unos minutos.",
-  interno: "Algo falló al procesarlo. Vuelve a intentarlo; si se repite, avísanos.",
-};
+const MOTIVOS: Record<string, string> = localized(() => ({
+  sin_texto: texto("There's no text to read (is it a scanned PDF?). Upload it as a PDF with text or as a DOCX."),
+  muy_grande: texto("It's too long: over 300 pages or 2,000 chunks. Split it into parts."),
+  formato: texto("The file is damaged or isn't the type it claims to be. Upload a PDF, DOCX, TXT or Markdown."),
+  formato_no_soportado: texto("We can't read this file type. Upload a PDF, DOCX, TXT or Markdown."),
+  limite_plan: texto("Your plan doesn't allow more documents."),
+  proveedor: texto("The service that reads documents didn't respond. Read it again in a few minutes."),
+  interno: texto("Something went wrong while processing it. Try again; if it keeps happening, let us know."),
+}));
 
 export function motivoDeFalla(codigo: string | null | undefined): string | null {
   if (!codigo) return null;
-  return MOTIVOS[codigo] ?? "No se pudo procesar. Vuelve a intentarlo.";
+  return MOTIVOS[codigo] ?? texto("Couldn't be processed. Try again.");
 }
 
 /** Mientras haya documentos en cola o procesando, la pestaña se refresca sola. */
@@ -69,13 +70,13 @@ export const TIPOS_ACEPTADOS = [...EXTENSIONES, ...Object.values(MIME_POR_EXTENS
 export function tamanoLegible(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 / 1024).toLocaleString("es-CO", { maximumFractionDigits: 1 })} MB`;
+  return `${(bytes / 1024 / 1024).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} MB`;
 }
 
 export function detalleDeDocumento(d: Pick<KnowledgeDocument, "paginas" | "num_fragmentos" | "bytes" | "estado">): string {
   const partes = [tamanoLegible(d.bytes)];
-  if (d.paginas) partes.push(`${d.paginas} ${d.paginas === 1 ? "página" : "páginas"}`);
-  if (d.estado === "listo") partes.push(`${d.num_fragmentos} ${d.num_fragmentos === 1 ? "fragmento" : "fragmentos"}`);
+  if (d.paginas) partes.push(d.paginas === 1 ? texto("{paginas} page", { paginas: d.paginas }) : texto("{paginas} pages", { paginas: d.paginas }));
+  if (d.estado === "listo") partes.push(`${d.num_fragmentos} ${d.num_fragmentos === 1 ? texto("chunk") : texto("chunks")}`);
   return partes.join(" · ");
 }
 
@@ -97,18 +98,18 @@ export type ConocimientoEnEditor = {
 export const FRAGMENTOS_POR_DEFECTO = 4;
 export const MAX_FRAGMENTOS = 8;
 
-export const MODOS: { value: ModoDeBusqueda; label: string; description: string }[] = [
+export const MODOS: { value: ModoDeBusqueda; label: string; description: string }[] = localizedList(() => [
   {
     value: "hibrida",
-    label: "Híbrida (recomendada)",
-    description: "Busca por significado y por palabras exactas: encuentra referencias, nombres y precios.",
+    label: texto("Hybrid (recommended)"),
+    description: texto("Searches by meaning and by exact words: it finds references, names and prices."),
   },
   {
     value: "semantica",
-    label: "Por significado",
-    description: "Solo por significado. Útil si tus documentos están escritos con otras palabras que tus clientes.",
+    label: texto("By meaning"),
+    description: texto("By meaning only. Useful if your documents use different words from your customers."),
   },
-];
+]);
 
 function objeto(valor: unknown): Record<string, unknown> {
   return valor && typeof valor === "object" && !Array.isArray(valor) ? (valor as Record<string, unknown>) : {};
@@ -158,7 +159,7 @@ export function aplicarConocimiento(
       ...otrosPlaybooks,
       playbookAnterior ?? {
         name: PLAYBOOK,
-        description: "Cómo responder con los documentos del negocio",
+        description: texto("How to reply using the business's documents"),
         pack: PACK,
       },
     ],

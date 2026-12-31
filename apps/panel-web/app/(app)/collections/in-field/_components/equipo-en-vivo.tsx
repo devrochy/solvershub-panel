@@ -15,6 +15,7 @@ import {
 } from "@/lib/cobranza/en-campo";
 import { usePolling } from "@/lib/conversaciones/en-vivo";
 import { formatDateTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 /** Mapa y lista del equipo en campo; se actualiza cada 30 s con la pestaña visible (HU-COB-11). */
 export function EquipoEnVivo({ inicial, zona }: { inicial: GestorEnCampo[]; zona: string }) {
@@ -46,8 +47,8 @@ export function EquipoEnVivo({ inicial, zona }: { inicial: GestorEnCampo[]; zona
   if (equipo.length === 0) {
     return (
       <EmptyState
-        title="No hay gestores activos"
-        description="Cuando registres gestores y abran su jornada en la app, aparecen aquí."
+        title={t("No active collectors||no-hay")}
+        description={t("Once you register collectors and they start their workday in the app, they appear here.")}
       />
     );
   }
@@ -58,19 +59,19 @@ export function EquipoEnVivo({ inicial, zona }: { inicial: GestorEnCampo[]; zona
         <MapaEquipo gestores={enMapa} />
         {enMapa.length === 0 && (
           <p className="text-sm text-text-soft">
-            Nadie tiene la jornada abierta ahora. El gestor aparece cuando inicia la trayectoria en la app.
+            {t("No one has an open workday right now. A collector appears when they start tracking in the app.")}
           </p>
         )}
       </div>
       <section aria-labelledby="equipo" className="flex flex-col gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 id="equipo" className="font-display text-sh-block text-headline">
-            Equipo
+            {t("Team")}
           </h2>
           <p className="text-sm text-body" aria-live="polite">
             {resumenDelEquipo(equipo)}
           </p>
-          {fallo && <p className="text-sm text-status-warning-fg">No se pudo actualizar. Se reintenta en 30 segundos.</p>}
+          {fallo && <p className="text-sm text-status-warning-fg">{t("Couldn't update. Retrying in 30 seconds.")}</p>}
         </div>
         <ul className="flex flex-col divide-y divide-border-soft rounded-md border border-border-soft">
           {ordenados.map((g) => (
@@ -81,11 +82,11 @@ export function EquipoEnVivo({ inicial, zona }: { inicial: GestorEnCampo[]; zona
               </div>
               {g.estado !== "sin_jornada" && (
                 <p className="text-sm text-body">
-                  {g.cartera_nombre ?? "Cartera"} · {haceCuanto(g.reportado_en, ahora)}
+                  {g.cartera_nombre ?? t("Portfolio")} · {haceCuanto(g.reportado_en, ahora)}
                 </p>
               )}
               {g.estado === "sin_senal" && g.reportado_en && (
-                <p className="text-xs text-text-soft">Último reporte: {formatDateTime(g.reportado_en, zona)}</p>
+                <p className="text-xs text-text-soft">{t("Last report: {dateTime}", { dateTime: formatDateTime(g.reportado_en, zona) })}</p>
               )}
             </li>
           ))}

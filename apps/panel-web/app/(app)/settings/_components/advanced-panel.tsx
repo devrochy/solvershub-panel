@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { InputPassword } from "@/components/ui/input-password";
 import { useAvisarCambios } from "@/lib/cambios-sin-guardar";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * `GET /admin/settings/advanced`. Con el AgentSpec v2 retirado (HU-AOS-91) `versions`, `guardrails_text` y
@@ -42,8 +43,8 @@ export function AdvancedPanel({ advanced, puedeEditar = true }: { advanced: Adva
         body: JSON.stringify({ action: "llm", ...llm }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar." };
-      return { ok: true, success: "Proveedor de IA actualizado." };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? t("Couldn't save.") };
+      return { ok: true, success: t("AI provider updated.") };
     });
     if (hecho) {
       setGuardado({ provider: llm.llm_provider, model: llm.llm_model });
@@ -54,21 +55,21 @@ export function AdvancedPanel({ advanced, puedeEditar = true }: { advanced: Adva
   return (
     <div className="flex flex-col gap-5">
       <p role="note" className="rounded-md bg-status-info-bg px-3 py-2 text-sm text-status-info-fg">
-        Los guardrails y las tools de cada agente se configuran en el agente.
+        {t("Each agent's guardrails and tools are configured in the agent.")}
       </p>
 
       <Card>
         <CardHeader>
-          <CardTitle>Proveedor LLM</CardTitle>
+          <CardTitle>{t("LLM provider")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={onLlm} className="flex flex-col gap-4">
             <ControlesEditables puedeEditar={puedeEditar} className="flex flex-col gap-4">
             <div className="grid gap-4 md:grid-cols-2">
               <Field
-                label="Proveedor"
+                label={t("Provider")}
                 htmlFor="llm_provider"
-                help="La empresa de IA que genera las respuestas de este negocio, por ejemplo openai o anthropic."
+                help={t("The AI company that generates this business's replies, for example openai or anthropic.")}
               >
                 <Input
                   id="llm_provider"
@@ -77,9 +78,9 @@ export function AdvancedPanel({ advanced, puedeEditar = true }: { advanced: Adva
                 />
               </Field>
               <Field
-                label="Modelo"
+                label={t("Model")}
                 htmlFor="llm_model"
-                help="El modelo concreto de ese proveedor. Debe existir en el proveedor elegido."
+                help={t("That provider's specific model. It must exist in the chosen provider.")}
               >
                 <Input
                   id="llm_model"
@@ -89,12 +90,12 @@ export function AdvancedPanel({ advanced, puedeEditar = true }: { advanced: Adva
               </Field>
             </div>
             <Field
-              label="Llave de API (BYOK)"
+              label={t("API key (BYOK)")}
               htmlFor="llm_api_key"
-              help={llm.has_api_key ? "Ya hay una llave guardada; déjala vacía para conservarla." : "Sin llave, el negocio usa la del servidor."}
+              help={llm.has_api_key ? t("There's already a saved key; leave it empty to keep it.") : t("Without a key, the business uses the server's.")}
             >
               <InputPassword
-                etiqueta="llave"
+                etiqueta={t("key")}
                 id="llm_api_key"
                 autoComplete="new-password"
                 value={llm.llm_api_key}
@@ -105,7 +106,7 @@ export function AdvancedPanel({ advanced, puedeEditar = true }: { advanced: Adva
             {puedeEditar ? (
               <div>
                 <Button type="submit" variant="accent" disabled={pending}>
-                  {pending ? "Guardando…" : "Guardar proveedor"}
+                  {pending ? t("Saving…") : t("Save provider")}
                 </Button>
               </div>
             ) : (
@@ -117,11 +118,11 @@ export function AdvancedPanel({ advanced, puedeEditar = true }: { advanced: Adva
 
       <Card>
         <CardHeader>
-          <CardTitle>Últimas corridas de evals</CardTitle>
+          <CardTitle>{t("Latest eval runs")}</CardTitle>
         </CardHeader>
         <CardContent>
           {advanced.eval_runs.length === 0 ? (
-            <p className="text-sm text-text-soft">Sin corridas registradas.</p>
+            <p className="text-sm text-text-soft">{t("No runs recorded.")}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-border-soft text-sm">
               {advanced.eval_runs.map((run) => (

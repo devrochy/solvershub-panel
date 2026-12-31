@@ -4,10 +4,13 @@ import { ListPage } from "@/components/templates/list-page";
 import { apiFetch } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 import { esPropietarioOMaster, puedeEncender, type AjustesDeFacturacion } from "@/lib/facturacion";
+import { localized, t } from "@/lib/i18n";
 
-export const metadata = { title: "Configuración de facturación" };
+export function generateMetadata() {
+  return { title: t("Invoicing settings") };
+}
 
-const cabecera = { title: "Configuración de facturación", helpSection: "facturacion" };
+const cabecera = localized(() => ({ title: t("Invoicing settings"), helpSection: "facturacion" }));
 
 /** Solo el propietario del negocio (o un admin de plataforma): lleva el NIT, el correo y las credenciales del proveedor. */
 export default async function ConfiguracionDeFacturacionPage() {
@@ -16,7 +19,7 @@ export default async function ConfiguracionDeFacturacionPage() {
     return (
       <ListPage header={cabecera}>
         <p className="rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm text-body">
-          Solo el propietario del negocio puede cambiar la configuración de facturación.
+          {t("Only the business owner can change invoicing settings.")}
         </p>
       </ListPage>
     );
@@ -27,10 +30,10 @@ export default async function ConfiguracionDeFacturacionPage() {
       <ListPage header={cabecera}>
         {res.status === 403 ? (
           <p className="rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm text-body">
-            Solo el propietario del negocio puede cambiar la configuración de facturación.
+            {t("Only the business owner can change invoicing settings.")}
           </p>
         ) : (
-          <ErrorDeCarga titulo="No pudimos cargar la configuración" detalle={res.error} />
+          <ErrorDeCarga titulo={t("We couldn't load the settings")} detalle={res.error} />
         )}
       </ListPage>
     );

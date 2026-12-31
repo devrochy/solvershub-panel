@@ -1,5 +1,6 @@
 import type { Me } from "@/lib/api/types";
 import type { Permisos } from "@/lib/shell/navegacion";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Nivel de acceso de las páginas de la Wiki (`acceso` en su frontmatter) y de quien lee:
@@ -41,8 +42,8 @@ export function nivelAlcanza(nivel: NivelAyuda, requerido: string): boolean {
   return ORDEN[nivel] >= ORDEN[requerido as NivelAyuda];
 }
 
-export const ETIQUETA_DE_NIVEL: Record<NivelAyuda, string | null> = {
+export const ETIQUETA_DE_NIVEL: Record<NivelAyuda, string | null> = localized(() => ({
   usuario: null,
-  administrador: "Solo para quien administra el negocio",
-  tecnico: "Solo para el equipo de plataforma",
-};
+  administrador: t("Only for whoever manages the business"),
+  tecnico: t("Only for the platform team"),
+}));

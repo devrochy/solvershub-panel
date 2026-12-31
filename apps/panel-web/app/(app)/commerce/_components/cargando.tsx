@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras carga una vista de Ventas (VEN-16): la cabecera, los filtros y la forma de la lista. */
 export function CargandoVentas({ que, tarjetas = false, filas = 5 }: { que: string; tarjetas?: boolean; filas?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label={`Cargando ${que}`} className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading {que}", { que })} className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-8 w-40" />

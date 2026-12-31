@@ -19,6 +19,7 @@ import {
   type PoliticaAcceso,
 } from "@/lib/seguridad";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Política de equipos nuevos por rol (SEG-02): se lee en una línea y se cambia en un panel lateral,
@@ -38,19 +39,19 @@ export function PoliticaDeAcceso({ politica, puedeEditar }: { politica: Politica
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...borrador, confirmar }),
     });
-    if (res.ok) return { ok: true, status: res.status, success: "Política guardada." };
+    if (res.ok) return { ok: true, status: res.status, success: t("Policy saved.") };
     const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string | null; details?: unknown };
     const cuentas = res.status === 409 ? cuentasSinEquipo(json.details) : [];
     if (cuentas.length > 0 && !confirmar) {
       const lista = cuentas.map((c) => c.email).join(", ");
       const sigue = await confirm({
-        title: "Hay dueños sin equipo activo",
-        description: `${lista} no tiene un equipo activo y quedaría fuera de la app. ¿Guardar de todos modos?`,
-        confirmLabel: "Guardar igual",
+        title: t("Some owners have no active device"),
+        description: t("{lista} doesn't have an active device and would be locked out of the app. Save anyway?", { lista }),
+        confirmLabel: t("Save anyway"),
         destructive: true,
       });
       if (sigue) return guardar(true);
-      return { ok: false, status: 409, error: "No se cambió la política." };
+      return { ok: false, status: 409, error: t("The policy wasn't changed.") };
     }
     return { ok: false, status: res.status, error: json.error };
   }
@@ -58,9 +59,9 @@ export function PoliticaDeAcceso({ politica, puedeEditar }: { politica: Politica
   async function onGuardar() {
     if (restringeAlDueno(politica, borrador)) {
       const sigue = await confirm({
-        title: "Pedir aprobación al dueño",
-        description: AVISO_DUENO_RESTRINGIDO,
-        confirmLabel: "Pedir aprobación",
+        title: t("Require the owner's approval"),
+        description: AVISO_DUENO_RESTRINGIDO(),
+        confirmLabel: t("Require approval"),
         destructive: true,
       });
       if (!sigue) return;
@@ -72,7 +73,7 @@ export function PoliticaDeAcceso({ politica, puedeEditar }: { politica: Politica
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-soft bg-surface px-5 py-4">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium text-headline">Equipos nuevos</span>
+        <span className="font-medium text-headline">{t("New devices")}</span>
         <span className="text-sm text-body">{resumenDePolitica(politica)}</span>
       </div>
       {puedeEditar ? (
@@ -85,19 +86,19 @@ export function PoliticaDeAcceso({ politica, puedeEditar }: { politica: Politica
         >
           <SheetTrigger asChild>
             <Button type="button" variant="outline">
-              Cambiar
+              {t("Change")}
             </Button>
           </SheetTrigger>
           <SheetContent
-            title="Equipos nuevos"
-            description="Qué pasa cuando alguien entra a la app desde un equipo que no conoces."
+            title={t("New devices")}
+            description={t("What happens when someone gets into the app from a device you don't know.")}
             footer={
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setAbierto(false)} disabled={pending}>
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
                 <Button type="button" variant="accent" disabled={!cambios || pending} onClick={() => void onGuardar()}>
-                  Guardar
+                  {t("Save")}
                 </Button>
               </div>
             }
@@ -107,7 +108,7 @@ export function PoliticaDeAcceso({ politica, puedeEditar }: { politica: Politica
                 <div key={clave} className="flex flex-col gap-2">
                   <span className="font-medium text-headline">{label}</span>
                   <SegmentedControl
-                    label={`Equipos nuevos de ${label.toLowerCase()}`}
+                    label={t("New {label} devices", { label: label.toLowerCase() })}
                     value={borrador[clave]}
                     onChange={(v) => setBorrador({ ...borrador, [clave]: v === "restringido" ? "restringido" : "abierto" })}
                     options={[
@@ -120,13 +121,13 @@ export function PoliticaDeAcceso({ politica, puedeEditar }: { politica: Politica
               ))}
               <p className="flex items-start gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-3 text-sm text-status-warning-fg">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                <span>{LIMITE_DE_LA_POLITICA}</span>
+                <span>{LIMITE_DE_LA_POLITICA()}</span>
               </p>
             </div>
           </SheetContent>
         </Sheet>
       ) : (
-        <span className="text-sm text-text-soft">Solo el dueño del negocio la cambia.</span>
+        <span className="text-sm text-text-soft">{t("Only the business owner can change it.||dueno-la-cambia")}</span>
       )}
     </div>
   );

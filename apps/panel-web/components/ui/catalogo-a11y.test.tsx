@@ -5,6 +5,7 @@ import { cleanup, render } from "@testing-library/react/pure";
 
 import { Catalogo, GRUPOS } from "@/app/(dev)/catalog/_components/catalogo";
 import { violacionesGraves } from "@/lib/testing/axe";
+import { conTextos } from "@/lib/testing/textos";
 
 // El catálogo muestra `ErrorDeCarga`, cuyo «Reintentar» usa el router.
 vi.mock("next/navigation", () => ({
@@ -13,7 +14,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const PIEZAS = GRUPOS.flatMap((g) => g.piezas.map((p) => ({ ...p, grupo: g.titulo })));
+const PIEZAS = conTextos(() => GRUPOS.flatMap((g) => g.piezas.map((p) => ({ ...p, grupo: g.titulo }))));
 
 /*
  * Cada `axe.run` recorre el documento entero aunque solo revise una parte: con el catálogo completo montado

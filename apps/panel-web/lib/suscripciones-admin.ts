@@ -10,6 +10,7 @@
 import type { PagoConfirmadoOut, PlanOut, SuscripcionDetalle } from "@/lib/api/types";
 import { formatDate, formatMoney } from "@/lib/format";
 import { diaEnPalabras } from "@/lib/plataforma";
+import { localeTag, localized, t as i18nT } from "@/lib/i18n";
 
 export const RUTA = "/subscriptions";
 
@@ -134,38 +135,38 @@ export function enlaceDePagina(destino: string, qs: URLSearchParams, pagina: num
 }
 
 // ----------------------------------------------------------------------------- etiquetas
-export const PERIODICIDAD_LABEL: Record<string, string> = {
-  mensual: "Mensual",
-  trimestral: "Trimestral",
-  anual: "Anual",
-};
+export const PERIODICIDAD_LABEL: Record<string, string> = localized(() => ({
+  mensual: i18nT("Monthly"),
+  trimestral: i18nT("Quarterly"),
+  anual: i18nT("Yearly"),
+}));
 
 export function periodicidadLabel(valor: string): string {
   return PERIODICIDAD_LABEL[valor] ?? valor;
 }
 
-export const MOTIVO_PAUSA_LABEL: Record<string, string> = {
-  mora: "Pausada por mora",
-  cliente: "Pausada por el negocio",
-};
+export const MOTIVO_PAUSA_LABEL: Record<string, string> = localized(() => ({
+  mora: i18nT("Paused: past due"),
+  cliente: i18nT("Paused by the business"),
+}));
 
-export const TIPO_PAGO_LABEL: Record<string, string> = {
-  periodo: "Período",
-  cambio_plan: "Cambio de plan",
-  inscripcion: "Inscripción",
-};
+export const TIPO_PAGO_LABEL: Record<string, string> = localized(() => ({
+  periodo: i18nT("Period"),
+  cambio_plan: i18nT("Plan change"),
+  inscripcion: i18nT("Enrollment"),
+}));
 
 export function tipoDePagoLabel(valor: string): string {
   return TIPO_PAGO_LABEL[valor] ?? valor;
 }
 
-export const HISTORIAL_LABEL: Record<string, string> = {
-  subs_pausada: "Pausada",
-  subs_reanudada: "Reanudada",
-  subs_cancelada: "Cancelada",
-  subs_pausada_por_mora: "Pausada por mora",
-  subs_link_reenviado: "Link de pago reenviado",
-};
+export const HISTORIAL_LABEL: Record<string, string> = localized(() => ({
+  subs_pausada: i18nT("Paused"),
+  subs_reanudada: i18nT("Resumed"),
+  subs_cancelada: i18nT("Canceled"),
+  subs_pausada_por_mora: i18nT("Paused: past due"),
+  subs_link_reenviado: i18nT("Payment link resent"),
+}));
 
 export function historialLabel(accion: string): string {
   return HISTORIAL_LABEL[accion] ?? accion;
@@ -173,21 +174,21 @@ export function historialLabel(accion: string): string {
 
 /** «Hoy» / «hace 3 días» no aplica a mora: «1 día de mora», «12 días de mora» o «Sin mora». */
 export function textoDeMora(dias: number | null | undefined): string {
-  if (dias == null) return "Sin mora";
-  if (dias <= 0) return "Vence hoy";
-  return dias === 1 ? "1 día de mora" : `${dias} días de mora`;
+  if (dias == null) return i18nT("Not past due");
+  if (dias <= 0) return i18nT("Due today");
+  return dias === 1 ? i18nT("1 day past due") : i18nT("{dias} days past due", { dias });
 }
 
 /** Quien actúa sale de la auditoría como `admin:correo`; en pantalla solo el correo. */
 export function actorVisible(actor: string): string {
   if (actor.startsWith("admin:")) return actor.slice("admin:".length);
-  if (actor.startsWith("plugin:")) return "Automático";
+  if (actor.startsWith("plugin:")) return i18nT("Automatic");
   return actor;
 }
 
 /** Nombre a mostrar de un cliente de la suscripción (el core no guarda correo). */
 export function nombreDelCliente(c: { nombre?: string | null; telefono?: string | null }): string {
-  return c.nombre?.trim() || c.telefono?.trim() || "Cliente sin nombre";
+  return c.nombre?.trim() || c.telefono?.trim() || i18nT("Unnamed customer");
 }
 
 /** Variación porcentual frente al período anterior; null si no hay base para comparar. */
@@ -199,17 +200,17 @@ export function variacion(actual: number, anterior: number): number | null {
 /** Fracción 0–1 como porcentaje legible («16,7 %»); "—" si no hay dato. */
 export function porcentaje(valor: number | null | undefined): string {
   if (valor == null) return "—";
-  return `${(valor * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
+  return `${(valor * 100).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
 }
 
 // ----------------------------------------------------------------------------- acciones
 export type AccionSuscripcion = "pausar" | "reanudar" | "cancelar";
 
-export const ACCION_LABEL: Record<AccionSuscripcion, string> = {
-  pausar: "Pausar",
-  reanudar: "Reanudar",
-  cancelar: "Cancelar",
-};
+export const ACCION_LABEL: Record<AccionSuscripcion, string> = localized(() => ({
+  pausar: i18nT("Pause"),
+  reanudar: i18nT("Resume"),
+  cancelar: i18nT("Cancel"),
+}));
 
 type Confirmacion = { title: string; description: string; confirmLabel: string; destructive: boolean };
 
@@ -219,33 +220,30 @@ export function confirmacionDeAccion(
   s: Pick<SuscripcionDetalle, "plan" | "cliente">,
 ): Confirmacion {
   const quien = nombreDelCliente(s.cliente);
-  const que = `«${s.plan}» de ${quien}`;
+  const que = i18nT("“{plan}” for {quien}", { plan: s.plan, quien });
   switch (accion) {
     case "pausar":
       return {
-        title: `¿Pausar ${que}?`,
+        title: i18nT("Pause {que}?", { que }),
         description:
-          "Dejan de generarse cobros nuevos y de enviarse recordatorios. Los cobros que ya estén pendientes " +
-          "siguen abiertos y su link sigue funcionando. Puedes reanudarla cuando quieras.",
-        confirmLabel: "Pausar suscripción",
+          i18nT("No new charges are generated and no reminders are sent. Charges already pending stay open and their link keeps working. You can resume it whenever you want."),
+        confirmLabel: i18nT("Pause subscription"),
         destructive: false,
       };
     case "reanudar":
       return {
-        title: `¿Reanudar ${que}?`,
+        title: i18nT("Resume {que}?", { que }),
         description:
-          "Vuelve a estar activa y el próximo cobro se calcula desde hoy. Si tenía cobros pendientes, " +
-          "se retoman sus recordatorios.",
-        confirmLabel: "Reanudar suscripción",
+          i18nT("It becomes active again and the next charge is calculated from today. If it had pending charges, their reminders resume."),
+        confirmLabel: i18nT("Resume subscription"),
         destructive: false,
       };
     case "cancelar":
       return {
-        title: `¿Cancelar ${que}?`,
+        title: i18nT("Cancel {que}?", { que }),
         description:
-          "Termina la suscripción: no se generan más cobros ni recordatorios, y no se puede reanudar. " +
-          "Si el cliente quiere volver, hay que crear una suscripción nueva. Los cobros pendientes no se borran.",
-        confirmLabel: "Cancelar suscripción",
+          i18nT("The subscription ends: no more charges or reminders are generated, and it can't be resumed. If the customer wants to come back, you have to create a new subscription. Pending charges aren't deleted."),
+        confirmLabel: i18nT("Cancel subscription"),
         destructive: true,
       };
   }
@@ -257,12 +255,10 @@ export function confirmacionDeReenvio(
   cliente: string,
 ): Pick<Confirmacion, "title" | "description" | "confirmLabel"> {
   return {
-    title: `¿Reenviar el link de pago a ${cliente}?`,
+    title: i18nT("Resend the payment link to {cliente}?", { cliente }),
     description:
-      `Se le envía por WhatsApp el link del cobro de ${mesLegible(cargo.periodo)} por ` +
-      `${formatMoney(cargo.monto, cargo.moneda ?? "COP")}. Si no tiene una conversación de WhatsApp, ` +
-      "no se envía nada y podrás copiar el link.",
-    confirmLabel: "Reenviar link",
+      i18nT("We'll send them the {mesLegible} charge link for {money} on WhatsApp. If they don't have a WhatsApp conversation, nothing is sent and you can copy the link.", { mesLegible: mesLegible(cargo.periodo), money: formatMoney(cargo.monto, cargo.moneda ?? "COP") }),
+    confirmLabel: i18nT("Resend link"),
   };
 }
 
@@ -272,28 +268,25 @@ export function descripcionDeRegistroDePago(
   cliente: string,
 ): string {
   return (
-    `Marca como pagado el cobro de ${mesLegible(cargo.periodo)} de ${cliente} por ` +
-    `${formatMoney(cargo.monto, cargo.moneda ?? "COP")}. El cliente deja de recibir recordatorios y, ` +
-    "si su suscripción estaba pausada por mora, se reactiva. Verifica antes que el dinero llegó: " +
-    "el sistema no lo comprueba."
+    i18nT("Mark {cliente}'s {mesLegible} charge of {money} as paid. The customer stops getting reminders and, if their subscription was paused for nonpayment, it's reactivated. Check first that the money arrived: the system doesn't verify it.", { mesLegible: mesLegible(cargo.periodo), cliente, money: formatMoney(cargo.monto, cargo.moneda ?? "COP") })
   );
 }
 
 /** Resultado de registrar el pago en palabras del negocio. */
 export function mensajeDePagoRegistrado(r: { estado: string; suscripcion_estado: string }): string {
-  if (r.estado === "ya_registrado") return "Este pago ya estaba registrado con esa referencia.";
+  if (r.estado === "ya_registrado") return i18nT("This payment was already recorded with that reference.");
   return r.suscripcion_estado === "activa"
-    ? "Pago registrado. La suscripción está activa."
-    : "Pago registrado.";
+    ? i18nT("Payment recorded. The subscription is active.")
+    : i18nT("Payment recorded.");
 }
 
 /** Resultado del reenvío en palabras del negocio. */
 export function mensajeDeReenvio(r: { enviado: boolean; motivo?: string | null }): string {
-  if (r.enviado) return "Listo: el link salió por WhatsApp.";
+  if (r.enviado) return i18nT("Done: the link went out on WhatsApp.");
   if (r.motivo === "sin_conversacion_whatsapp") {
-    return "El cliente no tiene una conversación de WhatsApp: copia el link y envíaselo por otro medio.";
+    return i18nT("The customer has no WhatsApp conversation: copy the link and send it another way.");
   }
-  return "No se pudo enviar el link.";
+  return i18nT("Couldn't send the link.");
 }
 
 // ----------------------------------------------------------------------------- permisos y planes
@@ -321,20 +314,19 @@ export function descripcionDeConfirmacionDePago(
   cliente: string,
 ): string {
   const cambio = cargo.tipo === "cambio_plan";
-  const que = cambio ? `el cambio al plan «${plan}»` : `la inscripción al plan «${plan}»`;
-  const efecto = cambio ? "El cambio de plan se aplica." : "La suscripción se activa y empieza su período.";
+  const que = cambio ? i18nT("the change to the “{plan}” plan", { plan }) : i18nT("the enrollment in the “{plan}” plan", { plan });
+  const efecto = cambio ? i18nT("The plan change applies.") : i18nT("The subscription activates and its period begins.");
   return (
-    `Confirma que ${cliente} pagó ${que} por ${formatMoney(cargo.monto, cargo.moneda ?? "COP")}. ${efecto} ` +
-    "Verifica antes que el dinero llegó: el sistema no lo comprueba."
+    i18nT("Confirm that {cliente} paid {que} for {money}. {efecto} Check first that the money arrived: the system doesn't verify it.", { cliente, que, money: formatMoney(cargo.monto, cargo.moneda ?? "COP"), efecto })
   );
 }
 
 /** Resultado de confirmar el pago en palabras del negocio. */
 export function mensajeDePagoConfirmado(r: Pick<PagoConfirmadoOut, "estado" | "suscripcion_estado">): string {
-  if (r.estado === "ya_confirmado") return "Este pago ya estaba confirmado con esa referencia.";
+  if (r.estado === "ya_confirmado") return i18nT("This payment was already confirmed with that reference.");
   return r.suscripcion_estado === "activa" || r.suscripcion_estado === "trialing"
-    ? "Pago confirmado. La suscripción está activa."
-    : "Pago confirmado.";
+    ? i18nT("Payment confirmed. The subscription is active.")
+    : i18nT("Payment confirmed.");
 }
 
 /** Monto del cargo de inscripción pendiente de cada suscripción, para mostrarlo en la lista. */
@@ -349,25 +341,25 @@ export function montosDeInscripcion(
 }
 
 // ----------------------------------------------------------------------------- avisos al cliente
-export const AVISO_LABEL: Record<string, string> = {
-  "subscription.charge_created": "Aviso del cobro con su link",
-  "subscription.charge_reminder": "Recordatorio de pago",
-  "subscription.past_due": "Suscripción vencida",
-  "subscription.paused": "Aviso de pausa por mora",
-  "subscription.trial_ending": "Fin de la prueba",
-};
+export const AVISO_LABEL: Record<string, string> = localized(() => ({
+  "subscription.charge_created": i18nT("Charge notice with its link"),
+  "subscription.charge_reminder": i18nT("Payment reminder"),
+  "subscription.past_due": i18nT("Overdue subscription"),
+  "subscription.paused": i18nT("Nonpayment pause notice"),
+  "subscription.trial_ending": i18nT("End of trial"),
+}));
 
 export function avisoLabel(evento: string): string {
   return AVISO_LABEL[evento] ?? evento;
 }
 
-const MENSAJE_LABEL: Record<string, string> = {
-  queued: "En cola",
-  sent: "Enviado",
-  delivered: "Entregado",
-  read: "Leído",
-  failed: "No se pudo enviar",
-};
+const MENSAJE_LABEL: Record<string, string> = localized(() => ({
+  queued: i18nT("Queued"),
+  sent: i18nT("Sent"),
+  delivered: i18nT("Delivered"),
+  read: i18nT("Read"),
+  failed: i18nT("Couldn't send"),
+}));
 
 /** Qué pasó con un aviso, en palabras: primero el mensaje, si ya salió; si no, el evento. */
 export function resultadoDelAviso(a: {
@@ -375,11 +367,11 @@ export function resultadoDelAviso(a: {
   mensaje_estado?: string | null;
   mensaje_error?: string | null;
 }): string {
-  if (a.mensaje_error === "sin_plantilla") return "No salió: falta una plantilla aprobada";
+  if (a.mensaje_error === "sin_plantilla") return i18nT("Not sent: an approved template is missing");
   if (a.mensaje_estado) return MENSAJE_LABEL[a.mensaje_estado] ?? a.mensaje_estado;
-  if (a.estado_evento === "fallido") return "No se pudo enviar";
-  if (a.estado_evento === "entregado") return "Procesado";
-  return "Pendiente de envío";
+  if (a.estado_evento === "fallido") return i18nT("Couldn't send");
+  if (a.estado_evento === "entregado") return i18nT("Processed");
+  return i18nT("Pending send");
 }
 
 // ----------------------------------------------------------------------------- resumen
@@ -387,7 +379,7 @@ export function resultadoDelAviso(a: {
 export function mesLegible(cohorte: string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(cohorte);
   if (!m) return cohorte;
-  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString("es-CO", {
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString(localeTag(), {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -402,7 +394,7 @@ export function textoDeDescuentoVigente(
   const monto = m.mrr_descuento ?? 0;
   const n = m.suscripciones_con_descuento ?? 0;
   if (monto <= 0 || n <= 0) return null;
-  return `Descuento vigente: −${formatMoney(monto, moneda)}/mes en ${n === 1 ? "1 suscripción" : `${n} suscripciones`}.`;
+  return n === 1 ? i18nT("Current discount: −{money}/mo on 1 subscription.", { money: formatMoney(monto, moneda) }) : i18nT("Current discount: −{money}/mo on {n} subscriptions.", { money: formatMoney(monto, moneda), n });
 }
 
 /** Retención de una cohorte: las altas que siguen vigentes hoy (no canceladas). */
@@ -417,10 +409,10 @@ export function cambioProgramadoTexto(
 ): string | null {
   if (!cambio) return null;
   const plan = (cambio.plan ?? {}) as { nombre?: unknown; precio?: unknown };
-  const nombre = typeof plan.nombre === "string" && plan.nombre ? plan.nombre : "otro plan";
+  const nombre = typeof plan.nombre === "string" && plan.nombre ? plan.nombre : i18nT("another plan");
   const precio = typeof plan.precio === "number" ? ` (${formatMoney(plan.precio, moneda)})` : "";
-  const desde = typeof cambio.desde === "string" ? ` desde el ${formatDate(cambio.desde)}` : "";
-  return `Pasará a «${nombre}»${precio}${desde}, sin reembolso de lo ya pagado.`;
+  const desde = typeof cambio.desde === "string" ? ` ${i18nT("from {date}", { date: formatDate(cambio.desde) })}` : "";
+  return i18nT("Will switch to “{nombre}”{precio}{desde}, with no refund of what's already been paid.", { nombre, precio, desde });
 }
 
 /** Canal que pagó un cobro por fuera del link del pack (pago externo), o null. */
@@ -457,14 +449,14 @@ export function lineaDeSuscripcion(
   },
   esperaInscripcion?: number,
 ): string {
-  if (s.estado === "pendiente_pago") return `Espera ${formatMoney(esperaInscripcion ?? s.valor_periodo, s.moneda)} para empezar`;
+  if (s.estado === "pendiente_pago") return i18nT("Waiting for {money} to start", { money: formatMoney(esperaInscripcion ?? s.valor_periodo, s.moneda) });
   if (s.deuda > 0) {
-    const debe = `Debe ${formatMoney(s.deuda, s.moneda)}`;
+    const debe = i18nT("Owes {money}", { money: formatMoney(s.deuda, s.moneda) });
     return s.en_mora > 0 ? `${debe} · ${textoDeMora(s.dias_mora)}` : debe;
   }
-  if (s.estado === "trialing" && s.trial_termina) return `La prueba termina el ${diaEnPalabras(s.trial_termina)}`;
-  if (s.proximo_cargo) return `Próximo cobro el ${diaEnPalabras(s.proximo_cargo)}`;
-  return s.estado === "cancelada" ? "Ya no se cobra" : "Sin cobros pendientes";
+  if (s.estado === "trialing" && s.trial_termina) return i18nT("Trial ends on {diaEnPalabras}", { diaEnPalabras: diaEnPalabras(s.trial_termina) });
+  if (s.proximo_cargo) return i18nT("Next charge on {diaEnPalabras}", { diaEnPalabras: diaEnPalabras(s.proximo_cargo) });
+  return s.estado === "cancelada" ? i18nT("No longer charged") : i18nT("No pending charges");
 }
 
 /** Cómo se pagó un cobro, en palabras: «Pagó con Wompi», «Pagó en efectivo»; null si no se sabe. */
@@ -472,19 +464,19 @@ export function comoPago(pago: Record<string, unknown> | null | undefined): stri
   const canal = canalDePagoExterno(pago);
   if (!canal) return null;
   const nombres: Record<string, string> = {
-    wompi: "Pagó con Wompi",
-    transferencia: "Pagó por transferencia",
-    efectivo: "Pagó en efectivo",
-    link: "Pagó con el link de pago",
+    wompi: i18nT("Paid with Wompi"),
+    transferencia: i18nT("Paid by bank transfer"),
+    efectivo: i18nT("Paid in cash"),
+    link: i18nT("Paid with the payment link"),
   };
-  return nombres[canal.toLowerCase()] ?? `Pagó por ${canal}`;
+  return nombres[canal.toLowerCase()] ?? i18nT("Paid via {canal}", { canal });
 }
 
 /** Los tramos de la mora en una línea (SUS-03): «2 cobros de 1 a 30 días · 1 cobro de más de 60 días». */
 export function tramosEnUnaLinea(tramos: { etiqueta: string; cargos: number }[]): string {
   return tramos
     .filter((t) => t.cargos > 0)
-    .map((t) => `${t.cargos} ${t.cargos === 1 ? "cobro" : "cobros"} de ${t.etiqueta.charAt(0).toLowerCase()}${t.etiqueta.slice(1)}`)
+    .map((t) => t.cargos === 1 ? i18nT("{cargos} charge for {charAt}{etiqueta}", { cargos: t.cargos, charAt: t.etiqueta.charAt(0).toLowerCase(), etiqueta: t.etiqueta.slice(1) }) : i18nT("{cargos} charges for {charAt}{etiqueta}", { cargos: t.cargos, charAt: t.etiqueta.charAt(0).toLowerCase(), etiqueta: t.etiqueta.slice(1) }))
     .join(" · ");
 }
 
@@ -498,7 +490,7 @@ export function retencionPorPlan(cohortes: { plan: string; altas: number; vigent
   return [...porPlan.entries()]
     .filter(([, v]) => v.altas > 0)
     .sort((a, b) => b[1].altas - a[1].altas)
-    .map(([plan, v]) => `${plan}: ${v.vigentes} de ${v.altas} ${v.vigentes === 1 ? "sigue" : "siguen"}`);
+    .map(([plan, v]) => v.vigentes === 1 ? i18nT("{plan}: {vigentes} of {altas} remains", { plan, vigentes: v.vigentes, altas: v.altas }) : i18nT("{plan}: {vigentes} of {altas} remain", { plan, vigentes: v.vigentes, altas: v.altas }));
 }
 
 /** Código de un plan nuevo a partir de su nombre (SUS-10): «Pro anual» → «pro_anual». */
@@ -539,24 +531,24 @@ export function fraseDeLaSuscripcion(
 ): string {
   const partes: string[] = [];
   if (s.estado === "pausada") {
-    const cuando = pausadaEl ? ` el ${diaEnPalabras(pausadaEl)}` : "";
-    partes.push(s.motivo_pausa === "mora" ? `Se pausó${cuando} porque no pagó.` : `La pausaste${cuando}: no se cobra mientras siga así.`);
+    const cuando = pausadaEl ? ` ${i18nT("on {diaEnPalabras}", { diaEnPalabras: diaEnPalabras(pausadaEl) })}` : "";
+    partes.push(s.motivo_pausa === "mora" ? i18nT("Paused{cuando} because of nonpayment.", { cuando }) : i18nT("You paused it{cuando}: it isn't charged while it stays that way.", { cuando }));
   }
-  if (s.estado === "pendiente_pago") partes.push("Empieza cuando pague la inscripción.");
+  if (s.estado === "pendiente_pago") partes.push(i18nT("Starts when they pay the enrollment."));
   if (s.estado === "cancelada") {
-    partes.push(s.fecha_cancelacion ? `Se canceló el ${conPunto(diaEnPalabras(s.fecha_cancelacion))} Ya no se cobra.` : "Está cancelada. Ya no se cobra.");
+    partes.push(s.fecha_cancelacion ? i18nT("Canceled on {conPunto} No longer charged.", { conPunto: conPunto(diaEnPalabras(s.fecha_cancelacion)) }) : i18nT("It's canceled. No longer charged."));
   }
   if (s.deuda > 0) {
-    const cobros = s.cargos_pendientes === 1 ? "1 cobro" : `${s.cargos_pendientes} cobros`;
+    const cobros = s.cargos_pendientes === 1 ? i18nT("1 charge") : i18nT("{cargos_pendientes} charges", { cargos_pendientes: s.cargos_pendientes });
     const viejo =
       s.en_mora > 0 && s.dias_mora != null && s.dias_mora > 0
-        ? `; ${s.cargos_pendientes > 1 ? "el más viejo venció" : "venció"} hace ${s.dias_mora === 1 ? "1 día" : `${s.dias_mora} días`}`
+        ? (s.cargos_pendientes > 1 ? s.dias_mora === 1 ? `; ${i18nT("the oldest was due 1 day ago")}` : `; ${i18nT("the oldest was due {dias_mora} days ago", { dias_mora: s.dias_mora })}` : s.dias_mora === 1 ? `; ${i18nT("was due 1 day ago")}` : `; ${i18nT("was due {dias_mora} days ago", { dias_mora: s.dias_mora })}`)
         : "";
-    partes.push(`Debe ${formatMoney(s.deuda, s.moneda)} de ${cobros}${viejo}.`);
+    partes.push(i18nT("Owes {money} from {cobros}{viejo}.", { money: formatMoney(s.deuda, s.moneda), cobros, viejo }));
   } else if (s.estado === "trialing" && s.trial_termina) {
-    partes.push(`Está en prueba hasta el ${conPunto(diaEnPalabras(s.trial_termina))}`);
+    partes.push(i18nT("In trial until {conPunto}", { conPunto: conPunto(diaEnPalabras(s.trial_termina)) }));
   } else if (s.estado === "activa") {
-    partes.push(s.proximo_cargo ? `Al día. El próximo cobro es el ${conPunto(diaEnPalabras(s.proximo_cargo))}` : "Al día.");
+    partes.push(s.proximo_cargo ? i18nT("Up to date. The next charge is on {conPunto}", { conPunto: conPunto(diaEnPalabras(s.proximo_cargo)) }) : i18nT("Up to date."));
   }
-  return partes.join(" ") || "Sin cobros pendientes.";
+  return partes.join(" ") || i18nT("No pending charges.");
 }

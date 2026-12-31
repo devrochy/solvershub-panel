@@ -17,8 +17,11 @@ import {
   textoDePlanDePromocion,
 } from "@/lib/promociones";
 import { puedeAdministrar } from "@/lib/suscripciones-admin";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Promociones" };
+export function generateMetadata() {
+  return { title: t("Promotions") };
+}
 
 /** `vigente_hasta` es exclusivo en el servidor: el dueño ve el último día en que todavía vale. */
 function ultimoDia(hasta: string, zona: string): string {
@@ -26,10 +29,10 @@ function ultimoDia(hasta: string, zona: string): string {
 }
 
 function textoDeVigencia(p: Pick<PromocionOut, "vigente_desde" | "vigente_hasta">, zona: string): string {
-  if (p.vigente_desde && p.vigente_hasta) return `${formatDate(p.vigente_desde, zona)} al ${ultimoDia(p.vigente_hasta, zona)}`;
-  if (p.vigente_desde) return `Desde ${formatDate(p.vigente_desde, zona)}`;
-  if (p.vigente_hasta) return `Hasta ${ultimoDia(p.vigente_hasta, zona)}`;
-  return "Sin fecha final";
+  if (p.vigente_desde && p.vigente_hasta) return t("{date} to {ultimoDia}", { date: formatDate(p.vigente_desde, zona), ultimoDia: ultimoDia(p.vigente_hasta, zona) });
+  if (p.vigente_desde) return t("From {date}", { date: formatDate(p.vigente_desde, zona) });
+  if (p.vigente_hasta) return t("Until {ultimoDia}", { ultimoDia: ultimoDia(p.vigente_hasta, zona) });
+  return t("No end date||final");
 }
 
 /**
@@ -49,7 +52,7 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
   const puedeEscribir = me.ok && puedeAdministrar(me.data);
   const planes = planesRes.ok ? planesRes.data : [];
   const header = {
-    title: "Planes",
+    title: t("Plans"),
     helpSection: "subscriptions",
     actions: puedeEscribir ? <PromocionDialog planes={planes} /> : undefined,
   };
@@ -57,7 +60,7 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
     return (
       <ListPage header={header}>
         <PestanasDePlanes actual="promociones" />
-        <ErrorDeCarga titulo="No pudimos cargar las promociones" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the promotions")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -68,21 +71,21 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
   const columns: Column<PromocionOut>[] = [
     {
       key: "promocion",
-      header: "Promoción",
+      header: t("Promotion"),
       cell: (p) => (
         <div className="flex min-w-0 flex-col">
           <span className="font-medium text-headline">{p.etiqueta}</span>
-          {p.codigo && <span className="text-xs text-text-soft">Código: {p.codigo}</span>}
+          {p.codigo && <span className="text-xs text-text-soft">{t("Code: {codigo}", { codigo: p.codigo })}</span>}
         </div>
       ),
     },
-    { key: "descuento", header: "Descuento", cell: (p) => descuentoEnPalabras(p, moneda) },
-    { key: "plan", header: "Aplica a", cell: (p) => textoDePlanDePromocion(p, planes) },
-    { key: "vigencia", header: "Vigencia", cell: (p) => <span className="whitespace-nowrap">{textoDeVigencia(p, zona)}</span> },
-    { key: "cupo", header: "Canjes", cell: (p) => <span className="whitespace-nowrap tabular-nums">{textoDeCupo(p)}</span> },
+    { key: "descuento", header: t("Discount"), cell: (p) => descuentoEnPalabras(p, moneda) },
+    { key: "plan", header: t("Applies to"), cell: (p) => textoDePlanDePromocion(p, planes) },
+    { key: "vigencia", header: t("Validity"), cell: (p) => <span className="whitespace-nowrap">{textoDeVigencia(p, zona)}</span> },
+    { key: "cupo", header: t("Redemptions"), cell: (p) => <span className="whitespace-nowrap tabular-nums">{textoDeCupo(p)}</span> },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (p) => (
         <span className="whitespace-nowrap">
           <StatusBadge value={estadoDePromocion(p)} map={PROMOCION_ESTADO} />
@@ -93,7 +96,7 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
       ? [
           {
             key: "acciones",
-            header: <span className="sr-only">Acciones</span>,
+            header: <span className="sr-only">{t("Actions")}</span>,
             align: "right" as const,
             cell: (p: PromocionOut) => (
               <div className="relative z-10 flex justify-end">
@@ -109,27 +112,27 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
     <ListPage header={header}>
       <PestanasDePlanes actual="promociones" />
       <TablaResponsiva
-        etiqueta="Promociones de planes"
+        etiqueta={t("Plan promotions")}
         columns={columns}
         rows={promociones}
         getRowKey={(p) => p.id}
         getRowHref={puedeEscribir ? editarHref : undefined}
-        getRowLabel={(p) => `Editar ${p.etiqueta}`}
+        getRowLabel={(p) => t("Edit {etiqueta}", { etiqueta: p.etiqueta })}
         scrollAlAbrir={false}
         filaCelular={(p) => ({
           titulo: p.etiqueta,
-          detalle: `${descuentoEnPalabras(p, moneda)} · ${textoDeCupo(p)}${p.activa ? "" : " · en pausa"}`,
+          detalle: p.activa ? `${descuentoEnPalabras(p, moneda)} · ${textoDeCupo(p)}` : t("{descuentoEnPalabras} · {textoDeCupo} · paused", { descuentoEnPalabras: descuentoEnPalabras(p, moneda), textoDeCupo: textoDeCupo(p) }),
           accion: puedeEscribir ? <AccionesDePromocion promocion={p} moneda={moneda} zona={zona} /> : undefined,
           href: puedeEscribir ? editarHref(p) : undefined,
         })}
-        emptyTitle="Todavía no tienes promociones"
+        emptyTitle={t("You don't have any promotions yet")}
         emptyDescription={
           puedeEscribir
-            ? "Crea una para darle a tus clientes un descuento con un código al inscribirse."
-            : "Quien administra el negocio puede crear la primera."
+            ? t("Create one to give your customers a discount with a code when they sign up.")
+            : t("Whoever manages the business can create the first one.||la-primera")
         }
         emptyAction={puedeEscribir ? <PromocionDialog planes={planes} /> : undefined}
-        caption="Promociones de planes"
+        caption={t("Plan promotions")}
       />
       {elegida && <EditorDePromocion promocion={elegida} planes={planes} />}
     </ListPage>

@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { WawebState } from "@/lib/api/types";
 import { useFormato } from "@/components/shell/formato";
 import { etiquetaPlataforma, nombreVinculado, telefonoVinculado } from "@/lib/waweb";
+import { t, tr } from "@/lib/i18n";
 
 type State = WawebState;
 
@@ -44,10 +45,10 @@ export function WawebPanel({ initial }: { initial: State }) {
     const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
     if (!res.ok) {
       // Aceptar el aviso crea la conexión (HU-BILL-19): puede chocar con el tope de conexiones del plan.
-      setStatus({ error: json.error ?? "No se pudo completar la acción.", code: json.code });
+      setStatus({ error: json.error ?? t("Couldn't complete the action."), code: json.code });
       return;
     }
-    setStatus({ success: action === "reset" ? "Vínculo reiniciado." : "Aviso aceptado." });
+    setStatus({ success: action === "reset" ? t("Link reset.") : t("Notice accepted.") });
     await refresh();
   }
 
@@ -61,25 +62,24 @@ export function WawebPanel({ initial }: { initial: State }) {
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle as="h3">{connected ? "Vinculado" : "Vincula tu teléfono"}</CardTitle>
-          <Badge variant={connected ? "success" : "warning"}>{connected ? "Conectado" : "Sin vincular"}</Badge>
+          <CardTitle as="h3">{connected ? t("Linked") : t("Link your phone")}</CardTitle>
+          <Badge variant={connected ? "success" : "warning"}>{connected ? t("Connected") : t("Not linked")}</Badge>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         <p className="rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
-          <strong className="font-semibold">Canal no oficial:</strong> WhatsApp puede suspender este número. Úsalo solo
-          con un número de repuesto.
+          {tr("<0>Unofficial channel:</0> WhatsApp can suspend this number. Use it only with a spare number.", {}, [(dentro) => <strong className="font-semibold">{dentro}</strong>])}
         </p>
-        {state.last_error && <p className="text-sm text-status-danger-fg">Último problema: {state.last_error}</p>}
+        {state.last_error && <p className="text-sm text-status-danger-fg">{t("Last problem: {last_error}", { last_error: state.last_error })}</p>}
 
         {!state.risk_ok ? (
           <div className="flex flex-col gap-3 rounded-md border border-status-warning-border bg-status-warning-bg p-4">
             <p className="text-sm text-status-warning-fg">
-              Antes de ver el código, confirma que entiendes el riesgo.
+              {t("Before you see the code, confirm that you understand the risk.")}
             </p>
             <div>
               <Button variant="accent" onClick={() => void run("accept-risk")} disabled={status.loading}>
-                {status.loading ? "Registrando…" : "Acepto el riesgo"}
+                {status.loading ? t("Recording…") : t("I accept the risk")}
               </Button>
             </div>
           </div>
@@ -91,32 +91,32 @@ export function WawebPanel({ initial }: { initial: State }) {
                 <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
                   {numero && (
                     <>
-                      <dt className="text-text-soft">Número</dt>
+                      <dt className="text-text-soft">{t("Number")}</dt>
                       <dd className="font-medium tabular-nums text-headline">{numero}</dd>
                     </>
                   )}
                   {state.business_name && state.push_name && (
                     <>
-                      <dt className="text-text-soft">Negocio</dt>
+                      <dt className="text-text-soft">{t("Business")}</dt>
                       <dd className="text-body">{state.business_name}</dd>
                     </>
                   )}
                   {plataforma && (
                     <>
-                      <dt className="text-text-soft">Dispositivo</dt>
+                      <dt className="text-text-soft">{t("Device")}</dt>
                       <dd className="text-body">{plataforma}</dd>
                     </>
                   )}
                   {state.linked_at && (
                     <>
-                      <dt className="text-text-soft">Vinculado el</dt>
+                      <dt className="text-text-soft">{t("Linked on")}</dt>
                       <dd className="text-body">{fechaHora(state.linked_at)}</dd>
                     </>
                   )}
                   {state.last_connected_at &&
                     state.last_connected_at !== state.linked_at && (
                       <>
-                        <dt className="text-text-soft">Última conexión</dt>
+                        <dt className="text-text-soft">{t("Last connected")}</dt>
                         <dd className="text-body">{fechaHora(state.last_connected_at)}</dd>
                       </>
                     )}
@@ -127,19 +127,18 @@ export function WawebPanel({ initial }: { initial: State }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={state.qr_image}
-                  alt="Código QR para vincular WhatsApp"
+                  alt={t("QR code to link WhatsApp")}
                   className="h-56 w-56 rounded-md border border-border-soft bg-white p-2"
                 />
                 <p className="text-xs text-text-soft">
-                  En tu teléfono abre WhatsApp › Dispositivos vinculados › Vincular dispositivo y apunta la
-                  cámara a este código. Se renueva solo.
+                  {t("On your phone, open WhatsApp › Linked devices › Link a device and point the camera at this code. It renews itself.")}
                 </p>
               </div>
             ) : (
               <div className="flex flex-col gap-2">
                 <Skeleton className="h-56 w-56" />
                 <p className="text-xs text-text-soft">
-                  Preparando el código… Si no aparece en unos segundos, pide uno nuevo.
+                  {t("Preparing the code… If it doesn't appear in a few seconds, request a new one.")}
                 </p>
               </div>
             )}
@@ -149,7 +148,7 @@ export function WawebPanel({ initial }: { initial: State }) {
               onClick={() => void run("reset")}
               disabled={status.loading}
             >
-              {state.jid ? "Reiniciar vínculo" : "Pedir un código nuevo"}
+              {state.jid ? t("Reset link") : t("Request a new code")}
             </Button>
           </div>
         )}

@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras carga Configuración: la cabecera y los grupos del resumen (CFG-09). */
 export default function CargandoConfiguracion() {
   return (
-    <div role="status" className="flex max-w-4xl flex-col gap-6" aria-busy="true" aria-label="Cargando la configuración">
+    <div role="status" className="flex max-w-4xl flex-col gap-6" aria-busy="true" aria-label={t("Loading settings")}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-3 w-80 max-w-full" />

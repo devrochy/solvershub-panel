@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { t } from "@/lib/i18n";
 
 const TAMANOS = [10, 20, 50, 100];
 
@@ -35,7 +36,7 @@ export function TableEnhancer({ pageSize = 20 }: { pageSize?: number }) {
     ths.forEach((th, indice) => {
       if (th.dataset.ordenable === "no") return;
       th.style.cursor = "pointer";
-      th.title = "Ordenar";
+      th.title = t("Sort");
       // Ordenable con teclado y anunciado al lector de pantalla (HU-UI-03).
       th.tabIndex = 0;
       th.setAttribute("aria-sort", "none");
@@ -127,20 +128,20 @@ export function TableEnhancer({ pageSize = 20 }: { pageSize?: number }) {
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text-soft" aria-hidden />
         <Input
-          aria-label="Buscar en la tabla"
+          aria-label={t("Search the table")}
           data-buscador
           className="h-9 w-64 pl-9"
           onChange={(e) => {
             setQuery(e.target.value);
             setPagina(1);
           }}
-          placeholder="Buscar…"
+          placeholder={t("Search…")}
           value={query}
         />
       </div>
 
       <Select
-        aria-label="Filas por página"
+        aria-label={t("Rows per page")}
         className="h-9 w-28"
         onChange={(e) => {
           setTamano(Number(e.target.value));
@@ -150,18 +151,17 @@ export function TableEnhancer({ pageSize = 20 }: { pageSize?: number }) {
       >
         {TAMANOS.map((n) => (
           <option key={n} value={n}>
-            {n} filas
+            {t("{n} rows", { n })}
           </option>
         ))}
       </Select>
 
       <div className="ml-auto flex items-center gap-2 text-sm text-body">
         <span>
-          {resumen.visibles}
-          {hayFiltro ? ` de ${resumen.total}` : ""} · pág. {pagina}/{resumen.paginas}
+          {hayFiltro ? t("{visibles} of {total} · page {pagina}/{paginas}", { visibles: resumen.visibles, total: resumen.total, pagina, paginas: resumen.paginas }) : t("{visibles} · page {pagina}/{paginas}", { visibles: resumen.visibles, pagina, paginas: resumen.paginas })}
         </span>
         <Button
-          aria-label="Página anterior"
+          aria-label={t("Previous page")}
           disabled={pagina <= 1}
           onClick={() => setPagina((p) => Math.max(1, p - 1))}
           size="icon"
@@ -171,7 +171,7 @@ export function TableEnhancer({ pageSize = 20 }: { pageSize?: number }) {
           <ChevronLeft className="h-4 w-4" aria-hidden />
         </Button>
         <Button
-          aria-label="Página siguiente"
+          aria-label={t("Next page")}
           disabled={pagina >= resumen.paginas}
           onClick={() => setPagina((p) => Math.min(resumen.paginas, p + 1))}
           size="icon"
@@ -181,7 +181,7 @@ export function TableEnhancer({ pageSize = 20 }: { pageSize?: number }) {
           <ChevronRight className="h-4 w-4" aria-hidden />
         </Button>
         {orden && (
-          <span className="flex items-center gap-1 text-text-soft" title="Orden activo">
+          <span className="flex items-center gap-1 text-text-soft" title={t("Active sort")}>
             {orden.asc ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
           </span>
         )}

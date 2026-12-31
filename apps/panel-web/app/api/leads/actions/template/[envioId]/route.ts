@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { EnvioSegmento } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** BFF (HU-CRM-06): estado de un envío a un segmento. */
 export async function GET(_request: Request, ctx: { params: Promise<{ envioId: string }> }) {
@@ -17,7 +18,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ envioId: s
   const body = (await request.json().catch(() => null)) as { clave?: unknown } | null;
   const clave = typeof body?.clave === "string" ? body.clave : "";
   if (clave.length < 8 || clave.length > 200) {
-    return NextResponse.json({ error: "Falta la clave del envío." }, { status: 400 });
+    return NextResponse.json({ error: t("The submission key is missing.") }, { status: 400 });
   }
   const res = await apiFetch<EnvioSegmento>(
     `/admin/leads/acciones/plantilla/${encodeURIComponent(envioId)}/confirmar`,

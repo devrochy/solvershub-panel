@@ -16,6 +16,7 @@ import { MEMORIA_BUSCA, MEMORIA_RECUERDA, cercano } from "@/lib/configuracion-re
 import { igualProfundo } from "@/lib/configuracion-secciones";
 import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 type MemorySettings = { short_term_turns: number; rag_top_k: number; rag_min_score: number };
 
@@ -59,9 +60,9 @@ export function MemoryForm({
         body: JSON.stringify(values),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar la memoria." };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? t("Couldn't save the memory.") };
       setGuardado(values);
-      return { ok: true, success: "Memoria guardada." };
+      return { ok: true, success: t("Memory saved.") };
     });
     if (ok) onGuardado?.();
   }
@@ -72,28 +73,28 @@ export function MemoryForm({
         <form onSubmit={onSubmit} className="flex flex-col gap-5">
           <ControlesEditables puedeEditar={puedeEditar} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <span className="text-sh-label font-medium text-body">Cuánto recuerda de la conversación</span>
+            <span className="text-sh-label font-medium text-body">{t("How much of the conversation it remembers")}</span>
             <SegmentedControl
-              label="Cuánto recuerda de la conversación"
+              label={t("How much of the conversation it remembers")}
               options={MEMORIA_RECUERDA.map((o) => ({ value: o.value, label: o.label }))}
               value={exactoRecuerda ? recuerda.value : ""}
               onChange={(v) => setValues((previo) => ({ ...previo, short_term_turns: Number(v) }))}
               className="self-start"
             />
             <p className="text-xs text-text-soft">
-              {exactoRecuerda ? `Los últimos ${values.short_term_turns} mensajes.` : `Los últimos ${values.short_term_turns} mensajes (puesto a mano en «Avanzado»).`} Más memoria entiende mejor, pero cada respuesta cuesta un poco más.
+              {exactoRecuerda ? t("The last {short_term_turns} messages. More memory means better understanding, but each reply costs a bit more.", { short_term_turns: values.short_term_turns }) : t("The last {short_term_turns} messages (set manually in “Advanced”). More memory means better understanding, but each reply costs a bit more.", { short_term_turns: values.short_term_turns })}
             </p>
           </div>
           <div className="flex flex-col gap-2">
-            <span className="text-sh-label font-medium text-body">Cuánto busca en lo que le enseñaste</span>
+            <span className="text-sh-label font-medium text-body">{t("How much it searches in what you taught it")}</span>
             <SegmentedControl
-              label="Cuánto busca en lo que le enseñaste"
+              label={t("How much it searches in what you taught it")}
               options={MEMORIA_BUSCA.map((o) => ({ value: o.value, label: o.label }))}
               value={exactoBusca ? busca.value : ""}
               onChange={(v) => setValues((previo) => ({ ...previo, rag_top_k: Number(v) }))}
               className="self-start"
             />
-            <p className="text-xs text-text-soft">Fichas de tu negocio y conversaciones pasadas que revisa antes de responder.</p>
+            <p className="text-xs text-text-soft">{t("Entries about your business and past conversations it checks before replying.")}</p>
           </div>
 
           <button
@@ -103,15 +104,15 @@ export function MemoryForm({
             onClick={() => setAvanzado((v) => !v)}
             className="flex items-center justify-between rounded-md border border-dashed border-border px-3 py-2.5 text-left text-sm text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
           >
-            Avanzado: los números exactos
+            {t("Advanced: the exact numbers")}
             <ChevronDown aria-hidden className={cn("h-4 w-4 text-text-soft transition-transform duration-150", avanzado && "rotate-180")} />
           </button>
           {avanzado && (
           <div id="memoria-avanzado" className="flex flex-col gap-5">
           <Field
-            label="Mensajes que recuerda"
+            label={t("Messages it remembers")}
             htmlFor="short_term_turns"
-            help={ayuda("short_term_turns", "Cuántos mensajes recientes ve el agente. 1–200.")}
+            help={ayuda("short_term_turns", t("How many recent messages the agent sees. 1–200."))}
           >
             <InputNumero
               id="short_term_turns"
@@ -124,9 +125,9 @@ export function MemoryForm({
 
           <div className="grid gap-4 md:grid-cols-2">
             <Field
-              label="Fichas que busca"
+              label={t("Entries it searches for")}
               htmlFor="rag_top_k"
-              help={ayuda("rag_top_k", "Cuántos fragmentos de tu conocimiento y de conversaciones pasadas se le pasan al asistente en cada respuesta. 0 = no busca nada; de 1 a 20.")}
+              help={ayuda("rag_top_k", t("How many snippets from your knowledge and past conversations are passed to the assistant in each reply. 0 = it searches nothing; 1 to 20."))}
             >
               <InputNumero
                 id="rag_top_k"
@@ -137,12 +138,12 @@ export function MemoryForm({
               />
             </Field>
             <Field
-              label="Parecido mínimo para usar una ficha (de 0 a 1)"
+              label={t("Minimum similarity to use an entry (0 to 1)")}
               htmlFor="rag_min_score"
               help={
                 sinRecall
-                  ? "No aplica mientras el conocimiento a buscar sea 0: sube ese valor para usarla."
-                  : ayuda("rag_min_score", "Qué tan parecido debe ser un fragmento a la pregunta para usarse. Más cerca de 1, solo entra lo muy relacionado; más cerca de 0, entra casi todo.")
+                  ? t("Doesn't apply while the knowledge to search is 0: raise that value to use it.")
+                  : ayuda("rag_min_score", t("How similar a snippet must be to the question to be used. Closer to 1, only closely related content gets in; closer to 0, almost everything does."))
               }
             >
               <InputNumero
@@ -164,7 +165,7 @@ export function MemoryForm({
           {puedeEditar ? (
             <div>
               <Button type="submit" variant="accent" loading={pending}>
-                Guardar
+                {t("Save")}
               </Button>
             </div>
           ) : (

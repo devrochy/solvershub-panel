@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { responder } from "@/app/api/agent-editor/respuesta";
 import { apiFetch } from "@/lib/api/server";
 import { rutaDeBackend } from "@/lib/plantillas-opciones-ruta";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF de plantillas con opciones (SPEC-40, HU-OPC-06): reenvía al backend, con el token de la sesión y el
@@ -25,7 +26,7 @@ function leer(texto: string): unknown {
 async function reenviar(request: Request, ctx: Contexto) {
   const { ruta } = await ctx.params;
   const destino = rutaDeBackend(request.method, ruta ?? []);
-  if (!destino) return NextResponse.json({ error: "Ruta no encontrada." }, { status: 404 });
+  if (!destino) return NextResponse.json({ error: t("Route not found.") }, { status: 404 });
 
   let body: unknown;
   if (request.method === "POST" || request.method === "PUT") {
@@ -33,7 +34,7 @@ async function reenviar(request: Request, ctx: Contexto) {
     const texto = await request.text();
     body = texto.trim() ? leer(texto) : {};
     if (body === null || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 });
+      return NextResponse.json({ error: t("Invalid request.") }, { status: 400 });
     }
   }
   const res = await apiFetch<unknown>(destino, {

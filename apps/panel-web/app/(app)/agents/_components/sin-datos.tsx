@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { t } from "@/lib/i18n";
 
 /**
  * Estado vacío de una pestaña del agente: explica qué va a aparecer y cómo probarlo (el chat
@@ -10,11 +11,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 export function SinDatos({ que, nombre }: { que: string; nombre: string }) {
   return (
     <EmptyState
-      title={`Todavía no hay ${que} de ${nombre}`}
-      description={`Aparecerán aquí en cuanto ${nombre} atienda a un cliente. Para probarlo, escríbele desde el chat web de tu conexión: cada mensaje que responda suma a esta vista.`}
+      title={t("No {que} for {nombre} yet", { que, nombre })}
+      description={t("They'll show up here as soon as {nombre} serves a customer. To try it, message it from your connection's web chat: every message it answers counts toward this view.", { nombre })}
       action={
         <Button asChild variant="outline" size="sm">
-          <Link href="/settings?tab=web-chat">Abrir el chat web</Link>
+          <Link href="/settings?tab=web-chat">{t("Open web chat")}</Link>
         </Button>
       }
     />

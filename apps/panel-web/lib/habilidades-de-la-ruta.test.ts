@@ -10,14 +10,15 @@ import {
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import { lugarDeLaRuta } from "@/lib/requisitos-de-agente";
 import { pruebasDeFrasesPropias, respuestaAFrasePropia } from "@/lib/vista-previa";
+import { conTextos } from "@/lib/testing/textos";
 
-const FORMAS = formasDesde(
+const FORMAS = conTextos(() => formasDesde(
   [
     { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false },
     { id: "tr", kind: "transferencia", nombre: "Banco", enabled: true, is_default: false, position: 1, instructions: "", config: {}, tiene_qr: false },
   ],
   ["ce"],
-);
+));
 
 describe("estación 2 de la ruta (HU-UX-28)", () => {
   it("la bajada dice cuántas preguntas quedan", () => {

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { RoutePreview } from "@/lib/api/types";
 import { explicarPrueba, mensajeDeError } from "@/lib/colaboracion";
+import { t, tr } from "@/lib/i18n";
 
 export interface ConexionMin {
   id: string;
@@ -36,7 +37,7 @@ export function ProbarFrase({
   if (conexiones.length === 0) {
     return (
       <p className="text-sm text-soft">
-        Conecta un canal (WhatsApp, Instagram o el chat web) para probar cómo se reparten las conversaciones.
+        {t("Connect a channel (WhatsApp, Instagram, or web chat) to test how conversations are routed.")}
       </p>
     );
   }
@@ -60,7 +61,7 @@ export function ProbarFrase({
       }
       setResultado(json);
     } catch {
-      setError("No se pudo contactar el servidor.");
+      setError(t("Couldn't reach the server."));
     } finally {
       setPendiente(false);
     }
@@ -72,7 +73,7 @@ export function ProbarFrase({
     <div className="flex flex-col gap-4">
       <form onSubmit={probar} className="flex flex-col gap-3 md:flex-row md:items-end">
         {conexiones.length > 1 && (
-          <Field label="Conexión" htmlFor={`${id}-conexion`} className="md:w-56">
+          <Field label={t("Connection")} htmlFor={`${id}-conexion`} className="md:w-56">
             <Select id={`${id}-conexion`} value={conexion} onChange={(e) => setConexion(e.target.value)}>
               {conexiones.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -82,17 +83,17 @@ export function ProbarFrase({
             </Select>
           </Field>
         )}
-        <Field label="Frase de un cliente" htmlFor={`${id}-frase`} className="flex-1">
+        <Field label={t("Customer phrase")} htmlFor={`${id}-frase`} className="flex-1">
           <Input
             id={`${id}-frase`}
             value={frase}
             maxLength={2000}
-            placeholder="Por ejemplo: quiero agendar una demo"
+            placeholder={t("For example: I want to book a demo")}
             onChange={(e) => setFrase(e.target.value)}
           />
         </Field>
         <Button type="submit" variant="outline" disabled={pendiente || !frase.trim()}>
-          {pendiente ? "Probando…" : "Probar"}
+          {pendiente ? t("Testing…") : t("Test||probar")}
         </Button>
       </form>
 
@@ -101,13 +102,13 @@ export function ProbarFrase({
         {explicacion && resultado && (
           <div className="flex flex-col gap-2 rounded-lg border border-border-soft bg-surface p-4 text-sm">
             <p className="text-headline">
-              La atendería <strong>{explicacion.agente}</strong>
-              {resultado.procedure_id ? <> con el recorrido «{resultado.procedure_title ?? resultado.procedure_id}»</> : null}.
+              {tr("<0>{agente}</0> would handle it", { agente: explicacion.agente }, [(dentro) => <strong>{dentro}</strong>])}
+              {resultado.procedure_id ? <> {t("with the “{procedure_title}” path", { procedure_title: resultado.procedure_title ?? resultado.procedure_id })}</> : null}.
             </p>
             <p className="text-body">{explicacion.porque}</p>
             {resultado.candidates.length > 0 && (
               <div>
-                <p className="text-soft">Recorridos que se parecen:</p>
+                <p className="text-soft">{t("Similar paths:")}</p>
                 <ul className="mt-1 list-disc pl-5 text-body">
                   {resultado.candidates.map((c) => (
                     <li key={c.procedure_id}>

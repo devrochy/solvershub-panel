@@ -7,6 +7,7 @@ import { THEME_COOKIE, normalizeTheme } from "@/lib/theme";
 import { esNavidad } from "@/lib/navidad";
 import { locale } from "@/lib/i18n";
 import { VERSION_ES } from "@/lib/i18n/catalog";
+import { t } from "@/lib/i18n";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -35,7 +36,7 @@ export function generateMetadata(): Metadata {
       default: "Panel · SolversHub",
       template: "%s · SolversHub",
     },
-    description: "Centro de control de SolversHub — Centro de soluciones impulsado con IA.",
+    description: t("SolversHub control center — AI-powered solutions hub."),
     icons: {
       icon: [
         { url: `${dir}/favicon.svg`, type: "image/svg+xml" },

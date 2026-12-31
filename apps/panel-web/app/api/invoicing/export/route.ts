@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /**
  * Descarga del CSV de la bandeja. El BFF genérico de packs devuelve JSON; el CSV pasa como archivo, con el
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   const tenant = store.get(TENANT_COOKIE)?.value;
-  if (!token) return NextResponse.json({ error: "Tu sesión terminó. Vuelve a iniciar sesión." }, { status: 401 });
+  if (!token) return NextResponse.json({ error: t("Your session ended. Sign in again.") }, { status: 401 });
 
   const entrada = new URL(request.url).searchParams;
   const salida = new URLSearchParams();
@@ -26,12 +27,12 @@ export async function GET(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No pudimos conectar con el servidor." }, { status: 502 });
+    return NextResponse.json({ error: t("We couldn't connect to the server.") }, { status: 502 });
   }
   if (!res.ok) {
     const cuerpo = (await res.json().catch(() => ({}))) as { error?: { message?: string } | string };
     const mensaje = typeof cuerpo.error === "string" ? cuerpo.error : cuerpo.error?.message;
-    return NextResponse.json({ error: mensaje ?? "No se pudo exportar." }, { status: res.status });
+    return NextResponse.json({ error: mensaje ?? t("Couldn't export.") }, { status: res.status });
   }
   return new NextResponse(await res.text(), {
     status: 200,

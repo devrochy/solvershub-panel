@@ -8,17 +8,18 @@ import { Columns3, List, X } from "lucide-react";
 import { SearchInput } from "@/components/ui/search-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { etiquetaDeEstado, etiquetaDePago, hrefPedidos, type FiltrosPedidos } from "@/lib/pedidos";
+import { localizedList, t } from "@/lib/i18n";
 
 type Filtros = Required<Omit<FiltrosPedidos, "page">>;
 
 /** Un solo filtro (VEN-04): lo que más se mira, cada opción es un enlace. */
-const OPCIONES: { value: string; label: string; filtro: Pick<FiltrosPedidos, "estado" | "pago"> }[] = [
-  { value: "todos", label: "Todos", filtro: {} },
-  { value: "abierto", label: "Por despachar", filtro: { estado: "abierto" } },
-  { value: "despachado", label: "En camino", filtro: { estado: "despachado" } },
-  { value: "pendiente", label: "Pago pendiente", filtro: { pago: "pendiente" } },
-  { value: "entregado", label: "Entregados", filtro: { estado: "entregado" } },
-];
+const OPCIONES: { value: string; label: string; filtro: Pick<FiltrosPedidos, "estado" | "pago"> }[] = localizedList(() => [
+  { value: "todos", label: t("All"), filtro: {} },
+  { value: "abierto", label: t("To ship"), filtro: { estado: "abierto" } },
+  { value: "despachado", label: t("On the way"), filtro: { estado: "despachado" } },
+  { value: "pendiente", label: t("Payment pending"), filtro: { pago: "pendiente" } },
+  { value: "entregado", label: t("Delivered||entregados"), filtro: { estado: "entregado" } },
+]);
 
 function opcionActual({ estado, pago }: Pick<Filtros, "estado" | "pago">): string | null {
   if (!estado && !pago) return "todos";
@@ -71,7 +72,7 @@ export function PedidosFilters({ filtros, nombreDelCliente }: { filtros: Filtros
           // En el celular las cinco opciones no caben: la fila se desplaza en vez de apretarlas.
           <div className="max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:overflow-x-auto max-sm:px-4">
             <SegmentedControl
-              label="Mostrar pedidos"
+              label={t("Show orders")}
               value={actual ?? ""}
               options={OPCIONES.map((o) => ({ value: o.value, label: o.label, href: hrefPedidos({ ...base, estado: "", pago: "", ...o.filtro }) }))}
               className="w-max"
@@ -79,14 +80,14 @@ export function PedidosFilters({ filtros, nombreDelCliente }: { filtros: Filtros
           </div>
         )}
         <form role="search" className="w-full sm:w-72" onSubmit={(e) => e.preventDefault()}>
-          <SearchInput label="Buscar un pedido o cliente" value={texto} onChange={setTexto} placeholder="Buscar un pedido o cliente" />
+          <SearchInput label={t("Search an order or customer")} value={texto} onChange={setTexto} placeholder={t("Search an order or customer")} />
         </form>
         <SegmentedControl
-          label="Cómo ver los pedidos"
+          label={t("How to view orders")}
           value={porEtapa ? "etapas" : "lista"}
           options={[
-            { value: "lista", label: "Lista", icon: <List />, href: hrefPedidos({ ...base, vista: "" }) },
-            { value: "etapas", label: "Por etapa", icon: <Columns3 />, href: hrefPedidos({ ...base, vista: "etapas", estado: "" }) },
+            { value: "lista", label: t("List"), icon: <List />, href: hrefPedidos({ ...base, vista: "" }) },
+            { value: "etapas", label: t("By stage"), icon: <Columns3 />, href: hrefPedidos({ ...base, vista: "etapas", estado: "" }) },
           ]}
           className="sm:ml-auto"
         />
@@ -94,16 +95,16 @@ export function PedidosFilters({ filtros, nombreDelCliente }: { filtros: Filtros
       {((!porEtapa && actual === null) || filtros.cliente) && (
         <div className="flex flex-wrap gap-2">
           {!porEtapa && actual === null && (
-            <Chip href={hrefPedidos({ ...base, estado: "", pago: "" })} etiqueta="Quitar el filtro de estado y pago">
-              {[filtros.estado && etiquetaDeEstado(filtros.estado), filtros.pago && `Pago ${etiquetaDePago(filtros.pago).toLowerCase()}`].filter(Boolean).join(" · ")}
+            <Chip href={hrefPedidos({ ...base, estado: "", pago: "" })} etiqueta={t("Remove the status and payment filter")}>
+              {[filtros.estado && etiquetaDeEstado(filtros.estado), filtros.pago && t("Payment {etiquetaDePago}", { etiquetaDePago: etiquetaDePago(filtros.pago).toLowerCase() })].filter(Boolean).join(" · ")}
             </Chip>
           )}
           {filtros.cliente && (
             <Chip
               href={hrefPedidos({ ...base, cliente: "" })}
-              etiqueta={`Quitar el filtro de cliente${nombreDelCliente ? ` ${nombreDelCliente}` : ""}`}
+              etiqueta={t("Remove the customer filter{value}", { value: nombreDelCliente ? ` ${nombreDelCliente}` : "" })}
             >
-              Cliente: {nombreDelCliente ?? "seleccionado"}
+              {t("Customer: {nombreDelCliente}", { nombreDelCliente: nombreDelCliente ?? t("selected||seleccionado") })}
             </Chip>
           )}
         </div>

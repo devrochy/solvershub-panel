@@ -17,6 +17,7 @@ import {
   type SeleccionDePagos,
   type TiposDePago,
 } from "@/lib/tipos-de-pago";
+import { t as texto, tr } from "@/lib/i18n";
 
 const RUTA_PAGOS = "/settings?seccion=pagos";
 
@@ -59,7 +60,7 @@ export function FormasDePagoDelAgente({
         setGuardados(ids);
         setElegidos(ids);
       } catch {
-        if (vigente) setError("No pudimos cargar los tipos de pago del negocio.");
+        if (vigente) setError(texto("We couldn't load the business's payment types."));
       }
     })();
     return () => {
@@ -67,7 +68,7 @@ export function FormasDePagoDelAgente({
     };
   }, [agenteId]);
 
-  if (!negocio) return error ? <FormFeedback error={error} /> : <p className="text-sm text-text-soft">Cargando formas de pago…</p>;
+  if (!negocio) return error ? <FormFeedback error={error} /> : <p className="text-sm text-text-soft">{texto("Loading payment methods…")}</p>;
 
   const tipos = negocio.items.filter((t) => t.enabled);
   const sinGuardar = !mismosIds(elegidos, guardados);
@@ -86,7 +87,7 @@ export function FormasDePagoDelAgente({
       setGuardados(res.seleccion);
       setElegidos(res.seleccion);
       onGuardado?.(formasDesde(negocio.items, res.seleccion));
-      toast.success("Formas de pago guardadas.");
+      toast.success(texto("Payment methods saved."));
     } finally {
       setGuardando(false);
     }
@@ -95,11 +96,7 @@ export function FormasDePagoDelAgente({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-text-soft">
-        El agente solo ofrece lo que marques. Los tipos de pago se registran para todo el negocio en{" "}
-        <Link className="text-link underline underline-offset-2" href={RUTA_PAGOS}>
-          Configuración › Pagos
-        </Link>
-        . Un agente cobra con una sola cuenta en línea.
+        {tr("The agent only offers what you check. Payment types are registered for the whole business in <0>Settings › Payments</0>. An agent charges with a single online account.", {}, [(dentro) => <Link className="text-link underline underline-offset-2" href={RUTA_PAGOS}>{dentro}</Link>])}
       </p>
       <ul className="flex flex-col gap-3">
         {tipos.map((t) => {
@@ -115,21 +112,21 @@ export function FormasDePagoDelAgente({
                   onCheckedChange={() => setElegidos((e) => alternarTipo(negocio.items, e, t.id))}
                 />
                 <Badge variant="neutral">{NOMBRE_DE_KIND[t.kind]}</Badge>
-                {t.is_default && <Badge variant="success">Predeterminado</Badge>}
+                {t.is_default && <Badge variant="success">{texto("Default")}</Badge>}
               </div>
               <p className="pl-6 text-sm text-text-soft">{DESCRIPCION_DE_KIND[t.kind]}</p>
             </li>
           );
         })}
       </ul>
-      {tipos.length === 0 && <p className="text-sm text-status-warning-fg">El negocio no tiene tipos de pago encendidos.</p>}
+      {tipos.length === 0 && <p className="text-sm text-status-warning-fg">{texto("The business has no payment types turned on.")}</p>}
       <FormFeedback error={error} />
       {puedeEditar && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" loading={guardando} disabled={!sinGuardar} onClick={() => void guardar()}>
-            Guardar formas de pago
+            {texto("Save payment methods")}
           </Button>
-          {sinGuardar && <span className="text-sm text-status-warning-fg">Hay cambios sin guardar en las formas de pago.</span>}
+          {sinGuardar && <span className="text-sm text-status-warning-fg">{texto("There are unsaved changes to the payment methods.")}</span>}
         </div>
       )}
     </div>

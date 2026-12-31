@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Select } from "@/components/ui/select";
 import { resumenDelImport } from "@/lib/aliados";
+import { t } from "@/lib/i18n";
 
 const esCsv = (archivo: File) => archivo.type === "text/csv" || archivo.name.toLowerCase().endsWith(".csv");
 
@@ -36,7 +37,7 @@ export function CsvImportDialog({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     if (!archivo || archivo.size === 0) {
-      setStatus({ error: "Elige un archivo CSV." });
+      setStatus({ error: t("Choose a CSV file.") });
       return;
     }
     const cuerpo = new FormData();
@@ -52,7 +53,7 @@ export function CsvImportDialog({
     };
     if (!res.ok) {
       const mensaje = typeof json.error === "string" ? json.error : json.error?.message;
-      setStatus({ error: mensaje ?? "No se pudo importar el archivo." });
+      setStatus({ error: mensaje ?? t("Couldn't import the file.") });
       return;
     }
     setStatus({ success: resumenDelImport(json.created ?? 0, json.unknown_allies) });
@@ -72,19 +73,19 @@ export function CsvImportDialog({
       }}
     >
       <DialogContent
-        title="Importar productos desde un archivo"
+        title={t("Import products from a file")}
         description={
           allies
-            ? "Un CSV con las columnas name y price. Opcionales: description, sku, stock, image_url (un link https) y aliado (el nombre del aliado)."
-            : "Un CSV con las columnas name y price. Opcionales: description, sku, stock e image_url (un link https)."
+            ? t("A CSV with the columns name and price. Optional: description, sku, stock, image_url (an https link) and aliado (the partner's name).")
+            : t("A CSV with the columns name and price. Optional: description, sku, stock and image_url (an https link).")
         }
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <Dropzone
             accept={["text/csv"]}
             esAdmitido={esCsv}
-            label={archivo ? archivo.name : "Arrastra el archivo CSV o elígelo"}
-            hint={archivo ? "Listo para importar." : "Lo exportas desde Excel o Google Sheets como CSV."}
+            label={archivo ? archivo.name : t("Drag the CSV file or choose it")}
+            hint={archivo ? t("Ready to import.") : t("Export it from Excel or Google Sheets as CSV.")}
             icono={<FileSpreadsheet aria-hidden className="h-4 w-4 text-text-soft" />}
             onFiles={(archivos) => {
               setArchivo(archivos[0]);
@@ -94,12 +95,12 @@ export function CsvImportDialog({
           />
           {allies && (
             <Field
-              label="Aliado por defecto"
+              label={t("Default partner")}
               htmlFor="csv-ally"
-              help="Para las filas sin columna aliado. Un nombre que no existe deja la fila sin aliado y sale en el resumen."
+              help={t("For rows without an aliado column. A name that doesn't exist leaves the row without a partner and shows in the summary.")}
             >
               <Select id="csv-ally" name="ally_id" defaultValue="">
-                <option value="">Sin aliado</option>
+                <option value="">{t("No partner")}</option>
                 {allies.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
@@ -111,10 +112,10 @@ export function CsvImportDialog({
           <FormFeedback error={status.error} success={status.success} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {status.success ? "Listo" : "Cancelar"}
+              {status.success ? t("Done") : t("Cancel")}
             </Button>
             <Button type="submit" variant="accent" loading={status.loading} disabled={!archivo}>
-              Importar productos
+              {t("Import products")}
             </Button>
           </div>
         </form>

@@ -17,6 +17,7 @@ import {
   type ModuloDatosDePrueba,
 } from "@/lib/datos-de-prueba";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Aviso y acciones de datos de prueba dentro de un módulo (HU-QA-10). Solo se renderiza cuando
@@ -38,10 +39,10 @@ export function DatosDePruebaDelModulo({
   async function generar() {
     if (estado.falta_descripcion) {
       const ir = await confirmar({
-        title: "Falta la descripción de tu negocio",
+        title: t("Your business description is missing"),
         description:
-          "Los datos de prueba se generan a partir de lo que hace tu negocio. Escríbela en Configuración › Identidad y vuelve a intentarlo.",
-        confirmLabel: "Ir a Identidad",
+          t("Test data is generated from what your business does. Write it in Settings › Identity and try again."),
+        confirmLabel: t("Go to Identity"),
         destructive: false,
       });
       if (ir) router.push(IR_A_IDENTIDAD);
@@ -49,9 +50,9 @@ export function DatosDePruebaDelModulo({
     }
     if (lote) {
       const ok = await confirmar({
-        title: `¿Generar datos de prueba nuevos para ${copia.titulo}?`,
-        description: `Se reemplazan los datos de prueba anteriores (${conteoLegible(lote.conteos)}). Lo que creaste a mano no cambia.`,
-        confirmLabel: "Generar de nuevo",
+        title: t("Generate new test data for {titulo}?", { titulo: copia.titulo }),
+        description: t("The previous test data ({conteoLegible}) is replaced. What you created manually doesn't change.", { conteoLegible: conteoLegible(lote.conteos) }),
+        confirmLabel: t("Generate again"),
         destructive: false,
       });
       if (!ok) return;
@@ -71,9 +72,9 @@ export function DatosDePruebaDelModulo({
   async function borrar() {
     if (!lote) return;
     const ok = await confirmar({
-      title: `¿Borrar los datos de prueba de ${copia.titulo}?`,
-      description: `Se retiran ${conteoLegible(lote.conteos)} creados por «Generar datos de prueba». Lo que creaste a mano no cambia.`,
-      confirmLabel: "Borrar datos de prueba",
+      title: t("Delete the {titulo} test data?", { titulo: copia.titulo }),
+      description: t("{conteoLegible} created by “Generate test data” will be removed. What you created manually doesn't change.", { conteoLegible: conteoLegible(lote.conteos) }),
+      confirmLabel: t("Delete test data"),
     });
     if (!ok) return;
     setTrabajando("borrar");
@@ -83,7 +84,7 @@ export function DatosDePruebaDelModulo({
       toast.error(r.error);
       return;
     }
-    toast.success("Datos de prueba borrados.");
+    toast.success(t("Test data deleted."));
     router.refresh();
   }
 
@@ -93,7 +94,7 @@ export function DatosDePruebaDelModulo({
         <CardContent className="flex items-start gap-3 py-4">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-text-soft" aria-hidden />
           <p className="text-sm text-body">
-            {estado.motivo ?? "Este módulo no tiene datos de prueba que generar."}
+            {estado.motivo ?? t("This module has no test data to generate.")}
           </p>
         </CardContent>
       </Card>
@@ -105,12 +106,12 @@ export function DatosDePruebaDelModulo({
       <CardContent className="flex flex-wrap items-start gap-3 py-4">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-link" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-headline">Datos de prueba de {copia.titulo}</p>
+          <p className="text-headline">{t("{titulo} test data", { titulo: copia.titulo })}</p>
           <p className="text-sm text-body">{copia.descripcion}</p>
           <p className="text-xs text-text-soft">{copia.aviso}</p>
           {lote ? (
             <p className="mt-1 text-xs text-text-soft">
-              Último lote: {conteoLegible(lote.conteos)}.
+              {t("Last batch: {conteoLegible}.", { conteoLegible: conteoLegible(lote.conteos) })}
             </p>
           ) : null}
         </div>
@@ -122,7 +123,7 @@ export function DatosDePruebaDelModulo({
               loading={trabajando === "borrar"}
               disabled={trabajando !== null}
             >
-              <Trash2 aria-hidden /> Borrar datos de prueba
+              <Trash2 aria-hidden /> {t("Delete test data")}
             </Button>
           )}
           <Button
@@ -132,7 +133,7 @@ export function DatosDePruebaDelModulo({
             disabled={trabajando !== null}
           >
             <Sparkles aria-hidden />
-            {trabajando === "generar" ? "Generando…" : "Generar datos de prueba"}
+            {trabajando === "generar" ? t("Generating…") : t("Generate test data")}
           </Button>
         </div>
       </CardContent>

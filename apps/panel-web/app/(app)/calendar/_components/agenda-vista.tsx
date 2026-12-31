@@ -16,6 +16,7 @@ import { BarraAgenda } from "./barra-agenda";
 import { CalendarGrid, type DatosDeEventos } from "./calendar-grid";
 import { ListaDeHoy } from "./lista-de-hoy";
 import { type CalendarEvent, type Tipo } from "./types";
+import { t as texto } from "@/lib/i18n";
 
 function leer<T>(clave: string, valida: (v: unknown) => v is T): T | null {
   try {
@@ -138,19 +139,19 @@ export function AgendaVista({
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        title="Agenda"
-        description="Las citas de tu negocio y quién las atiende."
+        title={texto("Scheduling")}
+        description={texto("Your business's appointments and who handles them.")}
         helpSection="agenda"
         actions={
           <>
             {hayAjustes && (
               <Button variant="outline" onClick={() => setAbierto(true)}>
-                <Settings2 className="h-4 w-4" aria-hidden /> Ajustes
+                <Settings2 className="h-4 w-4" aria-hidden /> {texto("Settings||ajustes")}
               </Button>
             )}
             {puedeCrear && (
               <Button variant="accent" onClick={() => setBorrador(borradorProximaHora())}>
-                <Plus className="h-4 w-4" aria-hidden /> Nueva cita
+                <Plus className="h-4 w-4" aria-hidden /> {texto("New appointment")}
               </Button>
             )}
           </>

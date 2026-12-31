@@ -16,8 +16,11 @@ import { AgendaVista } from "./_components/agenda-vista";
 import type { DatosAjustes } from "./_components/ajustes-sheet";
 import type { Responsable } from "./_components/type-actions";
 import type { Tipo } from "./_components/types";
+import { t as texto } from "@/lib/i18n";
 
-export const metadata = { title: "Agenda" };
+export function generateMetadata() {
+  return { title: texto("Scheduling") };
+}
 
 type Status = { timezone: string };
 type TipoApi = Tipo & { description: string; duration_minutes: number; responsable_admin_id?: string | null; enlace_reunion?: string | null };
@@ -54,18 +57,18 @@ export default async function AgendaPage({
       <div className="flex flex-col gap-4">
         <AvisoGoogle codigo={google} />
         <PageHeader
-          title="Agenda"
-          description="Las citas de tu negocio y quién las atiende."
+          title={texto("Scheduling")}
+          description={texto("Your business's appointments and who handles them.")}
           helpSection="agenda"
-          actions={<BotonAjustesModulo pack="pack_calendar" modulo="Agenda" />}
+          actions={<BotonAjustesModulo pack="pack_calendar" modulo={texto("Scheduling")} />}
         />
         {agendasRes.status === 403 ? (
           <EmptyState
-            title="Todavía no tienes acceso a la Agenda"
-            description="Pídele a un propietario del negocio el permiso de Agenda."
+            title={texto("You don't have access to the Schedule yet")}
+            description={texto("Ask a business owner for the Schedule permission.")}
           />
         ) : (
-          <ErrorDeCarga titulo="No se pudo cargar la Agenda" detalle={agendasRes.error} />
+          <ErrorDeCarga titulo={texto("Couldn't load the Schedule")} detalle={agendasRes.error} />
         )}
       </div>
     );
@@ -114,11 +117,11 @@ export default async function AgendaPage({
             {datosPruebaRes.ok && <DatosDePruebaDelModulo modulo="agenda" estado={datosPruebaRes.data} />}
             {sinAgendas && (
               <EmptyState
-                title="Todavía no hay agendas"
-                description="Crea la agenda del negocio o conecta un Google Calendar, y tu agente empieza a agendar por WhatsApp."
+                title={texto("No calendars yet")}
+                description={texto("Create the business calendar or connect a Google Calendar, and your agent starts booking on WhatsApp.")}
                 action={
                   <Button asChild variant="outline">
-                    <Link href="/calendar?ajustes=agendas">Crear la agenda</Link>
+                    <Link href="/calendar?ajustes=agendas">{texto("Create the calendar")}</Link>
                   </Button>
                 }
               />

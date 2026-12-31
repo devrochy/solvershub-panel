@@ -16,8 +16,11 @@ import { fotoMini, type FotosDeProducto } from "@/lib/foto-producto";
 import { cn } from "@/lib/utils";
 import { arbolDeCategorias, conSubcategorias, cuantosProductos, hrefCategoria, hrefProductos, type Categoria } from "@/lib/ventas";
 import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Categorías" };
+export function generateMetadata() {
+  return { title: t("Categories") };
+}
 
 type Producto = FotosDeProducto & { id: string; name: string; category_id: string | null };
 
@@ -39,13 +42,13 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
 
   const header = (
     <PageHeader
-      title="Categorías"
-      description="Cómo se agrupa el catálogo. El asistente las usa para filtrar y sugerir productos."
+      title={t("Categories")}
+      description={t("How the catalog is grouped. The assistant uses them to filter and suggest products.")}
       helpSection="ventas"
       actions={
         <Button asChild variant="accent">
           <Link href={hrefCategoria("nueva", enlace(vista))} scroll={false}>
-            <Plus className="h-4 w-4" aria-hidden /> Nueva categoría
+            <Plus className="h-4 w-4" aria-hidden /> {t("New category")}
           </Link>
         </Button>
       }
@@ -55,7 +58,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar las categorías" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the categories")} detalle={res.error} />
       </div>
     );
   }
@@ -71,11 +74,11 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
       <RecordarVista lista="categorias" vista={vista} />
       {categorias.length > 0 && (
         <SegmentedControl
-          label="Cómo ver las categorías"
+          label={t("How to view categories")}
           value={vista}
           options={[
-            { value: "lista", label: "Lista", icon: <List />, href: `/commerce/categories${enlace("lista") ? `?vista=${enlace("lista")}` : ""}` },
-            { value: "vitrina", label: "Vitrina", icon: <LayoutGrid />, href: `/commerce/categories${enlace("vitrina") ? `?vista=${enlace("vitrina")}` : ""}` },
+            { value: "lista", label: t("List"), icon: <List />, href: `/commerce/categories${enlace("lista") ? `?vista=${enlace("lista")}` : ""}` },
+            { value: "vitrina", label: t("Showcase"), icon: <LayoutGrid />, href: `/commerce/categories${enlace("vitrina") ? `?vista=${enlace("vitrina")}` : ""}` },
           ]}
           className="self-end"
         />
@@ -84,12 +87,12 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
       {categorias.length === 0 ? (
         <div className="rounded-lg border border-border-soft bg-surface">
           <EmptyState
-            title="Aún no hay categorías"
-            description="Agrupa el catálogo (Ropa, Accesorios…) para que el asistente filtre y sugiera mejor."
+            title={t("No categories yet")}
+            description={t("Group the catalog (Clothing, Accessories…) so the assistant filters and suggests better.")}
           />
         </div>
       ) : vista === "vitrina" ? (
-        <ul aria-label="Vitrina de categorías" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label={t("Category showcase")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {arbol
             .filter((n) => n.nivel === 0)
             .map(({ categoria, productos: cuantos }) => {
@@ -118,7 +121,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                       <span className="text-sm text-body">{cuantosProductos(cuantos)}</span>
                     </div>
                     <div className="relative z-10 flex items-center gap-1">
-                      {!categoria.active && <Badge variant="neutral">Pausada</Badge>}
+                      {!categoria.active && <Badge variant="neutral">{t("Paused")}</Badge>}
                       <AccionesDeCategoria categoria={categoria} productos={cuantos} subcategorias={subs.length} vista={enlace(vista)} />
                     </div>
                   </div>
@@ -128,7 +131,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
             })}
         </ul>
       ) : (
-        <ul aria-label="Categorías" className="overflow-hidden rounded-lg border border-border-soft bg-surface">
+        <ul aria-label={t("Categories")} className="overflow-hidden rounded-lg border border-border-soft bg-surface">
           {arbol.map(({ categoria, nivel, productos: cuantos, anterior, siguiente }) => (
             <li
               key={categoria.id}
@@ -139,7 +142,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                 <Link
                   href={hrefCategoria(categoria.id, enlace(vista))}
                   scroll={false}
-                  aria-label={`Editar ${categoria.name}`}
+                  aria-label={t("Edit {name}", { name: categoria.name })}
                   className={cn(
                     "truncate font-medium outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus",
                     categoria.active ? "text-headline" : "text-text-soft",
@@ -148,7 +151,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                   {categoria.name}
                 </Link>
                 <span className="text-xs text-text-soft">
-                  {categoria.active ? cuantosProductos(cuantos) : `Pausada: el asistente no la ofrece · ${cuantosProductos(cuantos).toLowerCase()}`}
+                  {categoria.active ? cuantosProductos(cuantos) : t("Paused: the assistant doesn't offer it · {cuantosProductos}", { cuantosProductos: cuantosProductos(cuantos).toLowerCase() })}
                 </span>
               </div>
               <div className="relative z-10 flex items-center gap-1">

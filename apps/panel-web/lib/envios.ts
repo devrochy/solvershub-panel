@@ -1,3 +1,5 @@
+import { localized, t } from "@/lib/i18n";
+
 /**
  * Envío de una plantilla a un segmento de Clientes (HU-CRM-06, ADR-0150): textos y armado de las
  * variables del diálogo. La lógica (consentimiento, topes, instantánea) vive en el backend.
@@ -16,7 +18,7 @@ export function variablesIniciales(placeholders: string[]): Record<string, Varia
 /** Mensaje de la variable que falta llenar, o null si están todas. */
 export function faltaVariable(variables: Record<string, Variable>): string | null {
   for (const [p, v] of Object.entries(variables)) {
-    if (v.fuente === "fijo" && !v.valor.trim()) return `Completa la variable {{${p}}}.`;
+    if (v.fuente === "fijo" && !v.valor.trim()) return t("Fill in the variable {{{p}}}.", { p });
   }
   return null;
 }
@@ -26,25 +28,25 @@ export function textoDeEjemplo(body: string, variables: Record<string, Variable>
   return body.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (todo, p: string) => {
     const v = variables[p];
     if (!v) return todo;
-    return v.fuente === "cliente.nombre" ? "[nombre del cliente]" : v.valor.trim() || todo;
+    return v.fuente === "cliente.nombre" ? t("[customer name]") : v.valor.trim() || todo;
   });
 }
 
-export const BLOQUEO: Record<string, string> = {
-  sin_destinatarios: "Nadie del filtro puede recibirla: revisa los motivos de abajo.",
-  tope: "Son más que el tope por envío. Acota el filtro (por ejemplo, por conexión o clasificación).",
-  envio_en_curso: "Ya hay un envío en curso por esta conexión. Espera a que termine.",
-};
+export const BLOQUEO: Record<string, string> = localized(() => ({
+  sin_destinatarios: t("Nobody in the filter can receive it: check the reasons below."),
+  tope: t("That's more than the limit per send. Narrow the filter (for example, by connection or classification)."),
+  envio_en_curso: t("There's already a send in progress on this connection. Wait for it to finish."),
+}));
 
-const ESTADO_DEL_ENVIO: Record<string, string> = {
-  pendiente: "Pendientes",
-  queued: "En cola",
-  sent: "Enviados",
-  delivered: "Entregados",
-  read: "Leídos",
-  failed: "Fallidos",
-  omitido: "Omitidos",
-};
+const ESTADO_DEL_ENVIO: Record<string, string> = localized(() => ({
+  pendiente: t("Pending||pendientes"),
+  queued: t("Queued"),
+  sent: t("Sent||enviados"),
+  delivered: t("Delivered||entregados"),
+  read: t("Read||leidos"),
+  failed: t("Failed||fallidos"),
+  omitido: t("Skipped||omitidos"),
+}));
 
 /** Conteo del envío en el orden del recorrido, con etiquetas. */
 export function conteoDelEnvio(conteo: Record<string, number>): { label: string; total: number }[] {
@@ -54,9 +56,9 @@ export function conteoDelEnvio(conteo: Record<string, number>): { label: string;
     .map(([estado, total]) => ({ label: ESTADO_DEL_ENVIO[estado] ?? estado, total }));
 }
 
-export const ESTADO_GENERAL: Record<string, string> = {
-  borrador: "Sin confirmar",
-  confirmado: "Confirmado",
-  enviando: "Enviando",
-  terminado: "Terminado",
-};
+export const ESTADO_GENERAL: Record<string, string> = localized(() => ({
+  borrador: t("Unconfirmed"),
+  confirmado: t("Confirmed"),
+  enviando: t("Sending"),
+  terminado: t("Finished"),
+}));

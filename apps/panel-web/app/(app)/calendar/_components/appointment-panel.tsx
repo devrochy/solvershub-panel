@@ -29,20 +29,21 @@ import { toast } from "@/lib/toast-store";
 
 import { describeNotification, type ClientNotification } from "./notification";
 import { type Activity, type CalendarEvent, type Tipo } from "./types";
+import { localeTag, localized, t as texto } from "@/lib/i18n";
 
-const ACCION: Record<string, string> = {
-  creada: "Se creó",
-  reprogramada: "Cambió de horario",
-  cancelada: "Se canceló",
-  asistio: "El cliente vino",
-  no_asistio: "El cliente no vino",
-};
+const ACCION: Record<string, string> = localized(() => ({
+  creada: texto("Created"),
+  reprogramada: texto("Rescheduled"),
+  cancelada: texto("Canceled||se-cancelo"),
+  asistio: texto("The customer showed up"),
+  no_asistio: texto("The customer didn't show up"),
+}));
 
-const ESTADO: Record<string, { label: string; tono: "success" | "warning" | "neutral" }> = {
-  asistio: { label: "Vino", tono: "success" },
-  no_asistio: { label: "No vino", tono: "warning" },
-  cancelled: { label: "Cancelada", tono: "neutral" },
-};
+const ESTADO: Record<string, { label: string; tono: "success" | "warning" | "neutral" }> = localized(() => ({
+  asistio: { label: texto("Showed up"), tono: "success" },
+  no_asistio: { label: texto("No-show"), tono: "warning" },
+  cancelled: { label: texto("Canceled"), tono: "neutral" },
+}));
 
 /**
  * Panel lateral de la Agenda (HU-CAL-03, rediseñado en AGE-06/07). Una cita se abre en un resumen:
@@ -137,16 +138,16 @@ export function AppointmentPanel({
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string; notification?: ClientNotification };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo guardar la cita. Revisa el horario y vuelve a intentarlo." });
+      setStatus({ error: json.error ?? texto("Couldn't save the appointment. Check the time and try again.") });
       return;
     }
-    onSaved(isNew ? "Cita creada." : describeNotification("Cita guardada.", json.notification));
+    onSaved(isNew ? texto("Appointment created.") : describeNotification(texto("Appointment saved."), json.notification));
   }
 
   async function saveBlock(form: HTMLFormElement) {
     const data = new FormData(form);
     if (horaFin <= hora) {
-      setStatus({ error: "El bloqueo tiene que terminar después de empezar." });
+      setStatus({ error: texto("The block has to end after it starts.") });
       return;
     }
     setStatus({ loading: true });
@@ -163,10 +164,10 @@ export function AppointmentPanel({
     });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo guardar el bloqueo." });
+      setStatus({ error: json.error ?? texto("Couldn't save the block.") });
       return;
     }
-    onSaved(isNew ? "Bloqueo creado." : "Bloqueo guardado.");
+    onSaved(isNew ? texto("Block created.") : texto("Block saved."));
   }
 
   async function marcarAsistencia(asistio: boolean) {
@@ -179,7 +180,7 @@ export function AppointmentPanel({
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo marcar la asistencia." });
+      setStatus({ error: json.error ?? texto("Couldn't mark attendance.") });
       return;
     }
     setStatus({});
@@ -188,10 +189,10 @@ export function AppointmentPanel({
 
   async function cancelAppointment() {
     const aceptado = await confirm({
-      title: `¿Cancelar la cita de ${event?.title ?? "este cliente"}?`,
-      description: "Le avisamos al cliente por correo y WhatsApp. Esta acción no se puede deshacer.",
-      confirmLabel: "Cancelar la cita",
-      cancelLabel: "No cancelar",
+      title: texto("Cancel {title}'s appointment?", { title: event?.title ?? texto("this customer") }),
+      description: texto("We'll notify the customer by email and WhatsApp. This action can't be undone."),
+      confirmLabel: texto("Cancel appointment"),
+      cancelLabel: texto("Don't cancel"),
       destructive: true,
     });
     if (!aceptado) return;
@@ -203,18 +204,18 @@ export function AppointmentPanel({
     });
     setStatus({});
     if (!res.ok) {
-      toast.error("No se pudo cancelar la cita.");
+      toast.error(texto("Couldn't cancel the appointment."));
       return;
     }
     const json = (await res.json().catch(() => ({}))) as { notification?: ClientNotification };
-    onSaved(describeNotification("Cita cancelada.", json.notification));
+    onSaved(describeNotification(texto("Appointment canceled."), json.notification));
   }
 
   async function deleteBlock() {
     const aceptado = await confirm({
-      title: "¿Eliminar el bloqueo?",
-      description: "Tu agente vuelve a poder agendar en esas horas.",
-      confirmLabel: "Eliminar",
+      title: texto("Delete the block?"),
+      description: texto("Your agent can book those hours again."),
+      confirmLabel: texto("Delete"),
       destructive: true,
     });
     if (!aceptado) return;
@@ -222,20 +223,20 @@ export function AppointmentPanel({
     const res = await fetch(`/api/pack/calendar/blocks/${blockId}`, { method: "DELETE" });
     setStatus({});
     if (!res.ok) {
-      toast.error("No se pudo eliminar el bloqueo.");
+      toast.error(texto("Couldn't delete the block."));
       return;
     }
-    onSaved("Bloqueo eliminado.");
+    onSaved(texto("Block deleted."));
   }
 
   const horaEnNegocio = (iso: string) =>
-    new Intl.DateTimeFormat("es-CO", { timeZone: timezone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+    new Intl.DateTimeFormat(localeTag(), { timeZone: timezone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
   const fechaEnNegocio = (iso: string) =>
-    new Intl.DateTimeFormat("es-CO", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+    new Intl.DateTimeFormat(localeTag(), { timeZone: timezone, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
 
   const selectorAgenda = (id: string) =>
     hayVarias && isNew ? (
-      <Field label="Con quién" htmlFor={id} required help="Cada agenda tiene su propia disponibilidad.">
+      <Field label={texto("With whom")} htmlFor={id} required help={texto("Each calendar has its own availability.")}>
         <Select id={id} name="calendar_id" required defaultValue={agendaInicial ?? agendas[0]?.id}>
           {agendas.map((a) => (
             <option key={a.id} value={a.id}>
@@ -247,7 +248,7 @@ export function AppointmentPanel({
     ) : null;
 
   const campoDia = (
-    <Field label="Día" htmlFor="c-dia" required help={dia ? diaLargo(dia) : undefined}>
+    <Field label={texto("Day")} htmlFor="c-dia" required help={dia ? diaLargo(dia) : undefined}>
       <Input id="c-dia" type="date" value={dia} onChange={(e) => setDia(e.target.value)} required />
     </Field>
   );
@@ -259,20 +260,20 @@ export function AppointmentPanel({
     return (
       <Sheet open onOpenChange={(o) => !o && onClose()}>
         <SheetContent
-          title={event.title || "Cita"}
-          description={`${tipoDelEvento?.name ?? "Cita"} · ${fechaEnNegocio(event.start)}, de ${horaEnNegocio(event.start)} a ${horaEnNegocio(event.end)}`}
+          title={event.title || texto("Appointment")}
+          description={texto("{name} · {fechaEnNegocio}, from {horaEnNegocio} to {horaEnNegocio2}", { name: tipoDelEvento?.name ?? texto("Appointment"), fechaEnNegocio: fechaEnNegocio(event.start), horaEnNegocio: horaEnNegocio(event.start), horaEnNegocio2: horaEnNegocio(event.end) })}
           footer={
             <div className="flex w-full flex-wrap items-center justify-between gap-2">
               {event.can_cancel && event.status !== "cancelled" ? (
                 <Button variant="ghost" disabled={status.loading} onClick={() => void cancelAppointment()}>
-                  Cancelar la cita
+                  {texto("Cancel appointment")}
                 </Button>
               ) : (
                 <span />
               )}
               {event.status !== "cancelled" && (
                 <Button variant="outline" onClick={() => setEditando(true)}>
-                  Editar
+                  {texto("Edit")}
                 </Button>
               )}
             </div>
@@ -281,46 +282,46 @@ export function AppointmentPanel({
           <div className="flex flex-col gap-5">
             {pendiente && (
               <div className="flex flex-col gap-3 rounded-md border border-border-soft bg-surface-2 p-4">
-                <p className="text-sm font-medium text-headline">¿Vino {event.title || "el cliente"}?</p>
+                <p className="text-sm font-medium text-headline">{texto("Did {title} show up?", { title: event.title || texto("the customer") })}</p>
                 <div className="flex gap-2">
                   <Button variant="outline" disabled={status.loading} onClick={() => void marcarAsistencia(true)}>
-                    Vino
+                    {texto("Showed up")}
                   </Button>
                   <Button variant="outline" disabled={status.loading} onClick={() => void marcarAsistencia(false)}>
-                    No vino
+                    {texto("No-show")}
                   </Button>
                 </div>
-                <p className="text-xs text-text-soft">Si no vino, tu agente le escribe para reagendar.</p>
+                <p className="text-xs text-text-soft">{texto("If they didn't show up, your agent messages them to reschedule.")}</p>
               </div>
             )}
             <dl className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
               {estado && (
                 <>
-                  <dt className="text-text-soft">Estado</dt>
+                  <dt className="text-text-soft">{texto("Status")}</dt>
                   <dd>
                     <Badge variant={estado.tono}>{estado.label}</Badge>
                   </dd>
                 </>
               )}
-              <dt className="text-text-soft">Con quién</dt>
-              <dd className="text-headline">{agendaDelEvento?.name ?? "Agenda principal"}</dd>
-              <dt className="text-text-soft">Tipo</dt>
+              <dt className="text-text-soft">{texto("With whom")}</dt>
+              <dd className="text-headline">{agendaDelEvento?.name ?? texto("Main calendar")}</dd>
+              <dt className="text-text-soft">{texto("Type")}</dt>
               <dd className="text-headline">
-                {tipoDelEvento ? `${tipoDelEvento.name}${tipoDelEvento.duration_minutes ? ` · ${etiquetaDeDuracion(tipoDelEvento.duration_minutes)}` : ""}` : "Sin tipo"}
+                {tipoDelEvento ? `${tipoDelEvento.name}${tipoDelEvento.duration_minutes ? ` · ${etiquetaDeDuracion(tipoDelEvento.duration_minutes)}` : ""}` : texto("No type")}
               </dd>
-              <dt className="text-text-soft">Correo</dt>
-              <dd className="break-all text-headline">{event.attendee_email || <span className="text-text-soft">Sin correo</span>}</dd>
-              <dt className="text-text-soft">Notas</dt>
-              <dd className="whitespace-pre-line text-headline">{event.notes || <span className="text-text-soft">Sin notas</span>}</dd>
+              <dt className="text-text-soft">{texto("Email")}</dt>
+              <dd className="break-all text-headline">{event.attendee_email || <span className="text-text-soft">{texto("No email")}</span>}</dd>
+              <dt className="text-text-soft">{texto("Notes")}</dt>
+              <dd className="whitespace-pre-line text-headline">{event.notes || <span className="text-text-soft">{texto("No notes")}</span>}</dd>
             </dl>
             {activities.length > 0 && (
               <details className="rounded-md border border-border-soft px-4 py-3">
-                <summary className="cursor-pointer text-sm font-medium text-headline">Historial ({activities.length})</summary>
+                <summary className="cursor-pointer text-sm font-medium text-headline">{texto("History ({length})", { length: activities.length })}</summary>
                 <ul className="mt-3 flex flex-col gap-2">
                   {activities.map((a, i) => (
                     <li key={i} className="flex flex-wrap justify-between gap-2 text-sm">
                       <span className="text-body">
-                        {ACCION[a.action] ?? a.action} {a.actor === "panel" ? "desde el panel" : "con tu agente"}
+                        {a.actor === "panel" ? texto("{ACCION} from the panel", { ACCION: ACCION[a.action] ?? a.action }) : texto("{ACCION} with your agent", { ACCION: ACCION[a.action] ?? a.action })}
                       </span>
                       <span className="text-text-soft">{fechaHora(a.created_at)}</span>
                     </li>
@@ -336,17 +337,17 @@ export function AppointmentPanel({
   }
 
   const opcionesHora = opcionesDeHora(15, 6, 22, hora);
-  const titulo = isNew ? (isBlock ? "Nuevo bloqueo" : "Nueva cita") : isBlock ? "Bloqueo" : `Editar la cita de ${event?.title ?? "cliente"}`;
+  const titulo = isNew ? (isBlock ? texto("New block") : texto("New appointment")) : isBlock ? texto("Block") : texto("Edit {title}'s appointment", { title: event?.title ?? "cliente" });
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
       <SheetContent
         title={titulo}
-        description={isBlock ? "Horas en que tu agente no agenda: almuerzo, vacaciones, una reunión." : undefined}
+        description={isBlock ? texto("Hours when your agent doesn't book: lunch, vacation, a meeting.") : undefined}
       >
         {isNew && (
           <SegmentedControl
-            label="Qué crear"
+            label={texto("What to create")}
             className="mb-5 w-fit"
             value={queCrear}
             onChange={(v) => {
@@ -354,8 +355,8 @@ export function AppointmentPanel({
               setStatus({});
             }}
             options={[
-              { value: "cita", label: "Cita" },
-              { value: "bloqueo", label: "Bloqueo" },
+              { value: "cita", label: texto("Appointment") },
+              { value: "bloqueo", label: texto("Block") },
             ]}
           />
         )}
@@ -368,12 +369,12 @@ export function AppointmentPanel({
             className="flex flex-col gap-4"
           >
             {selectorAgenda("b-agenda")}
-            <Field label="Motivo" htmlFor="b-reason" help="Lo ves tú; al cliente no se le dice.">
-              <Input id="b-reason" name="reason" placeholder="Almuerzo, vacaciones…" defaultValue={isNew ? "" : event?.title ?? ""} />
+            <Field label={texto("Reason")} htmlFor="b-reason" help={texto("You see it; the customer isn't told.")}>
+              <Input id="b-reason" name="reason" placeholder={texto("Lunch, vacation…")} defaultValue={isNew ? "" : event?.title ?? ""} />
             </Field>
             {campoDia}
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Desde" htmlFor="b-desde" required>
+              <Field label={texto("From")} htmlFor="b-desde" required>
                 <Select id="b-desde" value={hora} onChange={(e) => setHora(e.target.value)}>
                   {opcionesHora.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -382,7 +383,7 @@ export function AppointmentPanel({
                   ))}
                 </Select>
               </Field>
-              <Field label="Hasta" htmlFor="b-hasta" required>
+              <Field label={texto("To")} htmlFor="b-hasta" required>
                 <Select id="b-hasta" value={horaFin} onChange={(e) => setHoraFin(e.target.value)}>
                   {opcionesDeHora(15, 6, 23, horaFin).map((o) => (
                     <option key={o.value} value={o.value}>
@@ -396,15 +397,15 @@ export function AppointmentPanel({
             <div className="flex flex-wrap justify-between gap-2">
               {isNew ? (
                 <Button type="button" variant="ghost" onClick={onClose}>
-                  Cancelar
+                  {texto("Cancel")}
                 </Button>
               ) : (
                 <Button type="button" variant="ghost" onClick={() => void deleteBlock()}>
-                  Eliminar el bloqueo
+                  {texto("Delete block")}
                 </Button>
               )}
               <Button type="submit" variant="accent" loading={status.loading}>
-                {isNew ? "Crear bloqueo" : "Guardar"}
+                {isNew ? texto("Create block") : texto("Save")}
               </Button>
             </div>
           </form>
@@ -416,16 +417,16 @@ export function AppointmentPanel({
             }}
             className="flex flex-col gap-4"
           >
-            <Field label="Cliente" htmlFor="c-title" required>
-              <Input id="c-title" name="title" placeholder="Nombre del cliente" defaultValue={event?.title ?? ""} required />
+            <Field label={texto("Customer")} htmlFor="c-title" required>
+              <Input id="c-title" name="title" placeholder={texto("Customer name")} defaultValue={event?.title ?? ""} required />
             </Field>
-            <Field label="Correo del cliente" htmlFor="c-email" help="Opcional: por aquí le llega la confirmación.">
+            <Field label={texto("Customer email")} htmlFor="c-email" help={texto("Optional: the confirmation is sent here.")}>
               <Input id="c-email" name="attendee_email" type="email" autoComplete="off" defaultValue={event?.attendee_email ?? ""} />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Tipo de cita" htmlFor="c-type">
+              <Field label={texto("Appointment type")} htmlFor="c-type">
                 <Select id="c-type" value={tipoId} onChange={(e) => elegirTipo(e.target.value)}>
-                  <option value="">Sin tipo</option>
+                  <option value="">{texto("No type")}</option>
                   {tipos.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.name}
@@ -437,7 +438,7 @@ export function AppointmentPanel({
             </div>
             {campoDia}
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Hora" htmlFor="c-hora" required>
+              <Field label={texto("Time")} htmlFor="c-hora" required>
                 <Select id="c-hora" value={hora} onChange={(e) => setHora(e.target.value)}>
                   {opcionesHora.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -446,7 +447,7 @@ export function AppointmentPanel({
                   ))}
                 </Select>
               </Field>
-              <Field label="Duración" htmlFor="c-duracion">
+              <Field label={texto("Duration")} htmlFor="c-duracion">
                 <Select id="c-duracion" value={String(duracion)} onChange={(e) => setDuracion(Number(e.target.value))}>
                   {opcionesDeDuracion(duracion).map((m) => (
                     <option key={m} value={m}>
@@ -456,23 +457,23 @@ export function AppointmentPanel({
                 </Select>
               </Field>
             </div>
-            <Field label="Notas" htmlFor="c-notes">
+            <Field label={texto("Notes")} htmlFor="c-notes">
               <Textarea id="c-notes" name="notes" rows={2} defaultValue={event?.notes ?? ""} />
             </Field>
             <div className="flex items-start justify-between gap-4">
               <label htmlFor="c-avisar" className="flex flex-col">
-                <span className="text-sm font-medium text-headline">Avisar al cliente</span>
-                <span className="text-xs text-text-soft">Por correo y WhatsApp; los colaboradores, por correo.</span>
+                <span className="text-sm font-medium text-headline">{texto("Notify the customer")}</span>
+                <span className="text-xs text-text-soft">{texto("By email and WhatsApp; collaborators, by email.")}</span>
               </label>
               <Switch id="c-avisar" checked={notify} onCheckedChange={setNotify} />
             </div>
             <FormFeedback error={status.error} />
             <div className="flex flex-wrap justify-between gap-2">
               <Button type="button" variant="ghost" onClick={isNew ? onClose : () => setEditando(false)}>
-                {isNew ? "Cancelar" : "Volver"}
+                {isNew ? texto("Cancel") : texto("Back")}
               </Button>
               <Button type="submit" variant="accent" loading={status.loading}>
-                {isNew ? "Crear cita" : "Guardar cambios"}
+                {isNew ? texto("Create appointment") : texto("Save changes")}
               </Button>
             </div>
           </form>

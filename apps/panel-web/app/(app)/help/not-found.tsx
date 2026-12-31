@@ -1,8 +1,11 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Página de ayuda no encontrada" };
+export function generateMetadata() {
+  return { title: t("Help page not found") };
+}
 
 /**
  * 404 de la Wiki, dentro del panel. Es el mismo para una página que no existe y para una que el
@@ -11,13 +14,12 @@ export const metadata = { title: "Página de ayuda no encontrada" };
 export default function AyudaNoEncontrada() {
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center">
-      <h1 className="font-display text-sh-h1 text-headline">Esta página de ayuda no existe</h1>
+      <h1 className="font-display text-sh-h1 text-headline">{t("This help page doesn't exist")}</h1>
       <p className="text-sm text-body">
-        Puede que el enlace esté mal escrito o que la página se haya movido. Desde el inicio de la Wiki
-        llegas a todo lo que puedes consultar.
+        {t("The link may be mistyped or the page may have moved. From the Wiki home you can reach everything available.")}
       </p>
       <Button asChild>
-        <Link href="/help">Ir al inicio de la Wiki</Link>
+        <Link href="/help">{t("Go to the Wiki home")}</Link>
       </Button>
     </div>
   );

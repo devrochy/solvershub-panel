@@ -5,6 +5,7 @@ import type { AvisoDatos } from "@/lib/aviso-datos";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
 import type { CatalogoConfig, Me, PaymentAccount, SettingsResponse } from "@/lib/api/types";
 import type { SeleccionDePagos, TiposDePago } from "@/lib/tipos-de-pago";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF de los ajustes que el recorrido abre en un panel lateral (HU-UX-34): cada uno trae solo sus datos, no los
@@ -18,7 +19,7 @@ function falla(res: { status: number; error: string }) {
 
 export async function GET(request: Request, ctx: { params: Promise<{ ajuste: string }> }) {
   const { ajuste } = await ctx.params;
-  if (!AJUSTES.has(ajuste)) return NextResponse.json({ error: "Ajuste inválido." }, { status: 404 });
+  if (!AJUSTES.has(ajuste)) return NextResponse.json({ error: t("Invalid setting.") }, { status: 404 });
   const agente = new URL(request.url).searchParams.get("agente");
   const me = await apiFetch<Me>("/admin/me");
   // Sin saber quién es, el aviso queda en solo lectura; el resto no bloquea (el backend rechaza lo que no se puede).

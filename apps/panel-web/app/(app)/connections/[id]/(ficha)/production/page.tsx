@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/server";
 import type { ConnectionProduction } from "@/lib/api/types";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Producción" };
+export function generateMetadata() {
+  return { title: t("Production") };
+}
 
 /**
  * Producción de la cuenta de Meta (HU-CONN-07, CON-17): lo que le falta para atender clientes
@@ -22,11 +25,11 @@ export default async function ProduccionPage({ params }: { params: Promise<{ id:
   const res = await apiFetch<ConnectionProduction>(`/admin/meta/connections/${metaId}/production`);
   if (!res.ok) {
     return (
-      <SeccionFicha titulo="Producción">
+      <SeccionFicha titulo={t("Production")}>
         {res.status === 404 ? (
-          <ErrorDeCarga titulo="No encontramos la cuenta de Meta de este número" />
+          <ErrorDeCarga titulo={t("We couldn't find this number's Meta account")} />
         ) : (
-          <ErrorDeCarga titulo="No se pudo revisar la producción" detalle={res.error} />
+          <ErrorDeCarga titulo={t("Couldn't check production")} detalle={res.error} />
         )}
       </SeccionFicha>
     );
@@ -36,20 +39,20 @@ export default async function ProduccionPage({ params }: { params: Promise<{ id:
 
   return (
     <SeccionFicha
-      titulo={prueba ? "En prueba" : "En producción"}
+      titulo={prueba ? t("In trial") : t("In production")}
       descripcion={
         prueba
-          ? "La cuenta está en el entorno de prueba de Meta: solo atiende números de prueba. Esto es lo que le falta para atender clientes reales."
-          : "La cuenta atiende clientes reales. Esto es lo que Meta le pide para seguir así."
+          ? t("The account is in Meta's test environment: it only serves test numbers. This is what it needs to serve real customers.")
+          : t("The account serves real customers. This is what Meta asks to keep it that way.")
       }
       acciones={
         <>
           <Button asChild variant="ghost">
-            <Link href="/connections/requirements">Requisitos de Meta</Link>
+            <Link href="/connections/requirements">{t("Meta requirements")}</Link>
           </Button>
           {prueba && (
             <Button asChild variant="accent">
-              <Link href={`/connections/${id}/production/go-live`}>Pasar a producción</Link>
+              <Link href={`/connections/${id}/production/go-live`}>{t("Move to production")}</Link>
             </Button>
           )}
         </>

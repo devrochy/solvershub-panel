@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { LeadDetail } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** BFF: datos base del cliente desde la pestaña General (tanda 1A). */
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -12,10 +13,10 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
   const valores = body?.valores;
   const otros = body?.otros ?? {};
   if (!valores || typeof valores !== "object" || Array.isArray(valores)) {
-    return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid data.") }, { status: 400 });
   }
   if (typeof otros !== "object" || Array.isArray(otros)) {
-    return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid data.") }, { status: 400 });
   }
   const res = await apiFetch<LeadDetail>(`/admin/leads/${encodeURIComponent(id)}/perfil`, {
     method: "PATCH",

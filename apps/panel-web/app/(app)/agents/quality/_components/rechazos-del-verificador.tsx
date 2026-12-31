@@ -11,6 +11,7 @@ import type { VerifierRejection } from "@/lib/api/types";
 import { tipoDeRechazo } from "@/lib/calidad";
 import { useFormato } from "@/components/shell/formato";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Los turnos que frenó el verificador (HU-AOS-29). Quien tiene escritura en Agentes marca un rechazo
@@ -33,9 +34,9 @@ export function RechazosDelVerificador({
 
   const marcar = async (r: VerifierRejection) => {
     const ok = await confirm({
-      title: "¿Marcar como falso positivo?",
-      description: `El verificador frenó esta respuesta por «${tipoDeRechazo(r.kind).toLowerCase()}». Si la respuesta era correcta, deja de contar como rechazo. No se puede deshacer.`,
-      confirmLabel: "Marcar falso positivo",
+      title: t("Mark as false positive?"),
+      description: t("The verifier stopped this reply due to “{tipoDeRechazo}”. If the reply was correct, it stops counting as a rejection. This can't be undone.", { tipoDeRechazo: tipoDeRechazo(r.kind).toLowerCase() }),
+      confirmLabel: t("Mark false positive"),
     });
     if (!ok) return;
     await run(async () => {
@@ -46,7 +47,7 @@ export function RechazosDelVerificador({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       return res.ok
-        ? { ok: true, success: "Marcado como falso positivo." }
+        ? { ok: true, success: t("Marked as false positive.") }
         : { ok: false, status: res.status, error: json.error };
     });
   };
@@ -61,21 +62,21 @@ export function RechazosDelVerificador({
             <span className="text-text-soft">{fechaHora(r.created_at)}</span>
             {verConversaciones && r.conversation_id && (
               <Link href={`/conversations?c=${r.conversation_id}`} className="text-link hover:underline">
-                Ver conversación
+                {t("View conversation")}
               </Link>
             )}
             {verConversaciones && (
               <button type="button" className="text-link hover:underline" onClick={() => setTurnoAbierto(r.turn_id)}>
-                Ver la respuesta
+                {t("View the reply")}
               </button>
             )}
             <span className="ml-auto">
               {r.false_positive ? (
-                <Badge variant="neutral">Falso positivo</Badge>
+                <Badge variant="neutral">{t("False positive")}</Badge>
               ) : (
                 puedeMarcar && (
                   <Button variant="outline" size="sm" disabled={pending} onClick={() => marcar(r)}>
-                    Marcar falso positivo
+                    {t("Mark false positive")}
                   </Button>
                 )
               )}

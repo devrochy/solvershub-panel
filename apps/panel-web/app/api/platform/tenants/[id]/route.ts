@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { TENANT_COOKIE, apiFetch } from "@/lib/api/server";
 import { mensajeErrorNegocio } from "@/lib/eliminar-negocio";
+import { t } from "@/lib/i18n";
 
 const PATHS: Record<string, string> = {
   plan: "plan",
@@ -21,7 +22,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const action = body?.action ?? "";
   const segment = PATHS[action];
   if (!segment) {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
 
   const payload = { ...(body ?? {}) };

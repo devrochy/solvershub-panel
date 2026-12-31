@@ -8,6 +8,7 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import type { CanjeDePromocion, CanjesDePromocionPage, PromocionOut } from "@/lib/api/types";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { CANJE_ESTADO } from "@/lib/promociones";
+import { t } from "@/lib/i18n";
 
 /**
  * Quién canjeó una promoción (HU-SUB-34): estado de cada canje, cuánto se descontó y cuánto se cobró.
@@ -40,13 +41,13 @@ export function CanjesDePromocion({
         const json = (await res.json().catch(() => ({}))) as Partial<CanjesDePromocionPage> & { error?: string };
         if (!vigente) return;
         if (!res.ok) {
-          setEstado({ cargando: false, error: json.error ?? "No pudimos cargar los canjes.", canjes: [], total: 0 });
+          setEstado({ cargando: false, error: json.error ?? t("We couldn't load the redemptions."), canjes: [], total: 0 });
           return;
         }
         setEstado({ cargando: false, canjes: json.items ?? [], total: json.total ?? json.items?.length ?? 0 });
       })
       .catch(() => {
-        if (vigente) setEstado({ cargando: false, error: "No se pudo contactar el servidor.", canjes: [], total: 0 });
+        if (vigente) setEstado({ cargando: false, error: t("Couldn't reach the server."), canjes: [], total: 0 });
       });
     return () => {
       vigente = false;
@@ -56,37 +57,37 @@ export function CanjesDePromocion({
   return (
     <Dialog open={abierto} onOpenChange={onAbierto}>
       <DialogContent
-        title={`Canjes de «${promocion.etiqueta}»`}
-        description="Quién usó el código, en qué estado está y cuánto se descontó."
+        title={t("Redemptions of “{etiqueta}”", { etiqueta: promocion.etiqueta })}
+        description={t("Who used the code, what status it's in and how much was discounted.")}
         className="max-w-2xl"
       >
         {estado.cargando ? (
           <p role="status" className="text-sm text-text-soft">
-            Cargando canjes…
+            {t("Loading redemptions…")}
           </p>
         ) : estado.error ? (
           <p role="alert" className="text-sm text-status-danger-fg">
             {estado.error}
           </p>
         ) : estado.canjes.length === 0 ? (
-          <p className="text-sm text-body">Todavía nadie canjeó esta promoción.</p>
+          <p className="text-sm text-body">{t("Nobody has redeemed this promotion yet.")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <caption className="sr-only">Canjes de la promoción {promocion.etiqueta}</caption>
+              <caption className="sr-only">{t("Redemptions of promotion {etiqueta}", { etiqueta: promocion.etiqueta })}</caption>
               <thead>
                 <tr className="border-b border-border-soft text-xs text-text-soft">
                   <th scope="col" className="py-2 pr-3 font-medium">
-                    Fecha
+                    {t("Date")}
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium">
-                    Estado
+                    {t("Status")}
                   </th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">
-                    Descuento
+                    {t("Discount")}
                   </th>
                   <th scope="col" className="py-2 text-right font-medium">
-                    Cobrado
+                    {t("Collected")}
                   </th>
                 </tr>
               </thead>
@@ -107,7 +108,7 @@ export function CanjesDePromocion({
             </table>
             {estado.total > estado.canjes.length && (
               <p className="mt-2 text-xs text-text-soft">
-                Se muestran los {estado.canjes.length} más recientes de {estado.total}.
+                {t("Showing the {length} most recent of {total}.", { length: estado.canjes.length, total: estado.total })}
               </p>
             )}
           </div>
@@ -115,7 +116,7 @@ export function CanjesDePromocion({
         <div className="mt-4 flex justify-end">
           <DialogClose asChild>
             <Button type="button" variant="outline">
-              Cerrar
+              {t("Close")}
             </Button>
           </DialogClose>
         </div>

@@ -10,12 +10,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { CollaboratorItem } from "@/lib/api/types";
 import { gruposDePermisos, permisosAGuardar } from "@/lib/colaboradores";
 import { useAction } from "@/lib/use-action";
+import { localizedList, t } from "@/lib/i18n";
 
-const NIVELES = [
-  { value: "none", label: "Sin acceso" },
-  { value: "read", label: "Ver" },
-  { value: "write", label: "Editar" },
-];
+const NIVELES = localizedList(() => [
+  { value: "none", label: t("No access") },
+  { value: "read", label: t("View") },
+  { value: "write", label: t("Edit") },
+]);
 
 /** `access` vacío: se pidió volver a lo de su rol y su valor se sabrá al guardar. */
 type EstadoDeSeccion = { access: string; heredado: boolean };
@@ -109,7 +110,7 @@ export function GrillaDePermisos({
         body: JSON.stringify({ action: "permissions", tenant: negocio, permissions: aGuardar }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: res.ok, status: res.status, error: json.error, success: "Permisos guardados." };
+      return { ok: res.ok, status: res.status, error: json.error, success: t("Permissions saved.") };
     });
     // Vuelve a leer: lo que pasó a «su rol» muestra ahora su valor.
     if (ok) recargar();
@@ -118,12 +119,11 @@ export function GrillaDePermisos({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-body">
-        Empieza con lo que da su rol. Lo que cambies aquí aplica solo a {nombre}
-        {esMaster ? "." : " en este negocio."}
+        {esMaster ? t("Starts with what their role grants. What you change here applies only to {nombre}.", { nombre }) : t("Starts with what their role grants. What you change here applies only to {nombre} in this business.", { nombre })}
       </p>
 
       {esMaster && (
-        <Field label="Negocio" htmlFor={`grilla-negocio-${collaborator.id}`} className="max-w-xs">
+        <Field label={t("Business")} htmlFor={`grilla-negocio-${collaborator.id}`} className="max-w-xs">
           <Select
             id={`grilla-negocio-${collaborator.id}`}
             value={negocio}
@@ -132,7 +132,7 @@ export function GrillaDePermisos({
               setCargando(true);
             }}
           >
-            <option value="">Global (todos los negocios)</option>
+            <option value="">{t("Global (all businesses)")}</option>
             {collaborator.links.map((l) => (
               <option key={l.slug} value={l.slug}>
                 {l.name}
@@ -143,7 +143,7 @@ export function GrillaDePermisos({
       )}
 
       {cargando ? (
-        <div role="status" aria-label="Cargando los permisos" className="flex flex-col gap-3">
+        <div role="status" aria-label={t("Loading permissions")} className="flex flex-col gap-3">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="flex items-center justify-between gap-3 py-1">
               <Skeleton className="h-3 w-32" />
@@ -153,10 +153,10 @@ export function GrillaDePermisos({
         </div>
       ) : fallo ? (
         <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border border-border-soft bg-surface-2 p-4 text-sm">
-          <p className="text-headline">No pudimos cargar sus permisos.</p>
-          <p className="text-body">Revisa tu conexión y vuelve a intentarlo.</p>
+          <p className="text-headline">{t("We couldn't load their permissions.")}</p>
+          <p className="text-body">{t("Check your connection and try again.")}</p>
           <Button variant="outline" size="sm" onClick={recargar}>
-            Reintentar
+            {t("Retry")}
           </Button>
         </div>
       ) : (
@@ -178,21 +178,21 @@ export function GrillaDePermisos({
                       <span className="text-sm text-headline">{label}</span>
                       {!actual.heredado && (
                         <span className="text-xs text-text-soft">
-                          Cambiado para esta persona ·{" "}
+                          {`${t("Changed for this person")} ·`}{" "}
                           <button
                             type="button"
                             onClick={() => volverAlRol(section)}
                             className="text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus"
-                            aria-label={`Volver a lo de su rol en ${label}`}
+                            aria-label={t("Back to their role's default in {label}", { label })}
                           >
-                            Volver a lo de su rol
+                            {t("Back to their role's default")}
                           </button>
                         </span>
                       )}
-                      {pendienteDelRol && <span className="text-xs text-text-soft">Vuelve a lo de su rol al guardar</span>}
+                      {pendienteDelRol && <span className="text-xs text-text-soft">{t("Goes back to their role's default on save")}</span>}
                     </div>
                     <SegmentedControl
-                      label={`Acceso a ${label}`}
+                      label={t("Access to {label}", { label })}
                       options={NIVELES}
                       value={actual.access}
                       onChange={(v) => fijar(section, v)}
@@ -210,19 +210,19 @@ export function GrillaDePermisos({
         <div className="sticky -bottom-5 -mx-5 -mb-5 mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-border-soft bg-surface px-5 py-4">
           {hayPropios ? (
             <Button variant="ghost" size="sm" onClick={volverTodoAlRol} disabled={pending}>
-              Volver todo a lo de su rol
+              {t("Reset everything to their role's default")}
             </Button>
           ) : (
-            <span className="text-xs text-text-soft">Todo según su rol.</span>
+            <span className="text-xs text-text-soft">{t("Everything follows their role.")}</span>
           )}
           <div className="flex items-center gap-3">
             {cambios > 0 && (
               <span className="text-xs text-text-soft" aria-live="polite">
-                {cambios === 1 ? "1 cambio sin guardar" : `${cambios} cambios sin guardar`}
+                {cambios === 1 ? t("1 unsaved change") : t("{cambios} unsaved changes", { cambios })}
               </span>
             )}
             <Button variant="accent" size="sm" onClick={() => void guardar()} disabled={pending || cambios === 0} loading={pending}>
-              Guardar permisos
+              {t("Save permissions")}
             </Button>
           </div>
         </div>

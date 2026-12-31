@@ -1,5 +1,6 @@
 import type { components } from "@/lib/api/schema";
 import { formatCop } from "@/lib/format";
+import { localeTag, localized, t } from "@/lib/i18n";
 
 /** Tipos de los KPIs de la vertical (HU-INMO-26), derivados del OpenAPI. */
 type S = components["schemas"];
@@ -21,7 +22,7 @@ export function mesDesplazado(mes: string, delta: number): string | null {
 export function mesEnPalabras(mes: string): string {
   const m = MES.exec(mes);
   if (!m) return mes;
-  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString("es-CO", {
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString(localeTag(), {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -31,46 +32,46 @@ export function mesEnPalabras(mes: string): string {
 /** El valor de un KPI tal como se lee: «—» sin base, porcentaje, cantidad o pesos. */
 export function valorKpi(k: Pick<KpiInmo, "valor" | "unidad">): string {
   if (k.valor === null || k.valor === undefined) return "—";
-  if (k.unidad === "pct") return `${k.valor.toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
+  if (k.unidad === "pct") return `${k.valor.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
   if (k.unidad === "money") return formatCop(k.valor);
-  return k.valor.toLocaleString("es-CO");
+  return k.valor.toLocaleString(localeTag());
 }
 
 /** Una cifra suelta del detalle: «—» si no hay. */
 export function cifra(n: number | null | undefined, sufijo = ""): string {
-  return n === null || n === undefined ? "—" : `${n.toLocaleString("es-CO", { maximumFractionDigits: 1 })}${sufijo}`;
+  return n === null || n === undefined ? "—" : `${n.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}${sufijo}`;
 }
 
-export const ETAPAS_EMBUDO: Record<string, string> = {
-  nuevo: "Nuevo",
-  contactado: "Contactado",
-  visita: "Visita",
-  oferta: "Oferta",
-  separado: "Separado",
-  cerrado_ganado: "Cerrado ganado",
-};
+export const ETAPAS_EMBUDO: Record<string, string> = localized(() => ({
+  nuevo: t("New"),
+  contactado: t("Contacted"),
+  visita: t("Visit"),
+  oferta: t("Offer"),
+  separado: t("Reserved||separado"),
+  cerrado_ganado: t("Closed won"),
+}));
 
 /** El detalle de cada KPI como líneas «etiqueta: cifra» (las claves son las del API). */
 export function lineasDeDetalle(k: KpiInmo): [string, string][] {
   const d = k.detalle as Record<string, number | null | undefined>;
   switch (k.id) {
     case "consulta_visita":
-      return [["Perfiles del mes", cifra(d.perfiles)], ["Con visita agendada", cifra(d.con_visita)], ["Aún en ventana de 30 días", cifra(d.ventana_abierta)]];
+      return [[t("Profiles this month"), cifra(d.perfiles)], [t("With a visit booked"), cifra(d.con_visita)], [t("Still within the 30-day window"), cifra(d.ventana_abierta)]];
     case "busquedas_sin_resultado":
-      return [["Búsquedas", cifra(d.busquedas)], ["Sin resultado", cifra(d.sin_resultado)], ["Con filtros relajados", cifra(d.relajadas)], ["Rescatadas al relajar", cifra(d.rescatadas)]];
+      return [[t("Searches"), cifra(d.busquedas)], [t("No results"), cifra(d.sin_resultado)], [t("With relaxed filters"), cifra(d.relajadas)], [t("Recovered by relaxing"), cifra(d.rescatadas)]];
     case "precision":
-      return [["Mostradas", cifra(d.mostradas)], ["Con interés o visita", cifra(d.positivas)], ["Visitas calificadas 4 o 5", `${cifra(d.visitas_4_o_5)} de ${cifra(d.visitas_calificadas)}`]];
+      return [[t("Shown"), cifra(d.mostradas)], [t("With interest or a visit"), cifra(d.positivas)], [t("Visits rated 4 or 5"), t("{cifra} of {cifra2}", { cifra: cifra(d.visitas_4_o_5), cifra2: cifra(d.visitas_calificadas) })]];
     case "asistencia":
-      return [["Agendadas", cifra(d.agendadas)], ["Realizadas", cifra(d.realizadas)], ["No asistió", `${cifra(d.no_asistio)} (${cifra(d.no_show_pct, " %")})`]];
+      return [[t("Booked||agendadas"), cifra(d.agendadas)], [t("Completed||realizadas"), cifra(d.realizadas)], [t("No-show||asistio"), `${cifra(d.no_asistio)} (${cifra(d.no_show_pct, " %")})`]];
     case "recaudo_a_tiempo":
-      return [["Cargos exigibles", cifra(d.cargos)], ["A tiempo", cifra(d.a_tiempo)], ["Tarde", cifra(d.tarde)], ["Sin pagar", cifra(d.sin_pagar)]];
+      return [[t("Charges due"), cifra(d.cargos)], ["A tiempo", cifra(d.a_tiempo)], [t("Afternoon"), cifra(d.tarde)], [t("Unpaid"), cifra(d.sin_pagar)]];
     case "mora":
       return [
-        ["Contratos en mora", `${cifra(d.contratos_en_mora)} de ${cifra(d.contratos_vigentes)}`],
-        ["Días de mora (promedio · máximo)", `${cifra(d.dias_promedio)} · ${cifra(d.dias_maximo)}`],
+        [t("Contracts past due"), t("{cifra} of {cifra2}", { cifra: cifra(d.contratos_en_mora), cifra2: cifra(d.contratos_vigentes) })],
+        [t("Days past due (average · maximum)"), `${cifra(d.dias_promedio)} · ${cifra(d.dias_maximo)}`],
       ];
     case "captaciones":
-      return [["Recibidas", cifra(d.recibidas)], ["Rechazadas", cifra(d.rechazadas)], ["Horas de validación (mediana)", cifra(d.mediana_horas_validacion)]];
+      return [[t("Received||recibidas"), cifra(d.recibidas)], [t("Rejected||rechazadas"), cifra(d.rechazadas)], [t("Validation hours (median)"), cifra(d.mediana_horas_validacion)]];
     default:
       return [];
   }

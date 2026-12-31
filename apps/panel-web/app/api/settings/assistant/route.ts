@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { BotPausedState, BotPausedUpdate } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF: pausa o reactiva el asistente del negocio activo (HU-UI-03).
@@ -14,7 +15,7 @@ import type { BotPausedState, BotPausedUpdate } from "@/lib/api/types";
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { pausado?: unknown } | null;
   if (typeof body?.pausado !== "boolean") {
-    return NextResponse.json({ error: "Indica si el asistente queda pausado." }, { status: 400 });
+    return NextResponse.json({ error: t("Specify whether the assistant is paused.") }, { status: 400 });
   }
 
   const cuerpo: BotPausedUpdate = { paused: body.pausado };

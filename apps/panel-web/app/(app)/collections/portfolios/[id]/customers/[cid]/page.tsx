@@ -21,8 +21,11 @@ import { formatCop, formatFechaLarga } from "@/lib/format";
 import { LoanFormDialog, MovementDialog } from "./_components/loan-dialogs";
 import { ChangeActions } from "./_components/change-actions";
 import { CreditDelete, CuotaDelPlan } from "./_components/installment-dialog";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Ficha del cliente" };
+export function generateMetadata() {
+  return { title: t("Customer profile") };
+}
 
 type Cuota = { id: string; numero: number; valor: number; vence: string; estatus: string };
 type Prestamo = {
@@ -80,17 +83,17 @@ function TarjetaDePrestamo({ prestamo: p }: { prestamo: Prestamo }) {
       <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <CardTitle as="h2">Préstamo del {formatFechaLarga(p.fecha_otorgado)}</CardTitle>
+            <CardTitle as="h2">{t("Loan of {fechaLarga}", { fechaLarga: formatFechaLarga(p.fecha_otorgado) })}</CardTitle>
             {p.estatus !== "vigente" && <StatusBadge value={p.estatus} map={PRESTAMO_STATUS} />}
           </div>
           <p className="text-xs text-text-soft">
-            {formatCop(p.valor)} · interés {p.tipo_interes} % · Saldo {formatCop(p.saldo)} · {pagadas} de {p.num_cuotas} cuotas pagadas
+            {t("{cop} · interest {tipo_interes}% · Balance {cop2} · {pagadas} of {num_cuotas} installments paid", { cop: formatCop(p.valor), tipo_interes: p.tipo_interes, cop2: formatCop(p.saldo), pagadas, num_cuotas: p.num_cuotas })}
           </p>
         </div>
         {p.estatus === "vigente" && (
           <div className="flex items-center gap-2">
-            <MovementDialog cuotas={p.cuotas} loanId={p.id} tipo="abono" trigger={<Button variant="ghost">Abono</Button>} />
-            <MovementDialog cuotas={p.cuotas} loanId={p.id} tipo="pago" trigger={<Button variant="accent">Registrar pago</Button>} />
+            <MovementDialog cuotas={p.cuotas} loanId={p.id} tipo="abono" trigger={<Button variant="ghost">{t("Payment||abono")}</Button>} />
+            <MovementDialog cuotas={p.cuotas} loanId={p.id} tipo="pago" trigger={<Button variant="accent">{t("Record payment")}</Button>} />
           </div>
         )}
       </CardHeader>
@@ -105,7 +108,7 @@ function TarjetaDePrestamo({ prestamo: p }: { prestamo: Prestamo }) {
             <details className="group flex flex-col gap-2">
               <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-sm font-medium text-link focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
                 <ChevronRight aria-hidden className="h-4 w-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
-                Ver las otras {resto.length} cuotas
+                {t("View the other {length} installments", { length: resto.length })}
               </summary>
               <div className={REJILLA_DE_CUOTAS}>
                 {resto.map((c) => (
@@ -130,8 +133,8 @@ export default async function ClienteFichaPage({ params }: { params: Promise<{ i
     if (res.status === 404) notFound();
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Cliente" tabs={false} />
-        <ErrorDeCarga titulo="No se pudo cargar el cliente" detalle={res.error} />
+        <PageHeader title={t("Customer")} tabs={false} />
+        <ErrorDeCarga titulo={t("Couldn't load the customer")} detalle={res.error} />
       </div>
     );
   }
@@ -142,17 +145,17 @@ export default async function ClienteFichaPage({ params }: { params: Promise<{ i
   const datos = [
     cliente.negocio,
     cliente.telefono,
-    cliente.tope_maximo_deuda > 0 ? `Tope de deuda: ${formatCop(cliente.tope_maximo_deuda)}` : null,
+    cliente.tope_maximo_deuda > 0 ? t("Debt limit: {cop}", { cop: formatCop(cliente.tope_maximo_deuda) }) : null,
   ];
 
   const movementColumns: Column<Movimiento>[] = [
-    { key: "fecha", header: "Fecha", cell: (m) => <span className="text-body">{fechaHoraDeApi(m.fecha, zona)}</span> },
-    { key: "tipo", header: "Tipo", cell: (m) => <StatusBadge value={m.tipo} map={MOVIMIENTO_STATUS} /> },
-    { key: "metodo", header: "Método", cell: (m) => <span className="text-body">{metodoDePago(m.metodo)}</span> },
-    { key: "valor", header: "Valor", align: "right", cell: (m) => formatCop(m.valor) },
+    { key: "fecha", header: t("Date"), cell: (m) => <span className="text-body">{fechaHoraDeApi(m.fecha, zona)}</span> },
+    { key: "tipo", header: t("Type"), cell: (m) => <StatusBadge value={m.tipo} map={MOVIMIENTO_STATUS} /> },
+    { key: "metodo", header: t("Method"), cell: (m) => <span className="text-body">{metodoDePago(m.metodo)}</span> },
+    { key: "valor", header: t("Value"), align: "right", cell: (m) => formatCop(m.valor) },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       cell: (m) => (m.tipo === "abono" ? <CreditDelete creditId={m.id} /> : null),
     },
@@ -165,18 +168,18 @@ export default async function ClienteFichaPage({ params }: { params: Promise<{ i
         despuesDelTitulo={<StatusBadge value={cliente.color_riesgo} map={RIESGO_STATUS} />}
         migasIntermedias={[
           { label: cliente.cartera, href: `/collections/portfolios/${cliente.cartera_id}` },
-          { label: "Clientes", href: `/collections/portfolios/${cliente.cartera_id}/customers` },
+          { label: t("Customers"), href: `/collections/portfolios/${cliente.cartera_id}/customers` },
         ]}
         description={datos.filter(Boolean).join(" · ") || undefined}
         tabs={false}
-        actions={<LoanFormDialog clientId={cliente.id} trigger={<Button variant="accent">Nuevo préstamo</Button>} />}
+        actions={<LoanFormDialog clientId={cliente.id} trigger={<Button variant="accent">{t("New loan")}</Button>} />}
       />
 
       <ChangeActions cambios={cambios} />
 
       {prestamos.length === 0 ? (
         <div className="rounded-lg border border-border-soft bg-surface">
-          <EmptyState title="Sin préstamos" description="Crea el primero con «Nuevo préstamo»." />
+          <EmptyState title={t("No loans")} description={t("Create the first one with “New loan”.")} />
         </div>
       ) : (
         prestamos.map((p) => <TarjetaDePrestamo key={p.id} prestamo={p} />)
@@ -184,15 +187,15 @@ export default async function ClienteFichaPage({ params }: { params: Promise<{ i
 
       <section aria-labelledby="movimientos" className="flex flex-col gap-3">
         <h2 id="movimientos" className="font-display text-sh-block text-headline">
-          Movimientos
+          {t("Transactions")}
         </h2>
         <TablaResponsiva
-          etiqueta="Movimientos"
+          etiqueta={t("Transactions")}
           columns={movementColumns}
           rows={movimientos}
           getRowKey={(m) => m.id}
-          emptyTitle="Sin movimientos"
-          emptyDescription="Los pagos y abonos registrados aparecerán aquí."
+          emptyTitle={t("No activity")}
+          emptyDescription={t("Recorded payments and partial payments will appear here.")}
           filaCelular={(m) => ({
             titulo: MOVIMIENTO_STATUS[m.tipo]?.label ?? m.tipo,
             detalle: `${fechaHoraDeApi(m.fecha, zona)} · ${metodoDePago(m.metodo)}`,

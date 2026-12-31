@@ -35,6 +35,7 @@ import {
 
 import { VistaPreviaMeta } from "./vista-previa-meta";
 import { enlaceSaludMeta } from "@/lib/conexion-ficha";
+import { t } from "@/lib/i18n";
 
 type Falla = { texto: string; reintentable: boolean };
 
@@ -98,10 +99,10 @@ export function PublicarEnMeta({
           setVistaError(null);
         } else {
           setVista(null);
-          setVistaError(res.hallazgos.length > 0 ? "El mensaje tiene errores: corrígelos antes de publicarlo en Meta." : "No se pudo armar la vista previa.");
+          setVistaError(res.hallazgos.length > 0 ? t("The message has errors: fix them before publishing it to Meta.") : t("Couldn't build the preview."));
         }
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) setVistaError("No se pudo armar la vista previa.");
+        if (!(e instanceof DOMException && e.name === "AbortError")) setVistaError(t("Couldn't build the preview."));
       }
     }, 300);
     return () => {
@@ -147,8 +148,8 @@ export function PublicarEnMeta({
   return (
     <Dialog open onOpenChange={(v) => !v && !enviando && onCerrar()}>
       <DialogContent
-        title={reintento ? `Reintentar la versión ${version} en Meta` : `Publicar la versión ${version} en Meta`}
-        description={`Se crea la plantilla «${nombre}» en tu cuenta de WhatsApp Business, para que el mensaje también salga fuera de las 24 horas.`}
+        title={reintento ? t("Retry version {version} in Meta", { version }) : t("Publish version {version} to Meta", { version })}
+        description={t("The template “{nombre}” is created in your WhatsApp Business account, so the message also goes out outside the 24 hours.", { nombre })}
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
         {resultado && presentacion ? (
@@ -165,18 +166,18 @@ export function PublicarEnMeta({
             >
               <p className="font-medium">{presentacion.etiqueta}</p>
               <p className="mt-1">{presentacion.explicacion}</p>
-              {resultado.motivo && <p className="mt-1 text-xs">Motivo: {resultado.motivo}</p>}
+              {resultado.motivo && <p className="mt-1 text-xs">{t("Reason: {motivo}", { motivo: resultado.motivo })}</p>}
               {presentacion.siguiente && <p className="mt-1 text-xs">{presentacion.siguiente}</p>}
             </div>
-            {!resultado.ok && <p className="text-xs text-text-soft">{FALLO_NO_ROMPE_LA_VERSION}</p>}
+            {!resultado.ok && <p className="text-xs text-text-soft">{FALLO_NO_ROMPE_LA_VERSION()}</p>}
             <div className="flex flex-wrap justify-end gap-2">
               {!resultado.ok && resultado.reintentable && (
                 <Button type="button" variant="outline" loading={enviando} onClick={enviar}>
-                  Reintentar
+                  {t("Retry")}
                 </Button>
               )}
               <Button type="button" onClick={onCerrar}>
-                Cerrar
+                {t("Close")}
               </Button>
             </div>
           </div>
@@ -184,8 +185,8 @@ export function PublicarEnMeta({
           <div className="flex flex-col gap-3">
             <p className="text-sm text-body">
               {conexiones.some((c) => c.channel === "whatsapp")
-                ? "Ninguna de tus conexiones de WhatsApp está lista para crear plantillas."
-                : "Tu negocio todavía no tiene una conexión de WhatsApp con Meta."}
+                ? t("None of your WhatsApp connections is ready to create templates.")
+                : t("Your business doesn't have a WhatsApp connection with Meta yet.")}
             </p>
             {noListas.length > 0 && (
               <ul className="flex flex-col gap-1 text-xs text-text-soft">
@@ -198,11 +199,11 @@ export function PublicarEnMeta({
             )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={onCerrar}>
-                Cancelar
+                {t("Cancel")}
               </Button>
               <Button asChild variant="accent">
                 <Link href={noListas.length > 0 ? enlaceSaludMeta(noListas.map(({ conexion }) => conexion.id)) : "/connections/whatsapp"}>
-                  {noListas.length > 0 ? "Revisar la salud de las conexiones" : "Conectar WhatsApp"}
+                  {noListas.length > 0 ? t("Check the health of the connections") : t("Connect WhatsApp")}
                 </Link>
               </Button>
             </div>
@@ -210,38 +211,38 @@ export function PublicarEnMeta({
         ) : (
           <div className="flex flex-col gap-5">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sh-label font-medium text-body">Conexión de WhatsApp</legend>
+              <legend className="mb-2 text-sh-label font-medium text-body">{t("WhatsApp connection")}</legend>
               <RadioGroup
-                label="Conexión de WhatsApp"
+                label={t("WhatsApp connection")}
                 name="conexion-meta"
                 value={conexion ?? undefined}
                 onValueChange={setConexion}
                 options={listas.map((c) => ({
                   value: c.id,
                   label: nombreDeConexion(c),
-                  description: c.status === "degraded" ? "Con avisos de salud: puede que Meta tarde más en responder." : undefined,
+                  description: c.status === "degraded" ? t("With health warnings: Meta may take longer to respond.") : undefined,
                 }))}
               />
               {noListas.length > 0 && (
                 <p className="text-xs text-text-soft">
-                  No disponibles: {noListas.map(({ conexion: c, motivo: m }) => `${nombreDeConexion(c)} (${m.toLowerCase()})`).join("; ")}
+                  {t("Not available: {noListas}", { noListas: noListas.map(({ conexion: c, motivo: m }) => `${nombreDeConexion(c)} (${m.toLowerCase()})`).join("; ") })}
                 </p>
               )}
             </fieldset>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-sh-label font-medium text-body">Categoría</legend>
+              <legend className="text-sh-label font-medium text-body">{t("Category")}</legend>
               <RadioGroup
-                label="Categoría de la plantilla"
+                label={t("Template category")}
                 name="categoria-meta"
                 value={categoria ?? undefined}
                 onValueChange={setCategoria}
                 options={CATEGORIAS_META.map((c) => ({ value: c.valor, label: c.etiqueta, description: c.ayuda }))}
               />
-              <p className="text-xs text-text-soft">{AVISO_CATEGORIA}</p>
+              <p className="text-xs text-text-soft">{AVISO_CATEGORIA()}</p>
             </fieldset>
 
-            <Field label="Idioma de la plantilla" htmlFor="idioma-meta" help="Debe ser el idioma en el que está escrito el mensaje.">
+            <Field label={t("Template language")} htmlFor="idioma-meta" help={t("It must be the language the message is written in.")}>
               <Select id="idioma-meta" value={idioma} onChange={(e) => setIdioma(e.target.value)}>
                 {IDIOMAS_META.map((i) => (
                   <option key={i.valor} value={i.valor}>
@@ -253,8 +254,8 @@ export function PublicarEnMeta({
 
             {variables.length > 0 && (
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-sh-label font-medium text-body">Ejemplo de cada dato del mensaje</legend>
-                <p className="text-xs text-text-soft">Meta pide un ejemplo por cada dato variable y lo revisa. Usa datos inventados, nunca los de un cliente.</p>
+                <legend className="text-sh-label font-medium text-body">{t("Example of each detail in the message")}</legend>
+                <p className="text-xs text-text-soft">{t("Meta asks for an example of each variable detail and reviews it. Use made-up details, never a customer's.")}</p>
                 {variables.map((v) => (
                   <Field key={v} label={etiquetasDeDatos[v] ?? v} htmlFor={`ejemplo-${v}`}>
                     <Input
@@ -268,11 +269,11 @@ export function PublicarEnMeta({
               </fieldset>
             )}
 
-            <section aria-label="Cómo quedará en Meta" className="flex flex-col gap-2">
-              <h3 className="text-sh-label font-medium text-body">Así se enviará a Meta</h3>
+            <section aria-label={t("How it will look in Meta")} className="flex flex-col gap-2">
+              <h3 className="text-sh-label font-medium text-body">{t("This is how it will be sent to Meta")}</h3>
               {!definicion ? (
                 <p className="text-xs text-text-soft">
-                  No mostramos la vista previa de una versión anterior. Se envía exactamente como se publicó en su momento.
+                  {t("We don't show the preview of an earlier version. It's sent exactly as it was published at the time.")}
                 </p>
               ) : resumen ? (
                 <VistaPreviaMeta resumen={resumen} cuerpoRenderizado={vista?.cuerpo_meta_renderizado} />
@@ -281,25 +282,25 @@ export function PublicarEnMeta({
                   {vistaError}
                 </p>
               ) : (
-                <p className="text-xs text-text-soft">Armando la vista previa…</p>
+                <p className="text-xs text-text-soft">{t("Building the preview…")}</p>
               )}
             </section>
 
             <div className="flex flex-col gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-3">
               <p className="flex items-start gap-2 text-sm font-medium text-status-warning-fg">
                 <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                Esto crea una plantilla real en tu cuenta de WhatsApp Business.
+                {t("This creates a real template in your WhatsApp Business account.")}
               </p>
               <ul className="ml-6 list-disc text-xs text-status-warning-fg">
-                <li>Consume uno de los cupos de creación de plantillas de tu cuenta.</li>
+                <li>{t("It uses one of your account's template creation slots.")}</li>
                 <li>
-                  Una plantilla aprobada no se edita: si cambias el mensaje, se publica otra versión con otro nombre (por ejemplo «{nombreEnMeta(clave, version + 1)}»).
+                  {t("An approved template can't be edited: if you change the message, another version is published under another name (for example “{nombreEnMeta}”).", { nombreEnMeta: nombreEnMeta(clave, version + 1) })}
                 </li>
-                <li>Meta la revisa y puede tardar hasta un día. Mientras tanto, fuera de las 24 horas el mensaje sale como texto.</li>
+                <li>{t("Meta reviews it and it can take up to a day. In the meantime, outside the 24 hours the message goes out as text.")}</li>
               </ul>
               <Checkbox
                 id="entiendo-publicar-en-meta"
-                label="Entiendo que se creará una plantilla real en mi cuenta de WhatsApp Business"
+                label={t("I understand a real template will be created in my WhatsApp Business account")}
                 checked={entendido}
                 onCheckedChange={setEntendido}
               />
@@ -314,10 +315,10 @@ export function PublicarEnMeta({
 
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="ghost" disabled={enviando} onClick={onCerrar}>
-                Cancelar
+                {t("Cancel")}
               </Button>
               <Button type="button" variant="accent" loading={enviando} disabled={motivo !== null || excedeTopes} onClick={enviar}>
-                {falla?.reintentable ? "Reintentar" : "Crear plantilla en Meta"}
+                {falla?.reintentable ? t("Retry") : t("Create template in Meta")}
               </Button>
             </div>
           </div>

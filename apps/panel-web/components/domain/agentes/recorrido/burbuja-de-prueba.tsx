@@ -5,6 +5,7 @@ import { MessageCircle } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * «Probar el chat» por debajo de 1280 px (HU-UX-26, D-SPEC-52-3): una burbuja abajo a la derecha, 20 px del borde y
@@ -41,18 +42,18 @@ export function BurbujaDePrueba({
           )}
         >
           <MessageCircle className="h-[1.375rem] w-[1.375rem]" aria-hidden />
-          Probar el chat
+          {t("Test the chat")}
           {conAviso && (
             <>
               <span aria-hidden className="h-2 w-2 rounded-full bg-white" />
-              <span className="sr-only">, tiene un aviso</span>
+              <span className="sr-only">{`, ${t("has a notice")}`}</span>
             </>
           )}
         </button>
       </SheetTrigger>
       <SheetContent
-        title="Probar el chat"
-        description="Así respondería tu agente. Es una vista previa: no le escribe a nadie."
+        title={t("Test the chat")}
+        description={t("This is how your agent would reply. It's a preview: it doesn't message anyone.")}
         className="sh-celular-entra top-0 [--celular-reserva:13rem] sm:max-w-[30rem] md:top-0"
       >
         {children}

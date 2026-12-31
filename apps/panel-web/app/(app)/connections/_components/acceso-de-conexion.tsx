@@ -24,6 +24,7 @@ import {
 import type { TipoDeFicha } from "@/lib/conexion-ficha";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 export type RechazoReciente = { canal: string; remitente: string; at: string };
 
@@ -35,7 +36,7 @@ async function llamar(url: string, method: string, body?: unknown) {
   });
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.ok) return { ok: true as const, status: res.status, json };
-  const error = typeof json.error === "string" ? json.error : "No se pudo guardar.";
+  const error = typeof json.error === "string" ? json.error : t("Couldn't save.");
   const code = typeof json.code === "string" ? json.code : undefined;
   return { ok: false as const, status: res.status, code, error: mensajeErrorAcceso(code, error) };
 }
@@ -63,7 +64,7 @@ export function AccesoDeConexion({
   if (modoDeAlta(tipo) === "ninguno") {
     return (
       <div className="rounded-lg border border-border bg-surface">
-        <EmptyState title="Esta conexión no se puede restringir" description={avisoSinRestringir(tipo)} />
+        <EmptyState title={t("This connection can't be restricted")} description={avisoSinRestringir(tipo)} />
       </div>
     );
   }
@@ -100,17 +101,17 @@ function ModoDeAcceso({
   async function cambiar() {
     const siguiente = restringida ? "publico" : "restringido";
     const ok = await confirm({
-      title: restringida ? "Volver pública la conexión" : "Restringir la conexión",
+      title: restringida ? t("Make the connection public") : t("Restrict the connection"),
       description: restringida
-        ? "Cualquier persona podrá escribirle y será atendida como cliente. Los contactos autorizados se conservan por si la restringes de nuevo."
-        : "Solo las personas que autorices podrán escribirle. Quien no esté en la lista no recibirá respuesta.",
-      confirmLabel: restringida ? "Volver pública" : "Restringir",
+        ? t("Anyone will be able to message it and will be served as a customer. Authorized contacts are kept in case you restrict it again.")
+        : t("Only the people you authorize will be able to message it. Anyone not on the list will get no reply."),
+      confirmLabel: restringida ? t("Make public") : t("Restrict"),
     });
     if (!ok) return;
     await run(async () => {
       const r = await llamar(`/api/connections/${conexionId}/access`, "PUT", { acceso: siguiente });
       return r.ok
-        ? { ok: true, success: restringida ? "La conexión vuelve a ser pública." : "La conexión quedó restringida." }
+        ? { ok: true, success: restringida ? t("The connection is public again.") : t("The connection is restricted.") }
         : r;
     });
   }
@@ -123,14 +124,14 @@ function ModoDeAcceso({
       <div className="max-w-2xl">
         <div className="flex items-center gap-2">
           <h3 id="acceso-modo" className="text-sm font-medium text-headline">
-            Quién puede escribir
+            {t("Who can write")}
           </h3>
-          <Badge variant={restringida ? "accent" : "neutral"}>{restringida ? "Restringido" : "Público"}</Badge>
+          <Badge variant={restringida ? "accent" : "neutral"}>{restringida ? t("Restricted") : t("Public")}</Badge>
         </div>
         <p className="mt-1 text-sm text-body">
           {restringida
-            ? "Solo las personas de la lista pueden escribir. A los demás no se les responde y no se crea cliente."
-            : "Cualquier persona puede escribirle y se atiende como cliente. Restríngela para un asistente personal o para uso interno."}
+            ? t("Only people on the list can write. Others get no reply and no customer is created.")
+            : t("Anyone can message it and is served as a customer. Restrict it for a personal assistant or internal use.")}
         </p>
       </div>
       {puedeAdministrar && (
@@ -140,7 +141,7 @@ function ModoDeAcceso({
           disabled={pending}
           onClick={() => void cambiar()}
         >
-          {restringida ? "Volver pública" : "Restringir acceso"}
+          {restringida ? t("Make public") : t("Restrict access")}
         </Button>
       )}
     </section>
@@ -176,7 +177,7 @@ function ContactosAutorizados({
         setError(r.error);
         return r;
       }
-      return { ok: true, success: "Contacto autorizado." };
+      return { ok: true, success: t("Contact authorized.") };
     });
     if (ok) {
       setNumero("");
@@ -186,14 +187,14 @@ function ContactosAutorizados({
 
   async function quitar(c: ContactoDeAcceso) {
     const ok = await confirm({
-      title: "Quitar contacto",
-      description: `${identificadorLegible(c.canal, c.external_id)} dejará de poder escribir en su próximo mensaje.`,
-      confirmLabel: "Quitar",
+      title: t("Remove contact"),
+      description: t("{identificadorLegible} won't be able to write from their next message.", { identificadorLegible: identificadorLegible(c.canal, c.external_id) }),
+      confirmLabel: t("Remove"),
     });
     if (!ok) return;
     await run(async () => {
       const r = await llamar(`${base}/contacts/${c.id}`, "DELETE");
-      return r.ok ? { ok: true, success: "Contacto quitado." } : r;
+      return r.ok ? { ok: true, success: t("Contact removed.") } : r;
     });
   }
 
@@ -204,7 +205,7 @@ function ContactosAutorizados({
       const valor = typeof r.json.codigo === "string" ? r.json.codigo : "";
       const expira = typeof r.json.expira_en_s === "number" ? r.json.expira_en_s : 600;
       setCodigo({ valor, expira });
-      return { ok: true, success: "Código generado." };
+      return { ok: true, success: t("Code generated.") };
     });
   }
 
@@ -214,7 +215,7 @@ function ContactosAutorizados({
       className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
     >
       <h3 id="acceso-contactos" className="text-sm font-medium text-headline">
-        Contactos autorizados
+        {t("Authorized contacts")}
       </h3>
 
       {nadiePuedeEscribir("restringido", contactos) && (
@@ -222,10 +223,7 @@ function ContactosAutorizados({
           role="status"
           className="rounded-md border border-status-warning-fg/40 bg-status-warning-bg p-3 text-sm text-body"
         >
-          Nadie puede escribirle a esta conexión todavía.{" "}
-          {modo === "numero"
-            ? "Agrega el primer número abajo."
-            : "Genera un código abajo y pídele a la persona que lo envíe."}
+          {modo === "numero" ? t("No one can message this connection yet. Add the first number below.") : t("No one can message this connection yet. Generate a code below and ask the person to send it.")}
         </div>
       )}
 
@@ -242,7 +240,7 @@ function ContactosAutorizados({
                   type="button"
                   variant="ghost"
                   disabled={pending}
-                  aria-label={`Quitar ${identificadorLegible(c.canal, c.external_id)}`}
+                  aria-label={t("Remove {identificadorLegible}", { identificadorLegible: identificadorLegible(c.canal, c.external_id) })}
                   onClick={() => void quitar(c)}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
@@ -255,7 +253,7 @@ function ContactosAutorizados({
 
       {puedeAdministrar && modo === "numero" && (
         <form onSubmit={(e) => void agregar(e)} className="flex flex-wrap items-end gap-3">
-          <Field label="Número con indicativo" htmlFor="acceso-numero" error={error} className="min-w-56 flex-1">
+          <Field label={t("Number with country code")} htmlFor="acceso-numero" error={error} className="min-w-56 flex-1">
             <Input
               id="acceso-numero"
               type="tel"
@@ -267,18 +265,18 @@ function ContactosAutorizados({
               required
             />
           </Field>
-          <Field label="Etiqueta (opcional)" htmlFor="acceso-etiqueta" className="min-w-40 flex-1">
+          <Field label={t("Label (optional)")} htmlFor="acceso-etiqueta" className="min-w-40 flex-1">
             <Input
               id="acceso-etiqueta"
               maxLength={80}
-              placeholder="Yo, mi socio…"
+              placeholder={t("Me, my partner…")}
               value={etiqueta}
               onChange={(e) => setEtiqueta(e.target.value)}
             />
           </Field>
           <Button type="submit" disabled={pending || !numero.trim()}>
             <UserPlus className="h-4 w-4" aria-hidden />
-            Agregar
+            {t("Add")}
           </Button>
         </form>
       )}
@@ -288,7 +286,7 @@ function ContactosAutorizados({
           <div>
             <Button type="button" variant="outline" disabled={pending} onClick={() => void generarCodigo()}>
               <KeyRound className="h-4 w-4" aria-hidden />
-              Generar código de vínculo
+              {t("Generate link code")}
             </Button>
           </div>
           {codigo && (
@@ -297,11 +295,11 @@ function ContactosAutorizados({
                 <code className="font-mono text-lg tracking-widest text-headline" data-testid="acceso-codigo">
                   {codigo.valor}
                 </code>
-                <BotonCopiar texto={codigo.valor} etiqueta="Copiar código" />
+                <BotonCopiar texto={codigo.valor} etiqueta={t("Copy code")} />
                 <span className="text-xs text-text-soft">{vencimientoLegible(codigo.expira)}</span>
               </div>
               <p className="text-sm text-body">{instruccionDeCodigo(tipo)}</p>
-              <p className="text-xs text-text-soft">Se usa una sola vez. Si generas otro, este deja de servir.</p>
+              <p className="text-xs text-text-soft">{t("It's used only once. If you generate another, this one stops working.")}</p>
             </div>
           )}
         </div>
@@ -317,14 +315,13 @@ function RechazosRecientes({ rechazos }: { rechazos: RechazoReciente[] }) {
       className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4"
     >
       <h3 id="acceso-rechazos" className="text-sm font-medium text-headline">
-        Intentos rechazados recientes
+        {t("Recent rejected attempts")}
       </h3>
       <p className="text-sm text-body">
-        Quien no está en la lista no recibe respuesta. Si una persona dice que no le contestan, busca aquí su número:
-        quizá lo escribiste distinto. No se guarda lo que escribió.
+        {t("Anyone not on the list gets no reply. If a person says they aren't getting answers, look for their number here: you may have typed it differently. What they wrote isn't saved.")}
       </p>
       {rechazos.length === 0 ? (
-        <p className="text-sm text-text-soft">Sin intentos en los últimos 30 días.</p>
+        <p className="text-sm text-text-soft">{t("No attempts in the last 30 days.")}</p>
       ) : (
         <ul className="divide-y divide-border rounded-md border border-border">
           {rechazos.map((r) => (

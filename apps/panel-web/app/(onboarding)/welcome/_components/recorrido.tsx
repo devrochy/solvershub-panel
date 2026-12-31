@@ -32,6 +32,7 @@ import { ESTACIONES_DE_LA_BIENVENIDA, estacionesDelTipo, numeroDeEstacion } from
 
 import { PasoNegocio, totalDePreguntas } from "./paso-negocio";
 import { SeguirDespues } from "./seguir-despues";
+import { t as texto } from "@/lib/i18n";
 
 type Resultado<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
 
@@ -44,11 +45,11 @@ async function post<T>(url: string, cuerpo?: unknown): Promise<Resultado<T>> {
     });
     const json = (await res.json().catch(() => ({}))) as T & { error?: string };
     if (!res.ok) {
-      return { ok: false, status: res.status, error: typeof json.error === "string" ? json.error : "Algo salió mal. Inténtalo de nuevo." };
+      return { ok: false, status: res.status, error: typeof json.error === "string" ? json.error : texto("Something went wrong. Try again.") };
     }
     return { ok: true, data: json };
   } catch {
-    return { ok: false, status: 0, error: "No se pudo contactar el servidor." };
+    return { ok: false, status: 0, error: texto("Couldn't reach the server.") };
   }
 }
 
@@ -276,10 +277,10 @@ function Asistente({
         pasos={estaciones}
         actual="negocio"
         modo="en-orden"
-        etiquetaDePasos="Estaciones de la bienvenida"
-        pregunta="Arma a tu primer agente"
-        bajada={`${total === 2 ? "Dos" : "Tres"} preguntas.`}
-        queSigue={error ? "Completa lo que falta arriba para seguir." : `Sigue: ${proxima.titulo}.`}
+        etiquetaDePasos={texto("Welcome stops")}
+        pregunta={texto("Build your first agent")}
+        bajada={total === 2 ? texto("Two questions.") : texto("Three questions.")}
+        queSigue={error ? texto("Fill in what's missing above to continue.") : `Sigue: ${proxima.titulo}.`}
         estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
         celular={
           <CelularDeVistaPrevia
@@ -292,7 +293,7 @@ function Asistente({
         }
         principal={{
           // Con el agente ya creado no se crea otro: se guarda y se retoma donde iba.
-          texto: recorrido.agente_id ? "Guardar y seguir" : nombre ? `Crear a ${nombre} y seguir` : "Crear mi agente y seguir",
+          texto: recorrido.agente_id ? texto("Save and continue") : nombre ? texto("Create {nombre} and continue", { nombre }) : texto("Create my agent and continue"),
           onClick: () => void siguiente(),
           cargando: ocupado,
           deshabilitado: faltan > 0,

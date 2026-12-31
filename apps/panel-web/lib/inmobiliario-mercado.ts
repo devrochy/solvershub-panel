@@ -1,5 +1,6 @@
 import type { components } from "@/lib/api/schema";
 import { formatCop } from "@/lib/format";
+import { localeTag, localized, localizedList, t } from "@/lib/i18n";
 
 /** Tipos de Mercado e inventario (HU-INMO-41), derivados del OpenAPI. */
 type S = components["schemas"];
@@ -10,10 +11,10 @@ export type Estancados = S["InmoEstancadosOut"];
 export type Estancado = S["InmoEstancadoOut"];
 export type AdvertenciaFila = S["AdvertenciaFilaOut"];
 
-export const OPERACIONES_MERCADO = [
-  { value: "venta", label: "Venta" },
-  { value: "arriendo", label: "Arriendo" },
-] as const;
+export const OPERACIONES_MERCADO = localizedList(() => [
+  { value: "venta", label: t("Sale") },
+  { value: "arriendo", label: t("Rent") },
+] as const);
 export const MESES_OPCIONES = [3, 6, 12] as const;
 
 /** Precio por m² en pesos: «4.200.000». `null` → «—». */
@@ -22,29 +23,29 @@ export function m2(valor: number | null | undefined): string {
 }
 
 export function dias(valor: number | null | undefined): string {
-  return valor === null || valor === undefined ? "—" : `${Math.round(valor).toLocaleString("es-CO")} d`;
+  return valor === null || valor === undefined ? "—" : `${Math.round(valor).toLocaleString(localeTag())} d`;
 }
 
 /** «+3,5 %» / «−2 %» / «—» sin dos meses con dato. */
 export function variacion(pct: number | null | undefined): string {
   if (pct === null || pct === undefined) return "—";
   const signo = pct > 0 ? "+" : pct < 0 ? "−" : "";
-  return `${signo}${Math.abs(pct).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
+  return `${signo}${Math.abs(pct).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
 }
 
 /** «2026-10» → «oct 26». */
 export function mesCorto(mes: string): string {
   const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(mes);
   if (!m) return mes;
-  const nombre = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString("es-CO", { month: "short", timeZone: "UTC" });
+  const nombre = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString(localeTag(), { month: "short", timeZone: "UTC" });
   return `${nombre.replace(".", "")} ${m[1].slice(2)}`;
 }
 
-export const POSICION_CMA: Record<string, { label: string; tono: "danger" | "success" | "info" }> = {
-  por_encima: { label: "Por encima del rango", tono: "danger" },
-  dentro: { label: "Dentro del rango", tono: "success" },
-  por_debajo: { label: "Por debajo del rango", tono: "info" },
-};
+export const POSICION_CMA: Record<string, { label: string; tono: "danger" | "success" | "info" }> = localized(() => ({
+  por_encima: { label: t("Above the range"), tono: "danger" },
+  dentro: { label: t("Within the range"), tono: "success" },
+  por_debajo: { label: t("Below the range"), tono: "info" },
+}));
 
 /** Etiqueta de un grupo en el gráfico. */
 export function nombreDeGrupo(g: Pick<GrupoMercado, "zona" | "tipo">): string {

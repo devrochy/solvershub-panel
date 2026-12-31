@@ -4,6 +4,7 @@ import { UUID, invalido } from "@/app/api/agent-editor/respuesta";
 import { reenviarMultipart } from "@/lib/api/multipart";
 import { API_BASE, apiFetch } from "@/lib/api/server";
 import type { DetalleDeVersion } from "@/lib/tienda";
+import { t } from "@/lib/i18n";
 
 /** Ruta de los archivos firmados del backend (`GET /api/v1/files/{token}`, ADR-0085). */
 const RUTA_DE_ARCHIVO = /^\/api\/v1\/files\/[A-Za-z0-9._~-]+$/;
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
   const archivo = RUTA_DE_ARCHIVO.test(ruta) ? await fetch(`${API_BASE}${ruta}`, { cache: "no-store" }).catch(() => null) : null;
   const tipo = archivo?.headers.get("content-type") ?? "";
   if (!archivo?.ok || !archivo.body || !/^image\/(png|jpeg|webp)$/.test(tipo)) {
-    return NextResponse.json({ error: "No encontramos el logo." }, { status: 404 });
+    return NextResponse.json({ error: t("We couldn't find the logo.") }, { status: 404 });
   }
   return new NextResponse(archivo.body, {
     headers: { "Content-Type": tipo, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },

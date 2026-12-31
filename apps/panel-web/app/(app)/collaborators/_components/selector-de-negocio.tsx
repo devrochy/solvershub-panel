@@ -6,6 +6,7 @@ import { Check, ChevronDown, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 type Negocio = { slug: string; name: string };
 
@@ -19,7 +20,7 @@ export function SelectorDeNegocio({
   value,
   nombre,
   onChange,
-  placeholder = "Elige un negocio",
+  placeholder = t("Choose a business"),
 }: {
   label: string;
   id?: string;
@@ -82,19 +83,19 @@ export function SelectorDeNegocio({
             autoFocus
             value={consulta}
             onChange={(e) => setConsulta(e.target.value)}
-            placeholder="Buscar negocio…"
+            placeholder={t("Search business…")}
             className="h-9 pl-9"
-            aria-label={`Buscar en ${label}`}
+            aria-label={t("Search in {label}", { label })}
           />
         </div>
         <ul role="listbox" aria-label={label} className="max-h-64 overflow-y-auto p-1">
           {cargando && (
             <li className="flex items-center gap-2 px-3 py-4 text-sm text-text-soft">
-              Buscando…
+              {t("Searching…")}
             </li>
           )}
           {!cargando && opciones.length === 0 && (
-            <li className="px-3 py-4 text-center text-sm text-text-soft">Sin resultados.</li>
+            <li className="px-3 py-4 text-center text-sm text-text-soft">{t("No results.")}</li>
           )}
           {!cargando &&
             opciones.map((o) => {

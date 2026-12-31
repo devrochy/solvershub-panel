@@ -5,8 +5,11 @@ import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
 import type { PlatformMetaApp } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "App de Meta" };
+export function generateMetadata() {
+  return { title: t("Meta app") };
+}
 
 /**
  * "Plataforma → App de Meta" (solo master, HU-CONN-07, PLT-07): la app de la plataforma y la
@@ -17,12 +20,12 @@ export default async function AppDeMetaPage() {
   const res = await apiFetch<PlatformMetaApp>("/admin/platform/meta-app");
   // PLT-04: sin permiso no hay página de error; se vuelve al inicio.
   if (!res.ok && res.status === 403) redirect("/dashboard");
-  const header = <PageHeader title="App de Meta" helpSection="meta_app" />;
+  const header = <PageHeader title={t("Meta app")} helpSection="meta_app" />;
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar la revisión de la app de Meta" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the Meta app review")} detalle={res.error} />
       </div>
     );
   }
@@ -31,8 +34,8 @@ export default async function AppDeMetaPage() {
       {header}
       <ChecklistProduccion endpoint="/api/platform/meta-app" initial={res.data} plataforma />
       <details className="text-sm text-text-soft">
-        <summary className="cursor-pointer">Detalles</summary>
-        <p className="mt-1">App de la plataforma: {res.data.meta_app_id || "sin configurar"}</p>
+        <summary className="cursor-pointer">{t("Details||detalles")}</summary>
+        <p className="mt-1">{t("Platform app: {meta_app_id}", { meta_app_id: res.data.meta_app_id || t("not configured") })}</p>
       </details>
     </div>
   );

@@ -4,6 +4,7 @@ import { NAV_GROUPS, type NavGroupDef } from "@/components/shell/nav";
 import type { SearchItem, SearchSection } from "@/lib/api/types";
 import { gruposVisibles, hojaDe, rutasDelMenu, type Permisos } from "@/lib/shell/navegacion";
 import type { EstadoModulo } from "@/lib/shell/modulos";
+import { localizedList, t as i18nT } from "@/lib/i18n";
 
 /**
  * Índice de la paleta de comandos (HU-DS-05). Todo sale del menú (`nav.ts`) y de los
@@ -84,17 +85,17 @@ export function accionesDePaleta({
   if (puedeEditarAsistente) {
     acciones.push(
       asistentePausado
-        ? { id: "reactivar-asistente", label: "Reactivar asistente", palabras: ["bot", "responder", "activar"] }
-        : { id: "pausar-asistente", label: "Pausar asistente", palabras: ["bot", "detener", "apagar"] },
+        ? { id: "reactivar-asistente", label: i18nT("Resume assistant"), palabras: ["bot", "responder", "activar"] }
+        : { id: "pausar-asistente", label: i18nT("Pause assistant"), palabras: ["bot", "detener", "apagar"] },
     );
   }
   acciones.push(
-    { id: "cambiar-tema", label: "Cambiar entre tema claro y oscuro", palabras: ["modo", "oscuro", "claro"] },
-    { id: "plegar-menu", label: "Plegar o expandir el menú", palabras: ["barra lateral", "sidebar"] },
-    { id: "ayuda-atajos", label: "Ver atajos de teclado", palabras: ["ayuda", "teclas"] },
+    { id: "cambiar-tema", label: i18nT("Switch between light and dark theme"), palabras: ["modo", "oscuro", "claro"] },
+    { id: "plegar-menu", label: i18nT("Collapse or expand the menu"), palabras: [i18nT("sidebar"), "sidebar"] },
+    { id: "ayuda-atajos", label: i18nT("View keyboard shortcuts"), palabras: ["ayuda", "teclas"] },
     {
       id: "alternar-atajos",
-      label: atajosActivos ? "Apagar atajos de una tecla" : "Encender atajos de una tecla",
+      label: atajosActivos ? i18nT("Turn off single-key shortcuts") : i18nT("Turn on single-key shortcuts"),
       palabras: ["accesibilidad", "teclado"],
     },
   );
@@ -169,12 +170,12 @@ export function rutaDeResultado(item: ItemBusqueda): string | null {
  * Atajos de dos teclas `g` + letra (ADR-0003), con los nombres del menú v2 (HU-UX-02).
  * Cada uno lleva a la primera página que el usuario puede ver; si no ve ninguna, no hace nada.
  */
-export const ATAJOS_IR: { tecla: string; label: string; hrefs: string[] }[] = [
-  { tecla: "i", label: "Resumen", hrefs: ["/dashboard"] },
-  { tecla: "a", label: "Escalaciones", hrefs: ["/escalations"] },
-  { tecla: "c", label: "Conversaciones", hrefs: ["/conversations"] },
-  { tecla: "v", label: "Cobranza o Ventas", hrefs: ["/collections", "/commerce"] },
-];
+export const ATAJOS_IR: { tecla: string; label: string; hrefs: string[] }[] = localizedList(() => [
+  { tecla: "i", label: i18nT("Overview"), hrefs: ["/dashboard"] },
+  { tecla: "a", label: i18nT("Escalations"), hrefs: ["/escalations"] },
+  { tecla: "c", label: i18nT("Conversations"), hrefs: ["/conversations"] },
+  { tecla: "v", label: i18nT("Collections or Sales"), hrefs: ["/collections", "/commerce"] },
+]);
 
 export function destinoDeAtajo(tecla: string, secciones: EntradaSeccion[]): string | null {
   const atajo = ATAJOS_IR.find((a) => a.tecla === tecla.toLowerCase());

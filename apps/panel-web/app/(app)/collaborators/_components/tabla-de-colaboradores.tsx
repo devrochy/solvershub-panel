@@ -29,6 +29,7 @@ import {
   resumenDePermisos,
   rolDeCuenta,
 } from "@/lib/colaboradores";
+import { t } from "@/lib/i18n";
 
 export type FichaAbierta = { id: string; pestana: PestanaDeFicha; contrasena: boolean };
 
@@ -41,8 +42,8 @@ export function hrefDeFicha(id: string, pestana: PestanaDeFicha = "acceso", cont
 }
 
 function EstadoDeCuenta({ activa, eliminada }: { activa: boolean; eliminada: boolean }) {
-  if (eliminada) return <Badge variant="neutral">Eliminada</Badge>;
-  return <Badge variant={activa ? "success" : "neutral"}>{activa ? "Activa" : "Desactivada"}</Badge>;
+  if (eliminada) return <Badge variant="neutral">{t("Deleted")}</Badge>;
+  return <Badge variant={activa ? "success" : "neutral"}>{activa ? t("Active") : t("Disabled")}</Badge>;
 }
 
 /** Acciones de la fila con nombre (EQU-08): la ficha, los permisos, la contraseña y el acceso. */
@@ -62,35 +63,35 @@ function AccionesDePersona({
 
   if (persona.deleted) {
     return (
-      <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
+      <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
         <DropdownMenuLinkItem href={hrefDeFicha(persona.id)} scroll={false}>
-          Ver la ficha
+          {t("View profile")}
         </DropdownMenuLinkItem>
         {puedeReactivar(persona) && (
-          <DropdownMenuItem onSelect={() => void reactivar()}>Reactivar cuenta</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void reactivar()}>{t("Reactivate account")}</DropdownMenuItem>
         )}
       </MenuDeFila>
     );
   }
 
   return (
-    <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
-      <DropdownMenuLinkItem href={hrefDeFicha(persona.id)} scroll={false}>Ver el acceso y los negocios</DropdownMenuLinkItem>
+    <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
+      <DropdownMenuLinkItem href={hrefDeFicha(persona.id)} scroll={false}>{t("View access and businesses")}</DropdownMenuLinkItem>
       {tienePermisosEditables(persona, esMaster, secciones) && (
-        <DropdownMenuLinkItem href={hrefDeFicha(persona.id, "permisos")} scroll={false}>Ver los permisos</DropdownMenuLinkItem>
+        <DropdownMenuLinkItem href={hrefDeFicha(persona.id, "permisos")} scroll={false}>{t("View permissions")}</DropdownMenuLinkItem>
       )}
-      <DropdownMenuLinkItem href={hrefDeFicha(persona.id, "acceso", true)} scroll={false}>Restablecer la contraseña</DropdownMenuLinkItem>
+      <DropdownMenuLinkItem href={hrefDeFicha(persona.id, "acceso", true)} scroll={false}>{t("Reset password")}</DropdownMenuLinkItem>
       {!persona.is_self &&
         (persona.active ? (
           <DropdownMenuItem tone="danger" onSelect={() => void alternar(false)}>
-            Desactivar el acceso
+            {t("Deactivate access")}
           </DropdownMenuItem>
         ) : (
-          <DropdownMenuItem onSelect={() => void alternar(true)}>Activar el acceso</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void alternar(true)}>{t("Enable access")}</DropdownMenuItem>
         ))}
       {puedeEliminar(persona) && (
         <DropdownMenuItem tone="danger" onSelect={() => void eliminar()}>
-          Eliminar del equipo
+          {t("Remove from team")}
         </DropdownMenuItem>
       )}
     </MenuDeFila>
@@ -173,58 +174,58 @@ export function TablaDeColaboradores({
   const columns: Column<CollaboratorItem>[] = [
     {
       key: "persona",
-      header: "Persona",
+      header: t("Person"),
       cell: (c) => (
         <div className="flex items-center gap-3">
           <Avatar name={nombreDe(c)} src={c.avatar_url ? `/api/avatar/${c.id}` : null} size="md" />
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-headline">
               {nombreDe(c)}
-              {c.is_self && <span className="font-normal text-text-soft"> (tú)</span>}
+              {c.is_self && <span className="font-normal text-text-soft"> {`(${t("you)")}`}</span>}
             </span>
             {c.nombre && <span className="truncate text-xs text-text-soft">{c.email}</span>}
           </div>
         </div>
       ),
     },
-    { key: "rol", header: "Rol", cell: (c) => rolDeCuenta(c) },
-    { key: "estado", header: "Estado", cell: (c) => <EstadoDeCuenta activa={c.active} eliminada={c.deleted === true} /> },
+    { key: "rol", header: t("Role"), cell: (c) => rolDeCuenta(c) },
+    { key: "estado", header: t("Status"), cell: (c) => <EstadoDeCuenta activa={c.active} eliminada={c.deleted === true} /> },
     {
       key: "permisos",
-      header: "Permisos",
+      header: t("Permissions"),
       cell: (c) => {
         if (c.deleted) return <span className="text-text-soft">—</span>;
         const resumen = resumenDePermisos(c);
-        return <span className={resumen === "Según su rol" ? "text-text-soft" : "text-body"}>{resumen}</span>;
+        return <span className={resumen === t("Based on their role") ? "text-text-soft" : "text-body"}>{resumen}</span>;
       },
     },
     ...(hayPerfiles
-      ? [{ key: "cobranza", header: "En Cobranza", cell: (c: CollaboratorItem) => resumenDePerfiles(c) } satisfies Column<CollaboratorItem>]
+      ? [{ key: "cobranza", header: t("In Collections"), cell: (c: CollaboratorItem) => resumenDePerfiles(c) } satisfies Column<CollaboratorItem>]
       : []),
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       className: "relative z-10 w-12",
       cell: (c) => acciones(c),
     },
   ];
 
-  const etiqueta = verEliminadas ? "Cuentas eliminadas" : "Personas del equipo";
+  const etiqueta = verEliminadas ? t("Deleted accounts") : t("Team members");
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-end gap-4">
         <Checkbox
           id="ver-eliminadas"
-          label="Ver eliminadas"
+          label={t("View deleted")}
           checked={verEliminadas}
           onCheckedChange={(v) => alternarEliminadas(v)}
         />
         {esMaster && (
           <Checkbox
             id="ver-todas"
-            label="Todas las cuentas"
+            label={t("All accounts")}
             checked={todas}
             disabled={cargandoTodas || verEliminadas}
             onCheckedChange={(v) => void alternarTodas(v)}
@@ -239,27 +240,27 @@ export function TablaDeColaboradores({
         loading={cargandoTodas}
         getRowKey={(c) => c.id}
         getRowHref={(c) => hrefDeFicha(c.id)}
-        getRowLabel={(c) => `Abrir la ficha de ${nombreDe(c)}`}
+        getRowLabel={(c) => t("Open {nombreDe}'s profile", { nombreDe: nombreDe(c) })}
         scrollAlAbrir={false}
         density="comfortable"
-        emptyTitle={verEliminadas ? "No hay cuentas eliminadas" : "Por ahora no hay nadie más"}
+        emptyTitle={verEliminadas ? t("No deleted accounts") : t("No one else yet")}
         emptyDescription={
           verEliminadas
-            ? "Las cuentas que elimines aparecerán aquí para poder reactivarlas con su historial."
-            : "Invita a quien te ayuda con el negocio. Tú eliges qué puede ver y qué puede cambiar."
+            ? t("Accounts you delete will appear here so you can reactivate them with their history.")
+            : t("Invite whoever helps you with the business. You choose what they can see and what they can change.")
         }
         filaCelular={(c) => ({
           inicio: <Avatar name={nombreDe(c)} src={c.avatar_url ? `/api/avatar/${c.id}` : null} size="md" />,
-          titulo: `${nombreDe(c)}${c.is_self ? " (tú)" : ""}`,
-          detalle: `${rolDeCuenta(c)} · ${c.deleted ? "Eliminada" : c.active ? "Activa" : "Desactivada"}`,
+          titulo: c.is_self ? t("{nombreDe} (you)", { nombreDe: nombreDe(c) }) : nombreDe(c),
+          detalle: c.deleted ? t("{rolDeCuenta} · Deleted", { rolDeCuenta: rolDeCuenta(c) }) : c.active ? t("{rolDeCuenta} · Active", { rolDeCuenta: rolDeCuenta(c) }) : t("{rolDeCuenta} · Deactivated", { rolDeCuenta: rolDeCuenta(c) }),
           href: hrefDeFicha(c.id),
           accion: acciones(c),
         })}
       />
       <p className="text-xs text-text-soft">
         {verEliminadas
-          ? "Estas cuentas no pueden entrar. Reactívalas para devolverles el acceso con su historial."
-          : "Toca una persona para ver y cambiar su acceso, sus permisos y sus negocios."}
+          ? t("These accounts can't sign in. Reactivate them to restore their access and history.")
+          : t("Tap a person to view and change their access, permissions and businesses.")}
       </p>
 
       {personaAbierta && abierta && (

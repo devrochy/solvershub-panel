@@ -18,6 +18,7 @@ import { diaLargo } from "@/lib/calendario/formulario";
 import { formatMoney } from "@/lib/format";
 import { promoEnPalabras, type NombresDeVentas } from "@/lib/ventas";
 import { cn } from "@/lib/utils";
+import { localizedList, t as texto, tr } from "@/lib/i18n";
 
 export type Option = { id: string; name: string };
 
@@ -35,19 +36,19 @@ export type Promotion = {
   eligible_segments: string[] | null;
 };
 
-const TIPOS = [
-  { value: "temporada", label: "Descuento", description: "Un porcentaje en lo que elijas, por unos días o siempre." },
-  { value: "volumen", label: "Lleva más, paga menos", description: "Más descuento mientras más unidades lleve." },
-  { value: "campaña", label: "Bienvenida o campaña", description: "Un descuento que cada cliente puede usar una vez." },
-];
+const TIPOS = localizedList(() => [
+  { value: "temporada", label: texto("Discount"), description: texto("A percentage off whatever you choose, for a few days or always.") },
+  { value: "volumen", label: texto("Buy more, pay less"), description: texto("A bigger discount the more units they buy.") },
+  { value: "campaña", label: texto("Welcome or campaign"), description: texto("A discount each customer can use once.") },
+]);
 
-const SEGMENTOS = [
-  { value: "nuevo", label: "Nuevos" },
-  { value: "ocasional", label: "Ocasionales" },
-  { value: "frecuente", label: "Frecuentes" },
-  { value: "fiel", label: "Fieles" },
-  { value: "inactivo", label: "Inactivos" },
-];
+const SEGMENTOS = localizedList(() => [
+  { value: "nuevo", label: texto("New||nuevos") },
+  { value: "ocasional", label: texto("Occasional") },
+  { value: "frecuente", label: texto("Frequent") },
+  { value: "fiel", label: texto("Loyal") },
+  { value: "inactivo", label: texto("Inactive||inactivos") },
+]);
 
 type Escalon = { min: number; premio: "descuento" | "regalo"; pct: number; sku: string };
 
@@ -63,9 +64,9 @@ function atajosDeFechas(): { label: string; desde: string; hasta: string }[] {
   const domingo = new Date(viernes.getFullYear(), viernes.getMonth(), viernes.getDate() + 2);
   const en30 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 30);
   return [
-    { label: "Este fin de semana", desde: isoDia(viernes), hasta: isoDia(domingo) },
-    { label: "Lo que queda del mes", desde: isoDia(hoy), hasta: isoDia(finDeMes) },
-    { label: "Los próximos 30 días", desde: isoDia(hoy), hasta: isoDia(en30) },
+    { label: texto("This weekend"), desde: isoDia(viernes), hasta: isoDia(domingo) },
+    { label: texto("The rest of the month"), desde: isoDia(hoy), hasta: isoDia(finDeMes) },
+    { label: texto("The next 30 days"), desde: isoDia(hoy), hasta: isoDia(en30) },
   ];
 }
 
@@ -155,17 +156,17 @@ export function EditorDePromocion({
   };
 
   function error(): string | null {
-    if (!nombre.trim()) return "Escribe un nombre para la promoción.";
-    if (tipo !== "volumen" && (pct < 1 || pct > 100)) return "El descuento va de 1 a 100 %.";
+    if (!nombre.trim()) return texto("Write a name for the promotion.");
+    if (tipo !== "volumen" && (pct < 1 || pct > 100)) return texto("The discount goes from 1 to 100%.");
     if (tipo === "volumen") {
-      if (escalones.length === 0) return "Agrega al menos un escalón.";
-      if (escalones.some((e) => e.premio === "regalo" && !e.sku.trim())) return "Escribe el código del producto de regalo.";
-      if (new Set(escalones.map((e) => e.min)).size !== escalones.length) return "Dos escalones empiezan en la misma cantidad.";
+      if (escalones.length === 0) return texto("Add at least one tier.");
+      if (escalones.some((e) => e.premio === "regalo" && !e.sku.trim())) return texto("Write the gift product's code.");
+      if (new Set(escalones.map((e) => e.min)).size !== escalones.length) return texto("Two tiers start at the same quantity.");
     }
-    if (conFechas && !desde && !hasta) return "Elige al menos una fecha, o marca «Siempre».";
-    if (conFechas && desde && hasta && hasta < desde) return "La fecha de fin es antes de la de inicio.";
-    if (alcance === "categoria" && !categoria) return "Elige la categoría.";
-    if (alcance === "producto" && !producto) return "Elige el producto.";
+    if (conFechas && !desde && !hasta) return texto("Choose at least one date, or check “Always”.");
+    if (conFechas && desde && hasta && hasta < desde) return texto("The end date is before the start date.");
+    if (alcance === "categoria" && !categoria) return texto("Choose the category.");
+    if (alcance === "producto" && !producto) return texto("Choose the product.");
     return null;
   }
 
@@ -188,7 +189,7 @@ export function EditorDePromocion({
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setEstado({ error: json.error ?? "No se pudo guardar la promoción." });
+      setEstado({ error: json.error ?? texto("Couldn't save the promotion.") });
       return;
     }
     setEstado({});
@@ -197,20 +198,20 @@ export function EditorDePromocion({
   }
 
   const frase = promoEnPalabras(borrador, nombres);
-  const ejemplo = tipo !== "volumen" && pct > 0 && pct <= 100 ? `Un producto de ${formatMoney(100_000)} queda en ${formatMoney(100_000 * (1 - pct / 100))}.` : "";
+  const ejemplo = tipo !== "volumen" && pct > 0 && pct <= 100 ? texto("A {money} product comes to {money2}.", { money: formatMoney(100_000), money2: formatMoney(100_000 * (1 - pct / 100)) }) : "";
 
   return (
     <Sheet open onOpenChange={(abierto) => !abierto && cerrar()}>
       <SheetContent
-        title={promocion ? String(reglas.label ?? "Promoción") : "Nueva promoción"}
-        description="El asistente la ofrece cuando aplica. Si varias aplican, usa la de mayor beneficio."
+        title={promocion ? String(reglas.label ?? texto("Promotion")) : texto("New promotion")}
+        description={texto("The assistant offers it when it applies. If several apply, it uses the one with the biggest benefit.")}
         footer={
           <>
             <Button type="button" variant="outline" onClick={cerrar}>
-              Cancelar
+              {texto("Cancel")}
             </Button>
             <Button type="submit" form="editor-promocion" variant="accent" loading={estado.guardando}>
-              {promocion ? "Guardar promoción" : "Crear promoción"}
+              {promocion ? texto("Save promotion") : texto("Create promotion")}
             </Button>
           </>
         }
@@ -218,43 +219,43 @@ export function EditorDePromocion({
       >
         <form id="editor-promocion" onSubmit={guardar} className="flex flex-col gap-6">
           <section className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium text-headline">¿Qué quieres ofrecer?</h3>
-            <RadioGroup label="Tipo de promoción" name="pr-tipo" options={TIPOS} value={tipo} onValueChange={setTipo} />
+            <h3 className="text-sm font-medium text-headline">{texto("What do you want to offer?")}</h3>
+            <RadioGroup label={texto("Promotion type")} name="pr-tipo" options={TIPOS} value={tipo} onValueChange={setTipo} />
           </section>
 
-          <Field label="Nombre" htmlFor="pr-nombre" required help="Así la verás en el panel; el asistente puede mencionarla.">
-            <Input id="pr-nombre" value={nombre} maxLength={120} onChange={(e) => setNombre(e.target.value)} placeholder="Día sin IVA" />
+          <Field label={texto("Name")} htmlFor="pr-nombre" required help={texto("This is how you'll see it in the panel; the assistant can mention it.")}>
+            <Input id="pr-nombre" value={nombre} maxLength={120} onChange={(e) => setNombre(e.target.value)} placeholder={texto("Tax-free day")} />
           </Field>
 
           {tipo === "volumen" ? (
             <section className="flex flex-col gap-3" aria-labelledby="pr-escalones">
               <h3 id="pr-escalones" className="text-sm font-medium text-headline">
-                Según cuántas unidades lleve
+                {texto("Based on how many units they buy")}
               </h3>
               {escalones.map((e, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2 text-sm text-body">
-                  <span>Desde</span>
+                  <span>{texto("From")}</span>
                   <InputNumero
-                    aria-label={`Escalón ${i + 1}: desde cuántas unidades`}
+                    aria-label={texto("Tier {i}: from how many units", { i: i + 1 })}
                     className="w-20"
                     min={1}
                     value={e.min}
                     onValueChange={(min) => setEscalones((xs) => xs.map((x, j) => (j === i ? { ...x, min } : x)))}
                   />
-                  <span>unidades:</span>
+                  <span>{texto("units:")}</span>
                   <Select
-                    aria-label={`Escalón ${i + 1}: qué recibe`}
+                    aria-label={texto("Tier {i}: what they get", { i: i + 1 })}
                     className="w-36"
                     value={e.premio}
                     onChange={(ev) => setEscalones((xs) => xs.map((x, j) => (j === i ? { ...x, premio: ev.target.value as Escalon["premio"] } : x)))}
                   >
-                    <option value="descuento">un descuento</option>
-                    <option value="regalo">un regalo</option>
+                    <option value="descuento">{texto("a discount")}</option>
+                    <option value="regalo">{texto("a gift")}</option>
                   </Select>
                   {e.premio === "descuento" ? (
                     <>
                       <InputNumero
-                        aria-label={`Escalón ${i + 1}: porcentaje de descuento`}
+                        aria-label={texto("Tier {i}: discount percentage", { i: i + 1 })}
                         className="w-20"
                         min={1}
                         max={100}
@@ -265,9 +266,9 @@ export function EditorDePromocion({
                     </>
                   ) : (
                     <Input
-                      aria-label={`Escalón ${i + 1}: código del producto de regalo`}
+                      aria-label={texto("Tier {i}: gift product code", { i: i + 1 })}
                       className="w-40"
-                      placeholder="Código (SKU)"
+                      placeholder={texto("Code (SKU)")}
                       value={e.sku}
                       onChange={(ev) => setEscalones((xs) => xs.map((x, j) => (j === i ? { ...x, sku: ev.target.value } : x)))}
                     />
@@ -277,7 +278,7 @@ export function EditorDePromocion({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`Quitar el escalón ${i + 1}`}
+                      aria-label={texto("Remove tier {i}", { i: i + 1 })}
                       onClick={() => setEscalones((xs) => xs.filter((_, j) => j !== i))}
                     >
                       <X className="h-4 w-4" aria-hidden />
@@ -292,12 +293,12 @@ export function EditorDePromocion({
                 className="self-start"
                 onClick={() => setEscalones((xs) => [...xs, { min: (xs.at(-1)?.min ?? 2) + 3, premio: "descuento", pct: (xs.at(-1)?.pct ?? 10) + 5, sku: "" }])}
               >
-                <Plus className="h-4 w-4" aria-hidden /> Otro escalón
+                <Plus className="h-4 w-4" aria-hidden /> {texto("Another tier")}
               </Button>
             </section>
           ) : (
             <div className="flex flex-col gap-3">
-              <Field label="Descuento" htmlFor="pr-pct" help={ejemplo || undefined}>
+              <Field label={texto("Discount")} htmlFor="pr-pct" help={ejemplo || undefined}>
                 <div className="flex items-center gap-2">
                   <InputNumero id="pr-pct" className="w-24" min={1} max={100} value={pct} onValueChange={setPct} />
                   <span className="text-sm text-body">%</span>
@@ -305,8 +306,8 @@ export function EditorDePromocion({
               </Field>
               {tipo === "campaña" && (
                 <label className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-body">Solo una vez por cliente</span>
-                  <Switch checked={unaVez} onCheckedChange={setUnaVez} aria-label="Solo una vez por cliente" />
+                  <span className="text-body">{texto("Only once per customer")}</span>
+                  <Switch checked={unaVez} onCheckedChange={setUnaVez} aria-label={texto("Only once per customer")} />
                 </label>
               )}
             </div>
@@ -314,15 +315,15 @@ export function EditorDePromocion({
 
           <section className="flex flex-col gap-3" aria-labelledby="pr-cuando">
             <h3 id="pr-cuando" className="text-sm font-medium text-headline">
-              ¿Cuándo?
+              {texto("When?")}
             </h3>
             <SegmentedControl
-              label="Cuándo aplica"
+              label={texto("When it applies")}
               value={conFechas ? "fechas" : "siempre"}
               onChange={(v) => setConFechas(v === "fechas")}
               options={[
-                { value: "siempre", label: "Siempre" },
-                { value: "fechas", label: "Entre dos fechas" },
+                { value: "siempre", label: texto("Always") },
+                { value: "fechas", label: texto("Between two dates") },
               ]}
               className="self-start"
             />
@@ -345,10 +346,10 @@ export function EditorDePromocion({
                   ))}
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Desde" htmlFor="pr-desde" help={desde ? `Desde el ${diaLargo(desde)}` : "Sin fecha, empieza ya."}>
+                  <Field label={texto("From")} htmlFor="pr-desde" help={desde ? texto("From {diaLargo}", { diaLargo: diaLargo(desde) }) : texto("With no date, it starts now.")}>
                     <Input id="pr-desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
                   </Field>
-                  <Field label="Hasta" htmlFor="pr-hasta" help={hasta ? `Hasta el ${diaLargo(hasta)}, a medianoche` : "Sin fecha, no termina."}>
+                  <Field label={texto("To")} htmlFor="pr-hasta" help={hasta ? texto("Until {diaLargo}, at midnight", { diaLargo: diaLargo(hasta) }) : texto("With no date, it never ends.")}>
                     <Input id="pr-hasta" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
                   </Field>
                 </div>
@@ -358,23 +359,23 @@ export function EditorDePromocion({
 
           <section className="flex flex-col gap-3" aria-labelledby="pr-que">
             <h3 id="pr-que" className="text-sm font-medium text-headline">
-              ¿En qué productos?
+              {texto("On which products?")}
             </h3>
             <SegmentedControl
-              label="En qué productos"
+              label={texto("On which products")}
               value={alcance}
               onChange={(v) => setAlcance(v as typeof alcance)}
               options={[
-                { value: "todo", label: "Toda la tienda" },
-                { value: "categoria", label: "Una categoría" },
-                { value: "producto", label: "Un producto" },
+                { value: "todo", label: texto("The whole store") },
+                { value: "categoria", label: texto("A category") },
+                { value: "producto", label: texto("A product") },
               ]}
               className="max-sm:w-full"
             />
             {alcance === "categoria" && (
               <>
-                <Select aria-label="Categoría" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-                  <option value="">Elige una categoría</option>
+                <Select aria-label={texto("Category")} value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+                  <option value="">{texto("Choose a category")}</option>
                   {categorias.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -382,14 +383,14 @@ export function EditorDePromocion({
                   ))}
                 </Select>
                 <label className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-body">También en sus subcategorías</span>
-                  <Switch checked={subcategorias} onCheckedChange={setSubcategorias} aria-label="También en sus subcategorías" />
+                  <span className="text-body">{texto("Also in its subcategories")}</span>
+                  <Switch checked={subcategorias} onCheckedChange={setSubcategorias} aria-label={texto("Also in its subcategories")} />
                 </label>
               </>
             )}
             {alcance === "producto" && (
-              <Select aria-label="Producto" value={producto} onChange={(e) => setProducto(e.target.value)}>
-                <option value="">Elige un producto</option>
+              <Select aria-label={texto("Product")} value={producto} onChange={(e) => setProducto(e.target.value)}>
+                <option value="">{texto("Choose a product")}</option>
                 {productos.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -398,9 +399,9 @@ export function EditorDePromocion({
               </Select>
             )}
             {aliados && aliados.length > 0 && (
-              <Field label="Solo productos de un aliado" htmlFor="pr-aliado" help="Aplica solo si todo el carrito es de ese aliado.">
+              <Field label={texto("Only a partner's products")} htmlFor="pr-aliado" help={texto("Applies only if the whole cart is from that partner.")}>
                 <Select id="pr-aliado" value={aliado} onChange={(e) => setAliado(e.target.value)}>
-                  <option value="">De cualquiera</option>
+                  <option value="">{texto("From anyone")}</option>
                   {aliados.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
@@ -413,9 +414,9 @@ export function EditorDePromocion({
 
           <section className="flex flex-col gap-3" aria-labelledby="pr-quien">
             <h3 id="pr-quien" className="text-sm font-medium text-headline">
-              ¿Para quién?
+              {texto("For whom?")}
             </h3>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Clientes que la reciben">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={texto("Customers who get it")}>
               {SEGMENTOS.map((s) => {
                 const elegido = segmentos.includes(s.value);
                 return (
@@ -434,19 +435,18 @@ export function EditorDePromocion({
             </div>
             <p className={cn("text-xs", segmentos.length ? "rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg" : "text-text-soft")}>
               {segmentos.length
-                ? "Solo para esas clasificaciones; también le llega a quien entre en ellas después."
-                : "Sin elegir, es para todos los clientes."}
+                ? texto("Only for those classifications; it also reaches whoever joins them later.")
+                : texto("With none selected, it's for all customers.")}
             </p>
           </section>
 
           <label className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-body">Encendida</span>
-            <Switch checked={activa} onCheckedChange={setActiva} aria-label="Promoción encendida" />
+            <span className="text-body">{texto("On")}</span>
+            <Switch checked={activa} onCheckedChange={setActiva} aria-label={texto("Promotion on")} />
           </label>
 
           <p className="rounded-md bg-surface-raised px-3 py-2.5 text-sm text-body">
-            El asistente ofrecerá: <span className="font-medium text-headline">{frase}</span>
-            {!activa && " (cuando la enciendas)"}.
+            {!activa ? tr("The assistant will offer: <0>{frase}</0> (once you turn it on).", { frase }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>]) : tr("The assistant will offer: <0>{frase}</0>.", { frase }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}
           </p>
 
           <FormFeedback error={estado.error} />
@@ -476,7 +476,7 @@ export function InterruptorDePromocion({ id, nombre, activa }: { id: string; nom
       checked={valor}
       onCheckedChange={(v) => void alternar(v)}
       disabled={cargando}
-      aria-label={valor ? `Apagar ${nombre}` : `Encender ${nombre}`}
+      aria-label={valor ? texto("Turn off {nombre}", { nombre }) : texto("Turn on {nombre}", { nombre })}
     />
   );
 }

@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { TENANT_COOKIE, apiFetch } from "@/lib/api/server";
 import type { AvisosPorCanalBandera } from "@/lib/api/types";
 import { UUID, cuerpoValido } from "@/lib/avisos-por-canal-bandera";
+import { t } from "@/lib/i18n";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -20,7 +21,7 @@ function error(res: { status: number; error: string; code?: string }) {
 /** BFF: bandera de los avisos por canal de un negocio (solo master, ADR-0178 D2). */
 export async function GET(_request: Request, { params }: Ctx) {
   const { id } = await params;
-  if (!UUID.test(id)) return NextResponse.json({ error: "Negocio inválido." }, { status: 400 });
+  if (!UUID.test(id)) return NextResponse.json({ error: t("Invalid business.") }, { status: 400 });
   const res = await apiFetch<AvisosPorCanalBandera>(
     `/admin/platform/tenants/${id}/avisos-por-canal`,
     await sinTenantSiEsElMismo(id),
@@ -31,9 +32,9 @@ export async function GET(_request: Request, { params }: Ctx) {
 /** Enciende o apaga (idempotente, auditado por la API). Solo `{habilitada}` llega a la API. */
 export async function PUT(request: Request, { params }: Ctx) {
   const { id } = await params;
-  if (!UUID.test(id)) return NextResponse.json({ error: "Negocio inválido." }, { status: 400 });
+  if (!UUID.test(id)) return NextResponse.json({ error: t("Invalid business.") }, { status: 400 });
   const cuerpo = cuerpoValido(await request.json().catch(() => null));
-  if (!cuerpo) return NextResponse.json({ error: "Estado inválido." }, { status: 400 });
+  if (!cuerpo) return NextResponse.json({ error: t("Invalid status.") }, { status: 400 });
   const res = await apiFetch<AvisosPorCanalBandera>(`/admin/platform/tenants/${id}/avisos-por-canal`, {
     method: "PUT",
     body: cuerpo,

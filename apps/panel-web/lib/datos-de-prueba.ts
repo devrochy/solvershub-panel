@@ -1,3 +1,5 @@
+import { joinList, localized, localizedList, t } from "@/lib/i18n";
+
 /**
  * Datos de prueba por agente (HU-QA-10, ADR-0146): textos del resumen de un lote y llamadas del
  * navegador al BFF `/api/agentes/{id}/datos-de-prueba`. Solo existe en test: fuera de test la API
@@ -6,51 +8,51 @@
 
 /** Tipos que se cuentan en el resumen, en orden, con su singular y plural. Los demás (variantes,
  * cuotas, pagos, bloqueos) son detalle de estos y no se nombran. */
-const TIPOS: [string, string, string][] = [
+const TIPOS: [string, string, string][] = localizedList(() => [
   ["producto", "producto", "productos"],
-  ["categoria", "categoría", "categorías"],
-  ["tipo", "tipo de cita", "tipos de cita"],
+  ["categoria", t("category"), t("categories")],
+  ["tipo", t("appointment type"), t("appointment types")],
   ["cita", "cita", "citas"],
   ["cartera", "cartera", "carteras"],
   ["cliente", "cliente", "clientes"],
-  ["prestamo", "préstamo", "préstamos"],
-  ["suscripcion", "suscripción", "suscripciones"],
+  ["prestamo", t("loan"), t("loans")],
+  ["suscripcion", t("subscription"), t("subscriptions||suscripciones")],
   ["cargo", "cargo", "cargos"],
   ["plan", "plan", "planes"],
   ["inmueble", "inmueble", "inmuebles"],
-];
+]);
 
 export type ModuloDatosDePrueba = "ventas" | "agenda" | "cobranza" | "suscripciones";
 
 export const MODULOS_DE_PRUEBA: Record<
   ModuloDatosDePrueba,
   { titulo: string; descripcion: string; aviso: string }
-> = {
+> = localized(() => ({
   ventas: {
-    titulo: "Ventas",
-    descripcion: "Productos, precios y categorías para probar el catálogo.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Sales"),
+    descripcion: t("Products, prices and categories to test the catalog."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
   agenda: {
-    titulo: "Agenda",
-    descripcion: "Tipos de cita y citas próximas para probar la agenda.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Scheduling"),
+    descripcion: t("Appointment types and upcoming appointments to test the calendar."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
   cobranza: {
-    titulo: "Cobranza",
-    descripcion: "Una cartera con clientes al día, en mora y sin préstamo.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Collections"),
+    descripcion: t("A portfolio with customers who are up to date, past due and without a loan."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
   suscripciones: {
-    titulo: "Suscripciones",
-    descripcion: "Planes, clientes suscritos y cobros de ejemplo.",
-    aviso: "Se generan según la descripción de tu negocio. Lo que creaste a mano no cambia.",
+    titulo: t("Subscriptions"),
+    descripcion: t("Sample plans, subscribed customers and charges."),
+    aviso: t("They're generated from your business description. What you created by hand doesn't change."),
   },
-};
+}));
 
 function lista(partes: string[]): string {
   if (partes.length <= 1) return partes.join("");
-  return `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
+  return joinList(partes);
 }
 
 /** «12 productos y 3 categorías», o «sin registros nuevos». */
@@ -59,7 +61,7 @@ export function conteoLegible(conteos: Record<string, number>): string {
     const n = conteos[k] ?? 0;
     return `${n} ${n === 1 ? uno : varios}`;
   });
-  return partes.length ? lista(partes) : "sin registros nuevos";
+  return partes.length ? lista(partes) : t("no new records");
 }
 
 /** Aviso al terminar una generación. */
@@ -69,12 +71,12 @@ export function resumenDelLote(lote: {
   motivo_plantilla?: "proveedor" | "formato" | null;
 }): string {
   const que = conteoLegible(lote.conteos);
-  if (lote.origen === "llm") return `Listo: ${que}, generados con IA según tu negocio.`;
+  if (lote.origen === "llm") return t("Done: {que}, generated with AI for your business.", { que });
   const porque =
     lote.motivo_plantilla === "formato"
-      ? "la IA no devolvió datos válidos"
-      : "la IA no respondió";
-  return `Listo: ${que}, con la plantilla de ejemplo porque ${porque}.`;
+      ? t("the AI didn't return valid data")
+      : t("the AI didn't respond");
+  return t("Done: {que}, using the sample template because {porque}.", { que, porque });
 }
 
 export const IR_A_IDENTIDAD = "/settings?tab=identidad";
@@ -92,13 +94,13 @@ export async function llamarDatosDePruebaDeModulo<T>(
       return {
         ok: false,
         status: res.status,
-        error: json && typeof json.error === "string" ? json.error : "No se pudo completar la acción.",
+        error: json && typeof json.error === "string" ? json.error : t("Couldn't complete the action."),
         ...(json && typeof json.code === "string" ? { code: json.code } : {}),
       };
     }
     return { ok: true, data: json as T };
   } catch {
-    return { ok: false, error: "Sin conexión con el servidor.", status: 0 };
+    return { ok: false, error: t("No connection to the server."), status: 0 };
   }
 }
 
@@ -113,12 +115,12 @@ export async function llamarDatosDePrueba<T>(
       return {
         ok: false,
         status: res.status,
-        error: json && typeof json.error === "string" ? json.error : "No se pudo completar la acción.",
+        error: json && typeof json.error === "string" ? json.error : t("Couldn't complete the action."),
         ...(json && typeof json.code === "string" ? { code: json.code } : {}),
       };
     }
     return { ok: true, data: json as T };
   } catch {
-    return { ok: false, error: "Sin conexión con el servidor.", status: 0 };
+    return { ok: false, error: t("No connection to the server."), status: 0 };
   }
 }

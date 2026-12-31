@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE, apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** Cabeceras de reenvío con la sesión del panel. */
 async function cabeceras(): Promise<Record<string, string> | null> {
@@ -15,12 +16,12 @@ async function cabeceras(): Promise<Record<string, string> | null> {
 /** GET: sirve la foto del usuario desde el backend (mismo origen, sin CSP). */
 export async function GET() {
   const headers = await cabeceras();
-  if (!headers) return NextResponse.json({ error: "Sesión requerida." }, { status: 401 });
+  if (!headers) return NextResponse.json({ error: t("Session required.") }, { status: 401 });
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/v1/admin/me/avatar`, { headers, cache: "no-store" });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
   if (!res.ok) return new Response(null, { status: res.status });
   return new Response(res.body, {
@@ -39,7 +40,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
-  if (!token) return NextResponse.json({ error: "Sesión requerida." }, { status: 401 });
+  if (!token) return NextResponse.json({ error: t("Session required.") }, { status: 401 });
   const tenant = store.get(TENANT_COOKIE)?.value;
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
   if (tenant) headers["X-Tenant-Id"] = tenant;
@@ -55,11 +56,11 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
   const json = (await res.json().catch(() => null)) as { error?: string } | null;
   if (!res.ok) {
-    return NextResponse.json({ error: json?.error ?? "No se pudo subir la foto." }, { status: res.status });
+    return NextResponse.json({ error: json?.error ?? t("Couldn't upload the photo.") }, { status: res.status });
   }
   return NextResponse.json(json ?? {});
 }

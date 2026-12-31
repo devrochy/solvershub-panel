@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
 
 /** Alta de un número telefónico en una conexión Meta. */
 export function AddNumberDialog({ connectionId }: { connectionId: string }) {
@@ -30,7 +31,7 @@ export function AddNumberDialog({ connectionId }: { connectionId: string }) {
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo agregar el número.", code: json.code });
+      setStatus({ error: json.error ?? t("Couldn't add the number."), code: json.code });
       return;
     }
     setStatus({});
@@ -41,22 +42,22 @@ export function AddNumberDialog({ connectionId }: { connectionId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="accent">Agregar número</Button>
+        <Button variant="accent">{t("Add number")}</Button>
       </DialogTrigger>
       <DialogContent
-        title="Agregar número"
-        description="Meta lo agrega a tu cuenta de WhatsApp Business; después lo verificas con un código."
+        title={t("Add number")}
+        description={t("Meta adds it to your WhatsApp Business account; then you verify it with a code.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-[6rem_1fr]">
-            <Field label="País" htmlFor="cc" required help="Solo el código: 57">
+            <Field label={t("Country")} htmlFor="cc" required help={t("Only the code: 57")}>
               <Input id="cc" name="cc" placeholder="57" required />
             </Field>
-            <Field label="Número" htmlFor="phone" required>
+            <Field label={t("Number")} htmlFor="phone" required>
               <Input id="phone" name="phone_number" placeholder="3001234567" required />
             </Field>
           </div>
-          <Field label="Nombre que verán tus clientes" htmlFor="vname" required help="Meta lo revisa: usa el nombre de tu negocio">
+          <Field label={t("Name your customers will see")} htmlFor="vname" required help={t("Meta reviews it: use your business name")}>
             <Input id="vname" name="verified_name" required />
           </Field>
 
@@ -64,10 +65,10 @@ export function AddNumberDialog({ connectionId }: { connectionId: string }) {
 
           <div className="mt-2 flex justify-end gap-2">
             <DialogClose asChild>
-              <Button type="button" variant="ghost">Cancelar</Button>
+              <Button type="button" variant="ghost">{t("Cancel")}</Button>
             </DialogClose>
             <Button type="submit" variant="accent" loading={status.loading}>
-              Agregar número
+              {t("Add number")}
             </Button>
           </div>
         </form>

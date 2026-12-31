@@ -17,6 +17,7 @@ import {
 
 import { FichaMultiple, GrupoDeOpciones } from "@/components/ui/elegibles";
 import { SelectorDeHorario } from "./selector-de-horario";
+import { t } from "@/lib/i18n";
 
 /** Paso 3: horario del comercio (informativo: el agente responde siempre), cuándo pasar a una persona y qué no decir. */
 export function PasoReglas({
@@ -44,16 +45,16 @@ export function PasoReglas({
       <section aria-labelledby="onb-horario" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h3 id="onb-horario" className="font-display text-base font-semibold text-headline">
-            Horario de tu equipo
+            {t("Your team's hours")}
           </h3>
           <p className="text-sm text-body">
-            Tu agente responde las 24 horas. Este horario es para que sepa cuándo te pueden atender a ti y a tu equipo.
+            {t("Your agent replies 24 hours a day. These hours let it know when you and your team can help.")}
           </p>
         </div>
         <SelectorDeHorario valor={estado.horario} onCambiar={(horario) => onCambiar({ horario })} />
       </section>
 
-      <GrupoDeOpciones titulo="¿Cuándo debe pasar a una persona?" ayuda="Elige todo lo que aplique.">
+      <GrupoDeOpciones titulo={t("When should it hand off to a person?")} ayuda={t("Choose all that apply.")}>
         {MOTIVOS_DE_ESCALAR.map((m) => (
           <FichaMultiple key={m.id} elegida={estado.motivos.includes(m.id)} onCambiar={(on) => alternarMotivo(m.id, on)}>
             {m.titulo}
@@ -64,18 +65,18 @@ export function PasoReglas({
       <section aria-labelledby="onb-prohibidas" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <h3 id="onb-prohibidas" className="font-display text-base font-semibold text-headline">
-            Qué no debe decir
+            {t("What it shouldn't say")}
           </h3>
-          <p className="text-sm text-text-soft">Toca una sugerencia o escribe la tuya.</p>
+          <p className="text-sm text-text-soft">{t("Tap a suggestion or write your own.")}</p>
         </div>
         {estado.prohibidas.length > 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label="Frases que no dirá">
+          <ul className="flex flex-wrap gap-2" aria-label={t("Phrases it won't say")}>
             {estado.prohibidas.map((f) => (
               <li key={f}>
                 <button
                   type="button"
                   onClick={() => onCambiar({ prohibidas: estado.prohibidas.filter((p) => p !== f) })}
-                  aria-label={`Quitar «${f}»`}
+                  aria-label={t("Remove “{f}”", { f })}
                   className="flex min-h-11 items-center gap-2 rounded-full border border-focus bg-focus/15 px-4 text-sm text-headline"
                 >
                   «{f}»
@@ -86,7 +87,7 @@ export function PasoReglas({
           </ul>
         )}
         {sugeridas.length > 0 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Sugerencias">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("Suggestions")}>
             {sugeridas.map((f) => (
               <button
                 key={f}
@@ -108,15 +109,15 @@ export function PasoReglas({
           }}
         >
           <Input
-            aria-label="Otra frase que no debe decir"
+            aria-label={t("Another phrase it shouldn't say")}
             value={nueva}
             maxLength={FRASE_MAX}
-            placeholder="Otra frase…"
+            placeholder={t("Another phrase…")}
             disabled={estado.prohibidas.length >= MAX_PROHIBIDAS}
             onChange={(e) => setNueva(e.target.value)}
           />
           <Button type="submit" variant="outline" disabled={!nueva.trim() || estado.prohibidas.length >= MAX_PROHIBIDAS}>
-            Agregar
+            {t("Add")}
           </Button>
         </form>
       </section>

@@ -21,15 +21,16 @@ import {
 } from "@/lib/plantillas-opciones-formulario";
 
 import { MensajesDeCampo } from "./mensajes-de-campo";
+import { localizedList, t } from "@/lib/i18n";
 
 type ReportarError = (clave: string, mensaje: string | null) => void;
 
 const mismoValor = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-const ORIGENES = [
-  { value: "fijo", label: "Lo escribo yo" },
-  { value: "contexto", label: "De la conversación" },
-];
+const ORIGENES = localizedList(() => [
+  { value: "fijo", label: t("I'll type it") },
+  { value: "contexto", label: t("From the conversation") },
+]);
 
 /**
  * Formulario de `args_fijos` generado desde el JSON Schema de la tool elegida (HU-OPC-06). Cada argumento
@@ -88,7 +89,7 @@ export function FormularioArgumentos({
   }
 
   if (plan.campos.length === 0) {
-    return <p className="text-xs text-text-soft">Esta acción no necesita argumentos.</p>;
+    return <p className="text-xs text-text-soft">{t("This action doesn't need arguments.")}</p>;
   }
 
   const consumidos = plan.campos.flatMap((c) => [`${base}.args_fijos.${c.nombre}`, `${base}.args_contexto.${c.nombre}`]);
@@ -123,17 +124,17 @@ export function FormularioArgumentos({
               {campo.tipo === "grupo" ? (
                 <span className="text-sh-label font-medium text-body">
                   {campo.titulo}
-                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">(obligatorio)</span></span>}
+                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">{`(${t("required)")}`}</span></span>}
                 </span>
               ) : (
                 <label htmlFor={id} className="text-sh-label font-medium text-body">
                   {campo.titulo}
-                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">(obligatorio)</span></span>}
+                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">{`(${t("required)")}`}</span></span>}
                 </label>
               )}
               {!disabled && (
                 <SegmentedControl
-                  label={`De dónde sale ${campo.titulo}`}
+                  label={t("Where {titulo} comes from", { titulo: campo.titulo })}
                   options={ORIGENES}
                   value={enContexto ? "contexto" : "fijo"}
                   onChange={(v) => (v === "contexto" ? pasarAContexto(campo.nombre) : pasarAFijo(campo.nombre))}
@@ -185,13 +186,13 @@ function SelectorDeVariable({
   const conocida = !value || variables.some((v) => v.ruta === value);
   return (
     <Select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-invalid={!value || !conocida || undefined}>
-      <option value="">Elige el dato…</option>
+      <option value="">{t("Choose the detail…")}</option>
       {variables.map((v) => (
         <option key={v.ruta} value={v.ruta}>
           {v.descripcion}
         </option>
       ))}
-      {!conocida && <option value={value}>{value} (ya no está disponible)</option>}
+      {!conocida && <option value={value}>{t("{value} (no longer available)", { value })}</option>}
     </Select>
   );
 }
@@ -262,7 +263,7 @@ function ControlDeCampo({
             <Textarea
               id={id}
               rows={3}
-              placeholder="Una por línea"
+              placeholder={t("One per line")}
               value={texto}
               disabled={disabled}
               onChange={(e) => cambiar(e.target.value)}
@@ -278,8 +279,8 @@ function ControlDeCampo({
           disabled={disabled}
           onChange={(e) => onValor(e.target.value === "si" ? true : e.target.value === "no" ? false : undefined)}
         >
-          <option value="">{campo.requerido ? "Elige…" : "Sin definir"}</option>
-          <option value="si">Sí</option>
+          <option value="">{campo.requerido ? t("Choose…") : t("Not set")}</option>
+          <option value="si">{t("Yes")}</option>
           <option value="no">No</option>
         </Select>
       );
@@ -292,7 +293,7 @@ function ControlDeCampo({
           disabled={disabled}
           onChange={(e) => onValor(e.target.value === "" ? undefined : campo.opciones[Number(e.target.value)].valor)}
         >
-          <option value="">{campo.requerido ? "Elige una opción…" : "Sin definir"}</option>
+          <option value="">{campo.requerido ? t("Choose an option…") : t("Not set")}</option>
           {campo.opciones.map((o, i) => (
             <option key={i} value={String(i)}>
               {o.etiqueta}
@@ -406,12 +407,12 @@ function CampoJson({
           setTexto(e.target.value);
           const leido = leerJson(e.target.value);
           setInvalido(!leido.ok);
-          reportarError(clave, leido.ok ? null : "El JSON no es válido.");
+          reportarError(clave, leido.ok ? null : t("The JSON isn't valid."));
           if (leido.ok) onValor(leido.valor);
         }}
       />
       {invalido && (
-        <FormFeedback error="El JSON no es válido: corrígelo para poder guardar y publicar." className="text-xs" />
+        <FormFeedback error={t("The JSON isn't valid: fix it to save and publish.")} className="text-xs" />
       )}
     </div>
   );
@@ -440,7 +441,7 @@ function EditorJsonDelConjunto({
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sh-label font-medium text-body">
-        Valores fijos (JSON)
+        {t("Fixed values (JSON)")}
       </label>
       <Textarea
         id={id}
@@ -489,32 +490,32 @@ function FilasDeContexto({
   }
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <legend className="text-sh-label font-medium text-body">Datos del contexto</legend>
-      <p className="text-xs text-text-soft">Argumentos que el servidor arma desde la conversación, en vez de un valor fijo.</p>
+      <legend className="text-sh-label font-medium text-body">{t("Context details")}</legend>
+      <p className="text-xs text-text-soft">{t("Arguments the server builds from the conversation, instead of a fixed value.")}</p>
       {filas.map((fila, i) => (
         <div key={i} className="flex flex-wrap items-center gap-2">
           <Input
-            aria-label={`Nombre del argumento ${i + 1}`}
+            aria-label={t("Argument {i} name", { i: i + 1 })}
             className="w-40"
-            placeholder="argumento"
+            placeholder={t("argument")}
             value={fila.nombre}
             onChange={(e) => aplicar(filas.map((f, j) => (j === i ? { ...f, nombre: e.target.value } : f)))}
           />
           <Select
-            aria-label={`Dato del contexto del argumento ${i + 1}`}
+            aria-label={t("Argument {i} context detail", { i: i + 1 })}
             id={`${idBase}-${i}`}
             className="min-w-48 flex-1"
             value={fila.ruta}
             onChange={(e) => aplicar(filas.map((f, j) => (j === i ? { ...f, ruta: e.target.value } : f)))}
           >
-            <option value="">Elige el dato…</option>
+            <option value="">{t("Choose the detail…")}</option>
             {variables.map((v) => (
               <option key={v.ruta} value={v.ruta}>
                 {v.descripcion}
               </option>
             ))}
           </Select>
-          <Button type="button" variant="ghost" size="icon" aria-label={`Quitar el argumento ${i + 1}`} onClick={() => aplicar(filas.filter((_, j) => j !== i))}>
+          <Button type="button" variant="ghost" size="icon" aria-label={t("Remove argument {i}", { i: i + 1 })} onClick={() => aplicar(filas.filter((_, j) => j !== i))}>
             <Trash2 className="h-4 w-4" aria-hidden />
           </Button>
         </div>
@@ -522,7 +523,7 @@ function FilasDeContexto({
       <div>
         <Button type="button" variant="outline" size="sm" onClick={() => aplicar([...filas, { nombre: "", ruta: "" }])}>
           <Plus className="h-4 w-4" aria-hidden />
-          Agregar dato del contexto
+          {t("Add context detail")}
         </Button>
       </div>
       <MensajesDeCampo hallazgos={hallazgos} />

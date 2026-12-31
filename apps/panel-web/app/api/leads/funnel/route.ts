@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/api/server";
 import type { LeadsResponse } from "@/lib/api/types";
 import { consultaDeColumna, TARJETAS_POR_COLUMNA, tarjetaDeFila } from "@/lib/embudo";
 import { ordenValido } from "@/lib/clientes";
+import { t } from "@/lib/i18n";
 
 /** Tamaño de página que se pide a la API (su máximo). */
 const PAGINA_DE_LA_API = 100;
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
   const crudo = url.searchParams.get("desde") ?? "";
   const desde = Number(crudo);
   if (!CLAVE.test(agente) || !CLAVE.test(etapa) || !VALOR.test(valor) || !/^\d{1,6}$/.test(crudo)) {
-    return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid data.") }, { status: 400 });
   }
   const pedir = (pagina: number) =>
     apiFetch<LeadsResponse>(

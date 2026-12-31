@@ -6,8 +6,11 @@ import type { Me } from "@/lib/api/types";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { puedeEscribirTelegram } from "@/lib/conexion-telegram";
 import { puedeEscribirTwilio } from "@/lib/conexion-twilio";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Prueba" };
+export function generateMetadata() {
+  return { title: t("Test") };
+}
 
 /**
  * Mensaje de prueba de un número de WhatsApp vía Twilio (HU-CONN-13): confirma que el número manda mensajes. Solo
@@ -22,15 +25,15 @@ export default async function PruebaTwilioPage({ params }: { params: Promise<{ i
     const escribeTelegram = me.ok && puedeEscribirTelegram(me.data);
     return (
       <SeccionFicha
-        titulo="Enviar un mensaje de prueba"
-        descripcion="Manda un texto corto desde el bot. Telegram solo deja escribirle a un chat que ya le escribió al bot (Iniciar)."
+        titulo={t("Send a test message")}
+        descripcion={t("Send a short text from the bot. Telegram only lets you write to a chat that already messaged the bot (Start).")}
       >
         {!ficha.conexion.active ? (
-          <p className="text-sm text-body">La conexión está pausada: reanúdala para mandar una prueba.</p>
+          <p className="text-sm text-body">{t("The connection is paused: resume it to send a test.")}</p>
         ) : escribeTelegram ? (
           <PruebaTelegram connectionId={id} />
         ) : (
-          <p className="text-sm text-body">Solo el propietario del negocio puede mandar pruebas desde este bot.</p>
+          <p className="text-sm text-body">{t("Only the business owner can send tests from this bot.")}</p>
         )}
       </SeccionFicha>
     );
@@ -39,15 +42,15 @@ export default async function PruebaTwilioPage({ params }: { params: Promise<{ i
 
   return (
     <SeccionFicha
-      titulo="Enviar un mensaje de prueba"
-      descripcion="Manda un texto corto desde este número. WhatsApp solo lo deja salir si ese número le escribió al negocio en las últimas 24 horas."
+      titulo={t("Send a test message")}
+      descripcion={t("Send a short text from this number. WhatsApp only lets it go out if that number messaged the business in the last 24 hours.")}
     >
       {!ficha.conexion.active ? (
-        <p className="text-sm text-body">La conexión está pausada: reanúdala para mandar una prueba.</p>
+        <p className="text-sm text-body">{t("The connection is paused: resume it to send a test.")}</p>
       ) : escribe ? (
         <PruebaTwilio connectionId={id} />
       ) : (
-        <p className="text-sm text-body">Solo el propietario del negocio puede mandar pruebas desde este número.</p>
+        <p className="text-sm text-body">{t("Only the business owner can send tests from this number.")}</p>
       )}
     </SeccionFicha>
   );

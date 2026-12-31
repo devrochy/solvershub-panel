@@ -5,11 +5,14 @@ import { apiFetch, getBusinessTimezone } from "@/lib/api/server";
 import type { CatalogoDeMensajes } from "@/lib/api/types";
 
 import { CatalogoMensajes } from "./_components/catalogo-mensajes";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Mensajes" };
+export function generateMetadata() {
+  return { title: t("Messages") };
+}
 
 const DESCRIPCION =
-  "Todo lo que tu asistente le escribe a un cliente, en un solo lugar: plantillas de WhatsApp, avisos por evento, mensajes con botones y los textos de tus habilidades. Aquí solo se consulta; cada mensaje se edita donde siempre.";
+  () => t("Everything your assistant writes to a customer, in one place: WhatsApp templates, event notifications, messages with buttons and your skills' texts. This is view only; each message is edited where it always is.");
 
 /** Catálogo unificado de mensajes (ADR-0178, pista D0): solo lectura, enlaza a los editores actuales. */
 export default async function MensajesPage() {
@@ -21,17 +24,17 @@ export default async function MensajesPage() {
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Mensajes" description={DESCRIPCION} helpSection="connections" />
+        <PageHeader title={t("Messages")} description={DESCRIPCION()} helpSection="connections" />
         {res.status === 403 ? (
           <div className="rounded-lg border border-border-soft bg-surface">
             <EstadoDeError
               tono="neutro"
-              titulo="No tienes acceso a los mensajes"
-              descripcion="Tu rol no tiene acceso a ninguna de las secciones donde viven los mensajes. Pídele acceso al dueño del negocio."
+              titulo={t("You don't have access to messages")}
+              descripcion={t("Your role doesn't have access to any of the sections where messages live. Ask the business owner for access.")}
             />
           </div>
         ) : (
-          <ErrorDeCarga titulo="No pudimos cargar los mensajes" detalle={res.error} />
+          <ErrorDeCarga titulo={t("We couldn't load the messages")} detalle={res.error} />
         )}
       </div>
     );
@@ -39,7 +42,7 @@ export default async function MensajesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Mensajes" description={DESCRIPCION} helpSection="connections" />
+      <PageHeader title={t("Messages")} description={DESCRIPCION()} helpSection="connections" />
       <CatalogoMensajes catalogo={res.data} timezone={zona} />
     </div>
   );

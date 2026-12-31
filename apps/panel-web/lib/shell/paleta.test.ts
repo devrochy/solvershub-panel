@@ -12,8 +12,9 @@ import {
   seccionesDePaleta,
 } from "./paleta";
 import { cookieAtajos, leerAtajosActivos } from "./preferencias";
+import { conTextos } from "@/lib/testing/textos";
 
-const TODO = Object.fromEntries(rutasDelMenu().map((r) => [hojaDe(r).section, "write"]));
+const TODO = conTextos(() => Object.fromEntries(rutasDelMenu().map((r) => [hojaDe(r).section, "write"])));
 const labels = (entradas: { label: string }[]) => entradas.map((e) => e.label);
 
 describe("índice de la paleta: permisos (HU-DS-05)", () => {

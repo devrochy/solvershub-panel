@@ -10,8 +10,11 @@ import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { puedeEscribirTelegram } from "@/lib/conexion-telegram";
 import { puedeEscribirTwilio, type ConexionTwilio } from "@/lib/conexion-twilio";
 import type { CampoCredencial } from "@/lib/conexiones";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Credenciales" };
+export function generateMetadata() {
+  return { title: t("Credentials") };
+}
 
 /**
  * Datos de acceso de una conexión manual (correo, Plivo), de WhatsApp vía Twilio o de un bot de Telegram (el token,
@@ -35,8 +38,8 @@ export default async function CredencialesPage({ params }: { params: Promise<{ i
 
   return (
     <SeccionFicha
-      titulo="Datos de acceso"
-      descripcion="Para mostrar un secreto te pedimos tu contraseña; se vuelve a ocultar solo."
+      titulo={t("Access details")}
+      descripcion={t("To show a secret we ask for your password; it hides itself again.")}
     >
       {res.ok ? (
         <CredencialesConexion
@@ -44,17 +47,16 @@ export default async function CredencialesPage({ params }: { params: Promise<{ i
           revealUrl={`/api/connections/${encodeURIComponent(id)}/credentials/reveal`}
         />
       ) : (
-        <ErrorDeCarga titulo="No se pudieron cargar los datos de acceso" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the access details")} detalle={res.error} />
       )}
       {rotaTelegram && (
         <Card>
           <CardHeader>
-            <CardTitle as="h3">Cambiar el token del bot</CardTitle>
+            <CardTitle as="h3">{t("Change the bot token")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <p className="text-sm text-body">
-              Si revocaste el token en @BotFather (o lo cambiaste por seguridad), pega el nuevo. Tiene que ser del mismo
-              bot; lo validamos con Telegram antes de guardarlo y una conexión pausada no se cambia.
+              {t("If you revoked the token in @BotFather (or changed it for security), paste the new one. It has to be for the same bot; we validate it with Telegram before saving it, and a paused connection can't be changed.")}
             </p>
             <RotarTokenTelegram connectionId={id} />
           </CardContent>
@@ -63,12 +65,11 @@ export default async function CredencialesPage({ params }: { params: Promise<{ i
       {rota && (
         <Card>
           <CardHeader>
-            <CardTitle as="h3">Cambiar el Auth Token</CardTitle>
+            <CardTitle as="h3">{t("Change the Auth Token")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <p className="text-sm text-body">
-              Si cambiaste el Auth Token en Twilio (o lo rotaste por seguridad), pega el nuevo. Lo validamos con Twilio
-              antes de guardarlo; una conexión pausada no se cambia.
+              {t("If you changed the Auth Token in Twilio (or rotated it for security), paste the new one. We validate it with Twilio before saving it; a paused connection can't be changed.")}
             </p>
             <RotarCredencialesTwilio connectionId={rota.connection_id} accountSid={rota.account_sid} />
           </CardContent>

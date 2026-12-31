@@ -13,15 +13,18 @@ import type { CostsResponse, Me } from "@/lib/api/types";
 import { enlaceSaludMeta } from "@/lib/conexion-ficha";
 import { categoriaDeMeta, cuandoFueCosto, paisDeMeta } from "@/lib/costos";
 import { formatLatency, formatNumber, formatUsd } from "@/lib/format";
+import { localeTag, t } from "@/lib/i18n";
 
-export const metadata = { title: "Costos técnicos" };
+export function generateMetadata() {
+  return { title: t("Technical costs") };
+}
 
 type ModelRow = CostsResponse["by_model"][number];
 type ConversationRow = CostsResponse["by_conversation"][number];
 type AgentRow = CostsResponse["by_agent"][number];
 type MetaRow = NonNullable<CostsResponse["meta"]>["by_category_country"][number];
 
-const pct = (n: number) => `${n.toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
+const pct = (n: number) => `${n.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
 
 /**
  * Plataforma › Costos técnicos (rediseño B de Consumo y plan, CYP-07 a 10): lo que el negocio activo
@@ -40,8 +43,8 @@ export default async function CostsPage() {
   ]);
   const header = (
     <PageHeader
-      title="Costos técnicos"
-      description={`Lo que cuesta ${me.data.tenant?.name ? `«${me.data.tenant.name}»` : "el negocio activo"} en dólares: la IA y WhatsApp, en los últimos 30 días.`}
+      title={t("Technical costs")}
+      description={me.data.tenant?.name ? t("What “{name}” costs in dollars: AI and WhatsApp, over the last 30 days.", { name: me.data.tenant.name }) : t("What the active business costs in dollars: AI and WhatsApp, over the last 30 days.")}
       helpSection="costs"
     />
   );
@@ -49,7 +52,7 @@ export default async function CostsPage() {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los costos" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the costs")} detalle={res.error} />
       </div>
     );
   }
@@ -59,47 +62,47 @@ export default async function CostsPage() {
   const agentColumns: Column<AgentRow>[] = [
     {
       key: "agente",
-      header: "Agente",
-      cell: (row) => (row.agent_name ? <span className="text-headline">{row.agent_name}</span> : <span className="text-text-soft">Sin agente</span>),
+      header: t("Agent"),
+      cell: (row) => (row.agent_name ? <span className="text-headline">{row.agent_name}</span> : <span className="text-text-soft">{t("No agent")}</span>),
     },
-    { key: "turnos", header: "Respuestas", align: "right", cell: (row) => <span className="text-body">{formatNumber(row.turns)}</span> },
-    { key: "entrada", header: "Tokens de entrada", align: "right", cell: (row) => <span className="text-body">{formatNumber(row.tokens_in)}</span> },
+    { key: "turnos", header: t("Replies"), align: "right", cell: (row) => <span className="text-body">{formatNumber(row.turns)}</span> },
+    { key: "entrada", header: t("Input tokens"), align: "right", cell: (row) => <span className="text-body">{formatNumber(row.tokens_in)}</span> },
     {
       key: "cache",
-      header: "Desde caché",
+      header: t("From cache"),
       align: "right",
       cell: (row) =>
         row.cached_pct === null ? (
-          <span className="text-text-soft" title="Sin consumo medido desde el 27 de octubre de 2026">—</span>
+          <span className="text-text-soft" title={t("No usage measured since October 27, 2026")}>—</span>
         ) : (
           <span className="text-body">{pct(row.cached_pct)}</span>
         ),
     },
-    { key: "costo", header: "Costo", align: "right", cell: (row) => <span className="font-medium text-headline">{formatUsd(row.cost, 2)}</span> },
+    { key: "costo", header: t("Cost"), align: "right", cell: (row) => <span className="font-medium text-headline">{formatUsd(row.cost, 2)}</span> },
   ];
 
   const modelColumns: Column<ModelRow>[] = [
-    { key: "modelo", header: "Modelo", cell: (row) => <span className="font-mono text-xs">{row.model}</span> },
-    { key: "llamadas", header: "Llamadas", align: "right", cell: (row) => <span className="text-body">{formatNumber(row.calls)}</span> },
-    { key: "entrada", header: "Tokens de entrada", align: "right", cell: (row) => <span className="text-body">{formatNumber(row.tokens_in)}</span> },
-    { key: "salida", header: "Tokens de salida", align: "right", cell: (row) => <span className="text-body">{formatNumber(row.tokens_out)}</span> },
-    { key: "latencia", header: "Latencia media", align: "right", cell: (row) => <span className="text-body">{formatLatency(row.avg_latency)}</span> },
-    { key: "costo", header: "Costo", align: "right", cell: (row) => <span className="font-medium text-headline">{formatUsd(row.cost, 2)}</span> },
+    { key: "modelo", header: t("Model"), cell: (row) => <span className="font-mono text-xs">{row.model}</span> },
+    { key: "llamadas", header: t("Calls"), align: "right", cell: (row) => <span className="text-body">{formatNumber(row.calls)}</span> },
+    { key: "entrada", header: t("Input tokens"), align: "right", cell: (row) => <span className="text-body">{formatNumber(row.tokens_in)}</span> },
+    { key: "salida", header: t("Output tokens"), align: "right", cell: (row) => <span className="text-body">{formatNumber(row.tokens_out)}</span> },
+    { key: "latencia", header: t("Average latency"), align: "right", cell: (row) => <span className="text-body">{formatLatency(row.avg_latency)}</span> },
+    { key: "costo", header: t("Cost"), align: "right", cell: (row) => <span className="font-medium text-headline">{formatUsd(row.cost, 2)}</span> },
   ];
 
   // CYP-09: cada conversación cara abre su chat; el id queda en el enlace, no a la vista.
   const conversationColumns: Column<ConversationRow>[] = [
-    { key: "cuando", header: "Conversación", cell: (row) => <span className="text-headline">{cuandoFueCosto(row.last)}</span> },
-    { key: "turnos", header: "Respuestas", align: "right", cell: (row) => <span className="text-body">{formatNumber(row.turns)}</span> },
-    { key: "costo", header: "Costo", align: "right", cell: (row) => <span className="font-medium text-headline">{formatUsd(row.cost, 2)}</span> },
+    { key: "cuando", header: t("Conversation"), cell: (row) => <span className="text-headline">{cuandoFueCosto(row.last)}</span> },
+    { key: "turnos", header: t("Replies"), align: "right", cell: (row) => <span className="text-body">{formatNumber(row.turns)}</span> },
+    { key: "costo", header: t("Cost"), align: "right", cell: (row) => <span className="font-medium text-headline">{formatUsd(row.cost, 2)}</span> },
   ];
 
   // CYP-10: categorías de Meta en español y el país con su nombre.
   const metaColumns: Column<MetaRow>[] = [
-    { key: "categoria", header: "Categoría", cell: (r) => <span className="text-headline">{categoriaDeMeta(r.category)}</span> },
-    { key: "pais", header: "País", cell: (r) => <span className="text-body">{paisDeMeta(r.country)}</span> },
-    { key: "volumen", header: "Mensajes", align: "right", cell: (r) => <span className="text-body">{formatNumber(r.volume)}</span> },
-    { key: "costo", header: "Costo", align: "right", cell: (r) => <span className="font-medium text-headline">{formatUsd(r.cost, 2)}</span> },
+    { key: "categoria", header: t("Category"), cell: (r) => <span className="text-headline">{categoriaDeMeta(r.category)}</span> },
+    { key: "pais", header: t("Country"), cell: (r) => <span className="text-body">{paisDeMeta(r.country)}</span> },
+    { key: "volumen", header: t("Messages"), align: "right", cell: (r) => <span className="text-body">{formatNumber(r.volume)}</span> },
+    { key: "costo", header: t("Cost"), align: "right", cell: (r) => <span className="font-medium text-headline">{formatUsd(r.cost, 2)}</span> },
   ];
   const hrefChat = (row: ConversationRow) => `/conversations?c=${encodeURIComponent(row.conversation_id)}`;
 
@@ -108,43 +111,43 @@ export default async function CostsPage() {
       {header}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <KpiTile label="Últimos 30 días" value={formatUsd(d.month, 2)} hint="IA del negocio" />
-        <KpiTile label="Hoy" value={formatUsd(d.today, 2)} />
-        <KpiTile label="Respuestas" value={formatNumber(d.total_turns)} hint={d.total_turns > 0 ? `${formatUsd(d.month / d.total_turns, 4)} cada una` : undefined} />
+        <KpiTile label={t("Last 30 days")} value={formatUsd(d.month, 2)} hint={t("Business AI")} />
+        <KpiTile label={t("Today")} value={formatUsd(d.today, 2)} />
+        <KpiTile label={t("Replies")} value={formatNumber(d.total_turns)} hint={d.total_turns > 0 ? t("{usd} each", { usd: formatUsd(d.month / d.total_turns, 4) }) : undefined} />
       </div>
 
       <section className="flex flex-col gap-3" aria-labelledby="por-agente">
         <h2 id="por-agente" className="font-display text-lg font-semibold text-headline">
-          Por agente
+          {t("By agent")}
         </h2>
         <TablaResponsiva
-          etiqueta="Costo por agente"
+          etiqueta={t("Cost by agent")}
           columns={agentColumns}
           rows={d.by_agent}
           getRowKey={(row) => row.agent_id ?? "sin-agente"}
-          emptyTitle="Sin consumo por agente"
+          emptyTitle={t("No usage by agent")}
           filaCelular={(row) => ({
-            titulo: row.agent_name ?? "Sin agente",
-            detalle: `${formatNumber(row.turns)} respuestas${row.cached_pct === null ? "" : ` · ${pct(row.cached_pct)} desde caché`}`,
+            titulo: row.agent_name ?? t("No agent"),
+            detalle: row.cached_pct === null ? t("{number} replies", { number: formatNumber(row.turns) }) : t("{number} replies · {pct} from cache", { number: formatNumber(row.turns), pct: pct(row.cached_pct) }),
             fin: formatUsd(row.cost, 2),
           })}
         />
-        <p className="text-xs text-text-soft">«Desde caché» es la parte de la entrada que el proveedor cobró más barata porque ya la había visto. Se mide desde el 27 de octubre de 2026.</p>
+        <p className="text-xs text-text-soft">{t("“From cache” is the part of the input the provider charged less for because it had already seen it. Measured since October 27, 2026.")}</p>
       </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="conversaciones-caras">
         <h2 id="conversaciones-caras" className="font-display text-lg font-semibold text-headline">
-          Conversaciones que más costaron
+          {t("Most expensive conversations")}
         </h2>
         <TablaResponsiva
-          etiqueta="Conversaciones que más costaron"
+          etiqueta={t("Most expensive conversations")}
           columns={conversationColumns}
           rows={d.by_conversation}
           getRowKey={(row) => row.conversation_id}
           getRowHref={hrefChat}
-          getRowLabel={(row) => `Abrir la conversación (${cuandoFueCosto(row.last).toLowerCase()})`}
-          emptyTitle="Sin conversaciones con costo"
-          filaCelular={(row) => ({ titulo: cuandoFueCosto(row.last), detalle: `${formatNumber(row.turns)} respuestas`, fin: formatUsd(row.cost, 2), href: hrefChat(row) })}
+          getRowLabel={(row) => t("Open the conversation ({cuandoFueCosto})", { cuandoFueCosto: cuandoFueCosto(row.last).toLowerCase() })}
+          emptyTitle={t("No conversations with cost")}
+          filaCelular={(row) => ({ titulo: cuandoFueCosto(row.last), detalle: t("{number} replies", { number: formatNumber(row.turns) }), fin: formatUsd(row.cost, 2), href: hrefChat(row) })}
         />
       </section>
 
@@ -155,83 +158,82 @@ export default async function CostsPage() {
               WhatsApp (Meta)
             </h2>
             <Link href={enlaceSaludMeta(metaConnections.map((c) => c.id))} className="text-sm text-link hover:underline">
-              Salud de Meta
+              {t("Meta health")}
             </Link>
           </div>
           <TablaResponsiva
-            etiqueta="Costo de WhatsApp por categoría"
+            etiqueta={t("WhatsApp cost by category")}
             columns={metaColumns}
             rows={d.meta.by_category_country}
             getRowKey={(r, i) => `${r.category}-${r.country}-${i}`}
-            emptyTitle="Sin consumo de Meta"
-            filaCelular={(r) => ({ titulo: categoriaDeMeta(r.category), detalle: `${formatNumber(r.volume)} mensajes · ${paisDeMeta(r.country)}`, fin: formatUsd(r.cost, 2) })}
+            emptyTitle={t("No Meta usage")}
+            filaCelular={(r) => ({ titulo: categoriaDeMeta(r.category), detalle: t("{number} messages · {paisDeMeta}", { number: formatNumber(r.volume), paisDeMeta: paisDeMeta(r.country) }), fin: formatUsd(r.cost, 2) })}
           />
           <p className="text-xs text-text-soft">
-            Desde el 1 de octubre de 2026 Meta cobra los mensajes de servicio y las plantillas de utilidad dentro de la ventana de 24 horas.
-            {d.meta.service_allowance_hypothesis && " Puede haber una franquicia de mensajes de servicio sin confirmar: el volumen puede ser mayor que lo cobrado."}
+            {d.meta.service_allowance_hypothesis ? t("Since October 1, 2026, Meta charges for service messages and utility templates within the 24-hour window. There may be an unconfirmed free allowance of service messages: the volume may be higher than what was charged.") : t("Since October 1, 2026, Meta charges for service messages and utility templates within the 24-hour window.")}
           </p>
         </section>
       )}
 
       <details className="group rounded-lg border border-border-soft bg-surface">
         <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-headline focus-visible:outline-2 focus-visible:outline-focus">
-          Detalle técnico: modelos, números y comparación con Meta
+          {t("Technical detail: models, numbers and comparison with Meta")}
         </summary>
         <div className="flex flex-col gap-6 border-t border-border-soft p-4">
           <section className="flex flex-col gap-3" aria-labelledby="por-modelo">
             <h3 id="por-modelo" className="text-sm font-medium text-headline">
-              Por modelo
+              {t("By model")}
             </h3>
             <TablaResponsiva
-              etiqueta="Costo por modelo"
+              etiqueta={t("Cost by model")}
               columns={modelColumns}
               rows={d.by_model}
               getRowKey={(row) => row.model}
-              emptyTitle="Sin consumo registrado"
-              filaCelular={(row) => ({ titulo: row.model, detalle: `${formatNumber(row.calls)} llamadas · ${formatLatency(row.avg_latency)}`, fin: formatUsd(row.cost, 2) })}
+              emptyTitle={t("No usage recorded")}
+              filaCelular={(row) => ({ titulo: row.model, detalle: t("{number} calls · {latency}", { number: formatNumber(row.calls), latency: formatLatency(row.avg_latency) }), fin: formatUsd(row.cost, 2) })}
             />
           </section>
           {d.meta && d.meta.by_phone.length > 0 && (
             <section className="flex flex-col gap-3" aria-labelledby="por-numero">
               <h3 id="por-numero" className="text-sm font-medium text-headline">
-                WhatsApp por número
+                {t("WhatsApp by number")}
               </h3>
               <TablaResponsiva
-                etiqueta="Costo de WhatsApp por número"
+                etiqueta={t("WhatsApp cost by number")}
                 columns={[
-                  { key: "numero", header: "Número", cell: (r) => <span className="tabular-nums text-headline">{r.phone_number}</span> },
-                  { key: "volumen", header: "Mensajes", align: "right", cell: (r) => <span className="text-body">{formatNumber(r.volume)}</span> },
-                  { key: "costo", header: "Costo", align: "right", cell: (r) => formatUsd(r.cost, 2) },
+                  { key: "numero", header: t("Number"), cell: (r) => <span className="tabular-nums text-headline">{r.phone_number}</span> },
+                  { key: "volumen", header: t("Messages"), align: "right", cell: (r) => <span className="text-body">{formatNumber(r.volume)}</span> },
+                  { key: "costo", header: t("Cost"), align: "right", cell: (r) => formatUsd(r.cost, 2) },
                 ]}
                 rows={d.meta.by_phone}
                 getRowKey={(r, i) => `${r.phone_number}-${i}`}
-                emptyTitle="Sin consumo por número"
-                filaCelular={(r) => ({ titulo: r.phone_number, detalle: `${formatNumber(r.volume)} mensajes`, fin: formatUsd(r.cost, 2) })}
+                emptyTitle={t("No usage by number")}
+                filaCelular={(r) => ({ titulo: r.phone_number, detalle: t("{number} messages", { number: formatNumber(r.volume) }), fin: formatUsd(r.cost, 2) })}
               />
             </section>
           )}
           {d.meta && d.meta.discrepancy.length > 0 && (
             <section className="flex flex-col gap-3" aria-labelledby="comparacion">
               <h3 id="comparacion" className="text-sm font-medium text-headline">
-                Lo que avisó el webhook frente a lo que cobró Meta (mensajes)
+                {t("What the webhook reported vs. what Meta charged (messages)")}
               </h3>
               <TablaResponsiva
-                etiqueta="Comparación con Meta"
+                etiqueta={t("Comparison with Meta")}
                 columns={[
-                  { key: "categoria", header: "Categoría", cell: (r) => categoriaDeMeta(r.category) },
+                  { key: "categoria", header: t("Category"), cell: (r) => categoriaDeMeta(r.category) },
                   { key: "webhook", header: "Webhook", align: "right", cell: (r) => <span className="text-body">{formatNumber(r.webhook_count)}</span> },
                   { key: "meta", header: "Meta", align: "right", cell: (r) => <span className="text-body">{formatNumber(r.pricing_volume)}</span> },
                   {
                     key: "diff",
-                    header: "Diferencia",
+                    header: t("Difference"),
                     align: "right",
-                    cell: (r) => (r.diff === 0 ? <Badge variant="neutral">Igual</Badge> : <Badge variant="danger">{r.diff > 0 ? `+${formatNumber(r.diff)}` : formatNumber(r.diff)}</Badge>),
+                    cell: (r) => (r.diff === 0 ? <Badge variant="neutral">{t("Same")}</Badge> : <Badge variant="danger">{r.diff > 0 ? `+${formatNumber(r.diff)}` : formatNumber(r.diff)}</Badge>),
                   },
                 ]}
                 rows={d.meta.discrepancy}
                 getRowKey={(r) => r.category}
-                emptyTitle="Sin datos para comparar"
-                filaCelular={(r) => ({ titulo: categoriaDeMeta(r.category), detalle: `Webhook ${formatNumber(r.webhook_count)} · Meta ${formatNumber(r.pricing_volume)}`, fin: r.diff === 0 ? "Igual" : formatNumber(r.diff) })}
+                emptyTitle={t("No data to compare")}
+                filaCelular={(r) => ({ titulo: categoriaDeMeta(r.category), detalle: `Webhook ${formatNumber(r.webhook_count)} · Meta ${formatNumber(r.pricing_volume)}`, fin: r.diff === 0 ? t("Same") : formatNumber(r.diff) })}
               />
             </section>
           )}

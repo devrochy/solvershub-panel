@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { BFF_TELEGRAM, errorDeChatId, mensajeErrorTelegram } from "@/lib/conexion-telegram";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Mensaje de prueba por el bot (HU-CONN-27): un texto fijo a un chat que ya le escribió al bot. Telegram no deja que
@@ -33,8 +34,8 @@ export function PruebaTelegram({ connectionId }: { connectionId: string }) {
       return {
         ok: res.ok,
         status: res.status,
-        error: mensajeErrorTelegram(json.code, json.error ?? "No se pudo enviar la prueba."),
-        success: "Prueba enviada: revisa ese chat de Telegram.",
+        error: mensajeErrorTelegram(json.code, json.error ?? t("Couldn't send the test.")),
+        success: t("Test sent: check that Telegram chat."),
       };
     });
   }
@@ -42,10 +43,10 @@ export function PruebaTelegram({ connectionId }: { connectionId: string }) {
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => void onSubmit(e)} noValidate>
       <Field
-        label="Id del chat"
+        label={t("Chat ID")}
         htmlFor="telegram_prueba_chat"
         error={chatError}
-        help="Un número, por ejemplo 123456789. Lo ves en Conversaciones cuando ese chat le escribe al bot."
+        help={t("A number, for example 123456789. You see it in Conversations when that chat messages the bot.")}
       >
         <Input
           id="telegram_prueba_chat"
@@ -58,7 +59,7 @@ export function PruebaTelegram({ connectionId }: { connectionId: string }) {
       </Field>
       <div>
         <Button type="submit" variant="accent" loading={pending}>
-          Enviar mensaje de prueba
+          {t("Send test message")}
         </Button>
       </div>
     </form>

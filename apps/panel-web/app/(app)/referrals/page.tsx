@@ -29,8 +29,11 @@ import {
   reglasDelPrograma,
   type FiltrosDeReferidos,
 } from "@/lib/referidos";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Referidos" };
+export function generateMetadata() {
+  return { title: t("Referrals") };
+}
 
 const creditos = (n: number | null) => (n == null ? "—" : `${formatNumber(n)} cr`);
 
@@ -50,8 +53,8 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
 
   const cabecera = (
     <PageHeader
-      title="Referidos"
-      description="Recomienda SolversHub a otro negocio y recibe créditos de regalo cuando pague su primer plan."
+      title={t("Referrals")}
+      description={t("Recommend SolversHub to another business and get gift credits when they pay for their first plan.")}
     />
   );
   if (!codigo.ok || !lista.ok) {
@@ -59,7 +62,7 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
       <div className="flex flex-col gap-6">
         {cabecera}
         <ErrorDeCarga
-          titulo="No pudimos cargar tus referidos"
+          titulo={t("We couldn't load your referrals")}
           detalle={!codigo.ok ? codigo.error : !lista.ok ? lista.error : undefined}
         />
       </div>
@@ -71,10 +74,10 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
   const estado = estadoValido(sp.estado);
 
   const columns: Column<ReferidosReferido>[] = [
-    { key: "negocio", header: "Negocio", cell: (r) => <span className="font-medium text-headline">{r.nombre}</span> },
+    { key: "negocio", header: t("Business"), cell: (r) => <span className="font-medium text-headline">{r.nombre}</span> },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (r) => (
         <div className="flex flex-col items-start gap-1">
           <StatusBadge value={r.estado} map={REFERIDO_STATUS} />
@@ -85,10 +88,10 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
       ),
     },
     { key: "plan", header: "Plan", cell: (r) => <span className="text-body">{r.plan_nombre ?? "—"}</span> },
-    { key: "recompensa", header: "Tu recompensa", align: "right", cell: (r) => <span className="tabular-nums text-body">{creditos(r.recompensa)}</span> },
+    { key: "recompensa", header: t("Your reward"), align: "right", cell: (r) => <span className="tabular-nums text-body">{creditos(r.recompensa)}</span> },
     {
       key: "fecha",
-      header: "Fecha",
+      header: t("Date"),
       cell: (r) => <span className="whitespace-nowrap text-text-soft">{fechaDelReferido(r, zona) || "—"}</span>,
     },
   ];
@@ -99,22 +102,22 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
 
       <TarjetaDeCodigo codigo={codigo.data.codigo} enlace={codigo.data.enlace} programaActivo={programa.activo} />
 
-      <section aria-label="Resumen de tus referidos" className="grid gap-4 sm:grid-cols-3">
-        <KpiTile label="Créditos ganados" value={formatNumber(resumen.creditos_ganados)} icon={<Gift className="h-4 w-4" aria-hidden />} tone="success" hint="Ya están en tu saldo" />
-        <KpiTile label="En espera" value={formatNumber(resumen.creditos_en_espera)} icon={<Clock className="h-4 w-4" aria-hidden />} hint={`Se entregan ${esperaEnPalabras(programa.espera_dias)} después del primer pago`} />
-        <KpiTile label="Referidos activos" value={formatNumber(resumen.referidos_activos)} icon={<Users className="h-4 w-4" aria-hidden />} hint={`${formatNumber(resumen.referidos_total)} en total`} />
+      <section aria-label={t("Summary of your referrals")} className="grid gap-4 sm:grid-cols-3">
+        <KpiTile label={t("Credits earned")} value={formatNumber(resumen.creditos_ganados)} icon={<Gift className="h-4 w-4" aria-hidden />} tone="success" hint={t("Already in your balance")} />
+        <KpiTile label={t("On hold")} value={formatNumber(resumen.creditos_en_espera)} icon={<Clock className="h-4 w-4" aria-hidden />} hint={t("Delivered {esperaEnPalabras} after the first payment", { esperaEnPalabras: esperaEnPalabras(programa.espera_dias) })} />
+        <KpiTile label={t("Active referrals")} value={formatNumber(resumen.referidos_activos)} icon={<Users className="h-4 w-4" aria-hidden />} hint={t("{number} total", { number: formatNumber(resumen.referidos_total) })} />
       </section>
 
       <section aria-labelledby="mis-referidos" className="flex flex-col gap-4">
         <h2 id="mis-referidos" className="font-display text-sh-block text-headline">
-          Mis referidos
+          {t("My referrals")}
         </h2>
         <div className="overflow-x-auto max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4">
           <SegmentedControl
-            label="Estado de los referidos"
+            label={t("Referral status")}
             value={estado ?? ""}
             options={[
-              { value: "", label: "Todos", href: enlaceDeReferidos(sp, { estado: undefined }) },
+              { value: "", label: t("All"), href: enlaceDeReferidos(sp, { estado: undefined }) },
               ...ESTADOS_DE_REFERIDO.map((e) => ({
                 value: e,
                 label: `${REFERIDO_FILTRO[e]} (${formatNumber(resumen.por_estado[e] ?? 0)})`,
@@ -127,18 +130,18 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
         {items.length === 0 ? (
           <div className="rounded-lg border border-border-soft bg-surface">
             <EmptyState
-              title={sp.cursor ? "No hay más referidos" : estado ? "No tienes referidos en este estado" : "Todavía no tienes referidos"}
+              title={sp.cursor ? t("No more referrals") : estado ? t("You have no referrals with this status") : t("You don't have any referrals yet")}
               description={
                 estado || sp.cursor
-                  ? "Prueba con otro filtro."
-                  : "Comparte tu código con otro negocio. Cuando se dé de alta y pague su primer plan, aparecerá aquí."
+                  ? t("Try another filter.")
+                  : t("Share your code with another business. When they sign up and pay for their first plan, they'll appear here.")
               }
             />
           </div>
         ) : (
           <TablaResponsiva
-            etiqueta="Mis referidos"
-            caption="Negocios que llegaron con tu código, del más nuevo al más viejo"
+            etiqueta={t("My referrals")}
+            caption={t("Businesses that came with your code, from newest to oldest")}
             columns={columns}
             rows={items}
             getRowKey={(r) => r.id}
@@ -153,12 +156,12 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
           <div className="flex flex-wrap justify-end gap-2">
             {sp.cursor && (
               <Button asChild variant="outline" size="sm">
-                <Link href={enlaceDeReferidos(sp, { cursor: undefined })}>Volver a los más recientes</Link>
+                <Link href={enlaceDeReferidos(sp, { cursor: undefined })}>{t("Back to the newest")}</Link>
               </Button>
             )}
             {next_cursor && (
               <Button asChild variant="outline" size="sm">
-                <Link href={enlaceDeReferidos(sp, { cursor: next_cursor })}>Más antiguos</Link>
+                <Link href={enlaceDeReferidos(sp, { cursor: next_cursor })}>{t("Older")}</Link>
               </Button>
             )}
           </div>
@@ -167,7 +170,7 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
 
       <Card>
         <CardHeader>
-          <CardTitle as="h2">Cómo funciona</CardTitle>
+          <CardTitle as="h2">{t("How it works")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-body">
@@ -178,12 +181,12 @@ export default async function ReferidosPage({ searchParams }: { searchParams: Pr
           {programa.recompensas.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full min-w-72 text-sm">
-                <caption className="sr-only">Créditos de regalo por plan</caption>
+                <caption className="sr-only">{t("Gift credits by plan")}</caption>
                 <thead>
                   <tr className="text-left text-text-soft">
-                    <th scope="col" className="py-1.5 pr-4 font-medium">Plan que paga tu referido</th>
-                    <th scope="col" className="py-1.5 pr-4 text-right font-medium">Tú recibes</th>
-                    <th scope="col" className="py-1.5 text-right font-medium">Tu referido recibe</th>
+                    <th scope="col" className="py-1.5 pr-4 font-medium">{t("Plan your referral pays for")}</th>
+                    <th scope="col" className="py-1.5 pr-4 text-right font-medium">{t("You get")}</th>
+                    <th scope="col" className="py-1.5 text-right font-medium">{t("Your referral gets")}</th>
                   </tr>
                 </thead>
                 <tbody>

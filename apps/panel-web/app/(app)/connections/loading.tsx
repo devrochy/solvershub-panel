@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras carga la lista de conexiones: la cabecera y unas filas con su ícono (CON-20). */
 export default function CargandoConexiones() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando las conexiones">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading the connections")}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-56 max-w-full" />
         <Skeleton className="h-3 w-80 max-w-full" />

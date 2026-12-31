@@ -19,6 +19,7 @@ import {
 } from "@/lib/aviso-datos";
 import { useAvisarCambios } from "@/lib/cambios-sin-guardar";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Aviso de tratamiento de datos (HU-CRM-16): el texto que el asistente le muestra al cliente en el chat y
@@ -39,7 +40,7 @@ export function AvisoDatosCard({
     return (
       <Card>
         <CardContent role="alert" className="pt-5 text-sm text-status-danger-fg">
-          No se pudo cargar el aviso de datos{error ? `: ${error}` : "."} Recarga la página para intentarlo de nuevo.
+          {t("Couldn't load the data notice{value} Reload the page to try again.", { value: error ? `: ${error}` : "." })}
         </CardContent>
       </Card>
     );
@@ -79,7 +80,7 @@ function Editor({ aviso, puedeEditar }: { aviso: AvisoDatos; puedeEditar: boolea
         const mensaje = typeof json.error === "string" ? json.error : undefined;
         return { ok: false, status: res.status, error: mensajeDeErrorAviso(res.status, mensaje) };
       }
-      return { ok: true, success: activo ? "Aviso de datos guardado." : "Aviso de datos desactivado." };
+      return { ok: true, success: activo ? t("Data notice saved.") : t("Data notice turned off.") };
     });
   }
 
@@ -87,25 +88,22 @@ function Editor({ aviso, puedeEditar }: { aviso: AvisoDatos; puedeEditar: boolea
     <section aria-labelledby="aviso-datos-titulo" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 id="aviso-datos-titulo" className="text-sm font-semibold text-headline">
-          Aviso de tratamiento de datos
+          {t("Data processing notice")}
         </h3>
-        <Badge variant={aviso.activo ? "success" : "neutral"}>{aviso.activo ? "Activo" : "Apagado"}</Badge>
+        <Badge variant={aviso.activo ? "success" : "neutral"}>{aviso.activo ? t("Active||activo") : t("Off||apagado")}</Badge>
       </div>
       <Card>
         <CardContent className="flex flex-col gap-4 pt-5">
           <p className="max-w-2xl text-sm text-text-soft">
-            Cuando está activo, el asistente le muestra este aviso al cliente en el chat (una vez por cada versión del texto) y
-            solo guarda lo imprescindible mientras no responda «acepto». Si el cliente dice «no», no se le insiste. Apagado,
-            todo funciona como siempre.
+            {t("When it's on, the assistant shows this notice to the customer in the chat (once for each version of the text) and only saves what's essential until they reply “acepto”. If the customer says “no”, they aren't pushed. When off, everything works as usual.")}
           </p>
           {aviso.es_borrador && !aviso.texto_propio && (
             <p role="note" className="flex items-start gap-2 text-sm text-status-warning-fg">
               <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-              Este texto es un borrador y no está validado legalmente. Pásalo por quien asesora legalmente al negocio antes de
-              activarlo.
+              {t("This text is a draft and hasn't been legally validated. Run it by whoever advises the business on legal matters before turning it on.")}
             </p>
           )}
-          <Field label="Texto del aviso" htmlFor="aviso-texto" help={`${texto.length} de ${MAX_TEXTO_AVISO} caracteres`}>
+          <Field label={t("Notice text")} htmlFor="aviso-texto" help={t("{length} of {MAX_TEXTO_AVISO} characters", { length: texto.length, MAX_TEXTO_AVISO })}>
             <Textarea
               id="aviso-texto"
               value={texto}
@@ -118,13 +116,13 @@ function Editor({ aviso, puedeEditar }: { aviso: AvisoDatos; puedeEditar: boolea
           {puedeEditar ? (
             <>
               <label htmlFor="aviso-activo" className="flex items-center justify-between gap-4 text-sm text-headline">
-                Mostrar el aviso en el chat
+                {t("Show the notice in the chat")}
                 <Switch id="aviso-activo" checked={activo} disabled={pending} onCheckedChange={setActivo} />
               </label>
               {activo && !aviso.activo && (
                 <Checkbox
                   id="aviso-revision-legal"
-                  label="Confirmo que este texto fue revisado legalmente."
+                  label={t("I confirm this text was legally reviewed.")}
                   checked={confirmo}
                   disabled={pending}
                   onCheckedChange={setConfirmo}
@@ -132,14 +130,14 @@ function Editor({ aviso, puedeEditar }: { aviso: AvisoDatos; puedeEditar: boolea
               )}
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="button" variant="accent" disabled={pending || !sinGuardar || faltaConfirmar} onClick={guardar}>
-                  {pending ? "Guardando…" : "Guardar aviso"}
+                  {pending ? t("Saving…") : t("Save notice")}
                 </Button>
-                {sinGuardar && !pending && <span className="text-sm text-text-soft">Tienes cambios sin guardar.</span>}
+                {sinGuardar && !pending && <span className="text-sm text-text-soft">{t("You have unsaved changes.")}</span>}
               </div>
             </>
           ) : (
             <p role="note" className="text-sm text-text-soft">
-              Solo puedes ver esta configuración. Para cambiarla, pídele acceso a quien administra el negocio.
+              {t("You can only view these settings. To change them, ask whoever manages the business for access.")}
             </p>
           )}
         </CardContent>

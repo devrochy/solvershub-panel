@@ -4,6 +4,7 @@ import { ChevronRight, Mail } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { esProveedorLibre, type ProveedorCorreo } from "@/lib/conexion-correo";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /** Paso 1: tarjetas con los proveedores del catálogo y «Otro». Elegir uno avanza a su guía. */
 export function PasoProveedor({
@@ -26,10 +27,10 @@ export function PasoProveedor({
           tabIndex={-1}
           className="font-display text-base font-semibold text-headline outline-none focus-visible:outline-none"
         >
-          ¿Con qué correo vas a enviar?
+          {t("Which email will you send from?")}
         </h3>
         <p className="text-sm text-body">
-          Elige donde tienes el correo de tu negocio. Tus clientes recibirán las confirmaciones de sus citas desde esa dirección.
+          {t("Choose where your business email is. Your customers will get their appointment confirmations from that address.")}
         </p>
       </div>
       {!proveedores ? (
@@ -56,7 +57,7 @@ export function PasoProveedor({
                   <span className="flex min-w-0 flex-col">
                     <span className="text-sm font-medium text-headline">{p.nombre}</span>
                     <span className="truncate text-xs text-text-soft">
-                      {esProveedorLibre(p) ? "Tu hosting u otro servidor de correo" : p.host}
+                      {esProveedorLibre(p) ? t("Your hosting or another mail server") : p.host}
                     </span>
                   </span>
                 </span>

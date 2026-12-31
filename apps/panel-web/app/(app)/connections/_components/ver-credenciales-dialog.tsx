@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CampoCredencial } from "@/lib/conexiones";
+import { t } from "@/lib/i18n";
 
 /** Vista de solo lectura de los datos con los que se registró una conexión manual. */
 export function VerCredencialesDialog({
@@ -46,7 +47,7 @@ export function VerCredencialesDialog({
         | null;
       if (!vivo) return;
       if (!res.ok || !json?.fields) {
-        setError(json?.error ?? "No se pudieron cargar los datos de la conexión.");
+        setError(json?.error ?? t("Couldn't load the connection details."));
         return;
       }
       setCampos(json.fields);
@@ -59,11 +60,11 @@ export function VerCredencialesDialog({
   return (
     <Dialog open={abierto} onOpenChange={alCambiar}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent title="Datos de la conexión" description={label} className="max-w-2xl">
+      <DialogContent title={t("Connection details")} description={label} className="max-w-2xl">
         {error ? (
           <FormFeedback error={error} />
         ) : !campos ? (
-          <div role="status" aria-busy="true" aria-label="Cargando las credenciales" className="flex flex-col gap-3">
+          <div role="status" aria-busy="true" aria-label={t("Loading the credentials")} className="flex flex-col gap-3">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex flex-col gap-1.5">
                 <Skeleton className="h-4 w-1/3" />

@@ -8,6 +8,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { textosDeSeguirDespues } from "@/lib/onboarding";
 import { toast } from "@/lib/toast-store";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * «Seguir después» de la bienvenida (HU-UX-25): confirma que el agente no atiende hasta terminar y que lo hecho
@@ -35,8 +36,8 @@ export function SeguirDespues({
     const seguro = await confirmar({
       title: textos.titulo,
       description: textos.detalle,
-      confirmLabel: "Terminar después",
-      cancelLabel: "Seguir ahora",
+      confirmLabel: t("Finish later"),
+      cancelLabel: t("Continue now"),
       destructive: false,
     });
     if (!seguro) return;
@@ -51,7 +52,7 @@ export function SeguirDespues({
     if (!res?.ok) {
       setSaliendo(false);
       const json = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
-      toast.error(json?.error ?? "No se pudo dejar para después. Inténtalo de nuevo.");
+      toast.error(json?.error ?? t("Couldn't save it for later. Try again."));
       return;
     }
     router.replace("/dashboard");
@@ -66,7 +67,7 @@ export function SeguirDespues({
       disabled={ocupado || saliendo}
       className={cn("min-h-11 text-link", className)}
     >
-      Seguir después
+      {t("Continue later")}
     </Button>
   );
 }

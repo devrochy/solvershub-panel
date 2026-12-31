@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { InputNumero } from "@/components/ui/input-numero";
 import { formatCop } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 type Rules = {
   max_dias_prorroga: number;
@@ -39,10 +40,10 @@ export function RulesForm({ rules }: { rules: Rules }) {
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudieron guardar las reglas." });
+      setStatus({ error: json.error ?? t("Couldn't save the rules.") });
       return;
     }
-    setStatus({ success: "Reglas guardadas." });
+    setStatus({ success: t("Rules saved.") });
     router.refresh();
   }
 
@@ -51,22 +52,22 @@ export function RulesForm({ rules }: { rules: Rules }) {
       <CardContent className="pt-5">
         <form onSubmit={onSubmit} className="flex flex-col gap-5">
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Días máximos de prórroga" htmlFor="max_dias_prorroga" help="Hasta cuántos días puede correr una fecha de pago.">
+            <Field label={t("Maximum extension days")} htmlFor="max_dias_prorroga" help={t("How many days a payment date can be pushed back.")}>
               <InputNumero id="max_dias_prorroga" min={0} value={valores.max_dias_prorroga} onValueChange={cambiar("max_dias_prorroga")} />
             </Field>
-            <Field label="Abono mínimo (%)" htmlFor="min_abono_pct" help="Parte de la cuota que debe pagar como mínimo.">
+            <Field label={t("Minimum partial payment (%)")} htmlFor="min_abono_pct" help={t("The minimum share of the installment they must pay.")}>
               <InputNumero id="min_abono_pct" min={0} max={100} step={0.5} decimal value={valores.min_abono_pct} onValueChange={cambiar("min_abono_pct")} />
             </Field>
-            <Field label="Reprogramaciones máximas" htmlFor="max_reprogramaciones" help="Cuántas veces se puede reprogramar un mismo pago.">
+            <Field label={t("Maximum reschedules")} htmlFor="max_reprogramaciones" help={t("How many times the same payment can be rescheduled.")}>
               <InputNumero id="max_reprogramaciones" min={0} value={valores.max_reprogramaciones} onValueChange={cambiar("max_reprogramaciones")} />
             </Field>
             <Field
-              label="Saldo máximo para negociar solo"
+              label={t("Maximum balance to negotiate on its own")}
               htmlFor="umbral_saldo_autonomo"
               help={
                 valores.umbral_saldo_autonomo > 0
-                  ? `El agente negocia solo si el saldo es menor a ${formatCop(valores.umbral_saldo_autonomo)}.`
-                  : "Con 0 no hay tope: el agente negocia cualquier saldo."
+                  ? t("The agent negotiates on its own if the balance is under {cop}.", { cop: formatCop(valores.umbral_saldo_autonomo) })
+                  : t("With 0 there's no limit: the agent negotiates any balance.")
               }
             >
               <InputNumero id="umbral_saldo_autonomo" min={0} step={10000} value={valores.umbral_saldo_autonomo} onValueChange={cambiar("umbral_saldo_autonomo")} />
@@ -77,7 +78,7 @@ export function RulesForm({ rules }: { rules: Rules }) {
 
           <div>
             <Button type="submit" variant="accent" disabled={status.loading}>
-              {status.loading ? "Guardando…" : "Guardar reglas"}
+              {status.loading ? t("Saving…") : t("Save rules")}
             </Button>
           </div>
         </form>

@@ -14,6 +14,7 @@ import {
 } from "@/lib/onboarding";
 
 import { FichaUnica, GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
+import { t as texto } from "@/lib/i18n";
 
 /** Paso 2: cuatro decisiones visuales de voz. La tarjeta del agente reescribe su burbuja al instante. */
 export function PasoVoz({
@@ -27,7 +28,7 @@ export function PasoVoz({
   return (
     <div className="flex flex-col gap-8">
       <fieldset className="flex flex-col gap-3">
-        <legend className="font-display text-base font-semibold text-headline">Tono</legend>
+        <legend className="font-display text-base font-semibold text-headline">{texto("Tone")}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {TONOS.map((t) => (
             <TarjetaElegible
@@ -43,7 +44,7 @@ export function PasoVoz({
         </div>
       </fieldset>
 
-      <GrupoDeOpciones titulo="Calidez" ayuda="Qué tan afectuoso es el trato.">
+      <GrupoDeOpciones titulo={texto("Warmth")} ayuda={texto("How warm it is with customers.")}>
         {niveles.map((n) => (
           <FichaUnica
             key={n}
@@ -71,7 +72,7 @@ export function PasoVoz({
         ))}
       </GrupoDeOpciones>
 
-      <GrupoDeOpciones titulo="Largo de las respuestas">
+      <GrupoDeOpciones titulo={texto("Reply length")}>
         {LARGOS.map((l) => (
           <FichaUnica
             key={l.id}

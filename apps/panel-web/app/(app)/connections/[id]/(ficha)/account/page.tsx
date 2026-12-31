@@ -11,8 +11,11 @@ import type { ListaDeAgendas, Me } from "@/lib/api/types";
 import { fichaDePestana, type FichaCargada } from "@/lib/conexion-ficha-servidor";
 import { actividadDeLaSemana } from "@/lib/conexiones";
 import type { CuentaDeInstagram } from "@/lib/instagram-alta";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Cuenta" };
+export function generateMetadata() {
+  return { title: t("Account") };
+}
 
 /**
  * Cuenta de la conexión: Google Calendar (HU-CAL-08: estado, correo, reconectar, pausar o
@@ -44,7 +47,7 @@ async function CuentaGoogle({ ficha, aviso }: { ficha: FichaCargada; aviso?: str
   const vuelta = encodeURIComponent(`/connections/${c.id}/account`);
 
   return (
-    <SeccionFicha titulo="Cuenta" descripcion="La cuenta de Google donde tu agente agenda las citas.">
+    <SeccionFicha titulo={t("Account")} descripcion={t("The Google account where your agent books appointments.")}>
       <AvisoGoogle codigo={aviso} />
       <Card>
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
@@ -53,28 +56,28 @@ async function CuentaGoogle({ ficha, aviso }: { ficha: FichaCargada; aviso?: str
             {puedeEditar && (
               <Button asChild variant="outline">
                 {/* `<a>` y no `<Link>`: el inicio del OAuth no se pre-carga (HU-CAL-07). */}
-                <a href={`/api/calendar/oauth?connection_id=${c.id}&next=${vuelta}`}>Reconectar</a>
+                <a href={`/api/calendar/oauth?connection_id=${c.id}&next=${vuelta}`}>{t("Reconnect")}</a>
               </Button>
             )}
             <Button asChild variant="ghost">
-              <Link href="/calendar">Ver la Agenda</Link>
+              <Link href="/calendar">{t("View Schedule")}</Link>
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-text-soft">Cuenta</dt>
+            <dt className="text-text-soft">{t("Account")}</dt>
             <dd className="text-body">{correo || "—"}</dd>
             {c.is_primary && (
               <>
-                <dt className="text-text-soft">Uso</dt>
-                <dd className="text-body">Es la agenda principal del negocio</dd>
+                <dt className="text-text-soft">{t("Usage||uso")}</dt>
+                <dd className="text-body">{t("It's the business's main calendar")}</dd>
               </>
             )}
-            <dt className="text-text-soft">Credenciales</dt>
+            <dt className="text-text-soft">{t("Credentials")}</dt>
             <dd>
               <Link href="/skills/pack_calendar" className="text-link hover:underline">
-                Las de la app de Google, en la habilidad Agenda
+                {t("The Google app ones, in the Schedule skill")}
               </Link>
             </dd>
           </dl>
@@ -97,16 +100,16 @@ async function CuentaMeta({ ficha }: { ficha: FichaCargada }) {
 
   return (
     <SeccionFicha
-      titulo="Cuenta"
-      descripcion={`${instagram ? "La cuenta profesional de Instagram" : "La Página de Facebook"} que atiende tu agente. Últimos 7 días: ${actividadDeLaSemana(c.usage_7d).toLowerCase()}.`}
+      titulo={t("Account")}
+      descripcion={instagram ? t("The Instagram professional account your agent handles. Last 7 days: {actividadDeLaSemana}.", { actividadDeLaSemana: actividadDeLaSemana(c.usage_7d).toLowerCase() }) : t("The Facebook Page your agent handles. Last 7 days: {actividadDeLaSemana}.", { actividadDeLaSemana: actividadDeLaSemana(c.usage_7d).toLowerCase() })}
       acciones={
         <Button asChild variant="ghost">
-          <Link href={gestion}>{instagram ? "Conectar otra cuenta" : "Conectar otra Página"}</Link>
+          <Link href={gestion}>{instagram ? t("Connect another account") : t("Connect another Page")}</Link>
         </Button>
       }
     >
       {cuentasRes && !cuentasRes.ok && (
-        <ErrorDeCarga titulo="No se pudieron cargar tus cuentas de Instagram" detalle={cuentasRes.error} />
+        <ErrorDeCarga titulo={t("Couldn't load your Instagram accounts")} detalle={cuentasRes.error} />
       )}
       {instagram ? (
         <InstagramCuentas cuentas={propias.length > 0 ? propias : cuentas} />
@@ -115,7 +118,7 @@ async function CuentaMeta({ ficha }: { ficha: FichaCargada }) {
           <CardHeader>
             <CardTitle as="h3">{c.label}</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-body">Tu agente responde los mensajes que le escriben a esta Página.</CardContent>
+          <CardContent className="text-sm text-body">{t("Your agent replies to the messages people send this Page.")}</CardContent>
         </Card>
       )}
     </SeccionFicha>

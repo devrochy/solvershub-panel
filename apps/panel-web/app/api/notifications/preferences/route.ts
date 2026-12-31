@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { NotificacionPreferencias } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** BFF: preferencias de push por categoría y silencio vigente. */
 export async function GET() {
@@ -13,7 +14,7 @@ export async function GET() {
 export async function PUT(request: Request) {
   const body = (await request.json().catch(() => null)) as { push_off_categories?: string[] } | null;
   if (!body || !Array.isArray(body.push_off_categories)) {
-    return NextResponse.json({ error: "Indica las categorías con el aviso apagado." }, { status: 400 });
+    return NextResponse.json({ error: t("Specify the categories with notifications off.") }, { status: 400 });
   }
   const res = await apiFetch<NotificacionPreferencias>("/me/notifications/preferences", {
     method: "PUT",

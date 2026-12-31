@@ -6,6 +6,7 @@ import { MuestraDeColor } from "@/components/domain/tipo-de-cita";
 import { Button } from "@/components/ui/button";
 import { type LeyendaAgenda } from "@/lib/calendario/agenda";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Lo que va a la derecha de la barra del calendario (AGE-05): las agendas como interruptores de
@@ -33,7 +34,7 @@ export function BarraAgenda({
   return (
     <>
       {hayVarias && (
-        <ul aria-label="Agendas que se ven" className="flex flex-wrap items-center gap-2">
+        <ul aria-label={t("Visible calendars")} className="flex flex-wrap items-center gap-2">
           {agendas.map((a) => {
             const prendida = visibles.includes(a.id);
             return (
@@ -56,7 +57,7 @@ export function BarraAgenda({
           {ocultas > 0 && (
             <li>
               <Button variant="ghost" onClick={onVerTodas}>
-                Ver todas
+                {t("View all")}
               </Button>
             </li>
           )}
@@ -64,7 +65,7 @@ export function BarraAgenda({
       )}
       <Button variant="outline" aria-pressed={hoyVisible} onClick={onHoy} className="max-lg:hidden">
         <PanelLeft className="h-4 w-4" aria-hidden />
-        Citas de hoy
+        {t("Today's appointments")}
       </Button>
     </>
   );

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 const ACTIONS = new Set(["message", "toggle-bot", "resolve", "template", "take", "return-to-bot", "note"]);
 
@@ -21,7 +22,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const body = (await request.json().catch(() => null)) as Body | null;
   const action = body?.action ?? "";
   if (!ACTIONS.has(action)) {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
 
   const path = {

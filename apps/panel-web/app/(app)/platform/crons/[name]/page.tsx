@@ -21,6 +21,7 @@ import {
   motivoDeOmision,
   puedeOperarCrons,
 } from "@/lib/crons";
+import { t } from "@/lib/i18n";
 
 export const metadata = { title: "Cron" };
 
@@ -64,7 +65,7 @@ export default async function CronDetallePage({
   if (!me.ok || !puedeOperarCrons(me.data) || (!res.ok && res.status === 403)) redirect("/dashboard");
   if (!res.ok) {
     if (res.status === 404) notFound();
-    return <ErrorDeCarga titulo="No pudimos cargar el cron" detalle={res.error} />;
+    return <ErrorDeCarga titulo={t("We couldn't load the cron")} detalle={res.error} />;
   }
   const tarde = atraso(res.data);
   const c = res.data;
@@ -75,26 +76,26 @@ export default async function CronDetallePage({
     : { items: [] as CronEjecucion[], page: 1, has_more: false, total: 0 };
 
   const columns: Column<CronEjecucion>[] = [
-    { key: "inicio", header: "Inicio", cell: (r) => <span className="tabular-nums">{formatDateTime(r.started_at, zona)}</span> },
-    { key: "estado", header: "Resultado", cell: (r) => <StatusBadge value={r.status} map={CRON_RUN_STATUS} /> },
-    { key: "disparo", header: "Disparo", cell: (r) => DISPARADOR_LABEL[r.trigger] },
+    { key: "inicio", header: t("Home"), cell: (r) => <span className="tabular-nums">{formatDateTime(r.started_at, zona)}</span> },
+    { key: "estado", header: t("Result"), cell: (r) => <StatusBadge value={r.status} map={CRON_RUN_STATUS} /> },
+    { key: "disparo", header: t("Trigger"), cell: (r) => DISPARADOR_LABEL[r.trigger] },
     {
       key: "duracion",
-      header: "Duración",
+      header: t("Duration"),
       align: "right",
       cell: (r) => <span className="tabular-nums">{formatDuracion(r.duration_ms)}</span>,
     },
     {
       key: "detalle",
-      header: "Detalle",
+      header: t("Details||detalle"),
       cell: (r) =>
         r.status === "failed" ? (
           // PLT-10: la falla en palabras; la clase de la excepción, en el detalle técnico.
           <span className="flex flex-col gap-0.5">
-            <span className="text-body">{r.detail?.trim() || "Falló sin mensaje: revisa los logs del worker."}</span>
+            <span className="text-body">{r.detail?.trim() || t("Failed with no message: check the worker logs.")}</span>
             {r.error_class && (
               <details className="text-xs text-text-soft">
-                <summary className="cursor-pointer">Ver detalle técnico</summary>
+                <summary className="cursor-pointer">{t("View technical detail")}</summary>
                 <span className="font-mono">{r.error_class}</span>
               </details>
             )}
@@ -110,35 +111,35 @@ export default async function CronDetallePage({
   const columnasNegocio: Column<NegocioDeCron>[] = [
     {
       key: "negocio",
-      header: "Negocio",
+      header: t("Business"),
       cell: (n) => <span className="font-medium text-headline">{n.tenant_name || n.tenant_id}</span>,
     },
     {
       key: "estado",
-      header: "Estado",
-      cell: (n) => <Badge variant={n.habilitada ? "success" : "neutral"}>{n.habilitada ? "Encendida" : "Apagada"}</Badge>,
+      header: t("Status"),
+      cell: (n) => <Badge variant={n.habilitada ? "success" : "neutral"}>{n.habilitada ? t("On") : t("Off")}</Badge>,
     },
     {
       key: "hora",
-      header: "Hora local",
-      cell: (n) => (n.hora_local !== null ? `${String(n.hora_local).padStart(2, "0")}:00` : "La del sistema"),
+      header: t("Local time"),
+      cell: (n) => (n.hora_local !== null ? `${String(n.hora_local).padStart(2, "0")}:00` : t("The system's")),
     },
     {
       key: "ultima",
-      header: "Última",
+      header: t("Last"),
       cell: (n) =>
         n.last_run_at ? (
           <span className="flex flex-col">
             <span className="tabular-nums">{formatDateTime(n.last_run_at, zona)}</span>
-            <span className="text-xs text-text-soft">{n.last_resumen ?? (n.last_status === "failed" ? "Falló" : "—")}</span>
+            <span className="text-xs text-text-soft">{n.last_resumen ?? (n.last_status === "failed" ? t("Failed") : "—")}</span>
           </span>
         ) : (
-          <span className="text-text-soft">Sin ejecuciones</span>
+          <span className="text-text-soft">{t("No runs")}</span>
         ),
     },
     {
       key: "fallos",
-      header: "Fallos en 24 h",
+      header: t("Failures in 24 h"),
       align: "right",
       cell: (n) => (
         <span className={n.fallos_24h > 0 ? "tabular-nums text-status-danger-fg" : "tabular-nums text-text-soft"}>
@@ -157,29 +158,29 @@ export default async function CronDetallePage({
       }}
       summary={
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiTile label="Estado" value={<StatusBadge value={c.estado} map={CRON_STATUS} />} hint={c.module} />
+          <KpiTile label={t("Status")} value={<StatusBadge value={c.estado} map={CRON_STATUS} />} hint={c.module} />
           <KpiTile
-            label="Horario"
+            label={t("Business hours")}
             value={<span className="block text-base leading-snug">{describirCron(c.schedule, c.interval_s, zona)}</span>}
-            hint={c.overridden ? `Reprogramado. El del código: ${describirCron(c.default_schedule, c.interval_s, zona)}` : (c.schedule ?? undefined)}
+            hint={c.overridden ? t("Rescheduled. The one in the code: {describirCron}", { describirCron: describirCron(c.default_schedule, c.interval_s, zona) }) : (c.schedule ?? undefined)}
           />
           <KpiTile
-            label="Próxima ejecución"
-            value={c.paused ? "En pausa" : tarde ? `Atrasado ${tarde}` : distanciaRelativa(c.next_run_at)}
+            label={t("Next run")}
+            value={c.paused ? t("Paused||en-pausa") : tarde ? t("Late {tarde}", { tarde }) : distanciaRelativa(c.next_run_at)}
             tone={tarde ? "danger" : "default"}
             hint={
               tarde
-                ? `Debía correr el ${formatDateTime(c.next_run_at, zona)}: revisa que el planificador esté corriendo.`
+                ? t("It should have run on {dateTime}: check that the scheduler is running.", { dateTime: formatDateTime(c.next_run_at, zona) })
                 : c.next_run_at
                   ? formatDateTime(c.next_run_at, zona)
                   : undefined
             }
           />
           <KpiTile
-            label="Últimas 24 h"
+            label={t("Last 24 h")}
             value={c.runs_24h}
             tone={c.failures_24h > 0 ? "danger" : "default"}
-            hint={c.failures_24h > 0 ? `${c.failures_24h} con fallo` : "Sin fallos"}
+            hint={c.failures_24h > 0 ? t("{failures_24h} failed", { failures_24h: c.failures_24h }) : t("No failures")}
           />
         </div>
       }
@@ -189,51 +190,50 @@ export default async function CronDetallePage({
           role="note"
           className="flex flex-wrap items-center gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-fg"
         >
-          {c.critical && <Badge variant="warning">Crítico</Badge>}
-          {c.critical ? "No se puede pausar: la plataforma depende de él. " : ""}
-          {c.sensitive ? "Este cron cobra o escribe a clientes: cambiarlo o ejecutarlo a mano tiene efectos reales." : ""}
+          {c.critical && <Badge variant="warning">{t("Critical")}</Badge>}
+          {c.critical ? c.sensitive ? t("It can't be paused: the platform depends on it. This cron charges or writes to customers: changing it or running it manually has real effects.") : t("It can't be paused: the platform depends on it.") : c.sensitive ? t("This cron charges or writes to customers: changing it or running it manually has real effects.") : ""}
         </p>
       )}
       {negocios?.ok && negocios.data.length > 0 && (
         <section aria-labelledby="por-negocio" className="flex flex-col gap-3">
           <h2 id="por-negocio" className="text-sh-block font-display text-headline">
-            Por negocio
+            {t("By business")}
           </h2>
           <DataTable
             columns={columnasNegocio}
             rows={negocios.data}
             getRowKey={(n) => n.tenant_id}
-            emptyTitle="Ningún negocio lo tiene configurado"
-            emptyDescription="Aparecen los negocios que lo encendieron, apagaron o ya lo corrieron."
-            caption={`Configuración de ${c.label} por negocio`}
+            emptyTitle={t("No business has it configured")}
+            emptyDescription={t("Businesses that turned it on, off or already ran it appear here.")}
+            caption={t("{label} settings by business", { label: c.label })}
           />
         </section>
       )}
       <section aria-labelledby="historial" className="flex flex-col gap-3">
         <h2 id="historial" className="text-sh-block font-display text-headline">
-          Historial de ejecuciones
+          {t("Run history")}
         </h2>
         {!c.record_success && (
           <p role="note" className="text-sm text-body">
-            {SIN_EXITOS}
+            {SIN_EXITOS()}
           </p>
         )}
         <DataTable
           columns={columns}
           rows={items}
           getRowKey={(r) => r.id}
-          emptyTitle={c.record_success ? "Sin ejecuciones todavía" : "Sin fallos ni ejecuciones manuales"}
+          emptyTitle={c.record_success ? t("No runs yet") : t("No failures or manual runs")}
           emptyDescription={
             c.record_success
-              ? "Cuando el cron corra, cada ejecución quedará anotada aquí por 30 días."
-              : "Este cron no guarda las ejecuciones exitosas."
+              ? t("When the cron runs, each run will be logged here for 30 days.")
+              : t("This cron doesn't keep successful runs.")
           }
-          error={ejecuciones.ok ? null : `No se pudo cargar el historial: ${ejecuciones.error}`}
-          caption={`Ejecuciones de ${c.label}`}
+          error={ejecuciones.ok ? null : t("Couldn't load the history: {error}", { error: ejecuciones.error })}
+          caption={t("{label} runs", { label: c.label })}
           serverPaginated
         />
         {ejecuciones.ok && (
-          <Pagination page={page} hasMore={has_more} total={total} label="ejecuciones" singular="ejecución" makeHref={(p) => enlace(c.name, sp, p)} />
+          <Pagination page={page} hasMore={has_more} total={total} label={t("runs")} singular={t("run")} makeHref={(p) => enlace(c.name, sp, p)} />
         )}
       </section>
     </DetailPage>

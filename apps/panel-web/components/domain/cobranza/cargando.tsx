@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 function Cabecera() {
   return (
@@ -39,7 +40,7 @@ function Cifras({ cantidad = 3 }: { cantidad?: number }) {
 
 export function CargandoResumen() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando Cobranza">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading Collections")}>
       <Cabecera />
       <Pestanas />
       <Cifras />
@@ -50,7 +51,7 @@ export function CargandoResumen() {
 
 export function CargandoLista() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando la lista">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading the list")}>
       <Cabecera />
       <Pestanas />
       <Filas />
@@ -61,7 +62,7 @@ export function CargandoLista() {
 /** Dentro de una ficha la cabecera y sus pestañas ya están: solo cambia el contenido. */
 export function CargandoContenido() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading")}>
       <Cifras />
       <Filas cantidad={4} />
     </div>
@@ -70,7 +71,7 @@ export function CargandoContenido() {
 
 export function CargandoFicha() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando la ficha">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading the profile")}>
       <Cabecera />
       <Pestanas />
       <Cifras />
@@ -81,7 +82,7 @@ export function CargandoFicha() {
 
 export function CargandoCliente() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando la ficha del cliente">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading the customer profile")}>
       <Cabecera />
       <Skeleton className="h-48 w-full rounded-lg" />
       <Filas cantidad={3} />

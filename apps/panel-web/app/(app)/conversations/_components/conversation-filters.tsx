@@ -9,13 +9,14 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SelectConIcono, type Opcion } from "@/components/ui/select-con-icono";
 import type { ConversationConnection } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
+import { localizedList, t } from "@/lib/i18n";
 
-const ESTADOS = [
-  { value: "", label: "Todas" },
-  { value: "open", label: "Abiertas" },
-  { value: "escalated", label: "Escaladas" },
-  { value: "closed", label: "Cerradas" },
-];
+const ESTADOS = localizedList(() => [
+  { value: "", label: t("All||todas") },
+  { value: "open", label: t("Open||abiertas") },
+  { value: "escalated", label: t("Escalated||escaladas") },
+  { value: "closed", label: t("Closed||cerradas") },
+]);
 
 type Cambios = { q?: string; status?: string; connection_id?: string };
 
@@ -63,7 +64,7 @@ export function ConversationFilters({
   }
 
   const opcionesConexion: Opcion[] = [
-    { value: "", label: "Todas las conexiones" },
+    { value: "", label: t("All connections") },
     ...connections.map((c) => {
       const id = c.type_id ?? c.channel;
       return {
@@ -86,19 +87,19 @@ export function ConversationFilters({
         }}
       >
         <SearchInput
-          label="Buscar conversaciones"
+          label={t("Search conversations")}
           value={texto}
           onChange={(valor) => {
             setTexto(valor);
             if (!valor && texto) navegar({ q: "" });
           }}
-          placeholder="Buscar cliente o número"
+          placeholder={t("Search customer or number")}
           shortcut="/"
         />
       </form>
 
       <SegmentedControl
-        label="Filtrar por estado"
+        label={t("Filter by status")}
         options={ESTADOS}
         value={estado}
         onChange={(valor) => {
@@ -109,7 +110,7 @@ export function ConversationFilters({
 
       <div className="flex min-h-9 items-center justify-between gap-2">
         <span className="text-xs tabular-nums text-text-soft">
-          {total === 1 ? "1 conversación" : `${total} conversaciones`}
+          {total === 1 ? t("1 conversation") : t("{total} conversations", { total })}
         </span>
         <div className="flex min-w-0 items-center gap-3">
           {hayFiltros && (
@@ -118,13 +119,13 @@ export function ConversationFilters({
               onClick={limpiar}
               className="shrink-0 rounded-sm text-sh-label text-link hover:underline focus-visible:outline-2"
             >
-              Limpiar filtros
+              {t("Clear filters")}
             </button>
           )}
           {connections.length > 1 && (
             <SelectConIcono
               compacto
-              label="Conexión"
+              label={t("Connection")}
               value={conexion}
               options={opcionesConexion}
               onChange={(value) => {

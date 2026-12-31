@@ -8,6 +8,7 @@ import { dondeAtiende, estadoDelAgente, papelDelAgente } from "@/lib/agentes";
 import { creditos } from "@/lib/consumo";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
+import { t } from "@/lib/i18n";
 
 export type AgenteDeLaLista = {
   agente: AgentOverviewItem;
@@ -21,14 +22,14 @@ export type AgenteDeLaLista = {
 
 /** Lo que hizo en 30 días en una línea: «48 conversaciones · 3.200 créditos este mes». */
 export function loQueHizo({ agente, creditos: usados, verCosto }: AgenteDeLaLista): string {
-  const partes = [`${formatNumber(agente.conversations)} ${agente.conversations === 1 ? "conversación" : "conversaciones"}`];
-  if (usados !== null) partes.push(`${creditos(usados)} este mes`);
+  const partes = [(agente.conversations === 1 ? t("{number} conversation", { number: formatNumber(agente.conversations) }) : t("{number} conversations", { number: formatNumber(agente.conversations) }))];
+  if (usados !== null) partes.push(t("{creditos} this month", { creditos: creditos(usados) }));
   if (verCosto && agente.cost_usd !== null) partes.push(formatUsd(agente.cost_usd, 2));
   return partes.join(" · ");
 }
 
 export function ultimaConversacion(agente: AgentOverviewItem): string {
-  return agente.last_activity_at ? `Última conversación ${tiempoRelativo(agente.last_activity_at)}` : "Sin conversaciones en 30 días";
+  return agente.last_activity_at ? t("Last conversation {tiempoRelativo}", { tiempoRelativo: tiempoRelativo(agente.last_activity_at) }) : t("No conversations in 30 days");
 }
 
 export function EstadoDelAgente({ agente }: { agente: AgentOverviewItem }) {
@@ -57,7 +58,7 @@ export function AgentCard(props: AgenteDeLaLista) {
       <p className="text-sh-caption text-text-soft">{dondeAtiende(agente.connections)}</p>
       {conAviso && (
         <div>
-          <Badge variant="warning">Nombra algo retirado</Badge>
+          <Badge variant="warning">{t("Mentions something withdrawn")}</Badge>
         </div>
       )}
       <div className="mt-auto flex flex-col gap-1 border-t border-border-soft pt-3">

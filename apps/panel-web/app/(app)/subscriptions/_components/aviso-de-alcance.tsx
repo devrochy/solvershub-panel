@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
 
 import type { SubscriptionProviderSettings } from "@/lib/api/types";
+import { tr } from "@/lib/i18n";
 
 const PROPIO = "pack_subscriptions";
 
@@ -20,8 +21,7 @@ export function AvisoDeAlcance({ proveedor }: { proveedor: SubscriptionProviderS
     >
       <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <p>
-        Los planes de este negocio se cobran con <strong>{nombre}</strong>. Esta vista muestra las suscripciones de la
-        habilidad Suscripciones; las de {nombre} todavía no aparecen aquí.
+        {tr("This business's plans are charged with <0>{nombre}</0>. This view shows subscriptions from the Subscriptions skill; {nombre}'s don't appear here yet.", { nombre }, [(dentro) => <strong>{dentro}</strong>])}
       </p>
     </div>
   );

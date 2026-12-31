@@ -13,6 +13,7 @@ import { CLAVE_VALIDA, claveDesdeNombre, esBanderaApagada, esLimiteDePlantillas 
 import { opcionesApi } from "@/lib/plantillas-opciones-cliente";
 import { toast } from "@/lib/toast-store";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * «Nueva plantilla»: pide el nombre y abre el editor con un borrador vacío. La clave sale del nombre y queda
@@ -49,11 +50,11 @@ export function CrearPlantilla({ onBanderaApagada }: { onBanderaApagada?: () => 
     setError(null);
     setErrorClave(null);
     if (!nombre.trim()) {
-      setError("Escribe un nombre para la plantilla.");
+      setError(t("Enter a name for the template."));
       return;
     }
     if (!CLAVE_VALIDA.test(clave)) {
-      setErrorClave("La clave admite minúsculas, números y guion bajo (hasta 40).");
+      setErrorClave(t("The key allows lowercase letters, numbers and underscores (up to 40)."));
       setAvanzado(true);
       return;
     }
@@ -61,7 +62,7 @@ export function CrearPlantilla({ onBanderaApagada }: { onBanderaApagada?: () => 
     const res = await opcionesApi.crear({ clave, nombre: nombre.trim() });
     setCreando(false);
     if (res.ok) {
-      toast.success("Plantilla creada. Arma tu mensaje y sus opciones.");
+      toast.success(t("Template created. Build your message and its options."));
       router.push(`/option-templates/${encodeURIComponent(clave)}`);
       return;
     }
@@ -71,10 +72,10 @@ export function CrearPlantilla({ onBanderaApagada }: { onBanderaApagada?: () => 
       return;
     }
     if (res.code === "clave_repetida") {
-      setErrorClave("Ya tienes una plantilla con esa clave. Cámbiala para continuar.");
+      setErrorClave(t("You already have a template with that key. Change it to continue."));
       setAvanzado(true);
     }
-    else if (esLimiteDePlantillas(res)) setError(`${res.mensaje} Elimina o retira alguna que ya no uses.`);
+    else if (esLimiteDePlantillas(res)) setError(t("{mensaje} Delete or retire one you no longer use.", { mensaje: res.mensaje }));
     else setError(res.mensaje);
   }
 
@@ -82,13 +83,13 @@ export function CrearPlantilla({ onBanderaApagada }: { onBanderaApagada?: () => 
     <>
       <Button type="button" variant="accent" onClick={abrir}>
         <Plus className="h-4 w-4" aria-hidden />
-        Nueva plantilla
+        {t("New template")}
       </Button>
       <Dialog open={abierto} onOpenChange={setAbierto}>
-        <DialogContent title="Nueva plantilla con opciones" description="Ponle un nombre. Después armas el mensaje, sus botones y lo que hace cada uno.">
+        <DialogContent title={t("New template with options")} description={t("Give it a name. Then you build the message, its buttons and what each one does.")}>
           <form onSubmit={crear} className="flex flex-col gap-4" noValidate>
-            <Field label="Nombre" htmlFor="nueva-nombre" required help="Es para ti: tus clientes no lo ven.">
-              <Input id="nueva-nombre" value={nombre} maxLength={120} autoFocus placeholder="Ej.: Confirmar cita" onChange={(e) => cambiarNombre(e.target.value)} />
+            <Field label={t("Name")} htmlFor="nueva-nombre" required help={t("It's for you: your customers don't see it.")}>
+              <Input id="nueva-nombre" value={nombre} maxLength={120} autoFocus placeholder={t("E.g.: Confirm appointment")} onChange={(e) => cambiarNombre(e.target.value)} />
             </Field>
             <button
               type="button"
@@ -97,16 +98,16 @@ export function CrearPlantilla({ onBanderaApagada }: { onBanderaApagada?: () => 
               onClick={() => setAvanzado((v) => !v)}
               className="flex items-center justify-between rounded-md border border-dashed border-border px-3 py-2.5 text-left text-sm text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
             >
-              Avanzado: clave de la plantilla
+              {t("Advanced: template key")}
               <ChevronDown aria-hidden className={cn("h-4 w-4 text-text-soft transition-transform duration-150", avanzado && "rotate-180")} />
             </button>
             {avanzado && (
               <div id="nueva-avanzado">
                 <Field
-                  label="Clave"
+                  label={t("Key")}
                   htmlFor="nueva-clave"
                   required
-                  help="Sale del nombre y la usa el sistema para identificarla. No se puede cambiar después."
+                  help={t("It comes from the name and the system uses it to identify it. It can't be changed later.")}
                   error={errorClave ?? undefined}
                 >
                   <Input
@@ -125,10 +126,10 @@ export function CrearPlantilla({ onBanderaApagada }: { onBanderaApagada?: () => 
             <FormFeedback error={error} />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={() => setAbierto(false)}>
-                Cancelar
+                {t("Cancel")}
               </Button>
               <Button type="submit" variant="accent" loading={creando}>
-                Crear plantilla
+                {t("Create template")}
               </Button>
             </div>
           </form>

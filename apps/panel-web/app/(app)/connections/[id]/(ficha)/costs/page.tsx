@@ -11,8 +11,11 @@ import type { CostsResponse, Me } from "@/lib/api/types";
 import { costosDeLaCuenta, numerosDeLaCuenta } from "@/lib/conexion-ficha";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { formatNumber, formatUsd } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Costos" };
+export function generateMetadata() {
+  return { title: t("Costs") };
+}
 
 type CuentaDeCreditos = { id: string; label: string | null; channel: string; business_id: string | null };
 
@@ -34,11 +37,11 @@ export default async function CostosPage({ params }: { params: Promise<{ id: str
   const esMaster = me.ok && me.data.role === "master";
   if (!res.ok) {
     return (
-      <SeccionFicha titulo="Costos">
+      <SeccionFicha titulo={t("Costs")}>
         {res.status === 403 ? (
-          <ErrorDeCarga titulo="Tu rol no puede ver los costos del negocio" />
+          <ErrorDeCarga titulo={t("Your role can't view the business's costs")} />
         ) : (
-          <ErrorDeCarga titulo="No se pudieron cargar los costos" detalle={res.error} />
+          <ErrorDeCarga titulo={t("Couldn't load the costs")} detalle={res.error} />
         )}
       </SeccionFicha>
     );
@@ -57,36 +60,36 @@ export default async function CostosPage({ params }: { params: Promise<{ id: str
 
   return (
     <SeccionFicha
-      titulo={porNumero.length > 0 ? `${formatUsd(total)} en 30 días` : "Costos"}
+      titulo={porNumero.length > 0 ? t("{usd} in 30 days", { usd: formatUsd(total) }) : t("Costs")}
       descripcion={
         porNumero.length > 0
-          ? `Lo que Meta cobró por ${formatNumber(mensajes)} mensajes de ${separado ? "esta cuenta" : "todo el negocio"} en los últimos 30 días.`
-          : "Lo que Meta cobra por los mensajes de esta cuenta en los últimos 30 días."
+          ? (separado ? t("What Meta charged for {number} messages from this account in the last 30 days.", { number: formatNumber(mensajes) }) : t("What Meta charged for {number} messages from the whole business in the last 30 days.", { number: formatNumber(mensajes) }))
+          : t("What Meta charges for this account's messages in the last 30 days.")
       }
       acciones={
         esMaster ? (
           <Button asChild variant="ghost">
-            <Link href="/costs">Costos técnicos del negocio</Link>
+            <Link href="/costs">{t("Business technical costs")}</Link>
           </Button>
         ) : undefined
       }
     >
       {!separado && (
-        <p className="text-sm text-text-soft">No pudimos separar los números de esta cuenta: se muestran los de todo el negocio.</p>
+        <p className="text-sm text-text-soft">{t("We couldn't separate this account's numbers: showing those for the whole business.")}</p>
       )}
       <TablaResponsiva
-        etiqueta="Costo por número"
-        caption={separado ? "Costo de WhatsApp por número de la cuenta (30 días)" : "Costo de WhatsApp por número del negocio (30 días)"}
+        etiqueta={t("Cost by number")}
+        caption={separado ? t("WhatsApp cost per number for this account (30 days)") : t("WhatsApp cost per number for the business (30 days)")}
         columns={[
-          { key: "numero", header: "Número", cell: (r) => <span className="tabular-nums text-headline">{r.phone_number}</span> },
-          { key: "volumen", header: "Mensajes", align: "right", cell: (r) => <span className="tabular-nums text-body">{formatNumber(r.volume)}</span> },
-          { key: "costo", header: "Costo", align: "right", cell: (r) => <span className="tabular-nums">{formatUsd(r.cost)}</span> },
+          { key: "numero", header: t("Number"), cell: (r) => <span className="tabular-nums text-headline">{r.phone_number}</span> },
+          { key: "volumen", header: t("Messages"), align: "right", cell: (r) => <span className="tabular-nums text-body">{formatNumber(r.volume)}</span> },
+          { key: "costo", header: t("Cost"), align: "right", cell: (r) => <span className="tabular-nums">{formatUsd(r.cost)}</span> },
         ]}
         rows={porNumero}
         getRowKey={(r, i) => `${r.phone_number}-${i}`}
-        emptyTitle="Meta todavía no registra consumo"
-        emptyDescription="Trae los costos de Meta para ver lo que cobró."
-        filaCelular={(r) => ({ titulo: r.phone_number, detalle: `${formatNumber(r.volume)} mensajes`, fin: formatUsd(r.cost) })}
+        emptyTitle={t("Meta hasn't recorded any usage yet")}
+        emptyDescription={t("Pull Meta's costs to see what it charged.")}
+        filaCelular={(r) => ({ titulo: r.phone_number, detalle: t("{number} messages", { number: formatNumber(r.volume) }), fin: formatUsd(r.cost) })}
       />
       <MetaCosts connections={cuentas} />
     </SeccionFicha>

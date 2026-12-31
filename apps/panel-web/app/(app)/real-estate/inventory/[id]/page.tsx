@@ -9,8 +9,11 @@ import { Fotos } from "@/app/(app)/real-estate/inventory/[id]/_components/fotos"
 import { Ubicacion } from "@/app/(app)/real-estate/inventory/[id]/_components/ubicacion";
 import { apiFetch } from "@/lib/api/server";
 import { BASE, ESTADOS, etiqueta, type InmuebleDetalle, type OpcionesInventario } from "@/lib/inmobiliario";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Inmueble" };
+export function generateMetadata() {
+  return { title: t("Property") };
+}
 
 /** Ficha de un inmueble (HU-INMO-11): datos, estado, ubicación con pin y fotos. */
 export default async function FichaInmueblePage({ params }: { params: Promise<{ id: string }> }) {
@@ -23,8 +26,8 @@ export default async function FichaInmueblePage({ params }: { params: Promise<{ 
   if (!inmueble.ok || !opciones.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Inmueble" />
-        <ErrorDeCarga titulo="No pudimos cargar el inmueble" detalle={inmueble.ok ? undefined : inmueble.error} />
+        <PageHeader title={t("Property")} />
+        <ErrorDeCarga titulo={t("We couldn't load the property")} detalle={inmueble.ok ? undefined : inmueble.error} />
       </div>
     );
   }
@@ -34,11 +37,11 @@ export default async function FichaInmueblePage({ params }: { params: Promise<{ 
     <div className="flex flex-col gap-8">
       <PageHeader
         title={i.titulo || `${etiqueta(i.tipo)} ${i.codigo}`}
-        description={`${i.codigo} · ${i.barrio_texto || "Sin barrio"}`}
+        description={`${i.codigo} · ${i.barrio_texto || t("No neighborhood")}`}
         despuesDelTitulo={<Badge variant={e?.tono ?? "neutral"}>{e?.label ?? i.estado_comercial}</Badge>}
         breadcrumbs={[
-          { label: "Inmobiliaria" },
-          { label: "Inventario", href: "/real-estate/inventory" },
+          { label: t("Real estate") },
+          { label: t("Inventory"), href: "/real-estate/inventory" },
           { label: i.codigo },
         ]}
         actions={<CambiarEstado inmueble={i} />}

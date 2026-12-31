@@ -5,8 +5,11 @@ import { apiFetch } from "@/lib/api/server";
 import type { CatalogoConfig, Me, WebChatSettings } from "@/lib/api/types";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Apariencia" };
+export function generateMetadata() {
+  return { title: t("Appearance") };
+}
 
 /** Chat web: activarlo, dominios permitidos y Turnstile (el mismo formulario de Configuración → Chat web). */
 export default async function AparienciaPage({ params }: { params: Promise<{ id: string }> }) {
@@ -22,8 +25,8 @@ export default async function AparienciaPage({ params }: { params: Promise<{ id:
 
   return (
     <SeccionFicha
-      titulo="Apariencia"
-      descripcion="Dónde aparece el chat en tu sitio. Es la misma configuración de Configuración → Chat web."
+      titulo={t("Appearance")}
+      descripcion={t("Where the chat appears on your site. It's the same setting as in Settings → Web chat.")}
     >
       {res.ok ? (
         <WebChatForm
@@ -33,7 +36,7 @@ export default async function AparienciaPage({ params }: { params: Promise<{ id:
           conFragmento={false}
         />
       ) : (
-        <ErrorDeCarga titulo="No se pudo cargar el chat web" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the web chat")} detalle={res.error} />
       )}
     </SeccionFicha>
   );

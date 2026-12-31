@@ -19,19 +19,22 @@ import {
   textoDeMora,
   type FiltrosClientesSuscripcion,
 } from "@/lib/suscripciones-admin";
+import { localized, t } from "@/lib/i18n";
 
-export const metadata = { title: "Clientes con suscripción" };
+export function generateMetadata() {
+  return { title: t("Customers with a subscription") };
+}
 
-const cabecera = { title: "Clientes con suscripción", helpSection: "subscriptions" };
+const cabecera = localized(() => ({ title: t("Customers with a subscription"), helpSection: "subscriptions" }));
 
 /** «1 vigente», «2 vigentes de 3»: las canceladas cuentan solo en el total. */
 function vigentes(c: ClienteConSuscripcion): string {
-  const base = c.vivas === 1 ? "1 vigente" : `${c.vivas} vigentes`;
-  return c.suscripciones > c.vivas ? `${base} de ${c.suscripciones}` : base;
+  const base = c.vivas === 1 ? t("1 current") : t("{vivas} current", { vivas: c.vivas });
+  return c.suscripciones > c.vivas ? t("{base} of {suscripciones}", { base, suscripciones: c.suscripciones }) : base;
 }
 
 function ultimoPago(c: ClienteConSuscripcion): string {
-  return c.ultimo_periodo_pagado ? `Pagó ${mesLegible(c.ultimo_periodo_pagado)}` : "Aún no paga";
+  return c.ultimo_periodo_pagado ? t("Paid {mesLegible}", { mesLegible: mesLegible(c.ultimo_periodo_pagado) }) : t("Hasn't paid yet");
 }
 
 /**
@@ -52,23 +55,23 @@ export default async function ClientesConSuscripcionPage({
   if (!res.ok) {
     return (
       <ListPage header={cabecera} filters={<FiltrosClientes />}>
-        <ErrorDeCarga titulo="No pudimos cargar los clientes" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the customers")} detalle={res.error} />
       </ListPage>
     );
   }
   const { items, page, has_more, total } = res.data;
   const suscripcionesDe = (c: ClienteConSuscripcion) => `/subscriptions/list?cliente_id=${c.cliente.id}`;
   const menu = (c: ClienteConSuscripcion) => (
-    <MenuDeFila etiqueta={`Más acciones de ${nombreDelCliente(c.cliente)}`}>
-      <DropdownMenuLinkItem href={suscripcionesDe(c)}>Ver sus suscripciones</DropdownMenuLinkItem>
-      <DropdownMenuLinkItem href={`/leads?cliente=${c.cliente.id}&agente=suscripciones`}>Abrir la ficha del cliente</DropdownMenuLinkItem>
+    <MenuDeFila etiqueta={t("More actions for {nombreDelCliente}", { nombreDelCliente: nombreDelCliente(c.cliente) })}>
+      <DropdownMenuLinkItem href={suscripcionesDe(c)}>{t("View their subscriptions")}</DropdownMenuLinkItem>
+      <DropdownMenuLinkItem href={`/leads?cliente=${c.cliente.id}&agente=suscripciones`}>{t("Open customer profile")}</DropdownMenuLinkItem>
     </MenuDeFila>
   );
 
   const columns: Column<ClienteConSuscripcion>[] = [
     {
       key: "cliente",
-      header: "Cliente",
+      header: t("Customer"),
       cell: (c) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{nombreDelCliente(c.cliente)}</span>
@@ -80,7 +83,7 @@ export default async function ClientesConSuscripcionPage({
     },
     {
       key: "planes",
-      header: "Planes",
+      header: t("Plans"),
       cell: (c) => (
         <div className="flex flex-col">
           <span className="text-body">{c.planes.length ? c.planes.join(", ") : "—"}</span>
@@ -90,19 +93,19 @@ export default async function ClientesConSuscripcionPage({
     },
     {
       key: "debe",
-      header: "Debe",
+      header: t("Owes"),
       align: "right",
       cell: (c) => (
         <div className="flex flex-col items-end">
-          <span className="tabular-nums text-headline">{c.deuda ? formatCop(c.deuda) : "Al día"}</span>
+          <span className="tabular-nums text-headline">{c.deuda ? formatCop(c.deuda) : t("Up to date")}</span>
           {c.en_mora > 0 && <span className="whitespace-nowrap text-xs text-status-danger-fg">{textoDeMora(c.dias_mora)}</span>}
         </div>
       ),
     },
-    { key: "pagado", header: "Último pago", cell: (c) => <span className="text-body">{ultimoPago(c)}</span> },
+    { key: "pagado", header: t("Last payment"), cell: (c) => <span className="text-body">{ultimoPago(c)}</span> },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       cell: (c) => <div className="relative z-10 flex justify-end">{menu(c)}</div>,
     },
@@ -112,33 +115,33 @@ export default async function ClientesConSuscripcionPage({
     <ListPage header={cabecera} filters={<FiltrosClientes />}>
       <AvisoDeAlcance proveedor={proveedor.ok ? proveedor.data : null} />
       <TablaResponsiva
-        etiqueta="Clientes con suscripción"
+        etiqueta={t("Customers with a subscription")}
         columns={columns}
         rows={items}
         getRowKey={(c) => c.cliente.id}
         getRowHref={suscripcionesDe}
-        getRowLabel={(c) => `Ver las suscripciones de ${nombreDelCliente(c.cliente)}`}
+        getRowLabel={(c) => t("View {nombreDelCliente}'s subscriptions", { nombreDelCliente: nombreDelCliente(c.cliente) })}
         filaCelular={(c) => ({
           titulo: nombreDelCliente(c.cliente),
           detalle: (
             <span className={c.en_mora > 0 ? "text-status-danger-fg" : undefined}>
-              {c.planes.join(", ") || "Sin plan"} · {c.en_mora > 0 ? textoDeMora(c.dias_mora) : ultimoPago(c)}
+              {c.planes.join(", ") || t("No plan")} · {c.en_mora > 0 ? textoDeMora(c.dias_mora) : ultimoPago(c)}
             </span>
           ),
           fin: c.deuda ? formatCop(c.deuda) : undefined,
           accion: menu(c),
           href: suscripcionesDe(c),
         })}
-        emptyTitle="Sin clientes con suscripción"
-        emptyDescription="Cuando un cliente compre un plan, aparecerá aquí con lo que debe."
-        caption="Clientes con suscripción"
+        emptyTitle={t("No customers with a subscription")}
+        emptyDescription={t("When a customer buys a plan, they'll appear here with what they owe.")}
+        caption={t("Customers with a subscription")}
         serverPaginated
       />
       <Pagination
         page={page}
         hasMore={has_more}
         total={total}
-        label="clientes" singular="cliente"
+        label={t("customers")} singular={t("customer")}
         makeHref={(target) => enlaceDePagina("/subscriptions/customers", qs, target)}
       />
     </ListPage>

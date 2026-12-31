@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select";
 import type { ApprovedTemplate } from "@/lib/api/types";
 import { faltantes, rellenarCuerpo } from "@/lib/plantillas";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Respuesta humana fuera de la ventana de 24 h (HU-ARCH-13): WhatsApp solo acepta
@@ -38,12 +39,12 @@ export function TemplatePicker({
           | null;
         if (!vivo) return;
         if (!res.ok || !Array.isArray(json)) {
-          setError((json as { error?: string } | null)?.error ?? "No se pudieron cargar las plantillas.");
+          setError((json as { error?: string } | null)?.error ?? t("Couldn't load the templates."));
           return;
         }
         setPlantillas(json);
       })
-      .catch(() => vivo && setError("No se pudieron cargar las plantillas."));
+      .catch(() => vivo && setError(t("Couldn't load the templates.")));
     return () => {
       vivo = false;
     };
@@ -61,7 +62,7 @@ export function TemplatePicker({
         body: JSON.stringify({ action: "template", template_id: plantilla.id, variables: valores }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: res.ok, error: json.error, success: "Plantilla enviada." };
+      return { ok: res.ok, error: json.error, success: t("Template sent.") };
     });
     if (ok) onSent();
   }
@@ -69,22 +70,21 @@ export function TemplatePicker({
   return (
     <div
       role="region"
-      aria-label="Responder con una plantilla"
+      aria-label={t("Reply with a template")}
       className="flex flex-col gap-3 rounded-md border border-warning p-4"
     >
       <p className="text-sm text-body">
-        Pasaron más de 24 horas desde el último mensaje del cliente. WhatsApp solo permite
-        escribirle con una plantilla aprobada.
+        {t("More than 24 hours have passed since the customer's last message. WhatsApp only lets you write to them with an approved template.")}
       </p>
       <FormFeedback error={error} />
       {plantillas && plantillas.length === 0 && (
         <p className="text-sm text-body">
-          Esta conexión no tiene plantillas aprobadas. Créalas en Plantillas de WhatsApp.
+          {t("This connection has no approved templates. Create them in WhatsApp templates.")}
         </p>
       )}
       {plantillas && plantillas.length > 0 && (
         <>
-          <Field label="Plantilla" htmlFor={`tpl-${conversationId}`}>
+          <Field label={t("Template")} htmlFor={`tpl-${conversationId}`}>
             <Select
               id={`tpl-${conversationId}`}
               value={elegida}
@@ -93,7 +93,7 @@ export function TemplatePicker({
                 setValores({});
               }}
             >
-              <option value="">Elige una plantilla…</option>
+              <option value="">{t("Choose a template…")}</option>
               {plantillas.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.language})
@@ -124,7 +124,7 @@ export function TemplatePicker({
                   onClick={() => void send()}
                   disabled={pendientes.length > 0 || enviar.pending}
                 >
-                  {enviar.pending ? "Enviando…" : "Enviar plantilla"}
+                  {enviar.pending ? t("Sending…") : t("Send template")}
                 </Button>
               </div>
             </>

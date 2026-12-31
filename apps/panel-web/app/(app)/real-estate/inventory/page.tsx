@@ -25,8 +25,11 @@ import {
   type Pagina,
   type ResumenInventario,
 } from "@/lib/inmobiliario";
+import { t as texto } from "@/lib/i18n";
 
-export const metadata = { title: "Inventario" };
+export function generateMetadata() {
+  return { title: texto("Inventory") };
+}
 
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
@@ -59,24 +62,24 @@ export default async function InventarioPage({
     <>
       <Button asChild variant="outline">
         <Link href="/real-estate/inventory/import">
-          <Upload className="h-4 w-4" aria-hidden /> Importar
+          <Upload className="h-4 w-4" aria-hidden /> {texto("Import")}
         </Link>
       </Button>
       <Button asChild>
         <Link href="/real-estate/inventory/new">
-          <Plus className="h-4 w-4" aria-hidden /> Nuevo inmueble
+          <Plus className="h-4 w-4" aria-hidden /> {texto("New property")}
         </Link>
       </Button>
     </>
   );
   const header = (
-    <PageHeader title="Inventario" description="Los inmuebles que el asistente puede buscar y mostrar." actions={acciones} />
+    <PageHeader title={texto("Inventory")} description={texto("The properties the assistant can search and show.")} actions={acciones} />
   );
   if (!lista.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar el inventario" detalle={lista.error} />
+        <ErrorDeCarga titulo={texto("We couldn't load the inventory")} detalle={lista.error} />
       </div>
     );
   }
@@ -87,7 +90,7 @@ export default async function InventarioPage({
   const columns: Column<InmuebleResumen>[] = [
     {
       key: "inmueble",
-      header: "Inmueble",
+      header: texto("Property"),
       cell: (i) => (
         <div className="flex min-w-0 items-center gap-3">
           {i.portada_url ? (
@@ -99,17 +102,16 @@ export default async function InventarioPage({
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-headline">{i.titulo || `${etiqueta(i.tipo)} ${i.codigo}`}</span>
             <span className="truncate text-xs text-text-soft">
-              {i.codigo} · {etiqueta(i.tipo)} · {i.barrio_texto || "Sin barrio"}
-              {i.habitaciones != null ? ` · ${i.habitaciones} hab.` : ""}
+              {i.habitaciones != null ? texto("{codigo} · {etiqueta} · {barrio_texto} · {habitaciones} bd.", { codigo: i.codigo, etiqueta: etiqueta(i.tipo), barrio_texto: i.barrio_texto || texto("No neighborhood"), habitaciones: i.habitaciones }) : `${i.codigo} · ${etiqueta(i.tipo)} · ${i.barrio_texto || texto("No neighborhood")}`}
             </span>
           </div>
         </div>
       ),
     },
-    { key: "operacion", header: "Operación", cell: (i) => <span className="text-body">{OPERACIONES[i.operacion] ?? i.operacion}</span> },
+    { key: "operacion", header: texto("Operations"), cell: (i) => <span className="text-body">{OPERACIONES[i.operacion] ?? i.operacion}</span> },
     {
       key: "precio",
-      header: "Precio",
+      header: texto("Price"),
       align: "right",
       cell: (i) => (
         <span className="font-medium tabular-nums text-headline">{precioEnPalabras(i, (n) => formatMoney(n, moneda))}</span>
@@ -117,17 +119,17 @@ export default async function InventarioPage({
     },
     {
       key: "ubicacion",
-      header: "Ubicación",
+      header: texto("Location"),
       cell: (i) =>
         i.ubicacion_confirmada ? (
-          <Badge variant="success">Confirmada</Badge>
+          <Badge variant="success">{texto("Confirmed||confirmada")}</Badge>
         ) : (
-          <Badge variant="warning">{i.tiene_ubicacion ? "Sin confirmar" : "Sin pin"}</Badge>
+          <Badge variant="warning">{i.tiene_ubicacion ? texto("Unconfirmed") : texto("No pin")}</Badge>
         ),
     },
     {
       key: "estado",
-      header: "Estado",
+      header: texto("Status"),
       cell: (i) => (
         <Badge variant={ESTADOS[i.estado_comercial]?.tono ?? "neutral"}>
           {ESTADOS[i.estado_comercial]?.label ?? i.estado_comercial}
@@ -140,26 +142,26 @@ export default async function InventarioPage({
     <div className="flex flex-col gap-6">
       {header}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <KpiTile label="Inmuebles" value={formatNumber(resumen.ok ? resumen.data.total : total)} />
-        <KpiTile label="Publicados" value={formatNumber(porEstado.publicado ?? 0)} />
-        <KpiTile label="En borrador" value={formatNumber(porEstado.borrador ?? 0)} />
+        <KpiTile label={texto("Properties")} value={formatNumber(resumen.ok ? resumen.data.total : total)} />
+        <KpiTile label={texto("Published||publicados")} value={formatNumber(porEstado.publicado ?? 0)} />
+        <KpiTile label={texto("Draft||en")} value={formatNumber(porEstado.borrador ?? 0)} />
         <KpiTile
-          label="Sin ubicación confirmada"
+          label={texto("No confirmed location")}
           value={formatNumber(resumen.ok ? resumen.data.sin_ubicacion : 0)}
           href={`/real-estate/inventory${queryDe({ sin_ubicacion: true })}`}
-          hint="Confírmala con el pin en la ficha"
+          hint={texto("Confirm it with the pin on the property page")}
         />
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Filtros del inventario">
+      <form method="get" className="flex flex-wrap items-end gap-3" aria-label={texto("Inventory filters")}>
         <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs text-text-soft">
-          Buscar
-          <Input name="q" defaultValue={filtros.q} placeholder="Código, título o barrio" />
+          {texto("Search")}
+          <Input name="q" defaultValue={filtros.q} placeholder={texto("Code, title or neighborhood")} />
         </label>
         <label className="flex flex-col gap-1 text-xs text-text-soft">
-          Operación
+          {texto("Operations")}
           <Select name="operacion" defaultValue={filtros.operacion}>
-            <option value="">Todas</option>
+            <option value="">{texto("All||todas")}</option>
             {Object.entries(OPERACIONES).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
@@ -168,9 +170,9 @@ export default async function InventarioPage({
           </Select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-text-soft">
-          Estado
+          {texto("Status")}
           <Select name="estado" defaultValue={filtros.estado}>
-            <option value="">Todos (sin retirados)</option>
+            <option value="">{texto("All (except retired)")}</option>
             {Object.entries(ESTADOS).map(([k, v]) => (
               <option key={k} value={k}>
                 {v.label}
@@ -179,9 +181,9 @@ export default async function InventarioPage({
           </Select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-text-soft">
-          Tipo
+          {texto("Type")}
           <Select name="tipo" defaultValue={filtros.tipo}>
-            <option value="">Todos</option>
+            <option value="">{texto("All")}</option>
             {(opciones.ok ? opciones.data.tipos : []).map((t) => (
               <option key={t} value={t}>
                 {etiqueta(t)}
@@ -191,14 +193,14 @@ export default async function InventarioPage({
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm text-body">
           <input type="checkbox" name="sin_ubicacion" value="true" defaultChecked={filtros.sin_ubicacion} />
-          Sin ubicación confirmada
+          {texto("No confirmed location")}
         </label>
         <Button type="submit" variant="outline">
-          Filtrar
+          {texto("Filter")}
         </Button>
         {hayFiltros && (
           <Button asChild variant="ghost">
-            <Link href="/real-estate/inventory">Quitar filtros</Link>
+            <Link href="/real-estate/inventory">{texto("Remove filters")}</Link>
           </Button>
         )}
       </form>
@@ -208,20 +210,20 @@ export default async function InventarioPage({
         rows={items}
         getRowKey={(i) => i.id}
         getRowHref={(i) => `/real-estate/inventory/${i.id}`}
-        getRowLabel={(i) => `Abrir ${i.codigo}`}
+        getRowLabel={(i) => texto("Open {codigo}", { codigo: i.codigo })}
         serverPaginated
-        emptyTitle={hayFiltros ? "No hay inmuebles con ese filtro" : "Aún no tienes inmuebles"}
+        emptyTitle={hayFiltros ? texto("No properties with that filter") : texto("You don't have any properties yet")}
         emptyDescription={
-          hayFiltros ? "Prueba con otra búsqueda o quita los filtros." : "Crea el primero o importa los que ya tienes en Excel o CSV."
+          hayFiltros ? texto("Try another search or remove the filters.") : texto("Create the first one or import the ones you already have in Excel or CSV.")
         }
-        caption="Inmuebles del inventario"
+        caption={texto("Inventory properties")}
       />
       <Pagination
         page={page}
         hasMore={has_more}
         total={total}
-        label="inmuebles"
-        singular="inmueble"
+        label={texto("properties")}
+        singular={texto("property")}
         makeHref={(p) => `/real-estate/inventory${queryDe({ ...filtros, page: p })}`}
       />
     </div>

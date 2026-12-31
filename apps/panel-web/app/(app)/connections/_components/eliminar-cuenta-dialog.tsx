@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { InputPassword } from "@/components/ui/input-password";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Elimina (archiva) una conexión. Exige confirmación explícita y la contraseña actual;
@@ -63,10 +64,10 @@ export function EliminarCuentaDialog({
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     setEnviando(false);
     if (!res.ok) {
-      setError(json.error ?? "No se pudo eliminar la cuenta.");
+      setError(json.error ?? t("Couldn't delete the account."));
       return;
     }
-    toast.success("Cuenta eliminada.");
+    toast.success(t("Account deleted."));
     alCambiar(false);
     if (redirectTo) router.push(redirectTo);
     else router.refresh();
@@ -75,20 +76,20 @@ export function EliminarCuentaDialog({
   return (
     <Dialog open={abierto} onOpenChange={alCambiar}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent title={kind === "meta_connection" ? "Eliminar la cuenta de Meta" : "Eliminar la conexión"} description={label} className="max-w-md">
+      <DialogContent title={kind === "meta_connection" ? t("Delete the Meta account") : t("Delete the connection")} description={label} className="max-w-md">
         <form onSubmit={eliminar} className="flex flex-col gap-4">
           <p className="text-sm text-body">
             {kind === "meta_connection"
-              ? "Se desconecta la cuenta de Meta con todos sus números y pierde su acceso. Podrás volver a conectarla."
-              : "El negocio dejará de recibir mensajes por esta conexión. El historial se conserva."}
+              ? t("The Meta account is disconnected with all its numbers and loses its access. You can connect it again.")
+              : t("The business will stop receiving messages through this connection. The history is kept.")}
           </p>
           <Checkbox
             id={`eliminar-confirmo-${connectionId}`}
-            label="Entiendo que la conexión se desconecta y pierde su acceso."
+            label={t("I understand the connection will be disconnected and lose its access.")}
             checked={confirmo}
             onCheckedChange={setConfirmo}
           />
-          <Field label="Contraseña actual" htmlFor={`eliminar-${connectionId}`} required>
+          <Field label={t("Current password")} htmlFor={`eliminar-${connectionId}`} required>
             <InputPassword
               id={`eliminar-${connectionId}`}
               value={password}
@@ -100,7 +101,7 @@ export function EliminarCuentaDialog({
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" size="sm">
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button
@@ -110,7 +111,7 @@ export function EliminarCuentaDialog({
               loading={enviando}
               disabled={!confirmo || !password}
             >
-              Eliminar
+              {t("Delete")}
             </Button>
           </div>
         </form>

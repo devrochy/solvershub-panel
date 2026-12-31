@@ -8,8 +8,11 @@ import { apiFetch } from "@/lib/api/server";
 import { ClientFormDialog, type CarteraOpcion, type Cliente } from "./_components/client-dialog";
 import { FiltrosClientes } from "./_components/filtros-clientes";
 import { TablaDeClientes } from "./_components/tabla-de-clientes";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Clientes" };
+export function generateMetadata() {
+  return { title: t("Customers") };
+}
 
 export default async function ClientesPage({
   searchParams,
@@ -27,7 +30,7 @@ export default async function ClientesPage({
   ]);
   const carteras = carterasRes.ok ? carterasRes.data : [];
   const header = {
-    title: "Clientes",
+    title: t("Customers"),
     helpSection: "cobranza",
     actions:
       carteras.length > 0 ? (
@@ -35,20 +38,20 @@ export default async function ClientesPage({
           carteras={carteras}
           trigger={
             <Button variant="accent">
-              <Plus className="h-4 w-4" aria-hidden /> Nuevo cliente
+              <Plus className="h-4 w-4" aria-hidden /> {t("New customer")}
             </Button>
           }
         />
       ) : (
         <Button asChild variant="outline">
-          <Link href="/collections/portfolios">Crea una cartera primero</Link>
+          <Link href="/collections/portfolios">{t("Create a portfolio first")}</Link>
         </Button>
       ),
   };
   if (!res.ok) {
     return (
       <ListPage header={header}>
-        <ErrorDeCarga titulo="No se pudieron cargar los clientes" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the customers")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -59,8 +62,8 @@ export default async function ClientesPage({
         clientes={res.data}
         carteras={carteras}
         conCartera
-        emptyTitle={sp.cartera || sp.q ? "No hay clientes con estos filtros" : "Sin clientes"}
-        emptyDescription={sp.cartera || sp.q ? "Prueba con otra búsqueda o quita los filtros." : "Crea el primero con «Nuevo cliente»."}
+        emptyTitle={sp.cartera || sp.q ? t("No customers match these filters") : t("No customers")}
+        emptyDescription={sp.cartera || sp.q ? t("Try another search or remove the filters.") : t("Create the first one with “New customer”.")}
       />
     </ListPage>
   );

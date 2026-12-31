@@ -1,11 +1,12 @@
 import { creditos } from "@/lib/consumo";
 import { formatNumber, formatUsd } from "@/lib/format";
+import { localeTag, t, tr } from "@/lib/i18n";
 
 /** Un indicador: su valor, o por qué no hay (sin permiso no se muestra; sin datos, se dice). */
 export type Indicador<T> = { valor: T } | { error: string } | null;
 
 function porcentaje(n: number): string {
-  return `${n.toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
+  return `${n.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
 }
 
 /**
@@ -32,31 +33,31 @@ export function IndicadoresDelAgente({
     const n = conversaciones.valor;
     partes.push(
       <span key="conversaciones">
-        <b className="font-semibold text-headline">{`${formatNumber(n)} ${n === 1 ? "conversación" : "conversaciones"}`}</b> esta semana
+        <b className="font-semibold text-headline">{n === 1 ? t("{number} conversation", { number: formatNumber(n) }) : t("{number} conversations", { number: formatNumber(n) })}</b> {t("this week")}
       </span>,
     );
   }
   if (resueltas && "valor" in resueltas && resueltas.valor.porcentaje !== null) {
     partes.push(
       <span key="resueltas">
-        <b className="font-semibold text-headline">{porcentaje(resueltas.valor.porcentaje)}</b> sin pasar a una persona
+        {tr("<0>{porcentaje}</0> without handing off to a person", { porcentaje: porcentaje(resueltas.valor.porcentaje) }, [(dentro) => <b className="font-semibold text-headline">{dentro}</b>])}
       </span>,
     );
   }
   if (creditosDelMes && "valor" in creditosDelMes) {
     partes.push(
       <span key="creditos">
-        <b className="font-semibold text-headline">{creditos(creditosDelMes.valor)}</b> este mes
+        {tr("<0>{creditos}</0> this month", { creditos: creditos(creditosDelMes.valor) }, [(dentro) => <b className="font-semibold text-headline">{dentro}</b>])}
       </span>,
     );
   }
   if (costoUsd && "valor" in costoUsd && costoUsd.valor !== null) {
-    partes.push(<span key="costo">{`${formatUsd(costoUsd.valor, 2)} de proveedor esta semana`}</span>);
+    partes.push(<span key="costo">{t("{usd} in provider cost this week", { usd: formatUsd(costoUsd.valor, 2) })}</span>);
   }
   const algunoFallo = [conversaciones, resueltas, creditosDelMes].some((i) => i && "error" in i);
   if (partes.length === 0) {
     if (!algunoFallo) return null;
-    return <p className="text-sm text-text-soft">Todavía no hay cifras de esta semana.</p>;
+    return <p className="text-sm text-text-soft">{t("There are no figures for this week yet.")}</p>;
   }
   return (
     <p className="text-sm text-body tabular-nums">

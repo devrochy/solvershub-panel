@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { esLimiteDePlan, RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 export interface ActionResult {
   ok: boolean;
@@ -25,7 +26,7 @@ export interface UseActionOptions {
   exitoSilencioso?: boolean;
 }
 
-export const MENSAJE_SESION_TERMINADA = "Tu sesión terminó. Vuelve a iniciar sesión.";
+export const MENSAJE_SESION_TERMINADA = () => t("Your session ended. Sign in again.");
 
 /**
  * Ciclo de acción del panel (HU-UI-02): ejecuta el fetch al BFF, muestra el
@@ -45,7 +46,7 @@ export function useAction({ refresh = true, rollback, exitoSilencioso = false }:
           rollback?.();
           if (result.status === 401) {
             // Cuenta desactivada o sesión invalidada: se cierra la sesión del navegador.
-            toast.error(MENSAJE_SESION_TERMINADA);
+            toast.error(MENSAJE_SESION_TERMINADA());
             await fetch("/api/session", { method: "DELETE" }).catch(() => {});
             router.replace("/login");
             return false;
@@ -54,16 +55,16 @@ export function useAction({ refresh = true, rollback, exitoSilencioso = false }:
           // tumbaría la página (React #31).
           const error: unknown = result.error;
           toast.error(
-            typeof error === "string" && error ? error : "Algo salió mal. Inténtalo de nuevo.",
-            esLimiteDePlan(result.code) ? { href: RUTA_MEJORAR_PLAN, label: TEXTO_MEJORAR_PLAN } : undefined,
+            typeof error === "string" && error ? error : t("Something went wrong. Try again."),
+            esLimiteDePlan(result.code) ? { href: RUTA_MEJORAR_PLAN, label: TEXTO_MEJORAR_PLAN() } : undefined,
           );
           return false;
         }
-        if (!exitoSilencioso) toast.success(result.success ?? "Listo.");
+        if (!exitoSilencioso) toast.success(result.success ?? t("Done."));
         if (refresh) router.refresh();
         return true;
       } catch {
-        toast.error("No se pudo contactar el servidor.");
+        toast.error(t("Couldn't reach the server."));
         rollback?.();
         return false;
       } finally {

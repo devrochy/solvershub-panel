@@ -15,8 +15,11 @@ import { formatCop, formatDate, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RouteOptimizeButton } from "../../_components/route-actions";
 import { cargarCartera, type CheckInRow, type CheckIns, type ReporteDiario, type RutaCliente, type RutaOut } from "../../_lib/cartera";
+import { localeTag, t } from "@/lib/i18n";
 
-export const metadata = { title: "Ruta de la cartera" };
+export function generateMetadata() {
+  return { title: t("Portfolio route") };
+}
 
 function Posicion({ valor }: { valor: number | null }) {
   return (
@@ -63,49 +66,49 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
 
   const resumenDelPlan = ruta.plan
     ? [
-        `${formatNumber(ruta.plan.orden.length)} visitas`,
-        ...(trayectos.length > 1 ? [`${formatNumber(trayectos.length)} trayectos de hasta 9 paradas`] : []),
-        `${ruta.plan.distancia_km.toLocaleString("es-CO")} km`,
-        `unos ${formatNumber(ruta.plan.tiempo_min)} minutos`,
-        ruta.plan.fecha === fechaDeHoy(zona) ? "plan de hoy" : `plan del ${formatDate(ruta.plan.fecha)}`,
+        t("{number} visits", { number: formatNumber(ruta.plan.orden.length) }),
+        ...(trayectos.length > 1 ? [t("{number} legs of up to 9 stops", { number: formatNumber(trayectos.length) })] : []),
+        `${ruta.plan.distancia_km.toLocaleString(localeTag())} km`,
+        t("about {number} minutes", { number: formatNumber(ruta.plan.tiempo_min) }),
+        ruta.plan.fecha === fechaDeHoy(zona) ? t("today's plan") : t("plan for {date}", { date: formatDate(ruta.plan.fecha) }),
       ].join(" · ")
-    : "Todavía no hay un plan. Optimiza la ruta para ordenar las visitas.";
+    : t("No plan yet. Optimize the route to order the visits.");
 
   const rutaColumns: Column<RutaCliente>[] = [
-    { key: "orden", header: "Orden", className: "w-16", cell: (r) => <Posicion valor={posicion(r)} /> },
-    { key: "cliente", header: "Cliente", cell: (r) => <span className="font-medium text-headline">{r.cliente}</span> },
-    { key: "riesgo", header: "Riesgo", cell: (r) => <StatusBadge value={r.riesgo} map={RIESGO_STATUS} /> },
-    { key: "saldo", header: "Saldo", align: "right", cell: (r) => formatCop(r.saldo) },
+    { key: "orden", header: t("Order||orden"), className: "w-16", cell: (r) => <Posicion valor={posicion(r)} /> },
+    { key: "cliente", header: t("Customer"), cell: (r) => <span className="font-medium text-headline">{r.cliente}</span> },
+    { key: "riesgo", header: t("Risk"), cell: (r) => <StatusBadge value={r.riesgo} map={RIESGO_STATUS} /> },
+    { key: "saldo", header: t("Balance"), align: "right", cell: (r) => formatCop(r.saldo) },
     {
       key: "mora",
-      header: "Mora",
+      header: t("Past due||mora"),
       align: "right",
       cell: (r) => <span className={cn("whitespace-nowrap", r.mora > 0 ? "text-status-danger-fg" : "text-body")}>{diasDeMora(r.mora)}</span>,
     },
   ];
 
   const estadisticaColumns: Column<{ fecha: string; datos: Record<string, unknown> }>[] = [
-    { key: "fecha", header: "Fecha", className: "w-28", cell: (e) => formatDate(e.fecha) },
-    { key: "datos", header: "Cifras del cierre", cell: (e) => <span className="text-body">{cifrasDelCierre(e.datos)}</span> },
+    { key: "fecha", header: t("Date"), className: "w-28", cell: (e) => formatDate(e.fecha) },
+    { key: "datos", header: t("Closing figures"), cell: (e) => <span className="text-body">{cifrasDelCierre(e.datos)}</span> },
   ];
 
   const reporteColumns: Column<ReporteDiario>[] = [
-    { key: "fecha", header: "Fecha", cell: (r) => formatDate(r.fecha) },
+    { key: "fecha", header: t("Date"), cell: (r) => formatDate(r.fecha) },
     {
       key: "horario",
-      header: "Horario",
+      header: t("Business hours"),
       cell: (r) => (
         <span className="text-body">
           {r.inicio || r.fin ? `${r.inicio || "—"} – ${r.fin || "—"}` : "—"}
         </span>
       ),
     },
-    { key: "cobrado", header: "Cobrado", align: "right", cell: (r) => formatCop(r.cobrado) },
-    { key: "prestado", header: "Prestado", align: "right", cell: (r) => formatCop(r.prestado) },
-    { key: "visitados", header: "Visitados", align: "right", cell: (r) => formatNumber(r.visitados) },
+    { key: "cobrado", header: t("Collected"), align: "right", cell: (r) => formatCop(r.cobrado) },
+    { key: "prestado", header: t("Lent"), align: "right", cell: (r) => formatCop(r.prestado) },
+    { key: "visitados", header: t("Visited"), align: "right", cell: (r) => formatNumber(r.visitados) },
     {
       key: "sin_pago",
-      header: "Sin pago",
+      header: t("No payment"),
       align: "right",
       cell: (r) => (
         <span className={r.sin_pago > 0 ? "text-status-danger-fg" : "text-body"}>
@@ -116,12 +119,12 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
   ];
 
   const checkinColumns: Column<CheckInRow>[] = [
-    { key: "fecha", header: "Fecha", className: "w-28", cell: (r) => formatDate(r.fecha) },
-    { key: "cliente", header: "Cliente", cell: (r) => <span className="font-medium text-headline">{r.cliente}</span> },
-    { key: "resultado", header: "Visita", cell: (r) => (r.resultado === "pago" ? "Pago" : "Sin pago") },
+    { key: "fecha", header: t("Date"), className: "w-28", cell: (r) => formatDate(r.fecha) },
+    { key: "cliente", header: t("Customer"), cell: (r) => <span className="font-medium text-headline">{r.cliente}</span> },
+    { key: "resultado", header: t("Visit"), cell: (r) => (r.resultado === "pago" ? t("Payment") : t("No payment")) },
     {
       key: "distancia",
-      header: "Distancia al cliente",
+      header: t("Distance to customer"),
       align: "right",
       cell: (r) => (
         <span className="whitespace-nowrap text-status-danger-fg">{textoDeDistancia(r.distancia_m)}</span>
@@ -135,7 +138,7 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col">
             <h2 id="ruta-de-hoy" className="font-display text-sh-block text-headline">
-              Ruta de hoy
+              {t("Today's route")}
             </h2>
             <p className="text-sm text-body">{resumenDelPlan}</p>
           </div>
@@ -151,23 +154,23 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
         )}
         {gestor && (
           <p className="text-sm text-body">
-            {gestor.nombre}: {ETIQUETA_ESTADO[gestor.estado].toLowerCase()}, último reporte {haceCuanto(gestor.reportado_en, new Date())}.
+            {t("{nombre}: {ETIQUETA_ESTADO}, last report {haceCuanto}.", { nombre: gestor.nombre, ETIQUETA_ESTADO: ETIQUETA_ESTADO[gestor.estado].toLowerCase(), haceCuanto: haceCuanto(gestor.reportado_en, new Date()) })}
           </p>
         )}
-        {frasePlanVsReal && <p className="text-sm text-body">{frasePlanVsReal} La línea punteada es el recorrido real.</p>}
+        {frasePlanVsReal && <p className="text-sm text-body">{t("{frasePlanVsReal} The dotted line is the actual route.", { frasePlanVsReal })}</p>}
         <TablaResponsiva
-          etiqueta="Clientes de la ruta"
+          etiqueta={t("Route customers")}
           columns={rutaColumns}
           rows={clientes}
           getRowKey={(r) => r.id}
           getRowHref={hrefCliente}
-          getRowLabel={(r) => `Abrir la ficha de ${r.cliente}`}
-          emptyTitle="Sin clientes para visitar"
-          emptyDescription="Aparecen los clientes con préstamo vigente y cuotas pendientes."
+          getRowLabel={(r) => t("Open {cliente}'s profile", { cliente: r.cliente })}
+          emptyTitle={t("No customers to visit")}
+          emptyDescription={t("Customers with an active loan and pending installments appear here.")}
           filaCelular={(r) => ({
             inicio: <Posicion valor={posicion(r)} />,
             titulo: r.cliente,
-            detalle: `${etiquetaDeRiesgo(r.riesgo)} · ${r.mora > 0 ? `${diasDeMora(r.mora)} de mora` : "Al día"}`,
+            detalle: r.mora > 0 ? t("{etiquetaDeRiesgo} · {diasDeMora} past due", { etiquetaDeRiesgo: etiquetaDeRiesgo(r.riesgo), diasDeMora: diasDeMora(r.mora) }) : t("{etiquetaDeRiesgo} · Up to date", { etiquetaDeRiesgo: etiquetaDeRiesgo(r.riesgo) }),
             fin: formatCop(r.saldo),
             href: hrefCliente(r),
           })}
@@ -178,18 +181,18 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
         <section aria-labelledby="visitas-fuera-de-zona" className="flex flex-col gap-3">
           <div className="flex flex-col">
             <h2 id="visitas-fuera-de-zona" className="font-display text-sh-block text-headline">
-              Visitas fuera de zona
+              {t("Out-of-zone visits")}
             </h2>
             <p className="text-sm text-body">{resumenDeCheckins(checkins)}</p>
           </div>
           <TablaResponsiva
-            etiqueta="Visitas fuera de zona"
+            etiqueta={t("Out-of-zone visits")}
             columns={checkinColumns}
             rows={checkins.items}
             getRowKey={(r) => r.id}
             density="compact"
-            emptyTitle="Sin visitas fuera de zona"
-            emptyDescription={`Aparecen aquí las visitas registradas a más de ${checkins.radio_m} m del cliente. No bloquean el cobro.`}
+            emptyTitle={t("No out-of-zone visits")}
+            emptyDescription={t("Visits recorded more than {radio_m} m from the customer appear here. They don't block the collection.", { radio_m: checkins.radio_m })}
             filaCelular={(r) => ({
               titulo: r.cliente,
               detalle: `${formatDate(r.fecha)} · ${ETIQUETA_ZONA[r.zona_estado ?? ""] ?? ""}`,
@@ -201,33 +204,33 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
 
       <section aria-labelledby="historial-ruta" className="flex flex-col gap-3">
         <h2 id="historial-ruta" className="font-display text-sh-block text-headline">
-          Historial de la ruta
+          {t("Route history")}
         </h2>
-        <SeccionPlegada titulo="Reportes diarios" conteo={reportesDiarios.length} nivel="h3">
+        <SeccionPlegada titulo={t("Daily reports")} conteo={reportesDiarios.length} nivel="h3">
           <TablaResponsiva
-            etiqueta="Reportes diarios"
+            etiqueta={t("Daily reports")}
             columns={reporteColumns}
             rows={reportesDiarios}
             getRowKey={(r) => r.fecha}
             density="compact"
-            emptyTitle="Sin reportes diarios"
-            emptyDescription="Los cierres que genera la app de campo aparecerán aquí."
+            emptyTitle={t("No daily reports")}
+            emptyDescription={t("Closings generated by the field app will appear here.")}
             filaCelular={(r) => ({
               titulo: formatDate(r.fecha),
-              detalle: `${formatNumber(r.visitados)} visitados · ${formatNumber(r.sin_pago)} sin pago`,
+              detalle: t("{number} visited · {number2} no payment", { number: formatNumber(r.visitados), number2: formatNumber(r.sin_pago) }),
               fin: formatCop(r.cobrado),
             })}
           />
         </SeccionPlegada>
-        <SeccionPlegada titulo="Cierres del día" conteo={c.estadisticas.length} nivel="h3">
+        <SeccionPlegada titulo={t("Day closings")} conteo={c.estadisticas.length} nivel="h3">
           <TablaResponsiva
-            etiqueta="Cierres del día"
+            etiqueta={t("Day closings")}
             columns={estadisticaColumns}
             rows={c.estadisticas}
             getRowKey={(e, i) => `${e.fecha}-${i}`}
             density="compact"
-            emptyTitle="Sin cierres"
-            emptyDescription="Genera el cierre del día desde la pestaña Caja para ver aquí sus números."
+            emptyTitle={t("No closings")}
+            emptyDescription={t("Generate the day's closing from the Cash register tab to see its numbers here.")}
             filaCelular={(e) => ({ titulo: formatDate(e.fecha), detalle: cifrasDelCierre(e.datos) })}
           />
         </SeccionPlegada>

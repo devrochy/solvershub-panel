@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/lib/use-action";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Aviso cuando la app abrió el calendario para un negocio distinto del activo del panel.
@@ -26,9 +27,9 @@ export function CambiarNegocioAviso({
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => null)) as { error?: string } | null;
-        return { ok: false, error: json?.error ?? "No se pudo cambiar de negocio." };
+        return { ok: false, error: json?.error ?? t("Couldn't switch businesses.") };
       }
-      return { ok: true, success: "Negocio cambiado." };
+      return { ok: true, success: t("Business switched.") };
     });
   }
 
@@ -38,12 +39,10 @@ export function CambiarNegocioAviso({
       className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-warning p-4 text-sm"
     >
       <p className="text-body">
-        La app abrió el calendario de otro negocio, pero aquí estás en{" "}
-        <span className="text-headline">{actual ?? "otro negocio"}</span>. Cambia de negocio antes de
-        conectar Google: la cuenta se guarda en el negocio activo.
+        {tr("The app opened another business's calendar, but here you're in <0>{actual}</0>. Switch businesses before connecting Google: the account is saved to the active business.", { actual: actual ?? t("another business") }, [(dentro) => <span className="text-headline">{dentro}</span>])}
       </p>
       <Button size="sm" onClick={() => void cambiar()} disabled={pending}>
-        {pending ? "Cambiando…" : "Cambiar al negocio de la app"}
+        {pending ? t("Switching…") : t("Switch to the app's business")}
       </Button>
     </div>
   );

@@ -11,18 +11,19 @@ import type { Consentimiento } from "@/lib/api/types";
 import { AVISO_BAJA_DEL_CLIENTE, AVISO_SOLO_PROPIETARIO, esBajaDelCliente, mensajeDeErrorAlGuardarConsentimiento } from "@/lib/consentimiento-promos";
 import { useFormato } from "@/components/shell/formato";
 import { useAction } from "@/lib/use-action";
+import { localized, t } from "@/lib/i18n";
 
-const ESTADO: Record<string, { label: string; tone: "success" | "danger" | "neutral" }> = {
-  otorgado: { label: "Acepta promociones", tone: "success" },
-  revocado: { label: "Se dio de baja", tone: "danger" },
-  sin_registro: { label: "Sin consentimiento", tone: "neutral" },
-};
+const ESTADO: Record<string, { label: string; tone: "success" | "danger" | "neutral" }> = localized(() => ({
+  otorgado: { label: t("Accepts promotions"), tone: "success" },
+  revocado: { label: t("Unsubscribed"), tone: "danger" },
+  sin_registro: { label: t("No consent"), tone: "neutral" },
+}));
 
-const ORIGEN: Record<string, string> = {
-  ficha: "marcado en la ficha",
-  palabra_de_baja: "lo pidió por WhatsApp",
-  meta_131050: "WhatsApp dejó de entregarle promociones",
-};
+const ORIGEN: Record<string, string> = localized(() => ({
+  ficha: t("checked on the profile"),
+  palabra_de_baja: t("asked for it on WhatsApp"),
+  meta_131050: t("WhatsApp stopped delivering promotions to them"),
+}));
 
 /**
  * Consentimiento del cliente para recibir promociones (HU-CRM-06, D-SPEC-33-5). Solo quien aceptó
@@ -70,7 +71,7 @@ export function ConsentimientoDelCliente({
         ok: res.ok,
         status: res.status,
         error: mensajeDeErrorAlGuardarConsentimiento(res.status, json.error, json.code),
-        success: estado === "otorgado" ? "Consentimiento guardado." : "Quedó dado de baja.",
+        success: estado === "otorgado" ? t("Consent saved.") : t("They're now unsubscribed."),
       };
     });
     if (ok) {
@@ -92,30 +93,29 @@ export function ConsentimientoDelCliente({
     <section aria-labelledby="ficha-consentimiento" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h3 id="ficha-consentimiento" className="text-sm font-semibold text-headline">
-          Promociones
+          {t("Promotions")}
         </h3>
         <Badge variant={estado.tone}>{estado.label}</Badge>
       </div>
       {ultimo && (
         <p className="text-xs text-text-soft">
-          {ORIGEN[ultimo.origen] ?? ultimo.origen} por {ultimo.quien}, {fechaHora(ultimo.created_at)}
-          {ultimo.evidencia ? ` · ${ultimo.evidencia}` : ""}
+          {t("{ORIGEN} by {quien}, {fechaHora}{value}", { ORIGEN: ORIGEN[ultimo.origen] ?? ultimo.origen, quien: ultimo.quien, fechaHora: fechaHora(ultimo.created_at), value: ultimo.evidencia ? ` · ${ultimo.evidencia}` : "" })}
         </p>
       )}
-      {bajaDelCliente && <p className="text-xs text-text-soft">{AVISO_BAJA_DEL_CLIENTE}</p>}
+      {bajaDelCliente && <p className="text-xs text-text-soft">{AVISO_BAJA_DEL_CLIENTE()}</p>}
       {!bajaDelCliente && !esPropietario && datos && datos.estado !== "otorgado" && (
-        <p className="text-xs text-text-soft">{AVISO_SOLO_PROPIETARIO}</p>
+        <p className="text-xs text-text-soft">{AVISO_SOLO_PROPIETARIO()}</p>
       )}
       {!marcando && (
         <div className="flex flex-wrap gap-2">
           {datos && datos.estado !== "otorgado" && puedeMarcarQueAcepto && (
             <Button size="sm" variant="outline" onClick={() => setMarcando(true)}>
-              Aceptó recibir promociones
+              {t("Agreed to receive promotions")}
             </Button>
           )}
           {datos?.estado === "otorgado" && (
             <Button size="sm" variant="outline" onClick={() => void guardar("revocado")} disabled={accion.pending}>
-              Ya no quiere promociones
+              {t("No longer wants promotions")}
             </Button>
           )}
         </div>
@@ -123,21 +123,21 @@ export function ConsentimientoDelCliente({
       {marcando && puedeMarcarQueAcepto && (
         <div className="space-y-3 rounded-md border border-border p-3">
           <p className="text-xs text-text-soft">
-            Márcalo solo si el cliente aceptó. Queda registrado con tu nombre y cómo lo obtuviste.
+            {t("Check it only if the customer agreed. It's recorded with your name and how you got it.")}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Cómo lo obtuviste" htmlFor="cons-como">
+            <Field label={t("How you got it")} htmlFor="cons-como">
               <Select id="cons-como" value={como} onChange={(e) => setComo(e.target.value)}>
-                <option value="en_el_local">En el local</option>
-                <option value="por_telefono">Por teléfono</option>
-                <option value="por_escrito">Por escrito</option>
-                <option value="otro">Otro</option>
+                <option value="en_el_local">{t("In the store")}</option>
+                <option value="por_telefono">{t("By phone")}</option>
+                <option value="por_escrito">{t("In writing")}</option>
+                <option value="otro">{t("Other")}</option>
               </Select>
             </Field>
             <Field
-              label={como === "otro" ? "Cuéntalo" : "Detalle"}
+              label={como === "otro" ? t("Describe it") : t("Details||detalle")}
               htmlFor="cons-evidencia"
-              help="Obligatorio: queda como prueba de que el cliente aceptó."
+              help={t("Required: it stays as proof that the customer agreed.")}
               required
             >
               <Input
@@ -145,13 +145,13 @@ export function ConsentimientoDelCliente({
                 value={evidencia}
                 maxLength={400}
                 onChange={(e) => setEvidencia(e.target.value)}
-                placeholder="Ej.: firmó la planilla del local"
+                placeholder={t("E.g.: signed the in-store form")}
               />
             </Field>
           </div>
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="outline" onClick={() => setMarcando(false)}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button
               size="sm"
@@ -159,7 +159,7 @@ export function ConsentimientoDelCliente({
               onClick={() => void guardar("otorgado")}
               disabled={accion.pending || !evidencia.trim()}
             >
-              Guardar
+              {t("Save")}
             </Button>
           </div>
         </div>

@@ -36,8 +36,9 @@ import { usePendientes } from "@/lib/frases-pendientes";
 import { erroresDeFranjas } from "@/lib/horario-atencion";
 import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
+import { t, tr } from "@/lib/i18n";
 
-const AYUDA_MONEDA = "Solo cambia cómo se muestran los montos en el panel; el cobro usa la moneda de cada habilidad.";
+const AYUDA_MONEDA = () => t("Only changes how amounts are shown in the panel; charges use each skill's currency.");
 
 /** Claves que arman cada zona de Identidad (SPEC-37 mantiene las claves; la zona es de producto). */
 const CLAVES_PRESENTACION = ["assistant_name", "business_description"];
@@ -110,7 +111,7 @@ export function IdentityForm({
   if (!catalogo) {
     return (
       <p role="alert" className="text-status-danger-fg">
-        No se pudo cargar el catálogo de opciones de la identidad. Recarga la página; si sigue igual, avísanos.
+        {t("Couldn't load the catalog of identity options. Reload the page; if it keeps happening, let us know.")}
       </p>
     );
   }
@@ -202,11 +203,11 @@ export function IdentityForm({
         return {
           ok: false,
           status: res.status,
-          error: json.fields ? textoDeErrores(json.fields) : (json.error ?? "No se pudo guardar los cambios."),
+          error: json.fields ? textoDeErrores(json.fields) : (json.error ?? t("Couldn't save the changes.")),
         };
       }
       setGuardado(aGuardar);
-      return { ok: true, success: "Cambios guardados." };
+      return { ok: true, success: t("Changes saved.") };
     });
     if (ok) onGuardado?.(aGuardar);
   }
@@ -217,11 +218,11 @@ export function IdentityForm({
     const visibles = Object.keys(campos).some(
       (clave) => seccionDeClave(clave, indice.get(clave)?.grupo) === seccion,
     );
-    if (fuera.length === 0) return "Revisa los campos marcados antes de guardar.";
+    if (fuera.length === 0) return t("Check the highlighted fields before saving.");
     const nombres = fuera.map((id) => `«${seccionPorId(id).titulo}»`).join(", ");
     return visibles
-      ? `Revisa los campos marcados aquí y en ${nombres} antes de guardar.`
-      : `Revisa los campos marcados en ${nombres} antes de guardar.`;
+      ? t("Check the fields marked here and in {nombres} before saving.", { nombres })
+      : t("Check the fields marked in {nombres} before saving.", { nombres });
   }
 
   function avisarErrores(campos: Record<string, string>) {
@@ -239,7 +240,7 @@ export function IdentityForm({
           values.business_ranges.length > 0,
         )
       : opcion.clave === "currency"
-        ? `${ayudaDeOpcion(opcion)} ${AYUDA_MONEDA}`
+        ? `${ayudaDeOpcion(opcion)} ${AYUDA_MONEDA()}`
         : undefined;
 
   const campo = (opcion: OpcionConfig) => (
@@ -260,10 +261,10 @@ export function IdentityForm({
   );
   const textoEstado =
     titulosConError.length > 0
-      ? `Hay un campo por revisar en ${nombrarSecciones(titulosConError)}`
+      ? t("There's a field to check in {nombrarSecciones}", { nombrarSecciones: nombrarSecciones(titulosConError) })
       : sucioAqui
-        ? "Cambios sin guardar"
-        : "Todo guardado";
+        ? t("Unsaved changes")
+        : t("All saved");
 
   return (
     <>
@@ -300,10 +301,10 @@ export function IdentityForm({
                   <section aria-labelledby="zona-presentacion" className="flex flex-col gap-4">
                     <div>
                       <h3 id="zona-presentacion" className="text-sm font-semibold text-headline">
-                        Cómo se presenta
+                        {t("How it introduces itself")}
                       </h3>
                       <p className="text-sh-label text-text-soft">
-                        Lo que el cliente ve y siente en el primer mensaje.
+                        {t("What the customer sees and feels in the first message.")}
                       </p>
                     </div>
                     <div className="flex flex-col gap-4">{presentacion.map(campo)}</div>
@@ -312,10 +313,10 @@ export function IdentityForm({
                   <section aria-labelledby="zona-datos" className="flex flex-col gap-4 border-t border-border-soft pt-6">
                     <div>
                       <h3 id="zona-datos" className="text-sm font-semibold text-headline">
-                        Datos del negocio
+                        {t("Business details")}
                       </h3>
                       <p className="text-sh-label text-text-soft">
-                        Se usan en montos, fechas y horarios. No cambian cómo habla el asistente.
+                        {t("Used in amounts, dates and times. They don't change how the assistant talks.")}
                       </p>
                     </div>
 
@@ -324,16 +325,12 @@ export function IdentityForm({
                         <span className="text-sh-label font-medium text-body">{idioma.etiqueta}</span>
                         <span className="text-sm text-headline">{etiquetaDe("language")}</span>
                         <span className="text-sh-label text-text-soft">
-                          Se fija al crear el negocio.{" "}
-                          <Link
+                          {tr("This is set when the business is created. <0>Write to us</0> if you need to change it.", {}, [(dentro) => <Link
                             href="/help/06-solucion-de-problemas/04-soporte-y-tickets"
                             target="_blank"
                             rel="noreferrer"
                             className="underline underline-offset-2"
-                          >
-                            Escríbenos
-                          </Link>{" "}
-                          si necesitas cambiarlo.
+                          >{dentro}</Link>])}
                         </span>
                       </div>
                     )}
@@ -355,7 +352,7 @@ export function IdentityForm({
                   {sobrantes.length > 0 && (
                     <section aria-labelledby="zona-otros" className="flex flex-col gap-4 border-t border-border-soft pt-6">
                       <h3 id="zona-otros" className="text-sm font-semibold text-headline">
-                        Otros ajustes
+                        {t("Other settings")}
                       </h3>
                       <div className="grid gap-4 md:grid-cols-2">{sobrantes.map(campo)}</div>
                     </section>
@@ -367,10 +364,10 @@ export function IdentityForm({
                     <section aria-labelledby="zona-voz-marca" className="flex flex-col gap-4">
                       <div>
                         <h3 id="zona-voz-marca" className="text-sm font-semibold text-headline">
-                          La voz de tu marca
+                          {t("Your brand voice")}
                         </h3>
                         <p className="text-sh-label text-text-soft">
-                          Guía el estilo de todas las respuestas. Se usa en cada turno cuando está escrita.
+                          {t("Guides the style of every reply. It's used on every turn once it's written.")}
                         </p>
                         </div>
                       {identity.brand_voice_warning && !String(valores.brand_voice ?? "").trim() && (
@@ -378,7 +375,7 @@ export function IdentityForm({
                           role="status"
                           className="rounded-md border border-status-warning-border bg-status-warning-bg px-2.5 py-2 text-sh-label text-status-warning-fg"
                         >
-                          Sin voz de marca: el asistente usará solo el tono y la personalidad de abajo.
+                          {t("No brand voice: the assistant will use only the tone and personality below.")}
                         </p>
                       )}
                       {campo(vozDeMarca)}
@@ -468,10 +465,10 @@ export function IdentityForm({
                       disabled={!sucioAqui || pending}
                       className="w-full sm:w-auto"
                     >
-                      Descartar
+                      {t("Discard")}
                     </Button>
                     <Button type="submit" variant="accent" loading={pending} className="w-full sm:w-auto">
-                      Guardar cambios
+                      {t("Save changes")}
                     </Button>
                   </div>
                 </div>

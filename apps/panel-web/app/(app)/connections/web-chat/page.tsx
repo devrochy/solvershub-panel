@@ -8,8 +8,11 @@ import type { CatalogoConfig, Me, WebChatSettings } from "@/lib/api/types";
 import { unicaDeTipo } from "@/lib/conexion-ficha";
 import { cargarConsola } from "@/lib/conexion-ficha-servidor";
 import { puedeEditarConfiguracion } from "@/lib/configuracion-secciones";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Chat web" };
+export function generateMetadata() {
+  return { title: t("Web chat") };
+}
 
 /**
  * Alta del chat web desde «Agregar conexión» (HU-UX-09). La conexión `webchat` nace al guardar
@@ -26,14 +29,14 @@ export default async function ChatWebPage() {
     apiFetch<Me>("/admin/me"),
   ]);
   if (!res.ok) {
-    return <ErrorDeCarga titulo="No se pudo cargar el chat web" detalle={res.error} />;
+    return <ErrorDeCarga titulo={t("Couldn't load the web chat")} detalle={res.error} />;
   }
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Conectar el chat web"
-        description="Actívalo, escribe los sitios donde aparece y guarda. Después copias el fragmento y lo pegas en tu sitio."
+        title={t("Connect web chat")}
+        description={t("Turn it on, enter the sites where it appears and save. Then copy the snippet and paste it into your site.")}
       />
       <WebChatForm
         webChat={res.data}

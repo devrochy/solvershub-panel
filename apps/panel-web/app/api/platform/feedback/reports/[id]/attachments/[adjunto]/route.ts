@@ -4,6 +4,7 @@ import { UUID, invalido } from "@/app/api/agent-editor/respuesta";
 import { API_BASE, apiFetch } from "@/lib/api/server";
 import type { FeedbackReporteMaster } from "@/lib/api/types";
 import { MIMES_DE_ADJUNTO } from "@/lib/feedback-revision";
+import { t } from "@/lib/i18n";
 
 type Ctx = { params: Promise<{ id: string; adjunto: string }> };
 
@@ -22,17 +23,17 @@ export async function GET(_request: Request, ctx: Ctx) {
   const res = await apiFetch<FeedbackReporteMaster>(`/platform/feedback/reports/${id}`);
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
   const a = res.data.adjuntos.find((x) => x.id === adjunto);
-  if (!a || !MIMES_DE_ADJUNTO.has(a.mimetype)) return NextResponse.json({ error: "No existe ese adjunto." }, { status: 404 });
+  if (!a || !MIMES_DE_ADJUNTO.has(a.mimetype)) return NextResponse.json({ error: t("That attachment doesn't exist.") }, { status: 404 });
 
   let ruta: string;
   try {
     ruta = new URL(a.url).pathname;
   } catch {
-    return NextResponse.json({ error: "El adjunto no tiene una URL válida." }, { status: 502 });
+    return NextResponse.json({ error: t("The attachment doesn't have a valid URL.") }, { status: 502 });
   }
-  if (!RUTA_DE_ARCHIVO.test(ruta)) return NextResponse.json({ error: "El adjunto no tiene una URL válida." }, { status: 502 });
+  if (!RUTA_DE_ARCHIVO.test(ruta)) return NextResponse.json({ error: t("The attachment doesn't have a valid URL.") }, { status: 502 });
   const archivo = await fetch(`${API_BASE}${ruta}`, { cache: "no-store" }).catch(() => null);
-  if (!archivo?.ok || !archivo.body) return NextResponse.json({ error: "No se pudo descargar el adjunto." }, { status: 502 });
+  if (!archivo?.ok || !archivo.body) return NextResponse.json({ error: t("Couldn't download the attachment.") }, { status: 502 });
 
   const nombre = (a.nombre_original ?? "adjunto").replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "adjunto";
   return new NextResponse(archivo.body, {

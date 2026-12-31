@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Ban, Check, MinusCircle, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export type StepState = "upcoming" | "current" | "complete" | "error" | "warning" | "skipped";
 
@@ -92,7 +93,7 @@ export function Stepper({
                   type="button"
                   onClick={() => onSelect(step.id)}
                   className="flex items-start gap-3 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2"
-                  aria-label={`Paso ${index + 1}${step.stateLabel ? `, ${step.stateLabel}` : ""}`}
+                  aria-label={t("Step {index}{value}", { index: index + 1, value: step.stateLabel ? `, ${step.stateLabel}` : "" })}
                 >
                   {cabecera}
                 </button>
@@ -158,7 +159,7 @@ function PasosEnPuntos({
               <button
                 type="button"
                 onClick={() => onSelect(step.id)}
-                aria-label={`Paso ${index + 1}: ${typeof step.title === "string" ? step.title : ""}${step.stateLabel ? `, ${step.stateLabel}` : ""}`}
+                aria-label={t("Step {index}: {title}{value}", { index: index + 1, title: typeof step.title === "string" ? step.title : "", value: step.stateLabel ? `, ${step.stateLabel}` : "" })}
                 className="flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {marcador}
@@ -166,7 +167,7 @@ function PasosEnPuntos({
             ) : (
               <span className="flex items-center gap-2">
                 {marcador}
-                {step.state === "upcoming" && <span className="sr-only">(pendiente)</span>}
+                {step.state === "upcoming" && <span className="sr-only">{`(${t("pending)")}`}</span>}
               </span>
             )}
             {!ultimo && <span aria-hidden className="h-px min-w-3 flex-1 bg-border-soft" />}

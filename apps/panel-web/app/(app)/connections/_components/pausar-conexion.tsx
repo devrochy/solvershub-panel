@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 type Pausa = {
   id: string;
@@ -23,9 +24,9 @@ function usePausar({ id, tipo, pausada, textoConfirmacion }: Pausa) {
   async function alternar() {
     if (!pausada) {
       const aceptado = await confirm({
-        title: "Pausar conexión",
+        title: t("Pause connection"),
         description: textoConfirmacion,
-        confirmLabel: "Pausar",
+        confirmLabel: t("Pause"),
         destructive: true,
       });
       if (!aceptado) return;
@@ -46,7 +47,7 @@ function usePausar({ id, tipo, pausada, textoConfirmacion }: Pausa) {
         // Reanudar cuenta como alta: con el tope del plan lleno, el toast ofrece mejorarlo (HU-BILL-19).
         code: json.code,
         status: res.status,
-        success: pausada ? "Conexión reanudada." : "Conexión pausada.",
+        success: pausada ? t("Connection resumed.") : t("Connection paused."),
       };
     });
   }
@@ -57,9 +58,9 @@ function usePausar({ id, tipo, pausada, textoConfirmacion }: Pausa) {
 export function MenuPausar({ nombre, ...pausa }: Pausa & { nombre: string }) {
   const { alternar, pending } = usePausar(pausa);
   return (
-    <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
+    <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
       <DropdownMenuItem icon={pausa.pausada ? <Play /> : <Pause />} disabled={pending} onSelect={() => void alternar()}>
-        {pausa.pausada ? "Reanudar" : "Pausar"}
+        {pausa.pausada ? t("Resume") : t("Pause")}
       </DropdownMenuItem>
     </MenuDeFila>
   );
@@ -76,7 +77,7 @@ export function PausarConexion(pausa: Pausa) {
 
   return (
     <Button variant="outline" onClick={() => void alternar()} loading={pending}>
-      {pausada ? "Reanudar" : "Pausar"}
+      {pausada ? t("Resume") : t("Pause")}
     </Button>
   );
 }

@@ -45,21 +45,22 @@ import type {
   WawebPolitica,
   WebChatSettings,
 } from "@/lib/api/types";
+import { localized, t } from "@/lib/i18n";
 
 /** Filas de «Habilidades» que no son una sección del menú: se abren en el mismo cajón (`?seccion=captar-leads|mensajes-fallidos`). */
 type Extra = "captar-leads" | "mensajes-fallidos";
 
-const EXTRAS: Record<Extra, { titulo: string; descripcion: string }> = {
+const EXTRAS: Record<Extra, { titulo: string; descripcion: string }> = localized(() => ({
   "captar-leads": {
-    titulo: "Captar leads",
+    titulo: t("Lead capture"),
     descripcion:
-      "El formulario de tu página y los avisos de seguimiento de tus leads. Funciona con cualquier agente que tenga Captar leads, aunque no vendas productos.",
+      t("Your page's form and the follow-up notices for your leads. It works with any agent that has Lead capture, even if you don't sell products."),
   },
   "mensajes-fallidos": {
-    titulo: "Mensajes fallidos",
-    descripcion: "Mensajes de clientes que el asistente no pudo procesar. Reintentar los vuelve a poner en la fila.",
+    titulo: t("Failed messages"),
+    descripcion: t("Customer messages the assistant couldn't process. Retrying puts them back in the queue."),
   },
-};
+}));
 
 function extraDeUrl(crudo: string | undefined): Extra | null {
   return crudo === "captar-leads" || crudo === "mensajes-fallidos" ? crudo : null;
@@ -75,11 +76,11 @@ function urlSinSeccion(consulta: string): string {
 }
 
 /** Los formularios que no son secciones del menú también pueden tener cambios. */
-const TITULOS_EXTRA: Record<string, string> = {
-  bajas: "Bajas",
-  "aviso-datos": "Aviso de datos",
+const TITULOS_EXTRA: Record<string, string> = localized(() => ({
+  bajas: t("Opt-outs"),
+  "aviso-datos": t("Data notice"),
   waweb: "WhatsApp Web",
-};
+}));
 
 function tituloDeRegistro(id: string): string {
   const seccion = SECCIONES.find((s) => s.id === id);
@@ -193,12 +194,12 @@ export function SettingsTabs({
     if (!opciones.forzar && abierta !== null && !comparteFormulario && registro.hayCambios()) {
       const titulos = registro.cambios().map(tituloDeRegistro);
       const salir = await confirm({
-        title: "Tienes cambios sin guardar",
+        title: t("You have unsaved changes"),
         description: titulos.length
-          ? `Si cambias de sección, se pierde lo que cambiaste en ${nombrarTitulos(titulos)}.`
-          : `Si cambias de sección, se pierde lo que cambiaste en «${seccionPorId(abierta).titulo}».`,
-        confirmLabel: "Descartar cambios",
-        cancelLabel: "Seguir editando",
+          ? t("If you switch sections, you'll lose what you changed in {nombrarTitulos}.", { nombrarTitulos: nombrarTitulos(titulos) })
+          : t("If you switch sections, you'll lose what you changed in “{titulo}”.", { titulo: seccionPorId(abierta).titulo }),
+        confirmLabel: t("Discard changes"),
+        cancelLabel: t("Keep editing"),
         destructive: true,
       });
       if (!salir) return;
@@ -223,16 +224,16 @@ export function SettingsTabs({
       const titulos = cambios.map(tituloDeRegistro);
       const soloActual = titulos.length === 1 && cambios[0] === abierta;
       const salir = await confirm({
-        title: "Tienes cambios sin guardar",
+        title: t("You have unsaved changes"),
         // Cuando el único formulario sucio es el que se cierra, el aviso de siempre; si el guardado
         // conjunto alcanzó otras secciones, se nombran para que nadie se lleve una sorpresa.
         description: soloActual
-          ? `Si cierras «${seccionPorId(abierta).titulo}», se pierde lo que cambiaste.`
+          ? t("If you close “{titulo}”, you'll lose what you changed.", { titulo: seccionPorId(abierta).titulo })
           : titulos.length
-            ? `Si cierras «${seccionPorId(abierta).titulo}», se pierde lo que cambiaste en ${nombrarTitulos(titulos)}.`
-            : `Si cierras «${seccionPorId(abierta).titulo}», se pierde lo que cambiaste.`,
-        confirmLabel: "Descartar cambios",
-        cancelLabel: "Seguir editando",
+            ? t("If you close “{titulo}”, you'll lose what you changed in {nombrarTitulos}.", { titulo: seccionPorId(abierta).titulo, nombrarTitulos: nombrarTitulos(titulos) })
+            : t("If you close “{titulo}”, you'll lose what you changed.", { titulo: seccionPorId(abierta).titulo }),
+        confirmLabel: t("Discard changes"),
+        cancelLabel: t("Keep editing"),
         destructive: true,
       });
       if (!salir) return;
@@ -247,14 +248,14 @@ export function SettingsTabs({
     if (seccion.gruposIdentidad) {
       // La fila de Identidad se lee con lo que importa: nombre + moneda; el estado va en su badge.
       if (id === "identidad") {
-        const nombre = identidad.assistant_name.trim() || "Sin nombre";
+        const nombre = identidad.assistant_name.trim() || t("Unnamed");
         return `${nombre} · ${identidad.currency}`;
       }
       return resumenDeGrupos(catalogo, seccion.gruposIdentidad, valoresIdentidad) || seccion.descripcion;
     }
     switch (id) {
       case "datos-cliente":
-        return datosCliente.aviso?.activo ? "aviso de datos activo" : "aviso de datos apagado";
+        return datosCliente.aviso?.activo ? t("data notice on") : t("data notice off");
       case "pagos":
         return pagos ? `${resumenDePagos(pagos.tipos.items)} · ${usoEnPalabras(pagos.tipos.uso)}` : seccion.descripcion;
       case "memoria":
@@ -263,19 +264,19 @@ export function SettingsTabs({
         return cerebroEnPalabras(settings.brain);
       case "chat-web": {
         const sitios = webChat.allowed_origins.length;
-        return webChat.enabled ? `Activo en ${sitios === 1 ? "1 sitio" : `${sitios} sitios`}` : "Apagado";
+        return webChat.enabled ? (sitios === 1 ? t("Active on 1 site") : t("Active on {sitios} sites", { sitios })) : t("Off||apagado");
       }
       case "multimedia":
-        return [media.audio.enabled ? "Transcribe notas de voz" : "No escucha notas de voz", media.vision.enabled ? "mira imágenes" : "no mira imágenes"].join(" · ");
+        return [media.audio.enabled ? t("Transcribes voice notes") : t("Doesn't listen to voice notes"), media.vision.enabled ? t("looks at images") : t("doesn't look at images")].join(" · ");
       case "whatsapp-web":
-        return "Política del equipo de SolversHub";
+        return t("SolversHub team policy");
       case "agentspec": {
         const { llm_provider, llm_model, has_api_key } = advanced.llm;
-        if (!llm_provider) return "IA de SolversHub";
-        return [llm_provider, llm_model].filter(Boolean).join(" · ") + (has_api_key ? " · llave propia" : "");
+        if (!llm_provider) return t("SolversHub AI");
+        return [llm_provider, llm_model].filter(Boolean).join(" · ") + (has_api_key ? ` · ${t("own key")}` : "");
       }
       case "accesibilidad":
-        return "Atajos de teclado, solo en este navegador";
+        return t("Keyboard shortcuts, in this browser only");
       default:
         return seccion.descripcion;
     }
@@ -303,7 +304,7 @@ export function SettingsTabs({
                       <span className="shrink-0 text-sm font-medium text-headline sm:w-48">{s.titulo}</span>
                       <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">{resumen(s.id)}</span>
                     </span>
-                    {s.id === "identidad" && identidad.bot_paused && <Badge variant="warning">Pausado</Badge>}
+                    {s.id === "identidad" && identidad.bot_paused && <Badge variant="warning">{t("Paused||pausado")}</Badge>}
                     <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-text-soft" />
                   </button>
                 </li>
@@ -314,15 +315,15 @@ export function SettingsTabs({
 
         <section aria-labelledby="grupo-habilidades" className="flex flex-col gap-2">
           <h2 id="grupo-habilidades" className="px-1 text-xs font-medium tracking-[0.06em] text-text-soft uppercase">
-            Habilidades
+            {t("Skills")}
           </h2>
           {proveedorSuscripciones && <SubscriptionProviderCard settings={proveedorSuscripciones} />}
           <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">
             <li className="border-b border-border-soft last:border-b-0">
               <button type="button" onClick={() => abrirExtra("captar-leads")} className={fila} aria-haspopup="dialog">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
-                  <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Captar leads</span>
-                  <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">El formulario de tu página y los avisos de seguimiento</span>
+                  <span className="shrink-0 text-sm font-medium text-headline sm:w-48">{t("Lead capture")}</span>
+                  <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">{t("Your page's form and follow-up notices")}</span>
                 </span>
                 <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-text-soft" />
               </button>
@@ -331,9 +332,9 @@ export function SettingsTabs({
               <li className="border-b border-border-soft last:border-b-0">
                 <button type="button" onClick={() => abrirExtra("mensajes-fallidos")} className={fila} aria-haspopup="dialog">
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
-                    <span className="shrink-0 text-sm font-medium text-headline sm:w-48">Mensajes fallidos</span>
+                    <span className="shrink-0 text-sm font-medium text-headline sm:w-48">{t("Failed messages")}</span>
                     <span className="min-w-0 text-sm text-body max-sm:text-xs max-sm:text-text-soft">
-                      {fallidos === 0 ? "Todo llegó" : fallidos === 1 ? "1 por reintentar" : `${fallidos} por reintentar`}
+                      {fallidos === 0 ? t("Everything arrived") : fallidos === 1 ? t("1 to retry") : t("{fallidos} to retry", { fallidos })}
                     </span>
                   </span>
                   {fallidos > 0 && <Badge variant="warning">{fallidos}</Badge>}
@@ -348,7 +349,7 @@ export function SettingsTabs({
             cada módulo viven en los ajustes de ese módulo. Sin automatizaciones visibles, la fila no aparece. */}
         <AutomatizacionesDelAjuste
           ajuste="plataforma"
-          titulo="Automatizaciones"
+          titulo={t("Automations")}
           puedeEditar={puedeEditarAutomatizaciones}
           abiertaAlInicio={defaultSeccion === "automatizaciones"}
         />
@@ -368,7 +369,7 @@ export function SettingsTabs({
             <div className="flex flex-col gap-6">
               {actual.grupo === "avanzado" && actual.id !== "accesibilidad" && (
                 <p role="note" className="text-xs text-text-soft">
-                  Normalmente no necesitas tocar esto: los valores por defecto funcionan para la mayoría de los negocios.
+                  {t("You usually don't need to touch this: the defaults work for most businesses.")}
                 </p>
               )}
               {/* Las secciones de identidad comparten el formulario: sigue montado al pasar de una a otra. */}
@@ -392,8 +393,7 @@ export function SettingsTabs({
               {abierta === "datos-cliente" && (
                 <>
                   <p className="text-sm text-text-soft">
-                    Qué datos pide cada agente en sus operaciones se ajusta en el editor de ese agente, en el paso
-                    «Datos del cliente».
+                    {t("Which data each agent asks for in its operations is set in that agent's editor, in the “Customer details” step.")}
                   </p>
                   <AvisoDatosCard aviso={datosCliente.aviso} error={datosCliente.avisoError} puedeEditar={datosCliente.puedeEditar} />
                 </>
@@ -403,9 +403,9 @@ export function SettingsTabs({
                   <TiposDePagoDelNegocio inicial={pagos.tipos} cuentas={cuentasWompi} puedeEditar={puedeEditar} puedeSubirQr={puedeSubirQr} />
                   <section aria-labelledby="cuentas-wompi" className="flex flex-col gap-3">
                     <h3 id="cuentas-wompi" className="font-display text-sh-block text-headline">
-                      Cuentas Wompi
+                      {t("Wompi accounts")}
                     </h3>
-                    <p className="text-sm text-text-soft">Las llaves de cada cuenta de pago en línea. Un tipo de pago en línea cobra con una de ellas.</p>
+                    <p className="text-sm text-text-soft">{t("The keys for each online payment account. An online payment type charges with one of them.")}</p>
                     <CuentasWompi inicial={cuentasWompi} puedeEditar={puedeEditar} onCambio={setCuentasWompi} />
                   </section>
                 </>

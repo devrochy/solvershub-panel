@@ -11,6 +11,7 @@ import { nivelDeSesion } from "@/lib/ayuda/acceso";
 import { PAGINAS_DE_AYUDA } from "@/lib/ayuda/contenido";
 import { buscarPagina, hrefDeAyuda, indiceVisible, slugDeSegmentos } from "@/lib/ayuda/paginas";
 import { rutaDeLogin } from "@/lib/ruta-segura";
+import { t } from "@/lib/i18n";
 
 // La Wiki solo se muestra con sesión y cada lector ve lo de su nivel: nunca se genera ni se cachea
 // de forma estática. Un slug que no existe o que su nivel no alcanza responde 404, no 403, para no
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const res = await leerSesion();
   // El título de una página que la sesión no puede ver no sale en la pestaña.
   const pagina = res.ok ? buscarPagina(PAGINAS_DE_AYUDA, slug, nivelDeSesion(res.data)) : null;
-  return { title: pagina && pagina.slug ? `${pagina.titulo} · Ayuda` : "Ayuda", robots: { index: false, follow: false } };
+  return { title: pagina && pagina.slug ? t("{titulo} · Help", { titulo: pagina.titulo }) : t("Help"), robots: { index: false, follow: false } };
 }
 
 export default async function PaginaAyuda({ params }: Props) {

@@ -9,6 +9,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { InputPassword } from "@/components/ui/input-password";
 import { codigoValido, errorDeContrasenaNueva } from "@/lib/acceso";
+import { t } from "@/lib/i18n";
 
 type Etapa = "pedir" | "aplicar" | "listo";
 
@@ -40,12 +41,12 @@ export function RecuperarForm() {
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: unknown };
-        setError(typeof json.error === "string" ? json.error : "Algo salió mal. Inténtalo de nuevo.");
+        setError(typeof json.error === "string" ? json.error : t("Something went wrong. Try again."));
         return false;
       }
       return true;
     } catch {
-      setError("No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.");
+      setError(t("Couldn't reach the server. Check your connection and try again.||e-intentalo-de"));
       return false;
     } finally {
       setEnviando(false);
@@ -55,7 +56,7 @@ export function RecuperarForm() {
   async function pedirCodigo(event: FormEvent) {
     event.preventDefault();
     if (!correo.trim()) {
-      setError("Escribe tu correo.");
+      setError(t("Enter your email."));
       return;
     }
     if (await enviar("/api/password/forgot", { identifier: correo.trim() })) setEtapa("aplicar");
@@ -64,7 +65,7 @@ export function RecuperarForm() {
   async function aplicarCodigo(event: FormEvent) {
     event.preventDefault();
     if (!codigoValido(codigo)) {
-      setError("El código tiene 8 letras y números. Cópialo tal cual del correo.");
+      setError(t("The code is 8 letters and numbers. Copy it exactly from the email."));
       return;
     }
     const invalida = errorDeContrasenaNueva(clave, confirmacion);
@@ -80,9 +81,9 @@ export function RecuperarForm() {
   if (etapa === "listo") {
     return (
       <div className="flex flex-col gap-4 text-sm text-body">
-        <p role="status">Tu contraseña quedó guardada. Ya puedes entrar con ella.</p>
+        <p role="status">{t("Your password has been saved. You can now sign in with it.")}</p>
         <Button asChild variant="accent">
-          <Link href="/login">Iniciar sesión</Link>
+          <Link href="/login">{t("Sign in")}</Link>
         </Button>
       </div>
     );
@@ -92,9 +93,9 @@ export function RecuperarForm() {
     return (
       <form onSubmit={aplicarCodigo} className="flex flex-col gap-5" noValidate>
         <p role="status" className="text-sm text-body">
-          Si {correo.trim()} tiene una cuenta, te enviamos un código de 8 caracteres. Vence en 15 minutos.
+          {t("If {correo} has an account, we sent you an 8-character code. It expires in 15 minutes.", { correo: correo.trim() })}
         </p>
-        <Field label="Código" htmlFor="codigo" required>
+        <Field label={t("Code")} htmlFor="codigo" required>
           <Input
             id="codigo"
             name="codigo"
@@ -106,7 +107,7 @@ export function RecuperarForm() {
             onChange={(e) => setCodigo(e.target.value)}
           />
         </Field>
-        <Field label="Contraseña nueva" htmlFor="clave" help="Mínimo 8 caracteres." required>
+        <Field label={t("New password")} htmlFor="clave" help={t("At least 8 characters.")} required>
           <InputPassword
             id="clave"
             name="clave"
@@ -116,7 +117,7 @@ export function RecuperarForm() {
             onChange={(e) => setClave(e.target.value)}
           />
         </Field>
-        <Field label="Repite la contraseña" htmlFor="confirmacion" required>
+        <Field label={t("Repeat the password")} htmlFor="confirmacion" required>
           <InputPassword
             id="confirmacion"
             name="confirmacion"
@@ -128,7 +129,7 @@ export function RecuperarForm() {
         </Field>
         <FormFeedback error={error} />
         <Button type="submit" variant="accent" disabled={enviando}>
-          {enviando ? "Guardando…" : "Guardar contraseña"}
+          {enviando ? t("Saving…") : t("Save password")}
         </Button>
         <button
           type="button"
@@ -138,7 +139,7 @@ export function RecuperarForm() {
             setError(null);
           }}
         >
-          Pedir otro código
+          {t("Request another code")}
         </button>
       </form>
     );
@@ -146,7 +147,7 @@ export function RecuperarForm() {
 
   return (
     <form onSubmit={pedirCodigo} className="flex flex-col gap-5" noValidate>
-      <Field label="Correo" htmlFor="correo" required>
+      <Field label={t("Email")} htmlFor="correo" required>
         <Input
           id="correo"
           name="correo"
@@ -159,10 +160,10 @@ export function RecuperarForm() {
       </Field>
       <FormFeedback error={error} />
       <Button type="submit" variant="accent" disabled={enviando}>
-        {enviando ? "Enviando…" : "Enviarme un código"}
+        {enviando ? t("Sending…") : t("Send me a code")}
       </Button>
       <Link href="/login" className={`${enlace} self-center text-sm`}>
-        Volver a iniciar sesión
+        {t("Back to sign in")}
       </Link>
     </form>
   );

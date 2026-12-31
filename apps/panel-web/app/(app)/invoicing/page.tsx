@@ -21,11 +21,14 @@ import {
   type ListaDeComprobantes,
 } from "@/lib/facturacion";
 import { formatDate, formatMoney } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Facturación" };
+export function generateMetadata() {
+  return { title: t("Invoicing") };
+}
 
 function numeroDe(c: Comprobante): string {
-  return c.number ?? (c.order_number ? `Pedido ${c.order_number}` : "Sin número");
+  return c.number ?? (c.order_number ? t("Order {order_number}", { order_number: c.order_number }) : t("No number"));
 }
 
 /** Bandeja de facturación (HU-FAC-05): lo que necesita a una persona va primero; cada fila abre su detalle. */
@@ -38,20 +41,20 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
     getBusinessTimezone(),
   ]);
   const cabecera = {
-    title: "Facturación",
-    description: "Comprobantes y facturas de tus ventas: apruébalos, complétalos y descárgalos.",
+    title: t("Invoicing"),
+    description: t("Receipts and invoices for your sales: approve, complete and download them."),
     helpSection: "facturacion",
     actions:
       me.ok && esPropietarioOMaster(me.data) ? (
         <Button asChild variant="outline">
-          <Link href="/invoicing/settings">Configuración</Link>
+          <Link href="/invoicing/settings">{t("Settings")}</Link>
         </Button>
       ) : undefined,
   };
   if (!res.ok) {
     return (
       <ListPage header={cabecera}>
-        <ErrorDeCarga titulo="No pudimos cargar los comprobantes" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the receipts")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -63,10 +66,10 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
   const columns: Column<Comprobante>[] = [
     {
       key: "cliente",
-      header: "Cliente",
+      header: t("Customer"),
       cell: (c) => (
         <div className="flex min-w-0 flex-col">
-          <span className="truncate font-medium text-headline">{c.customer_name ?? "Sin nombre"}</span>
+          <span className="truncate font-medium text-headline">{c.customer_name ?? t("Unnamed")}</span>
           <span className="truncate text-xs text-text-soft">
             {c.document_label} · {numeroDe(c)}
           </span>
@@ -75,7 +78,7 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (c) => (
         <div className="flex flex-col items-start gap-1">
           <StatusBadge value={c.status} map={ESTADO_DE_COMPROBANTE} />
@@ -83,14 +86,14 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
         </div>
       ),
     },
-    { key: "entrega", header: "Envío", cell: (c) => <span className="text-sm text-body">{c.delivery?.label ?? "—"}</span> },
+    { key: "entrega", header: t("Sending||envio"), cell: (c) => <span className="text-sm text-body">{c.delivery?.label ?? "—"}</span> },
     {
       key: "total",
       header: "Total",
       align: "right",
       cell: (c) => <span className="tabular-nums">{formatMoney(Number(c.total), c.currency)}</span>,
     },
-    { key: "fecha", header: "Fecha", cell: (c) => formatDate(c.issued_at ?? c.created_at, zona) },
+    { key: "fecha", header: t("Date"), cell: (c) => formatDate(c.issued_at ?? c.created_at, zona) },
   ];
 
   const hayFiltros = Boolean(sp.status || sp.q || sp.customer || sp.document_type || sp.date_from || sp.date_to);
@@ -99,18 +102,18 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
     <ListPage header={cabecera} filters={<FiltrosDeBandeja conteos={counts} puedeExportar={me.ok && puedeActuar(me.data)} />}>
       {porRevisar > 0 && !sp.status && (
         <p className="text-sm text-body">
-          {porRevisar === 1 ? "1 comprobante necesita tu atención." : `${porRevisar} comprobantes necesitan tu atención.`}
+          {porRevisar === 1 ? t("1 receipt needs your attention.") : t("{porRevisar} receipts need your attention.", { porRevisar })}
         </p>
       )}
       <TablaResponsiva
-        etiqueta="Comprobantes"
+        etiqueta={t("Receipts")}
         columns={columns}
         rows={items}
         getRowKey={(c) => c.id}
         getRowHref={(c) => `/invoicing/${c.id}`}
-        getRowLabel={(c) => `Abrir el comprobante de ${c.customer_name ?? "la venta"}`}
+        getRowLabel={(c) => t("Open {customer_name}'s receipt", { customer_name: c.customer_name ?? t("the sale") })}
         filaCelular={(c) => ({
-          titulo: c.customer_name ?? "Sin nombre",
+          titulo: c.customer_name ?? t("Unnamed"),
           detalle: (
             <>
               {c.document_label} · {numeroDe(c)} · <StatusBadge value={c.status} map={ESTADO_DE_COMPROBANTE} />
@@ -119,19 +122,19 @@ export default async function FacturacionPage({ searchParams }: { searchParams: 
           fin: formatMoney(Number(c.total), c.currency),
           href: `/invoicing/${c.id}`,
         })}
-        emptyTitle={hayFiltros ? "Nada con esos filtros" : "Aún no hay comprobantes"}
+        emptyTitle={hayFiltros ? t("Nothing with those filters") : t("No receipts yet")}
         emptyDescription={
-          hayFiltros ? "Prueba con otro estado o quita algún filtro." : "Cuando se pague un pedido, su comprobante aparecerá aquí."
+          hayFiltros ? t("Try another status or remove a filter.") : t("When an order is paid, its receipt will appear here.")
         }
-        caption="Comprobantes"
+        caption={t("Receipts")}
         serverPaginated
       />
       <Pagination
         page={pagina}
         hasMore={pagina * POR_PAGINA < total}
         total={total}
-        label="comprobantes"
-        singular="comprobante"
+        label={t("receipts")}
+        singular={t("receipt")}
         makeHref={(target) => {
           const next = new URLSearchParams(qs);
           next.delete("limit");

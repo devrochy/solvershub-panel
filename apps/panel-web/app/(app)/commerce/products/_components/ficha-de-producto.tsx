@@ -19,6 +19,7 @@ import { FOTO_URL_MAX, esFotoValida, fotoGrande, type FotosDeProducto } from "@/
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { inventarioEnPalabras, nombreDeVariante, POCAS_UNIDADES, type Variante } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
 export type ProductoVenta = FotosDeProducto & {
   id: string;
@@ -82,7 +83,7 @@ export function FichaDeProducto({
     const json = (await res.json().catch(() => ({}))) as { error?: string; image_key?: string; image_url?: string };
     setSubiendo(false);
     if (!res.ok || !json.image_key) {
-      setEstado({ error: json.error ?? "No se pudo subir la foto. Prueba con otra o vuelve a intentarlo." });
+      setEstado({ error: json.error ?? t("Couldn't upload the photo. Try another one or try again.") });
       return;
     }
     setImageKey(json.image_key);
@@ -100,7 +101,7 @@ export function FichaDeProducto({
     const data = new FormData(event.currentTarget);
     if (fotoInvalida) {
       setAvanzado(true);
-      setEstado({ error: "El link de la foto tiene que empezar por https://" });
+      setEstado({ error: t("The photo link has to start with https://") });
       return;
     }
     setEstado({ guardando: true });
@@ -130,7 +131,7 @@ export function FichaDeProducto({
         setVisto(ahora);
         setStock(ahora);
       }
-      setEstado({ error: json.error ?? "No se pudo guardar el producto." });
+      setEstado({ error: json.error ?? t("Couldn't save the product.") });
       return;
     }
     setEstado({});
@@ -142,15 +143,15 @@ export function FichaDeProducto({
   return (
     <Sheet open onOpenChange={(abierto) => !abierto && cerrar()}>
       <SheetContent
-        title={producto?.name || "Nuevo producto"}
-        description={producto ? inventario?.texto : "Con nombre, foto y precio el asistente ya puede ofrecerlo."}
+        title={producto?.name || t("New product")}
+        description={producto ? inventario?.texto : t("With a name, photo and price the assistant can already offer it.")}
         footer={
           <>
             <Button type="button" variant="outline" onClick={cerrar}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" form="ficha-producto" variant="accent" loading={estado.guardando} disabled={subiendo}>
-              Guardar producto
+              {t("Save product")}
             </Button>
           </>
         }
@@ -159,36 +160,36 @@ export function FichaDeProducto({
         <form id="ficha-producto" onSubmit={guardar} className="flex flex-col gap-5">
           <div className="flex items-start gap-4">
             <div aria-live="polite">
-              <FotoProducto url={preview} nombre={producto?.name || "el producto"} size="lg" />
+              <FotoProducto url={preview} nombre={producto?.name || t("the product")} size="lg" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Dropzone
                 accept={TIPOS_DE_FOTO}
                 maxBytes={FOTO_MAX_BYTES}
                 disabled={subiendo}
-                label={subiendo ? "Subiendo la foto…" : preview ? "Cambiar la foto" : "Arrastra una foto o elígela"}
-                hint="JPG, PNG o WebP hasta 5 MB. El asistente la envía cuando la piden."
+                label={subiendo ? t("Uploading photo…") : preview ? t("Change photo") : t("Drag a photo or choose it")}
+                hint={t("JPG, PNG or WebP up to 5 MB. The assistant sends it when asked.")}
                 onFiles={(archivos) => void subir(archivos[0])}
                 onReject={(motivo) => setEstado({ error: motivo })}
               />
               {preview && (
                 <Button type="button" variant="ghost" size="sm" className="self-start" onClick={quitarFoto}>
-                  Quitar la foto
+                  {t("Remove photo||la")}
                 </Button>
               )}
             </div>
           </div>
 
-          <Field label="Nombre" htmlFor="p-name" required>
+          <Field label={t("Name")} htmlFor="p-name" required>
             <Input id="p-name" name="name" required maxLength={200} defaultValue={producto?.name ?? ""} />
           </Field>
-          <Field label="Descripción" htmlFor="p-desc" help="El asistente la usa para contar el producto.">
+          <Field label={t("Description")} htmlFor="p-desc" help={t("The assistant uses it to describe the product.")}>
             <Textarea id="p-desc" name="description" rows={2} defaultValue={producto?.description ?? ""} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Categoría" htmlFor="p-cat">
+            <Field label={t("Category")} htmlFor="p-cat">
               <Select id="p-cat" name="category_id" defaultValue={producto?.category_id ?? ""}>
-                <option value="">Sin categoría</option>
+                <option value="">{t("No category")}</option>
                 {categorias.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -197,9 +198,9 @@ export function FichaDeProducto({
               </Select>
             </Field>
             {aliados && (
-              <Field label="Aliado" htmlFor="p-ally" help="Una promoción de un aliado solo aplica a sus productos.">
+              <Field label={t("Partner")} htmlFor="p-ally" help={t("A partner's promotion only applies to their products.")}>
                 <Select id="p-ally" name="ally_id" defaultValue={producto?.ally_id ?? ""}>
-                  <option value="">Lo vendo yo</option>
+                  <option value="">{t("I sell it")}</option>
                   {aliados.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
@@ -210,10 +211,10 @@ export function FichaDeProducto({
             )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Precio" htmlFor="p-price" help={varias ? `De ${nombrePrincipal}. Las demás tallas y colores conservan el suyo.` : formatMoney(precio, moneda)}>
+            <Field label={t("Price")} htmlFor="p-price" help={varias ? t("Of {nombrePrincipal}. The other sizes and colors keep their own.", { nombrePrincipal }) : formatMoney(precio, moneda)}>
               <InputNumero id="p-price" value={precio} onValueChange={setPrecio} min={0} decimal={moneda !== "COP"} />
             </Field>
-            <Field label={varias ? `Stock de ${nombrePrincipal}` : "Stock"} htmlFor="p-stock" help="Unidades disponibles.">
+            <Field label={varias ? t("Stock of {nombrePrincipal}", { nombrePrincipal }) : "Stock"} htmlFor="p-stock" help={t("Units available.")}>
               <InputNumero id="p-stock" value={stock} onValueChange={setStock} min={0} />
             </Field>
           </div>
@@ -221,7 +222,7 @@ export function FichaDeProducto({
           {varias && producto && (
             <section className="flex flex-col gap-1" aria-labelledby="p-variantes">
               <h3 id="p-variantes" className="text-sm font-medium text-headline">
-                Tallas y colores
+                {t("Sizes and colors")}
               </h3>
               <ul className="flex flex-col">
                 {producto.variants.map((v, i) => (
@@ -230,17 +231,17 @@ export function FichaDeProducto({
                     <span className="flex items-center gap-3">
                       <span className="tabular-nums text-body">{formatMoney(v.price, moneda)}</span>
                       {!v.active ? (
-                        <Badge variant="neutral">No se ofrece</Badge>
+                        <Badge variant="neutral">{t("Not offered")}</Badge>
                       ) : v.stock <= 0 ? (
-                        <Badge variant="danger">Agotada</Badge>
+                        <Badge variant="danger">{t("Used up")}</Badge>
                       ) : (
-                        <Badge variant={v.stock <= POCAS_UNIDADES ? "warning" : "neutral"}>{v.stock <= POCAS_UNIDADES ? `Quedan ${v.stock}` : `${v.stock} en stock`}</Badge>
+                        <Badge variant={v.stock <= POCAS_UNIDADES ? "warning" : "neutral"}>{v.stock <= POCAS_UNIDADES ? t("{stock} left", { stock: v.stock }) : t("{stock} in stock", { stock: v.stock })}</Badge>
                       )}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-text-soft">Para agregar o cambiar tallas y colores, súbelos desde un archivo en «Más» › «Importar desde un archivo».</p>
+              <p className="text-xs text-text-soft">{t("To add or change sizes and colors, upload them from a file in “More” › “Import from a file”.")}</p>
             </section>
           )}
 
@@ -252,18 +253,18 @@ export function FichaDeProducto({
               onClick={() => setAvanzado((v) => !v)}
               className="flex items-center justify-between rounded-md border border-dashed border-border px-3 py-2.5 text-left text-sm text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
             >
-              Avanzado: código (SKU) y link de la foto
+              {t("Advanced: code (SKU) and photo link")}
               <ChevronDown aria-hidden className={cn("h-4 w-4 text-text-soft transition-transform duration-150", avanzado && "rotate-180")} />
             </button>
             <div id="avanzado-producto" hidden={!avanzado} className="flex flex-col gap-4">
-              <Field label={varias ? `Código (SKU) de ${nombrePrincipal}` : "Código (SKU)"} htmlFor="p-sku" help="Si lo dejas vacío, se genera solo.">
+              <Field label={varias ? t("Code (SKU) of {nombrePrincipal}", { nombrePrincipal }) : t("Code (SKU)")} htmlFor="p-sku" help={t("If you leave it empty, it's generated automatically.")}>
                 <Input id="p-sku" name="sku" defaultValue={principal?.sku ?? ""} maxLength={80} />
               </Field>
               <Field
-                label="Link de la foto"
+                label={t("Photo link")}
                 htmlFor="p-foto"
-                help="Solo si no subiste una foto. Tiene que empezar por https://"
-                error={fotoInvalida ? "El link tiene que empezar por https://" : undefined}
+                help={t("Only if you didn't upload a photo. It has to start with https://")}
+                error={fotoInvalida ? t("The link has to start with https://") : undefined}
               >
                 <Input
                   id="p-foto"

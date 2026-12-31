@@ -98,7 +98,7 @@ describe("nombre sugerido", () => {
 
   it("sin nombre no se avanza", () => {
     expect(errorDelNombre("Laura")).toBeNull();
-    expect(errorDelNombre("   ")).toBe(TEXTO_SIN_NOMBRE);
+    expect(errorDelNombre("   ")).toBe(TEXTO_SIN_NOMBRE());
     expect(errorDelNombre("x".repeat(200))).toMatch(/máximo/);
     expect(inicialDe(" sofía")).toBe("S");
   });

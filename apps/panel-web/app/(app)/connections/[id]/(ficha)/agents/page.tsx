@@ -10,8 +10,11 @@ import type { components } from "@/lib/api/schema";
 import { puedeEditarAgentesDeConexion } from "@/lib/conexion-ficha";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { versionDeAgente } from "@/lib/conexiones";
+import { t, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Agentes" };
+export function generateMetadata() {
+  return { title: t("Agents") };
+}
 
 type Instancia = components["schemas"]["ConnectionAgentInstance"];
 type AgentPosibles = components["schemas"]["AgentPosibles"];
@@ -32,8 +35,8 @@ export default async function AgentesPage({ params }: { params: Promise<{ id: st
   ]);
   if (!instanciasRes.ok) {
     return (
-      <SeccionFicha titulo="Agentes">
-        <ErrorDeCarga titulo="No se pudieron cargar los agentes de la conexión" detalle={instanciasRes.error} />
+      <SeccionFicha titulo={t("Agents")}>
+        <ErrorDeCarga titulo={t("Couldn't load the connection's agents")} detalle={instanciasRes.error} />
       </SeccionFicha>
     );
   }
@@ -62,11 +65,10 @@ export default async function AgentesPage({ params }: { params: Promise<{ id: st
     sinEspecialistas && idCoordinador ? await apiFetch<AgentPosibles>(`/admin/agents/${idCoordinador}/posibles`) : null;
 
   return (
-    <SeccionFicha titulo="Agentes" descripcion="Quién atiende a tus clientes por esta conexión.">
+    <SeccionFicha titulo={t("Agents")} descripcion={t("Who serves your customers on this connection.")}>
       {!tieneCoordinador && (
         <p role="note" className="rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
-          Esta conexión todavía no tiene Coordinador: sin él no se pueden sumar especialistas. Se crea solo con la próxima
-          versión.
+          {t("This connection doesn't have a Coordinator yet: without it you can't add specialists. It's created automatically with the next version.")}
         </p>
       )}
       {sinEspecialistas && (
@@ -81,11 +83,7 @@ export default async function AgentesPage({ params }: { params: Promise<{ id: st
       />
       {puedeEditar && asignables.length === 0 && (
         <p className="text-xs text-text-soft">
-          No hay más agentes publicados para asignar. Crea o publica uno en{" "}
-          <Link href="/agents" className="text-link underline-offset-2 hover:underline">
-            Agentes
-          </Link>
-          .
+          {tr("There are no more published agents to assign. Create or publish one in <0>Agents</0>.", {}, [(dentro) => <Link href="/agents" className="text-link underline-offset-2 hover:underline">{dentro}</Link>])}
         </p>
       )}
     </SeccionFicha>

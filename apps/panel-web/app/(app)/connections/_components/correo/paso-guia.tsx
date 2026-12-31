@@ -4,6 +4,7 @@ import { ExternalLink, Info } from "lucide-react";
 import { BotonCopiar } from "@/components/domain/boton-copiar";
 import { Button } from "@/components/ui/button";
 import type { ProveedorCorreo } from "@/lib/conexion-correo";
+import { t } from "@/lib/i18n";
 
 /**
  * Paso 2: la guía del proveedor elegido, con sus pasos numerados y enlaces oficiales en pestaña nueva. Dice qué
@@ -26,7 +27,7 @@ export function PasoGuia({
         tabIndex={-1}
         className="font-display text-base font-semibold text-headline outline-none focus-visible:outline-none"
       >
-        Antes de seguir: prepara tu cuenta de {proveedor.nombre}
+        {t("Before continuing: prepare your {nombre} account", { nombre: proveedor.nombre })}
       </h3>
 
       {proveedor.aviso && (
@@ -54,9 +55,9 @@ export function PasoGuia({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 self-start text-link underline underline-offset-2"
                 >
-                  Abrir la página de {proveedor.nombre}
+                  {t("Open the {nombre} page", { nombre: proveedor.nombre })}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                  <span className="sr-only">(se abre en una pestaña nueva)</span>
+                  <span className="sr-only">{`(${t("opens in a new tab)")}`}</span>
                 </a>
               )}
             </span>
@@ -66,26 +67,26 @@ export function PasoGuia({
 
       <dl className="grid grid-cols-1 gap-3 rounded-md border border-border-soft bg-surface-2 p-3 text-sm sm:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <dt className="text-sh-label text-text-soft">Usuario</dt>
+          <dt className="text-sh-label text-text-soft">{t("Username")}</dt>
           <dd className="flex flex-col items-start gap-2 text-body">
             <span>{proveedor.usuario}</span>
             {proveedor.usuario_literal && (
               <span className="flex flex-wrap items-center gap-2">
                 <code className="rounded bg-surface px-2 py-1 font-mono text-headline">{proveedor.usuario_literal}</code>
-                <BotonCopiar texto={proveedor.usuario_literal} etiqueta={`Copiar «${proveedor.usuario_literal}»`} />
+                <BotonCopiar texto={proveedor.usuario_literal} etiqueta={t("Copy “{usuario_literal}”", { usuario_literal: proveedor.usuario_literal })} />
               </span>
             )}
           </dd>
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <dt className="text-sh-label text-text-soft">Contraseña</dt>
+          <dt className="text-sh-label text-text-soft">{t("Password")}</dt>
           <dd className="text-body">{proveedor.contrasena}</dd>
         </div>
       </dl>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="accent" onClick={onSeguir}>
-          Ya lo tengo, seguir
+          {t("I have it, continue")}
         </Button>
         {proveedor.docs_url && (
           <a
@@ -94,9 +95,9 @@ export function PasoGuia({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sm text-link underline underline-offset-2"
           >
-            Ayuda oficial
+            {t("Official help")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            <span className="sr-only">(se abre en una pestaña nueva)</span>
+            <span className="sr-only">{`(${t("opens in a new tab)")}`}</span>
           </a>
         )}
       </div>

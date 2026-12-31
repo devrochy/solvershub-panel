@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 export type CuentaOpcion = { id: string; email: string; nombre?: string | null };
 
@@ -33,7 +34,7 @@ export function AltaManual({ cuentas }: { cuentas: CuentaOpcion[] }) {
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.ok) setAbierto(false);
-      return { ok: res.ok, status: res.status, error: json.error, success: "Equipo registrado y aprobado." };
+      return { ok: res.ok, status: res.status, error: json.error, success: t("Device registered and approved.") };
     });
   }
 
@@ -41,19 +42,19 @@ export function AltaManual({ cuentas }: { cuentas: CuentaOpcion[] }) {
     <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogTrigger asChild>
         <Button type="button" variant="outline">
-          <Plus className="h-4 w-4" aria-hidden /> Registrar un equipo
+          <Plus className="h-4 w-4" aria-hidden /> {t("Register a device")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Registrar un equipo"
-        description="Queda aprobado de una vez para esa cuenta: sirve cuando ya tienes el identificador del teléfono."
+        title={t("Register a device")}
+        description={t("It's approved right away for that account: useful when you already have the phone's identifier.")}
         className="max-w-md"
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-3">
-          <Field label="Cuenta" htmlFor="alta-cuenta" required>
+          <Field label={t("Account")} htmlFor="alta-cuenta" required>
             <Select id="alta-cuenta" name="cuenta" required defaultValue="">
               <option value="" disabled>
-                Elige una cuenta
+                {t("Choose an account")}
               </option>
               {cuentas.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -63,17 +64,17 @@ export function AltaManual({ cuentas }: { cuentas: CuentaOpcion[] }) {
             </Select>
           </Field>
           <Field
-            label="Identificador del equipo"
+            label={t("Device identifier")}
             htmlFor="alta-device"
-            help="Aparece en la app de ese teléfono, en Seguridad."
+            help={t("It appears in the app on that phone, under Security.")}
             required
           >
             <Input id="alta-device" name="device" required minLength={4} maxLength={128} autoComplete="off" />
           </Field>
-          <Field label="Nombre del equipo (opcional)" htmlFor="alta-label">
-            <Input id="alta-label" name="label" maxLength={80} placeholder="Celular de Ana" />
+          <Field label={t("Device name (optional)")} htmlFor="alta-label">
+            <Input id="alta-label" name="label" maxLength={80} placeholder={t("Ana's phone")} />
           </Field>
-          <Field label="Sistema" htmlFor="alta-plataforma">
+          <Field label={t("System")} htmlFor="alta-plataforma">
             <Select id="alta-plataforma" name="plataforma" defaultValue="android">
               <option value="android">Android</option>
               <option value="ios">iPhone</option>
@@ -82,11 +83,11 @@ export function AltaManual({ cuentas }: { cuentas: CuentaOpcion[] }) {
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="accent" disabled={pending}>
-              Registrar equipo
+              {t("Register device")}
             </Button>
           </div>
         </form>

@@ -1,5 +1,6 @@
 import { CargandoLista } from "@/components/domain/cargando-lista";
+import { t } from "@/lib/i18n";
 
 export default function Cargando() {
-  return <CargandoLista que="tus referidos" />;
+  return <CargandoLista que={t("your referrals")} />;
 }

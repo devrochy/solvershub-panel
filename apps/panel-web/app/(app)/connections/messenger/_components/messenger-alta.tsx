@@ -22,6 +22,7 @@ import {
   type ResultadoConexion,
 } from "@/lib/messenger-alta";
 import type { components } from "@/lib/api/schema";
+import { t } from "@/lib/i18n";
 
 type Intento = components["schemas"]["AttemptOut"];
 type Descubrimiento = components["schemas"]["DiscoverOut"];
@@ -37,7 +38,7 @@ async function messenger<T>(action: string, payload: Record<string, unknown> = {
   const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
   return res.ok
     ? { ok: true, data: json as T }
-    : { ok: false, error: json.error ?? "No se pudo completar.", code: json.code };
+    : { ok: false, error: json.error ?? t("Couldn't complete it."), code: json.code };
 }
 
 type Fase = "inicio" | "descubriendo" | "elegir" | "conectando" | "resultado";
@@ -104,7 +105,7 @@ export function MessengerAlta({ estado }: { estado: EstadoMessenger }) {
     setElegidas(seleccionInicial(res.data.pages));
     setFase("elegir");
     if (res.data.pages.length === 0) {
-      setAviso("Esa cuenta de Facebook no administra ninguna Página.");
+      setAviso(t("That Facebook account doesn't manage any Page."));
     }
   }
 
@@ -118,7 +119,7 @@ export function MessengerAlta({ estado }: { estado: EstadoMessenger }) {
       (response) => {
         const code = codeDeLogin(response);
         if (!code) {
-          setAviso("Cerraste la ventana de Facebook antes de terminar. Puedes reintentar cuando quieras.");
+          setAviso(t("You closed the Facebook window before finishing. You can retry whenever you want."));
           return;
         }
         void descubrir(code);
@@ -170,7 +171,7 @@ export function MessengerAlta({ estado }: { estado: EstadoMessenger }) {
         <p className="text-body">{bloqueo.texto}</p>
         {!estado.plan_includes && (
           <Button asChild variant="outline" size="sm" className="mt-3">
-            <Link href="/plan">Ver planes</Link>
+            <Link href="/plan">{t("See plans")}</Link>
           </Button>
         )}
       </div>
@@ -189,9 +190,9 @@ export function MessengerAlta({ estado }: { estado: EstadoMessenger }) {
         {descubierto.pages.length > 0 && (
           <>
             <p className="text-sm text-body">
-              Elige las Páginas que atenderá tu asistente. Cada Página solo puede estar en un negocio.
+              {t("Choose the Pages your assistant will handle. Each Page can only be in one business.")}
             </p>
-            <ul className="flex flex-col gap-2" aria-label="Páginas de Facebook">
+            <ul className="flex flex-col gap-2" aria-label={t("Facebook Pages")}>
               {descubierto.pages.map((p) => (
                 <FilaPagina
                   key={p.page_id}
@@ -208,14 +209,14 @@ export function MessengerAlta({ estado }: { estado: EstadoMessenger }) {
           {descubierto.pages.length > 0 && (
             <Button variant="accent" disabled={ocupado || elegidas.length === 0} onClick={() => void conectar()}>
               {ocupado
-                ? "Conectando…"
+                ? t("Connecting…")
                 : elegidas.length === 1
-                  ? "Conectar 1 Página"
-                  : `Conectar ${elegidas.length} Páginas`}
+                  ? t("Connect 1 Page")
+                  : t("Connect {length} Pages", { length: elegidas.length })}
             </Button>
           )}
           <Button variant="ghost" disabled={ocupado} onClick={empezarDeNuevo}>
-            Usar otra cuenta de Facebook
+            {t("Use another Facebook account")}
           </Button>
         </div>
       </div>
@@ -227,17 +228,16 @@ export function MessengerAlta({ estado }: { estado: EstadoMessenger }) {
     <div className="flex flex-col gap-4">
       <ResultadoConPlan error={error?.error} code={error?.code} success={aviso} />
       <p className="max-w-prose text-sm text-body">
-        Se abrirá una ventana de Facebook. Inicia sesión con la cuenta que administra la Página y autoriza a SolversHub a
-        leer y responder sus mensajes. Después eliges qué Páginas conectar.
+        {t("A Facebook window will open. Sign in with the account that manages the Page and authorize SolversHub to read and reply to its messages. Then you choose which Pages to connect.")}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="accent" loading={!sdkListo} disabled={!intento || ocupado || preparando} onClick={abrirPopup}>
           {sdkListo && <LogIn className="h-4 w-4" aria-hidden />}
-          {ocupado ? "Buscando tus Páginas…" : "Conectar con Facebook"}
+          {ocupado ? t("Looking for your Pages…") : t("Connect with Facebook")}
         </Button>
         {sdkListo && !intento && !preparando && !ocupado && (
           <Button variant="ghost" size="sm" onClick={() => void preparar()}>
-            Preparar de nuevo
+            {t("Prepare again")}
           </Button>
         )}
       </div>
@@ -261,7 +261,7 @@ function FilaPagina({
     <li className="flex flex-col gap-1 rounded-md border border-border-soft px-3 py-2">
       <Checkbox
         id={`pagina-${pagina.page_id}`}
-        label={pagina.name || `Página ${pagina.page_id}`}
+        label={pagina.name || t("Page {page_id}", { page_id: pagina.page_id })}
         checked={esSeleccionable(pagina) && marcada}
         disabled={disabled || !esSeleccionable(pagina)}
         onCheckedChange={onChange}
@@ -289,8 +289,8 @@ function Resultado({
           <CheckCircle2 className="mt-0.5 h-4 w-4 text-status-success-fg" aria-hidden />
           <p className="text-body">
             {r.conectadas.length - r.sinSuscripcion.length === 1
-              ? "Tu Página quedó conectada y recibiendo mensajes."
-              : "Tus Páginas quedaron conectadas y recibiendo mensajes."}
+              ? t("Your Page is connected and receiving messages.")
+              : t("Your Pages are connected and receiving messages.")}
           </p>
         </div>
       )}
@@ -298,9 +298,9 @@ function Resultado({
         <div role="alert" className="flex items-start gap-2 rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm">
           <AlertTriangle className="mt-0.5 h-4 w-4 text-status-warning-fg" aria-hidden />
           <div className="text-body">
-            <p className="font-medium text-headline">Meta no confirmó la suscripción de estas Páginas</p>
+            <p className="font-medium text-headline">{t("Meta didn't confirm the subscription for these Pages")}</p>
             <p>
-              Quedaron guardadas, pero no recibirán mensajes hasta que se confirme. Vuelve a conectarlas con Facebook:
+              {t("They were saved, but they won't receive messages until it's confirmed. Connect them again with Facebook:")}
             </p>
             <ul className="mt-1 list-disc pl-5">
               {r.sinSuscripcion.map((p) => (
@@ -312,7 +312,7 @@ function Resultado({
       )}
       {r.omitidas.length > 0 && (
         <div role="alert" className="rounded-lg border border-status-danger-border bg-status-danger-bg p-4 text-sm">
-          <p className="font-medium text-headline">No se pudieron conectar</p>
+          <p className="font-medium text-headline">{t("Couldn't connect")}</p>
           <ul className="mt-1 list-disc pl-5 text-body">
             {r.omitidas.map((o) => (
               <li key={o.page_id}>
@@ -324,10 +324,10 @@ function Resultado({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild variant="accent">
-          <Link href="/connections">Ver conexiones</Link>
+          <Link href="/connections">{t("View connections")}</Link>
         </Button>
         <Button variant="outline" onClick={onOtra}>
-          Conectar otra Página
+          {t("Connect another Page")}
         </Button>
       </div>
     </div>

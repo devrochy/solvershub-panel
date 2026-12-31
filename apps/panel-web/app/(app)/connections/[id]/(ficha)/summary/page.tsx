@@ -18,8 +18,11 @@ import {
   puedeEscribirTwilio,
   type ConexionTwilio,
 } from "@/lib/conexion-twilio";
+import { localeTag, t } from "@/lib/i18n";
 
-export const metadata = { title: "Resumen y salud" };
+export function generateMetadata() {
+  return { title: t("Overview and health") };
+}
 
 /** Una fila de datos: qué es, su valor y, si hay, su acción a la derecha. */
 function Fila({ titulo, detalle, children }: { titulo: string; detalle: React.ReactNode; children?: React.ReactNode }) {
@@ -61,15 +64,15 @@ export default async function ResumenTwilioPage({
   ]);
   if (!res.ok) {
     return (
-      <SeccionFicha titulo="Resumen y salud">
-        <ErrorDeCarga titulo="No se pudo cargar la conexión de Twilio" detalle={res.error} />
+      <SeccionFicha titulo={t("Overview and health")}>
+        <ErrorDeCarga titulo={t("Couldn't load the Twilio connection")} detalle={res.error} />
       </SeccionFicha>
     );
   }
   const c = res.data;
   const escribe = me.ok && puedeEscribirTwilio(me.data);
   const sandbox = esSandbox(c);
-  const estado = c.active ? estadoTwilio(c.status, c.modo) : { label: "Pausada", tono: "neutral" as const, detalle: "No recibe ni manda mensajes hasta que la reanudes." };
+  const estado = c.active ? estadoTwilio(c.status, c.modo) : { label: t("Paused"), tono: "neutral" as const, detalle: t("It doesn't receive or send messages until you resume it.") };
 
   return (
     <SeccionFicha
@@ -82,21 +85,21 @@ export default async function ResumenTwilioPage({
           <CheckCircle2 className="mt-0.5 h-4 w-4 text-status-success-fg" aria-hidden />
           <p className="text-body">
             {sandbox
-              ? "El Sandbox quedó conectado. Falta pegar las dos direcciones de Recepción de mensajes en la consola de Twilio y escribirle desde un teléfono unido."
-              : "Tu número quedó conectado. Escríbele desde tu WhatsApp y manda una prueba desde la pestaña Prueba para confirmarlo."}
+              ? t("The Sandbox is connected. You still need to paste the two Receiving messages addresses into the Twilio console and message it from a joined phone.")
+              : t("Your number is connected. Message it from your WhatsApp and send a test from the Test tab to confirm it.")}
           </p>
         </div>
       )}
 
       {c.last_error_code != null && (
         <p className="rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
-          Twilio respondió con el código {c.last_error_code} en la última revisión.
+          {t("Twilio replied with code {last_error_code} on the last check.", { last_error_code: c.last_error_code })}
         </p>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle as="h3">Número</CardTitle>
+          <CardTitle as="h3">{t("Number")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col">
@@ -108,16 +111,16 @@ export default async function ResumenTwilioPage({
             </Fila>
             {sandbox ? (
               <Fila
-                titulo="Número compartido de Twilio"
-                detalle="Solo para pruebas en este entorno: solo le llegan los mensajes de quien se unió a tu sandbox."
+                titulo={t("Shared Twilio number")}
+                detalle={t("For testing only in this environment: it only gets messages from people who joined your sandbox.")}
               />
             ) : (
               <>
-                {c.display_name && <Fila titulo="Nombre visible" detalle={c.display_name} />}
-                <Fila titulo="Estado en Twilio" detalle={c.sender_status || "Sin revisar"} />
+                {c.display_name && <Fila titulo={t("Display name")} detalle={c.display_name} />}
+                <Fila titulo={t("Status in Twilio")} detalle={c.sender_status || t("Not checked")} />
               </>
             )}
-            <Fila titulo="Cuenta de Twilio" detalle={c.account_sid} />
+            <Fila titulo={t("Twilio account")} detalle={c.account_sid} />
           </ul>
         </CardContent>
       </Card>
@@ -125,13 +128,13 @@ export default async function ResumenTwilioPage({
       {sandbox && (
         <Card>
           <CardHeader>
-            <CardTitle as="h3">Unirse al sandbox</CardTitle>
+            <CardTitle as="h3">{t("Join the sandbox")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col">
               <Fila
-                titulo={`Envía «${mensajeDeUnion(c.sandbox_join_code)}» al ${numeroLegible(c.sender_e164)}`}
-                detalle="Desde cada teléfono de prueba, por WhatsApp. La unión vence a los 3 días: después hay que volver a enviarlo."
+                titulo={t("Send “{mensajeDeUnion}” to {numeroLegible}", { mensajeDeUnion: mensajeDeUnion(c.sandbox_join_code), numeroLegible: numeroLegible(c.sender_e164) })}
+                detalle={t("From each test phone, on WhatsApp. The join expires after 3 days: then you have to send it again.")}
               >
                 {escribe && <CodigoDeUnionTwilio connectionId={c.connection_id} actual={c.sandbox_join_code ?? null} />}
               </Fila>
@@ -143,26 +146,26 @@ export default async function ResumenTwilioPage({
       {sandbox ? (
         <Card>
           <CardHeader>
-            <CardTitle as="h3">Recepción de mensajes</CardTitle>
+            <CardTitle as="h3">{t("Receiving messages")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col">
               <Fila
-                titulo={c.webhook_confirmado_at ? "Direcciones confirmadas" : "Pega estas direcciones en la consola de Twilio"}
+                titulo={c.webhook_confirmado_at ? t("Addresses confirmed") : t("Paste these addresses into the Twilio console")}
                 detalle={
                   c.webhook_confirmado_at
-                    ? `Llegó el primer mensaje el ${new Date(c.webhook_confirmado_at).toLocaleString("es-CO")}.`
-                    : "Messaging › Try it out › Send a WhatsApp message › Sandbox settings. Se confirma con el primer mensaje que le escribas al sandbox."
+                    ? t("The first message arrived on {value}.", { value: new Date(c.webhook_confirmado_at).toLocaleString(localeTag()) })
+                    : t("Messaging › Try it out › Send a WhatsApp message › Sandbox settings. It's confirmed with the first message you send to the sandbox.")
                 }
               />
               {c.webhook_inbound_url && (
                 <Fila titulo="When a message comes in (POST)" detalle={c.webhook_inbound_url}>
-                  <CopiarTwilio texto={c.webhook_inbound_url} etiqueta="la dirección de mensajes entrantes" />
+                  <CopiarTwilio texto={c.webhook_inbound_url} etiqueta={t("the incoming messages address")} />
                 </Fila>
               )}
               {c.webhook_status_url && (
                 <Fila titulo="Status callback URL (POST)" detalle={c.webhook_status_url}>
-                  <CopiarTwilio texto={c.webhook_status_url} etiqueta="la dirección de estados" />
+                  <CopiarTwilio texto={c.webhook_status_url} etiqueta={t("the status address")} />
                 </Fila>
               )}
             </ul>
@@ -171,26 +174,26 @@ export default async function ResumenTwilioPage({
       ) : (
       <Card>
         <CardHeader>
-          <CardTitle as="h3">Recepción de mensajes</CardTitle>
+          <CardTitle as="h3">{t("Receiving messages")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col">
             <Fila
-              titulo="Webhooks del número"
+              titulo={t("Number webhooks")}
               detalle={
                 c.status === "degraded"
-                  ? "Si alguien los cambió en la consola de Twilio, regístralos de nuevo."
-                  : "Twilio le avisa a solvershub de cada mensaje y de su entrega."
+                  ? t("If someone changed them in the Twilio console, register them again.")
+                  : t("Twilio notifies solvershub of each message and its delivery.")
               }
             >
               {escribe && <ReregistrarWebhooksTwilio connectionId={c.connection_id} />}
             </Fila>
-            {c.webhook_inbound_url && <Fila titulo="Mensajes entrantes" detalle={c.webhook_inbound_url} />}
-            {c.webhook_status_url && <Fila titulo="Estados de entrega" detalle={c.webhook_status_url} />}
+            {c.webhook_inbound_url && <Fila titulo={t("Incoming messages")} detalle={c.webhook_inbound_url} />}
+            {c.webhook_status_url && <Fila titulo={t("Delivery statuses")} detalle={c.webhook_status_url} />}
             {c.tenia_webhook_previo && (
               <Fila
-                titulo="Dirección anterior"
-                detalle="El número mandaba sus mensajes a otra dirección antes de conectarlo: la guardamos."
+                titulo={t("Previous address")}
+                detalle={t("The number was sending its messages to another address before you connected it: we saved it.")}
               />
             )}
           </ul>

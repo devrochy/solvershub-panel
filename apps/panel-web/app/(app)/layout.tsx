@@ -34,6 +34,7 @@ import { enlacesDeObservabilidad } from "@/lib/observabilidad-url";
 import { ATAJOS_COOKIE, SIDEBAR_COOKIE, leerAtajosActivos, leerModoSidebar } from "@/lib/shell/preferencias";
 import { THEME_COOKIE, normalizeTheme } from "@/lib/theme";
 import { claveDeNegocio } from "@/lib/shell/sesion";
+import { t } from "@/lib/i18n";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   // Preferencias del shell en cookies (HU-DS-04 y HU-DS-05): las lee el servidor, sin salto al cargar.
@@ -122,7 +123,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             href="#contenido"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-headline focus:shadow-elev-2"
           >
-            Saltar al contenido
+            {t("Skip to content")}
           </a>
           {/*
             * Shell de altura fija: en el navegador nunca crece la página. La barra lateral y la

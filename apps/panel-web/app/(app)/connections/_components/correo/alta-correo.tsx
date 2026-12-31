@@ -31,6 +31,7 @@ import { PasoDatos } from "./paso-datos";
 import { PasoGuia } from "./paso-guia";
 import { PasoProbar } from "./paso-probar";
 import { PasoProveedor } from "./paso-proveedor";
+import { t } from "@/lib/i18n";
 
 type Fallo = { error?: string; code?: string };
 
@@ -64,10 +65,10 @@ export function AltaCorreo({ onConectada }: { onConectada: () => void }) {
         const json = (await res.json().catch(() => null)) as { providers?: ProveedorCorreo[]; error?: string } | null;
         if (!vivo) return;
         if (res.ok && json?.providers) setProveedores(json.providers);
-        else setErrorCatalogo(json?.error ?? "No se pudo cargar la lista de proveedores.");
+        else setErrorCatalogo(json?.error ?? t("Couldn't load the provider list."));
       })
       .catch(() => {
-        if (vivo) setErrorCatalogo("No se pudo cargar la lista de proveedores.");
+        if (vivo) setErrorCatalogo(t("Couldn't load the provider list."));
       });
     return () => {
       vivo = false;
@@ -128,9 +129,9 @@ export function AltaCorreo({ onConectada }: { onConectada: () => void }) {
       salida =
         json && typeof json.ok === "boolean" && json.codigo && json.mensaje
           ? (json as ResultadoPruebaCorreo)
-          : { ok: false, codigo: "envio_fallo", mensaje: json?.error ?? ERROR_PRUEBA_CORREO };
+          : { ok: false, codigo: "envio_fallo", mensaje: json?.error ?? ERROR_PRUEBA_CORREO() };
     } catch {
-      salida = { ok: false, codigo: "envio_fallo", mensaje: ERROR_PRUEBA_CORREO };
+      salida = { ok: false, codigo: "envio_fallo", mensaje: ERROR_PRUEBA_CORREO() };
     }
     setProbando(false);
     setResultado(salida);
@@ -155,9 +156,9 @@ export function AltaCorreo({ onConectada }: { onConectada: () => void }) {
         return;
       }
       const json = (await res.json().catch(() => null)) as Fallo | null;
-      setErrorGuardar({ error: json?.error ?? "No se pudo guardar la conexión.", code: json?.code });
+      setErrorGuardar({ error: json?.error ?? t("Couldn't save the connection."), code: json?.code });
     } catch {
-      setErrorGuardar({ error: "No se pudo guardar la conexión." });
+      setErrorGuardar({ error: t("Couldn't save the connection.") });
     } finally {
       setGuardando(false);
     }
@@ -165,10 +166,10 @@ export function AltaCorreo({ onConectada }: { onConectada: () => void }) {
 
   async function guardarSinProbar() {
     const sigue = await confirmar({
-      title: "¿Guardar sin una prueba que haya llegado?",
-      description: TEXTO_GUARDAR_SIN_PROBAR,
-      confirmLabel: "Entiendo, guardar sin probar",
-      cancelLabel: "Seguir probando",
+      title: t("Save without a successful test?"),
+      description: TEXTO_GUARDAR_SIN_PROBAR(),
+      confirmLabel: t("I understand, save without testing"),
+      cancelLabel: t("Keep testing"),
     });
     if (sigue) await guardar();
   }
@@ -177,14 +178,14 @@ export function AltaCorreo({ onConectada }: { onConectada: () => void }) {
     id: p.id,
     title: p.titulo,
     state: i === indice ? "current" : i < indice ? "complete" : "upcoming",
-    stateLabel: i < indice ? "hecho" : undefined,
+    stateLabel: i < indice ? t("done") : undefined,
   }));
 
   const corregir = resultado && !resultado.ok ? pasoParaCorregir(resultado.codigo) : null;
 
   return (
     <div className="flex flex-col gap-5">
-      <Stepper label="Pasos para conectar tu correo" puntos steps={pasos} onSelect={irA} />
+      <Stepper label={t("Steps to connect your email")} puntos steps={pasos} onSelect={irA} />
 
       {errorCatalogo && <FormFeedback error={errorCatalogo} />}
 
@@ -239,7 +240,7 @@ export function AltaCorreo({ onConectada }: { onConectada: () => void }) {
 
       {paso !== "proveedor" && !proveedor && (
         <Button type="button" variant="outline" onClick={() => setPaso("proveedor")} className="self-start">
-          Elegir proveedor
+          {t("Choose provider")}
         </Button>
       )}
     </div>

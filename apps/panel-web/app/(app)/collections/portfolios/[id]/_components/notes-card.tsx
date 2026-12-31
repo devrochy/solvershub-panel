@@ -10,6 +10,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormato } from "@/components/shell/formato";
 import { fechaHoraDeApi } from "@/lib/cobranza/presentacion";
+import { t } from "@/lib/i18n";
 
 type Nota = { id: string; nota: string; fecha: string; autor: string };
 
@@ -33,11 +34,11 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo guardar la nota." });
+      setStatus({ error: json.error ?? t("Couldn't save the note.") });
       return;
     }
     form.reset();
-    setStatus({ success: "Nota guardada." });
+    setStatus({ success: t("Note saved.") });
     router.refresh();
   }
 
@@ -47,7 +48,7 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo eliminar la nota." });
+      setStatus({ error: json.error ?? t("Couldn't delete the note.") });
       return;
     }
     setConfirmando(undefined);
@@ -57,21 +58,21 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">Notas de la cartera</CardTitle>
+        <CardTitle as="h2">{t("Portfolio notes")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 pt-0">
         <form onSubmit={onSubmit} className="flex flex-col gap-3">
-          <Textarea name="nota" rows={2} placeholder="Ej.: revisar cupo del cliente X" required />
+          <Textarea name="nota" rows={2} placeholder={t("E.g., review customer X's limit")} required />
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Guardando…" : "Guardar nota"}
+              {status.loading ? t("Saving…") : t("Save note")}
             </Button>
             <FormFeedback error={status.error} success={status.success} />
           </div>
         </form>
 
         {notes.length === 0 ? (
-          <p className="text-sm text-text-soft">Sin notas.</p>
+          <p className="text-sm text-text-soft">{t("No notes.")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {notes.map((n) => (
@@ -88,21 +89,21 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
                 {confirmando === n.id ? (
                   <div className="flex items-center gap-1">
                     <Button
-                      aria-label="Confirmar eliminación"
+                      aria-label={t("Confirm deletion")}
                       className="text-status-danger-fg"
                       disabled={status.loading}
                       onClick={() => eliminar(n.id)}
                       size="icon"
-                      title="Confirmar eliminación"
+                      title={t("Confirm deletion")}
                       variant="outline"
                     >
                       <Check className="h-4 w-4" aria-hidden />
                     </Button>
                     <Button
-                      aria-label="Cancelar"
+                      aria-label={t("Cancel")}
                       onClick={() => setConfirmando(undefined)}
                       size="icon"
-                      title="Cancelar"
+                      title={t("Cancel")}
                       variant="ghost"
                     >
                       <X className="h-4 w-4" aria-hidden />
@@ -110,10 +111,10 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
                   </div>
                 ) : (
                   <Button
-                    aria-label="Eliminar nota"
+                    aria-label={t("Delete note")}
                     onClick={() => setConfirmando(n.id)}
                     size="icon"
-                    title="Eliminar nota"
+                    title={t("Delete note")}
                     variant="ghost"
                     className="pointer-coarse:h-11 pointer-coarse:w-11"
                   >

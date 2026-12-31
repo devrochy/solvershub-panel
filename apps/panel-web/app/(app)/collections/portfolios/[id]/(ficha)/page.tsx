@@ -5,8 +5,11 @@ import { getBusinessTimezone } from "@/lib/api/server";
 import { fechaHoraDeApi } from "@/lib/cobranza/presentacion";
 import { formatCop, formatNumber } from "@/lib/format";
 import { cargarCartera } from "../_lib/cartera";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Detalle de cartera" };
+export function generateMetadata() {
+  return { title: t("Portfolio details") };
+}
 
 export default async function CarteraResumenPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,26 +28,26 @@ export default async function CarteraResumenPage({ params }: { params: Promise<{
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-3">
-        <KpiTile label="Saldo" value={formatCop(c.saldo)} hint={`${formatNumber(c.prestamos)} préstamos`} size="hero" />
+        <KpiTile label={t("Balance")} value={formatCop(c.saldo)} hint={t("{number} loans", { number: formatNumber(c.prestamos) })} size="hero" />
         <KpiTile
-          label="Mora"
+          label={t("Past due||mora")}
           value={formatCop(mora)}
-          hint={mora > 0 ? "Cuotas atrasadas" : undefined}
+          hint={mora > 0 ? t("Late installments") : undefined}
           tone={mora > 0 ? "danger" : "default"}
           size="hero"
         />
-        <KpiTile label="Cobrado, 30 días" value={formatCop(cobrado30d)} size="hero" />
+        <KpiTile label={t("Collected, 30 days")} value={formatCop(cobrado30d)} size="hero" />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <KpiTile label="Clientes" value={formatNumber(c.clientes)} size="compact" href={`${base}/customers`} />
+        <KpiTile label={t("Customers")} value={formatNumber(c.clientes)} size="compact" href={`${base}/customers`} />
         <KpiTile
-          label="Caja actual"
+          label={t("Current cash")}
           value={formatCop(c.caja.saldo_actual)}
-          hint={c.caja.actualizado ? `Actualizada ${fechaHoraDeApi(c.caja.actualizado, zona)}` : undefined}
+          hint={c.caja.actualizado ? t("Updated {fechaHoraDeApi}", { fechaHoraDeApi: fechaHoraDeApi(c.caja.actualizado, zona) }) : undefined}
           size="compact"
           href={`${base}/cash`}
         />
-        <KpiTile label="Gastos" value={formatCop(gastosTotal)} size="compact" href={`${base}/cash`} />
+        <KpiTile label={t("Expenses")} value={formatCop(gastosTotal)} size="compact" href={`${base}/cash`} />
       </div>
     </div>
   );

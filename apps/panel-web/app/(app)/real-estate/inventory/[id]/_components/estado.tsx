@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { BFF, ESTADOS, mensajeDeError, type InmuebleDetalle } from "@/lib/inmobiliario";
+import { localized, t } from "@/lib/i18n";
 
 /** Siguientes pasos de cada estado. Publicar y retirar piden confirmación: lo ve el cliente (design.md). */
 const SIGUIENTES: Record<string, string[]> = {
@@ -18,14 +19,14 @@ const SIGUIENTES: Record<string, string[]> = {
   vendido: [],
   retirado: ["borrador"],
 };
-const VERBO: Record<string, string> = {
-  publicado: "Publicar",
-  reservado: "Marcar reservado",
-  arrendado: "Marcar arrendado",
-  vendido: "Marcar vendido",
-  retirado: "Retirar",
-  borrador: "Volver a borrador",
-};
+const VERBO: Record<string, string> = localized(() => ({
+  publicado: t("Publish"),
+  reservado: t("Mark as reserved"),
+  arrendado: t("Mark as rented"),
+  vendido: t("Mark as sold"),
+  retirado: t("Retire"),
+  borrador: t("Back to draft"),
+}));
 
 export function CambiarEstado({ inmueble }: { inmueble: InmuebleDetalle }) {
   const router = useRouter();
@@ -35,11 +36,11 @@ export function CambiarEstado({ inmueble }: { inmueble: InmuebleDetalle }) {
   async function cambiar(nuevo: string) {
     if (nuevo === "publicado" || nuevo === "retirado") {
       const ok = await confirmar({
-        title: nuevo === "publicado" ? "¿Publicar este inmueble?" : "¿Retirar este inmueble?",
+        title: nuevo === "publicado" ? t("Publish this property?") : t("Retire this property?"),
         description:
           nuevo === "publicado"
-            ? "El asistente podrá buscarlo y mostrarlo a los clientes."
-            : "El asistente dejará de mostrarlo. Podrás volver a ponerlo en borrador.",
+            ? t("The assistant will be able to search for it and show it to customers.")
+            : t("The assistant will stop showing it. You can move it back to draft."),
         confirmLabel: VERBO[nuevo],
         destructive: nuevo === "retirado",
       });
@@ -52,7 +53,7 @@ export function CambiarEstado({ inmueble }: { inmueble: InmuebleDetalle }) {
       body: JSON.stringify({ estado: nuevo }),
     });
     if (!res.ok) {
-      setEstado({ error: mensajeDeError(await res.json().catch(() => null), "No se pudo cambiar el estado.") });
+      setEstado({ error: mensajeDeError(await res.json().catch(() => null), t("Couldn't change the status.")) });
       return;
     }
     setEstado({});

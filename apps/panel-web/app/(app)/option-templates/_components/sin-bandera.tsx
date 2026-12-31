@@ -3,6 +3,7 @@ import { Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { t } from "@/lib/i18n";
 
 /**
  * La función no está activada para el negocio (la API responde 404 `opciones_directas_no_habilitadas`).
@@ -17,19 +18,18 @@ export function SinBandera({ enlaceActivar }: { enlaceActivar?: string | null })
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-text-soft" aria-hidden>
           <Lock className="h-5 w-5" />
         </span>
-        <h2 className="font-display text-sh-block text-headline">Las plantillas con opciones no están activadas en tu negocio</h2>
+        <h2 className="font-display text-sh-block text-headline">{t("Templates with options aren't turned on for your business")}</h2>
         <p className="max-w-md text-sm text-text-soft">
-          Te permiten enviar un mensaje con botones que ejecutan una acción al tocarlos, sin esperar a que el asistente responda. Las activa el equipo de
-          SolversHub negocio por negocio: pídele a tu contacto de SolversHub que la habilite y vuelve a entrar aquí.
+          {t("They let you send a message with buttons that run an action when tapped, without waiting for the assistant to reply. The SolversHub team turns them on business by business: ask your SolversHub contact to enable it and come back here.")}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           {enlaceActivar && (
             <Button asChild size="sm">
-              <Link href={enlaceActivar}>Ir al interruptor de este negocio</Link>
+              <Link href={enlaceActivar}>{t("Go to this business's switch")}</Link>
             </Button>
           )}
           <Button asChild variant="outline" size="sm">
-            <Link href="/messages">Volver a Mensajes</Link>
+            <Link href="/messages">{t("Back to Messages")}</Link>
           </Button>
         </div>
       </CardContent>

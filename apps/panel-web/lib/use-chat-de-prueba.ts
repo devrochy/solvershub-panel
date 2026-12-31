@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import type { InteractivoLeido } from "@/lib/playground-opciones";
+import { t as texto } from "@/lib/i18n";
 
 /** Un turno del chat de prueba: lo del cliente (`user`) o lo del agente (`assistant`). */
 export type TurnoDePrueba = { role?: string; text?: string; content?: string; interactivo?: InteractivoLeido; simulado?: boolean; sinRespuesta?: boolean };
 
 /** Lo que ve el dueño cuando falla el servicio: nunca «Error 500». Lo que explica la API (límites, permisos) se muestra tal cual. */
-export const SIN_RESPUESTA_AHORA = "No pudimos responder en este momento. Vuelve a intentarlo.";
+export const SIN_RESPUESTA_AHORA = () => texto("We couldn't reply right now. Try again.");
 
 export function errorDeLaPrueba(status: number | undefined, mensaje: string | undefined): string {
-  if (!status || status >= 500 || !mensaje || /^error\s*\d+/i.test(mensaje)) return SIN_RESPUESTA_AHORA;
+  if (!status || status >= 500 || !mensaje || /^error\s*\d+/i.test(mensaje)) return SIN_RESPUESTA_AHORA();
   return mensaje;
 }
 
@@ -109,8 +110,8 @@ export function useChatDePrueba({
     setEstado({ loading: false });
     setTurnos((previos) => [
       ...previos,
-      { role: "assistant", text: json?.text ?? "(sin respuesta)", simulado: json?.simulado },
-      ...(json?.escalated ? [{ role: "assistant", text: "⚠️ Escalado a un humano" }] : []),
+      { role: "assistant", text: json?.text ?? `(${texto("no reply)")}`, simulado: json?.simulado },
+      ...(json?.escalated ? [{ role: "assistant", text: texto("⚠️ Escalated to a human") }] : []),
     ]);
     if (!json?.escalated) alResponder.current?.();
     return true;
@@ -124,7 +125,7 @@ export function useChatDePrueba({
       body: JSON.stringify({ action: "reset", ...destino }),
     }).catch(() => null);
     if (!res?.ok) {
-      setEstado({ loading: false, error: "No se pudo reiniciar la prueba." });
+      setEstado({ loading: false, error: texto("Couldn't restart the test.") });
       return false;
     }
     setEstado({ loading: false });

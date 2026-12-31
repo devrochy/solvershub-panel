@@ -4,6 +4,7 @@ import { formatLatency, formatMoney, formatNumber, formatUsd } from "@/lib/forma
 
 import { hrefDeDestino } from "./destinos";
 import { versusDeDias } from "./periodos";
+import { localeTag } from "@/lib/i18n";
 
 /** KPIs de «foto de hoy» que piden atención en cuanto hay alguno (como la tarjeta de antes). */
 const ALERTA_SI_HAY = new Set(["escalaciones_pendientes"]);
@@ -15,7 +16,7 @@ export function valorDeKpi(k: Pick<KpiResumen, "valor" | "unidad">): string {
   if (k.valor === null || k.valor === undefined) return SIN_DATO;
   switch (k.unidad) {
     case "pct":
-      return `${k.valor.toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
+      return `${k.valor.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} %`;
     case "usd":
       return formatUsd(k.valor, 2);
     case "money":

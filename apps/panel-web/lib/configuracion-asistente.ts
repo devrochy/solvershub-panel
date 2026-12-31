@@ -9,6 +9,7 @@ import type {
 import { etiquetaDeValor, type OpcionesPorClave } from "@/lib/catalogo-config";
 import type { SeccionId } from "@/lib/configuracion-secciones";
 import { franjasLegibles } from "@/lib/horario-atencion";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Lógica pura del asistente por preguntas de Configuración (HU-CFG-11, ADR-0182). El guion, las
@@ -52,7 +53,7 @@ export function guionDe(
 export function pasosDelGuion(guion: GuionAsistente): PasoDelGuion[] {
   return [
     ...guion.preguntas.map<PasoDelGuion>((pregunta) => ({ id: pregunta.id, titulo: pregunta.titulo, pregunta })),
-    { id: ID_PASO_REVISAR, titulo: "Revisa los cambios" },
+    { id: ID_PASO_REVISAR, titulo: t("Review the changes") },
   ];
 }
 
@@ -218,9 +219,9 @@ export function olvidarAvance(seccion: SeccionDelGuion, almacen: AlmacenLocal | 
 // --------------------------------------------------------------------- vista previa legible
 
 /** Texto cuando un valor vacío significa algo concreto (el dueño no ve «vacío», ve qué pasa). */
-const VACIO_SIGNIFICA: Record<string, string> = {
-  out_of_hours_message: "El aviso por defecto",
-};
+const VACIO_SIGNIFICA: Record<string, string> = localized(() => ({
+  out_of_hours_message: t("The default notice"),
+}));
 
 const TOPE_DE_TEXTO = 160;
 
@@ -229,20 +230,20 @@ const TOPE_DE_TEXTO = 160;
  * franjas como frase, las listas separadas por comas y «Sí/No» en los interruptores.
  */
 export function textoDeValor(clave: string, opcion: OpcionConfig | undefined, valor: unknown): string {
-  if (valor === null || valor === undefined) return "Sin definir";
+  if (valor === null || valor === undefined) return t("Not set");
   if (opcion?.tipo === "franjas") return franjasLegibles(valor);
   if (Array.isArray(valor)) {
     const textos = valor.map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
-    return textos.length > 0 ? textos.join(", ") : "Ninguna";
+    return textos.length > 0 ? textos.join(", ") : t("None||ninguna");
   }
-  if (typeof valor === "boolean") return valor ? "Sí" : "No";
+  if (typeof valor === "boolean") return valor ? t("Yes") : "No";
   if (opcion?.tipo === "elegir_una") {
     const posible = opcion.valores?.find((v) => v.valor === String(valor));
     return posible ? etiquetaDeValor(posible) : String(valor);
   }
   if (typeof valor === "number") return opcion?.unidad ? `${valor} ${opcion.unidad}` : String(valor);
   if (typeof valor === "string") {
-    if (valor.trim() === "") return VACIO_SIGNIFICA[clave] ?? "Vacío";
+    if (valor.trim() === "") return VACIO_SIGNIFICA[clave] ?? t("Empty");
     return valor.length > TOPE_DE_TEXTO ? `${valor.slice(0, TOPE_DE_TEXTO).trimEnd()}…` : valor;
   }
   return JSON.stringify(valor);
@@ -288,4 +289,4 @@ export function conCambiosAplicados<T extends object>(valores: T, cambios: Cambi
 }
 
 /** Mensaje cuando la configuración cambió entre la vista previa y aplicar (409). */
-export const MENSAJE_DE_VISTA_VENCIDA = "La configuración cambió mientras decidías. Revisa los cambios de nuevo.";
+export const MENSAJE_DE_VISTA_VENCIDA = () => t("The settings changed while you were deciding. Review the changes again.");

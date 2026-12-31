@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
 
 type Gasto = { id: string; descripcion: string; valor: number; aprobado: boolean };
 
@@ -47,7 +48,7 @@ export function ExpenseFormDialog({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo guardar el gasto." });
+      setStatus({ error: json.error ?? t("Couldn't save the expense.") });
       return;
     }
     setOpen(false);
@@ -58,14 +59,14 @@ export function ExpenseFormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        title={editando ? "Editar gasto" : "Registrar gasto"}
-        description="El gasto nace sin aprobar; al aprobarlo se descuenta de la caja."
+        title={editando ? t("Edit expense") : t("Record expense")}
+        description={t("The expense starts unapproved; approving it deducts it from cash.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Descripción" htmlFor="descripcion">
+          <Field label={t("Description")} htmlFor="descripcion">
             <Input id="descripcion" name="descripcion" defaultValue={expense?.descripcion} required />
           </Field>
-          <Field label="Valor" htmlFor="valor">
+          <Field label={t("Value")} htmlFor="valor">
             <Input
               id="valor"
               name="valor"
@@ -78,7 +79,7 @@ export function ExpenseFormDialog({
           </Field>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Guardando…" : editando ? "Guardar cambios" : "Registrar gasto"}
+              {status.loading ? t("Saving…") : editando ? t("Save changes") : t("Record expense")}
             </Button>
             <FormFeedback error={status.error} />
           </div>
@@ -105,9 +106,9 @@ export function ExpenseRowActions({
 
   async function aprobar() {
     const ok = await confirmar({
-      title: "¿Aprobar este gasto?",
-      description: `${expense.descripcion} se descuenta de la caja de la cartera.`,
-      confirmLabel: "Aprobar gasto",
+      title: t("Approve this expense?"),
+      description: t("{descripcion} is deducted from the portfolio's cash.", { descripcion: expense.descripcion }),
+      confirmLabel: t("Approve expense"),
       destructive: false,
     });
     if (!ok) return;
@@ -117,7 +118,7 @@ export function ExpenseRowActions({
     setLoading(false);
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? "No se pudo aprobar el gasto.");
+      setError(json.error ?? t("Couldn't approve the expense."));
       return;
     }
     router.refresh();
@@ -130,13 +131,13 @@ export function ExpenseRowActions({
         expense={expense}
         portfolioId={portfolioId}
         trigger={
-          <Button aria-label={`Editar el gasto ${expense.descripcion}`} size="icon" title="Editar" variant="ghost" className="pointer-coarse:h-11 pointer-coarse:w-11">
+          <Button aria-label={t("Edit the expense {descripcion}", { descripcion: expense.descripcion })} size="icon" title={t("Edit")} variant="ghost" className="pointer-coarse:h-11 pointer-coarse:w-11">
             <Pencil className="h-4 w-4" aria-hidden />
           </Button>
         }
       />
       <Button size="sm" variant="outline" disabled={loading} onClick={() => void aprobar()} className="pointer-coarse:h-11">
-        {loading ? "Aprobando…" : "Aprobar"}
+        {loading ? t("Approving…") : t("Approve")}
       </Button>
     </div>
   );

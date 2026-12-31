@@ -7,6 +7,7 @@ import type { LayerGroup, Map } from "leaflet";
 
 import { COLOR_ESTADO, ETIQUETA_ESTADO, iniciales, type GestorEnElMapa } from "@/lib/cobranza/en-campo";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /** Centro de respaldo cuando todavía no hay nadie en campo (Colombia). */
 const CENTRO_POR_DEFECTO: [number, number] = [4.65, -74.1];
@@ -90,16 +91,16 @@ export function MapaEquipo({
   if (error) {
     return (
       <div className={cn("rounded-md border border-border-soft bg-surface-2 p-4 text-sm text-text-soft", className)}>
-        No se pudo cargar el mapa. La lista tiene a cada gestor con su estado.
+        {t("Couldn't load the map. The list shows each collector with their status.")}
       </div>
     );
   }
   return (
     <div className={cn("relative overflow-hidden rounded-md border border-border-soft", className)}>
-      <div ref={contenedor} role="application" aria-label="Mapa de los gestores en campo" style={{ height: alto }} />
+      <div ref={contenedor} role="application" aria-label={t("Map of collectors in the field")} style={{ height: alto }} />
       {!listo && (
         <div className="absolute inset-0 flex items-center justify-center bg-surface-2 text-sm text-text-soft">
-          Cargando mapa…
+          {t("Loading map…")}
         </div>
       )}
     </div>

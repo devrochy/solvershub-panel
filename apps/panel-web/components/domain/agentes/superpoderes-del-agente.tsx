@@ -19,6 +19,7 @@ import type { FormasDePago } from "@/lib/formas-de-pago";
 import { habilidadLabel } from "@/lib/labels";
 import { automaticosDe, conAutomaticos } from "@/lib/superpoderes-automaticos";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 type Respuesta = { error?: string; code?: string; fields?: Errores; lockVersion?: number; content?: Contenido };
 
@@ -91,15 +92,15 @@ export function SuperpoderesDelAgente({
         else setEstado(guardado);
         const error =
           json.code === "stale_lock_version"
-            ? "Otra persona guardó este agente mientras lo editabas. Recarga la página para ver sus cambios."
-            : (json.error ?? "No se pudo guardar el borrador.");
+            ? t("Someone else saved this agent while you were editing it. Reload the page to see their changes.")
+            : (json.error ?? t("Couldn't save the draft."));
         return { ok: false, status: res.status, error };
       }
       setLock(json.lockVersion ?? lock);
       if (json.content) setBase(json.content);
       setGuardado(nuevo);
       setSinPublicar(true);
-      return { ok: true, success: "Guardado en el borrador. Publica para que tus clientes lo vean." };
+      return { ok: true, success: t("Saved to the draft. Publish so your customers see it.") };
     });
   }
 
@@ -114,28 +115,28 @@ export function SuperpoderesDelAgente({
     <section aria-labelledby="superpoderes-agente-titulo" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="superpoderes-agente-titulo" className="font-display text-sh-block text-headline">
-          Qué sabe hacer {agente.name}
+          {t("What {name} can do", { name: agente.name })}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           {puedeEditar && pendiente && (
             <Button variant="outline" onClick={() => void guardar(estado)} loading={guardarAccion.pending} disabled={guardarAccion.pending}>
-              Guardar frases
+              {t("Save phrases")}
             </Button>
           )}
           {puedeEditar && sinPublicar && !pendiente && (
             <Button asChild variant="accent">
-              <Link href={`/agents/${agente.id}/customize?paso=publicar`}>Publicar cambios</Link>
+              <Link href={`/agents/${agente.id}/customize?paso=publicar`}>{t("Publish changes")}</Link>
             </Button>
           )}
         </div>
       </div>
       {puedeEditar && sinPublicar && !pendiente && (
         <p role="status" className="text-sm text-body">
-          Tienes cambios guardados en el borrador que tus clientes todavía no ven.
+          {t("You have changes saved in the draft that your customers don't see yet.")}
         </p>
       )}
       {!puedeEditar && (
-        <p className="text-sm text-text-soft">Solo quien puede editar agentes cambia sus superpoderes.</p>
+        <p className="text-sm text-text-soft">{t("Only people who can edit agents can change their superpowers.")}</p>
       )}
       <PasoSuperpoderes
         estado={estado}

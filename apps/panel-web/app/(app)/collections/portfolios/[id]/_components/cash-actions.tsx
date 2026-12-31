@@ -10,6 +10,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { t } from "@/lib/i18n";
 
 /** Ajuste manual de la caja de la cartera (deja el saldo en el valor indicado). */
 export function CashAdjustDialog({
@@ -40,7 +41,7 @@ export function CashAdjustDialog({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo ajustar la caja." });
+      setStatus({ error: json.error ?? t("Couldn't adjust the cash register.") });
       return;
     }
     setOpen(false);
@@ -51,22 +52,22 @@ export function CashAdjustDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        title="Ajustar caja"
-        description="Deja el saldo de la caja en el valor real. Queda registrado con el motivo."
+        title={t("Adjust cash")}
+        description={t("Sets the cash balance to the real amount. It's recorded with the reason.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Saldo actual" htmlFor="saldo_actual">
+          <Field label={t("Current balance")} htmlFor="saldo_actual">
             <Input id="saldo_actual" value={saldoActual} readOnly disabled />
           </Field>
-          <Field label="Saldo nuevo" htmlFor="valor_nuevo">
+          <Field label={t("New balance")} htmlFor="valor_nuevo">
             <Input id="valor_nuevo" name="valor_nuevo" type="number" step="0.01" required />
           </Field>
-          <Field label="Motivo" htmlFor="motivo">
-            <Textarea id="motivo" name="motivo" rows={3} required placeholder="Ej.: conteo físico de caja" />
+          <Field label={t("Reason")} htmlFor="motivo">
+            <Textarea id="motivo" name="motivo" rows={3} required placeholder={t("E.g., physical cash count")} />
           </Field>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Ajustando…" : "Ajustar caja"}
+              {status.loading ? t("Adjusting…") : t("Adjust cash")}
             </Button>
             <FormFeedback error={status.error} />
           </div>
@@ -88,11 +89,11 @@ export function CashDayActions({ portfolioId }: { portfolioId: string }) {
     });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo completar la acción." });
+      setStatus({ error: json.error ?? t("Couldn't complete the action.") });
       return;
     }
     setStatus({
-      success: action === "closing" ? "Cierre del día generado." : "Apertura registrada.",
+      success: action === "closing" ? t("Day closing generated.") : t("Opening recorded."),
     });
     router.refresh();
   }
@@ -104,14 +105,14 @@ export function CashDayActions({ portfolioId }: { portfolioId: string }) {
         onClick={() => void run("closing")}
         variant="outline"
       >
-        {status.loading === "closing" ? "Cerrando…" : "Cerrar el día"}
+        {status.loading === "closing" ? t("Closing…") : t("Close the day")}
       </Button>
       <Button
         disabled={Boolean(status.loading)}
         onClick={() => void run("opening")}
         variant="outline"
       >
-        {status.loading === "opening" ? "Registrando…" : "Registrar apertura"}
+        {status.loading === "opening" ? t("Recording…") : t("Record opening")}
       </Button>
       <FormFeedback error={status.error} success={status.success} />
     </div>
@@ -139,7 +140,7 @@ export function InjectionDialog({ portfolioId }: { portfolioId: string }) {
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo registrar la inyección." });
+      setStatus({ error: json.error ?? t("Couldn't record the cash injection.") });
       return;
     }
     setOpen(false);
@@ -150,23 +151,23 @@ export function InjectionDialog({ portfolioId }: { portfolioId: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
-          Registrar inyección
+          {t("Record cash injection")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Registrar inyección de capital"
-        description="El aporte suma al saldo de la caja de la cartera y queda auditado."
+        title={t("Record capital injection")}
+        description={t("The contribution adds to the portfolio's cash balance and is logged in the audit log.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Valor" htmlFor="valor">
+          <Field label={t("Value")} htmlFor="valor">
             <Input id="valor" name="valor" type="number" min={1} step="0.01" required />
           </Field>
-          <Field label="Comentario" htmlFor="comentario">
-            <Textarea id="comentario" name="comentario" rows={3} placeholder="Ej.: aporte del propietario" />
+          <Field label={t("Comment")} htmlFor="comentario">
+            <Textarea id="comentario" name="comentario" rows={3} placeholder={t("E.g., owner's contribution")} />
           </Field>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Registrando…" : "Registrar inyección"}
+              {status.loading ? t("Recording…") : t("Record cash injection")}
             </Button>
             <FormFeedback error={status.error} />
           </div>
@@ -194,7 +195,7 @@ export function LiquidationDialog({ portfolioId }: { portfolioId: string }) {
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo generar la liquidación." });
+      setStatus({ error: json.error ?? t("Couldn't generate the settlement.") });
       return;
     }
     setOpen(false);
@@ -205,25 +206,25 @@ export function LiquidationDialog({ portfolioId }: { portfolioId: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
-          Generar liquidación
+          {t("Generate settlement")}
         </Button>
       </DialogTrigger>
       <DialogContent
-        title="Generar liquidación"
-        description="Calcula cobrado, prestado, gastos, inyección, comisión y el resumen del día."
+        title={t("Generate settlement")}
+        description={t("Calculates collected, lent, expenses, cash injections, commission and the day's summary.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Período" htmlFor="periodo">
+          <Field label={t("Period")} htmlFor="periodo">
             <Select id="periodo" name="periodo" defaultValue="diario">
-              <option value="diario">Diario (hoy)</option>
-              <option value="semanal">Semanal (7 días)</option>
-              <option value="quincenal">Quincenal (15 días)</option>
-              <option value="mensual">Mensual (30 días)</option>
+              <option value="diario">{t("Daily (today)")}</option>
+              <option value="semanal">{t("Weekly (7 days)")}</option>
+              <option value="quincenal">{t("Biweekly (15 days)")}</option>
+              <option value="mensual">{t("Monthly (30 days)")}</option>
             </Select>
           </Field>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Generando…" : "Generar liquidación"}
+              {status.loading ? t("Generating…") : t("Generate settlement")}
             </Button>
             <FormFeedback error={status.error} />
           </div>

@@ -3,8 +3,11 @@ import { apiFetch } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 import { CLAVE_VALIDA, puedeEscribirOpciones } from "@/lib/plantillas-opciones";
 import { ChatPrueba } from "./_components/chat-prueba";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Probar asistente" };
+export function generateMetadata() {
+  return { title: t("Test assistant") };
+}
 
 export default async function AsistentePage({ searchParams }: { searchParams: Promise<{ plantilla?: string | string[] }> }) {
   const { plantilla } = await searchParams;
@@ -16,8 +19,8 @@ export default async function AsistentePage({ searchParams }: { searchParams: Pr
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Probar asistente"
-        description="Escribe como un cliente y mira cómo responde tu asistente. Es una prueba: no se envía nada, no cuenta en tus métricas y las acciones se simulan sin crear data. Para probar un agente en una conexión, usa «Probar» en su ficha."
+        title={t("Test assistant")}
+        description={t("Write as a customer and see how your assistant replies. It's a test: nothing is sent, it doesn't count in your metrics, and actions are simulated without creating data. To test an agent on a connection, use “Test” on its profile.")}
         helpSection="connections"
       />
       <ChatPrueba probarOpciones={puedeProbarOpciones ? { plantillaInicial: inicial } : undefined} />

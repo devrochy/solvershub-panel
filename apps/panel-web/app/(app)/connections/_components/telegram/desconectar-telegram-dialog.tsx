@@ -11,6 +11,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { InputPassword } from "@/components/ui/input-password";
 import { avisoDesconectadoTelegram, BFF_TELEGRAM, mensajeErrorTelegram } from "@/lib/conexion-telegram";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Desconecta un bot de Telegram (ADR-0199) con `POST /telegram/{id}/disconnect` en vez del borrado genérico (que el
@@ -59,7 +60,7 @@ export function DesconectarTelegramDialog({
     setEnviando(false);
     if (!res.ok) {
       setSinQuitar(json.code === "webhook_no_eliminado");
-      setError(mensajeErrorTelegram(json.code, json.error ?? "No se pudo desconectar el bot."));
+      setError(mensajeErrorTelegram(json.code, json.error ?? t("Couldn't disconnect the bot.")));
       return;
     }
     toast.success(avisoDesconectadoTelegram(json.webhook_quitado === true));
@@ -75,19 +76,18 @@ export function DesconectarTelegramDialog({
 
   return (
     <Dialog open={open} onOpenChange={alCambiar}>
-      <DialogContent title="Desconectar el bot" description={label} className="max-w-md">
+      <DialogContent title={t("Disconnect bot")} description={label} className="max-w-md">
         <form onSubmit={enviar} className="flex flex-col gap-4">
           <p className="text-sm text-body">
-            El agente deja de atender por este bot y el bot queda libre para conectarlo de nuevo. Le quitamos el webhook en
-            Telegram y descartamos los mensajes que tuviera pendientes. El historial se conserva.
+            {t("The agent stops serving through this bot and the bot is free to be connected again. We remove its webhook in Telegram and discard any pending messages. The history is kept.")}
           </p>
           <Checkbox
             id={`telegram-desconectar-confirmo-${connectionId}`}
-            label="Entiendo que el bot se desconecta de solvershub."
+            label={t("I understand the bot will be disconnected from solvershub.")}
             checked={confirmo}
             onCheckedChange={setConfirmo}
           />
-          <Field label="Contraseña actual" htmlFor={`telegram-desconectar-${connectionId}`} required>
+          <Field label={t("Current password")} htmlFor={`telegram-desconectar-${connectionId}`} required>
             <InputPassword
               id={`telegram-desconectar-${connectionId}`}
               value={password}
@@ -99,7 +99,7 @@ export function DesconectarTelegramDialog({
           <div className="flex flex-wrap justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" size="sm">
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             {sinQuitar && (
@@ -110,11 +110,11 @@ export function DesconectarTelegramDialog({
                 disabled={enviando || !confirmo || !password}
                 onClick={() => void desconectar(true)}
               >
-                Desconectar igual
+                {t("Disconnect anyway")}
               </Button>
             )}
             <Button type="submit" variant="danger" size="sm" loading={enviando} disabled={!confirmo || !password}>
-              {sinQuitar ? "Reintentar" : "Desconectar"}
+              {sinQuitar ? t("Retry") : t("Disconnect")}
             </Button>
           </div>
         </form>

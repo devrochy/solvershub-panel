@@ -13,6 +13,7 @@ import {
   type PasoDelTour,
 } from "@/lib/tour";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /** Resalta el elemento visible con `data-tour=<objetivo>` mientras dura el paso. */
 function useResaltado(objetivo: string | null) {
@@ -98,7 +99,7 @@ export function TourGuiado({
           )}
         >
           <p className="text-xs font-medium text-text-soft" aria-hidden>
-            Paso {indice + 1} de {pasos.length}
+            {t("Step {indice} of {length}", { indice: indice + 1, length: pasos.length })}
           </p>
           <DialogPrimitive.Title className="mt-1 font-display text-base font-semibold text-headline">
             {paso.titulo}
@@ -111,7 +112,7 @@ export function TourGuiado({
           </p>
           <div className="mt-5 flex items-center justify-between gap-2">
             <Button variant="ghost" size="sm" type="button" onClick={() => onTerminar("saltado")}>
-              Saltar recorrido
+              {t("Skip tour")}
             </Button>
             <div className="flex gap-2">
               <Button
@@ -121,10 +122,10 @@ export function TourGuiado({
                 onClick={() => setIndice(pasoAnterior(indice))}
                 disabled={indice === 0}
               >
-                Anterior
+                {t("Previous")}
               </Button>
               <Button size="sm" type="button" onClick={siguiente} autoFocus>
-                {ultimo ? "Terminar" : "Siguiente"}
+                {ultimo ? t("Finish") : t("Next")}
               </Button>
             </div>
           </div>

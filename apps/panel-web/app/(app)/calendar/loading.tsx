@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras carga la Agenda: la cabecera, la columna de hoy y la forma de la semana (AGE-13). */
 export default function CargandoAgenda() {
   return (
-    <div role="status" className="flex flex-col gap-4" aria-busy="true" aria-label="Cargando la Agenda">
+    <div role="status" className="flex flex-col gap-4" aria-busy="true" aria-label={t("Loading the Schedule")}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-3 w-72 max-w-full" />

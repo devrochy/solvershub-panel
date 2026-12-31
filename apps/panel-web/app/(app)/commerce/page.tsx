@@ -15,13 +15,16 @@ import { etiquetaDelPedido } from "@/lib/confirmar-pedido";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { hrefPedidos } from "@/lib/pedidos";
 import { agotadas, cuandoFue, pagoDePedido, productosDelPedido, vendidoEnElMes, type Variante } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Ventas" };
+export function generateMetadata() {
+  return { title: t("Sales") };
+}
 
 /** Lo que la API entrega de una vez: con más pedidos en el mes, la cifra dice «más de». */
 const TOPE = 200;
 
-const nombreDe = (o: Order) => o.customer_name ?? o.delivery_full_name ?? "Cliente sin nombre";
+const nombreDe = (o: Order) => o.customer_name ?? o.delivery_full_name ?? t("Unnamed customer");
 
 /**
  * Resumen de Ventas (VEN-01): lo que pide acción hoy (por despachar, pagos pendientes, agotados) y
@@ -39,15 +42,15 @@ export default async function VentasPage() {
 
   const header = (
     <PageHeader
-      title="Ventas"
-      description="Pedidos, catálogo y promociones con los que tu asistente vende."
+      title={t("Sales")}
+      description={t("Orders, catalog and promotions your assistant sells with.")}
       helpSection="ventas"
       actions={
         <>
-          <BotonAjustesModulo pack="pack_commerce" modulo="Ventas" />
+          <BotonAjustesModulo pack="pack_commerce" modulo={t("Sales")} />
           <Button asChild variant="accent">
             <Link href="/commerce/products?producto=nuevo" scroll={false}>
-              <Plus className="h-4 w-4" aria-hidden /> Nuevo producto
+              <Plus className="h-4 w-4" aria-hidden /> {t("New product")}
             </Link>
           </Button>
         </>
@@ -58,7 +61,7 @@ export default async function VentasPage() {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar Ventas" detalle={ultimos.error} />
+        <ErrorDeCarga titulo={t("We couldn't load Sales")} detalle={ultimos.error} />
       </div>
     );
   }
@@ -73,7 +76,7 @@ export default async function VentasPage() {
   const columns: Column<Order>[] = [
     {
       key: "pedido",
-      header: "Pedido",
+      header: t("Order"),
       cell: (o) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{nombreDe(o)}</span>
@@ -83,10 +86,10 @@ export default async function VentasPage() {
         </div>
       ),
     },
-    { key: "productos", header: "Productos", cell: (o) => <span className="text-body">{productosDelPedido(o.line_items)}</span> },
+    { key: "productos", header: t("Products"), cell: (o) => <span className="text-body">{productosDelPedido(o.line_items)}</span> },
     {
       key: "pago",
-      header: "Pago",
+      header: t("Payment"),
       cell: (o) => {
         const p = pagoDePedido(o.payment_status);
         return <Badge variant={p.tono}>{p.label}</Badge>;
@@ -94,7 +97,7 @@ export default async function VentasPage() {
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (o) => {
         const e = etiquetaDelPedido(o);
         return <Badge variant={e.tono}>{e.label}</Badge>;
@@ -109,33 +112,33 @@ export default async function VentasPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiTile
-          label="Por despachar"
+          label={t("To ship")}
           value={nPorDespachar === null ? "—" : formatNumber(nPorDespachar)}
-          hint={nPorDespachar ? "Pedidos confirmados sin enviar" : "Nada pendiente de envío"}
+          hint={nPorDespachar ? t("Confirmed orders not shipped") : t("Nothing pending delivery")}
           tone={nPorDespachar ? "warning" : "default"}
           href={hrefPedidos({ estado: "abierto" })}
         />
         <KpiTile
-          label="Pago pendiente"
+          label={t("Payment pending")}
           value={nPendientes === null ? "—" : formatNumber(nPendientes)}
           hint={
             sinPagar.length
-              ? `${formatMoney(sinPagar.reduce((s, o) => s + o.total, 0), moneda)} por cobrar`
-              : "Ningún pedido abierto sin pagar"
+              ? t("{money} to collect", { money: formatMoney(sinPagar.reduce((s, o) => s + o.total, 0), moneda) })
+              : t("No open orders unpaid")
           }
           tone={sinPagar.length ? "warning" : "default"}
           href={hrefPedidos({ pago: "pendiente" })}
         />
         <KpiTile
-          label="Vendido este mes"
-          value={vendido ? `${vendidoIncompleto ? "Más de " : ""}${formatMoney(vendido.total, moneda)}` : "—"}
-          hint={vendido ? (vendido.pedidos === 1 ? "1 pedido pagado" : `${formatNumber(vendido.pedidos)} pedidos pagados`) : undefined}
+          label={t("Sold this month")}
+          value={vendido ? (vendidoIncompleto ? t("More than {money}", { money: formatMoney(vendido.total, moneda) }) : formatMoney(vendido.total, moneda)) : "—"}
+          hint={vendido ? (vendido.pedidos === 1 ? t("1 paid order") : t("{number} paid orders", { number: formatNumber(vendido.pedidos) })) : undefined}
           href={hrefPedidos({ pago: "pagado" })}
         />
         <KpiTile
-          label="Agotados"
+          label={t("Out of stock||agotados")}
           value={sinStock ? formatNumber(sinStock.variantes) : "—"}
-          hint={sinStock?.ejemplo ? (sinStock.variantes > 1 ? `${sinStock.ejemplo} y otras` : sinStock.ejemplo) : "Todo tiene stock"}
+          hint={sinStock?.ejemplo ? (sinStock.variantes > 1 ? t("{ejemplo} and others", { ejemplo: sinStock.ejemplo }) : sinStock.ejemplo) : t("Everything is in stock")}
           tone={sinStock?.variantes ? "danger" : "default"}
           href="/commerce/products"
         />
@@ -144,24 +147,24 @@ export default async function VentasPage() {
       <section className="flex flex-col gap-3" aria-labelledby="ultimos-pedidos">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="ultimos-pedidos" className="font-display text-lg font-semibold text-headline">
-            Últimos pedidos
+            {t("Latest orders")}
           </h2>
           {ultimos.data.length > 0 && (
             <Link href="/commerce/orders" className="text-sm text-link hover:underline">
-              Ver todos
+              {t("View all||todos")}
             </Link>
           )}
         </div>
         <TablaResponsiva
-          etiqueta="Últimos pedidos"
-          caption="Últimos pedidos"
+          etiqueta={t("Latest orders")}
+          caption={t("Latest orders")}
           columns={columns}
           rows={ultimos.data}
           getRowKey={(o) => o.id}
           getRowHref={(o) => hrefPedidos({ pedido: o.id })}
-          getRowLabel={(o) => `Abrir el pedido ${o.public_order_number} de ${nombreDe(o)}`}
-          emptyTitle="Aún no hay pedidos"
-          emptyDescription="Cuando el asistente cierre una venta por WhatsApp, el pedido llega aquí."
+          getRowLabel={(o) => t("Open order {public_order_number} from {nombreDe}", { public_order_number: o.public_order_number, nombreDe: nombreDe(o) })}
+          emptyTitle={t("No orders yet")}
+          emptyDescription={t("When the assistant closes a sale on WhatsApp, the order arrives here.")}
           filaCelular={(o) => ({
             titulo: nombreDe(o),
             detalle: `${cuandoFue(o.created_at)} · ${pagoDePedido(o.payment_status).label} · ${etiquetaDelPedido(o).label}`,

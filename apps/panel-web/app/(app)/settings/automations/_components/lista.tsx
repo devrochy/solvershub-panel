@@ -9,29 +9,30 @@ import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/components/ui/confirm";
 import { Switch } from "@/components/ui/switch";
 import type { Automatizacion, AutomatizacionesResumen } from "@/lib/api/types";
+import { localized, localizedList, t } from "@/lib/i18n";
 
-const DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
+const DIAS = localizedList(() => [t("Mon||lun"), t("Tue||mar"), t("Wed||mie"), t("Thu||jue"), t("Fri||vie"), t("Sat||sab"), t("Sun||dom")]);
 const HORAS = Array.from({ length: 24 }, (_, i) => i);
-const ESTADO: Record<NonNullable<Automatizacion["last_status"]>, string> = {
-  success: "Al día",
-  failed: "Con fallo",
-  skipped: "Omitida",
-};
+const ESTADO: Record<NonNullable<Automatizacion["last_status"]>, string> = localized(() => ({
+  success: t("Up to date"),
+  failed: t("Failing"),
+  skipped: t("Skipped"),
+}));
 
 type Cambios = { habilitada?: boolean; hora_local?: number | null; ventana?: Automatizacion["ventana"] };
 
 function horario(item: Automatizacion): string {
-  if (!item.habilitada) return "Apagada";
+  if (!item.habilitada) return t("Off");
   const partes: string[] = [];
   if (item.hora_local !== null) {
-    partes.push(`Todos los días a las ${String(item.hora_local).padStart(2, "0")}:00`);
+    partes.push(t("Every day at {padStart}:00", { padStart: String(item.hora_local).padStart(2, "0") }));
   }
   if (item.ventana) {
     const dias =
       item.ventana.dias.length === 7 ? "" : ` (${item.ventana.dias.map((d) => DIAS[d]).join(", ")})`;
-    partes.push(`Solo de ${item.ventana.desde} a ${item.ventana.hasta}${dias}`);
+    partes.push(t("Only from {desde} to {hasta}{dias}", { desde: item.ventana.desde, hasta: item.ventana.hasta, dias }));
   }
-  return partes.length > 0 ? partes.join(" · ") : "El horario del sistema";
+  return partes.length > 0 ? partes.join(" · ") : t("The system schedule");
 }
 
 export function ListaAutomatizaciones({
@@ -61,11 +62,11 @@ export function ListaAutomatizaciones({
     if (item.sensitive && cambios.habilitada !== undefined) {
       const encender = cambios.habilitada;
       const ok = await confirmar({
-        title: `${encender ? "Encender" : "Apagar"} «${item.label}»`,
+        title: encender ? t("Turn on “{label}”", { label: item.label }) : t("Turn off “{label}”", { label: item.label }),
         description: encender
-          ? "Esta automatización toca dinero o escribe a clientes. Se ejecutará en el próximo horario."
-          : "Dejará de ejecutarse para este negocio hasta que la vuelvas a encender.",
-        confirmLabel: encender ? "Encender" : "Apagar",
+          ? t("This automation touches money or messages customers. It will run at the next scheduled time.")
+          : t("It will stop running for this business until you turn it back on."),
+        confirmLabel: encender ? t("Turn on") : t("Turn off"),
         destructive: !encender,
       });
       if (!ok) return;
@@ -80,7 +81,7 @@ export function ListaAutomatizaciones({
     setGuardando(null);
     if (!res.ok) {
       const data = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-      setError(data?.error?.message ?? "No se pudo guardar la automatización.");
+      setError(data?.error?.message ?? t("Couldn't save the automation."));
       return;
     }
     if (onCambio) onCambio();
@@ -97,9 +98,7 @@ export function ListaAutomatizaciones({
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-body">
-        {resumen.total} automatizaciones · {resumen.habilitadas} encendidas
-        {resumen.apagadas > 0 && ` · ${resumen.apagadas} apagadas`}
-        {resumen.con_fallo > 0 && ` · ${resumen.con_fallo} con fallo`}
+        {resumen.apagadas > 0 ? resumen.con_fallo > 0 ? t("{total} automations · {habilitadas} on · {apagadas} off · {con_fallo} with errors", { total: resumen.total, habilitadas: resumen.habilitadas, apagadas: resumen.apagadas, con_fallo: resumen.con_fallo }) : t("{total} automations · {habilitadas} on · {apagadas} off", { total: resumen.total, habilitadas: resumen.habilitadas, apagadas: resumen.apagadas }) : resumen.con_fallo > 0 ? t("{total} automations · {habilitadas} on · {con_fallo} with errors", { total: resumen.total, habilitadas: resumen.habilitadas, con_fallo: resumen.con_fallo }) : t("{total} automations · {habilitadas} on", { total: resumen.total, habilitadas: resumen.habilitadas })}
       </p>
       {error && (
         <p role="alert" className="rounded-md border border-status-danger-border bg-status-danger-bg px-4 py-3 text-sm text-status-danger-fg">
@@ -108,7 +107,7 @@ export function ListaAutomatizaciones({
       )}
       {items.length === 0 && (
         <p className="rounded-lg border border-border-soft bg-surface px-4 py-6 text-sm text-text-soft">
-          Tu plan y tus habilidades no tienen automatizaciones configurables todavía.
+          {t("Your plan and skills don't have any configurable automations yet.")}
         </p>
       )}
       {[...modulos.entries()].map(([modulo, crons]) => (
@@ -119,7 +118,7 @@ export function ListaAutomatizaciones({
                 {modulo}
               </h2>
               <span className="text-sm text-text-soft">
-                {crons.length} {crons.length === 1 ? "automatización" : "automatizaciones"}
+                {crons.length === 1 ? t("{length} automation", { length: crons.length }) : t("{length} automations", { length: crons.length })}
               </span>
             </div>
           )}
@@ -130,8 +129,8 @@ export function ListaAutomatizaciones({
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-headline">{item.label}</span>
-                      {item.sensitive && <Badge variant="info">Toca clientes</Badge>}
-                      {!item.configurable && <Badge variant="warning">Siempre encendida</Badge>}
+                      {item.sensitive && <Badge variant="info">{t("Reaches customers")}</Badge>}
+                      {!item.configurable && <Badge variant="warning">{t("Always on")}</Badge>}
                     </span>
                     <span className="text-sm text-text-soft">{item.description}</span>
                   </div>
@@ -140,35 +139,35 @@ export function ListaAutomatizaciones({
                       checked={item.habilitada}
                       disabled={!puedeEditar || guardando === item.name}
                       onCheckedChange={(v) => guardar(item, { habilitada: v })}
-                      aria-label={`${item.habilitada ? "Apagar" : "Encender"} ${item.label}`}
+                      aria-label={item.habilitada ? t("Turn off {label}", { label: item.label }) : t("Turn on {label}", { label: item.label })}
                     />
                   )}
                 </div>
 
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                   <div>
-                    <dt className="text-text-soft">Horario</dt>
+                    <dt className="text-text-soft">{t("Business hours")}</dt>
                     <dd className="text-body">{horario(item)}</dd>
                   </div>
                   <div>
-                    <dt className="text-text-soft">Próxima</dt>
+                    <dt className="text-text-soft">{t("Next||proxima")}</dt>
                     <dd className="text-body">
-                      {!item.habilitada ? "Apagada" : item.next_run_at ? fechaHora(item.next_run_at) : "—"}
+                      {!item.habilitada ? t("Off") : item.next_run_at ? fechaHora(item.next_run_at) : "—"}
                     </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-text-soft">Última</dt>
+                    <dt className="text-text-soft">{t("Last")}</dt>
                     <dd className="text-body">
                       {item.last_run_at
                         ? `${fechaHora(item.last_run_at)} · ${item.last_resumen ?? ESTADO[item.last_status ?? "success"]}`
-                        : "Sin ejecuciones"}
+                        : t("No runs")}
                     </dd>
                   </div>
                 </dl>
 
                 {item.admite_hora_local && (
                   <label className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-text-soft">Hora local</span>
+                    <span className="text-text-soft">{t("Local time")}</span>
                     <select
                       className="rounded-md border border-control-border bg-surface px-2 py-1 text-body"
                       value={item.hora_local_personalizada ? (item.hora_local ?? "") : ""}
@@ -178,10 +177,9 @@ export function ListaAutomatizaciones({
                       }
                     >
                       <option value="">
-                        La del sistema
-                        {item.hora_local_por_defecto !== null
+                        {t("System default{value}", { value: item.hora_local_por_defecto !== null
                           ? ` (${String(item.hora_local_por_defecto).padStart(2, "0")}:00)`
-                          : ""}
+                          : "" })}
                       </option>
                       {HORAS.map((h) => (
                         <option key={h} value={h}>
@@ -205,14 +203,14 @@ export function ListaAutomatizaciones({
                     href={`/settings/automations/${encodeURIComponent(item.name)}`}
                     className="text-sm font-medium text-focus underline-offset-4 hover:underline"
                   >
-                    Ver historial
+                    {t("View history")}
                   </Link>
                   {item.pack && item.parametros.length > 0 && item.pack !== ajuste && (
                     <Link
                       href={`/skills/${encodeURIComponent(item.pack)}`}
                       className="text-sm font-medium text-focus underline-offset-4 hover:underline"
                     >
-                      Configurar {item.parametros.join(", ")}
+                      {t("Configure {parametros}", { parametros: item.parametros.join(", ") })}
                     </Link>
                   )}
                 </div>
@@ -244,10 +242,10 @@ function VentanaEditor({
 
   return (
     <fieldset className="flex flex-col gap-2 rounded-md border border-border-soft p-3" disabled={disabled}>
-      <legend className="px-1 text-sm text-text-soft">Ventana horaria (hora local)</legend>
+      <legend className="px-1 text-sm text-text-soft">{t("Time window (local time)")}</legend>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <label className="flex items-center gap-1">
-          <span className="text-text-soft">Desde</span>
+          <span className="text-text-soft">{t("From")}</span>
           <input
             type="time"
             value={desde}
@@ -256,7 +254,7 @@ function VentanaEditor({
           />
         </label>
         <label className="flex items-center gap-1">
-          <span className="text-text-soft">Hasta</span>
+          <span className="text-text-soft">{t("To")}</span>
           <input
             type="time"
             value={hasta}
@@ -279,7 +277,7 @@ function VentanaEditor({
           className="rounded-md border border-control-border px-3 py-1 text-sm font-medium hover:bg-bg-deep"
           onClick={() => onGuardar({ desde, hasta, dias })}
         >
-          Guardar ventana
+          {t("Save window")}
         </button>
         {item.ventana && (
           <button
@@ -287,7 +285,7 @@ function VentanaEditor({
             className="rounded-md px-3 py-1 text-sm text-text-soft underline-offset-4 hover:underline"
             onClick={() => onGuardar(null)}
           >
-            Quitar ventana
+            {t("Remove window")}
           </button>
         )}
       </div>

@@ -14,6 +14,7 @@ import {
   type HealthCheck,
   type Reparacion,
 } from "@/lib/meta-salud";
+import { t } from "@/lib/i18n";
 
 /** Checks del último diagnóstico, cada uno con su reparación si falla (HU-CONN-04). */
 export function MetaHealthChecks({ connectionId, checks }: { connectionId: string; checks: HealthCheck[] }) {
@@ -29,15 +30,15 @@ export function MetaHealthChecks({ connectionId, checks }: { connectionId: strin
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo completar la reparación." });
+      setStatus({ error: json.error ?? t("Couldn't complete the repair.") });
       return;
     }
-    setStatus({ success: "Listo. Pulsa «Revisar ahora» para confirmarlo." });
+    setStatus({ success: t("Done. Click “Check now” to confirm it.") });
     router.refresh();
   }
 
   if (checks.length === 0) {
-    return <p className="text-sm text-text-soft">Todavía no la revisamos. Pulsa «Revisar ahora».</p>;
+    return <p className="text-sm text-text-soft">{t("We haven't checked it yet. Click “Check now”.")}</p>;
   }
 
   return (
@@ -52,7 +53,7 @@ export function MetaHealthChecks({ connectionId, checks }: { connectionId: strin
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-headline">{nombreDelCheck(check.key)}</span>
                 <span className="text-xs text-text-soft">
-                  {sinDato ? "No se pudo revisar" : check.ok ? "Correcto" : (check.detail ?? "Hay que revisarlo")}
+                  {sinDato ? t("Couldn't check") : check.ok ? t("Correct") : (check.detail ?? t("Needs checking"))}
                 </span>
               </span>
               {arreglo?.tipo === "enlace" && (

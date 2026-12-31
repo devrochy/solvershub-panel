@@ -2,8 +2,11 @@ import { RulesForm } from "@/app/(app)/collections/rules/_components/rules-form"
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { ListPage } from "@/components/templates/list-page";
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Reglas de negociación" };
+export function generateMetadata() {
+  return { title: t("Negotiation rules") };
+}
 
 type Rules = {
   max_dias_prorroga: number;
@@ -15,14 +18,14 @@ type Rules = {
 export default async function RulesPage() {
   const res = await apiFetch<Rules>("/pack/cobranza/rules");
   const header = {
-    title: "Reglas de negociación",
-    description: "Los límites que el agente respeta al negociar prórrogas, abonos y reprogramaciones.",
+    title: t("Negotiation rules"),
+    description: t("The limits the agent respects when negotiating extensions, partial payments and reschedules."),
     helpSection: "cobranza",
   };
   if (!res.ok) {
     return (
       <ListPage header={header}>
-        <ErrorDeCarga titulo="No se pudieron cargar las reglas" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the rules")} detalle={res.error} />
       </ListPage>
     );
   }

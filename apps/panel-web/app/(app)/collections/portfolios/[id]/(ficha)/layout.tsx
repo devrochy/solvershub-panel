@@ -11,6 +11,7 @@ import { CashAdjustDialog } from "../_components/cash-actions";
 import { FichaTabs } from "../_components/ficha-tabs";
 import { PortfolioConfigDialog } from "../_components/portfolio-config-dialog";
 import { cargarCartera } from "../_lib/cartera";
+import { t } from "@/lib/i18n";
 
 /**
  * Ficha de la cartera: encabezado y pestañas por ruta (Resumen, Clientes, Caja, Ruta del día,
@@ -34,8 +35,8 @@ export default async function FichaDeCarteraLayout({
     if (res.status === 404) notFound();
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Cartera" tabs={false} />
-        <ErrorDeCarga titulo="No se pudo cargar la cartera" detalle={res.error} />
+        <PageHeader title={t("Portfolio")} tabs={false} />
+        <ErrorDeCarga titulo={t("Couldn't load the portfolio")} detalle={res.error} />
       </div>
     );
   }
@@ -43,9 +44,9 @@ export default async function FichaDeCarteraLayout({
   const configValues = configRes.ok ? configRes.data.values : {};
   const condiciones = [
     c.descripcion,
-    `Gestor: ${c.gestor ?? "sin asignar"}`,
-    `${c.num_cuotas} cuotas`,
-    `interés ${c.tipo_interes} %`,
+    t("Collector: {gestor}", { gestor: c.gestor ?? t("unassigned") }),
+    t("{num_cuotas} installments", { num_cuotas: c.num_cuotas }),
+    t("interest {tipo_interes}%", { tipo_interes: c.tipo_interes }),
     c.moneda !== "COP" ? c.moneda : null,
   ];
 
@@ -61,12 +62,12 @@ export default async function FichaDeCarteraLayout({
             <PortfolioConfigDialog
               portfolioId={c.id}
               values={configValues}
-              trigger={<Button variant="outline">Configuración</Button>}
+              trigger={<Button variant="outline">{t("Settings")}</Button>}
             />
             <CashAdjustDialog
               portfolioId={c.id}
               saldoActual={c.caja.saldo_actual}
-              trigger={<Button variant="accent">Ajustar caja</Button>}
+              trigger={<Button variant="accent">{t("Adjust cash")}</Button>}
             />
           </>
         }

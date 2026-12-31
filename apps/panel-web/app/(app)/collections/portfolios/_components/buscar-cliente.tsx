@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { SearchInput } from "@/components/ui/search-input";
 import { useShell } from "@/components/shell/shell-context";
+import { t } from "@/lib/i18n";
 
 /**
  * Búsqueda de un cliente sin saber su cartera. El cliente es hijo de la cartera, así que su
@@ -25,7 +26,7 @@ export function BuscarCliente() {
         router.push(`/collections/customers${texto ? `?q=${encodeURIComponent(texto)}` : ""}`);
       }}
     >
-      <SearchInput label="Buscar cliente" value={texto} onChange={setTexto} placeholder="Buscar cliente o documento" shortcut="/" />
+      <SearchInput label={t("Search customer")} value={texto} onChange={setTexto} placeholder={t("Search customer or ID number")} shortcut="/" />
     </form>
   );
 }

@@ -25,6 +25,7 @@ import {
 } from "@/lib/feedback-revision";
 import { formatNumber } from "@/lib/format";
 import { toast } from "@/lib/toast-store";
+import { t, tr } from "@/lib/i18n";
 
 type Reporte = Pick<FeedbackReporteMaster, "id" | "estado" | "tenant_name" | "titulo">;
 
@@ -40,7 +41,7 @@ async function enviar(id: string, accion: "tomar" | "aprobar" | "rechazar", cuer
     headers: { "Content-Type": "application/json" },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   }).catch(() => null);
-  if (!res) return { ok: false, mensaje: "No se pudo contactar el servidor." };
+  if (!res) return { ok: false, mensaje: t("Couldn't reach the server.") };
   if (res.ok) return { ok: true };
   const json = (await res.json().catch(() => null)) as ErrorDelBff | null;
   const { mensaje, recargar } = mensajeDeRevision(res.status, json);
@@ -65,7 +66,7 @@ export function AccionesDeRevision({ reporte }: { reporte: Reporte }) {
     const r = await enviar(reporte.id, "tomar", undefined, () => router.refresh());
     setTomando(false);
     if (r.ok) {
-      toast.success("Reporte tomado. Queda a tu nombre.");
+      toast.success(t("Report taken. It's now assigned to you."));
       router.refresh();
     } else {
       toast.error(r.mensaje);
@@ -73,11 +74,11 @@ export function AccionesDeRevision({ reporte }: { reporte: Reporte }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Decidir el reporte">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("Decide the report")}>
       {reporte.estado === "recibido" && (
         <Button type="button" variant="outline" onClick={tomar} disabled={tomando} loading={tomando}>
           <Hand className="h-4 w-4" aria-hidden />
-          Tomar
+          {t("Take")}
         </Button>
       )}
       <AprobarReporte reporte={reporte} />
@@ -105,7 +106,7 @@ export function AprobarReporte({ reporte }: { reporte: Reporte }) {
   function siguiente(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!Number.isInteger(creditos) || creditos <= 0) {
-      setError("Escribe los créditos como un número entero mayor que 0.");
+      setError(t("Enter the credits as a whole number greater than 0."));
       return;
     }
     setError(null);
@@ -122,7 +123,7 @@ export function AprobarReporte({ reporte }: { reporte: Reporte }) {
     setEnviando(false);
     if (r.ok) {
       setOpen(false);
-      toast.success(`Reporte aprobado: ${formatNumber(creditos)} créditos de regalo para ${reporte.tenant_name || "el negocio"}.`);
+      toast.success(t("Report approved: {number} gift credits for {tenant_name}.", { number: formatNumber(creditos), tenant_name: reporte.tenant_name || t("the business") }));
       router.refresh();
       return;
     }
@@ -145,22 +146,22 @@ export function AprobarReporte({ reporte }: { reporte: Reporte }) {
     >
       <Button type="button" variant="accent" onClick={() => setOpen(true)}>
         <Check className="h-4 w-4" aria-hidden />
-        Aprobar
+        {t("Approve")}
       </Button>
       <DialogContent
-        title="Aprobar el reporte"
-        description={`Los créditos son un regalo para ${reporte.tenant_name || "el negocio"}, no para la persona que reportó.`}
+        title={t("Approve the report")}
+        description={t("The credits are a gift for {tenant_name}, not for the person who reported.", { tenant_name: reporte.tenant_name || t("the business") })}
         className="max-w-lg"
       >
         {paso === "monto" ? (
           <form onSubmit={siguiente} className="flex flex-col gap-4" noValidate>
             <Field
-              label="Créditos de regalo"
+              label={t("Gift credits")}
               htmlFor="feedback-creditos"
               help={
                 fueraDeTope
-                  ? `Pasa el tope por reporte habitual (${formatNumber(TOPE_POR_REPORTE)} créditos): el servidor lo rechazará si sigue vigente.`
-                  : `Tope por reporte: ${formatNumber(TOPE_POR_REPORTE)} créditos. Tope del mes por negocio: ${formatNumber(TOPE_MENSUAL_POR_NEGOCIO)}.`
+                  ? t("Exceeds the usual cap per report ({number} credits): the server will reject it if the cap still applies.", { number: formatNumber(TOPE_POR_REPORTE) })
+                  : t("Cap per report: {number} credits. Monthly cap per business: {number2}.", { number: formatNumber(TOPE_POR_REPORTE), number2: formatNumber(TOPE_MENSUAL_POR_NEGOCIO) })
               }
               required
             >
@@ -170,29 +171,26 @@ export function AprobarReporte({ reporte }: { reporte: Reporte }) {
             <div className="flex justify-end gap-2">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
               </DialogClose>
               <Button type="submit" variant="accent" disabled={creditos <= 0}>
-                Revisar monto
+                {t("Review amount")}
               </Button>
             </div>
           </form>
         ) : (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-body">
-              Vas a regalar{" "}
-              <strong className="text-sh-block font-display tabular-nums text-headline">{formatNumber(creditos)} créditos</strong> a{" "}
-              <strong className="text-headline">{reporte.tenant_name || "este negocio"}</strong> por «{reporte.titulo}». El abono no se
-              puede deshacer.
+              {tr("You're about to give <0>{number} credits</0> to <1>{tenant_name}</1> for “{titulo}”. Adding them can't be undone.", { number: formatNumber(creditos), tenant_name: reporte.tenant_name || t("this business"), titulo: reporte.titulo }, [(dentro) => <strong className="text-sh-block font-display tabular-nums text-headline">{dentro}</strong>, (dentro) => <strong className="text-headline">{dentro}</strong>])}
             </p>
             {error && <FormFeedback error={error} />}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" disabled={enviando} onClick={() => setPaso("monto")}>
-                Cambiar monto
+                {t("Change amount")}
               </Button>
               <Button type="button" variant="accent" disabled={enviando} loading={enviando} onClick={confirmar}>
-                {enviando ? "Aprobando…" : `Sí, regalar ${formatNumber(creditos)}`}
+                {enviando ? t("Approving…") : t("Yes, give {number}", { number: formatNumber(creditos) })}
               </Button>
             </div>
           </div>
@@ -234,7 +232,7 @@ export function RechazarReporte({ reporte }: { reporte: Reporte }) {
     setEnviando(false);
     if (r.ok) {
       setOpen(false);
-      toast.success("Reporte rechazado. El cliente verá el motivo.");
+      toast.success(t("Report rejected. The customer will see the reason."));
       router.refresh();
       return;
     }
@@ -258,13 +256,13 @@ export function RechazarReporte({ reporte }: { reporte: Reporte }) {
     >
       <Button type="button" variant="outline" onClick={() => setOpen(true)}>
         <X className="h-4 w-4" aria-hidden />
-        Rechazar
+        {t("Decline")}
       </Button>
-      <DialogContent title="Rechazar el reporte" description="El cliente verá el motivo y el texto; la nota interna es solo para el equipo." className="max-w-xl">
+      <DialogContent title={t("Reject the report")} description={t("The customer will see the reason and the text; the internal note is for the team only.")} className="max-w-xl">
         <form onSubmit={rechazar} className="flex flex-col gap-4" noValidate>
-          <Field label="Motivo" htmlFor="feedback-motivo-codigo" required>
+          <Field label={t("Reason")} htmlFor="feedback-motivo-codigo" required>
             <Select id="feedback-motivo-codigo" value={motivoCodigo} onChange={(e) => setMotivoCodigo(e.target.value as MotivoDeRechazo | "")}>
-              <option value="">Elige un motivo</option>
+              <option value="">{t("Choose a reason")}</option>
               {MOTIVOS_DE_RECHAZO.map((m) => (
                 <option key={m} value={m}>
                   {MOTIVO_LABEL[m]}
@@ -274,10 +272,10 @@ export function RechazarReporte({ reporte }: { reporte: Reporte }) {
           </Field>
           {esDuplicado && (
             <Field
-              label="Id del reporte original"
+              label={t("Original report ID")}
               htmlFor="feedback-duplicado-de"
-              help="Puede ser de otro negocio: el cliente no ve a cuál apunta."
-              error={duplicadoInvalido ? "No es un id válido." : undefined}
+              help={t("It can be from another business: the customer doesn't see which one it points to.")}
+              error={duplicadoInvalido ? t("That isn't a valid ID.") : undefined}
               required
             >
               <Input
@@ -291,21 +289,21 @@ export function RechazarReporte({ reporte }: { reporte: Reporte }) {
               />
             </Field>
           )}
-          <Field label="Texto para el cliente" htmlFor="feedback-motivo" help={`${motivo.trim().length} de 500 caracteres.`} required>
+          <Field label={t("Text for the customer")} htmlFor="feedback-motivo" help={t("{length} of 500 characters.", { length: motivo.trim().length })} required>
             <Textarea id="feedback-motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={500} rows={3} />
           </Field>
-          <Field label="Nota interna" htmlFor="feedback-nota" help="Opcional. Solo la ve el equipo de SolversHub.">
+          <Field label={t("Internal note")} htmlFor="feedback-nota" help={t("Optional. Only the SolversHub team sees it.")}>
             <Textarea id="feedback-nota" value={nota} onChange={(e) => setNota(e.target.value)} maxLength={2000} rows={3} />
           </Field>
           {error && <FormFeedback error={error} />}
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="outline" disabled={enviando}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="danger" disabled={!listo || enviando} loading={enviando}>
-              {enviando ? "Rechazando…" : "Rechazar reporte"}
+              {enviando ? t("Declining…") : t("Reject report")}
             </Button>
           </div>
         </form>

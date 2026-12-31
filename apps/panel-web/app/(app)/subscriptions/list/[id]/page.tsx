@@ -32,8 +32,11 @@ import {
   situacion,
   tipoDePagoLabel,
 } from "@/lib/suscripciones-admin";
+import { t, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Suscripción" };
+export function generateMetadata() {
+  return { title: t("Subscription") };
+}
 
 type AvisoConPeriodo = AvisoDeCargo & { periodo: string };
 type Evento = { at: string; texto: string; quien?: string };
@@ -58,8 +61,8 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
     if (res.status === 404) notFound();
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Suscripción" />
-        <ErrorDeCarga titulo="No pudimos cargar la suscripción" detalle={res.error} />
+        <PageHeader title={t("Subscription")} />
+        <ErrorDeCarga titulo={t("We couldn't load the subscription")} detalle={res.error} />
       </div>
     );
   }
@@ -105,7 +108,7 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
   const cobrosColumns: Column<CargoSuscripcion>[] = [
     {
       key: "cobro",
-      header: "Cobro",
+      header: t("Charge"),
       cell: (c) => (
         <div className="flex flex-col items-start gap-1">
           <span className="text-headline">{mesLegible(c.periodo)}</span>
@@ -115,23 +118,23 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
     },
     {
       key: "monto",
-      header: "Monto",
+      header: t("Amount"),
       align: "right",
       cell: (c) => <span className="tabular-nums">{formatMoney(c.monto, s.moneda)}</span>,
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (c) => (
         <span className="whitespace-nowrap">
           <StatusBadge value={c.estado} map={CHARGE_STATUS} />
         </span>
       ),
     },
-    { key: "cuando", header: "Cuándo", cell: (c) => <DetalleDelCobro cargo={c} /> },
+    { key: "cuando", header: t("When"), cell: (c) => <DetalleDelCobro cargo={c} /> },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       cell: (c) => <div className="flex justify-end">{accionesDe(c)}</div>,
     },
@@ -156,7 +159,7 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
   }
 
   const eventos: Evento[] = [
-    ...avisos.map((a) => ({ at: a.creado, texto: `${avisoLabel(a.evento)} del cobro de ${mesLegible(a.periodo)}: ${resultadoDelAviso(a)}` })),
+    ...avisos.map((a) => ({ at: a.creado, texto: t("{avisoLabel} for the {mesLegible} charge: {resultadoDelAviso}", { avisoLabel: avisoLabel(a.evento), mesLegible: mesLegible(a.periodo), resultadoDelAviso: resultadoDelAviso(a) }) })),
     ...s.historial.map((h) => ({
       at: h.at,
       texto: h.detalle ? `${historialLabel(h.accion)}: ${h.detalle}` : historialLabel(h.accion),
@@ -167,7 +170,7 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
   const cambio = cambioProgramadoTexto(s.cambio_programado, s.moneda);
   const enAlerta = s.deuda > 0 || s.estado === "pausada" || s.estado === "vencida";
   const datos = [s.plan, periodicidadLabel(s.periodicidad).toLowerCase(), formatMoney(s.valor_periodo, s.moneda)];
-  if (s.fecha_alta) datos.push(`cliente desde el ${diaEnPalabras(s.fecha_alta)}`);
+  if (s.fecha_alta) datos.push(t("customer since {diaEnPalabras}", { diaEnPalabras: diaEnPalabras(s.fecha_alta) }));
   if (s.cliente.telefono && s.cliente.nombre) datos.push(s.cliente.telefono);
 
   return (
@@ -205,27 +208,24 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
         >
           {a.mensaje_error === "sin_plantilla" ? (
             <>
-              El «{avisoLabel(a.evento).toLowerCase()}» no le llegó a {cliente}: falta una plantilla aprobada.{" "}
-              <Link href="/templates" className="font-medium underline underline-offset-2">
-                Cómo arreglarlo
-              </Link>
+              {tr("The “{avisoLabel}” didn't reach {cliente}: an approved template is missing. <0>How to fix it</0>", { avisoLabel: avisoLabel(a.evento).toLowerCase(), cliente }, [(dentro) => <Link href="/templates" className="font-medium underline underline-offset-2">{dentro}</Link>])}
             </>
           ) : (
-            <>El «{avisoLabel(a.evento).toLowerCase()}» no le llegó a {cliente}: {resultadoDelAviso(a).toLowerCase()}.</>
+            <>{t("The “{avisoLabel}” didn't reach {cliente}: {resultadoDelAviso}.", { avisoLabel: avisoLabel(a.evento).toLowerCase(), cliente, resultadoDelAviso: resultadoDelAviso(a).toLowerCase() })}</>
           )}
         </p>
       ))}
       {cambio && (
         <p role="note" className="rounded-md border border-status-info-border bg-status-info-bg p-4 text-sm text-status-info-fg">
-          Cambio de plan programado: {cambio}
+          {t("Scheduled plan change: {cambio}", { cambio })}
         </p>
       )}
       <section aria-labelledby="cobros" className="flex flex-col gap-3">
         <h2 id="cobros" className="text-sh-block text-headline font-display">
-          Cobros
+          {t("Collections||cobros")}
         </h2>
         <TablaResponsiva
-          etiqueta="Cobros de la suscripción"
+          etiqueta={t("Subscription charges")}
           columns={cobrosColumns}
           rows={cobros}
           getRowKey={(c) => c.id}
@@ -235,27 +235,27 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
             fin: formatMoney(c.monto, s.moneda),
             accion: accionesDe(c),
           })}
-          emptyTitle="Sin cobros todavía"
-          emptyDescription="El primer cobro se genera unos días antes de la fecha del próximo cobro."
-          caption="Cobros de la suscripción"
+          emptyTitle={t("No charges yet")}
+          emptyDescription={t("The first charge is generated a few days before the next billing date.")}
+          caption={t("Subscription charges")}
         />
       </section>
       <details className="group rounded-lg border border-border-soft bg-surface">
         <summary className="flex cursor-pointer items-center justify-between gap-3 p-4">
-          <span className="font-medium text-headline">Historial</span>
+          <span className="font-medium text-headline">{t("History||historial")}</span>
           <span className="text-sm text-text-soft">
             {eventos.length === 0
-              ? "Sin avisos ni cambios todavía"
+              ? t("No notices or changes yet")
               : [
-                  avisos.length > 0 && (avisos.length === 1 ? "1 aviso" : `${avisos.length} avisos`),
-                  s.historial.length > 0 && (s.historial.length === 1 ? "1 cambio de estado" : `${s.historial.length} cambios de estado`),
+                  avisos.length > 0 && (avisos.length === 1 ? t("1 notice") : t("{length} notices", { length: avisos.length })),
+                  s.historial.length > 0 && (s.historial.length === 1 ? t("1 status change") : t("{length} status changes", { length: s.historial.length })),
                 ]
                   .filter(Boolean)
                   .join(" y ")}
           </span>
         </summary>
         {eventos.length > 0 ? (
-          <ol aria-label="Historial de la suscripción" className="border-t border-border-soft">
+          <ol aria-label={t("Subscription history")} className="border-t border-border-soft">
             {eventos.map((e, i) => (
               <li key={`${e.at}-${i}`} className="flex flex-wrap gap-x-4 gap-y-1 border-b border-border-soft px-4 py-3 text-sm last:border-b-0">
                 <span className="w-40 shrink-0 tabular-nums text-text-soft">{formatDateTime(e.at, zona)}</span>
@@ -266,7 +266,7 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
           </ol>
         ) : (
           <p className="border-t border-border-soft p-4 text-sm text-text-soft">
-            Aquí verás los avisos de pago que recibió el cliente y cada vez que alguien pause, reanude o cancele la suscripción.
+            {t("Here you'll see the payment notices the customer received and every time someone pauses, resumes or cancels the subscription.")}
           </p>
         )}
       </details>

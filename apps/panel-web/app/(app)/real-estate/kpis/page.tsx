@@ -16,6 +16,7 @@ import {
   valorKpi,
   type TableroKpis,
 } from "@/lib/inmobiliario-kpis";
+import { t as texto } from "@/lib/i18n";
 
 export const metadata = { title: "KPIs" };
 
@@ -27,13 +28,13 @@ export default async function KpisPage({ searchParams }: { searchParams: Promise
   const mes = sp.mes && mesDesplazado(sp.mes, 0) ? sp.mes : undefined;
   const tablero = await apiFetch<TableroKpis>(`${BASE}/kpis${mes ? `?mes=${mes}` : ""}`);
   const header = (
-    <PageHeader title="KPIs" description="Cómo le va al asistente con las consultas, las visitas, la captación y el cobro." />
+    <PageHeader title="KPIs" description={texto("How the assistant is doing with inquiries, visits, listing intake and collection.")} />
   );
   if (!tablero.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los indicadores" detalle={tablero.error} />
+        <ErrorDeCarga titulo={texto("We couldn't load the indicators")} detalle={tablero.error} />
       </div>
     );
   }
@@ -43,17 +44,17 @@ export default async function KpisPage({ searchParams }: { searchParams: Promise
   return (
     <div className="flex flex-col gap-6">
       {header}
-      <nav aria-label="Mes de los indicadores" className="flex items-center gap-2">
-        <Link href={`/real-estate/kpis?mes=${anterior}`} className={ENLACE} aria-label="Mes anterior">
+      <nav aria-label={texto("Indicators month")} className="flex items-center gap-2">
+        <Link href={`/real-estate/kpis?mes=${anterior}`} className={ENLACE} aria-label={texto("Previous month")}>
           <ChevronLeft className="h-4 w-4" aria-hidden />
         </Link>
         <h2 className="min-w-40 text-center text-sm font-medium capitalize text-headline">{mesEnPalabras(t.mes)}</h2>
-        <Link href={`/real-estate/kpis?mes=${siguiente}`} className={ENLACE} aria-label="Mes siguiente">
+        <Link href={`/real-estate/kpis?mes=${siguiente}`} className={ENLACE} aria-label={texto("Next month")}>
           <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>
       </nav>
 
-      <section aria-label="Indicadores" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section aria-label={texto("Indicators")} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {t.kpis.map((k) => (
           <div key={k.id} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
             <KpiTile label={k.nombre} value={valorKpi(k)} tone={tonoKpi(k)} />
@@ -72,18 +73,18 @@ export default async function KpisPage({ searchParams }: { searchParams: Promise
 
       <section aria-labelledby="embudo" className="flex flex-col gap-3">
         <h2 id="embudo" className="text-base font-medium text-headline">
-          Embudo de oportunidades
+          {texto("Opportunity funnel")}
         </h2>
         <p className="text-xs text-text-soft">{t.embudo.definicion}</p>
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
-            <caption className="sr-only">Embudo de oportunidades del mes</caption>
+            <caption className="sr-only">{texto("This month's opportunity funnel")}</caption>
             <thead className="bg-surface-muted text-left text-text-soft">
               <tr>
-                <th scope="col" className="px-3 py-2 font-normal">Etapa</th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">Llegaron</th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">Conversión</th>
-                <th scope="col" className="px-3 py-2 text-right font-normal">Mediana de días</th>
+                <th scope="col" className="px-3 py-2 font-normal">{texto("Stage")}</th>
+                <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Arrived||llegaron")}</th>
+                <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Conversion")}</th>
+                <th scope="col" className="px-3 py-2 text-right font-normal">{texto("Median days")}</th>
               </tr>
             </thead>
             <tbody>

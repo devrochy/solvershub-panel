@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
 
 import { RequisitosEmbeddedSignup } from "./_components/requisitos-embedded-signup";
+import { t } from "@/lib/i18n";
 
 export const metadata = { title: "Embedded Signup" };
 
@@ -19,13 +20,13 @@ export default async function EmbeddedSignupPage() {
   const res = await apiFetch<Requisitos>("/admin/platform/meta-app/embedded-signup");
   if (!res.ok && res.status === 403) redirect("/dashboard");
   const header = (
-    <PageHeader title="Embedded Signup" description="Lo que Meta tiene que aprobar para que los negocios conecten su WhatsApp con Facebook." helpSection="meta_app" />
+    <PageHeader title="Embedded Signup" description={t("What Meta has to approve so businesses can connect their WhatsApp with Facebook.")} helpSection="meta_app" />
   );
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los requisitos" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the requirements")} detalle={res.error} />
       </div>
     );
   }

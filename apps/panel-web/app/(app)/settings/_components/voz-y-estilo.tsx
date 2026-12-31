@@ -25,6 +25,7 @@ import {
   VELOCIDADES_SECUNDARIAS,
 } from "@/lib/voz-estilo";
 import type { SeccionId } from "@/lib/configuracion-secciones";
+import { t as texto, tr } from "@/lib/i18n";
 
 /**
  * «Voz y estilo» (HU-CFG-12): la personalidad se elige y se escucha; el ritmo se elige entre
@@ -110,24 +111,23 @@ export function VozYEstilo({
       <section aria-labelledby="voz-muestra" className="flex flex-col gap-2 rounded-lg border border-border-soft bg-surface-2 p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 id="voz-muestra" className="text-xs font-semibold text-text-soft">
-            Así suena
+            {texto("How it sounds")}
           </h3>
-          <span className="text-xs text-text-soft">En vivo</span>
+          <span className="text-xs text-text-soft">{texto("Live")}</span>
         </div>
         <div className="flex flex-col gap-2">
           <div className="max-w-[88%] rounded-xl rounded-bl-sm border border-border-soft bg-surface p-3 text-sm text-body">
-            <span className="mb-1 block text-xs text-text-soft">Cliente</span>
-            Hola, ¿tienen domicilio al centro?
+            {tr("<0>Customer</0>Hi, do you deliver downtown?", {}, [(dentro) => <span className="mb-1 block text-xs text-text-soft">{dentro}</span>])}
           </div>
           <div className="ml-auto max-w-[88%] rounded-xl rounded-br-sm border border-border-soft bg-surface-raised p-3 text-sm text-headline">
-            <span className="mb-1 block text-xs text-text-soft">{nombre || "Tu asistente"}</span>
+            <span className="mb-1 block text-xs text-text-soft">{nombre || texto("Your assistant")}</span>
             <span aria-live="polite">{muestra}</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Badge>{tonoElegido?.titulo ?? tono}</Badge>
           <Badge>
-            Calidez {calidez} · {CALIDEZ_ETIQUETAS[calidez]}
+            {texto("Warmth {calidez} · {CALIDEZ_ETIQUETAS}", { calidez, CALIDEZ_ETIQUETAS: CALIDEZ_ETIQUETAS[calidez] })}
           </Badge>
           <Badge>{emojisElegido?.titulo ?? emojis}</Badge>
         </div>
@@ -136,15 +136,15 @@ export function VozYEstilo({
       <section aria-labelledby="voz-personalidad" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h3 id="voz-personalidad" className="text-sm font-semibold text-headline">
-            Personalidad
+            {texto("Personality")}
           </h3>
-          <Badge variant="warning">Aplica al publicar</Badge>
+          <Badge variant="warning">{texto("Applies on publish")}</Badge>
         </div>
-        <p className="text-xs text-text-soft">Cómo suena en el primer mensaje y en el trato del día a día.</p>
+        <p className="text-xs text-text-soft">{texto("How it sounds in the first message and in day-to-day dealings.")}</p>
 
         <div>
           <p id="voz-tono" className="mb-1.5 text-sh-label text-body">
-            Tono
+            {texto("Tone")}
           </p>
           <div role="group" aria-labelledby="voz-tono" className="grid gap-2 sm:grid-cols-2">
             {TONOS.map((t) => (
@@ -164,14 +164,14 @@ export function VozYEstilo({
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-sh-label text-body">Calidez</p>
+            <p className="text-sh-label text-body">{texto("Warmth")}</p>
             <p className="text-xs text-text-soft">
               {calidez} · {CALIDEZ_ETIQUETAS[calidez]}
             </p>
           </div>
           <div className="hidden sm:block">
             <SegmentedControl
-              label="Calidez"
+              label={texto("Warmth")}
               options={CALIDEZ_ETIQUETAS.map((etiqueta, indice) => ({ value: String(indice), label: String(indice) }))}
               value={String(calidez)}
               onChange={(v) => cambiar("persona_warmth", Number(v))}
@@ -183,7 +183,7 @@ export function VozYEstilo({
               variant="outline"
               size="icon"
               onClick={() => cambiar("persona_warmth", Math.max(0, calidez - 1))}
-              aria-label="Menos calidez"
+              aria-label={texto("Less warmth")}
             >
               −
             </Button>
@@ -195,7 +195,7 @@ export function VozYEstilo({
               variant="outline"
               size="icon"
               onClick={() => cambiar("persona_warmth", Math.min(5, calidez + 1))}
-              aria-label="Más calidez"
+              aria-label={texto("More warmth")}
             >
               +
             </Button>
@@ -206,7 +206,7 @@ export function VozYEstilo({
                 <span key={i} className={cn("h-1.5 w-4 rounded-full", i < calidez ? "bg-focus" : "bg-border")} />
               ))}
             </span>
-            <span className="text-xs text-text-soft">0 seco · 5 muy cálido</span>
+            <span className="text-xs text-text-soft">{texto("0 dry · 5 very warm")}</span>
           </div>
         </div>
 
@@ -226,11 +226,11 @@ export function VozYEstilo({
       <section aria-labelledby="voz-ritmo" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h3 id="voz-ritmo" className="text-sm font-semibold text-headline">
-            Ritmo
+            {texto("Pace")}
           </h3>
-          <Badge variant="success">Aplica ahora</Badge>
+          <Badge variant="success">{texto("Applies now")}</Badge>
         </div>
-        <p className="text-xs text-text-soft">Se guarda y aplica en la siguiente conversación, sin publicar.</p>
+        <p className="text-xs text-text-soft">{texto("Saved and applied in the next conversation, without publishing.")}</p>
 
         {velocidadOpcion && (
           <div>
@@ -247,7 +247,7 @@ export function VozYEstilo({
                   aria-expanded={mostrarExtras}
                   aria-controls="voz-velocidades"
                 >
-                  {mostrarExtras ? "Menos opciones" : "Más opciones"}
+                  {mostrarExtras ? texto("Fewer options") : texto("More options")}
                 </Button>
               )}
             </div>
@@ -302,36 +302,36 @@ export function VozYEstilo({
 
         {resumen && (
           <p role="status" aria-live="polite" className="text-xs text-text-soft">
-            <span className="font-medium text-body">Así responde:</span> {resumen}
+            <span className="font-medium text-body">{texto("How it replies:")}</span> {resumen}
           </p>
         )}
       </section>
 
       <details className="rounded-md border border-border-soft bg-surface-2">
         <summary className="flex cursor-pointer flex-wrap items-center gap-2 p-3 text-xs font-medium text-body">
-          Avanzado · límites de este negocio
-          <Badge variant="info">Se editan en cada agente</Badge>
+          {texto("Advanced · limits for this business")}
+          <Badge variant="info">{texto("Edited on each agent")}</Badge>
         </summary>
         <div className="flex flex-col gap-3 border-t border-border-soft p-3">
           <p className="text-sm text-body">
-            El largo máximo y las frases prohibidas viven en la versión de cada agente: se aplican al publicar y pueden ser distintos entre agentes.
+            {texto("The maximum length and banned phrases live in each agent's version: they apply on publish and can differ between agents.")}
           </p>
           <Link href="/agents" className="text-sm text-link underline underline-offset-2">
-            Editar en la ficha del agente
+            {texto("Edit on the agent's page")}
           </Link>
         </div>
       </details>
 
       <p className="text-xs text-text-soft">
-        «Si no logra corregir su respuesta» se movió a{" "}
+        {texto("“If it can't correct its reply” moved to")}{" "}
         {irASeccion ? (
           <button type="button" className="text-link underline" onClick={() => irASeccion("calidad")}>
-            Calidad de respuestas
+            {texto("Reply quality")}
           </button>
         ) : (
-          "Calidad de respuestas"
+          texto("Reply quality")
         )}
-        , junto a los reintentos.
+        {`, ${texto("next to the retries.")}`}
       </p>
     </div>
   );

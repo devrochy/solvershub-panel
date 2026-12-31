@@ -36,6 +36,7 @@ import {
   type Respuestas,
 } from "@/lib/configuracion-asistente";
 import { MENSAJE_SESION_TERMINADA, useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 type EstadoDeLaVista = "reposo" | "cargando" | "lista" | "error";
 type RespuestaDeApi = { error?: string; code?: string; fields?: Record<string, string> };
@@ -96,11 +97,11 @@ export function AsistenteDeConfiguracion({
   async function abrir() {
     if (hayCambiosSinGuardar) {
       const seguir = await confirm({
-        title: "Tienes cambios sin guardar",
+        title: t("You have unsaved changes"),
         description:
-          "El asistente parte de lo que ya está guardado, no de lo que estás editando. Si sigues, se pierden los cambios sin guardar de este formulario.",
-        confirmLabel: "Descartar y abrir",
-        cancelLabel: "Seguir editando",
+          t("The assistant starts from what's already saved, not from what you're editing. If you continue, this form's unsaved changes are lost."),
+        confirmLabel: t("Discard and open"),
+        cancelLabel: t("Keep editing"),
         destructive: true,
       });
       if (!seguir) return;
@@ -158,7 +159,7 @@ export function AsistenteDeConfiguracion({
         return mensaje;
       }
     }
-    return Object.values(campos)[0] ?? "Revisa las respuestas.";
+    return Object.values(campos)[0] ?? t("Check the answers.");
   }
 
   async function pedirVistaPrevia(r: Respuestas) {
@@ -180,7 +181,7 @@ export function AsistenteDeConfiguracion({
     } catch {
       if (mio !== pedido.current) return;
       setVista("error");
-      setErrorDeVista("No se pudo contactar el servidor.");
+      setErrorDeVista(t("Couldn't reach the server."));
       return;
     }
     const json = (await res.json().catch(() => ({}))) as RespuestaDeApi & Partial<PropuestaAsistente>;
@@ -196,7 +197,7 @@ export function AsistenteDeConfiguracion({
       return;
     }
     setVista("error");
-    setErrorDeVista(res.status === 401 ? MENSAJE_SESION_TERMINADA : mensajeDe(json, "No se pudo calcular los cambios."));
+    setErrorDeVista(res.status === 401 ? MENSAJE_SESION_TERMINADA() : mensajeDe(json, t("Couldn't calculate the changes.")));
   }
 
   async function aplicar() {
@@ -215,16 +216,16 @@ export function AsistenteDeConfiguracion({
           // las mismas respuestas para que la persona vea lo nuevo antes de decidir otra vez.
           setVencida(true);
           void pedirVistaPrevia(respuestas);
-          return { ok: false, status: 409, error: MENSAJE_DE_VISTA_VENCIDA };
+          return { ok: false, status: 409, error: MENSAJE_DE_VISTA_VENCIDA() };
         }
         if (res.status === 422 && json.fields) {
           return { ok: false, status: 422, error: marcarErrores(json.fields) };
         }
-        return { ok: false, status: res.status, error: mensajeDe(json, "No se pudieron aplicar los cambios.") };
+        return { ok: false, status: res.status, error: mensajeDe(json, t("Couldn't apply the changes.")) };
       }
       olvidarAvance(guion.seccion);
       onAplicado(Array.isArray(json.cambios) ? (json as PropuestaAsistente) : propuesta);
-      return { ok: true, success: "Listo: ajustamos tu configuración. Revisa el formulario y afina lo que quieras." };
+      return { ok: true, success: t("Done: we adjusted your settings. Review the form and fine-tune whatever you like.") };
     });
     if (aplicada) cerrar();
   }
@@ -242,12 +243,12 @@ export function AsistenteDeConfiguracion({
         <div className="min-w-0">
           <p className="text-sm font-semibold text-headline">{guion.titulo}</p>
           <p className="text-sm text-body">
-            {guion.ayuda || "Responde unas preguntas y dejamos un ajuste inicial. Después lo afinas a mano aquí abajo."}
+            {guion.ayuda || t("Answer a few questions and we'll set up a starting point. Then you fine-tune it manually below.")}
           </p>
         </div>
         <Button ref={boton} type="button" variant="outline" onClick={() => void abrir()} className="shrink-0">
           <Sparkles aria-hidden className="h-4 w-4" />
-          Ajustar con preguntas
+          {t("Adjust with questions")}
         </Button>
       </div>
 
@@ -255,7 +256,7 @@ export function AsistenteDeConfiguracion({
         {abierto && (
           <SheetContent
             title={guion.titulo}
-            description="Responde lo que quieras: lo que dejes sin responder se queda como está. Antes de aplicar, revisas todo."
+            description={t("Answer whatever you like: what you leave unanswered stays as it is. You review everything before applying.")}
             onOpenAutoFocus={(evento) => {
               evento.preventDefault();
               titulo.current?.focus();
@@ -268,7 +269,7 @@ export function AsistenteDeConfiguracion({
               <>
                 {paso > 0 && (
                   <Button type="button" variant="outline" onClick={() => irA(paso - 1)} disabled={pending}>
-                    {enRevision ? "Volver" : "Atrás"}
+                    {enRevision ? t("Back") : t("Back||atras")}
                   </Button>
                 )}
                 {enRevision ? (
@@ -279,11 +280,11 @@ export function AsistenteDeConfiguracion({
                     loading={pending}
                     disabled={pending || vista !== "lista" || cambiosDe(propuesta).length === 0}
                   >
-                    Aplicar cambios
+                    {t("Apply changes")}
                   </Button>
                 ) : (
                   <Button type="button" variant="accent" onClick={() => irA(paso + 1)}>
-                    {paso === ultimaPregunta ? "Ver los cambios" : "Siguiente"}
+                    {paso === ultimaPregunta ? t("View the changes") : t("Next")}
                   </Button>
                 )}
               </>
@@ -292,9 +293,9 @@ export function AsistenteDeConfiguracion({
             <div className="flex flex-col gap-5">
               {retomado && paso > 0 && (
                 <p role="status" className="text-sm text-body">
-                  Retomamos donde lo dejaste.{" "}
+                  {t("Picking up where you left off.")}{" "}
                   <button type="button" className="text-link underline" onClick={empezarDeNuevo}>
-                    Empezar de nuevo
+                    {t("Start over")}
                   </button>
                 </p>
               )}
@@ -305,7 +306,7 @@ export function AsistenteDeConfiguracion({
                 <Progress
                   value={paso + 1}
                   max={pasos.length}
-                  label="Avance del asistente"
+                  label={t("Assistant progress")}
                   valueText={textoDeAvance(paso, pasos.length)}
                   size="sm"
                 />
@@ -390,13 +391,13 @@ function PasoDePregunta({
       <p className="text-xs text-text-soft">
         {respondida ? (
           <>
-            ¿Prefieres no cambiar esto?{" "}
+            {t("Would you rather not change this?")}{" "}
             <button type="button" className="text-link underline" onClick={() => onCambiar(quitarRespuesta(respuestas, pregunta.id))}>
-              Dejar como está
+              {t("Leave as is")}
             </button>
           </>
         ) : (
-          "Si no eliges nada, esto se queda como está."
+          t("If you don't choose anything, this stays as it is.")
         )}
       </p>
     </div>
@@ -422,52 +423,52 @@ function Revision({
   indice: ReturnType<typeof indexarCatalogo>;
 }) {
   if (!conRespuestas) {
-    return <p className="text-sm text-body">No respondiste ninguna pregunta, así que no hay nada que cambiar. Vuelve y elige lo que quieras ajustar.</p>;
+    return <p className="text-sm text-body">{t("You didn't answer any question, so there's nothing to change. Go back and choose what you want to adjust.")}</p>;
   }
   return (
     <div className="flex flex-col gap-4">
       {vencida && (
         <p role="alert" className="rounded-md border border-border bg-status-warning-bg p-3 text-sm text-status-warning-fg">
-          {MENSAJE_DE_VISTA_VENCIDA} No se aplicó nada; abajo está lo que cambiaría ahora.
+          {t("{MENSAJE_DE_VISTA_VENCIDA} Nothing was applied; below is what would change now.", { MENSAJE_DE_VISTA_VENCIDA: MENSAJE_DE_VISTA_VENCIDA() })}
         </p>
       )}
       {vista === "cargando" && (
         <p role="status" className="text-sm text-text-soft">
-          Calculando los cambios…
+          {t("Calculating the changes…")}
         </p>
       )}
       {vista === "error" && (
         <div className="flex flex-col items-start gap-2">
           <FormFeedback error={errorDeVista} />
           <Button type="button" variant="outline" size="sm" onClick={onReintentar}>
-            Reintentar
+            {t("Retry")}
           </Button>
         </div>
       )}
       {vista === "lista" && propuesta && (
         <>
           {cambiosDe(propuesta).length === 0 ? (
-            <p className="text-sm text-body">Con estas respuestas no cambia nada: tu configuración ya está así.</p>
+            <p className="text-sm text-body">{t("These answers change nothing: your settings are already like this.")}</p>
           ) : (
             <>
               <p className="text-sm text-body">
-                Esto es lo que cambiaría. Se aplica todo junto o no se aplica nada; después puedes afinar cada campo en el formulario.
+                {t("This is what would change. It's all applied together or not at all; afterwards you can fine-tune each field in the form.")}
               </p>
-              <ul aria-label="Cambios propuestos" className="flex flex-col gap-3">
+              <ul aria-label={t("Proposed changes")} className="flex flex-col gap-3">
                 {cambiosDe(propuesta).map((cambio) => {
                   const c = describirCambio(cambio, indice);
                   return (
                     <li key={c.clave} className="flex flex-col gap-1.5 rounded-md border border-border-soft p-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-semibold text-headline">{c.etiqueta}</p>
-                        {c.editadoAMano && <Badge variant="warning">Lo cambiaste a mano</Badge>}
+                        {c.editadoAMano && <Badge variant="warning">{t("You changed it manually")}</Badge>}
                       </div>
                       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                        <dt className="text-text-soft">Ahora</dt>
+                        <dt className="text-text-soft">{t("Now")}</dt>
                         <dd className="min-w-0 break-words text-body">{c.actual}</dd>
                         <dt className="flex items-center gap-1 text-text-soft">
                           <ArrowRight aria-hidden className="h-3 w-3" />
-                          Quedaría
+                          {t("It would be")}
                         </dt>
                         <dd className="min-w-0 break-words font-medium text-headline">{c.propuesto}</dd>
                       </dl>
@@ -479,8 +480,8 @@ function Revision({
           )}
           {omitidosDe(propuesta).length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-sm font-semibold text-headline">Esto no se cambiará</p>
-              <ul aria-label="Cambios que no se harán" className="flex flex-col gap-1 text-sm text-body">
+              <p className="text-sm font-semibold text-headline">{t("This won't be changed")}</p>
+              <ul aria-label={t("Changes that won't be made")} className="flex flex-col gap-1 text-sm text-body">
                 {omitidosDe(propuesta).map((o) => (
                   <li key={o.clave}>
                     <span className="text-headline">{o.etiqueta}:</span> {o.motivo}

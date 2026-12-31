@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
 import { mensajeDeValidacion } from "@/lib/api/validacion";
+import { t } from "@/lib/i18n";
 
 /** Ids que viajan en la ruta del BFF: nunca se reenvía otra cosa al backend. */
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,7 +21,7 @@ export async function reenviarImportacion(
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value ?? null;
   const tenant = store.get(TENANT_COOKIE)?.value ?? null;
-  if (!token) return NextResponse.json({ error: "Sesión requerida." }, { status: 401 });
+  if (!token) return NextResponse.json({ error: t("Session required.") }, { status: 401 });
 
   let res: Response;
   try {
@@ -36,7 +37,7 @@ export async function reenviarImportacion(
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
   if (res.ok && (res.headers.get("content-type") ?? "").startsWith("text/csv")) {
     return new NextResponse(await res.arrayBuffer(), {
@@ -56,7 +57,7 @@ export async function reenviarImportacion(
       ? error.message
       : res.status === 422
         ? mensajeDeValidacion(json?.detail)
-        : "No se pudo completar la acción.";
+        : t("Couldn't complete the action.");
   return NextResponse.json(
     { error: mensaje, ...(typeof error.code === "string" ? { code: error.code } : {}) },
     { status: res.status },
@@ -64,7 +65,7 @@ export async function reenviarImportacion(
 }
 
 export function invalido() {
-  return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 });
+  return NextResponse.json({ error: t("Invalid request.") }, { status: 400 });
 }
 
 /** Del formulario recibido, solo el archivo (y `solo_validas` si se pide): nada más llega a la API. */

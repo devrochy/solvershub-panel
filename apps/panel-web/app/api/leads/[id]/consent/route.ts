@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { Consentimiento } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** BFF (HU-CRM-06): consentimiento del cliente para recibir promociones. */
 export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -20,7 +21,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const como = body?.como;
   const evidencia = typeof body?.evidencia === "string" ? body.evidencia.trim().slice(0, 400) : "";
   if ((estado !== "otorgado" && estado !== "revocado") || typeof como !== "string" || !COMO.has(como)) {
-    return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid data.") }, { status: 400 });
   }
   const res = await apiFetch<Consentimiento>(`/admin/leads/${encodeURIComponent(id)}/consentimiento`, {
     method: "POST",

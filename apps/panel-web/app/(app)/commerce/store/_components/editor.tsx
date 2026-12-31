@@ -25,6 +25,7 @@ import {
   type Color, type Config, type Errores, type Parte, type Tienda, type Version, type Versiones, type VistaPrevia,
 } from "@/lib/tienda";
 import { useAction } from "@/lib/use-action";
+import { localizedList, t as texto } from "@/lib/i18n";
 
 export interface ParteProps {
   config: Config;
@@ -33,10 +34,10 @@ export interface ParteProps {
   soloLectura: boolean;
 }
 
-const PARTES: { value: Parte; label: string }[] = [
-  { value: "marca", label: "Marca" }, { value: "secciones", label: "Secciones" },
-  { value: "ajustes", label: "Ajustes" }, { value: "anteriores", label: "Anteriores" },
-];
+const PARTES: { value: Parte; label: string }[] = localizedList(() => [
+  { value: "marca", label: texto("Brand") }, { value: "secciones", label: texto("Sections") },
+  { value: "ajustes", label: texto("Settings||ajustes") }, { value: "anteriores", label: texto("Previous||anteriores") },
+]);
 const DIAS_DE_GRACIA = 30;
 
 /** El editor trabaja sobre lo guardado sin publicar; si no hay, sobre lo publicado. Guardar nunca cambia lo público. */
@@ -81,7 +82,7 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
     if (r.code === "tienda_cambio") setChoque(true);
     const colores = coloresPropuestos(r.details);
     const nuevos = r.code === "contraste_insuficiente"
-      ? Object.fromEntries(camposDeColor(r.details).map((c) => [c, "No se lee bien. Elige otro color."]))
+      ? Object.fromEntries(camposDeColor(r.details).map((c) => [c, texto("It's hard to read. Choose another color.")]))
       : erroresPorCampo(r.fields);
     setErrores(nuevos);
     setPropuestos(colores);
@@ -99,7 +100,7 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
 
   const alGuardar = () => guardar.run(async () => {
     const r = await guardado();
-    return r.ok ? { ok: true, success: "Guardado. El público no ve estos cambios hasta que publiques." } : r;
+    return r.ok ? { ok: true, success: texto("Saved. The public won't see these changes until you publish.") } : r;
   });
 
   /** Una escritura que devuelve la tienda. `base` puede cambiar: por eso no se llama con cambios sin guardar. */
@@ -143,24 +144,24 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
   }
 
   async function pausar() {
-    const si = await confirm({ title: "¿Pausar la tienda?", description: "El público dejará de verla y no podrá comprar. Los pedidos que ya entraron siguen su curso.", confirmLabel: "Pausar" });
-    if (si) void escribir("POST", "/pausar", {}, "Tienda pausada.");
+    const si = await confirm({ title: texto("Pause the store?"), description: texto("The public will stop seeing it and won't be able to buy. Orders already received carry on."), confirmLabel: texto("Pause") });
+    if (si) void escribir("POST", "/pausar", {}, texto("Store paused."));
   }
 
   async function volver(v: Version) {
     const si = await confirm({
-      title: "¿Volver a esta publicación?",
-      description: `${tienda.status === "pausada" ? "Quedará publicada cuando reanudes la tienda" : "El público verá la tienda como estaba"} (${formatFechaHora(v.first_published_at, zona)}).${tienda.draft ? " Lo que tienes sin publicar se conserva." : ""}`,
-      confirmLabel: "Volver a esta",
+      title: texto("Go back to this publication?"),
+      description: tienda.status === "pausada" ? tienda.draft ? texto("It'll be published when you resume the store ({fechaHora}). Your unpublished changes are kept.", { fechaHora: formatFechaHora(v.first_published_at, zona) }) : texto("It'll be published when you resume the store ({fechaHora}).", { fechaHora: formatFechaHora(v.first_published_at, zona) }) : tienda.draft ? texto("The public will see the store as it was ({fechaHora}). Your unpublished changes are kept.", { fechaHora: formatFechaHora(v.first_published_at, zona) }) : texto("The public will see the store as it was ({fechaHora}).", { fechaHora: formatFechaHora(v.first_published_at, zona) }),
+      confirmLabel: texto("Go back to this one"),
     });
-    if (si) void escribir("POST", "/publicar", { version_id: v.id }, "Listo, volviste a esa publicación.");
+    if (si) void escribir("POST", "/publicar", { version_id: v.id }, texto("Done, you're back to that publication."));
   }
 
   const cargarUltimo = () => accion.run(async () => {
     const r = await pedir<Tienda>("GET", "");
     if (!r.ok) return r;
     recibir(r.data);
-    return { ok: true, success: "Ya ves lo último." };
+    return { ok: true, success: texto("You're seeing the latest now.") };
   });
 
   const comunes: ParteProps = { config, cambiar: setConfig, errores, soloLectura: !puedeEditar };
@@ -172,7 +173,7 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={estado.tono}>{estado.nombre}</Badge>
-              {tienda.published && tienda.draft && <Badge variant="neutral">Hay cambios sin publicar</Badge>}
+              {tienda.published && tienda.draft && <Badge variant="neutral">{texto("There are unpublished changes")}</Badge>}
             </div>
             <p className="text-sm text-body">{estado.detalle}</p>
             {tienda.url && <p className="break-all text-sm text-headline">{tienda.url}</p>}
@@ -180,26 +181,26 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
           <div className="flex flex-wrap gap-2">
             {tienda.url && tienda.status === "publicada" && (
               <Button asChild variant="outline">
-                <a href={tienda.url} target="_blank" rel="noopener noreferrer">Ver tienda <ExternalLink className="h-4 w-4" aria-hidden /></a>
+                <a href={tienda.url} target="_blank" rel="noopener noreferrer">{texto("View store")} <ExternalLink className="h-4 w-4" aria-hidden /></a>
               </Button>
             )}
-            {puedeEditar && tienda.status === "publicada" && <Button type="button" variant="ghost" disabled={ocupado || sucio} onClick={() => void pausar()}>Pausar</Button>}
+            {puedeEditar && tienda.status === "publicada" && <Button type="button" variant="ghost" disabled={ocupado || sucio} onClick={() => void pausar()}>{texto("Pause")}</Button>}
             {puedeEditar && tienda.status === "pausada" && conDerecho && (
-              <Button type="button" variant="accent" disabled={ocupado || sucio} onClick={() => void escribir("POST", "/reanudar", {}, "Tu tienda está abierta de nuevo.")}>Reanudar</Button>
+              <Button type="button" variant="accent" disabled={ocupado || sucio} onClick={() => void escribir("POST", "/reanudar", {}, texto("Your store is open again."))}>{texto("Resume")}</Button>
             )}
           </div>
         </CardContent>
       </Card>
 
       {!conDerecho ? (
-        <Aviso accion={<Button asChild size="sm" variant="outline"><Link href={RUTA_MEJORAR_PLAN}>{TEXTO_MEJORAR_PLAN}</Link></Button>}>
-          Tu plan no incluye la tienda. Puedes editarla, pero no publicarla.{tienda.status !== "retirada" && cierre(tienda, zona)}
+        <Aviso accion={<Button asChild size="sm" variant="outline"><Link href={RUTA_MEJORAR_PLAN}>{TEXTO_MEJORAR_PLAN()}</Link></Button>}>
+          {texto("Your plan doesn't include the store. You can edit it, but not publish it.{status}", { status: tienda.status !== "retirada" && cierre(tienda, zona) })}
         </Aviso>
       ) : (
-        tienda.ineligible_since && <Aviso>Tu suscripción no está al día.{tienda.status !== "retirada" && cierre(tienda, zona)}</Aviso>
+        tienda.ineligible_since && <Aviso>{texto("Your subscription isn't up to date.{status}", { status: tienda.status !== "retirada" && cierre(tienda, zona) })}</Aviso>
       )}
 
-      <SegmentedControl label="Partes de la tienda" options={PARTES} value={parte} onChange={(v) => irA(v as Parte)} className="max-w-xl" />
+      <SegmentedControl label={texto("Store parts")} options={PARTES} value={parte} onChange={(v) => irA(v as Parte)} className="max-w-xl" />
 
       {parte === "anteriores" ? (
         <Anteriores
@@ -222,10 +223,10 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
               direccion={
                 tienda.subdominio ? (
                   <Card>
-                    <CardHeader><CardTitle as="h2">Dirección</CardTitle></CardHeader>
+                    <CardHeader><CardTitle as="h2">{texto("Address")}</CardTitle></CardHeader>
                     <CardContent className="flex flex-wrap items-center justify-between gap-3">
                       <span className="break-all text-sm text-headline">{tienda.url ?? tienda.subdominio}</span>
-                      {puedeEditar && conDerecho && <Button type="button" size="sm" variant="outline" disabled={sucio} onClick={() => setDialogo("direccion")}>Cambiar dirección</Button>}
+                      {puedeEditar && conDerecho && <Button type="button" size="sm" variant="outline" disabled={sucio} onClick={() => setDialogo("direccion")}>{texto("Change address")}</Button>}
                     </CardContent>
                   </Card>
                 ) : null
@@ -238,21 +239,21 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
       {puedeEditar && (
         <div className="sticky -bottom-6 z-10 -mx-4 -mb-6 flex flex-wrap items-center justify-end gap-2 border-t border-border-soft bg-bg px-4 py-3 md:-bottom-8 md:-mx-6 md:-mb-8 md:px-6">
           {choque && (
-            <Aviso accion={<Button type="button" size="sm" variant="outline" loading={accion.pending} onClick={() => void cargarUltimo()}>Descartar lo mío y ver lo último</Button>}>
-              Alguien más cambió la tienda mientras la editabas. Copia lo que quieras conservar antes de seguir.
+            <Aviso accion={<Button type="button" size="sm" variant="outline" loading={accion.pending} onClick={() => void cargarUltimo()}>{texto("Discard mine and see the latest")}</Button>}>
+              {texto("Someone else changed the store while you were editing it. Copy what you want to keep before continuing.")}
             </Aviso>
           )}
           {previaBloqueada && (
-            <Aviso accion={<Button asChild size="sm" variant="outline"><a href={previaBloqueada} target="_blank" rel="noopener noreferrer" onClick={() => setPreviaBloqueada(null)}>Abrir vista previa</a></Button>}>
-              Tu navegador no dejó abrir otra pestaña.
+            <Aviso accion={<Button asChild size="sm" variant="outline"><a href={previaBloqueada} target="_blank" rel="noopener noreferrer" onClick={() => setPreviaBloqueada(null)}>{texto("Open preview")}</a></Button>}>
+              {texto("Your browser didn't let another tab open.")}
             </Aviso>
           )}
           <div className="mr-auto text-sm text-body" aria-live="polite">
-            {Object.keys(errores).length > 0 ? <FormFeedback error="Hay campos por corregir." /> : sucio ? "Tienes cambios sin guardar." : ""}
+            {Object.keys(errores).length > 0 ? <FormFeedback error={texto("There are fields to fix.")} /> : sucio ? texto("You have unsaved changes.") : ""}
           </div>
-          <Button type="button" variant="outline" disabled={ocupado} onClick={() => verPrevia()}>Vista previa</Button>
-          <Button type="button" variant={sucio ? "accent" : "outline"} disabled={!sucio || ocupado} loading={guardar.pending} onClick={() => void alGuardar()}>Guardar</Button>
-          {conDerecho && (sucio || tienda.draft) && <Button type="button" variant={sucio ? "outline" : "accent"} disabled={ocupado} onClick={() => void publicar()}>Publicar</Button>}
+          <Button type="button" variant="outline" disabled={ocupado} onClick={() => verPrevia()}>{texto("Preview")}</Button>
+          <Button type="button" variant={sucio ? "accent" : "outline"} disabled={!sucio || ocupado} loading={guardar.pending} onClick={() => void alGuardar()}>{texto("Save")}</Button>
+          {conDerecho && (sucio || tienda.draft) && <Button type="button" variant={sucio ? "outline" : "accent"} disabled={ocupado} onClick={() => void publicar()}>{texto("Publish")}</Button>}
         </div>
       )}
 
@@ -263,11 +264,11 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
           marca={config.marca.nombre}
           alCerrar={() => setDialogo(null)}
           alVerPrevia={() => verPrevia()}
-          alPublicar={(subdominio) => void escribir("POST", "/publicar", { version_id: base.id, ...(subdominio ? { subdominio } : {}) }, tienda.status === "pausada" ? "Cambios publicados. La tienda sigue pausada." : "Tu tienda está publicada.")}
+          alPublicar={(subdominio) => void escribir("POST", "/publicar", { version_id: base.id, ...(subdominio ? { subdominio } : {}) }, tienda.status === "pausada" ? texto("Changes published. The store is still paused.") : texto("Your store is published."))}
         />
       )}
       {dialogo === "direccion" && (
-        <DialogoDireccion tienda={tienda} pendiente={accion.pending} alCerrar={() => setDialogo(null)} alCambiar={(subdominio) => void escribir("PUT", "/subdominio", { subdominio }, "Dirección cambiada.")} />
+        <DialogoDireccion tienda={tienda} pendiente={accion.pending} alCerrar={() => setDialogo(null)} alCambiar={(subdominio) => void escribir("PUT", "/subdominio", { subdominio }, texto("Address changed."))} />
       )}
     </div>
   );
@@ -280,7 +281,7 @@ const camposDeColor = (details: unknown) =>
 function cierre(tienda: Tienda, zona: string): string {
   if (!tienda.ineligible_since) return "";
   const dia = new Date(new Date(tienda.ineligible_since).getTime() + DIAS_DE_GRACIA * 86_400_000);
-  return ` Si no cambia, se cierra al público el ${formatFecha(dia, zona)}.`;
+  return ` ${texto("If it doesn't change, it closes to the public on {fecha}.", { fecha: formatFecha(dia, zona) })}`;
 }
 
 function Aviso({ children, accion }: { children: React.ReactNode; accion?: React.ReactNode }) {

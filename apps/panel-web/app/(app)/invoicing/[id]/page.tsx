@@ -16,8 +16,11 @@ import {
   type DetalleDeComprobante,
 } from "@/lib/facturacion";
 import { formatDateTime, formatMoney } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Comprobante" };
+export function generateMetadata() {
+  return { title: t("Receipt") };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,12 +32,12 @@ export default async function ComprobantePage({ params }: { params: Promise<{ id
     apiFetch<Me>("/admin/me"),
     getBusinessTimezone(),
   ]);
-  const cabecera = { title: "Comprobante", helpSection: "facturacion" };
+  const cabecera = { title: t("Receipt"), helpSection: "facturacion" };
   if (!res.ok) {
     if (res.status === 404) notFound();
     return (
       <ListPage header={cabecera}>
-        <ErrorDeCarga titulo="No pudimos cargar el comprobante" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the receipt")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -47,18 +50,18 @@ export default async function ComprobantePage({ params }: { params: Promise<{ id
     <ListPage
       header={{
         title: `${c.document_label}${c.number ? ` ${c.number}` : ""}`,
-        description: c.customer_name ?? "Sin nombre",
+        description: c.customer_name ?? t("Unnamed"),
         helpSection: "facturacion",
       }}
     >
       <p className="text-sm">
         <Link href="/invoicing" className="text-link underline-offset-2 hover:underline">
-          ← Volver a Facturación
+          {t("← Back to Invoicing")}
         </Link>
       </p>
       <section aria-labelledby="estado" className="flex flex-col gap-3 rounded-lg border border-border-soft bg-surface px-5 py-4">
         <h2 id="estado" className="font-display text-sh-block text-headline">
-          Estado
+          {t("Status")}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge value={c.status} map={ESTADO_DE_COMPROBANTE} />
@@ -66,28 +69,27 @@ export default async function ComprobantePage({ params }: { params: Promise<{ id
         </div>
         {c.rejection && <p className="text-sm text-status-danger-fg">{c.rejection}</p>}
         {plazo && <p className="text-sm text-body">{plazo}</p>}
-        {c.missing.length > 0 && <p className="text-sm text-body">Falta: {c.missing.join(", ")}.</p>}
+        {c.missing.length > 0 && <p className="text-sm text-body">{t("Missing: {missing}.", { missing: c.missing.join(", ") })}</p>}
         {c.delivery && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-body">
-            Envío al cliente: <StatusBadge value={c.delivery.state} map={ENTREGA_DE_COMPROBANTE} />
+            {t("Sending to customer:")} <StatusBadge value={c.delivery.state} map={ENTREGA_DE_COMPROBANTE} />
             {c.delivery.error_label && <span>{c.delivery.error_label}</span>}
             {c.delivery.delivered_at && <span>· {formatDateTime(c.delivery.delivered_at, zona)}</span>}
           </p>
         )}
         {puedeEscribir ? (
-          <AccionesDeComprobante id={c.id} acciones={c.actions} faltantes={c.missing} cliente={c.customer_name ?? "el cliente"} />
+          <AccionesDeComprobante id={c.id} acciones={c.actions} faltantes={c.missing} cliente={c.customer_name ?? t("the customer")} />
         ) : (
-          <p className="text-sm text-text-soft">Tienes acceso de lectura: las acciones las hace quien tenga permiso de escritura.</p>
+          <p className="text-sm text-text-soft">{t("You have read access: actions are done by someone with write permission.")}</p>
         )}
       </section>
 
       <section aria-labelledby="venta" className="rounded-lg border border-border-soft bg-surface px-5 py-4">
         <h2 id="venta" className="pb-2 font-display text-sh-block text-headline">
-          Venta
+          {t("Sale")}
         </h2>
         <p className="pb-2 text-sm text-body">
-          {c.order_number ? `Pedido ${c.order_number} · ` : ""}
-          {formatDateTime(c.issued_at ?? c.created_at, zona)}
+          {c.order_number ? t("Order {order_number} · {dateTime}", { order_number: c.order_number, dateTime: formatDateTime(c.issued_at ?? c.created_at, zona) }) : formatDateTime(c.issued_at ?? c.created_at, zona)}
         </p>
         <ul>
           {c.lines.map((linea, i) => (
@@ -106,12 +108,12 @@ export default async function ComprobantePage({ params }: { params: Promise<{ id
           </div>
           {Number(c.discount) > 0 && (
             <div className="flex justify-between">
-              <dt className="text-body">Descuento</dt>
+              <dt className="text-body">{t("Discount")}</dt>
               <dd className="tabular-nums">−{formatMoney(Number(c.discount), moneda)}</dd>
             </div>
           )}
           <div className="flex justify-between">
-            <dt className="text-body">Impuestos</dt>
+            <dt className="text-body">{t("Taxes")}</dt>
             <dd className="tabular-nums">{formatMoney(Number(c.tax), moneda)}</dd>
           </div>
           <div className="flex justify-between font-medium text-headline">
@@ -123,7 +125,7 @@ export default async function ComprobantePage({ params }: { params: Promise<{ id
 
       <section aria-labelledby="cliente" className="rounded-lg border border-border-soft bg-surface px-5 py-4">
         <h2 id="cliente" className="pb-2 font-display text-sh-block text-headline">
-          Datos del cliente
+          {t("Customer details")}
         </h2>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           {CAMPOS_DEL_CLIENTE.map((campo) => (

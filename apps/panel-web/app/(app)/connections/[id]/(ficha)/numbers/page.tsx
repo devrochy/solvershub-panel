@@ -11,8 +11,11 @@ import { type Column } from "@/components/ui/data-table";
 import { apiFetch } from "@/lib/api/server";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { estadoNumeroMetaLabel } from "@/lib/labels";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Números" };
+export function generateMetadata() {
+  return { title: t("Numbers") };
+}
 
 type PhoneNumberItem = {
   id: string;
@@ -25,7 +28,7 @@ type PhoneNumberItem = {
 
 /** Un número sin registrar no envía ni recibe: eso pesa más que su estado en Meta. */
 function estadoDelNumero(n: PhoneNumberItem): { label: string; tono: "success" | "warning" | "neutral" } {
-  if (!n.registered) return { label: "Falta registrarlo", tono: "warning" };
+  if (!n.registered) return { label: t("Needs registering"), tono: "warning" };
   if (n.status === "CONNECTED") return { label: estadoNumeroMetaLabel(n.status), tono: "success" };
   return { label: estadoNumeroMetaLabel(n.status), tono: n.status === "PENDING" ? "warning" : "neutral" };
 }
@@ -46,40 +49,40 @@ export default async function NumbersPage({ params }: { params: Promise<{ id: st
   );
   if (!res.ok) {
     return (
-      <SeccionFicha titulo="Números">
-        <ErrorDeCarga titulo="No se pudieron cargar los números" detalle={res.error} />
+      <SeccionFicha titulo={t("Numbers")}>
+        <ErrorDeCarga titulo={t("Couldn't load the numbers")} detalle={res.error} />
       </SeccionFicha>
     );
   }
   const { numbers, sync_error } = res.data;
-  const etiqueta = (n: PhoneNumberItem) => n.display_phone_number ?? "Número sin mostrar";
+  const etiqueta = (n: PhoneNumberItem) => n.display_phone_number ?? t("Number not shown");
   const menu = (n: PhoneNumberItem) =>
     puedeEditar ? (
       <MenuNumero connectionId={connectionId} phoneNumberId={n.phone_number_id} label={etiqueta(n)} registrado={n.registered} />
     ) : null;
 
   const columns: Column<PhoneNumberItem>[] = [
-    { key: "numero", header: "Número", cell: (n) => <span className="font-medium tabular-nums text-headline">{etiqueta(n)}</span> },
-    { key: "nombre", header: "Nombre que ven tus clientes", cell: (n) => <span className="text-body">{n.verified_name ?? "—"}</span> },
+    { key: "numero", header: t("Number"), cell: (n) => <span className="font-medium tabular-nums text-headline">{etiqueta(n)}</span> },
+    { key: "nombre", header: t("Name your customers see"), cell: (n) => <span className="text-body">{n.verified_name ?? "—"}</span> },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (n) => {
         const e = estadoDelNumero(n);
         return <Badge variant={e.tono}>{e.label}</Badge>;
       },
     },
-    { key: "acciones", header: <span className="sr-only">Acciones</span>, align: "right", className: "w-10", cell: menu },
+    { key: "acciones", header: <span className="sr-only">{t("Actions")}</span>, align: "right", className: "w-10", cell: menu },
   ];
 
   return (
     <SeccionFicha
-      titulo="Números"
-      descripcion="Los números de tu cuenta de WhatsApp Business. Cada uno se verifica con un código de Meta y se registra para enviar y recibir."
+      titulo={t("Numbers")}
+      descripcion={t("The numbers on your WhatsApp Business account. Each one is verified with a Meta code and registered to send and receive.")}
       acciones={
         <>
           <Button asChild variant="ghost">
-            <Link href={`/connections/${id}/numbers/business`}>Todos los números en Meta</Link>
+            <Link href={`/connections/${id}/numbers/business`}>{t("All numbers in Meta")}</Link>
           </Button>
           {puedeEditar && <AddNumberDialog connectionId={connectionId} />}
         </>
@@ -87,17 +90,17 @@ export default async function NumbersPage({ params }: { params: Promise<{ id: st
     >
       {sync_error && (
         <p role="status" className="rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
-          Meta respondió con un aviso al leer los números: {sync_error}
+          {t("Meta replied with a warning while reading the numbers: {sync_error}", { sync_error })}
         </p>
       )}
 
       <TablaResponsiva
-        etiqueta="Números de WhatsApp"
+        etiqueta={t("WhatsApp numbers")}
         columns={columns}
         rows={numbers}
         getRowKey={(n) => n.id}
-        emptyTitle="Todavía no hay números"
-        emptyDescription="Agrega el primero para que tu agente atienda por WhatsApp."
+        emptyTitle={t("No numbers yet")}
+        emptyDescription={t("Add the first one so your agent can serve on WhatsApp.")}
         filaCelular={(n) => ({
           titulo: etiqueta(n),
           detalle: `${estadoDelNumero(n).label}${n.verified_name ? ` · ${n.verified_name}` : ""}`,

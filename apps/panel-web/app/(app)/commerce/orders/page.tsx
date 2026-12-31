@@ -19,8 +19,11 @@ import { formatMoney, formatNumber } from "@/lib/format";
 import { variantesVendibles } from "@/lib/pedido-de-mostrador";
 import { consultaPedidos, filtrosLimpios, hrefPedidos, paginaDe, PEDIDOS_POR_PAGINA, type FiltrosPedidos } from "@/lib/pedidos";
 import { cuandoFue, ETAPAS, nombreDeVariante, pagoDePedido, productosDelPedido } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Pedidos" };
+export function generateMetadata() {
+  return { title: t("Orders") };
+}
 
 /** Lo que entra en el tablero por etapa: la API no pagina más allá de 200. */
 const TOPE_POR_ETAPA = 200;
@@ -28,8 +31,8 @@ const TOPE_POR_ETAPA = 200;
 type ProductoVendible = Parameters<typeof variantesVendibles>[0][number];
 
 /** Número, de dónde vino (solo si fue la tienda, HU-TDA-07) y cuándo. */
-const referencia = (o: Order) => [o.public_order_number, o.origin === "tienda" && "Tienda", cuandoFue(o.created_at)].filter(Boolean).join(" · ");
-const nombreDe = (o: Order) => o.customer_name ?? o.delivery_full_name ?? "Cliente sin nombre";
+const referencia = (o: Order) => [o.public_order_number, o.origin === "tienda" && t("Store"), cuandoFue(o.created_at)].filter(Boolean).join(" · ");
+const nombreDe = (o: Order) => o.customer_name ?? o.delivery_full_name ?? t("Unnamed customer");
 
 /**
  * Pedidos (VEN-02 a 05): la lista en palabras o el tablero por etapa; tocar un pedido lo abre en un
@@ -55,14 +58,14 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   const header = (
     <PageHeader
-      title="Pedidos"
-      description="Lo que vendió el asistente y tus ventas de mostrador. Toca un pedido para verlo y pasarlo al siguiente paso."
+      title={t("Orders")}
+      description={t("What the assistant sold and your counter sales. Tap an order to view it and move it to the next step.")}
       helpSection="ventas"
       actions={
         puedeVender ? (
           <Button asChild variant="accent">
             <Link href={hrefPedidos({ ...filtros, pedido: "nuevo" })} scroll={false}>
-              Nuevo pedido
+              {t("New order")}
             </Link>
           </Button>
         ) : undefined
@@ -73,7 +76,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar los pedidos" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the orders")} detalle={res.error} />
       </div>
     );
   }
@@ -95,7 +98,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const columns: Column<Order>[] = [
     {
       key: "cliente",
-      header: "Pedido",
+      header: t("Order"),
       cell: (o) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-headline">{nombreDe(o)}</span>
@@ -105,10 +108,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </div>
       ),
     },
-    { key: "productos", header: "Productos", cell: (o) => <span className="text-body">{productosDelPedido(o.line_items)}</span> },
+    { key: "productos", header: t("Products"), cell: (o) => <span className="text-body">{productosDelPedido(o.line_items)}</span> },
     {
       key: "pago",
-      header: "Pago",
+      header: t("Payment"),
       cell: (o) => {
         const pago = pagoDePedido(o.payment_status);
         return <Badge variant={pago.tono}>{pago.label}</Badge>;
@@ -116,7 +119,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (o) => {
         const estado = etiquetaDelPedido(o);
         return <Badge variant={estado.tono}>{estado.label}</Badge>;
@@ -140,18 +143,18 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       ) : (
         <>
           <TablaResponsiva
-            etiqueta="Pedidos"
-            caption="Pedidos"
+            etiqueta={t("Orders")}
+            caption={t("Orders")}
             columns={columns}
             rows={res.data}
             getRowKey={(o) => o.id}
             getRowHref={hrefDe}
-            getRowLabel={(o) => `Abrir el pedido ${o.public_order_number} de ${nombreDe(o)}`}
+            getRowLabel={(o) => t("Open order {public_order_number} from {nombreDe}", { public_order_number: o.public_order_number, nombreDe: nombreDe(o) })}
             scrollAlAbrir={false}
             serverPaginated
-            emptyTitle={hayFiltros ? "No hay pedidos con este filtro" : "Aún no hay pedidos"}
+            emptyTitle={hayFiltros ? t("No orders with this filter") : t("No orders yet")}
             emptyDescription={
-              hayFiltros ? "Prueba con otro filtro o quita la búsqueda." : "Cuando el asistente cierre una venta por WhatsApp, el pedido llega aquí."
+              hayFiltros ? t("Try another filter or clear the search.") : t("When the assistant closes a sale on WhatsApp, the order arrives here.")
             }
             filaCelular={(o) => ({
               titulo: nombreDe(o),
@@ -160,7 +163,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               href: hrefDe(o),
             })}
           />
-          <Pagination page={page} hasMore={hayMas} total={total} label="pedidos" singular="pedido" makeHref={(destino) => hrefPedidos({ ...filtros, pedido: "" }, destino)} />
+          <Pagination page={page} hasMore={hayMas} total={total} label={t("orders")} singular={t("order")} makeHref={(destino) => hrefPedidos({ ...filtros, pedido: "" }, destino)} />
         </>
       )}
 
@@ -207,8 +210,8 @@ function TableroPorEtapa({
   puedeConfirmar: boolean;
 }) {
   const cerrados = [
-    { estado: "cancelado", titulo: "Cancelados" },
-    { estado: "expirado", titulo: "Vencidos" },
+    { estado: "cancelado", titulo: t("Canceled||cancelados") },
+    { estado: "expirado", titulo: t("Expired||vencidos") },
   ]
     .map((c) => ({ ...c, n: pedidos.filter((o) => o.status === c.estado).length }))
     .filter((c) => c.n > 0);
@@ -256,13 +259,13 @@ function TableroPorEtapa({
         })}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-soft">
-        {cerrados.length > 0 && <span>Cerrados:</span>}
+        {cerrados.length > 0 && <span>{t("Closed:")}</span>}
         {cerrados.map((c) => (
           <Link key={c.estado} href={hrefPedidos({ ...filtros, vista: "", estado: c.estado, pedido: "" })} className="text-link hover:underline">
             {c.titulo} ({formatNumber(c.n)})
           </Link>
         ))}
-        {recortado && <span>Se muestran los {TOPE_POR_ETAPA} pedidos más recientes; usa la lista para ver los anteriores.</span>}
+        {recortado && <span>{t("Showing the {TOPE_POR_ETAPA} most recent orders; use the list to see earlier ones.", { TOPE_POR_ETAPA })}</span>}
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import { igualProfundo } from "@/lib/configuracion-secciones";
 import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
 import { cuerpoWaweb, erroresPorClave, exigeAceptarRiesgo, valoresDePolitica } from "@/lib/waweb";
+import { t } from "@/lib/i18n";
 
 /**
  * Política anti-baneo de WhatsApp Web (SPEC-37, HU-CFG-05). Solo la ve el master: el catálogo
@@ -42,10 +43,10 @@ export function WawebCard({ politica, catalogo }: { politica: WawebPolitica; cat
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const locales = erroresDeRango(catalogo, valores);
-    if (exigeRiesgo && !acepta) locales.acepta_riesgo = "Acepta el aviso de riesgo para permitir envíos no solicitados.";
+    if (exigeRiesgo && !acepta) locales.acepta_riesgo = t("Accept the risk notice to allow unsolicited messages.");
     setErrores(locales);
     if (Object.keys(locales).length > 0) {
-      toast.error("Revisa los campos marcados antes de guardar.");
+      toast.error(t("Check the highlighted fields before saving."));
       return;
     }
     await run(async () => {
@@ -60,12 +61,12 @@ export function WawebCard({ politica, catalogo }: { politica: WawebPolitica; cat
         return {
           ok: false,
           status: res.status,
-          error: json.fields ? "Revisa los campos marcados antes de guardar." : (json.error ?? "No se pudo guardar la política."),
+          error: json.fields ? t("Check the highlighted fields before saving.") : (json.error ?? t("Couldn't save the policy.")),
         };
       }
       setGuardados(valores);
       setAcepta(false);
-      return { ok: true, success: "Política de WhatsApp Web guardada." };
+      return { ok: true, success: t("WhatsApp Web policy saved.") };
     });
   }
 
@@ -74,9 +75,9 @@ export function WawebCard({ politica, catalogo }: { politica: WawebPolitica; cat
       <CardContent className="pt-5">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <div>
-            <h3 className="text-sm font-semibold text-headline">WhatsApp Web (solo equipo SolversHub)</h3>
+            <h3 className="text-sm font-semibold text-headline">{t("WhatsApp Web (SolversHub team only)")}</h3>
             <p className="text-xs text-text-soft">
-              Política anti-baneo del canal no oficial de este negocio. El dueño del negocio no la ve.
+              {t("Anti-ban policy for this business's unofficial channel. The business owner doesn't see it.")}
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -95,8 +96,8 @@ export function WawebCard({ politica, catalogo }: { politica: WawebPolitica; cat
           {exigeRiesgo && (
             <label className="flex flex-col gap-1 rounded-md border border-status-warning-fg p-3 text-sm text-headline">
               <span className="flex items-center gap-3">
-                <Switch checked={acepta} onCheckedChange={setAcepta} aria-label="Acepto el aviso de riesgo" />
-                Entiendo el riesgo: la cuenta puede suspenderse.
+                <Switch checked={acepta} onCheckedChange={setAcepta} aria-label={t("I accept the risk notice")} />
+                {t("I understand the risk: the account may be suspended.")}
               </span>
               <span className="pl-11 text-xs text-text-soft">
                 {errores.acepta_riesgo ?? indice.get("waweb_mode")?.explicacion}
@@ -105,7 +106,7 @@ export function WawebCard({ politica, catalogo }: { politica: WawebPolitica; cat
           )}
           <div>
             <Button type="submit" variant="accent" disabled={pending}>
-              {pending ? "Guardando…" : "Guardar política"}
+              {pending ? t("Saving…") : t("Save policy")}
             </Button>
           </div>
         </form>

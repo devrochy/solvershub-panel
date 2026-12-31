@@ -16,11 +16,14 @@ import { PageHeader } from "@/components/ui/page-header";
 import type { Aliado, ModulosComercio } from "@/lib/aliados";
 import { apiFetch } from "@/lib/api/server";
 import { estadoDePromo, promoEnPalabras, type NombresDeVentas } from "@/lib/ventas";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Promociones" };
+export function generateMetadata() {
+  return { title: t("Promotions") };
+}
 
 const hrefPromocion = (id?: string) => (id ? `/commerce/promotions?promocion=${encodeURIComponent(id)}` : "/commerce/promotions");
-const nombreDe = (p: Promotion) => String(p.rules.label ?? "").trim() || "Promoción sin nombre";
+const nombreDe = (p: Promotion) => String(p.rules.label ?? "").trim() || t("Unnamed promotion");
 
 /**
  * Promociones (VEN-11/12): cada una como frase («19 % en Ropa · del 20 al 21 de nov.»), con un solo
@@ -40,13 +43,13 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
 
   const header = (
     <PageHeader
-      title="Promociones"
-      description="Descuentos que el asistente ofrece. Si varias aplican a un carrito, usa la de mayor beneficio."
+      title={t("Promotions")}
+      description={t("Discounts the assistant offers. If several apply to a cart, it uses the one with the biggest benefit.")}
       helpSection="ventas"
       actions={
         <Button asChild variant="accent">
           <Link href={hrefPromocion("nueva")} scroll={false}>
-            <Plus className="h-4 w-4" aria-hidden /> Nueva promoción
+            <Plus className="h-4 w-4" aria-hidden /> {t("New promotion")}
           </Link>
         </Button>
       }
@@ -56,7 +59,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar las promociones" detalle={res.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the promotions")} detalle={res.error} />
       </div>
     );
   }
@@ -73,7 +76,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
   const columns: Column<Promotion>[] = [
     {
       key: "promocion",
-      header: "Promoción",
+      header: t("Promotion"),
       cell: (p) => (
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-medium text-headline">{nombreDe(p)}</span>
@@ -83,7 +86,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (p) => {
         const e = estadoDePromo(p);
         return <Badge variant={e.tono}>{e.label}</Badge>;
@@ -91,7 +94,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
     },
     {
       key: "encendida",
-      header: <span className="sr-only">Encendida</span>,
+      header: <span className="sr-only">{t("On")}</span>,
       align: "right",
       className: "relative z-10 w-16",
       cell: (p) => <InterruptorDePromocion key={`${p.id}-${p.active}`} id={p.id} nombre={nombreDe(p)} activa={p.active} />,
@@ -102,17 +105,17 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
     <div className="flex flex-col gap-6">
       {header}
       <TablaResponsiva
-        etiqueta="Promociones"
-        caption="Promociones"
+        etiqueta={t("Promotions")}
+        caption={t("Promotions")}
         columns={columns}
         rows={promos}
         getRowKey={(p) => p.id}
         getRowHref={(p) => hrefPromocion(p.id)}
-        getRowLabel={(p) => `Editar ${nombreDe(p)}`}
+        getRowLabel={(p) => t("Edit {nombreDe}", { nombreDe: nombreDe(p) })}
         scrollAlAbrir={false}
         density="comfortable"
-        emptyTitle="Aún no hay promociones"
-        emptyDescription="Crea una para que el asistente ofrezca descuentos: por fechas, por cantidad o de bienvenida."
+        emptyTitle={t("No promotions yet")}
+        emptyDescription={t("Create one so the assistant offers discounts: by dates, by quantity or as a welcome.")}
         filaCelular={(p) => ({
           titulo: nombreDe(p),
           detalle: `${estadoDePromo(p).label} · ${promoEnPalabras(p, nombres)}`,
@@ -121,7 +124,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
         })}
       />
       {promos.length > 1 && (
-        <p className="text-xs text-text-soft">Las promociones no se suman: el cliente recibe la de mayor beneficio para su carrito.</p>
+        <p className="text-xs text-text-soft">{t("Promotions don't stack: the customer gets the one with the biggest benefit for their cart.")}</p>
       )}
 
       {abierta && (

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { mensajeAcceso, type MensajeAcceso } from "@/lib/acceso-dueno";
 import type { TenantCreated } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 /** Alta de negocio (tenant) desde plataforma. */
 export function NewTenantDialog() {
@@ -48,7 +49,7 @@ export function NewTenantDialog() {
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string } & Partial<TenantCreated>;
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo crear el negocio." });
+      setStatus({ error: json.error ?? t("Couldn't create the business.") });
       return;
     }
     setStatus({});
@@ -64,14 +65,14 @@ export function NewTenantDialog() {
   return (
     <Dialog open={open} onOpenChange={cerrar}>
       <DialogTrigger asChild>
-        <Button variant="accent">Nuevo negocio</Button>
+        <Button variant="accent">{t("New business")}</Button>
       </DialogTrigger>
       <DialogContent
-        title="Nuevo negocio"
+        title={t("New business")}
         description={
           acceso
-            ? "Resultado del alta."
-            : "Da de alta un negocio con su asistente. Al dueño le llega un correo para definir su contraseña."
+            ? t("Sign-up result.")
+            : t("Sign up a business with its assistant. The owner gets an email to set their password.")
         }
         className="max-w-xl"
       >
@@ -85,45 +86,45 @@ export function NewTenantDialog() {
             </p>
             <div className="flex justify-end">
               <Button type="button" variant="accent" onClick={() => cerrar(false)}>
-                Listo
+                {t("Done")}
               </Button>
             </div>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nombre" htmlFor="t-name" required>
+              <Field label={t("Name")} htmlFor="t-name" required>
                 <Input id="t-name" name="name" required />
               </Field>
-              <Field label="Slug" htmlFor="t-slug" help="Vacío = se deriva del nombre.">
+              <Field label="Slug" htmlFor="t-slug" help={t("Empty = derived from the name.")}>
                 <Input id="t-slug" name="slug" autoComplete="off" />
               </Field>
             </div>
-            <Field label="Descripción del negocio" htmlFor="t-business">
+            <Field label={t("Business description")} htmlFor="t-business">
               <Input id="t-business" name="business" />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Tono" htmlFor="t-tone">
+              <Field label={t("Tone")} htmlFor="t-tone">
                 <Select id="t-tone" name="tone" defaultValue="cercano">
-                  <option value="cercano">Cercano</option>
+                  <option value="cercano">{t("Friendly")}</option>
                   <option value="formal">Formal</option>
                   <option value="neutral">Neutral</option>
                   <option value="informal">Informal</option>
                 </Select>
               </Field>
               <Field
-                label="Email del dueño"
+                label={t("Owner's email")}
                 htmlFor="t-email"
-                help="Le llega un enlace para definir su contraseña. Vacío = sin dueño."
+                help={t("They'll get a link to set their password. Empty = no owner.")}
               >
                 <Input id="t-email" name="admin_email" type="email" autoComplete="off" />
               </Field>
             </div>
 
             <Field
-              label="Código de referido (opcional)"
+              label={t("Referral code (optional)")}
               htmlFor="t-referido"
-              help="Si el negocio llegó recomendado por otro, escribe el código. Un código que no exista no frena el alta."
+              help={t("If the business was referred by another one, enter the code. A code that doesn't exist won't block the sign-up.")}
             >
               <Input id="t-referido" name="codigo_referido" autoComplete="off" maxLength={64} className="font-mono uppercase" />
             </Field>
@@ -132,10 +133,10 @@ export function NewTenantDialog() {
 
             <div className="mt-2 flex justify-end gap-2">
               <DialogClose asChild>
-                <Button type="button" variant="ghost">Cancelar</Button>
+                <Button type="button" variant="ghost">{t("Cancel")}</Button>
               </DialogClose>
               <Button type="submit" variant="accent" disabled={status.loading}>
-                {status.loading ? "Creando…" : "Crear negocio"}
+                {status.loading ? t("Creating…") : t("Create business")}
               </Button>
             </div>
           </form>

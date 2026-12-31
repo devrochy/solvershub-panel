@@ -7,8 +7,11 @@ import { cargarEditorDeAgente } from "@/lib/editor-de-agente-datos";
 import { pasoDelEditorEnLaBienvenida } from "@/lib/onboarding";
 
 import { BienvenidaDelAgente } from "../../_components/bienvenida-del-agente";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Primeros pasos" };
+export function generateMetadata() {
+  return { title: t("Getting started") };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -32,7 +35,7 @@ export default async function BienvenidaDelAgentePage({ params }: { params: Prom
   if (carga.estado === "error") {
     return (
       <main id="contenido" className="mx-auto w-full max-w-xl px-4 py-12">
-        <ErrorDeCarga titulo="No pudimos abrir tu agente" detalle={carga.detalle} />
+        <ErrorDeCarga titulo={t("We couldn't open your agent")} detalle={carga.detalle} />
       </main>
     );
   }

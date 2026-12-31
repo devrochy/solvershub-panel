@@ -1,5 +1,6 @@
 import { CargandoLista } from "@/components/domain/cargando-lista";
+import { t } from "@/lib/i18n";
 
 export default function Cargando() {
-  return <CargandoLista que="la revisión de la app de Meta" />;
+  return <CargandoLista que={t("the Meta app review")} />;
 }

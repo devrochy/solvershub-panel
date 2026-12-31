@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { responder } from "@/app/api/agent-editor/respuesta";
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF del wizard de WhatsApp: estado, alta con Facebook (Embedded Signup), BYOK y carga manual.
@@ -44,7 +45,7 @@ const RUTAS: Record<string, { path: string; campos: string[]; status: number }> 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const destino = RUTAS[String(body?.action ?? "")];
-  if (!destino) return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+  if (!destino) return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
 
   const payload: Record<string, unknown> = {};
   for (const campo of destino.campos) {

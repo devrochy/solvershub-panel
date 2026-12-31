@@ -18,6 +18,7 @@ import {
   type PlantillaTwilio,
 } from "@/lib/conexion-twilio";
 import { categoriaPlantillaMetaLabel, idiomaLabel } from "@/lib/labels";
+import { t } from "@/lib/i18n";
 
 /**
  * Plantillas de un número de WhatsApp vía Twilio (HU-CONN-14, ADR-0186 §8): nombre, estado de la aprobación de
@@ -34,9 +35,9 @@ export async function PlantillasTwilioSeccion({ connectionId, activa }: { connec
   ]);
   if (!conexion.ok || !plantillas.ok) {
     return (
-      <SeccionFicha titulo="Plantillas">
+      <SeccionFicha titulo={t("Templates")}>
         <ErrorDeCarga
-          titulo="No se pudieron cargar las plantillas"
+          titulo={t("Couldn't load the templates")}
           detalle={!conexion.ok ? conexion.error : !plantillas.ok ? plantillas.error : undefined}
         />
       </SeccionFicha>
@@ -60,7 +61,7 @@ export async function PlantillasTwilioSeccion({ connectionId, activa }: { connec
   const columns: Column<PlantillaTwilio>[] = [
     {
       key: "nombre",
-      header: "Plantilla",
+      header: t("Template"),
       cell: (p) => (
         <span className="flex min-w-0 flex-col">
           <span className="font-medium text-headline">{p.nombre}</span>
@@ -68,12 +69,12 @@ export async function PlantillasTwilioSeccion({ connectionId, activa }: { connec
         </span>
       ),
     },
-    { key: "estado", header: "Estado", cell: estado },
-    { key: "categoria", header: "Categoría", cell: (p) => <span className="text-body">{categoriaPlantillaMetaLabel(p.categoria)}</span> },
-    { key: "idioma", header: "Idioma", cell: (p) => <span className="text-body">{idiomaLabel(p.idioma)}</span> },
+    { key: "estado", header: t("Status"), cell: estado },
+    { key: "categoria", header: t("Category"), cell: (p) => <span className="text-body">{categoriaPlantillaMetaLabel(p.categoria)}</span> },
+    { key: "idioma", header: t("Language"), cell: (p) => <span className="text-body">{idiomaLabel(p.idioma)}</span> },
     {
       key: "acciones",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       className: "w-10",
       cell: menu,
@@ -82,8 +83,8 @@ export async function PlantillasTwilioSeccion({ connectionId, activa }: { connec
 
   return (
     <SeccionFicha
-      titulo="Plantillas"
-      descripcion="Los mensajes que WhatsApp aprueba para escribirle a un cliente fuera de las 24 horas de la conversación."
+      titulo={t("Templates")}
+      descripcion={t("The messages WhatsApp approves for writing to a customer outside the conversation's 24 hours.")}
       acciones={
         escribe ? (
           <>
@@ -95,24 +96,23 @@ export async function PlantillasTwilioSeccion({ connectionId, activa }: { connec
     >
       {sandbox && (
         <div role="status" className="rounded-md border border-status-info-border bg-status-info-bg px-4 py-3 text-sm text-headline">
-          El Sandbox de Twilio solo usa sus 3 plantillas preaprobadas: no se crean, envían a aprobación ni borran
-          plantillas propias. Usa Sincronizar para traerlas.
+          {t("The Twilio Sandbox only uses its 3 preapproved templates: you can't create, submit for approval or delete your own templates. Use Sync to pull them.")}
         </div>
       )}
       {!activa && (
-        <p className="text-sm text-body">La conexión está pausada: reanúdala para crear o cambiar plantillas.</p>
+        <p className="text-sm text-body">{t("The connection is paused: resume it to create or change templates.")}</p>
       )}
 
       <TablaResponsiva
-        etiqueta="Plantillas de WhatsApp vía Twilio"
+        etiqueta={t("WhatsApp via Twilio templates")}
         columns={columns}
         rows={plantillas.data}
         getRowKey={(p) => p.id}
-        emptyTitle="Todavía no hay plantillas"
+        emptyTitle={t("No templates yet")}
         emptyDescription={
           sandbox
-            ? "Sincroniza para traer las plantillas preaprobadas del Sandbox."
-            : "Crea la primera o sincroniza si ya las tienes en la consola de Twilio."
+            ? t("Sync to pull the Sandbox's preapproved templates.")
+            : t("Create the first one or sync if you already have them in the Twilio console.")
         }
         filaCelular={(p) => ({
           titulo: p.nombre,

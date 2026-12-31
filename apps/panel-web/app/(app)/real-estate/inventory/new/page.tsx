@@ -3,22 +3,25 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FormularioInmueble } from "@/app/(app)/real-estate/inventory/_components/formulario-inmueble";
 import { apiFetch } from "@/lib/api/server";
 import { BASE, type OpcionesInventario } from "@/lib/inmobiliario";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Nuevo inmueble" };
+export function generateMetadata() {
+  return { title: t("New property") };
+}
 
 export default async function NuevoInmueblePage() {
   const opciones = await apiFetch<OpcionesInventario>(`${BASE}/opciones`);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Nuevo inmueble"
-        description="Nace en borrador. Después pones el pin, subes las fotos y lo publicas."
-        breadcrumbs={[{ label: "Inmobiliaria" }, { label: "Inventario", href: "/real-estate/inventory" }, { label: "Nuevo" }]}
+        title={t("New property")}
+        description={t("It starts as a draft. Then you place the pin, upload the photos and publish it.")}
+        breadcrumbs={[{ label: t("Real estate") }, { label: t("Inventory"), href: "/real-estate/inventory" }, { label: t("New") }]}
       />
       {opciones.ok ? (
         <FormularioInmueble opciones={opciones.data} />
       ) : (
-        <ErrorDeCarga titulo="No pudimos cargar las opciones" detalle={opciones.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the options")} detalle={opciones.error} />
       )}
     </div>
   );

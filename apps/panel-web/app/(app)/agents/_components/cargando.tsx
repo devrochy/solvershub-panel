@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Cabecera de una pantalla de Agentes mientras carga: título, una línea y una acción. */
 function Cabecera({ conPestanas = false }: { conPestanas?: boolean }) {
@@ -44,7 +45,7 @@ function Filas({ cuantas = 5 }: { cuantas?: number }) {
 /** La lista de agentes mientras carga (AGT-15): la forma de las tarjetas. */
 export function CargandoLista() {
   return (
-    <div role="status" aria-busy="true" aria-label="Cargando tus agentes" className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading your agents")} className="flex flex-col gap-6">
       <Cabecera />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
@@ -63,7 +64,7 @@ export function CargandoLista() {
 /** La ficha de un agente mientras carga: cabecera, pestañas y filas. */
 export function CargandoFicha() {
   return (
-    <div role="status" aria-busy="true" aria-label="Cargando el agente" className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading the agent")} className="flex flex-col gap-6">
       <Cabecera conPestanas />
       <Filas />
     </div>
@@ -73,7 +74,7 @@ export function CargandoFicha() {
 /** Calidad, Colaboración o el editor mientras cargan: cabecera y filas. */
 export function CargandoVista({ que }: { que: string }) {
   return (
-    <div role="status" aria-busy="true" aria-label={`Cargando ${que}`} className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading {que}", { que })} className="flex flex-col gap-6">
       <Cabecera />
       <Filas cuantas={4} />
     </div>

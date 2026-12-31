@@ -13,13 +13,14 @@ import {
   type AccionSuscripcion,
 } from "@/lib/suscripciones-admin";
 import { useAction } from "@/lib/use-action";
+import { localized, t } from "@/lib/i18n";
 
 const ICONO = { pausar: Pause, reanudar: Play, cancelar: XCircle } as const;
-const EXITO: Record<AccionSuscripcion, string> = {
-  pausar: "Suscripción pausada.",
-  reanudar: "Suscripción reanudada.",
-  cancelar: "Suscripción cancelada.",
-};
+const EXITO: Record<AccionSuscripcion, string> = localized(() => ({
+  pausar: t("Subscription paused."),
+  reanudar: t("Subscription resumed."),
+  cancelar: t("Subscription canceled."),
+}));
 
 /**
  * Pausar, reanudar y cancelar (HU-SUB-08, SUS-07). Solo se ofrecen las acciones que el servidor declara
@@ -50,14 +51,14 @@ export function AccionesSuscripcion({
       });
       if (res.ok) return { ok: true, success: EXITO[accion] };
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      return { ok: false, status: res.status, error: json.error ?? "No se pudo completar la acción." };
+      return { ok: false, status: res.status, error: json.error ?? t("Couldn't complete the action.") };
     });
   }
 
   // SUS-07: pausar y reanudar a la vista; cancelar, que no tiene vuelta atrás, en «Más acciones».
   const visibles = acciones.filter((a) => a !== "cancelar");
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acciones de la suscripción">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("Subscription actions")}>
       {visibles.map((accion) => {
         const Icono = ICONO[accion];
         return (
@@ -68,9 +69,9 @@ export function AccionesSuscripcion({
         );
       })}
       {acciones.includes("cancelar") && (
-        <MenuDeFila etiqueta="Más acciones de la suscripción">
+        <MenuDeFila etiqueta={t("More subscription actions")}>
           <DropdownMenuItem tone="danger" icon={<XCircle aria-hidden />} onSelect={() => void ejecutar("cancelar")} disabled={pending}>
-            Cancelar suscripción
+            {t("Cancel subscription")}
           </DropdownMenuItem>
         </MenuDeFila>
       )}

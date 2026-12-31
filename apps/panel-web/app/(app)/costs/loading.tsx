@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras cargan los costos técnicos (CYP-12): la cabecera, las cifras y la forma de las tablas. */
 export default function CargandoCostos() {
   return (
-    <div role="status" aria-busy="true" aria-label="Cargando los costos" className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading the costs")} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-3 w-96 max-w-full" />

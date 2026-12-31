@@ -9,6 +9,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Tabs } from "@/components/ui/tabs";
 import type { CollaboratorItem } from "@/lib/api/types";
 import { esDueno, puedeActuarSobre, rolDeCuenta } from "@/lib/colaboradores";
+import { t } from "@/lib/i18n";
 
 export type PestanaDeFicha = "acceso" | "permisos";
 
@@ -45,7 +46,7 @@ export function FichaDePersona({
   const conPermisos = tienePermisosEditables(persona, esMaster, secciones);
   const [pestana, setPestana] = useState<PestanaDeFicha>(conPermisos ? pestanaInicial : "acceso");
   const nombre = persona.nombre || persona.email;
-  const estado = persona.deleted ? "Eliminada" : persona.active ? "Activa" : "Desactivada";
+  const estado = persona.deleted ? t("Deleted") : persona.active ? t("Active") : t("Disabled");
 
   return (
     <Sheet open onOpenChange={(abierta) => !abierta && onClose()}>
@@ -57,8 +58,8 @@ export function FichaDePersona({
           conPermisos ? (
             <Tabs
               items={[
-                { id: "acceso", label: "Acceso" },
-                { id: "permisos", label: "Permisos" },
+                { id: "acceso", label: t("Access") },
+                { id: "permisos", label: t("Permissions") },
               ]}
               value={pestana}
               onValueChange={(id) => setPestana(id as PestanaDeFicha)}
@@ -67,7 +68,7 @@ export function FichaDePersona({
         }
         className="sm:max-w-xl"
       >
-        <div role={conPermisos ? "tabpanel" : undefined} aria-label={conPermisos ? (pestana === "acceso" ? "Acceso" : "Permisos") : undefined}>
+        <div role={conPermisos ? "tabpanel" : undefined} aria-label={conPermisos ? (pestana === "acceso" ? t("Access") : t("Permissions")) : undefined}>
           {pestana === "permisos" && conPermisos ? (
             <GrillaDePermisos collaborator={persona} secciones={secciones} esMaster={esMaster} />
           ) : (

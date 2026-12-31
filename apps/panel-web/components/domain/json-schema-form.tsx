@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast-store";
 import { mensajeDeRango, mensajeEntero, mensajeNumero, mensajeObligatorio } from "@/lib/validacion-nativa";
+import { t } from "@/lib/i18n";
 
 /**
  * Renderer de formularios desde JSON Schema v2 (HU-FWK-08).
@@ -118,7 +119,7 @@ export function JsonSchemaForm({
   schema,
   initialValues,
   configuredSecrets,
-  submitLabel = "Guardar",
+  submitLabel = t("Save"),
   onSaved,
 }: {
   resourcePath: string;
@@ -184,13 +185,13 @@ export function JsonSchemaForm({
       if (type === "object" && typeof enviados[name] === "string") {
         const parsed = parseJsonField(enviados[name] as string);
         if (parsed.ok) enviados[name] = parsed.data;
-        else locales[name] = "El JSON no es válido.";
+        else locales[name] = t("The JSON isn't valid.");
       }
     }
     if (Object.keys(locales).length > 0) {
       setFieldErrors(locales);
       setLoading(false);
-      toast.error("Revisa los campos marcados antes de guardar.");
+      toast.error(t("Check the highlighted fields before saving."));
       const primero = Object.keys(locales)[0];
       document.getElementById(`field-${primero}`)?.focus();
       return;
@@ -211,11 +212,11 @@ export function JsonSchemaForm({
         setFieldErrors(json.error.fields);
       }
       const msg = typeof json.error === "string" ? json.error : json.error?.message;
-      setError(msg ?? "No se pudo guardar la configuración.");
+      setError(msg ?? t("Couldn't save the settings."));
       setCodigo(json.code);
       return;
     }
-    setSuccess("Configuración guardada.");
+    setSuccess(t("Settings saved."));
     router.refresh();
     onSaved?.();
   }
@@ -249,7 +250,7 @@ export function JsonSchemaForm({
         >
           {/* Sin valor, el select muestra esta opción (no la primera): lo que se ve es lo que se valida. */}
           {(!required.has(name) || !values[name]) && (
-            <option value="">{required.has(name) ? "Elige una opción" : "—"}</option>
+            <option value="">{required.has(name) ? t("Choose an option") : "—"}</option>
           )}
           {(source.enum ?? []).map((opt) => (
             <option key={String(opt)} value={String(opt)}>
@@ -263,11 +264,11 @@ export function JsonSchemaForm({
     if (isSecret(prop)) {
       return (
         <InputPassword
-          etiqueta="secreto"
+          etiqueta={t("secret")}
           id={id}
           name={name}
           autoComplete="new-password"
-          placeholder={configuredSecrets.includes(name) ? "•••••••• (guardado)" : ""}
+          placeholder={configuredSecrets.includes(name) ? `•••••••• (${t("saved)")}` : ""}
           value={String(values[name] ?? "")}
           onChange={(e) => update(name, e.target.value)}
         />
@@ -281,7 +282,7 @@ export function JsonSchemaForm({
           id={id}
           name={name}
           rows={4}
-          placeholder="Una por línea"
+          placeholder={t("One per line")}
           value={valueToText(name, prop, "array")}
           onChange={(e) =>
             update(
@@ -397,7 +398,7 @@ export function JsonSchemaForm({
 
       <div>
         <Button type="submit" variant="accent" disabled={loading}>
-          {loading ? "Guardando…" : submitLabel}
+          {loading ? t("Saving…") : submitLabel}
         </Button>
       </div>
     </form>

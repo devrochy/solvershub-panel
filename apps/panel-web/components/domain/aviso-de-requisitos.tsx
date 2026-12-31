@@ -3,6 +3,7 @@ import { AlertCircle } from "lucide-react";
 
 import type { Requirement } from "@/lib/api/types";
 import { copiaDelRequisito, lugarDeLaRuta } from "@/lib/requisitos-de-agente";
+import { t } from "@/lib/i18n";
 
 /**
  * «Te falta configurar»: lo que el negocio debe completar para que el agente funcione (HU-AOS-50).
@@ -10,7 +11,7 @@ import { copiaDelRequisito, lugarDeLaRuta } from "@/lib/requisitos-de-agente";
  */
 export function AvisoDeRequisitos({
   requisitos,
-  titulo = "Te falta configurar para que funcione",
+  titulo = t("You still need to set this up for it to work"),
   bajada,
   sinEnlaces = false,
   className,
@@ -45,7 +46,7 @@ export function AvisoDeRequisitos({
               <span className="text-headline">{copia.titulo}</span>
               <span className="text-body">{copia.descripcion}</span>
               {sinEnlaces ? (
-                <span className="text-text-soft">Lo haces después en {lugarDeLaRuta(copia.href)}.</span>
+                <span className="text-text-soft">{t("You do it later in {lugarDeLaRuta}.", { lugarDeLaRuta: lugarDeLaRuta(copia.href) })}</span>
               ) : (
                 <Link className="w-fit text-link underline" href={copia.href}>
                   {copia.accion}

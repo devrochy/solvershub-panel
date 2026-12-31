@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { mensajeDeRuta, mensajeDeUbicar, type PlanDeRuta, type ResultadoDeUbicar } from "@/lib/cobranza/ubicacion";
+import { t } from "@/lib/i18n";
 
 /** Optimiza el trayecto del día (vecino más cercano) y guarda el plan. */
 export function RouteOptimizeButton({ portfolioId }: { portfolioId: string }) {
@@ -19,7 +20,7 @@ export function RouteOptimizeButton({ portfolioId }: { portfolioId: string }) {
     });
     const json = (await res.json().catch(() => ({}))) as PlanDeRuta & { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo optimizar el trayecto." });
+      setStatus({ error: json.error ?? t("Couldn't optimize the route.") });
       return;
     }
     const { exito, aviso } = mensajeDeRuta(json);
@@ -34,7 +35,7 @@ export function RouteOptimizeButton({ portfolioId }: { portfolioId: string }) {
     });
     const json = (await res.json().catch(() => ({}))) as ResultadoDeUbicar & { error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo ubicar a los clientes." });
+      setStatus({ error: json.error ?? t("Couldn't locate the customers.") });
       return;
     }
     setStatus({ success: mensajeDeUbicar(json) });
@@ -44,10 +45,10 @@ export function RouteOptimizeButton({ portfolioId }: { portfolioId: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button disabled={status.loading} onClick={ubicarPendientes} variant="outline">
-        Ubicar clientes pendientes
+        {t("Locate pending customers")}
       </Button>
       <Button disabled={status.loading} onClick={optimizar} variant="outline">
-        {status.loading ? "Trabajando…" : "Optimizar ruta"}
+        {status.loading ? t("Working…") : t("Optimize route")}
       </Button>
       <FormFeedback error={status.error} success={status.success} />
       {status.aviso && <p className="text-sm text-muted-foreground">{status.aviso}</p>}

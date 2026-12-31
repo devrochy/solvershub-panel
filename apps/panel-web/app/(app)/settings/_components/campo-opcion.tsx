@@ -17,17 +17,18 @@ import { valorEnPalabras } from "@/lib/configuracion-resumen";
 import { CALIDEZ_ETIQUETAS } from "@/lib/onboarding";
 import { type Pendiente } from "@/lib/frases-pendientes";
 import type { Franja } from "@/lib/horario-atencion";
+import { localizedList, t } from "@/lib/i18n";
 
 /** Monedas más usadas por los negocios; una guardada que no esté se agrega a la lista (CFG-10). */
-const MONEDAS = [
-  { valor: "COP", etiqueta: "Peso colombiano (COP)" },
-  { valor: "USD", etiqueta: "Dólar estadounidense (USD)" },
-  { valor: "MXN", etiqueta: "Peso mexicano (MXN)" },
-  { valor: "PEN", etiqueta: "Sol peruano (PEN)" },
-  { valor: "CLP", etiqueta: "Peso chileno (CLP)" },
-  { valor: "ARS", etiqueta: "Peso argentino (ARS)" },
+const MONEDAS = localizedList(() => [
+  { valor: "COP", etiqueta: t("Colombian peso (COP)") },
+  { valor: "USD", etiqueta: t("US dollar (USD)") },
+  { valor: "MXN", etiqueta: t("Mexican peso (MXN)") },
+  { valor: "PEN", etiqueta: t("Peruvian sol (PEN)") },
+  { valor: "CLP", etiqueta: t("Chilean peso (CLP)") },
+  { valor: "ARS", etiqueta: t("Argentine peso (ARS)") },
   { valor: "EUR", etiqueta: "Euro (EUR)" },
-];
+]);
 
 type Valores = Record<string, unknown>;
 
@@ -63,7 +64,7 @@ export function CampoOpcion({
   const ayuda = dep.activa ? (ayudaExtra ?? ayudaDeOpcion(opcion)) : dep.motivo;
   const enlace = !dep.activa && dep.de ? (
     <a href={`#${dep.de}`} className="underline underline-offset-2">
-      Ir a «{etiquetaDe?.(dep.de) ?? dep.de}»
+      {t("Go to “{etiquetaDe}”", { etiquetaDe: etiquetaDe?.(dep.de) ?? dep.de })}
     </a>
   ) : null;
 
@@ -243,8 +244,8 @@ export function CampoOpcion({
             id={clave}
             frases={Array.isArray(valor) ? (valor as string[]) : []}
             onChange={(frases) => onChange(clave, frases)}
-            placeholder="Escribe y pulsa Enter"
-            agregarLabel="Agregar"
+            placeholder={t("Type and press Enter")}
+            agregarLabel={t("Add")}
             minLargo={2}
             max={100}
             onPendiente={onPendiente}

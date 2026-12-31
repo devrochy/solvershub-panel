@@ -17,6 +17,7 @@ import type { CatalogoConfig, WebChatSettings } from "@/lib/api/types";
 import { ayudaDelCatalogo, indexarCatalogo } from "@/lib/catalogo-config";
 import { useAvisarCambios } from "@/lib/cambios-sin-guardar";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /** Chat web embebible: habilita el widget, dominios permitidos y Turnstile. */
 export function WebChatForm({
@@ -86,7 +87,7 @@ export function WebChatForm({
       });
       const json = (await res.json().catch(() => ({}))) as Partial<WebChatSettings> & { error?: string; code?: string };
       // Prender el chat web es un alta de conexión: con el tope del plan lleno, el toast ofrece mejorarlo (HU-BILL-19).
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar el chat web.", code: json.code };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? t("Couldn't save the web chat."), code: json.code };
       const siteKeyGuardada = json.turnstile_site_key ?? (quitarTurnstile ? "" : turnstileSiteKey.trim());
       setGuardado({ enabled, originsText, turnstileSiteKey: siteKeyGuardada });
       setTurnstileSiteKey(siteKeyGuardada);
@@ -95,7 +96,7 @@ export function WebChatForm({
       setRotateKey(false);
       setTurnstile("");
       setQuitarTurnstile(false);
-      return { ok: true, success: "Chat web guardado." };
+      return { ok: true, success: t("Web chat saved.") };
     });
   }
 
@@ -106,16 +107,16 @@ export function WebChatForm({
           <ControlesEditables puedeEditar={puedeEditar} className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-headline">Mostrar el chat en mi sitio</p>
-              <p className="text-xs text-text-soft">Tus visitantes hablan con el mismo agente que atiende tus otros canales.</p>
+              <p className="text-sm font-medium text-headline">{t("Show the chat on my site")}</p>
+              <p className="text-xs text-text-soft">{t("Your visitors talk to the same agent that serves your other channels.")}</p>
             </div>
-            <Switch checked={enabled} onCheckedChange={setEnabled} aria-label="Mostrar el chat en mi sitio" />
+            <Switch checked={enabled} onCheckedChange={setEnabled} aria-label={t("Show the chat on my site")} />
           </div>
 
           <Field
-            label="Sitios donde aparece"
+            label={t("Sites where it appears")}
             htmlFor="allowed_origins"
-            help={ayudaDelCatalogo(indice, "web_chat_allowed_origins", "Uno por línea, con https:// adelante. El chat solo aparece en estos sitios.")}
+            help={ayudaDelCatalogo(indice, "web_chat_allowed_origins", t("One per line, starting with https://. The chat only appears on these sites."))}
           >
             <Textarea
               id="allowed_origins"
@@ -133,22 +134,22 @@ export function WebChatForm({
             onClick={() => setAvanzado((v) => !v)}
             className="flex items-center justify-between rounded-md border border-dashed border-border px-3 py-2.5 text-left text-sm text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
           >
-            Avanzado: protección contra bots y clave del chat
+            {t("Advanced: bot protection and chat key")}
             <ChevronDown aria-hidden className={`h-4 w-4 text-text-soft transition-transform duration-150 ${avanzado ? "rotate-180" : ""}`} />
           </button>
           {avanzado && (
             <div id="chat-web-avanzado" className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 rounded-md border border-border/60 p-3">
                 <div>
-                  <p className="text-sm font-medium text-headline">Protección contra bots (Turnstile)</p>
+                  <p className="text-sm font-medium text-headline">{t("Bot protection (Turnstile)")}</p>
                   <p className="text-xs text-text-soft">
-                    Crea un widget de Turnstile en Cloudflare para el sitio donde vive el chat y pega sus dos claves. El chat pedirá la verificación antes de enviar.
+                    {t("Create a Turnstile widget in Cloudflare for the site where the chat lives and paste its two keys. The chat will ask for verification before sending.")}
                   </p>
                 </div>
                 <Field
-                  label="Site key (pública)"
+                  label={t("Site key (public)")}
                   htmlFor="turnstile_site_key"
-                  help="Cloudflare → Turnstile → tu widget → Site key. Se puede mostrar; no es secreta."
+                  help={t("Cloudflare → Turnstile → your widget → Site key. It can be shown; it isn't secret.")}
                 >
                   <Input
                     id="turnstile_site_key"
@@ -160,16 +161,16 @@ export function WebChatForm({
                   />
                 </Field>
                 <Field
-                  label="Secret key (privada)"
+                  label={t("Secret key (private)")}
                   htmlFor="turnstile_secret"
                   help={
                     turnstileConfigured
-                      ? "Ya está configurada. Escribe una nueva solo si quieres cambiarla."
-                      : "La secret key del mismo widget. No se vuelve a mostrar después de guardar."
+                      ? t("Already set up. Enter a new one only if you want to change it.")
+                      : t("The secret key of the same widget. It isn't shown again after saving.")
                   }
                 >
                   <InputPassword
-                    etiqueta="clave secreta"
+                    etiqueta={t("secret key")}
                     id="turnstile_secret"
                     value={turnstile}
                     onChange={(e) => setTurnstile(e.target.value)}
@@ -180,20 +181,20 @@ export function WebChatForm({
                 {turnstileConfigured || turnstileSiteKey ? (
                   <Checkbox
                     id="quitar-turnstile"
-                    label="Quitar la protección anti-bots"
+                    label={t("Remove anti-bot protection")}
                     checked={quitarTurnstile}
                     onCheckedChange={setQuitarTurnstile}
                   />
                 ) : null}
                 {quitarTurnstile ? (
                   <p className="text-xs text-text-soft">
-                    Al guardar se borran la site key y la secret key; el chat dejará de pedir verificación.
+                    {t("Saving deletes the site key and the secret key; the chat will stop asking for verification.")}
                   </p>
                 ) : null}
               </div>
               <Checkbox
                 id="rotar-clave-chat-web"
-                label="Cambiar la clave del chat (el fragmento que ya pegaste deja de funcionar)"
+                label={t("Change the chat key (the snippet you already pasted will stop working)")}
                 checked={rotateKey}
                 onCheckedChange={setRotateKey}
               />
@@ -204,8 +205,8 @@ export function WebChatForm({
           {conFragmento && snippet ? (
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-medium text-headline">Fragmento para tu sitio</p>
-                <BotonCopiar texto={snippet} etiqueta="Copiar fragmento" />
+                <p className="text-sm font-medium text-headline">{t("Snippet for your site")}</p>
+                <BotonCopiar texto={snippet} etiqueta={t("Copy snippet")} />
               </div>
               <pre className="overflow-x-auto rounded-md bg-bg-deep px-3 py-3 font-mono text-xs text-body">
                 <code>{snippet}</code>
@@ -216,7 +217,7 @@ export function WebChatForm({
           {puedeEditar ? (
             <div>
               <Button type="submit" variant="accent" loading={pending}>
-                Guardar
+                {t("Save")}
               </Button>
             </div>
           ) : (

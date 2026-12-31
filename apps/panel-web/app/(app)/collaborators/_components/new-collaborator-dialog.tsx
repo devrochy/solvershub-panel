@@ -14,6 +14,7 @@ import { InputPassword } from "@/components/ui/input-password";
 import { esLimiteDePlan } from "@/lib/plan-limite";
 import { useAction } from "@/lib/use-action";
 import { PAIS_POR_DEFECTO, indicativoNumerico } from "@/lib/paises";
+import { t, tr } from "@/lib/i18n";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -76,7 +77,7 @@ export function NewCollaboratorDialog({
     event.preventDefault();
     const correo = email.trim();
     if (!EMAIL_RE.test(correo)) {
-      setEmailError("Escribe un correo válido, por ejemplo ana@correo.com.");
+      setEmailError(t("Enter a valid email, for example ana@correo.com."));
       return;
     }
     setEmailError(null);
@@ -86,14 +87,14 @@ export function NewCollaboratorDialog({
       const json = (await res.json().catch(() => null)) as { existe?: boolean; eliminada?: boolean } | null;
       if (json?.eliminada) {
         setEmailError(
-          "Esa cuenta fue eliminada. Un administrador de la plataforma puede reactivarla desde Equipo, o el dueño que la dio de baja.",
+          t("That account was deleted. A platform administrator can reactivate it from Team, or the owner who removed it."),
         );
         return;
       }
       setExiste(json?.existe ?? false);
       setPaso("perfil");
     } catch {
-      setEmailError("No se pudo verificar el correo. Inténtalo de nuevo.");
+      setEmailError(t("Couldn't verify the email. Try again."));
     } finally {
       setBuscando(false);
     }
@@ -148,11 +149,11 @@ export function NewCollaboratorDialog({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resultado?: string };
       if (!res.ok) {
-        setLimite(esLimiteDePlan(json.code) ? (json.error ?? "Llegaste al tope de colaboradores de tu plan.") : null);
-        return { ok: false, status: res.status, error: json.error ?? "No se pudo guardar." };
+        setLimite(esLimiteDePlan(json.code) ? (json.error ?? t("You've reached your plan's collaborator limit.")) : null);
+        return { ok: false, status: res.status, error: json.error ?? t("Couldn't save.") };
       }
       setLimite(null);
-      return { ok: true, success: existe ? "Invitación enviada." : "Colaborador agregado." };
+      return { ok: true, success: existe ? t("Invitation sent.") : t("Collaborator added.") };
     });
     if (ok) {
       reiniciar();
@@ -169,21 +170,21 @@ export function NewCollaboratorDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reiniciar(); }}>
       <DialogTrigger asChild>
-        <Button variant="accent">Invitar a alguien</Button>
+        <Button variant="accent">{t("Invite someone")}</Button>
       </DialogTrigger>
       <DialogContent
-        title="Invitar a alguien"
+        title={t("Invite someone")}
         description={
           paso === "email"
-            ? "Escribe su correo. Si ya tiene cuenta, le llega una invitación a este negocio; si no, le creas una."
+            ? t("Enter their email. If they already have an account, they'll get an invitation to this business; if not, you create one for them.")
             : existe
-              ? "Ya tiene cuenta: elige qué va a hacer y le llega la invitación a este negocio."
-              : "Todavía no tiene cuenta: completa sus datos y la creas en este negocio."
+              ? t("They already have an account: choose what they'll do and they'll get the invitation to this business.")
+              : t("They don't have an account yet: fill in their details and you'll create it in this business.")
         }
       >
         {paso === "email" && (
           <form onSubmit={verificarEmail} noValidate className="flex flex-col gap-4">
-            <Field label="Correo" htmlFor="new-email" required error={emailError ?? undefined} help="Con este correo entra al panel.">
+            <Field label={t("Email")} htmlFor="new-email" required error={emailError ?? undefined} help={t("They sign in to the panel with this email.")}>
               <Input
                 id="new-email"
                 name="email"
@@ -198,10 +199,10 @@ export function NewCollaboratorDialog({
             </Field>
             <div className="flex justify-end gap-2">
               <DialogClose asChild>
-                <Button type="button" variant="ghost">Cancelar</Button>
+                <Button type="button" variant="ghost">{t("Cancel")}</Button>
               </DialogClose>
               <Button type="submit" variant="accent" loading={buscando}>
-                Continuar
+                {t("Continue")}
               </Button>
             </div>
           </form>
@@ -210,29 +211,29 @@ export function NewCollaboratorDialog({
         {paso === "perfil" && (
           <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
             <p className="flex flex-wrap items-center gap-x-2 text-sm text-body">
-              Para <strong className="font-medium text-headline">{email.trim()}</strong>
+              {tr("For <0>{email}</0>", { email: email.trim() }, [(dentro) => <strong className="font-medium text-headline">{dentro}</strong>])}
               <button
                 type="button"
                 onClick={() => setPaso("email")}
                 className="text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus"
               >
-                Cambiar el correo
+                {t("Change email")}
               </button>
             </p>
             {existe && (
               <p className="flex items-start gap-2 rounded-lg border border-status-warning-border bg-status-warning-bg px-3 py-2.5 text-sm text-status-warning-fg">
                 <MailPlus aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-                Ya existe una cuenta con este correo. Le llega una invitación y entra a tu negocio cuando la acepte.
+                {t("An account with this email already exists. They'll get an invitation and join your business when they accept it.")}
               </p>
             )}
 
             {!existe && (
-              <Field label="Nombre completo" htmlFor="new-nombre" required>
+              <Field label={t("Full name")} htmlFor="new-nombre" required>
                 <Input
                   id="new-nombre"
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  placeholder="Nombre y apellido"
+                  placeholder={t("First and last name")}
                   autoComplete="name"
                 />
               </Field>
@@ -248,22 +249,22 @@ export function NewCollaboratorDialog({
             )}
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-sh-label font-medium text-body">¿Qué va a hacer?</span>
+              <span className="text-sh-label font-medium text-body">{t("What will they do?")}</span>
               <SelectorDeRol packRoles={packRoles} esMaster={esMaster} value={rol} onChange={setRol} />
             </div>
 
             {!existe && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
-                  label="Usuario"
+                  label={t("Username")}
                   htmlFor="new-username"
                   required
-                  help="Único y sin espacios."
+                  help={t("Unique, with no spaces.")}
                   error={
                     estadoUsername === "ocupado"
-                      ? "Ese usuario ya está en uso."
+                      ? t("That username is already taken.")
                       : estadoUsername === "invalido"
-                        ? "Mínimo 3 caracteres: letras, números, puntos, guiones."
+                        ? t("At least 3 characters: letters, numbers, periods, hyphens.")
                         : undefined
                   }
                 >
@@ -282,24 +283,24 @@ export function NewCollaboratorDialog({
                     </span>
                   </div>
                   <span aria-live="polite">
-                    {estadoUsername === "checking" && <span className="text-xs text-text-soft">Revisando si está libre…</span>}
-                    {estadoUsername === "libre" && <span className="text-xs text-status-success-fg">Disponible</span>}
+                    {estadoUsername === "checking" && <span className="text-xs text-text-soft">{t("Checking if it's available…")}</span>}
+                    {estadoUsername === "libre" && <span className="text-xs text-status-success-fg">{t("Available")}</span>}
                   </span>
                 </Field>
 
                 <Field
-                  label="Contraseña"
+                  label={t("Password")}
                   htmlFor="new-password"
                   required
-                  help="Mínimo 8 caracteres. Compártela tú: con ella entra la primera vez."
-                  error={password.length > 0 && !passwordValida ? "Mínimo 8 caracteres." : undefined}
+                  help={t("At least 8 characters. Share it with them yourself: they'll use it to sign in the first time.")}
+                  error={password.length > 0 && !passwordValida ? t("At least 8 characters.") : undefined}
                 >
                   <InputPassword
                     id="new-password"
                     name="password"
                     required
                     autoComplete="new-password"
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder={t("At least 8 characters")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -311,10 +312,10 @@ export function NewCollaboratorDialog({
 
             <div className="mt-2 flex justify-end gap-2">
               <DialogClose asChild>
-                <Button type="button" variant="ghost">Cancelar</Button>
+                <Button type="button" variant="ghost">{t("Cancel")}</Button>
               </DialogClose>
               <Button type="submit" variant="accent" disabled={!puedeEnviar} loading={pending}>
-                {existe ? "Enviar invitación" : "Crear la cuenta"}
+                {existe ? t("Send invitation") : t("Create account")}
               </Button>
             </div>
           </form>

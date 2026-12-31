@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLinkItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { TabLinks } from "@/components/ui/tab-links";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 type Pestana = { href: string; label: string; avanzada: boolean };
 
@@ -25,12 +26,12 @@ export function PestanasFicha({ items }: { items: Pestana[] }) {
   const avanzadas = items.filter((i) => i.avanzada);
   const avanzadaActiva = avanzadas.find((i) => i.href === activa);
 
-  if (avanzadas.length === 0) return <TabLinks label="Secciones de la conexión" items={visibles} current={activa} />;
+  if (avanzadas.length === 0) return <TabLinks label={t("Connection sections")} items={visibles} current={activa} />;
 
   return (
     <div className="flex items-end overflow-x-auto overflow-y-hidden border-b border-border-soft">
       {/* Una sola fila que se desplaza: «Avanzado» va siempre después de la última pestaña. */}
-      <TabLinks label="Secciones de la conexión" items={visibles} current={activa} size="compact" className="shrink-0 overflow-visible border-b-0" />
+      <TabLinks label={t("Connection sections")} items={visibles} current={activa} size="compact" className="shrink-0 overflow-visible border-b-0" />
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(
@@ -39,7 +40,7 @@ export function PestanasFicha({ items }: { items: Pestana[] }) {
           )}
           aria-current={avanzadaActiva ? "page" : undefined}
         >
-          {avanzadaActiva ? `Avanzado: ${avanzadaActiva.label}` : "Avanzado"}
+          {avanzadaActiva ? t("Advanced: {label}", { label: avanzadaActiva.label }) : t("Advanced")}
           <ChevronDown className="h-4 w-4" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

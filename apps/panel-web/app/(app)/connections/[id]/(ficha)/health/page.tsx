@@ -19,24 +19,27 @@ import type { components } from "@/lib/api/schema";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { ANCLA_WEBHOOKS, anclaFacturacion } from "@/lib/meta-salud";
+import { localized, t } from "@/lib/i18n";
 
-export const metadata = { title: "Salud" };
+export function generateMetadata() {
+  return { title: t("Health") };
+}
 
 type HealthConnection = components["schemas"]["HealthConnection"];
 type Opciones = components["schemas"]["TestMessageOptions"];
 
-const ORIGENES: Record<string, string> = {
-  byok: "Tu propia app de Meta",
-  embedded_signup: "Conectada con Facebook",
-  manual: "Datos cargados a mano",
-};
+const ORIGENES: Record<string, string> = localized(() => ({
+  byok: t("Your own Meta app"),
+  embedded_signup: t("Connected with Facebook"),
+  manual: t("Details entered by hand"),
+}));
 
 function vencimientoDelPermiso(fecha: string | null | undefined) {
-  if (!fecha) return <span className="text-text-soft">Sin fecha de vencimiento</span>;
+  if (!fecha) return <span className="text-text-soft">{t("No expiration date")}</span>;
   const dias = Math.ceil((new Date(fecha).getTime() - Date.now()) / 86400000);
-  if (dias <= 0) return <Badge variant="danger">Venció el {formatDate(fecha)}</Badge>;
-  if (dias <= 7) return <Badge variant="warning">Vence en {dias} día{dias === 1 ? "" : "s"}</Badge>;
-  return <span className="text-text-soft">Vence el {formatDate(fecha)}</span>;
+  if (dias <= 0) return <Badge variant="danger">{t("Expired on {date}", { date: formatDate(fecha) })}</Badge>;
+  if (dias <= 7) return <Badge variant="warning">{dias === 1 ? t("Expires in {dias} day", { dias }) : t("Expires in {dias} days", { dias })}</Badge>;
+  return <span className="text-text-soft">{t("Expires on {date}", { date: formatDate(fecha) })}</span>;
 }
 
 /** Una fila de mantenimiento: qué es, cómo está y su acción a la derecha. */
@@ -77,11 +80,11 @@ export default async function SaludPage({
   const cuenta = healthRes.ok ? healthRes.data.connections.find((c) => c.id === metaId) : undefined;
   if (!cuenta) {
     return (
-      <SeccionFicha titulo="Salud">
+      <SeccionFicha titulo={t("Health")}>
         {healthRes.ok ? (
-          <ErrorDeCarga titulo="No encontramos la cuenta de Meta de este número" />
+          <ErrorDeCarga titulo={t("We couldn't find this number's Meta account")} />
         ) : (
-          <ErrorDeCarga titulo="No se pudo revisar la salud" detalle={healthRes.error} />
+          <ErrorDeCarga titulo={t("Couldn't check the health")} detalle={healthRes.error} />
         )}
       </SeccionFicha>
     );
@@ -90,22 +93,21 @@ export default async function SaludPage({
   const checks = cuenta.checks ?? [];
   const pendientes = checks.filter((c) => c.ok === false).length;
   const titulo =
-    checks.length === 0 ? "Salud" : pendientes === 0 ? "Todo funciona" : `${pendientes} ${pendientes === 1 ? "cosa" : "cosas"} por revisar`;
-  const entorno = cuenta.environment === "production" ? "En producción" : "En prueba";
-  const revisado = cuenta.last_health_check_at ? `Revisado el ${formatDateTime(cuenta.last_health_check_at, zona)}` : "Sin revisar";
+    checks.length === 0 ? t("Health") : pendientes === 0 ? t("Everything works") : (pendientes === 1 ? t("{pendientes} thing to check", { pendientes }) : t("{pendientes} things to check", { pendientes }));
+  const entorno = cuenta.environment === "production" ? t("In production") : t("In trial");
+  const revisado = cuenta.last_health_check_at ? t("Checked on {dateTime}", { dateTime: formatDateTime(cuenta.last_health_check_at, zona) }) : t("Not checked");
 
   return (
     <SeccionFicha
       titulo={titulo}
-      descripcion={`${revisado} · ${entorno} · ${ORIGENES[cuenta.origin] ?? "Cuenta de WhatsApp Business"}.`}
+      descripcion={`${revisado} · ${entorno} · ${ORIGENES[cuenta.origin] ?? t("WhatsApp Business account")}.`}
       acciones={<RevisarAhora connectionId={cuenta.id} />}
     >
       {alta === "1" && cuenta.status === "connected" && (
         <div role="status" className="flex items-start gap-2 rounded-lg border border-status-success-border bg-status-success-bg p-4 text-sm">
           <CheckCircle2 className="mt-0.5 h-4 w-4 text-status-success-fg" aria-hidden />
           <p className="text-body">
-            Tu número quedó conectado. Envía un mensaje de prueba para confirmarlo y agrega el método de pago en WhatsApp
-            Manager de Meta.
+            {t("Your number is connected. Send a test message to confirm it and add the payment method in Meta's WhatsApp Manager.")}
           </p>
         </div>
       )}
@@ -118,7 +120,7 @@ export default async function SaludPage({
 
       <Card>
         <CardHeader>
-          <CardTitle as="h3">Revisión</CardTitle>
+          <CardTitle as="h3">{t("Review||revision")}</CardTitle>
         </CardHeader>
         <CardContent>
           <MetaHealthChecks connectionId={cuenta.id} checks={checks} />
@@ -127,40 +129,40 @@ export default async function SaludPage({
 
       <Card>
         <CardHeader>
-          <CardTitle as="h3">Mantenimiento</CardTitle>
+          <CardTitle as="h3">{t("Maintenance")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col">
-            <Fila titulo="Permiso de acceso a Meta" detalle={vencimientoDelPermiso(cuenta.token_expires_at)}>
+            <Fila titulo={t("Meta access permission")} detalle={vencimientoDelPermiso(cuenta.token_expires_at)}>
               <PermisoDeAcceso connectionId={cuenta.id} />
             </Fila>
             <Fila
               id={anclaFacturacion(cuenta.id)}
-              titulo="Método de pago en Meta"
-              detalle={<span className="text-text-soft">Meta no lo informa: márcalo cuando lo agregues en WhatsApp Manager.</span>}
+              titulo={t("Payment method on Meta")}
+              detalle={<span className="text-text-soft">{t("Meta doesn't report it: mark it once you add it in WhatsApp Manager.")}</span>}
             >
               <MetodoDePago connectionId={cuenta.id} billingStatus={cuenta.billing_manual_status ?? ""} />
             </Fila>
             <Fila
               id={ANCLA_WEBHOOKS}
-              titulo="Recepción de mensajes"
-              detalle={<span className="text-text-soft">Si los mensajes dejan de llegar, vuelve a conectarla.</span>}
+              titulo={t("Receiving messages")}
+              detalle={<span className="text-text-soft">{t("If messages stop arriving, connect it again.")}</span>}
             >
               <VolverAConectar connectionId={cuenta.id} />
             </Fila>
             {cuenta.origin === "byok" && (
               <Fila
-                titulo={cuenta.environment === "sandbox" ? "Pasar a producción" : "Requisitos de tu app"}
+                titulo={cuenta.environment === "sandbox" ? t("Move to production") : t("Your app's requirements")}
                 detalle={
                   <span className="text-text-soft">
                     {cuenta.environment === "sandbox"
-                      ? "Tu app de Meta está en prueba: solo atiende a números de prueba."
-                      : "Lo que Meta le pide a tu app para seguir en producción."}
+                      ? t("Your Meta app is in test mode: it only serves test numbers.")
+                      : t("What Meta asks of your app to stay in production.")}
                   </span>
                 }
               >
                 <Button asChild variant="ghost" size="sm">
-                  <Link href={`/connections/${id}/production/go-live`}>{cuenta.environment === "sandbox" ? "Empezar" : "Ver"}</Link>
+                  <Link href={`/connections/${id}/production/go-live`}>{cuenta.environment === "sandbox" ? t("Get started") : t("View")}</Link>
                 </Button>
               </Fila>
             )}
@@ -170,13 +172,13 @@ export default async function SaludPage({
 
       <Card>
         <CardHeader>
-          <CardTitle as="h3">Enviar un mensaje de prueba</CardTitle>
+          <CardTitle as="h3">{t("Send a test message")}</CardTitle>
         </CardHeader>
         <CardContent>
           {pruebaRes.ok ? (
             <MensajePrueba connectionId={cuenta.id} opciones={pruebaRes.data} />
           ) : (
-            <ErrorDeCarga titulo="No se pudo preparar la prueba" detalle={pruebaRes.error} />
+            <ErrorDeCarga titulo={t("Couldn't prepare the test")} detalle={pruebaRes.error} />
           )}
         </CardContent>
       </Card>

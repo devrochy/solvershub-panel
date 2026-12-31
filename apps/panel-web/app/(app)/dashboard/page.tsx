@@ -17,10 +17,13 @@ import type { Dashboard, EscalationPage, Me, PrimerosPasos, ResumenPorAgente } f
 import { formatNumber, formatUsd } from "@/lib/format";
 import { PASOS_PLEGADOS_COOKIE } from "@/lib/primeros-pasos";
 import { DIAS_DEL_RESUMEN, diasValidos, etiquetaDeDias } from "@/lib/resumen/periodos";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Resumen" };
+export function generateMetadata() {
+  return { title: t("Overview") };
+}
 
-const DESCRIPCION = "Estado del negocio, actividad por agente y consumo.";
+const DESCRIPCION = () => t("Business status, activity by agent and usage.");
 
 /** Un colaborador con solo «Resumen» recibe el bloque vacío: ahí se muestran las cifras de siempre. */
 function tieneResumen(r: ResumenPorAgente): boolean {
@@ -53,14 +56,14 @@ export default async function DashboardPage({
     const conInvitacion = meRes.data.invitaciones_pendientes > 0;
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Resumen" description={DESCRIPCION} />
+        <PageHeader title={t("Overview")} description={DESCRIPCION()} />
         <Card>
           <EmptyState
-            title={conInvitacion ? "Acepta tu invitación para entrar a tu negocio" : "Todavía no tienes un negocio"}
+            title={conInvitacion ? t("Accept your invitation to get into your business") : t("You don't have a business yet")}
             description={
               conInvitacion
-                ? "Cuando la aceptes, aquí vas a ver los primeros pasos para dejar tu asistente listo."
-                : "Si te invitaron, revisa tu correo o pídele a quien te dio de alta una invitación nueva."
+                ? t("Once you accept it, you'll see here the first steps to get your assistant ready.")
+                : t("If you were invited, check your email or ask whoever signed you up for a new invitation.")
             }
           />
         </Card>
@@ -71,11 +74,11 @@ export default async function DashboardPage({
   if (!res.ok) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Resumen" description={DESCRIPCION} helpSection="dashboard" densidad="compacta" />
+        <PageHeader title={t("Overview")} description={DESCRIPCION()} helpSection="dashboard" densidad="compacta" />
         <div className="rounded-lg border border-border-soft bg-surface">
           <EstadoDeError
-            titulo="No pudimos cargar el Resumen"
-            descripcion="Revisa tu conexión y vuelve a intentarlo. Si sigue pasando, avísanos."
+            titulo={t("We couldn't load the Overview")}
+            descripcion={t("Check your connection and try again. If it keeps happening, let us know.")}
             detalle={res.error}
             accion={<BotonReintentar />}
           />
@@ -91,7 +94,7 @@ export default async function DashboardPage({
 
   const planHint =
     d.billing?.days_left !== null && d.billing?.days_left !== undefined
-      ? `${d.billing.days_left} días restantes`
+      ? t("{days_left} days left", { days_left: d.billing.days_left })
       : null;
 
   const conResumen = agentesRes.ok && tieneResumen(agentesRes.data);
@@ -111,14 +114,14 @@ export default async function DashboardPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Resumen"
-        description={DESCRIPCION}
+        title={t("Overview")}
+        description={DESCRIPCION()}
         densidad="compacta"
         actions={
           /* El período gobierna todo el Resumen (cifras, evolución y tarjetas): vive en el encabezado. */
           conResumen ? (
             <SegmentedControl
-              label="Período del resumen"
+              label={t("Overview period")}
               className="w-64"
               value={String(dias)}
               options={DIAS_DEL_RESUMEN.map((n) => ({
@@ -149,10 +152,10 @@ export default async function DashboardPage({
             <ResumenAgentes datos={agentesRes.data} despuesDelGeneral={bienvenida} ocultarEscalaciones={esperanRes.ok} timezone={zona} />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <KpiTile label="Conversaciones (7 días)" value={formatNumber(d.kpi.conversations_7d)} href="/conversations" />
-              <KpiTile label="Mensajes (7 días)" value={formatNumber(d.kpi.messages_7d)} href="/conversations" />
+              <KpiTile label={t("Conversations (7 days)")} value={formatNumber(d.kpi.conversations_7d)} href="/conversations" />
+              <KpiTile label={t("Messages (7 days)")} value={formatNumber(d.kpi.messages_7d)} href="/conversations" />
               <KpiTile
-                label="Escalaciones pendientes"
+                label={t("Pending escalations")}
                 value={formatNumber(d.kpi.pending_escalations)}
                 tone={d.kpi.pending_escalations > 0 ? "warning" : "default"}
                 href="/escalations?estado=pendiente"
@@ -160,14 +163,14 @@ export default async function DashboardPage({
               {/* Rediseño B de Consumo y plan: los costos en dólares son del equipo de SolversHub. */}
               {esPlataforma ? (
                 <KpiTile
-                  label="Costo LLM (30 días)"
+                  label={t("LLM cost (30 days)")}
                   value={formatUsd(d.kpi.cost_30d)}
                   tone="accent"
                   hint={planHint}
                   href="/costs"
                 />
               ) : (
-                <KpiTile label="Plan" value={d.billing?.plan_name ?? "Sin plan"} hint={planHint} href="/plan" />
+                <KpiTile label="Plan" value={d.billing?.plan_name ?? t("No plan")} hint={planHint} href="/plan" />
               )}
             </div>
           )}

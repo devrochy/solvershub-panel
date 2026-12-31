@@ -8,15 +8,18 @@ import type { ConversationConnection, ConversationDetail, ConversationPage, Lead
 import { esPropietarioOPlataforma } from "@/lib/clientes";
 import { avisoDeHistorial, funcionesDelPlanActual, incluyeExportar } from "@/lib/plan-limite";
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
-export const metadata = { title: "Conversaciones" };
+export function generateMetadata() {
+  return { title: t("Conversations") };
+}
 
-const CABECERA = {
-  title: "Conversaciones",
-  description: "Atiende a tus clientes en vivo: los mensajes llegan solos.",
+const CABECERA = localized(() => ({
+  title: t("Conversations"),
+  description: t("Serve your customers live: messages arrive on their own."),
   helpSection: "conversations",
   densidad: "compacta",
-} as const;
+} as const));
 
 type Filtros = {
   q?: string;
@@ -56,8 +59,8 @@ export default async function ConversationsPage({ searchParams }: { searchParams
         <div className="flex min-h-0 flex-1 rounded-lg border border-border-soft bg-surface">
           <EstadoDeError
             className="flex-1"
-            titulo="No pudimos cargar las conversaciones"
-            descripcion="Revisa tu conexión y vuelve a intentarlo. Si sigue pasando, avísanos."
+            titulo={t("We couldn't load the conversations")}
+            descripcion={t("Check your connection and try again. If it keeps happening, let us know.")}
             detalle={res.error}
             accion={<BotonReintentar />}
           />
@@ -80,12 +83,12 @@ export default async function ConversationsPage({ searchParams }: { searchParams
         ? { ...fueraDelHistorial, mejorarPlan: true }
         : detalle.status === 404
         ? {
-            titulo: "Esa conversación no existe o es de otro negocio.",
-            descripcion: "Puede que el enlace sea viejo. Elige otra conversación de la lista.",
+            titulo: t("That conversation doesn't exist or belongs to another business."),
+            descripcion: t("The link may be old. Choose another conversation from the list."),
           }
         : {
-            titulo: "No pudimos abrir la conversación",
-            descripcion: "Vuelve a intentarlo o elige otra de la lista.",
+            titulo: t("We couldn't open the conversation"),
+            descripcion: t("Try again or choose another one from the list."),
             detalle: detalle.error,
           }
       : null;
@@ -120,7 +123,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
         />
       )}
       {ficha && !ficha.ok && (
-        <EstadoDeError forma="en-linea" titulo="No pudimos abrir la ficha del cliente" detalle={ficha.error} />
+        <EstadoDeError forma="en-linea" titulo={t("We couldn't open the customer profile")} detalle={ficha.error} />
       )}
     </div>
   );

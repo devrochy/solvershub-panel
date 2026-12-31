@@ -4,8 +4,11 @@ import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { apiFetch } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
 import { fichaDePestana } from "@/lib/conexion-ficha-servidor";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Pasar a producción" };
+export function generateMetadata() {
+  return { title: t("Move to production") };
+}
 
 type PromotionState = components["schemas"]["PromotionState"];
 
@@ -19,13 +22,13 @@ export default async function PasarAProduccionPage({ params }: { params: Promise
 
   return (
     <SeccionFicha
-      titulo="Pasar a producción"
-      descripcion="Del número de prueba a tu número real, con tu propia app de Meta. Cuatro pasos."
+      titulo={t("Move to production")}
+      descripcion={t("From the test number to your real number, with your own Meta app. Four steps.")}
     >
       {res.ok ? (
         <PasarAProduccion estado={res.data} />
       ) : (
-        <ErrorDeCarga titulo="No se pudo cargar la conexión" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the connection")} detalle={res.error} />
       )}
     </SeccionFicha>
   );

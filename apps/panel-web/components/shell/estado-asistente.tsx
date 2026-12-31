@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Aviso del asistente pausado (HU-UI-03). Mientras está activo no muestra nada (sin
@@ -41,12 +42,12 @@ export function EstadoAsistente({
           });
           const json = (await res.json().catch(() => ({}))) as { error?: string };
           return res.ok
-            ? { ok: true, success: "El asistente volvió a responder." }
-            : { ok: false, error: json.error ?? "No se pudo reactivar el asistente." };
+            ? { ok: true, success: t("The assistant is replying again.") }
+            : { ok: false, error: json.error ?? t("Couldn't resume the assistant.") };
         })
       }
     >
-      Reactivar
+      {t("Resume||reactivar")}
     </Button>
   );
 
@@ -59,7 +60,7 @@ export function EstadoAsistente({
           className,
         )}
       >
-        <Badge variant="warning">El asistente está pausado</Badge>
+        <Badge variant="warning">{t("The assistant is paused")}</Badge>
         {reactivar}
       </div>
     );
@@ -67,7 +68,7 @@ export function EstadoAsistente({
 
   return (
     <div role="status" className={cn("flex items-center gap-2", className)}>
-      <Badge variant="warning">Asistente pausado</Badge>
+      <Badge variant="warning">{t("Assistant paused")}</Badge>
       {reactivar}
     </div>
   );

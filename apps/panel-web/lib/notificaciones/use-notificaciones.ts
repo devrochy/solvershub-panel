@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { NotificacionItem, NotificacionPagina, NotificacionPreferencias } from "@/lib/api/types";
 import { usePolling } from "@/lib/conversaciones/en-vivo";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /** Contador de la campana y lista abierta: cada 20 s, solo con la pestaña visible (ADR-0167). */
 export const INTERVALO_NOTIFICACIONES_MS = 20_000;
@@ -165,7 +166,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
     } else {
       setItems(antes.items);
       setNoLeidas(antes.noLeidas);
-      toast.error("No se pudieron marcar como leídas.");
+      toast.error(t("Couldn't mark them as read."));
     }
   }, [items, noLeidas, recargar]);
 
@@ -179,7 +180,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
       if (!r) {
         setItems(previas);
         if (eraNoLeida) setNoLeidas((n) => n + 1);
-        toast.error("No se pudo archivar la notificación.");
+        toast.error(t("Couldn't archive the notification."));
       }
     },
     [items],
@@ -202,7 +203,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
       if (r) setPreferencias(r);
       else {
         setPreferencias(previas);
-        toast.error("No se pudo guardar la preferencia.");
+        toast.error(t("Couldn't save the preference."));
       }
     },
     [preferencias],
@@ -215,7 +216,7 @@ export function useNotificaciones({ abierto }: { abierto: boolean }) {
       body: JSON.stringify({ minutes: minutos }),
     });
     if (r) setPreferencias(r);
-    else toast.error("No se pudo cambiar el silencio.");
+    else toast.error(t("Couldn't change the mute setting."));
   }, []);
 
   return {

@@ -10,6 +10,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Logos oficiales de los canales de mensajería (Simple Icons, los mismos de la landing en
@@ -27,30 +28,30 @@ type Logo = keyof typeof LOGOS;
 type Canal = { label: string; logo?: Logo; icon?: LucideIcon };
 
 /** Icono por canal o tipo de conexión: el logo oficial cuando el canal es una red; si no, un icono genérico. */
-const CHANNELS: Record<string, Canal> = {
+const CHANNELS: Record<string, Canal> = localized(() => ({
   whatsapp: { logo: "whatsapp", label: "WhatsApp" },
   whatsapp_cloud: { logo: "whatsapp", label: "WhatsApp Cloud" },
   whatsapp_waweb: { logo: "whatsapp", label: "WhatsApp Web (QR)" },
-  whatsapp_twilio: { logo: "whatsapp", label: "WhatsApp vía Twilio" },
+  whatsapp_twilio: { logo: "whatsapp", label: t("WhatsApp via Twilio") },
   instagram: { logo: "instagram", label: "Instagram" },
   instagram_meta: { logo: "instagram", label: "Instagram" },
   messenger: { logo: "messenger", label: "Messenger" },
   messenger_meta: { logo: "messenger", label: "Messenger" },
   facebook: { logo: "messenger", label: "Facebook" },
   telegram: { logo: "telegram", label: "Telegram" },
-  email: { icon: Mail, label: "Correo" },
+  email: { icon: Mail, label: t("Email") },
   sms: { icon: MessageSquare, label: "SMS" },
-  webchat: { icon: Globe, label: "Chat web" },
+  webchat: { icon: Globe, label: t("Web chat") },
   web: { icon: Globe, label: "Web" },
-  calendar: { icon: Calendar, label: "Calendario" },
+  calendar: { icon: Calendar, label: t("Calendar") },
   google_calendar: { icon: Calendar, label: "Google Calendar" },
-  email_smtp: { icon: Mail, label: "Correo (SMTP)" },
-  commerce: { icon: ShoppingCart, label: "Comercio" },
+  email_smtp: { icon: Mail, label: t("Email (SMTP)") },
+  commerce: { icon: ShoppingCart, label: t("Commerce") },
   wompi_payments: { icon: CreditCard, label: "Wompi" },
-};
+}));
 
 export function channelMeta(id: string | null | undefined): Canal {
-  return (id ? CHANNELS[id] : undefined) ?? { icon: Plug, label: id ?? "Canal" };
+  return (id ? CHANNELS[id] : undefined) ?? { icon: Plug, label: id ?? t("Channel") };
 }
 
 /** El logo oficial de un canal, en el color del texto que lo rodea. */

@@ -28,16 +28,19 @@ import {
   viaLegible,
   type FiltrosDeBandeja,
 } from "@/lib/referidos-plataforma";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Referidos" };
+export function generateMetadata() {
+  return { title: t("Referrals") };
+}
 
 const cr = (n: number | null | undefined) => (n == null ? "—" : formatNumber(n));
 
 function fechaDeFila(f: ReferidoFila, zona: string): string {
-  if (f.estado === "en_espera" && f.libera_en) return `Libera el ${fechaCorta(f.libera_en, zona)}`;
-  if (f.estado === "otorgado" && f.otorgado_en) return `Entregado el ${fechaCorta(f.otorgado_en, zona)}`;
-  if (f.estado === "anulado" && f.anulado_en) return `Anulado el ${fechaCorta(f.anulado_en, zona)}`;
-  return `Creado el ${fechaCorta(f.created_at, zona)}`;
+  if (f.estado === "en_espera" && f.libera_en) return t("Releases on {fechaCorta}", { fechaCorta: fechaCorta(f.libera_en, zona) });
+  if (f.estado === "otorgado" && f.otorgado_en) return t("Delivered on {fechaCorta}", { fechaCorta: fechaCorta(f.otorgado_en, zona) });
+  if (f.estado === "anulado" && f.anulado_en) return t("Voided on {fechaCorta}", { fechaCorta: fechaCorta(f.anulado_en, zona) });
+  return t("Created on {fechaCorta}", { fechaCorta: fechaCorta(f.created_at, zona) });
 }
 
 /**
@@ -56,14 +59,14 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
   if ((!programa.ok && programa.status === 403) || (!bandeja.ok && bandeja.status === 403)) redirect("/dashboard");
 
   const header = {
-    title: "Referidos",
-    description: "Programa de referidos: configuración, interruptor y bandeja de los referidos de todos los negocios.",
+    title: t("Referrals"),
+    description: t("Referral program: settings, switch and the referral inbox for all businesses."),
   };
   if (!programa.ok || !bandeja.ok) {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader {...header} />
-        <ErrorDeCarga titulo="No pudimos cargar los referidos" detalle={!programa.ok ? programa.error : !bandeja.ok ? bandeja.error : undefined} />
+        <ErrorDeCarga titulo={t("We couldn't load the referrals")} detalle={!programa.ok ? programa.error : !bandeja.ok ? bandeja.error : undefined} />
       </div>
     );
   }
@@ -76,16 +79,16 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
   const columns: Column<ReferidoFila>[] = [
     {
       key: "referidor",
-      header: "Referidor",
+      header: t("Referrer"),
       cell: (f) => (
-        <Link href={enlaceDeBandeja(sp, { tenant_id: f.referidor_id })} className="text-link hover:underline" title="Ver solo los referidos de este negocio">
+        <Link href={enlaceDeBandeja(sp, { tenant_id: f.referidor_id })} className="text-link hover:underline" title={t("View only this business's referrals")}>
           {f.referidor_nombre}
         </Link>
       ),
     },
     {
       key: "referido",
-      header: "Referido",
+      header: t("Referred"),
       cell: (f) => (
         <div className="flex flex-col">
           <span className="font-medium text-headline">{f.referido_nombre}</span>
@@ -95,14 +98,14 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
     },
     {
       key: "estado",
-      header: "Estado",
+      header: t("Status"),
       cell: (f) => (
         <div className="flex flex-col items-start gap-1">
           <StatusBadge value={f.estado} map={REFERIDO_STATUS} />
           {f.motivo_codigo && <span className="text-xs text-text-soft">{motivoLegible(f.motivo_codigo)}</span>}
           {f.pago_revertido && (
             <Badge variant="danger" icon={<AlertTriangle className="h-3 w-3" aria-hidden />}>
-              Pago revertido: resolver a mano
+              {t("Payment reversed: resolve manually")}
             </Badge>
           )}
         </div>
@@ -111,19 +114,19 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
     { key: "plan", header: "Plan", cell: (f) => <span className="text-body">{f.plan_id ?? "—"}</span> },
     {
       key: "recompensa",
-      header: "Recompensa (cr)",
+      header: t("Reward (cr)"),
       align: "right",
       cell: (f) => (
         <div className="flex flex-col items-end tabular-nums text-body">
-          <span>Referidor {cr(f.recompensa_referidor)}</span>
-          <span className="text-xs text-text-soft">Referido {cr(f.recompensa_referido)}</span>
+          <span>{t("Referrer {cr}", { cr: cr(f.recompensa_referidor) })}</span>
+          <span className="text-xs text-text-soft">{t("Referred {cr}", { cr: cr(f.recompensa_referido) })}</span>
         </div>
       ),
     },
-    { key: "fecha", header: "Fecha", cell: (f) => <span className="whitespace-nowrap text-text-soft">{fechaDeFila(f, zona)}</span> },
+    { key: "fecha", header: t("Date"), cell: (f) => <span className="whitespace-nowrap text-text-soft">{fechaDeFila(f, zona)}</span> },
     {
       key: "accion",
-      header: <span className="sr-only">Acciones</span>,
+      header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       cell: (f) => (puedeAnular(f) ? <AnularReferido id={f.id} referido={f.referido_nombre} referidor={f.referidor_nombre} /> : null),
     },
@@ -137,15 +140,15 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
 
       <section aria-labelledby="bandeja-referidos" className="flex flex-col gap-4">
         <h2 id="bandeja-referidos" className="font-display text-sh-block text-headline">
-          Bandeja de referidos
+          {t("Referral inbox")}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
           <div className="overflow-x-auto max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:px-4">
             <SegmentedControl
-              label="Estado de los referidos"
+              label={t("Referral status")}
               value={estado ?? ""}
               options={[
-                { value: "", label: "Todos", href: enlaceDeBandeja(sp, { estado: undefined }) },
+                { value: "", label: t("All"), href: enlaceDeBandeja(sp, { estado: undefined }) },
                 ...ESTADOS_DE_REFERIDO.map((e) => ({ value: e, label: REFERIDO_FILTRO[e], href: enlaceDeBandeja(sp, { estado: e }) })),
               ]}
               className="w-max"
@@ -153,8 +156,8 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
           </div>
           {negocio && (
             <Badge variant="accent" className="gap-1">
-              Referidor: {nombreDelNegocio ?? "elegido"}
-              <Link href={enlaceDeBandeja(sp, { tenant_id: undefined })} aria-label="Quitar el filtro de referidor" className="-mr-1 rounded-sm p-0.5 hover:bg-focus/10">
+              {t("Referrer: {nombreDelNegocio}", { nombreDelNegocio: nombreDelNegocio ?? t("selected") })}
+              <Link href={enlaceDeBandeja(sp, { tenant_id: undefined })} aria-label={t("Remove the referrer filter")} className="-mr-1 rounded-sm p-0.5 hover:bg-focus/10">
                 <X className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </Badge>
@@ -163,20 +166,20 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
         {items.length === 0 ? (
           <div className="rounded-lg border border-border-soft bg-surface">
             <EmptyState
-              title={sp.cursor ? "No hay más referidos" : "No hay referidos con estos filtros"}
-              description={sp.cursor ? "Ya viste todos los de esta búsqueda." : "Cuando un negocio entre con un código de referido, aparecerá aquí."}
+              title={sp.cursor ? t("No more referrals") : t("No referrals with these filters")}
+              description={sp.cursor ? t("You've seen all of them for this search.") : t("When a business joins with a referral code, it will appear here.")}
             />
           </div>
         ) : (
           <TablaResponsiva
-            etiqueta="Referidos de todos los negocios"
-            caption="Referidos de todos los negocios, del más reciente al más antiguo"
+            etiqueta={t("Referrals from all businesses")}
+            caption={t("Referrals from all businesses, from newest to oldest")}
             columns={columns}
             rows={items}
             getRowKey={(f) => f.id}
             filaCelular={(f) => ({
               titulo: f.referido_nombre,
-              detalle: `Referido por ${f.referidor_nombre} · ${fechaDeFila(f, zona)}`,
+              detalle: t("Referred by {referidor_nombre} · {fechaDeFila}", { referidor_nombre: f.referidor_nombre, fechaDeFila: fechaDeFila(f, zona) }),
               fin: <StatusBadge value={f.estado} map={REFERIDO_STATUS} />,
               accion: puedeAnular(f) ? <AnularReferido id={f.id} referido={f.referido_nombre} referidor={f.referidor_nombre} /> : undefined,
             })}
@@ -186,12 +189,12 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
           <div className="flex flex-wrap justify-end gap-2">
             {sp.cursor && (
               <Button asChild variant="outline" size="sm">
-                <Link href={enlaceDeBandeja(sp, { cursor: undefined })}>Volver a los más recientes</Link>
+                <Link href={enlaceDeBandeja(sp, { cursor: undefined })}>{t("Back to the newest")}</Link>
               </Button>
             )}
             {next_cursor && (
               <Button asChild variant="outline" size="sm">
-                <Link href={enlaceDeBandeja(sp, { cursor: next_cursor })}>Más antiguos</Link>
+                <Link href={enlaceDeBandeja(sp, { cursor: next_cursor })}>{t("Older")}</Link>
               </Button>
             )}
           </div>

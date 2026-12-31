@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { t } from "@/lib/i18n";
 
 type Cuota = { id: string; numero: number; valor: number; vence: string; estatus: string };
 
@@ -44,7 +45,7 @@ export function LoanFormDialog({
     setStatus({ loading: false });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setStatus({ error: json.error ?? "No se pudo crear el préstamo." });
+      setStatus({ error: json.error ?? t("Couldn't create the loan.") });
       return;
     }
     setOpen(false);
@@ -55,32 +56,32 @@ export function LoanFormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        title="Nuevo préstamo"
-        description="Genera el plan de cuotas y descuenta el desembolso de la caja de la cartera."
+        title={t("New loan")}
+        description={t("Creates the installment schedule and deducts the disbursement from the portfolio's cash.")}
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Valor prestado" htmlFor="valor">
+            <Field label={t("Amount lent")} htmlFor="valor">
               <Input id="valor" name="valor" type="number" min={1} step="0.01" required />
             </Field>
-            <Field label="Interés (%)" htmlFor="tipo_interes">
+            <Field label={t("Interest (%)")} htmlFor="tipo_interes">
               <Input id="tipo_interes" name="tipo_interes" type="number" min={0} step="0.01" defaultValue={0} />
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Cuotas" htmlFor="num_cuotas">
+            <Field label={t("Installments")} htmlFor="num_cuotas">
               <Input id="num_cuotas" name="num_cuotas" type="number" min={1} defaultValue={4} />
             </Field>
-            <Field label="Días entre cuotas" htmlFor="dias_entre_cuotas">
+            <Field label={t("Days between installments")} htmlFor="dias_entre_cuotas">
               <Input id="dias_entre_cuotas" name="dias_entre_cuotas" type="number" min={1} defaultValue={7} />
             </Field>
-            <Field label="Fecha otorgado" htmlFor="fecha_otorgado">
+            <Field label={t("Date granted")} htmlFor="fecha_otorgado">
               <Input id="fecha_otorgado" name="fecha_otorgado" type="date" />
             </Field>
           </div>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Creando…" : "Crear préstamo"}
+              {status.loading ? t("Creating…") : t("Create loan")}
             </Button>
             <FormFeedback error={status.error} />
           </div>
@@ -101,7 +102,7 @@ async function enviarMovimiento(
   });
   if (!res.ok) {
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    return json.error ?? "No se pudo registrar el movimiento.";
+    return json.error ?? t("Couldn't record the transaction.");
   }
   return undefined;
 }
@@ -147,30 +148,30 @@ export function MovementDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        title={tipo === "pago" ? "Registrar pago" : "Registrar abono"}
+        title={tipo === "pago" ? t("Record payment") : t("Record partial payment")}
         description={
           tipo === "pago"
-            ? "El pago puede asociarse a una cuota (queda marcada como pagada) y suma a la caja."
-            : "Abono al saldo del préstamo sin marcar cuota; suma a la caja."
+            ? t("The payment can be linked to an installment (it's marked as paid) and adds to cash.")
+            : t("Partial payment toward the loan balance without marking an installment; adds to cash.")
         }
       >
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field label="Valor" htmlFor="valor">
+          <Field label={t("Value")} htmlFor="valor">
             <Input id="valor" name="valor" type="number" min={1} step="0.01" required />
           </Field>
           {tipo === "pago" && (
-            <Field label="Cuota" htmlFor="cuota_id" help="Opcional: solo si el pago salda una cuota.">
+            <Field label={t("Installment")} htmlFor="cuota_id" help={t("Optional: only if the payment settles an installment.")}>
               <Select id="cuota_id" name="cuota_id" defaultValue="">
-                <option value="">Sin cuota</option>
+                <option value="">{t("No installment")}</option>
                 {pendientes.map((c) => (
                   <option key={c.id} value={c.id}>
-                    Cuota {c.numero} · {c.vence} · {c.valor}
+                    {t("Installment {numero} · {vence} · {valor}", { numero: c.numero, vence: c.vence, valor: c.valor })}
                   </option>
                 ))}
               </Select>
             </Field>
           )}
-          <Field label="Método" htmlFor="metodo_pago">
+          <Field label={t("Method")} htmlFor="metodo_pago">
             <Select id="metodo_pago" name="metodo_pago" defaultValue="efectivo">
               {METODOS.map((m) => (
                 <option key={m} value={m}>
@@ -181,7 +182,7 @@ export function MovementDialog({
           </Field>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
-              {status.loading ? "Registrando…" : tipo === "pago" ? "Registrar pago" : "Registrar abono"}
+              {status.loading ? t("Recording…") : tipo === "pago" ? t("Record payment") : t("Record partial payment")}
             </Button>
             <FormFeedback error={status.error} />
           </div>

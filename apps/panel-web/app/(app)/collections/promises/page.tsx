@@ -16,13 +16,16 @@ import {
 } from "@/lib/cobranza/agenda";
 import { PROMESA_STATUS, loQueCubre, quienPacto } from "@/lib/cobranza/presentacion";
 import { formatCop } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Promesas" };
+export function generateMetadata() {
+  return { title: t("Promises") };
+}
 
 const ORDEN: GrupoDeAgenda[] = ["vencidas", "hoy", "semana", "despues"];
 
 function FilaDePromesa({ promesa: p, cuando }: { promesa: PromesaDeAgenda; cuando?: string }) {
-  const detalle = [cuando, loQueCubre(p.alcance, p.tipo), `Pactó ${quienPacto(p.creado_por)}`].filter(Boolean).join(" · ");
+  const detalle = [cuando, loQueCubre(p.alcance, p.tipo), t("Agreed by {quienPacto}", { quienPacto: quienPacto(p.creado_por) })].filter(Boolean).join(" · ");
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border-soft py-3 first:border-t-0">
       <div className="flex min-w-0 flex-col">
@@ -48,11 +51,11 @@ export default async function PromisesPage({
     apiFetch<PromesaDeAgenda[]>("/pack/cobranza/promises"),
     getBusinessTimezone(),
   ]);
-  const header = { title: "Promesas", description: "Promesas de pago del agente y de los gestores.", helpSection: "cobranza" };
+  const header = { title: t("Promises"), description: t("Promises to pay from the agent and collectors."), helpSection: "cobranza" };
   if (!res.ok) {
     return (
       <ListPage header={header}>
-        <ErrorDeCarga titulo="No se pudieron cargar las promesas" detalle={res.error} />
+        <ErrorDeCarga titulo={t("Couldn't load the promises")} detalle={res.error} />
       </ListPage>
     );
   }
@@ -65,11 +68,11 @@ export default async function PromisesPage({
     <ListPage header={header}>
       {res.data.length === 0 && (
         <div className="rounded-lg border border-border-soft bg-surface">
-          <EmptyState title="Sin promesas" description="Cuando el agente pacte una promesa, aparecerá aquí con su fecha." />
+          <EmptyState title={t("No promises")} description={t("When the agent agrees on a promise, it'll appear here with its date.")} />
         </div>
       )}
       {res.data.length > 0 && conPendientes.length === 0 && (
-        <p className="rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm text-body">No hay promesas pendientes.</p>
+        <p className="rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm text-body">{t("No pending promises.")}</p>
       )}
       {conPendientes.map((grupo) => (
         <section key={grupo} aria-labelledby={`grupo-${grupo}`} className="rounded-lg border border-border-soft bg-surface px-5 py-4">
@@ -80,7 +83,7 @@ export default async function PromisesPage({
             <Contador
               valor={grupos[grupo].length}
               tono={grupo === "vencidas" ? "alerta" : "normal"}
-              etiqueta={`${grupos[grupo].length} ${grupos[grupo].length === 1 ? "promesa" : "promesas"}`}
+              etiqueta={grupos[grupo].length === 1 ? t("{length} promise", { length: grupos[grupo].length }) : t("{length} promises", { length: grupos[grupo].length })}
             />
           </div>
           <ul>
@@ -92,7 +95,7 @@ export default async function PromisesPage({
       ))}
       {decididas.length > 0 && (
         <SeccionPlegada
-          titulo="Cumplidas e incumplidas"
+          titulo={t("Kept and broken")}
           conteo={decididas.length}
           abierta={sp.estado === "cumplida" || sp.estado === "incumplida"}
         >
