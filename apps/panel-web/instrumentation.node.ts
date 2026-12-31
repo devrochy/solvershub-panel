@@ -8,7 +8,7 @@ import { subscribe } from "node:diagnostics_channel";
 import type { IncomingMessage } from "node:http";
 
 import { CATALOGO_ES } from "./lib/i18n/catalog";
-import { localeFromCookies, type Locale } from "./lib/i18n/locale";
+import { localeForVisit, type Locale } from "./lib/i18n/locale";
 
 const peticion = new AsyncLocalStorage<Locale>();
 const raiz = globalThis as unknown as { __shI18n?: object };
@@ -16,5 +16,6 @@ raiz.__shI18n = { ...raiz.__shI18n, peticion, es: CATALOGO_ES };
 
 subscribe("http.server.request.start", (mensaje) => {
   const { request } = mensaje as { request: IncomingMessage };
-  peticion.enterWith(localeFromCookies(request.headers.cookie));
+  const { cookie, "cf-ipcountry": pais, "accept-language": acepta } = request.headers;
+  peticion.enterWith(localeForVisit({ cookie, pais, acepta }));
 });

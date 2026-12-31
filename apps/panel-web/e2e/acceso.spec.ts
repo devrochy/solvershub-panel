@@ -80,3 +80,13 @@ test("una dirección en español de antes lleva a la nueva", async ({ page }) =>
   await page.goto("/conversaciones?estado=abiertas");
   await expect(page).toHaveURL(/\/conversations\?estado=abiertas/);
 });
+
+test("abre en español desde Colombia, y lo que elige la persona manda sobre el país", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "CF-IPCountry": "CO" });
+  await page.goto("/login");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});

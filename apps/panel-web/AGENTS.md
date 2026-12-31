@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Idioma y direcciones: inglés por defecto
 
-El inglés es el idioma principal de la interfaz y el español se elige en el selector.
+El inglés es el idioma principal de la interfaz. El panel abre en español o en inglés según el país de la visita (`CF-IPCountry`, `lib/i18n/locale.ts`); lo que la persona elige en el selector manda.
 
 - **Textos.** Se escriben en inglés dentro de `t("…")` (o `tr` si llevan etiquetas) y su español va en `lib/i18n/es.json`. `lib/i18n/catalogo.test.ts` falla si falta una traducción, si sobra o si hay español escrito a mano en el JSX. No ve los demás textos (`setError("…")`, `Alert.alert`, objetos): esos dependen de quien escribe y revisa.
 - **Constantes de módulo con textos.** Van en `localized(() => …)`: si se resuelven al importar, quedan en un solo idioma.
