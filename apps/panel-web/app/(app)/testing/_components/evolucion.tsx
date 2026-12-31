@@ -2,15 +2,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { QaVersionEvo } from "@/lib/api/types";
 import { fechaDeCatalogo } from "@/lib/qa/estados";
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
-const ENTORNOS: Record<string, string> = {
+const ENTORNOS: Record<string, string> = localized(() => ({
   panel: "Panel",
   apk: "APK",
   whatsapp: "WhatsApp",
   web: "Web",
   api: "API",
-  otros: "Sin clasificar",
-};
+  otros: t("Unclassified"),
+}));
 
 type Celda = { ok: number; total: number; falla: number; bloqueada: number; sinCorrer: number };
 type Fila = { clave: string; ruta: string; celdas: Record<number, Celda> };
@@ -24,9 +25,9 @@ function tonoDe(c: Celda): string {
 /** Lo que pasó además de las aprobadas, en palabras: «1 falla», «2 sin correr». */
 function detalleDe(c: Celda): string | null {
   const partes = [
-    c.falla > 0 ? `${c.falla} ${c.falla === 1 ? "falla" : "fallas"}` : null,
-    c.bloqueada > 0 ? `${c.bloqueada} ${c.bloqueada === 1 ? "bloqueada" : "bloqueadas"}` : null,
-    c.sinCorrer > 0 ? `${c.sinCorrer} sin correr` : null,
+    c.falla > 0 ? (c.falla === 1 ? t("{falla} failure", { falla: c.falla }) : t("{falla} failures", { falla: c.falla })) : null,
+    c.bloqueada > 0 ? (c.bloqueada === 1 ? t("{bloqueada} blocked", { bloqueada: c.bloqueada }) : t("{bloqueada} blocked||bloqueadas", { bloqueada: c.bloqueada })) : null,
+    c.sinCorrer > 0 ? t("{sinCorrer} not run", { sinCorrer: c.sinCorrer }) : null,
   ].filter(Boolean);
   return partes.length > 0 ? partes.join(" · ") : null;
 }
@@ -34,15 +35,15 @@ function detalleDe(c: Celda): string | null {
 /** Tendencia entre las dos últimas versiones con dato de la fila (PRU-06). */
 export function tendencia(celdas: (Celda | undefined)[]): string {
   const con = celdas.filter((c): c is Celda => !!c && c.total > 0);
-  if (con.length < 2) return con.length === 1 ? "Nueva" : "—";
+  if (con.length < 2) return con.length === 1 ? t("New||nueva") : "—";
   const [antes, ahora] = con.slice(-2);
   const a = antes.ok / antes.total;
   const b = ahora.ok / ahora.total;
   if (ahora.falla + ahora.bloqueada > antes.falla + antes.bloqueada || b < a - 0.001) {
-    return ahora.sinCorrer > 0 && ahora.falla + ahora.bloqueada === 0 ? "Falta correr" : "Empeoró";
+    return ahora.sinCorrer > 0 && ahora.falla + ahora.bloqueada === 0 ? t("Not run yet") : t("Got worse");
   }
-  if (b > a + 0.001) return "Mejoró";
-  return "Igual";
+  if (b > a + 0.001) return t("Improved");
+  return t("Same");
 }
 
 /**
@@ -76,32 +77,31 @@ export function Evolucion({ versiones }: { versiones: QaVersionEvo[] }) {
     <section aria-labelledby="evolucion-titulo" className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <h2 id="evolucion-titulo" className="font-display text-sh-block text-headline">
-          Cómo va cada sección
+          {t("How each section is doing")}
         </h2>
         <p className="text-sm text-body">
-          Cada columna es el catálogo que usó un ciclo, con las pruebas aprobadas de las que tenía. En verde, todo bien; en
-          amarillo, falta correr; en rojo, hay fallas o bloqueos.
+          {t("Each column is the catalog a cycle used, with the tests passed out of its total. Green means all good; yellow, some not run yet; red, there are failures or blocks.")}
         </p>
       </div>
       {filas.length === 0 ? (
-        <p className="text-sm text-text-soft">Todavía no hay resultados por sección.</p>
+        <p className="text-sm text-text-soft">{t("No results by section yet.")}</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border-soft">
           <Table className="min-w-max">
             <TableHeader>
               <TableRow>
                 <TableHead scope="col" className="sticky left-0 z-10 bg-surface">
-                  Sección
+                  {t("Section")}
                 </TableHead>
                 {versiones.map((v) => (
                   <TableHead key={v.version} scope="col" className="min-w-36 text-right">
-                    <span className="block normal-case tracking-normal">Catálogo del {fechaDeCatalogo(v.fecha)}</span>
+                    <span className="block normal-case tracking-normal">{t("Catalog from {fechaDeCatalogo}", { fechaDeCatalogo: fechaDeCatalogo(v.fecha) })}</span>
                     <span className="block font-normal normal-case tracking-normal text-text-soft">
-                      {v.ciclo?.cerrado_en ? "ciclo cerrado" : v.ciclo ? "ciclo abierto" : "sin ciclo"}
+                      {v.ciclo?.cerrado_en ? t("cycle closed") : v.ciclo ? t("cycle open") : t("no cycle")}
                     </span>
                   </TableHead>
                 ))}
-                <TableHead scope="col">Tendencia</TableHead>
+                <TableHead scope="col">{t("Trend")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -118,7 +118,7 @@ export function Evolucion({ versiones }: { versiones: QaVersionEvo[] }) {
                         {c ? (
                           <span className={cn("inline-flex flex-col items-end rounded-sm px-2 py-1 text-xs tabular-nums", tonoDe(c))}>
                             <span className="font-medium">
-                              {c.ok} de {c.total}
+                              {t("{ok} of {total}", { ok: c.ok, total: c.total })}
                             </span>
                             {detalle && <span>{detalle}</span>}
                           </span>

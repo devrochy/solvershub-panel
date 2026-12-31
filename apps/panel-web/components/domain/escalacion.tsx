@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import type { EscalationItem } from "@/lib/api/types";
 import { ESCALACION, ESCALACION_RIESGO, escalacionCodigo, escalacionLabel } from "@/lib/labels";
 import { localizedList, t } from "@/lib/i18n";
+import { deLaApi } from "@/lib/i18n/de-la-api";
 
 type Motivo = Pick<EscalationItem, "reason"> & Partial<Pick<EscalationItem, "reason_code" | "reason_label">>;
 type Tono = "neutral" | "info" | "warning" | "danger" | "accent";
@@ -32,7 +33,7 @@ const TONO: Record<string, Tono> = {
 /** Código y etiqueta de un motivo: los de la API, o el respaldo de `lib/labels`. */
 export function motivoDe(esc: Motivo): { codigo: string; etiqueta: string; tono: Tono } {
   const codigo = esc.reason_code ?? escalacionCodigo(esc.reason);
-  const etiqueta = esc.reason_label || escalacionLabel(esc.reason);
+  const etiqueta = (esc.reason_label && deLaApi(esc.reason_label)) || escalacionLabel(esc.reason);
   const tono = ESCALACION_RIESGO.has(codigo) ? "warning" : (TONO[codigo] ?? "neutral");
   return { codigo, etiqueta, tono };
 }

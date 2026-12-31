@@ -141,7 +141,7 @@ export function ListaDeChats({
                       {chat.last_message != null ? (
                         <>
                           {PREFIJO[chat.last_message_sender ?? ""] ?? ""}
-                          {chat.last_message || `(${t("no text)")}`}
+                          {chat.last_message || `(${t("no text")})`}
                         </>
                       ) : (
                         <span className="italic text-text-soft">{t("No messages")}</span>

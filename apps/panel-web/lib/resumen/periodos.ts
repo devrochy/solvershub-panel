@@ -18,6 +18,13 @@ export function etiquetaDeDias(dias: number): string {
   return t("{dias} days", { dias });
 }
 
+/** Contra qué compara el backend, en el idioma de la persona: llega en español («los 7 días anteriores», «el mes anterior»). */
+export function versusLegible(versus: string): string {
+  const dias = /^los (\d+) días anteriores$/.exec(versus);
+  if (dias) return versusDeDias(Number(dias[1]));
+  return versus === "el mes anterior" ? t("the previous month") : versus;
+}
+
 /** «los 15 días anteriores», para cuando el backend no manda `versus`. */
 export function versusDeDias(dias: number): string {
   return t("the previous {dias} days", { dias });

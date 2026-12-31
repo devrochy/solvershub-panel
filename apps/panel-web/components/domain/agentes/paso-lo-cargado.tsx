@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import type { RegistroDePrueba, RegistrosDePrueba } from "@/lib/api/types";
 import { leerJson, sugerenciasDePrueba } from "@/lib/carga-de-datos";
-import { localized, t } from "@/lib/i18n";
+import { quoted, localized, t } from "@/lib/i18n";
 
 /** Nombre legible de cada tipo de registro de los packs. */
 const TIPO: Record<string, string> = localized(() => ({
@@ -89,7 +89,7 @@ export function PasoLoCargado({
           <p className="text-sm font-medium text-headline">{t("To test it, ask it for example:")}</p>
           <ul className="list-disc pl-5 text-sm text-body">
             {frases.map((f) => (
-              <li key={f}>«{f}»</li>
+              <li key={f}>{quoted(f)}</li>
             ))}
           </ul>
         </div>

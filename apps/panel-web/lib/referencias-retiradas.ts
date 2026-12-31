@@ -13,7 +13,7 @@ import type {
   RetiredReferenceRow,
   RetiredReferencesReport,
 } from "@/lib/api/types";
-import { localized, t } from "@/lib/i18n";
+import { joinList, localized, t } from "@/lib/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -42,7 +42,7 @@ export const AYUDA_APARTE: Record<RetiredAsideConnection["reason"], string> = lo
 /** Titular del aviso del negocio: cuántos agentes y releases siguen nombrando algo retirado. */
 export function resumenDelReporte(r: Pick<RetiredReferencesReport, "affected" | "agents_affected" | "releases_affected">): string {
   if (!r.affected) return t("No agent or release names anything retired.");
-  return `${plural(r.agents_affected, t("affected agent"), t("affected agents"))} y ${plural(r.releases_affected, t("affected release"), t("affected releases"))}.`;
+  return `${joinList([plural(r.agents_affected, t("affected agent"), t("affected agents")), plural(r.releases_affected, t("affected release"), t("affected releases"))])}.`;
 }
 
 export function etiquetaDeAlcance(row: Pick<RetiredReferenceRow, "scope" | "version">): string {

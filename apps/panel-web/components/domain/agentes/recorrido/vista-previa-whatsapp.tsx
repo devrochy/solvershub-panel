@@ -19,7 +19,7 @@ import {
   type MensajeDeVistaPrevia,
   type TipoDeChat,
 } from "@/lib/vista-previa";
-import { t } from "@/lib/i18n";
+import { quoted, t } from "@/lib/i18n";
 
 export type SugerenciaDeVistaPrevia = { id: string; texto: string; activa: boolean; onUsar: () => void };
 
@@ -64,7 +64,7 @@ export function VistaPreviaWhatsApp({
                   s.activa ? "border-focus bg-focus/15" : "border-control-border hover:border-focus/50",
                 )}
               >
-                «{s.texto}»
+                {quoted(s.texto)}
               </button>
             ))}
           </div>

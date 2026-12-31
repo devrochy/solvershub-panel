@@ -100,12 +100,12 @@ export function origenesDeTodas(matriz: Pick<MatrizPlantillas, "filas" | "conexi
 export function frasesDeResumen(r: Pick<ResumenDeCopia, "creadas" | "ya_existian" | "distintas" | "no_replicables" | "errores" | "restantes">): string {
   const partes: string[] = [];
   const n = (k: number, uno: string, varios: string) => (k === 1 ? `1 ${uno}` : `${k} ${varios}`);
-  partes.push(n(r.creadas, "creada", "creadas"));
+  partes.push(n(r.creadas, t("created||creada"), t("created||creadas")));
   if (r.ya_existian) partes.push(n(r.ya_existian, t("already existed"), t("already existed||estaban")));
   if (r.distintas) partes.push(n(r.distintas, t("with different text (left unchanged)"), t("with different text (left unchanged)||tocaron")));
   if (r.no_replicables) partes.push(n(r.no_replicables, t("can't be copied"), t("can't be copied||pueden")));
-  if (r.errores) partes.push(n(r.errores, t("failed"), "fallaron"));
-  if (r.restantes) partes.push(n(r.restantes, "pendiente", "pendientes"));
+  if (r.errores) partes.push(n(r.errores, t("failed"), t("failed||fallaron")));
+  if (r.restantes) partes.push(n(r.restantes, t("pending"), t("pending||pendientes")));
   return `${partes.join(", ")}.`;
 }
 

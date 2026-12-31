@@ -1,26 +1,25 @@
 import { localized, t } from "@/lib/i18n";
+import { mesCorto, mesLargo } from "@/lib/i18n/meses";
 
 /**
  * Plataforma (PLT): textos en palabras para Negocios, Alta automática, App de Meta y Crons.
  */
 
-const MESES_CORTOS = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 /** «12 de oct.»; una fecha sin hora (`2026-10-12`) se lee tal cual. */
 export function diaEnPalabras(valor: string | null | undefined): string {
   if (!valor) return "—";
   const soloDia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
-  if (soloDia) return t("{MESES_CORTOS} {soloDia}", { soloDia: Number(soloDia[3]), MESES_CORTOS: MESES_CORTOS[Number(soloDia[2]) - 1] });
+  if (soloDia) return t("{MESES_CORTOS} {soloDia}", { soloDia: Number(soloDia[3]), MESES_CORTOS: mesCorto(Number(soloDia[2]) - 1) });
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return valor;
-  return t("{MESES_CORTOS} {date}", { date: fecha.getDate(), MESES_CORTOS: MESES_CORTOS[fecha.getMonth()] });
+  return t("{MESES_CORTOS} {date}", { date: fecha.getDate(), MESES_CORTOS: mesCorto(fecha.getMonth()) });
 }
 
 /** Versión de un documento legal: «2026-10» → «octubre de 2026»; otra, tal cual. */
 export function versionEnPalabras(version: string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(version);
-  return m ? t("{MESES} {m}", { MESES: MESES[Number(m[2]) - 1], m: m[1] }) : version;
+  return m ? t("{MESES} {m}", { MESES: mesLargo(Number(m[2]) - 1), m: m[1] }) : version;
 }
 
 /**

@@ -24,7 +24,7 @@ import {
   tiposVisibles,
   variableEnPalabras,
 } from "@/lib/mensajes";
-import { t as texto } from "@/lib/i18n";
+import { joinList, t as texto } from "@/lib/i18n";
 
 const MAX_VARIABLES_VISIBLES = 3;
 
@@ -127,7 +127,7 @@ export function CatalogoMensajes({
       )}
       {catalogo.truncado.length > 0 && (
         <p role="status" className="rounded-md bg-status-warning-bg p-3 text-sm text-status-warning-fg">
-          {texto("The {truncado} list is very long and is shown trimmed.", { truncado: catalogo.truncado.map(tipoLabel).join(" y ").toLowerCase() })}
+          {texto("The {truncado} list is very long and is shown trimmed.", { truncado: joinList(catalogo.truncado.map(tipoLabel)).toLowerCase() })}
         </p>
       )}
       <Tabs items={pestanas} value={tipo} onValueChange={setTipo} />

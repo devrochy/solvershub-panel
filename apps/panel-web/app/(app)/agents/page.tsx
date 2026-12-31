@@ -19,6 +19,7 @@ import { archivadosAlFinal, dondeAtiende, papelDelAgente, puedeEditarAgentes } f
 import { avisoDeTopeDeAgentes } from "@/lib/plan-limite";
 import { creditosPorAgenteId } from "@/lib/consumo";
 import { formatNumber, formatUsd } from "@/lib/format";
+import { tiempoRelativo } from "@/lib/notificaciones/tipos";
 import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
 import { t } from "@/lib/i18n";
 
@@ -125,7 +126,7 @@ export default async function AgentesPage({
           } satisfies Column<AgenteDeLaLista>,
         ]
       : []),
-    { key: "ultima", header: t("Last conversation"), cell: (f) => ultimaConversacion(f.agente).replace("Última conversación ", "") },
+    { key: "ultima", header: t("Last conversation"), cell: (f) => f.agente.last_activity_at ? tiempoRelativo(f.agente.last_activity_at) : ultimaConversacion(f.agente) },
   ];
 
   return (

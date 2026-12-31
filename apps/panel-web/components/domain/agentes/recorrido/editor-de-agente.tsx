@@ -131,7 +131,7 @@ import {
   sugerenciasPorEstacion,
   tipoDeChatDe,
 } from "@/lib/vista-previa";
-import { joinList, localized, t as i18nT, tr } from "@/lib/i18n";
+import { quoted, joinList, localized, t as i18nT, tr } from "@/lib/i18n";
 
 /**
  * Las estaciones que siguen a la primera en Nuevo agente y en la bienvenida (SPEC-49, HU-UX-25, HU-AOS-86): Cobros,
@@ -1130,7 +1130,7 @@ export function EditorDeAgente({
         <PendientesAntesDePublicar nombre={nombreEnLaRuta} pendientes={pendientesDePublicar} onAbrir={setAjuste} />
         {fueraDeLaRuta.length > 0 && (
           <p role="alert" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-            {i18nT("There's something to review in {fueraDeLaRuta}.", { fueraDeLaRuta: fueraDeLaRuta.map((p) => `«${PASOS.find((x) => x.id === p)?.titulo ?? p}»`).join(", ") })}{" "}
+            {i18nT("There's something to review in {fueraDeLaRuta}.", { fueraDeLaRuta: fueraDeLaRuta.map((p) => quoted(PASOS.find((x) => x.id === p)?.titulo ?? p)).join(", ") })}{" "}
             {enBienvenida ? (
               i18nT("You can adjust it later in Customize.")
             ) : (
@@ -1661,7 +1661,7 @@ export function EditorDeAgente({
         queSigue={
           comoCreacionRapida && !alPublicar
             ? tituloSiguiente
-              ? `Sigue: ${tituloSiguiente}.`
+              ? i18nT("Next: {titulo}.", { titulo: tituloSiguiente })
               : enBienvenida
                 ? i18nT("Continue: it stays serving in your test chat.")
                 : undefined

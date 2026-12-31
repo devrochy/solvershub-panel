@@ -5,8 +5,11 @@ import type { Me, QaCatalogo } from "@/lib/api/types";
 
 import { Checklist } from "../_components/checklist";
 import { EntornoDeLaLista } from "../_components/entornos";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Entorno de test" };
+export function generateMetadata() {
+  return { title: t("Test environment") };
+}
 
 /** Pruebas › Entornos › Test (HU-QA-03): lo que falta en el entorno de test. */
 export default async function ConfigurarTestPage() {
@@ -16,14 +19,14 @@ export default async function ConfigurarTestPage() {
     <div className="flex flex-col gap-4">
       <EntornoDeLaLista actual="test" />
       {!catalogo.ok ? (
-        <ErrorDeCarga titulo="No pudimos cargar la lista de test" detalle={catalogo.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the test list")} detalle={catalogo.error} />
       ) : catalogo.data.items.length === 0 ? (
-        <EmptyState title="Nada que configurar en test" description="El catálogo importado no trae puntos de configuración de test." />
+        <EmptyState title={t("Nothing to set up in test")} description={t("The imported catalog has no test setup items.")} />
       ) : (
         <Checklist
           items={catalogo.data.items}
           editable={rol === "master" || rol === "tester"}
-          aviso="Lo que falta en el entorno de test para poder correr todas las pruebas. No se reinicia con cada ciclo."
+          aviso={t("What's missing in the test environment to run every test. It doesn't reset with each cycle.")}
         />
       )}
     </div>

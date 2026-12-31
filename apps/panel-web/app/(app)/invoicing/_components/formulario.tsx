@@ -28,7 +28,7 @@ const FALTANTES: Record<string, string> = localized(() => ({
   address: t("the address"),
   billing_email: t("the billing email"),
   provider: t("the provider"),
-  credentials: "las credenciales del proveedor",
+  credentials: t("the provider's credentials"),
 }));
 
 const PRUEBA: Record<string, string> = localized(() => ({

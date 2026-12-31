@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n";
+import { quoted, t } from "@/lib/i18n";
 
 /**
  * Mensajes de validación en español (HU-UX-13). Un solo lugar para el texto, para que lo escriba igual
@@ -38,7 +38,7 @@ export function etiquetaDeControl(el: Control): string {
     .replace(/\s+/g, " ")
     .trim();
   const texto = limpia && limpia.length <= 80 ? limpia : (el.getAttribute("aria-label") ?? humanizar(el.name || el.id));
-  return `«${texto}»`;
+  return quoted(texto);
 }
 
 /** Mensaje en español de por qué el control no cumple su validación nativa (`required`, `min`, `type=email`…). */

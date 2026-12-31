@@ -27,7 +27,7 @@ import {
   type Tono,
 } from "@/lib/onboarding";
 import { errorDelNombre } from "@/lib/ruta-de-lanzamiento";
-import { t as texto, tr } from "@/lib/i18n";
+import { quoted, t as texto, tr } from "@/lib/i18n";
 
 /** La línea visible de «Opciones avanzadas» de la estación 1 en la bienvenida (decisión del dueño, 2026-11-26). */
 export const AVANZADAS_DE_LA_BIENVENIDA = () => texto("Reply length, tone of voice and your one-line business description.");
@@ -185,7 +185,7 @@ export function PasoNegocio({
               elegida={estado.tono === t.id}
               onElegir={(v) => onCambiar({ tono: v as Tono })}
               titulo={t.titulo}
-              ayuda={`«${t.muestra}»`}
+              ayuda={quoted(t.muestra)}
               className="w-full"
             />
           ))}
@@ -207,7 +207,7 @@ export function PasoNegocio({
           <p id="onb-descripcion-ayuda" className="text-xs text-text-soft">
             {fraseRecomendada
               ? texto("Suggested for your type of business; adjust it to what you sell, your area and your business hours. {quien} uses it to introduce itself.", { quien })
-              : `${estado.descripcion.length}/${DESCRIPCION_MAX}. ${quien} la usa para presentarse.`}
+              : texto("{usados}/{maximo}. {nombre} uses it to introduce itself.", { usados: estado.descripcion.length, maximo: DESCRIPCION_MAX, nombre: quien })}
           </p>
         </div>
       </OpcionesAvanzadas>

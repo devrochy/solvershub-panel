@@ -16,7 +16,7 @@ import type {
 } from "@/lib/api/types";
 import type { Respuesta } from "@/lib/datos-de-prueba";
 import { esLimiteDePlan } from "@/lib/plan-limite";
-import { localized, t } from "@/lib/i18n";
+import { quoted, localized, t } from "@/lib/i18n";
 
 /** Columna interna de la foto del producto: la llena el flujo de fotos y no se edita como texto. */
 export const COLUMNA_FOTO = "imagen";
@@ -113,7 +113,7 @@ function creditos(n: number): string {
 /** Texto de la cotización de una tanda de fotos. */
 export function textoDeCotizacion(c: CotizacionFotos): string {
   const que = c.fotos === 1 ? t("Recognizing {fotos} photo costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) }) : t("Recognizing {fotos} photos costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) });
-  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged)")}` : "";
+  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged")})` : "";
   if (c.limite === null || c.limite === undefined) return `${que}${llave}.`;
   const disponible = c.disponible ?? Math.max(0, c.limite - c.usado);
   return t("{que}{llave}. You have {creditos} left this month.", { que, llave, creditos: creditos(disponible) });
@@ -254,7 +254,7 @@ export async function reconocerFotos(
       const sinCredito = esLimiteDePlan(r.code) || r.code === "plan_limit_creditos";
       error = sinCredito
         ? t("You don't have enough credit left this month: {hechas} of {length} photos were recognized. You can confirm the ones already done.", { hechas, length: fotos.length })
-        : `«${foto.name}»: ${r.error}`;
+        : `${quoted(foto.name)}: ${r.error}`;
       if (sinCredito) break;
       continue;
     }

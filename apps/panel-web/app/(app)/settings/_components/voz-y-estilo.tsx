@@ -25,7 +25,7 @@ import {
   VELOCIDADES_SECUNDARIAS,
 } from "@/lib/voz-estilo";
 import type { SeccionId } from "@/lib/configuracion-secciones";
-import { t as texto, tr } from "@/lib/i18n";
+import { quoted, t as texto, tr } from "@/lib/i18n";
 
 /**
  * «Voz y estilo» (HU-CFG-12): la personalidad se elige y se escucha; el ritmo se elige entre
@@ -155,7 +155,7 @@ export function VozYEstilo({
                 elegida={tono === t.id}
                 onElegir={(v) => cambiar("persona_tone", v)}
                 titulo={t.titulo}
-                ayuda={`«${t.muestra}»`}
+                ayuda={quoted(t.muestra)}
                 className="min-h-16 p-3"
               />
             ))}

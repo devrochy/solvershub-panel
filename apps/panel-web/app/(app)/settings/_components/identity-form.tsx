@@ -36,7 +36,7 @@ import { usePendientes } from "@/lib/frases-pendientes";
 import { erroresDeFranjas } from "@/lib/horario-atencion";
 import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
-import { t, tr } from "@/lib/i18n";
+import { quoted, joinList, t, tr } from "@/lib/i18n";
 
 const AYUDA_MONEDA = () => t("Only changes how amounts are shown in the panel; charges use each skill's currency.");
 
@@ -46,9 +46,7 @@ const CLAVES_DATOS = ["language", "currency", "timezone"];
 const CLAVE_PAUSA = "bot_paused";
 
 function nombrarSecciones(titulos: string[]): string {
-  if (titulos.length === 1) return titulos[0];
-  if (titulos.length === 2) return `${titulos[0]} y ${titulos[1]}`;
-  return `${titulos.slice(0, -1).join(", ")} y ${titulos[titulos.length - 1]}`;
+  return joinList(titulos);
 }
 
 /**
@@ -219,7 +217,7 @@ export function IdentityForm({
       (clave) => seccionDeClave(clave, indice.get(clave)?.grupo) === seccion,
     );
     if (fuera.length === 0) return t("Check the highlighted fields before saving.");
-    const nombres = fuera.map((id) => `«${seccionPorId(id).titulo}»`).join(", ");
+    const nombres = fuera.map((id) => quoted(seccionPorId(id).titulo)).join(", ");
     return visibles
       ? t("Check the fields marked here and in {nombres} before saving.", { nombres })
       : t("Check the fields marked in {nombres} before saving.", { nombres });

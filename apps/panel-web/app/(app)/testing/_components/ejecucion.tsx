@@ -15,6 +15,7 @@ import { CabeceraDeAvance, type EstadoGuardado } from "./cabecera-de-avance";
 import { Ejecutor } from "./ejecutor";
 import { InformePrevio } from "./informe-previo";
 import { ListaDePruebas } from "./lista-de-pruebas";
+import { t } from "@/lib/i18n";
 
 const VACIO: QaResultadoPrueba = { estado: "sin_correr", nota: null, pasos: {}, adjuntos: [] };
 // Los filtros de la lista (menos el texto) se recuerdan en este navegador, con el mismo patrón
@@ -198,7 +199,7 @@ export function EjecucionDePruebas({
     setEmpezando(false);
     if (r.ok) {
       setRun(r.data);
-      toast.success("Empezaste tu ejecución. Todo lo que marques se guarda al instante.");
+      toast.success(t("You started your run. Everything you mark is saved instantly."));
     } else toast.error(r.error);
   }
 
@@ -226,7 +227,7 @@ export function EjecucionDePruebas({
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <aside aria-label="Lista de pruebas" className="hidden lg:block">
+        <aside aria-label={t("Test list")} className="hidden lg:block">
           <div className="sticky top-6 flex max-h-[calc(100vh-3rem)] flex-col">{lista}</div>
         </aside>
         <div className="lg:hidden">
@@ -235,14 +236,14 @@ export function EjecucionDePruebas({
               <Button variant="outline" className="w-full justify-between">
                 <span className="inline-flex items-center gap-2">
                   <ListChecks aria-hidden className="h-4 w-4" />
-                  Lista de pruebas
+                  {t("Test list")}
                 </span>
                 <span className="tabular-nums text-text-soft">
                   {run?.progreso.terminadas ?? 0}/{items.length}
                 </span>
               </Button>
             </SheetTrigger>
-            <SheetContent title="Lista de pruebas" description="Elige la prueba que quieres ejecutar.">
+            <SheetContent title={t("Test list")} description={t("Choose the test you want to run.")}>
               <div className="flex min-h-0 flex-1 flex-col">{lista}</div>
             </SheetContent>
           </Sheet>
@@ -264,7 +265,7 @@ export function EjecucionDePruebas({
             onSiguiente={() => {
               const sig = siguientePendiente(visibles.length ? visibles : items, item.slug, estadoDe);
               if (sig) setSeleccion(sig);
-              else toast.success("No quedan pruebas sin terminar en esta lista. Ya puedes enviar tu informe.");
+              else toast.success(t("There are no unfinished tests left in this list. You can send your report now."));
             }}
             onVecina={(paso) => {
               const v = vecina(visibles, item.slug, paso);
@@ -272,7 +273,7 @@ export function EjecucionDePruebas({
             }}
           />
         ) : (
-          <p className="text-sm text-body">Elige una prueba de la lista.</p>
+          <p className="text-sm text-body">{t("Choose a test from the list.")}</p>
         )}
       </div>
 

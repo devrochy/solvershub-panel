@@ -1,5 +1,6 @@
 import { CargandoLista } from "../_components/cargando";
+import { t } from "@/lib/i18n";
 
 export default function Cargando() {
-  return <CargandoLista que="tus datos de prueba" />;
+  return <CargandoLista que={t("your test data")} />;
 }

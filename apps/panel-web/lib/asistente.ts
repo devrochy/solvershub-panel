@@ -1,5 +1,5 @@
 import type { IdentitySettings } from "@/lib/api/types";
-import { t } from "@/lib/i18n";
+import { quoted, t } from "@/lib/i18n";
 
 /**
  * Cuerpo de `PUT /admin/settings/identity`. `bot_paused` solo viaja si el usuario movió el
@@ -40,6 +40,6 @@ export function ayudaFueraDeHorario(
   if (mensaje.trim()) {
     return t("Outside business hours, the customer gets this message every time they write, without going through the AI. {assistant_name} is replaced with the assistant's name.");
   }
-  const aviso = porDefecto.trim() ? `: «${porDefecto.trim()}»` : "";
+  const aviso = porDefecto.trim() ? `: ${quoted(porDefecto.trim())}` : "";
   return t("Empty: outside business hours, the customer gets the default message once per conversation every 12 hours{aviso}", { aviso });
 }

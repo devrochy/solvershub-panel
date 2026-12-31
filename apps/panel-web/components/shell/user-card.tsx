@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, BookOpen, ChevronUp, ClipboardList, LogOut, MessageSquareWarning, Palette, ScrollText, UserRound } from "lucide-react";
+import { Activity, BookOpen, ChevronUp, ClipboardList, Languages, LogOut, MessageSquareWarning, Palette, ScrollText, UserRound } from "lucide-react";
 
 import { EVENTO_CAMBIAR_TEMA } from "@/components/shell/atajos-context";
 import {
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { LanguageSwitch } from "@/components/domain/language-switch";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
 import type { Me } from "@/lib/api/types";
 import { useAvatarPerfil, urlAvatarPropio } from "@/lib/avatar-version";
@@ -31,7 +32,7 @@ import { t } from "@/lib/i18n";
  * Tarjeta del usuario al pie del menú (D-SPEC-34): avatar + nombre en una tarjeta resaltada y
  * un submenú con el perfil, la documentación (si hay `WIKI_URL`), Grafana y Kibana (solo master, si hay
  * `GRAFANA_URL`/`KIBANA_URL`), «Reportar un problema» y «Mis reportes» (con los reportes encendidos, SPEC-54),
- * un interruptor de tema y cerrar sesión. En la barra plegada queda
+ * el tema, el idioma y cerrar sesión. En la barra plegada queda
  * solo el avatar.
  */
 export function UserCard({
@@ -193,6 +194,13 @@ export function UserCard({
             oscuro={theme === "sh-dark"}
             onChange={(oscuro) => aplicarTema(oscuro ? "sh-dark" : "sh-light")}
           />
+        </div>
+        <div className="flex items-center justify-between gap-3 px-2 py-1.5">
+          <span className="flex items-center gap-2 text-sm text-body">
+            <Languages className="h-4 w-4 text-text-soft" aria-hidden />
+            {t("Language")}
+          </span>
+          <LanguageSwitch />
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void salir()} tone="danger" icon={<LogOut aria-hidden />}>

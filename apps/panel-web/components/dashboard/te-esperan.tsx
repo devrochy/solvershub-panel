@@ -9,6 +9,7 @@ import { nombreDelChat } from "@/lib/conversaciones/nombre";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import { deLaApi } from "@/lib/i18n/de-la-api";
 
 const MAXIMO = 4;
 
@@ -62,7 +63,7 @@ export function TeEsperan({
                     )}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-medium text-headline">{nombre}</span>
-                      <span className="truncate text-xs text-text-soft">{esc.summary || esc.reason_label}</span>
+                      <span className="truncate text-xs text-text-soft">{esc.summary || deLaApi(esc.reason_label)}</span>
                     </span>
                     <time dateTime={esc.created_at} className="shrink-0 text-xs text-text-soft" suppressHydrationWarning>
                       {tiempoRelativo(esc.created_at, ahora)}

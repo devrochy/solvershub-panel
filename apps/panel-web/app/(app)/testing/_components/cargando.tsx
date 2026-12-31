@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 function Filas({ cuantas }: { cuantas: number }) {
   return (
@@ -20,7 +21,7 @@ function Filas({ cuantas }: { cuantas: number }) {
 /** Ejecutar mientras carga (PRU-12): el avance, la lista y la prueba. */
 export function CargandoEjecutar() {
   return (
-    <div role="status" aria-busy="true" aria-label="Cargando las pruebas" className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading the tests")} className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 rounded-lg border border-border-soft p-5">
         <Skeleton className="h-5 w-72 max-w-full" />
         <Skeleton className="h-2.5 w-full rounded-full" />
@@ -43,7 +44,7 @@ export function CargandoEjecutar() {
 /** Las demás pestañas de Pruebas mientras cargan: filas con la forma de su lista. */
 export function CargandoLista({ que }: { que: string }) {
   return (
-    <div role="status" aria-busy="true" aria-label={`Cargando ${que}`} className="flex flex-col gap-4">
+    <div role="status" aria-busy="true" aria-label={t("Loading {que}", { que })} className="flex flex-col gap-4">
       <Skeleton className="h-3 w-56 max-w-full" />
       <Filas cuantas={4} />
     </div>

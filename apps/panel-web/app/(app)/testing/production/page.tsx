@@ -5,8 +5,11 @@ import type { Me, QaCatalogo } from "@/lib/api/types";
 
 import { Checklist } from "../_components/checklist";
 import { EntornoDeLaLista } from "../_components/entornos";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Paso a producción" };
+export function generateMetadata() {
+  return { title: t("Going to production") };
+}
 
 /** Pruebas › Entornos › Producción (HU-QA-03): lo que hay que validar antes del corte. Lo marca el master. */
 export default async function PasoAProduccionPage() {
@@ -16,17 +19,17 @@ export default async function PasoAProduccionPage() {
     <div className="flex flex-col gap-4">
       <EntornoDeLaLista actual="prod" />
       {!catalogo.ok ? (
-        <ErrorDeCarga titulo="No pudimos cargar la lista de producción" detalle={catalogo.error} />
+        <ErrorDeCarga titulo={t("We couldn't load the production list")} detalle={catalogo.error} />
       ) : catalogo.data.items.length === 0 ? (
-        <EmptyState title="Nada que validar antes de producción" description="El catálogo importado no trae puntos de paso a producción." />
+        <EmptyState title={t("Nothing to check before production")} description={t("The imported catalog has no going-to-production items.")} />
       ) : (
         <Checklist
           items={catalogo.data.items}
           editable={esMaster}
           aviso={
             esMaster
-              ? "Configuraciones, variables y cuentas que hay que validar antes de pasar a producción."
-              : "Configuraciones, variables y cuentas que hay que validar antes de pasar a producción. Solo el admin de plataforma las marca."
+              ? t("Settings, variables, and accounts to check before going to production.")
+              : t("Settings, variables, and accounts to check before going to production. Only the platform admin marks them.")
           }
         />
       )}

@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAction } from "@/lib/use-action";
 import { cuantosProductos, hrefCategoria, hrefProductos, type Categoria } from "@/lib/ventas";
-import { t } from "@/lib/i18n";
+import { joinList, t } from "@/lib/i18n";
 
 async function guardarCategoria(cuerpo: { category_id: string | null; name: string; parent_id: string | null; sort_order: number }) {
   const res = await fetch("/api/pack/commerce/categories", {
@@ -180,7 +180,7 @@ export function AccionesDeCategoria({
     ].filter(Boolean);
     const ok = await confirmar({
       title: t("Delete {name}?", { name: categoria.name }),
-      description: partes.length ? t("{replace} The assistant stops using it to filter and suggest.", { replace: `${partes.join(" y ")}.`.replace(/^./, (l) => l.toUpperCase()) }) : t("It has no products. The assistant stops using it to filter and suggest."),
+      description: partes.length ? t("{replace} The assistant stops using it to filter and suggest.", { replace: `${joinList(partes.filter((p) => p !== null))}.`.replace(/^./, (l) => l.toUpperCase()) }) : t("It has no products. The assistant stops using it to filter and suggest."),
       confirmLabel: t("Delete category"),
       destructive: true,
     });

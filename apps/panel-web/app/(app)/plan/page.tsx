@@ -139,7 +139,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
             <Progress
               label={texto("Credit used")}
               value={credito.porcentaje}
-              valueText={`${Math.floor(credito.porcentaje)} % usado`}
+              valueText={texto("{porcentaje}% used", { porcentaje: Math.floor(credito.porcentaje) })}
               segments={[{ key: "usado", value: credito.porcentaje, label: texto("Used"), tone: TONO_DE_BARRA[credito.tono] ?? "data" }]}
             />
           )}

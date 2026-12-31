@@ -52,7 +52,7 @@ export function ChangeActions({ cambios }: { cambios: Cambio[] }) {
       <FormFeedback error={status.error} success={status.success} />
       {cambios.map((cambio) => {
         const propuesta = Object.entries(cambio.campos_propuestos)
-          .map(([campo, valor]) => `${campoLegible(campo)} a ${String(valor)}`)
+          .map(([campo, valor]) => t("{campo} to {valor}", { campo: campoLegible(campo), valor: String(valor) }))
           .join(", ");
         const ocupado = status.loading === cambio.id;
         return (

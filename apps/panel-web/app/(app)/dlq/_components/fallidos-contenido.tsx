@@ -6,7 +6,7 @@ import { avisoEnPalabras, llegadaDe } from "@/lib/fallidos";
 import { formatDateTime } from "@/lib/format";
 import { RetryButton } from "./retry-button";
 import { RetryDomainEventButton } from "./retry-domain-event-button";
-import { t } from "@/lib/i18n";
+import { quoted, t } from "@/lib/i18n";
 
 export type DlqEntry = {
   entry_id: string;
@@ -49,7 +49,7 @@ export function FallidosContenido({ res, eventsRes, zona }: { res: FallidosRes; 
   if (!res.ok) return <ErrorDeCarga titulo={t("We couldn't load the failed messages")} detalle={res.error} />;
 
   const columns: Column<DlqEntry>[] = [
-    { key: "mensaje", header: t("Message"), cell: (e) => <span className="text-headline">{e.content ? `«${e.content}»` : t("No text (audio, image or file)")}</span> },
+    { key: "mensaje", header: t("Message"), cell: (e) => <span className="text-headline">{e.content ? quoted(e.content) : t("No text (audio, image or file)")}</span> },
     { key: "llego", header: t("Arrived"), cell: (e) => <span className="text-body">{llegada(e, zona)}</span> },
     { key: "acciones", header: <span className="sr-only">{t("Actions")}</span>, align: "right", cell: (e) => <RetryButton entryId={e.entry_id} que={t("the message “{content}”", { content: e.content.slice(0, 40) })} /> },
   ];
@@ -73,7 +73,7 @@ export function FallidosContenido({ res, eventsRes, zona }: { res: FallidosRes; 
         emptyTitle={t("Everything arrived")}
         emptyDescription={t("No customer messages to retry.")}
         filaCelular={(e) => ({
-          titulo: e.content ? `«${e.content}»` : t("No text (audio, image or file)"),
+          titulo: e.content ? quoted(e.content) : t("No text (audio, image or file)"),
           detalle: llegada(e, zona),
           accion: <RetryButton entryId={e.entry_id} que={t("the message “{content}”", { content: e.content.slice(0, 40) })} />,
         })}

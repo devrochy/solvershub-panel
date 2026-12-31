@@ -45,7 +45,7 @@ import type {
   WawebPolitica,
   WebChatSettings,
 } from "@/lib/api/types";
-import { localized, t } from "@/lib/i18n";
+import { joinList, quoted, localized, t } from "@/lib/i18n";
 
 /** Filas de «Habilidades» que no son una sección del menú: se abren en el mismo cajón (`?seccion=captar-leads|mensajes-fallidos`). */
 type Extra = "captar-leads" | "mensajes-fallidos";
@@ -88,10 +88,7 @@ function tituloDeRegistro(id: string): string {
 }
 
 function nombrarTitulos(titulos: string[]): string {
-  const entrecomillados = titulos.map((titulo) => `«${titulo}»`);
-  if (entrecomillados.length === 1) return entrecomillados[0];
-  if (entrecomillados.length === 2) return `${entrecomillados[0]} y ${entrecomillados[1]}`;
-  return `${entrecomillados.slice(0, -1).join(", ")} y ${entrecomillados[entrecomillados.length - 1]}`;
+  return joinList(titulos.map((titulo) => quoted(titulo)));
 }
 
 /**

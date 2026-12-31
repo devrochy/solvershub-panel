@@ -161,7 +161,7 @@ export function gruposDelDiff(d: ReleaseDiff): Grupo[] {
       if (secciones.length) partes.push(t("changes {lista}", { lista: lista(secciones) }));
       if (a.herramientas_agregadas?.length) partes.push(t("adds {lista}", { lista: lista(a.herramientas_agregadas) }));
       if (a.herramientas_quitadas?.length) partes.push(t("removes {lista}", { lista: lista(a.herramientas_quitadas) }));
-      if (a.procedimientos_agregados?.length) partes.push(`nuevos recorridos: ${lista(a.procedimientos_agregados)}`);
+      if (a.procedimientos_agregados?.length) partes.push(t("new journeys: {lista}", { lista: lista(a.procedimientos_agregados) }));
       if (a.procedimientos_quitados?.length) partes.push(t("leaves {lista}", { lista: lista(a.procedimientos_quitados) }));
       if (a.por_defecto != null) partes.push(a.por_defecto ? t("becomes the default agent") : t("is no longer the default agent"));
       agentes.push(partes.length ? `${nombre}: ${partes.join("; ")}.` : t("{nombre}: another version.", { nombre }));

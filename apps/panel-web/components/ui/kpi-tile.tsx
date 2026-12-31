@@ -26,8 +26,9 @@ export function textoDelta({ value, versus }: KpiDelta): string {
   const signo = value > 0 ? "+" : value < 0 ? "−" : "";
   const cifra = Math.abs(value).toLocaleString(localeTag(), { maximumFractionDigits: 1 });
   // «frente a el mes anterior» no se dice: la contracción es «frente al mes anterior».
-  const contra = versus.startsWith("el ") ? t("vs. {versus}", { versus: versus.slice(3) }) : `a ${versus}`;
-  return `${signo}${cifra} % frente ${contra}`;
+  return versus.startsWith("el ")
+    ? t("{cifra}% vs. {versus}||al", { cifra: signo + cifra, versus: versus.slice(3) })
+    : t("{cifra}% vs. {versus}", { cifra: signo + cifra, versus });
 }
 
 /**

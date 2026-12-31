@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 
 import { URL_ADJUNTO } from "./api";
 import { Registro } from "./registro";
+import { t, tr } from "@/lib/i18n";
 
 const TIPOS_CAPTURA = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
 const MAX_CAPTURA = 5 * 1024 * 1024;
@@ -72,7 +73,7 @@ function Capturas({
 }) {
   if (adjuntos.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Capturas del paso">
+    <ul className="flex flex-wrap gap-2" aria-label={t("Step screenshots")}>
       {adjuntos.map((adj) => (
         <li key={adj.id} className="group relative">
           <a
@@ -84,7 +85,7 @@ function Capturas({
           >
             {adj.mimetype.startsWith("image/") ? (
               // eslint-disable-next-line @next/next/no-img-element -- captura privada servida por el BFF
-              <img src={URL_ADJUNTO(adj.id)} alt={`Captura ${adj.nombre}`} className="h-20 w-28 object-cover" />
+              <img src={URL_ADJUNTO(adj.id)} alt={t("Screenshot {nombre}", { nombre: adj.nombre })} className="h-20 w-28 object-cover" />
             ) : (
               <span className="flex h-20 w-28 flex-col items-center justify-center gap-1 text-xs text-body">
                 <FileText aria-hidden className="h-5 w-5" />
@@ -96,7 +97,7 @@ function Capturas({
             <button
               type="button"
               onClick={() => onQuitar(adj.id)}
-              aria-label={`Quitar la captura ${adj.nombre}`}
+              aria-label={t("Remove the screenshot {nombre}", { nombre: adj.nombre })}
               className="absolute right-1 top-1 rounded-sm bg-surface-raised p-1 text-body shadow-elev-1 hover:text-status-danger-fg"
             >
               <Trash2 aria-hidden className="h-3.5 w-3.5" />
@@ -216,7 +217,7 @@ export function Ejecutor({
       title: paso.accion,
       description: esActivo
         ? undefined
-        : [paso.esperado ? `Esperado: ${paso.esperado}` : null, notaGuardada ? `Nota: ${notaGuardada}` : null, capturas.length ? `${capturas.length} captura(s)` : null]
+        : [paso.esperado ? t("Expected: {esperado}", { esperado: paso.esperado }) : null, notaGuardada ? t("Note: {notaGuardada}", { notaGuardada }) : null, capturas.length ? t("{length} screenshot(s)", { length: capturas.length }) : null]
             .filter(Boolean)
             .join(" · ") || undefined,
       state,
@@ -225,17 +226,16 @@ export function Ejecutor({
         <div className="flex flex-col gap-4">
           {(paso.esperado || (n === pasos.length && item.esperado)) && (
             <div className="rounded-md border border-status-info-border bg-status-info-bg px-3 py-2 text-sm text-headline">
-              <span className="block text-xs font-medium text-status-info-fg">Resultado esperado</span>
+              <span className="block text-xs font-medium text-status-info-fg">{t("Expected result")}</span>
               {paso.esperado ?? item.esperado}
             </div>
           )}
           {marca && (
             <p className="text-xs text-body">
-              Marcado como <span className="font-medium text-headline">{ESTADO_PASO[marca].label}</span>. Puedes
-              cambiarlo.
+              {tr("Marked as <0>{label}</0>. You can change it.", { label: ESTADO_PASO[marca].label }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}
             </p>
           )}
-          <div className="flex flex-wrap gap-2" role="group" aria-label={`Resultado del paso ${n}`}>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("Result of step {n}", { n })}>
             {(Object.keys(ESTADO_PASO) as EstadoPaso[]).map((clave) => (
               <Button
                 key={clave}
@@ -253,21 +253,21 @@ export function Ejecutor({
             ))}
             {editable && (
               <span className="sm:hidden">
-                <MenuDeFila etiqueta="Más resultados">
-                  <DropdownMenuItem onSelect={() => void marcar(n, "bloqueado")}>Bloqueado</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => void marcar(n, "omitido")}>Omitir</DropdownMenuItem>
+                <MenuDeFila etiqueta={t("More results")}>
+                  <DropdownMenuItem onSelect={() => void marcar(n, "bloqueado")}>{t("Blocked")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => void marcar(n, "omitido")}>{t("Skip")}</DropdownMenuItem>
                 </MenuDeFila>
               </span>
             )}
             {marca && editable && (
               <Button size="sm" variant="ghost" onClick={() => void onMarcar(n, null)}>
-                Desmarcar
+                {t("Unmark")}
               </Button>
             )}
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`nota-${item.slug}-${n}`} className="text-sh-label text-headline">
-              Nota del paso
+              {t("Step note")}
             </label>
             <Textarea
               ref={notaRef}
@@ -275,7 +275,7 @@ export function Ejecutor({
               rows={3}
               className="min-h-20"
               disabled={!editable}
-              placeholder={marca === "falla" ? "Qué pasó: lo que viste, el mensaje de error, el dato que usaste…" : "Opcional: lo que viste, datos usados, enlaces"}
+              placeholder={marca === "falla" ? t("What happened: what you saw, the error message, the data you used…") : t("Optional: what you saw, data used, links")}
               value={notas[String(n)] ?? notaGuardada}
               onChange={(e) => setNotas((prev) => ({ ...prev, [String(n)]: e.target.value }))}
               onBlur={(e) => void onNotaDePaso(n, e.target.value)}
@@ -287,7 +287,7 @@ export function Ejecutor({
               <Dropzone
                 accept={TIPOS_CAPTURA}
                 maxBytes={MAX_CAPTURA}
-                hint="PNG, JPG, WEBP o PDF, hasta 5 MB. Ctrl+V pega una captura."
+                hint={t("PNG, JPG, WEBP, or PDF, up to 5 MB. Ctrl+V pastes a screenshot.")}
                 onFiles={(archivos) => void onCapturas(n, archivos)}
                 onReject={(motivo) => toast.error(motivo)}
               />
@@ -309,10 +309,10 @@ export function Ejecutor({
                 .join(" › ")}
             </p>
             <div className="flex items-center gap-1">
-              <Button size="icon" variant="ghost" aria-label="Prueba anterior (K)" onClick={() => onVecina(-1)}>
+              <Button size="icon" variant="ghost" aria-label={t("Previous test (K)")} onClick={() => onVecina(-1)}>
                 <ChevronLeft aria-hidden className="h-4 w-4" />
               </Button>
-              <Button size="icon" variant="ghost" aria-label="Prueba siguiente (J)" onClick={() => onVecina(1)}>
+              <Button size="icon" variant="ghost" aria-label={t("Next test (J)")} onClick={() => onVecina(1)}>
                 <ChevronRight aria-hidden className="h-4 w-4" />
               </Button>
             </div>
@@ -335,7 +335,7 @@ export function Ejecutor({
             <dl className="grid gap-4 rounded-md bg-surface-2 p-4 text-sm sm:grid-cols-2">
               {(item.precondiciones ?? []).length > 0 && (
                 <div className="flex flex-col gap-1">
-                  <dt className="text-sh-label text-headline">Antes de empezar</dt>
+                  <dt className="text-sh-label text-headline">{t("Before you start")}</dt>
                   <dd>
                     <ul className="list-disc space-y-0.5 pl-4 text-body">
                       {(item.precondiciones ?? []).map((p) => (
@@ -347,7 +347,7 @@ export function Ejecutor({
               )}
               {((item.datos ?? []).length > 0 || (item.requiere ?? []).length > 0) && (
                 <div className="flex flex-col gap-1">
-                  <dt className="text-sh-label text-headline">Necesitas</dt>
+                  <dt className="text-sh-label text-headline">{t("You need")}</dt>
                   <dd className="flex flex-col gap-1">
                     {(item.datos ?? []).length > 0 && (
                       <ul className="list-disc space-y-0.5 pl-4 text-body">
@@ -361,7 +361,7 @@ export function Ejecutor({
                         {(item.requiere ?? []).map((slug) => (
                           <li key={slug}>
                             <Link href={`/testing/data#${slug}`} className="text-link underline-offset-2 hover:underline">
-                              {guia[slug] ?? "Cómo conseguir los datos"}
+                              {guia[slug] ?? t("How to get the data")}
                             </Link>
                           </li>
                         ))}
@@ -376,31 +376,30 @@ export function Ejecutor({
 
         {!empezada && (
           <p role="status" className="rounded-md border border-border-soft px-3 py-2 text-sm text-body">
-            Estás viendo la prueba. Pulsa <span className="font-medium text-headline">Empezar a probar</span> arriba
-            para marcar resultados.
+            {tr("You're viewing the test. Click <0>Start testing</0> above to mark results.", {}, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}
           </p>
         )}
 
         <Tabs
           items={[
-            { id: "pasos", label: `Pasos (${pasos.length})` },
-            { id: "registro", label: "Registro" },
+            { id: "pasos", label: t("Steps ({length})", { length: pasos.length }) },
+            { id: "registro", label: t("Log") },
           ]}
           value={pestana}
           onValueChange={setPestana}
         />
 
         {pestana === "pasos" ? (
-          <div role="tabpanel" aria-label="Pasos" className="flex flex-col gap-4">
-            <Stepper label={`Pasos de ${item.titulo}`} steps={steps} onSelect={(id) => setActivo(Number(id))} />
+          <div role="tabpanel" aria-label={t("Steps")} className="flex flex-col gap-4">
+            <Stepper label={t("Steps of {titulo}", { titulo: item.titulo })} steps={steps} onSelect={(id) => setActivo(Number(id))} />
             {terminada && (
-              <section aria-label="Resultado de la prueba" className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
+              <section aria-label={t("Test result")} className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sh-label text-headline">Resultado de la prueba</span>
+                  <span className="text-sh-label text-headline">{t("Test result")}</span>
                   {badgeDeEstado(estado)}
                 </div>
                 <label htmlFor={`nota-general-${item.slug}`} className="text-sm text-body">
-                  Nota general (opcional)
+                  {t("General note (optional)")}
                 </label>
                 <Textarea
                   id={`nota-general-${item.slug}`}
@@ -413,19 +412,19 @@ export function Ejecutor({
                 />
                 <div>
                   <Button variant="accent" onClick={onSiguiente}>
-                    Siguiente prueba sin terminar
+                    {t("Next unfinished test")}
                     <ArrowRight aria-hidden className="h-4 w-4" />
                   </Button>
                 </div>
               </section>
             )}
             <p className="hidden text-xs text-text-soft md:block">
-              Atajos: <Kbd keys={["A"]} /> aprobar · <Kbd keys={["F"]} /> falla · <Kbd keys={["B"]} /> bloqueado ·{" "}
-              <Kbd keys={["O"]} /> omitir · <Kbd keys={["J"]} /> <Kbd keys={["K"]} /> cambiar de prueba
+              {t("Shortcuts:")} <Kbd keys={["A"]} /> {`${t("pass")} ·`} <Kbd keys={["F"]} /> {`${t("fail")} ·`} <Kbd keys={["B"]} /> {`${t("blocked||bloqueado")} ·`}{" "}
+              <Kbd keys={["O"]} /> {`${t("skip")} ·`} <Kbd keys={["J"]} /> <Kbd keys={["K"]} /> {t("switch tests")}
             </p>
           </div>
         ) : (
-          <div role="tabpanel" aria-label="Registro">
+          <div role="tabpanel" aria-label={t("Log")}>
             <Registro slug={item.slug} />
           </div>
         )}

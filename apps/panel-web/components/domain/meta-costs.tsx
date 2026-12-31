@@ -117,7 +117,7 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
             <a href={`https://business.facebook.com/${negocio ? `?business_id=${negocio}` : ""}`} rel="noreferrer" target="_blank">
               {t("Open Business Manager")}
               <ExternalLink className="h-4 w-4" aria-hidden />
-              <span className="sr-only">{`(${t("opens in another tab)")}`}</span>
+              <span className="sr-only">{`(${t("opens in another tab")})`}</span>
             </a>
           </Button>
         </div>

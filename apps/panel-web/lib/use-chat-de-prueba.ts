@@ -110,7 +110,7 @@ export function useChatDePrueba({
     setEstado({ loading: false });
     setTurnos((previos) => [
       ...previos,
-      { role: "assistant", text: json?.text ?? `(${texto("no reply)")}`, simulado: json?.simulado },
+      { role: "assistant", text: json?.text ?? `(${texto("no reply")})`, simulado: json?.simulado },
       ...(json?.escalated ? [{ role: "assistant", text: texto("⚠️ Escalated to a human") }] : []),
     ]);
     if (!json?.escalated) alResponder.current?.();

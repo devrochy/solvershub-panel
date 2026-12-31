@@ -16,12 +16,13 @@ import { agrupar, areas, entornos, subsecciones, type Filtros } from "@/lib/qa/l
 import { cn } from "@/lib/utils";
 
 import { IconoEstado } from "./icono-estado";
+import { localizedList, t } from "@/lib/i18n";
 
-const ESTADOS_A_LA_VISTA = [
-  { value: "pendientes", label: "Sin terminar" },
-  { value: "falla", label: "Con falla" },
-  { value: "todas", label: "Todas" },
-];
+const ESTADOS_A_LA_VISTA = localizedList(() => [
+  { value: "pendientes", label: t("Unfinished") },
+  { value: "falla", label: t("Failed||con-falla") },
+  { value: "todas", label: t("All||todas") },
+]);
 
 /**
  * Lista lateral de pruebas (HU-QA-03 y HU-QA-08): buscador, filtros y las pruebas agrupadas
@@ -105,8 +106,8 @@ export function ListaDePruebas({
         <IconoEstado estado={estadoDe(item.slug)} className="mt-0.5" />
         <span className="min-w-0 flex-1 leading-snug">{item.titulo}</span>
         {item.prioridad === "P0" && (
-          <span className="shrink-0 rounded-sm bg-hover px-1 text-sh-caption font-medium text-body" title="Imprescindible">
-            Imprescindible
+          <span className="shrink-0 rounded-sm bg-hover px-1 text-sh-caption font-medium text-body" title={t("Must-have")}>
+            {t("Must-have")}
           </span>
         )}
       </button>
@@ -116,14 +117,14 @@ export function ListaDePruebas({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <SearchInput
-        label="Buscar pruebas"
-        placeholder="Buscar por título, sección o HU"
+        label={t("Search tests")}
+        placeholder={t("Search by title, section, or HU")}
         value={filtros.texto}
         onChange={(texto) => onFiltros({ ...filtros, texto })}
       />
       {/* PRU-02: el estado a la vista; entorno, sección y subsección en un menú «Filtros». */}
       <SegmentedControl
-        label="Qué pruebas ver"
+        label={t("Which tests to show")}
         value={ESTADOS_A_LA_VISTA.some((e) => e.value === filtros.estado) ? filtros.estado : ""}
         onChange={(estado) => onFiltros({ ...filtros, estado: estado as Filtros["estado"] })}
         options={ESTADOS_A_LA_VISTA}
@@ -131,24 +132,24 @@ export function ListaDePruebas({
       />
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-text-soft" aria-live="polite">
-          {visibles.length === items.length ? `${items.length} pruebas` : `${visibles.length} de ${items.length} pruebas`}
+          {visibles.length === items.length ? t("{length} tests", { length: items.length }) : t("{length} of {length2} tests", { length: visibles.length, length2: items.length })}
         </p>
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="sm" aria-label={activos ? `Filtros, ${activos} activos` : "Filtros"}>
+            <Button type="button" variant="outline" size="sm" aria-label={activos ? t("Filters, {activos} active", { activos }) : t("Filters")}>
               <SlidersHorizontal aria-hidden className="h-4 w-4" />
-              {activos ? `Filtros · ${activos}` : "Filtros"}
+              {activos ? t("Filters · {activos}", { activos }) : t("Filters")}
             </Button>
           </PopoverTrigger>
-          <PopoverContent label="Filtros de la lista" align="end" className="flex w-72 flex-col gap-3 p-4">
-            <Field label="Entorno" htmlFor="filtro-entorno">
+          <PopoverContent label={t("List filters")} align="end" className="flex w-72 flex-col gap-3 p-4">
+            <Field label={t("Surroundings")} htmlFor="filtro-entorno">
               <Select
                 id="filtro-entorno"
                 value={filtros.entorno}
                 // Cambiar de entorno limpia la sección y la subsección: pueden no existir en el nuevo.
                 onChange={(e) => onFiltros({ ...filtros, entorno: e.target.value, area: "", subseccion: "" })}
               >
-                <option value="">Todos</option>
+                <option value="">{t("All")}</option>
                 {entornos(items).map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.titulo}
@@ -156,13 +157,13 @@ export function ListaDePruebas({
                 ))}
               </Select>
             </Field>
-            <Field label="Sección" htmlFor="filtro-seccion">
+            <Field label={t("Section")} htmlFor="filtro-seccion">
               <Select
                 id="filtro-seccion"
                 value={filtros.area}
                 onChange={(e) => onFiltros({ ...filtros, area: e.target.value, subseccion: "" })}
               >
-                <option value="">Todas</option>
+                <option value="">{t("All||todas")}</option>
                 {opcionesDeArea.map((a) => (
                   <option key={a} value={a}>
                     {a}
@@ -171,37 +172,37 @@ export function ListaDePruebas({
               </Select>
             </Field>
             {opcionesDeSubseccion.length > 0 && (
-              <Field label="Subsección" htmlFor="filtro-subseccion">
+              <Field label={t("Subsection")} htmlFor="filtro-subseccion">
                 <Select
                   id="filtro-subseccion"
                   value={filtros.subseccion}
                   onChange={(e) => onFiltros({ ...filtros, subseccion: e.target.value })}
                 >
-                  <option value="">Todas</option>
+                  <option value="">{t("All||todas")}</option>
                   {opcionesDeSubseccion.map((s) => (
                     <option key={s} value={s}>
-                      {s || "Sin subsección"}
+                      {s || t("No subsection")}
                     </option>
                   ))}
                 </Select>
               </Field>
             )}
-            <Field label="Estado" htmlFor="filtro-estado">
+            <Field label={t("Status")} htmlFor="filtro-estado">
               <Select
                 id="filtro-estado"
                 value={filtros.estado}
                 onChange={(e) => onFiltros({ ...filtros, estado: e.target.value as Filtros["estado"] })}
               >
-                <option value="todas">Todas</option>
-                <option value="pendientes">Sin terminar</option>
-                <option value="terminadas">Terminadas</option>
-                <option value="falla">Con falla</option>
-                <option value="bloqueada">Bloqueadas</option>
+                <option value="todas">{t("All||todas")}</option>
+                <option value="pendientes">{t("Unfinished")}</option>
+                <option value="terminadas">{t("Finished||terminadas")}</option>
+                <option value="falla">{t("Failed||con-falla")}</option>
+                <option value="bloqueada">{t("Blocked||bloqueadas")}</option>
               </Select>
             </Field>
             <Checkbox
               id="filtro-humo"
-              label="Solo las imprescindibles"
+              label={t("Essential only")}
               checked={filtros.soloHumo}
               onCheckedChange={(v) => onFiltros({ ...filtros, soloHumo: v })}
             />
@@ -213,24 +214,24 @@ export function ListaDePruebas({
                 className="self-start"
                 onClick={() => onFiltros({ ...filtros, entorno: "", area: "", subseccion: "", soloHumo: false })}
               >
-                Quitar filtros
+                {t("Remove filters")}
               </Button>
             )}
           </PopoverContent>
         </Popover>
       </div>
       <nav
-        aria-label="Pruebas del catálogo"
+        aria-label={t("Catalog tests")}
         onKeyDown={teclas}
         className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1 pb-2"
       >
         {grupos.length === 0 && (
-          <p className="px-2 py-6 text-center text-sm text-body">Ninguna prueba coincide con los filtros.</p>
+          <p className="px-2 py-6 text-center text-sm text-body">{t("No tests match the filters.")}</p>
         )}
         {grupos.map((entorno) => {
           const plegado = plegados.has(entorno.id);
           return (
-            <section key={entorno.id} aria-label={`Entorno ${entorno.titulo}`} className="flex flex-col gap-1.5">
+            <section key={entorno.id} aria-label={t("Environment {titulo}", { titulo: entorno.titulo })} className="flex flex-col gap-1.5">
               <button
                 type="button"
                 onClick={() => alternar(entorno.id)}
@@ -251,8 +252,8 @@ export function ListaDePruebas({
                   size="sm"
                   value={entorno.terminadas}
                   max={entorno.items.length}
-                  label={`Avance en ${entorno.titulo}`}
-                  valueText={`${entorno.terminadas} de ${entorno.items.length} terminadas`}
+                  label={t("Progress in {titulo}", { titulo: entorno.titulo })}
+                  valueText={t("{terminadas} of {length} finished", { terminadas: entorno.terminadas, length: entorno.items.length })}
                 />
               </button>
               {!plegado &&

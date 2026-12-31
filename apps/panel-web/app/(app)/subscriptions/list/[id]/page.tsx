@@ -32,7 +32,7 @@ import {
   situacion,
   tipoDePagoLabel,
 } from "@/lib/suscripciones-admin";
-import { t, tr } from "@/lib/i18n";
+import { joinList, t, tr } from "@/lib/i18n";
 
 export function generateMetadata() {
   return { title: t("Subscription") };
@@ -246,12 +246,10 @@ export default async function SuscripcionDetallePage({ params }: { params: Promi
           <span className="text-sm text-text-soft">
             {eventos.length === 0
               ? t("No notices or changes yet")
-              : [
+              : joinList([
                   avisos.length > 0 && (avisos.length === 1 ? t("1 notice") : t("{length} notices", { length: avisos.length })),
                   s.historial.length > 0 && (s.historial.length === 1 ? t("1 status change") : t("{length} status changes", { length: s.historial.length })),
-                ]
-                  .filter(Boolean)
-                  .join(" y ")}
+                ].filter((x) => x !== false))}
           </span>
         </summary>
         {eventos.length > 0 ? (

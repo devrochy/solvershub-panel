@@ -167,7 +167,7 @@ function PasosEnPuntos({
             ) : (
               <span className="flex items-center gap-2">
                 {marcador}
-                {step.state === "upcoming" && <span className="sr-only">{`(${t("pending)")}`}</span>}
+                {step.state === "upcoming" && <span className="sr-only">{`(${t("pending")})`}</span>}
               </span>
             )}
             {!ultimo && <span aria-hidden className="h-px min-w-3 flex-1 bg-border-soft" />}

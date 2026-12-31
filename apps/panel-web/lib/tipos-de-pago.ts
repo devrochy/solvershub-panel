@@ -1,5 +1,5 @@
 import type { components } from "@/lib/api/schema";
-import { localized, t as i18nT } from "@/lib/i18n";
+import { quoted, localized, t as i18nT } from "@/lib/i18n";
 
 /**
  * Tipos de pago del negocio (ADR-0220, SPEC-59): contra entrega, una cuenta bancaria por tipo de transferencia y
@@ -173,7 +173,7 @@ export const QR_MAX_BYTES = 2 * 1024 * 1024;
 
 /** Por qué no sirve el archivo antes de subirlo, o `null`. El servidor repite estas reglas. */
 export function problemaDelArchivoQr(archivo: { name: string; type: string; size: number }): string | null {
-  const nombre = archivo.name ? `«${archivo.name}»` : i18nT("The file");
+  const nombre = archivo.name ? quoted(archivo.name) : i18nT("The file");
   if (archivo.size === 0) return i18nT("{nombre} is empty.", { nombre });
   if (!QR_TIPOS_ADMITIDOS.includes(archivo.type)) return i18nT("{nombre} isn't a PNG, JPEG or WEBP image.", { nombre });
   if (archivo.size > QR_MAX_BYTES) return i18nT("{nombre} is larger than 2 MB.", { nombre });

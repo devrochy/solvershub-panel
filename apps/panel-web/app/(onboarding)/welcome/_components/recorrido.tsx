@@ -280,7 +280,7 @@ function Asistente({
         etiquetaDePasos={texto("Welcome stops")}
         pregunta={texto("Build your first agent")}
         bajada={total === 2 ? texto("Two questions.") : texto("Three questions.")}
-        queSigue={error ? texto("Fill in what's missing above to continue.") : `Sigue: ${proxima.titulo}.`}
+        queSigue={error ? texto("Fill in what's missing above to continue.") : texto("Next: {titulo}.", { titulo: proxima.titulo })}
         estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
         celular={
           <CelularDeVistaPrevia

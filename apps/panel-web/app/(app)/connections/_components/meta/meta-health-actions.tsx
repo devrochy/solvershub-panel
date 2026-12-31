@@ -8,7 +8,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Select } from "@/components/ui/select";
 import { useFormato } from "@/components/shell/formato";
 import { formatDateTime } from "@/lib/format";
-import { localizedList, t } from "@/lib/i18n";
+import { joinList, localizedList, t } from "@/lib/i18n";
 
 /** Estado manual del método de pago en Meta: Meta no lo informa por API. */
 const PAGO: { valor: string; etiqueta: string }[] = localizedList(() => [
@@ -37,7 +37,7 @@ function describirPermiso(info: TokenInspect, timeZone: string): string {
       ? t("expires on {dateTime}", { dateTime: formatDateTime(info.token_expires_at, timeZone) })
       : t("has no expiration date");
   const permisos = info.has_whatsapp_scopes ? t("includes WhatsApp") : t("doesn't include WhatsApp");
-  return `${estado}, ${vence} y ${permisos}.`;
+  return `${joinList([estado, vence, permisos])}.`;
 }
 
 function useAccionDeMeta(connectionId: string) {

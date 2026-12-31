@@ -181,7 +181,7 @@ export function TablaDeColaboradores({
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-headline">
               {nombreDe(c)}
-              {c.is_self && <span className="font-normal text-text-soft"> {`(${t("you)")}`}</span>}
+              {c.is_self && <span className="font-normal text-text-soft"> {`(${t("you")})`}</span>}
             </span>
             {c.nombre && <span className="truncate text-xs text-text-soft">{c.email}</span>}
           </div>

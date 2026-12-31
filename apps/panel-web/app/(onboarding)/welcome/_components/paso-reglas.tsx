@@ -17,7 +17,7 @@ import {
 
 import { FichaMultiple, GrupoDeOpciones } from "@/components/ui/elegibles";
 import { SelectorDeHorario } from "./selector-de-horario";
-import { t } from "@/lib/i18n";
+import { quoted, t } from "@/lib/i18n";
 
 /** Paso 3: horario del comercio (informativo: el agente responde siempre), cuándo pasar a una persona y qué no decir. */
 export function PasoReglas({
@@ -79,7 +79,7 @@ export function PasoReglas({
                   aria-label={t("Remove “{f}”", { f })}
                   className="flex min-h-11 items-center gap-2 rounded-full border border-focus bg-focus/15 px-4 text-sm text-headline"
                 >
-                  «{f}»
+                  {quoted(f)}
                   <X className="h-4 w-4" aria-hidden />
                 </button>
               </li>

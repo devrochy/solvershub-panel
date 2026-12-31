@@ -14,7 +14,7 @@ import {
 } from "@/lib/onboarding";
 
 import { FichaUnica, GrupoDeOpciones, TarjetaElegible } from "@/components/ui/elegibles";
-import { t as texto } from "@/lib/i18n";
+import { quoted, t as texto } from "@/lib/i18n";
 
 /** Paso 2: cuatro decisiones visuales de voz. La tarjeta del agente reescribe su burbuja al instante. */
 export function PasoVoz({
@@ -38,7 +38,7 @@ export function PasoVoz({
               elegida={estado.tono === t.id}
               onElegir={(v) => onCambiar({ tono: v as Tono })}
               titulo={t.titulo}
-              ayuda={`«${t.muestra}»`}
+              ayuda={quoted(t.muestra)}
             />
           ))}
         </div>

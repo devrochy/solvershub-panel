@@ -7,27 +7,30 @@ import { Progress } from "@/components/ui/progress";
 import { apiFetch } from "@/lib/api/server";
 import type { QaCiclo, QaEjecucion } from "@/lib/api/types";
 import { fechaEnPalabras, porcentaje, segmentosDeProgreso } from "@/lib/qa/estados";
+import { localizedList, t } from "@/lib/i18n";
 
-export const metadata = { title: "Informes de pruebas" };
+export function generateMetadata() {
+  return { title: t("Test reports") };
+}
 
 const nombreDe = (r: QaEjecucion) => r.tester.nombre || r.tester.email;
 const fallasDe = (r: QaEjecucion) => r.progreso.falla + r.progreso.bloqueada;
 
 function Estado({ run }: { run: QaEjecucion }) {
-  return run.estado === "enviada" ? <Badge variant="success">Enviado</Badge> : <Badge variant="info">En curso</Badge>;
+  return run.estado === "enviada" ? <Badge variant="success">{t("Sent")}</Badge> : <Badge variant="info">{t("In progress")}</Badge>;
 }
 
-const COLUMNAS: Column<QaEjecucion>[] = [
+const COLUMNAS: Column<QaEjecucion>[] = localizedList(() => [
   { key: "tester", header: "Tester", cell: (r) => <span className="font-medium text-headline">{nombreDe(r)}</span> },
-  { key: "estado", header: "Estado", cell: (r) => <Estado run={r} /> },
+  { key: "estado", header: t("Status"), cell: (r) => <Estado run={r} /> },
   {
     key: "avance",
-    header: "Avance",
+    header: t("Progress"),
     cell: (r) => (
       <div className="flex min-w-40 items-center gap-2">
         <Progress
           size="sm"
-          label={`Avance de ${nombreDe(r)}`}
+          label={t("Progress of {nombreDe}", { nombreDe: nombreDe(r) })}
           value={r.progreso.terminadas}
           max={r.progreso.total || 1}
           segments={segmentosDeProgreso(r.progreso).map((s) => ({ key: s.clave, value: s.valor, label: s.label, tone: s.tono }))}
@@ -36,9 +39,9 @@ const COLUMNAS: Column<QaEjecucion>[] = [
       </div>
     ),
   },
-  { key: "fallas", header: "Con falla o bloqueo", align: "right", cell: (r) => <span className="tabular-nums">{fallasDe(r)}</span> },
-  { key: "enviado", header: "Enviado", cell: (r) => (r.enviada_en ? `el ${fechaEnPalabras(r.enviada_en)}` : "—") },
-];
+  { key: "fallas", header: t("Failed or blocked"), align: "right", cell: (r) => <span className="tabular-nums">{fallasDe(r)}</span> },
+  { key: "enviado", header: t("Sent"), cell: (r) => (r.enviada_en ? t("on {fechaEnPalabras}", { fechaEnPalabras: fechaEnPalabras(r.enviada_en) }) : "—") },
+]);
 
 /**
  * Pruebas › Informes (HU-QA-03, PRU-08): el master ve las ejecuciones de todos; un tester, las
@@ -46,12 +49,12 @@ const COLUMNAS: Column<QaEjecucion>[] = [
  */
 export default async function InformesPage() {
   const [res, ciclos] = await Promise.all([apiFetch<QaEjecucion[]>("/admin/qa/runs"), apiFetch<QaCiclo[]>("/admin/qa/cycles")]);
-  if (!res.ok) return <ErrorDeCarga titulo="No pudimos cargar los informes" detalle={res.error} />;
+  if (!res.ok) return <ErrorDeCarga titulo={t("We couldn't load the reports||no-pudimos-cargar")} detalle={res.error} />;
   if (res.data.length === 0) {
     return (
       <EmptyState
-        title="Todavía no hay informes"
-        description="Cuando alguien empiece a probar en Ejecutar, su avance y su informe aparecen aquí."
+        title={t("No reports yet")}
+        description={t("When someone starts testing in Run, their progress and report appear here.")}
       />
     );
   }
@@ -76,19 +79,19 @@ export default async function InformesPage() {
               <h2 id={`ciclo-${id}`} className="font-display text-sh-block text-headline">
                 {nombre}
               </h2>
-              {abiertos.has(id) ? <Badge variant="info">Abierto</Badge> : <Badge>Cerrado</Badge>}
+              {abiertos.has(id) ? <Badge variant="info">{t("Open||abierto")}</Badge> : <Badge>{t("Closed")}</Badge>}
             </div>
             <TablaResponsiva
-              etiqueta={`Informes de ${nombre}`}
-              caption={`Informes de ${nombre}`}
+              etiqueta={t("Reports from {nombre}", { nombre })}
+              caption={t("Reports from {nombre}", { nombre })}
               columns={COLUMNAS}
               rows={runs}
               getRowKey={(r) => r.id}
               getRowHref={(r) => `/testing/reports/${r.id}`}
-              getRowLabel={(r) => `Abrir el informe de ${nombreDe(r)}`}
+              getRowLabel={(r) => t("Open the report from {nombreDe}", { nombreDe: nombreDe(r) })}
               filaCelular={(r) => ({
                 titulo: nombreDe(r),
-                detalle: `${r.progreso.terminadas} de ${r.progreso.total} terminadas${fallasDe(r) > 0 ? ` · ${fallasDe(r)} con falla o bloqueo` : ""}`,
+                detalle: fallasDe(r) > 0 ? t("{terminadas} of {total} finished · {fallasDe} failed or blocked", { terminadas: r.progreso.terminadas, total: r.progreso.total, fallasDe: fallasDe(r) }) : t("{terminadas} of {total} finished", { terminadas: r.progreso.terminadas, total: r.progreso.total }),
                 fin: <Estado run={r} />,
                 href: `/testing/reports/${r.id}`,
               })}

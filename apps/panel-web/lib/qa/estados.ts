@@ -4,6 +4,7 @@
  */
 import type { QaProgreso } from "@/lib/api/types";
 import { localized, t } from "@/lib/i18n";
+import { mesCorto } from "@/lib/i18n/meses";
 
 export type EstadoPaso = "ok" | "falla" | "bloqueado" | "omitido";
 export type EstadoPrueba = "sin_correr" | "en_curso" | "omitida" | "ok" | "bloqueada" | "falla";
@@ -74,7 +75,6 @@ export function porcentaje(parte: number, total: number): number {
   return Math.round((parte / total) * 100);
 }
 
-const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
 
 /**
  * Una fecha en palabras (PRU-04): «13 de oct.». Una fecha sin hora (`2026-10-13`, la del
@@ -83,10 +83,10 @@ const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "
 export function fechaEnPalabras(valor: string | null | undefined): string {
   if (!valor) return "—";
   const soloDia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
-  if (soloDia) return t("{MESES} {soloDia}", { soloDia: Number(soloDia[3]), MESES: MESES[Number(soloDia[2]) - 1] });
+  if (soloDia) return t("{MESES} {soloDia}", { soloDia: Number(soloDia[3]), MESES: mesCorto(Number(soloDia[2]) - 1) });
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return valor;
-  return t("{MESES} {date}", { date: fecha.getDate(), MESES: MESES[fecha.getMonth()] });
+  return t("{MESES} {date}", { date: fecha.getDate(), MESES: mesCorto(fecha.getMonth()) });
 }
 
 /** «del 12 de oct. al 3 de nov.»; sin fin, «desde el 12 de oct.». */

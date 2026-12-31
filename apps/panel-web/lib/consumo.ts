@@ -8,6 +8,7 @@ import type { PlanResponse } from "@/lib/api/types";
 import { formatCop, formatNumber } from "@/lib/format";
 import { CONCEPTOS_DE_CREDITO, METRICAS_DEL_PLAN } from "@/lib/plan-limite";
 import { joinList, localized, t } from "@/lib/i18n";
+import { mesCorto, mesLargo } from "@/lib/i18n/meses";
 
 export type TonoConsumo = "neutral" | "info" | "success" | "warning" | "danger";
 export type Etiqueta = { label: string; tono: TonoConsumo };
@@ -21,8 +22,6 @@ type Resumen = NonNullable<PlanResponse["overview"]>;
 /** Lo que vale un crédito, en pesos (SPEC-03). */
 export const PESOS_POR_CREDITO = 10;
 
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const MESES_CORTOS = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
 
 const entero = (n: number) => formatNumber(Math.round(n));
 
@@ -34,7 +33,7 @@ export function diaCorto(valor: string | Date | null | undefined, ahora: Date = 
   if (!valor) return "";
   const d = new Date(valor);
   if (Number.isNaN(d.getTime())) return "";
-  const base = t("{MESES_CORTOS} {date}", { date: d.getDate(), MESES_CORTOS: MESES_CORTOS[d.getMonth()] });
+  const base = t("{MESES_CORTOS} {date}", { date: d.getDate(), MESES_CORTOS: mesCorto(d.getMonth()) });
   return d.getFullYear() === ahora.getFullYear() ? base : `${base} ${d.getFullYear()}`;
 }
 
@@ -459,7 +458,7 @@ export function mesDelPago(pago: Pick<Pago, "periodo" | "created_at">): string {
   const m = pago.periodo ? /^(\d{4})-(\d{2})/.exec(pago.periodo) : null;
   const fecha = m ? new Date(Number(m[1]), Number(m[2]) - 1, 1) : new Date(pago.created_at);
   if (Number.isNaN(fecha.getTime())) return t("Payment");
-  const mes = MESES[fecha.getMonth()];
+  const mes = mesLargo(fecha.getMonth());
   return `${mes.charAt(0).toUpperCase()}${mes.slice(1)} ${fecha.getFullYear()}`;
 }
 

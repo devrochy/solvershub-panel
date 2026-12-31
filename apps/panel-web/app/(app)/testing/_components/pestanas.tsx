@@ -3,15 +3,16 @@
 import { usePathname } from "next/navigation";
 
 import { TabLinks } from "@/components/ui/tab-links";
+import { localizedList, t } from "@/lib/i18n";
 
 // PRU-01: Configurar test y Paso a producción son la misma lista por entorno: una pestaña, «Entornos».
-const PESTANAS = [
-  { href: "/testing", label: "Ejecutar" },
-  { href: "/testing/data", label: "Datos" },
-  { href: "/testing/reports", label: "Informes" },
-  { href: "/testing/cycles", label: "Ciclos" },
-  { href: "/testing/settings", label: "Entornos" },
-];
+const PESTANAS = localizedList(() => [
+  { href: "/testing", label: t("Run") },
+  { href: "/testing/data", label: t("Details") },
+  { href: "/testing/reports", label: t("Reports||informes") },
+  { href: "/testing/cycles", label: t("Cycles") },
+  { href: "/testing/settings", label: t("Environments") },
+]);
 
 export function PestanasDePruebas({ esMaster }: { esMaster: boolean }) {
   const pathname = usePathname();
@@ -21,5 +22,5 @@ export function PestanasDePruebas({ esMaster }: { esMaster: boolean }) {
   const actual =
     [...items].sort((a, b) => b.href.length - a.href.length).find((i) => ruta === i.href || ruta.startsWith(`${i.href}/`))
       ?.href ?? "/testing";
-  return <TabLinks label="Secciones de Pruebas" items={items} current={actual} />;
+  return <TabLinks label={t("Testing sections")} items={items} current={actual} />;
 }

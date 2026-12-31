@@ -31,7 +31,7 @@ export function ResumenDeEstaciones<Id extends string>({
           </span>
           <p className="min-w-0 flex-1 text-sm text-body">
             <span className="font-semibold text-headline">{e.titulo}</span>
-            <span className="sr-only"> {`(${t("done)")}`}</span> <span className="text-text-soft">{e.resumen}</span>
+            <span className="sr-only"> {`(${t("done")})`}</span> <span className="text-text-soft">{e.resumen}</span>
           </p>
           <Button variant="ghost" size="sm" onClick={() => onEditar(e.id)} aria-label={t("Change {titulo}", { titulo: e.titulo })}>
             {t("Change")}

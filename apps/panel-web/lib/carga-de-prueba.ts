@@ -191,7 +191,7 @@ export function textoDelCostoPorFoto(c: {
   disponible: number | null;
 }): string {
   const costo = c.por_foto === 1 ? t("Each photo costs {por_foto} credit", { por_foto: c.por_foto }) : t("Each photo costs {por_foto} credits", { por_foto: c.por_foto });
-  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged)")}` : "";
+  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged")})` : "";
   if (c.limite === null) return t("{costo}{llave}. We'll tell you the total before recognizing them.", { costo, llave });
   const quedan = c.disponible ?? Math.max(0, c.limite - c.usado);
   return t("{costo}{llave}. You have {quedan} left this month; we'll tell you the total before recognizing them.", { costo, llave, quedan });

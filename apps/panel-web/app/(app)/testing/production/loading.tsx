@@ -1,5 +1,6 @@
 import { CargandoLista } from "../_components/cargando";
+import { t } from "@/lib/i18n";
 
 export default function Cargando() {
-  return <CargandoLista que="la lista de producción" />;
+  return <CargandoLista que={t("the production list")} />;
 }

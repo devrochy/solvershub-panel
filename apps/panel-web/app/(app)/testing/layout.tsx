@@ -5,8 +5,11 @@ import { apiFetch } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 
 import { PestanasDePruebas } from "./_components/pestanas";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Pruebas" };
+export function generateMetadata() {
+  return { title: t("Tests") };
+}
 
 /**
  * Plataforma › Pruebas (SPEC-30): centro de pruebas de la plataforma, para el master y los
@@ -19,7 +22,7 @@ export default async function PruebasLayout({ children }: { children: ReactNode 
   return (
     <div className="flex flex-col gap-6">
       {/* PRU-01: la explicación vive en el icono informativo; la cabecera no la repite en cada pestaña. */}
-      <PageHeader title="Pruebas" helpSection="pruebas" tabs={<PestanasDePruebas esMaster={esMaster} />} />
+      <PageHeader title={t("Tests")} helpSection="pruebas" tabs={<PestanasDePruebas esMaster={esMaster} />} />
       {children}
     </div>
   );

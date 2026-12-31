@@ -21,7 +21,7 @@ import {
   type MetodoEntrega,
   type NivelDato,
 } from "@/lib/datos-cliente";
-import { localized, localizedList, t } from "@/lib/i18n";
+import { joinList, localized, localizedList, t } from "@/lib/i18n";
 
 /** La ayuda de cada entrega en «¿Cómo entregas los pedidos?» (tablero `E3b`). */
 const AYUDA_DE_ENTREGA: Record<MetodoEntrega, string> = localized(() => ({
@@ -72,7 +72,7 @@ export function preguntasDeDatos({
         id: "entregas",
         titulo: t("How do you deliver orders?"),
         ayuda: t("Each method comes with just the needed details; you adjust them in Advanced options."),
-        respuesta: METODOS_ENTREGA.filter((m) => metodos.includes(m.id)).map((m) => m.etiqueta).join(" y ") || t("Nothing checked"),
+        respuesta: joinList(METODOS_ENTREGA.filter((m) => metodos.includes(m.id)).map((m) => m.etiqueta)) || t("Nothing checked"),
         puedeContinuar: metodos.length > 0,
         contenido: (
           <div className="flex flex-col gap-3">

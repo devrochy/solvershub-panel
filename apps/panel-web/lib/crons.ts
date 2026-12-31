@@ -1,7 +1,7 @@
 import type { Cron, CronEjecucion } from "@/lib/api/types";
 import { ZONA_POR_DEFECTO } from "@/lib/fechas";
 import type { ConfirmOptions } from "@/components/ui/confirm";
-import { joinList, localeTag, localized, localizedList, t } from "@/lib/i18n";
+import { quoted, joinList, localeTag, localized, localizedList, t } from "@/lib/i18n";
 
 /**
  * Gestión de crons de la plataforma (ADR-0183 de agent-core). Lógica pura: etiquetas, agrupación por
@@ -237,7 +237,7 @@ export const PRESETS_CRON: { label: string; value: string }[] = localizedList(()
 
 // ----------------------------------------------------------------------------- textos de acción
 export function confirmacionDeCron(accion: AccionDeBoton, cron: Pick<Cron, "label" | "sensitive" | "paused">): ConfirmOptions {
-  const que = `«${cron.label}»`;
+  const que = quoted(cron.label);
   switch (accion) {
     case "run":
       return {

@@ -12,6 +12,7 @@ import type { QaCatalogo, QaEjecucion, QaProgreso } from "@/lib/api/types";
 import { ZONA_POR_DEFECTO } from "@/lib/fechas";
 import { fechaDeCatalogo, fechaEnPalabras, porcentaje, segmentosDeProgreso } from "@/lib/qa/estados";
 import { cn } from "@/lib/utils";
+import { localeTag, t, tr } from "@/lib/i18n";
 
 export type EstadoGuardado = { estado: "idle" | "guardando" | "ok" | "error"; en?: Date };
 
@@ -27,7 +28,7 @@ function Leyenda({ progreso }: { progreso: QaProgreso }) {
       ))}
       <li className="inline-flex items-center gap-1.5">
         <span aria-hidden className="h-2 w-2 rounded-full bg-hover ring-1 ring-border-strong" />
-        Sin correr <span className="tabular-nums text-headline">{progreso.sin_correr}</span>
+        {tr("Not run <0>{sin_correr}</0>", { sin_correr: progreso.sin_correr }, [(dentro) => <span className="tabular-nums text-headline">{dentro}</span>])}
       </li>
     </ul>
   );
@@ -50,26 +51,25 @@ function Guardado({ guardado }: { guardado: EstadoGuardado }) {
     return (
       // Sin animación (PRU-14): el texto dice lo que pasa.
       <span className="text-xs text-body" role="status">
-        Guardando…
+        {t("Saving…")}
       </span>
     );
   }
   if (guardado.estado === "ok") {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-body" role="status">
-        <Check aria-hidden className="h-3.5 w-3.5 text-status-success-fg" /> Guardado{" "}
-        {guardado.en?.toLocaleTimeString("es-CO", {
+        <Check aria-hidden className="h-3.5 w-3.5 text-status-success-fg" /> {t("Saved {toLocaleTimeString}", { toLocaleTimeString: guardado.en?.toLocaleTimeString(localeTag(), {
           hour: "2-digit",
           minute: "2-digit",
           timeZone: ZONA_POR_DEFECTO,
-        })}
+        }) })}
       </span>
     );
   }
   if (guardado.estado === "error") {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-status-danger-fg" role="alert">
-        <AlertCircle aria-hidden className="h-3.5 w-3.5" /> No se guardó el último cambio
+        <AlertCircle aria-hidden className="h-3.5 w-3.5" /> {t("The last change wasn't saved")}
       </span>
     );
   }
@@ -106,7 +106,7 @@ export function CabeceraDeAvance({
           <div className="flex flex-col gap-1">
             <h2 className="font-display text-sh-block text-headline">{ciclo?.nombre}</h2>
             <p className="text-xs text-text-soft">
-              Catálogo del {fechaDeCatalogo(catalogo.catalogo?.fecha)} · ciclo abierto el {fechaEnPalabras(ciclo?.abierto_en)}
+              {t("Catalog from {fechaDeCatalogo} · cycle opened on {fechaEnPalabras}", { fechaDeCatalogo: fechaDeCatalogo(catalogo.catalogo?.fecha), fechaEnPalabras: fechaEnPalabras(ciclo?.abierto_en) })}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -114,20 +114,20 @@ export function CabeceraDeAvance({
             {!run && (
               <Button variant="accent" onClick={onEmpezar} loading={empezando}>
                 <PlayCircle aria-hidden className="h-4 w-4" />
-                Empezar a probar
+                {t("Start testing")}
               </Button>
             )}
             {run?.editable && (
               <Button variant="accent" onClick={onEnviar}>
                 <Send aria-hidden className="h-4 w-4" />
-                Enviar informe
+                {t("Send report||enviar-informe")}
               </Button>
             )}
             {run && run.estado === "enviada" && (
               <>
-                <Badge variant="success">Informe enviado el {fechaEnPalabras(run.enviada_en)}</Badge>
+                <Badge variant="success">{t("Report sent on {fechaEnPalabras}", { fechaEnPalabras: fechaEnPalabras(run.enviada_en) })}</Badge>
                 <Link href={`/testing/reports/${run.id}`} className="text-sm text-link underline-offset-2 hover:underline">
-                  Ver mi informe
+                  {t("View my report")}
                 </Link>
               </>
             )}
@@ -144,65 +144,59 @@ export function CabeceraDeAvance({
           <span>
             {mio ? (
               <>
-                <span className="font-medium text-headline">
-                  {mio.terminadas} de {mio.total}
-                </span>{" "}
-                terminadas{mio.falla > 0 ? ` · ${mio.falla} con falla` : ""}
+                {mio.falla > 0 ? tr("<0>{terminadas} of {total}</0> finished · {falla} failed", { terminadas: mio.terminadas, total: mio.total, falla: mio.falla }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>]) : tr("<0>{terminadas} of {total}</0> finished", { terminadas: mio.terminadas, total: mio.total }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}
               </>
             ) : (
-              "Todavía no empezaste"
+              t("You haven't started yet")
             )}
           </span>
           <span className="inline-flex items-center gap-1 text-link">
-            {detalle ? "Ocultar" : "Ver detalle"}
+            {detalle ? t("Hide") : t("View details||detalle")}
             <ChevronDown aria-hidden className={cn("h-4 w-4 transition-transform duration-150", detalle && "rotate-180")} />
           </span>
         </button>
         <div className={cn("grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]", !detalle && "max-sm:hidden")}>
-          <section aria-label="Mi avance" className="flex flex-col gap-2">
+          <section aria-label={t("My progress")} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sh-label text-headline">Mi avance</span>
+              <span className="text-sh-label text-headline">{t("My progress")}</span>
               {mio ? (
                 <span className="text-sm tabular-nums text-body">
-                  <span className="font-display text-sh-block text-headline">{mio.terminadas}</span> de {mio.total} ·{" "}
-                  {porcentaje(mio.terminadas, mio.total)} %
+                  {tr("<0>{terminadas}</0> of {total} · {porcentaje}%", { terminadas: mio.terminadas, total: mio.total, porcentaje: porcentaje(mio.terminadas, mio.total) }, [(dentro) => <span className="font-display text-sh-block text-headline">{dentro}</span>])}
                 </span>
               ) : (
-                <span className="text-xs text-text-soft">Todavía no empezaste</span>
+                <span className="text-xs text-text-soft">{t("You haven't started yet")}</span>
               )}
             </div>
             <Progress
-              label="Mi avance"
+              label={t("My progress")}
               value={mio?.terminadas ?? 0}
               max={mio?.total || delCiclo.total || 1}
               segments={mio ? barra(mio) : []}
-              valueText={mio ? `${mio.terminadas} de ${mio.total} pruebas terminadas` : "Sin empezar"}
+              valueText={mio ? t("{terminadas} of {total} tests finished", { terminadas: mio.terminadas, total: mio.total }) : t("Not started")}
             />
             {mio && <Leyenda progreso={mio} />}
           </section>
-          <section aria-label="Avance del ciclo" className="flex flex-col gap-2">
+          <section aria-label={t("Cycle progress")} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sh-label text-headline">Ciclo, todos los testers</span>
+              <span className="text-sh-label text-headline">{t("Cycle, all testers")}</span>
               <span className="text-sm tabular-nums text-body">{porcentaje(delCiclo.terminadas, delCiclo.total)} %</span>
             </div>
             <Progress
               size="sm"
-              label="Avance del ciclo"
+              label={t("Cycle progress")}
               value={delCiclo.terminadas}
               max={delCiclo.total || 1}
               segments={barra(delCiclo)}
-              valueText={`${delCiclo.terminadas} de ${delCiclo.total} pruebas terminadas en el ciclo`}
+              valueText={t("{terminadas} of {total} tests finished in the cycle", { terminadas: delCiclo.terminadas, total: delCiclo.total })}
             />
             <p className="text-xs text-text-soft">
-              {delCiclo.falla > 0 ? `${delCiclo.falla} con falla · ` : ""}
-              {delCiclo.bloqueada > 0 ? `${delCiclo.bloqueada} bloqueadas · ` : ""}
-              {delCiclo.sin_correr} sin correr
+              {delCiclo.falla > 0 ? delCiclo.bloqueada > 0 ? t("{falla} failed · {bloqueada} blocked · {sin_correr} not run", { falla: delCiclo.falla, bloqueada: delCiclo.bloqueada, sin_correr: delCiclo.sin_correr }) : t("{falla} failed · {sin_correr} not run", { falla: delCiclo.falla, sin_correr: delCiclo.sin_correr }) : delCiclo.bloqueada > 0 ? t("{bloqueada} blocked · {sin_correr} not run", { bloqueada: delCiclo.bloqueada, sin_correr: delCiclo.sin_correr }) : t("{sin_correr} not run", { sin_correr: delCiclo.sin_correr })}
             </p>
           </section>
         </div>
         {run && !run.editable && run.estado !== "enviada" && (
           <p role="status" className="text-sm text-body">
-            Este ciclo ya se cerró: tu ejecución quedó en solo lectura.
+            {t("This cycle is closed: your run is now read-only.")}
           </p>
         )}
       </CardContent>

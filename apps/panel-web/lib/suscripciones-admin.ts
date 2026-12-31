@@ -303,7 +303,7 @@ export type OpcionDePlan = { value: string; label: string };
 /** Opciones del filtro «Plan» desde `GET /planes`; los apagados se rotulan porque aún pueden tener inscritos. */
 export function opcionesDePlanes(planes: Pick<PlanOut, "id" | "nombre" | "activo">[]): OpcionDePlan[] {
   return planes
-    .map((p) => ({ value: p.id, label: p.activo ? p.nombre : `${p.nombre} (inactivo)` }))
+    .map((p) => ({ value: p.id, label: p.activo ? p.nombre : i18nT("{nombre} (inactive)", { nombre: p.nombre }) }))
     .sort((a, b) => a.label.localeCompare(b.label, "es"));
 }
 

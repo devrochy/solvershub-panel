@@ -12,6 +12,7 @@ import { anclaDe, rutaDeAbrir, textoDelBoton } from "@/lib/qa/escenarios";
 import { toast } from "@/lib/toast-store";
 
 import { llamarQa } from "./api";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Escenarios de datos de prueba (HU-QA-13): una tarjeta por escenario con qué crea, qué necesita y
@@ -41,7 +42,7 @@ export function Escenarios({
       return;
     }
     setEscenarios((lista) => lista.map((e) => (e.slug === slug ? { ...e, ultimo: r.data.creado } : e)));
-    toast.success(`Listo: se creó «${r.data.titulo}».`);
+    toast.success(t("Done: “{titulo}” was created.", { titulo: r.data.titulo }));
   }
 
   async function abrir(slug: string, ruta: string) {
@@ -57,7 +58,7 @@ export function Escenarios({
       if (!res.ok) throw new Error("tenant");
       router.push(ruta);
     } catch {
-      toast.error("No se pudo cambiar a tu negocio de prueba. Elígelo en el selector de arriba.");
+      toast.error(t("Couldn't switch to your test business. Choose it in the selector above."));
       setAbriendo(null);
     }
   }
@@ -66,19 +67,18 @@ export function Escenarios({
     <section aria-labelledby="escenarios-de-datos" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 id="escenarios-de-datos" className="font-display text-sh-block text-headline">
-          Escenarios
+          {t("Scenarios")}
         </h2>
         <p className="max-w-prose text-sm text-body">
-          Datos listos con un clic para probar cada módulo, en tu negocio de prueba y sin usar la IA. Cada vez que pulsas
-          se crea un caso nuevo y lo anterior se conserva. Para conversar de punta a punta, usa el chat web.
+          {t("Data ready in one click to test each module, in your test business and without using AI. Each click creates a new case and keeps the previous ones. To talk end to end, use web chat.")}
         </p>
       </div>
       {!datosListos && (
         <p className="rounded-md border border-status-info-border bg-status-info-bg p-3 text-sm text-headline" role="status">
-          Prepara tus datos primero: los escenarios se crean en tu negocio de prueba.
+          {t("Prepare your data first: scenarios are created in your test business.")}
         </p>
       )}
-      <ul aria-label="Escenarios de datos de prueba" className="grid gap-3 lg:grid-cols-2">
+      <ul aria-label={t("Test data scenarios")} className="grid gap-3 lg:grid-cols-2">
         {escenarios.map((e) => (
           <li key={e.slug}>
             <TarjetaDeEscenario
@@ -128,16 +128,16 @@ function TarjetaDeEscenario({
         <h3 id={`${anclaDe(escenario.slug)}-titulo`} className="font-medium text-headline">
           {escenario.titulo}
         </h3>
-        {escenario.agent_os && <Badge>Usa los agentes</Badge>}
+        {escenario.agent_os && <Badge>{t("Use the agents")}</Badge>}
       </div>
       <p className="text-sm text-body">{escenario.crea}</p>
       <dl className="flex flex-col gap-2 text-sm">
         <div>
-          <dt className="text-xs font-medium text-text-soft">Dónde se ve</dt>
+          <dt className="text-xs font-medium text-text-soft">{t("Where to see it")}</dt>
           <dd className="text-body">{escenario.donde}</dd>
         </div>
         <div>
-          <dt className="text-xs font-medium text-text-soft">Necesita</dt>
+          <dt className="text-xs font-medium text-text-soft">{t("It needs")}</dt>
           <dd className="text-body">{escenario.requiere}</dd>
         </div>
       </dl>
@@ -145,12 +145,11 @@ function TarjetaDeEscenario({
       <div className="mt-auto flex flex-wrap gap-2 pt-1">
         <Button variant="accent" loading={creando} disabled={!habilitado || (ocupado && !creando)} onClick={onCrear}>
           <Plus aria-hidden className="h-4 w-4" />
-          {creando ? "Creando…" : textoDelBoton(escenario)}
+          {creando ? t("Creating…") : textoDelBoton(escenario)}
         </Button>
         {ultimo && rutaDeAbrir(ultimo.ruta) && puedeAbrir && (
           <Button variant="outline" loading={abriendo} onClick={() => onAbrir(rutaDeAbrir(ultimo.ruta) as string)}>
-            <ExternalLink aria-hidden className="h-4 w-4" /> Abrir
-            <span className="sr-only"> {escenario.titulo} en tu negocio de prueba</span>
+            <ExternalLink aria-hidden className="h-4 w-4" /> {tr("Open<0> {titulo} in your test business</0>", { titulo: escenario.titulo }, [(dentro) => <span className="sr-only">{dentro}</span>])}
           </Button>
         )}
       </div>
@@ -163,8 +162,7 @@ function UltimoCaso({ ultimo }: { ultimo: QaEscenarioCreado }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-md border border-border-soft bg-surface-2 p-3" role="status">
       <p className="text-xs text-text-soft">
-        Último caso{ultimo.creado_en ? ` · ${fechaHora(ultimo.creado_en)}` : ""} ·{" "}
-        <span className="font-mono">{ultimo.sufijo}</span>
+        {tr("Latest case{value} · <0>{sufijo}</0>", { value: ultimo.creado_en ? ` · ${fechaHora(ultimo.creado_en)}` : "", sufijo: ultimo.sufijo }, [(dentro) => <span className="font-mono">{dentro}</span>])}
       </p>
       <ul className="list-disc space-y-0.5 pl-4 text-sm text-body">
         {ultimo.detalle.map((d) => (

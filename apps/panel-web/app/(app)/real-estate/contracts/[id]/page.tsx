@@ -29,7 +29,7 @@ export default async function ContratoPage({ params }: { params: Promise<{ id: s
   }
   const c = res.data;
   const datos: [string, string][] = [
-    [t("Rent||canon"), `${formatCop(Number(c.canon))} / mes`],
+    [t("Rent||canon"), t("{monto} / month", { monto: formatCop(Number(c.canon)) })],
     [t("Payment day"), String(c.dia_pago)],
     [t("Home"), c.fecha_inicio],
     [t("End"), c.fecha_fin ?? t("No end date")],

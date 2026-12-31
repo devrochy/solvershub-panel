@@ -259,7 +259,7 @@ function MensajeDelHilo({
         {textoVisible(message) ? (
           <div className={cn(message.media_type && "mt-1.5")}>{textoVisible(message)}</div>
         ) : (
-          !message.media_type && <span className="italic opacity-70">{`(${t("no text)")}`}</span>
+          !message.media_type && <span className="italic opacity-70">{`(${t("no text")})`}</span>
         )}
       </div>
       {((message.tool_calls?.length ?? 0) > 0 || (onVerTurno && message.turn_id)) && (

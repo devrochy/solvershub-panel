@@ -57,7 +57,7 @@ export function PasoGuia({
                 >
                   {t("Open the {nombre} page", { nombre: proveedor.nombre })}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                  <span className="sr-only">{`(${t("opens in a new tab)")}`}</span>
+                  <span className="sr-only">{`(${t("opens in a new tab")})`}</span>
                 </a>
               )}
             </span>
@@ -97,7 +97,7 @@ export function PasoGuia({
           >
             {t("Official help")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            <span className="sr-only">{`(${t("opens in a new tab)")}`}</span>
+            <span className="sr-only">{`(${t("opens in a new tab")})`}</span>
           </a>
         )}
       </div>

@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/api/server";
 import type { QaCatalogo, QaEjecucion } from "@/lib/api/types";
 
 import { EjecucionDePruebas } from "./_components/ejecucion";
+import { t } from "@/lib/i18n";
 
 /**
  * Pruebas › Ejecutar (HU-QA-03): lista de pruebas a la izquierda y la ejecución paso a paso a
@@ -16,13 +17,13 @@ export default async function EjecutarPruebasPage() {
     apiFetch<QaCatalogo>("/admin/qa/catalog?seccion=datos"),
   ]);
   if (!catalogo.ok) {
-    return <ErrorDeCarga titulo="No pudimos cargar las pruebas" detalle={catalogo.error} />;
+    return <ErrorDeCarga titulo={t("We couldn't load the tests")} detalle={catalogo.error} />;
   }
   if (!catalogo.data.ciclo) {
     return (
       <EmptyState
-        title="Todavía no hay catálogo de pruebas"
-        description="El catálogo se versiona en solvershub-docs (11-pruebas/catalogo.yaml). Un admin de plataforma lo importa con «agent-core qa importar» y se abre el primer ciclo."
+        title={t("There's no test catalog yet")}
+        description={t("The catalog is versioned in solvershub-docs (11-pruebas/catalogo.yaml). A platform admin imports it with “agent-core qa importar” and the first cycle opens.")}
       />
     );
   }

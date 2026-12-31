@@ -143,7 +143,7 @@ export function PruebaConUnaParte({
             cell: (f) => (
               <span className={f.peor ? "whitespace-nowrap tabular-nums text-status-danger-fg" : "whitespace-nowrap tabular-nums text-text-soft"}>
                 {f.diferencia ?? "—"}
-                {f.diferencia && f.peor && <span className="sr-only"> {`(${t("worse)")}`}</span>}
+                {f.diferencia && f.peor && <span className="sr-only"> {`(${t("worse")})`}</span>}
               </span>
             ),
           },

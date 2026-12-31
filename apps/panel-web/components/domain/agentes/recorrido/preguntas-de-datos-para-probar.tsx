@@ -63,7 +63,7 @@ import {
   type PreguntaDeCarga,
 } from "@/lib/carga-de-prueba";
 import { IR_A_IDENTIDAD, conteoLegible, llamarDatosDePrueba, resumenDelLote } from "@/lib/datos-de-prueba";
-import { joinList, t, tr } from "@/lib/i18n";
+import { quoted, joinList, t, tr } from "@/lib/i18n";
 
 /** Lo que se cargó en esta visita: el resumen largo (pregunta abierta) y el corto (respondida). */
 type Hecho = { resumen: string; corto: string };
@@ -277,7 +277,7 @@ export function useDatosParaProbar({
 
   async function importado(h: ImportacionHecha, confirmadas: FilaEditable[]) {
     const resumen = resumenDeImportacionDelCatalogo(h);
-    setHecho({ resumen, corto: resumen.replace(/^Listo: /, "").replace(/\.$/, "") });
+    setHecho({ resumen, corto: resumen.replace(/^(Listo|Done): /, "").replace(/\.$/, "") });
     setLocales(registrosDesdeFilas(confirmadas, h.plantilla));
     await refrescarRegistros();
   }
@@ -496,7 +496,7 @@ export function useDatosParaProbar({
               {archivo && avisoDeIa(archivo.mapeo) && <p className="text-sm text-body">{avisoDeIa(archivo.mapeo)}</p>}
               {sinAsignar.length > 0 && (
                 <p className="text-sm text-body">
-                  {t("We didn't recognize {sinAsignar}: it isn't loaded. If it's a useful column, assign it in “Advanced options”.", { sinAsignar: sinAsignar.map((c) => `«${c}»`).join(", ") })}
+                  {t("We didn't recognize {sinAsignar}: it isn't loaded. If it's a useful column, assign it in “Advanced options”.", { sinAsignar: sinAsignar.map((c) => quoted(c)).join(", ") })}
                 </p>
               )}
               {archivo && filas.length > 0 && (
@@ -774,7 +774,7 @@ function ColumnasAMano({
           return (
             <div key={a.cabecera} className="flex flex-col gap-1">
               <label htmlFor={id} className="text-sm text-headline">
-                «{a.cabecera}»
+                {quoted(a.cabecera)}
                 {a.origen === "ninguno" && <span className="text-text-soft"> {`· ${t("we didn't recognize it")}`}</span>}
                 {a.origen === "ia" && <span className="text-text-soft"> {`· ${t("suggested by the AI")}`}</span>}
               </label>
@@ -791,7 +791,7 @@ function ColumnasAMano({
         })}
       </div>
       {faltantes.length > 0 && (
-        <p className="text-sm text-status-warning-fg">{t("No column fills {faltantes}: complete them during review.", { faltantes: faltantes.map((c) => `«${c}»`).join(", ") })}</p>
+        <p className="text-sm text-status-warning-fg">{t("No column fills {faltantes}: complete them during review.", { faltantes: faltantes.map((c) => quoted(c)).join(", ") })}</p>
       )}
       <div>
         <Button variant="outline" size="sm" onClick={onUsar} disabled={!cambio}>

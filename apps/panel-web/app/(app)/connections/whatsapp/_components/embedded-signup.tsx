@@ -53,7 +53,7 @@ function Progreso({ step }: { step: string }) {
           )}
           <span className={p.estado === "pendiente" ? "text-text-soft" : "text-body"}>{p.label}</span>
           <span className="sr-only">
-            {p.estado === "hecho" ? "(hecho)" : p.estado === "actual" ? `(${t("current step)")}` : "(pendiente)"}
+            {p.estado === "hecho" ? `(${t("done")})` : p.estado === "actual" ? `(${t("current step")})` : `(${t("pending")})`}
           </span>
         </li>
       ))}

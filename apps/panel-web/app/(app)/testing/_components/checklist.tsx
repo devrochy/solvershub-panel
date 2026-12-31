@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast-store";
 import { cn } from "@/lib/utils";
 
 import { llamarQa } from "./api";
+import { t, tr } from "@/lib/i18n";
 
 type Fila = QaItem & { estado: string; nota?: string | null; actualizado_en?: string | null };
 
@@ -61,8 +62,8 @@ function Punto({ inicial, editable }: { inicial: Fila; editable: boolean }) {
         {editable ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="outline" aria-label={`Estado de ${fila.titulo}: ${ESTADO_CONFIG[fila.estado as EstadoConfig]?.label ?? "Pendiente"}`}>
-                {ESTADO_CONFIG[fila.estado as EstadoConfig]?.label ?? "Pendiente"}
+              <Button size="sm" variant="outline" aria-label={t("Status of {titulo}: {label}", { titulo: fila.titulo, label: ESTADO_CONFIG[fila.estado as EstadoConfig]?.label ?? t("Pending") })}>
+                {ESTADO_CONFIG[fila.estado as EstadoConfig]?.label ?? t("Pending")}
                 <ChevronDown aria-hidden className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -84,13 +85,13 @@ function Punto({ inicial, editable }: { inicial: Fila; editable: boolean }) {
             <dl className="grid gap-3 md:grid-cols-2">
               {fila.porque && (
                 <div className="flex flex-col gap-0.5">
-                  <dt className="text-xs text-text-soft">Por qué</dt>
+                  <dt className="text-xs text-text-soft">{t("Why")}</dt>
                   <dd className="text-body">{fila.porque}</dd>
                 </div>
               )}
               {fila.como && (
                 <div className="flex flex-col gap-0.5">
-                  <dt className="text-xs text-text-soft">Cómo</dt>
+                  <dt className="text-xs text-text-soft">{t("How")}</dt>
                   <dd className="text-body">{fila.como}</dd>
                 </div>
               )}
@@ -103,17 +104,17 @@ function Punto({ inicial, editable }: { inicial: Fila; editable: boolean }) {
                   {v}
                 </code>
               ))}
-              {fila.quien && <span>Lo hace: {fila.quien}</span>}
-              {fila.actualizado_en && <span>Actualizado el {fechaEnPalabras(fila.actualizado_en)}</span>}
+              {fila.quien && <span>{t("Done by: {quien}", { quien: fila.quien })}</span>}
+              {fila.actualizado_en && <span>{t("Updated on {fechaEnPalabras}", { fechaEnPalabras: fechaEnPalabras(fila.actualizado_en) })}</span>}
             </div>
           )}
           {editable && editandoNota ? (
             <Textarea
-              aria-label={`Nota de ${fila.titulo}`}
+              aria-label={t("Note for {titulo}", { titulo: fila.titulo })}
               rows={2}
               className="min-h-14"
               autoFocus
-              placeholder="Qué se hizo, qué falta, dónde quedó"
+              placeholder={t("What was done, what's missing, where things stand")}
               value={nota}
               onChange={(e) => setNota(e.target.value)}
               onBlur={() => {
@@ -123,10 +124,10 @@ function Punto({ inicial, editable }: { inicial: Fila; editable: boolean }) {
             />
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              {fila.nota && <p className="text-body">Nota: {fila.nota}</p>}
+              {fila.nota && <p className="text-body">{t("Note: {nota}", { nota: fila.nota })}</p>}
               {editable && (
                 <Button size="sm" variant="ghost" onClick={() => setEditandoNota(true)}>
-                  {fila.nota ? "Editar nota" : "Agregar nota"}
+                  {fila.nota ? t("Edit note") : t("Add note")}
                 </Button>
               )}
             </div>
@@ -149,14 +150,11 @@ export function Checklist({ items, editable, aviso }: { items: Fila[]; editable:
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm text-body">
-            <span className="font-medium text-headline">
-              {listos} de {items.length}
-            </span>{" "}
-            listos o que no aplican
+            {tr("<0>{listos} of {length}</0> done or not applicable", { listos, length: items.length }, [(dentro) => <span className="font-medium text-headline">{dentro}</span>])}
           </span>
           <span className="text-sm tabular-nums text-text-soft">{porcentaje(listos, items.length)} %</span>
         </div>
-        <Progress label="Avance de la lista" value={listos} max={items.length || 1} />
+        <Progress label={t("List progress")} value={listos} max={items.length || 1} />
         {aviso && <p className="text-xs text-text-soft">{aviso}</p>}
       </div>
       <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">

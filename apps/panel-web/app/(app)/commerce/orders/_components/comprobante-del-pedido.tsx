@@ -186,7 +186,7 @@ export function ComprobanteDelPedido({
           <a href={ultimo.image_url} target="_blank" rel="noreferrer" className="shrink-0 self-start rounded-md focus-visible:outline-2 focus-visible:outline-focus">
             {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de vida corta, fuera del optimizador */}
             <img src={ultimo.image_url} alt={t("Receipt the customer sent")} className="max-h-56 w-40 rounded-md border border-border-soft object-contain" />
-            <span className="sr-only"> {`(${t("opens the photo in another tab)")}`}</span>
+            <span className="sr-only"> {`(${t("opens the photo in another tab")})`}</span>
           </a>
         ) : (
           <p className="text-sm text-text-soft">{t("The photo is no longer available.")}</p>

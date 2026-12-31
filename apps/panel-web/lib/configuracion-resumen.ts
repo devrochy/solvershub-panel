@@ -9,7 +9,7 @@ import { etiquetaDeHora } from "@/lib/calendario/formulario";
 import { etiquetaDeValor } from "@/lib/catalogo-config";
 import { DIAS_FRANJA, type Franja } from "@/lib/horario-atencion";
 import { NIVELES_IA } from "@/lib/nivel-ia";
-import { joinList, locale, localizedList, t as i18nT } from "@/lib/i18n";
+import { quoted, joinList, locale, localizedList, t as i18nT } from "@/lib/i18n";
 
 const corto = (texto: string, max = 60) => {
   const una = texto.replace(/\s+/g, " ").trim();
@@ -66,7 +66,7 @@ export function valorEnPalabras(opcion: OpcionConfig, valor: unknown): string {
     case "decimal":
       return `${valor ?? 0}${opcion.unidad ? ` ${opcion.unidad}` : ""}`;
     case "lista_de_textos":
-      return Array.isArray(valor) && valor.length ? (valor as string[]).map((v) => `«${v}»`).join(", ") : i18nT("None||ninguna");
+      return Array.isArray(valor) && valor.length ? (valor as string[]).map((v) => quoted(v)).join(", ") : i18nT("None||ninguna");
     case "franjas":
       return horarioEnPalabras(Array.isArray(valor) ? (valor as Franja[]) : []);
     case "elegir_varias":

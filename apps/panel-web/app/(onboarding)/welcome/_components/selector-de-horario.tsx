@@ -66,7 +66,7 @@ export function SelectorDeHorario({
             elegida={actual.bloque === b.id}
             onElegir={() => onCambiar({ ...actual, bloque: b.id })}
           >
-            {b.id === "todo" ? b.titulo : `${b.titulo} · ${hora(b.desde)} a ${hora(b.hasta)}`}
+            {b.id === "todo" ? b.titulo : t("{titulo} · {desde} to {hasta}", { titulo: b.titulo, desde: hora(b.desde), hasta: hora(b.hasta) })}
           </FichaUnica>
         ))}
       </GrupoDeOpciones>

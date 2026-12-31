@@ -17,6 +17,7 @@ import { agentesConTarjeta, cifrasDelTitulo, llevaInsignia, modulosSinAgente } f
 import { ActividadDeAgentes } from "./actividad-agentes";
 import { TarjetaPlegable } from "./tarjeta-plegable";
 import { localized, t } from "@/lib/i18n";
+import { deLaApi } from "@/lib/i18n/de-la-api";
 
 /**
  * Resumen por agente (ADR-0171, SPEC-29): en secciones que se leen de arriba abajo. Primero el
@@ -28,7 +29,7 @@ import { localized, t } from "@/lib/i18n";
 const ETIQUETA_DEL_RESUMEN: Record<string, string> = localized(() => ({ turnos: t("Agent replies") }));
 
 function propsDelResumen(k: KpiResumen, dias: number) {
-  return { ...propsDeKpi(k, dias), label: ETIQUETA_DEL_RESUMEN[k.id] ?? k.label };
+  return { ...propsDeKpi(k, dias), label: ETIQUETA_DEL_RESUMEN[k.id] ?? deLaApi(k.label) };
 }
 
 function Seccion({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
@@ -96,7 +97,7 @@ function AgenteGeneral({ datos, dias, ocultarEscalaciones }: { datos: ResumenPor
       </div>
       {sinDatos.map((k) => (
         <p key={k.id} className="text-xs text-text-soft">
-          {t("{label} will appear once there's enough data.", { label: k.label })}
+          {t("{label} will appear once there's enough data.", { label: deLaApi(k.label) })}
         </p>
       ))}
       {sinAgente.length > 0 && (

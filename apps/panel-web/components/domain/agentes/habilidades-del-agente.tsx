@@ -354,7 +354,7 @@ function Pasos({ pasos, accion }: { pasos: PasoDeHabilidad[]; accion: (p: PasoDe
             )}
             <span className={p.hecho ? "text-body" : "text-headline"}>
               {p.texto}
-              <span className="sr-only">{p.hecho ? " (hecho)" : " (pendiente)"}</span>
+              <span className="sr-only">{` (${p.hecho ? t("done") : t("pending")})`}</span>
             </span>
             {p.sinPublicar && <Badge variant="warning">{t("Unpublished")}</Badge>}
           </span>

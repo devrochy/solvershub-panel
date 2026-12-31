@@ -105,7 +105,7 @@ function seccionHabilidades(e: EntradaDeFicha, revisar: string[]): SeccionDeFich
     }
     if (h.pack_id === CONOCIMIENTO) {
       const docs = e.documentos;
-      const detalle = docs === null ? "" : docs === 0 ? `, ${t("no documents")}` : `, ${plural(docs, "documento", "documentos")}`;
+      const detalle = docs === null ? "" : docs === 0 ? `, ${t("no documents")}` : `, ${plural(docs, t("document"), t("documents"))}`;
       if (docs === 0) revisar.push(t("Knowledge is added but no documents have been uploaded yet."));
       if (e.busquedaEnDocumentos === false) revisar.push(t("Knowledge is added, but the draft doesn't reply using the documents yet."));
       return { texto: t("{nombre} · active{detalle}", { nombre, detalle }), estado: docs === 0 ? "atencion" : "ok" };

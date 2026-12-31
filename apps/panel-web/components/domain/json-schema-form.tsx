@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast-store";
 import { mensajeDeRango, mensajeEntero, mensajeNumero, mensajeObligatorio } from "@/lib/validacion-nativa";
-import { t } from "@/lib/i18n";
+import { quoted, t } from "@/lib/i18n";
 
 /**
  * Renderer de formularios desde JSON Schema v2 (HU-FWK-08).
@@ -102,7 +102,7 @@ export function parseJsonField(value: string): { ok: true; data: unknown } | { o
 export function errorDeCampo(prop: JsonSchema, valor: unknown, obligatorio: boolean, nombre = ""): string | null {
   const { type, source } = effType(prop);
   if (type === "boolean" || type === "array" || type === "object" || isSecret(prop)) return null;
-  const etiqueta = `«${rotulo(nombre, prop)}»`;
+  const etiqueta = quoted(rotulo(nombre, prop));
   const vacio = valor === undefined || valor === null || (typeof valor === "string" && valor.trim() === "");
   if (vacio) return obligatorio ? mensajeObligatorio(etiqueta) : null;
   if (type !== "number" && type !== "integer") return null;
@@ -268,7 +268,7 @@ export function JsonSchemaForm({
           id={id}
           name={name}
           autoComplete="new-password"
-          placeholder={configuredSecrets.includes(name) ? `•••••••• (${t("saved)")}` : ""}
+          placeholder={configuredSecrets.includes(name) ? `•••••••• (${t("saved")})` : ""}
           value={String(values[name] ?? "")}
           onChange={(e) => update(name, e.target.value)}
         />

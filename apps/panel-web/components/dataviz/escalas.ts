@@ -1,6 +1,7 @@
 import { scaleBand, scaleLinear, type ScaleBand, type ScaleLinear } from "d3-scale";
 import { area, line } from "d3-shape";
 import { localeTag, localized, t as texto } from "@/lib/i18n";
+import { mesCorto } from "@/lib/i18n/meses";
 
 /**
  * Geometría y formato de los gráficos (HU-DS-06, D-SPEC-29-2). Funciones puras sobre
@@ -222,7 +223,6 @@ export function agruparEnOtros<S extends SerieBase, F extends FilaBase>(
 
 const numero = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 2 }));
 const numeroCorto = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 }));
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 /**
  * Cifra corta para ticks: 950 · 1,5 mil · 250 mil · 1,2 M · 3 mil M. (El `compact` de Intl
@@ -256,8 +256,8 @@ export function formateadorY(formato: FormatoY = "number", { compacto = false } 
 export function fechaCorta(x: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(x);
   if (!m) return x;
-  const mes = MESES[Number(m[2]) - 1];
-  return mes ? `${Number(m[3])} ${mes}` : x;
+  const mes = mesCorto(Number(m[2]) - 1)?.replace("sept.", "sep").replace(".", "");
+  return mes ? texto("{mes} {dia}", { mes, dia: Number(m[3]) }) : x;
 }
 
 /**

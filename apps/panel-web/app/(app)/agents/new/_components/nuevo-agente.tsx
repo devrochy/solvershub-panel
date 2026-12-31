@@ -44,7 +44,7 @@ import { ESTACIONES_DE_NUEVO_AGENTE, errorDelNombre, estacionesDelTipo, ideasDeN
 import { rutaDePersonalizar } from "@/lib/rutas-de-agente";
 import { useAction } from "@/lib/use-action";
 import { tipoDeChatDe } from "@/lib/vista-previa";
-import { t } from "@/lib/i18n";
+import { quoted, t } from "@/lib/i18n";
 
 /** Ids de pasos del guion que no son preguntas de opción (los toma el propio recorrido). */
 const PROPIOS = new Set(["tipo", "nombre", "contenido", "revisar", "datos", "cargado", "probar"]);
@@ -129,7 +129,7 @@ export function NuevoAgente({
     const problema = validar();
     setError(problema);
     // Las preguntas del guion viven en «Opciones avanzadas»: se abre si falta una.
-    if (problema && plantilla && preguntas.some((q) => problema.includes(`«${q.text}»`))) setAvanzadasAbiertas(true);
+    if (problema && plantilla && preguntas.some((q) => problema.includes(quoted(q.text)))) setAvanzadasAbiertas(true);
     if (problema || !plantilla) return;
     setExistente(null);
     setLimite(null);
@@ -317,7 +317,7 @@ export function NuevoAgente({
       pregunta={t("New agent")}
       nivelDePregunta="h1"
       bajada={t("Two questions.")}
-      queSigue={`Sigue: ${estaciones[1].titulo}.`}
+      queSigue={t("Next: {titulo}.", { titulo: estaciones[1].titulo })}
       estado={faltan > 0 ? textoDeFaltan(faltan) : undefined}
       dentroDelPanel
       principal={{

@@ -7,25 +7,25 @@
 import { diaEnZona, ZONA_POR_DEFECTO } from "@/lib/fechas";
 import { formatNumber } from "@/lib/format";
 import { joinList, localeTag, localized, localizedList, t as i18nT } from "@/lib/i18n";
+import { mesCorto } from "@/lib/i18n/meses";
 
 export type TonoVenta = "neutral" | "info" | "success" | "warning" | "danger";
 export type Etiqueta = { label: string; tono: TonoVenta };
 
 // ------------------------------------------------------------------ fechas
 
-const HORA = localized(() => new Intl.DateTimeFormat(localeTag(), {
+export const HORA = localized(() => new Intl.DateTimeFormat(localeTag(), {
   hour: "numeric",
   minute: "2-digit",
   timeZone: ZONA_POR_DEFECTO,
 }));
-const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
 
 const inicioDelDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /** «7 nov.», con el año solo si no es el de `ahora`. */
 function diaCorto(fecha: Date, ahora: Date): string {
-  const base = `${fecha.getDate()} ${MESES[fecha.getMonth()]}`;
-  return fecha.getFullYear() === ahora.getFullYear() ? base : `${base} ${fecha.getFullYear()}`;
+  const base = i18nT("{mes} {dia}", { mes: mesCorto(fecha.getMonth()), dia: fecha.getDate() });
+  return fecha.getFullYear() === ahora.getFullYear() ? base : i18nT("{base}, {anio}", { base, anio: fecha.getFullYear() });
 }
 
 /** Cuándo pasó algo (VEN-05): «Hoy, 5:30 p. m.», «Ayer, 3:30 p. m.», «7 nov.». */
@@ -117,7 +117,7 @@ const METODO_DE_PAGO: Record<string, string> = localized(() => ({
 }));
 
 const ENTREGA: Record<string, string> = localized(() => ({
-  domicilio: "A domicilio",
+  domicilio: i18nT("Home delivery"),
   recoger_en_tienda: i18nT("Store pickup"),
 }));
 

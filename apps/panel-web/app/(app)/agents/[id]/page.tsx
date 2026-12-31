@@ -137,6 +137,7 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
   );
 }
 
+const PLURAL: Record<string, string> = localized(() => ({ conversaciones: t("conversations"), tareas: t("tasks"), clientes: t("customers"), registros: t("records") }));
 const SINGULAR: Record<string, string> = localized(() => ({ conversaciones: t("conversation"), tareas: t("task"), clientes: t("customer"), registros: t("record") }));
 
 export default async function AgentePage({
@@ -538,7 +539,7 @@ export default async function AgentePage({
           page={paginada.page}
           hasMore={paginada.has_more}
           total={paginada.total}
-          label={etiqueta}
+          label={PLURAL[etiqueta] ?? ""}
           singular={SINGULAR[etiqueta]}
           makeHref={(target) => hrefDeAgente(ref, vigente, { page: target })}
         />

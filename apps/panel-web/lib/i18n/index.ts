@@ -134,3 +134,6 @@ export function joinList(partes: readonly string[]): string {
   if (locale() === "es") return `${partes.slice(0, -1).join(", ")} y ${ultima}`;
   return `${partes.slice(0, -1).join(", ")}${partes.length > 2 ? "," : ""} and ${ultima}`;
 }
+
+/** Un nombre entre comillas: «Ventas» / “Sales”. */
+export const quoted = (texto: string): string => (locale() === "es" ? `«${texto}»` : `“${texto}”`);

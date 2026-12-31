@@ -15,11 +15,12 @@ import { toast } from "@/lib/toast-store";
 
 import { llamarQa } from "./api";
 import { Escenarios } from "./escenarios";
+import { t, tr } from "@/lib/i18n";
 
 function copiar(texto: string, que: string) {
   void navigator.clipboard.writeText(texto).then(
-    () => toast.success(`${que} copiado.`),
-    () => toast.error("No se pudo copiar: selecciónalo y cópialo a mano."),
+    () => toast.success(t("{que} copied.", { que })),
+    () => toast.error(t("Couldn't copy it: select it and copy it by hand.")),
   );
 }
 
@@ -70,18 +71,18 @@ export function DatosDePrueba({
     // Al volver a preparar no llegan contraseñas: se conservan las que ya estuvieran a la vista.
     if (r.data.contrasenas) {
       setContrasenas(r.data.contrasenas);
-      toast.success("Tus datos de prueba están listos.");
+      toast.success(t("Your test data is ready."));
     } else {
-      toast.success("Tus datos de prueba están al día.");
+      toast.success(t("Your test data is up to date."));
     }
   }
 
   async function actualizar() {
     const ok = await confirmar({
-      title: "¿Actualizar tus datos de prueba?",
+      title: t("Update your test data?"),
       description:
-        "Se agrega lo nuevo (agentes y chat web) sin borrar lo que ya creaste. Tus contraseñas siguen igual y no se vuelven a mostrar.",
-      confirmLabel: "Actualizar mis datos",
+        t("New items (agents and web chat) are added without deleting what you already created. Your passwords stay the same and aren't shown again."),
+      confirmLabel: t("Update my data"),
       destructive: false,
     });
     if (ok) await preparar();
@@ -89,10 +90,10 @@ export function DatosDePrueba({
 
   async function contrasenasNuevas() {
     const ok = await confirmar({
-      title: "¿Generar contraseñas nuevas?",
+      title: t("Generate new passwords?"),
       description:
-        "Las contraseñas actuales de tu dueño, gestor y colaborador de prueba dejan de servir y se cierran sus sesiones del panel.",
-      confirmLabel: "Generar contraseñas nuevas",
+        t("The current passwords of your test owner, collector, and collaborator stop working and their panel sessions are closed."),
+      confirmLabel: t("Generate new passwords"),
     });
     if (!ok) return;
     setTrabajando("contrasenas");
@@ -104,7 +105,7 @@ export function DatosDePrueba({
     }
     setDatos(r.data);
     setContrasenas(r.data.contrasenas ?? null);
-    toast.success("Contraseñas nuevas generadas.");
+    toast.success(t("New passwords generated."));
   }
 
   async function irAMiNegocio(tenantId: string) {
@@ -116,9 +117,9 @@ export function DatosDePrueba({
         body: JSON.stringify({ tenantId }),
       });
       router.refresh();
-      toast.success("Ahora estás en tu negocio de prueba.");
+      toast.success(t("You're now in your test business."));
     } catch {
-      toast.error("No se pudo cambiar de negocio. Elígelo en el selector de arriba.");
+      toast.error(t("Couldn't switch businesses. Choose it in the selector above."));
     } finally {
       setTrabajando(null);
     }
@@ -128,16 +129,15 @@ export function DatosDePrueba({
     <div className="flex flex-col gap-8">
       <Card>
         <CardHeader>
-          <CardTitle>Tu negocio de prueba</CardTitle>
+          <CardTitle>{t("Your test business")}</CardTitle>
           <CardDescription>
-            Un negocio propio con Comercio, Agenda y Cobranza y tres cuentas: dueño, gestor y colaborador. Las pruebas
-            que dicen «tu dueño de prueba» o «tu negocio de prueba» usan estos datos, y nadie más los toca.
+            {t("Your own business with Commerce, Scheduling, and Collections and three accounts: owner, collector, and collaborator. Tests that say “your test owner” or “your test business” use this data, and nobody else touches it.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           {!inicial.disponible ? (
             <p className="rounded-md border border-status-warning-border bg-status-warning-bg p-3 text-sm text-headline" role="status">
-              Los datos de prueba solo existen en el entorno de test. Aquí puedes leer la guía de datos.
+              {t("Test data only exists in the test environment. Here you can read the data guide.")}
             </p>
           ) : (
             <EstadoDeMisDatos
@@ -190,7 +190,7 @@ function EstadoDeMisDatos({
   const botonPreparar = (texto: string) => (
     <Button variant="accent" className="self-start" loading={trabajando === "preparar"} onClick={onPreparar}>
       <Sparkles aria-hidden className="h-4 w-4" />
-      {trabajando === "preparar" ? "Preparando tus datos…" : texto}
+      {trabajando === "preparar" ? t("Preparing your data…") : texto}
     </Button>
   );
 
@@ -198,19 +198,18 @@ function EstadoDeMisDatos({
     return (
       <div className="flex flex-col gap-3">
         <p className="max-w-prose text-sm text-body">
-          Todavía no tienes datos de prueba. Al prepararlos verás las contraseñas de tus tres cuentas{" "}
-          <strong className="font-semibold text-headline">una sola vez</strong>: tenlas a mano para copiarlas.
+          {tr("You don't have test data yet. When you prepare it you'll see the passwords of your three accounts <0>only once</0>: be ready to copy them.", {}, [(dentro) => <strong className="font-semibold text-headline">{dentro}</strong>])}
         </p>
-        {botonPreparar("Preparar mis datos")}
+        {botonPreparar(t("Prepare my data"))}
       </div>
     );
   }
   if (datos.estado === "creando") {
     return (
       <div className="flex flex-col gap-3" role="status">
-        <p className="text-sm text-body">Tus datos de prueba se están preparando. Tarda unos segundos.</p>
+        <p className="text-sm text-body">{t("Your test data is being prepared. It takes a few seconds.")}</p>
         <Button variant="outline" className="self-start" onClick={onActualizar}>
-          <RefreshCw aria-hidden className="h-4 w-4" /> Actualizar
+          <RefreshCw aria-hidden className="h-4 w-4" /> {t("Refresh")}
         </Button>
       </div>
     );
@@ -219,9 +218,9 @@ function EstadoDeMisDatos({
     return (
       <div className="flex flex-col gap-3">
         <p className="rounded-md border border-status-danger-border bg-status-danger-bg p-3 text-sm text-headline" role="alert">
-          No se terminaron de preparar tus datos: {datos.error ?? "vuelve a intentarlo."}
+          {t("Your data wasn't fully prepared: {error}", { error: datos.error ?? t("try again.") })}
         </p>
-        {botonPreparar("Reintentar")}
+        {botonPreparar(t("Retry"))}
       </div>
     );
   }
@@ -229,9 +228,9 @@ function EstadoDeMisDatos({
     return (
       <div className="flex flex-col gap-3">
         <p className="rounded-md border border-status-info-border bg-status-info-bg p-3 text-sm text-headline" role="status">
-          Tu negocio de prueba fue eliminado. Prepáralo de nuevo: se crea otra vez con tus mismas cuentas.
+          {t("Your test business was deleted. Prepare it again: it's recreated with your same accounts.")}
         </p>
-        {botonPreparar("Preparar de nuevo")}
+        {botonPreparar(t("Prepare again"))}
       </div>
     );
   }
@@ -240,31 +239,30 @@ function EstadoDeMisDatos({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sh-label text-headline">{datos.negocio.nombre ?? "Tu negocio de prueba"}</span>
-          <span className="text-xs text-text-soft">Solo tú lo usas: nadie más toca estos datos.</span>
+          <span className="text-sh-label text-headline">{datos.negocio.nombre ?? t("Your test business")}</span>
+          <span className="text-xs text-text-soft">{t("Only you use it: nobody else touches this data.")}</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {/* PRU-10: una acción principal; las otras dos, secundarias. */}
           <Button variant="accent" loading={trabajando === "negocio"} onClick={() => onIrAMiNegocio(datos.negocio.id)}>
-            <ArrowRightLeft aria-hidden className="h-4 w-4" /> Ir a mi negocio de prueba
+            <ArrowRightLeft aria-hidden className="h-4 w-4" /> {t("Go to my test business")}
           </Button>
           <Button variant="outline" loading={trabajando === "contrasenas"} onClick={onContrasenas}>
-            <KeyRound aria-hidden className="h-4 w-4" /> Contraseñas nuevas
+            <KeyRound aria-hidden className="h-4 w-4" /> {t("New passwords")}
           </Button>
           <Button variant="outline" loading={trabajando === "preparar"} onClick={onActualizarDatos}>
             <RefreshCw aria-hidden className="h-4 w-4" />
-            {trabajando === "preparar" ? "Actualizando…" : "Actualizar mis datos"}
+            {trabajando === "preparar" ? t("Updating…") : t("Update my data")}
           </Button>
         </div>
       </div>
       {contrasenas && (
         <p className="rounded-md border border-status-warning-border bg-status-warning-bg p-3 text-sm text-headline" role="status">
-          Copia las contraseñas ahora: no se vuelven a mostrar. Si las pierdes, pide contraseñas nuevas.
+          {t("Copy the passwords now: they aren't shown again. If you lose them, request new passwords.")}
         </p>
       )}
       <p className="rounded-md border border-status-info-border bg-status-info-bg px-3 py-2 text-sm text-headline">
-        Estos correos no reciben mensajes (usan el dominio pruebas.solvershub.test). Para probar un correo, crea un
-        colaborador con tu propio correo y un alias.
+        {t("These emails don't receive messages (they use the pruebas.solvershub.test domain). To test an email, create a collaborator with your own email and an alias.")}
       </p>
       <TablaDeCuentas cuentas={datos.cuentas} contrasenas={contrasenas} />
       {datos.agent_os && (
@@ -291,14 +289,14 @@ function AgentOs({
     <section aria-labelledby="datos-agent-os" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h3 id="datos-agent-os" className="text-sh-label text-headline">
-          Agentes
+          {t("Agents")}
         </h3>
         {agentOs.estado === "listo" ? (
-          <Badge variant="success">Listos</Badge>
+          <Badge variant="success">{t("Ready")}</Badge>
         ) : agentOs.estado === "pendiente" ? (
-          <Badge variant="warning">Pendiente</Badge>
+          <Badge variant="warning">{t("Pending")}</Badge>
         ) : (
-          <Badge variant="danger">Con error</Badge>
+          <Badge variant="danger">{t("With error")}</Badge>
         )}
       </div>
       {agentOs.estado !== "listo" && (
@@ -311,17 +309,16 @@ function AgentOs({
           role={agentOs.estado === "error" ? "alert" : "status"}
         >
           <p className="text-sm text-headline">
-            {agentOs.estado === "error" ? "Los agentes no quedaron listos" : "Los agentes todavía no están listos"}
-            {agentOs.motivo ? `: ${agentOs.motivo}` : "."}
+            {agentOs.estado === "error" ? t("The agents weren't set up{value}", { value: agentOs.motivo ? `: ${agentOs.motivo}` : "." }) : t("The agents aren't ready yet{value}", { value: agentOs.motivo ? `: ${agentOs.motivo}` : "." })}
           </p>
           <Button variant="outline" className="self-start" loading={reintentando} onClick={onReintentar}>
-            <RefreshCw aria-hidden className="h-4 w-4" /> {reintentando ? "Reintentando…" : "Reintentar"}
+            <RefreshCw aria-hidden className="h-4 w-4" /> {reintentando ? t("Retrying…") : t("Retry")}
           </Button>
         </div>
       )}
       {chat && (
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-text-soft">Chat web (conversa como cliente)</span>
+          <span className="text-xs text-text-soft">{t("Web chat (talk as a customer)")}</span>
           {enlace ? (
             <div className="flex items-center gap-1">
               <a
@@ -332,25 +329,25 @@ function AgentOs({
               >
                 {enlace}
                 <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                <span className="sr-only">(se abre en una pestaña nueva)</span>
+                <span className="sr-only">{`(${t("opens in a new tab)")}`}</span>
               </a>
-              <Button size="icon" variant="ghost" aria-label="Copiar el enlace del chat web" onClick={() => copiar(enlace, "Enlace")}>
+              <Button size="icon" variant="ghost" aria-label={t("Copy the web chat link")} onClick={() => copiar(enlace, t("Link||enlace"))}>
                 <Copy aria-hidden className="h-4 w-4" />
               </Button>
             </div>
           ) : (
-            <span className="font-mono text-xs text-headline">Clave {chat.clave}</span>
+            <span className="font-mono text-xs text-headline">{t("Key {clave}", { clave: chat.clave })}</span>
           )}
-          {!chat.activo && <span className="text-xs text-text-soft">El chat web está desactivado.</span>}
+          {!chat.activo && <span className="text-xs text-text-soft">{t("Web chat is turned off.")}</span>}
         </div>
       )}
       {agentes.length > 0 && (
-        <ul aria-label="Agentes del chat web" className="flex flex-col gap-1.5 text-sm">
+        <ul aria-label={t("Web chat agents")} className="flex flex-col gap-1.5 text-sm">
           {agentes.map((a) => (
             <li key={a.key} className="flex flex-wrap items-center gap-2">
               <span className="font-medium text-headline">{a.nombre}</span>
               <span className="text-xs text-text-soft">{a.rol}</span>
-              {a.por_defecto && <Badge variant="accent">Por defecto</Badge>}
+              {a.por_defecto && <Badge variant="accent">{t("Default||por-defecto")}</Badge>}
             </li>
           ))}
         </ul>
@@ -362,7 +359,7 @@ function AgentOs({
 function TablaDeCuentas({ cuentas, contrasenas }: { cuentas: QaDatosCuenta[]; contrasenas: Record<string, string> | null }) {
   // Tarjetas y no tabla: en el celular el correo y la contraseña quedan a la vista sin scroll lateral.
   return (
-    <ul aria-label="Cuentas de prueba" className="grid gap-3 md:grid-cols-3">
+    <ul aria-label={t("Test accounts")} className="grid gap-3 md:grid-cols-3">
       {cuentas.map((c) => {
         const clave = contrasenas?.[c.rol];
         return (
@@ -374,17 +371,17 @@ function TablaDeCuentas({ cuentas, contrasenas }: { cuentas: QaDatosCuenta[]; co
               </div>
               <dl className="flex flex-col gap-2 text-sm">
                 <div className="flex flex-col gap-0.5">
-                  <dt className="text-xs text-text-soft">Correo</dt>
+                  <dt className="text-xs text-text-soft">{t("Email")}</dt>
                   <dd className="flex items-center gap-1">
                     <span className="min-w-0 flex-1 break-all font-mono text-xs text-headline">{c.email}</span>
-                    <Button size="icon" variant="ghost" aria-label={`Copiar el correo de ${c.titulo}`} onClick={() => copiar(c.email, "Correo")}>
+                    <Button size="icon" variant="ghost" aria-label={t("Copy the email of {titulo}", { titulo: c.titulo })} onClick={() => copiar(c.email, t("Email"))}>
                       <Copy aria-hidden className="h-4 w-4" />
                     </Button>
                   </dd>
                 </div>
                 {contrasenas && (
                   <div className="flex flex-col gap-0.5">
-                    <dt className="text-xs text-text-soft">Contraseña</dt>
+                    <dt className="text-xs text-text-soft">{t("Password")}</dt>
                     <dd className="flex items-center gap-1">
                       {clave ? (
                         <>
@@ -394,14 +391,14 @@ function TablaDeCuentas({ cuentas, contrasenas }: { cuentas: QaDatosCuenta[]; co
                           <Button
                             size="icon"
                             variant="ghost"
-                            aria-label={`Copiar la contraseña de ${c.titulo}`}
-                            onClick={() => copiar(clave, "Contraseña")}
+                            aria-label={t("Copy the password of {titulo}", { titulo: c.titulo })}
+                            onClick={() => copiar(clave, t("Password"))}
                           >
                             <Copy aria-hidden className="h-4 w-4" />
                           </Button>
                         </>
                       ) : (
-                        <span className="text-xs text-text-soft">Sin cambio</span>
+                        <span className="text-xs text-text-soft">{t("No change")}</span>
                       )}
                     </dd>
                   </div>
@@ -420,7 +417,7 @@ function Contenido({ contenido }: { contenido: QaMisDatos["contenido"] }) {
   return (
     <section aria-labelledby="datos-contenido" className="flex flex-col gap-3">
       <h3 id="datos-contenido" className="text-sh-label text-headline">
-        Qué trae tu negocio de prueba
+        {t("What your test business includes")}
       </h3>
       <div className="grid gap-4 md:grid-cols-3">
         {contenido.map((c) => (
@@ -446,11 +443,10 @@ function GuiaDeDatos({ guia }: { guia: QaItem[] }) {
     <section aria-labelledby="guia-de-datos" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 id="guia-de-datos" className="font-display text-sh-block text-headline">
-          Guía de datos
+          {t("Data guide")}
         </h2>
         <p className="max-w-prose text-sm text-body">
-          Lo que no se prepara con un botón: qué es cada dato, para qué sirve y cómo conseguirlo. Cada prueba enlaza aquí
-          los datos que necesita.
+          {t("What can't be prepared with a button: what each piece of data is, what it's for, and how to get it. Each test links here to the data it needs.")}
         </p>
       </div>
       {[...grupos.entries()].map(([grupo, items]) => (
@@ -468,13 +464,13 @@ function GuiaDeDatos({ guia }: { guia: QaItem[] }) {
                 <dl className="flex flex-col gap-2 text-sm">
                   {item.porque && (
                     <div>
-                      <dt className="text-xs font-medium text-text-soft">Para qué sirve</dt>
+                      <dt className="text-xs font-medium text-text-soft">{t("What it's for")}</dt>
                       <dd className="text-body">{item.porque}</dd>
                     </div>
                   )}
                   {item.como && (
                     <div>
-                      <dt className="text-xs font-medium text-text-soft">Cómo conseguirlo</dt>
+                      <dt className="text-xs font-medium text-text-soft">{t("How to get it")}</dt>
                       <dd className="text-body">{item.como}</dd>
                     </div>
                   )}

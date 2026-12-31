@@ -4,8 +4,11 @@ import type { Me, QaCatalogo, QaCiclo, QaEvolucion } from "@/lib/api/types";
 
 import { ListaDeCiclos } from "../_components/ciclos";
 import { Evolucion } from "../_components/evolucion";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Ciclos de pruebas" };
+export function generateMetadata() {
+  return { title: t("Test cycles") };
+}
 
 /** Pruebas › Ciclos (HU-QA-03, HU-QA-08): el abierto en vivo, los cerrados como foto fija
  * y la evolución por versión del catálogo. */
@@ -17,7 +20,7 @@ export default async function CiclosPage() {
     apiFetch<Me>("/admin/me"),
   ]);
   if (!ciclos.ok) {
-    return <ErrorDeCarga titulo="No pudimos cargar los ciclos" detalle={ciclos.error} />;
+    return <ErrorDeCarga titulo={t("We couldn't load the cycles")} detalle={ciclos.error} />;
   }
   // Cerrar un ciclo: master, o tester en test (ADR-0134). Nunca un 403 por diseño.
   const rol = me.ok ? me.data.role : "";

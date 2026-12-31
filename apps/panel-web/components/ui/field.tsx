@@ -44,7 +44,7 @@ export function Field({
         {required && (
           <span className="text-status-danger-fg">
             {" *"}
-            <span className="sr-only">{`(${t("required)")}`}</span>
+            <span className="sr-only">{`(${t("required")})`}</span>
           </span>
         )}
       </label>

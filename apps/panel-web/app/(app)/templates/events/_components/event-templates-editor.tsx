@@ -31,7 +31,7 @@ import {
   variablesNoPermitidas,
 } from "@/lib/plantillas";
 import { useAction } from "@/lib/use-action";
-import { t as i18nT, tr } from "@/lib/i18n";
+import { quoted, t as i18nT, tr } from "@/lib/i18n";
 
 type Estado = {
   plantilla: string;
@@ -252,7 +252,7 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                   <p className="rounded-md bg-surface-2 p-3 text-sm text-body">
                     {rellenarCuerpo(
                       t.body,
-                      Object.fromEntries(t.variables.map((v) => [v, e.rutas[v] ? `«${ev.variables[e.rutas[v]] ?? e.rutas[v]}»` : ""])),
+                      Object.fromEntries(t.variables.map((v) => [v, e.rutas[v] ? quoted(ev.variables[e.rutas[v]] ?? e.rutas[v]) : ""])),
                     )}
                   </p>
                 )}
@@ -305,7 +305,7 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                           htmlFor={id}
                           help={
                             admitido
-                              ? `${ayuda} ${texto.length}/${TEXTO_POR_CANAL_MAX} caracteres.`
+                              ? i18nT("{ayuda} {usados}/{maximo} characters.", { ayuda, usados: texto.length, maximo: TEXTO_POR_CANAL_MAX })
                               : i18nT("Payment notices aren't sent over QR: there's no way to guarantee they arrive within the hours allowed by law.")
                           }
                           error={invalidas.length > 0 ? i18nT("This notice doesn't support: {invalidas}.", { invalidas: invalidas.map((v) => `{${v}}`).join(", ") }) : undefined}

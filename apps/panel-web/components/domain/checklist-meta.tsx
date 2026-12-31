@@ -77,7 +77,7 @@ export function ChecklistMeta({ steps, checks = [] }: { steps: Paso[]; checks?: 
                     target="_blank"
                   >
                     {t("Open in Meta")} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                    <span className="sr-only">{`(${t("opens in another tab)")}`}</span>
+                    <span className="sr-only">{`(${t("opens in another tab")})`}</span>
                   </a>
                 </div>
                 <Input

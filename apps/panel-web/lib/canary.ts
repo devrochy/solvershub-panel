@@ -195,6 +195,6 @@ export function filasDeComparacion(e: CanaryState): Fila[] {
 export function textoSenalDura(e: CanaryState): string | null {
   const s = e.senal_dura;
   if (s.evaluadas === 0) return null;
-  const actual = s.tasa_estable == null ? "" : ` (la actual: ${tasa(s.tasa_estable)})`;
+  const actual = s.tasa_estable == null ? "" : ` (${t("current one: {tasa}", { tasa: tasa(s.tasa_estable) })})`;
   return t("Replies that reached the customer wrong: {llegaron_mal} of {evaluadas}{actual}.", { llegaron_mal: s.llegaron_mal, evaluadas: s.evaluadas, actual });
 }

@@ -112,7 +112,7 @@ function Adjunto({ adjunto, numero }: { adjunto: FeedbackAdjunto; numero: number
         {imagen && <ImageIcon className="h-3.5 w-3.5 shrink-0 text-text-soft" aria-hidden />}
         <span className="min-w-0 flex-1 truncate text-headline">{nombre}</span>
         <span className="shrink-0 text-text-soft">{tamanoDeArchivo(adjunto.bytes)}</span>
-        <span className="sr-only">{`(${t("opens in a new tab)")}`}</span>
+        <span className="sr-only">{`(${t("opens in a new tab")})`}</span>
       </span>
     </a>
   );

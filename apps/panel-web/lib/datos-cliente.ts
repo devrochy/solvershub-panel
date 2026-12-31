@@ -19,7 +19,7 @@ export type NivelDato = CampoPolitica["nivel"];
 
 /** Métodos de entrega que el agente puede ofrecer (HU-CRM-28). */
 export const METODOS_ENTREGA: { id: MetodoEntrega; etiqueta: string; ayuda: string }[] = localizedList(() => [
-  { id: "domicilio", etiqueta: "A domicilio", ayuda: i18nT("The agent asks for the address and handles delivery.") },
+  { id: "domicilio", etiqueta: i18nT("Home delivery"), ayuda: i18nT("The agent asks for the address and handles delivery.") },
   { id: "recoger_en_tienda", etiqueta: i18nT("Pick up in store"), ayuda: i18nT("The customer picks up the order at the business.") },
 ]);
 

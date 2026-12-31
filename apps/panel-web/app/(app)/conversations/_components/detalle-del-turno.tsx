@@ -218,7 +218,7 @@ function Contenido({ t }: { t: TurnDetail }) {
           <ul className="flex flex-col gap-2">
             {t.delivery.map((m) => (
               <li key={m.id} className="rounded-md bg-surface-2 px-3 py-2">
-                <p className="text-headline">{m.text || <span className="italic text-text-soft">{`(${texto("no text)")}`}</span>}</p>
+                <p className="text-headline">{m.text || <span className="italic text-text-soft">{`(${texto("no text")})`}</span>}</p>
                 <p className="mt-1 text-xs text-text-soft">
                   {m.template_name ? texto("{estadoDeEnvio} · template {template_name}{value}", { estadoDeEnvio: estadoDeEnvio(m.status), template_name: m.template_name, value: m.error_reason ? ` · ${m.error_reason}` : "" }) : `${estadoDeEnvio(m.status)}${m.error_reason ? ` · ${m.error_reason}` : ""}`}
                 </p>

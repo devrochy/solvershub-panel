@@ -15,6 +15,7 @@ import { toast } from "@/lib/toast-store";
 
 import { URL_ADJUNTO, llamarQa } from "./api";
 import { IconoEstado } from "./icono-estado";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Vista previa y envío del informe (HU-QA-03, D-SPEC-30-5): resumen, fallas y bloqueos con su
@@ -43,12 +44,12 @@ export function InformePrevio({
 
   async function enviar() {
     const ok = await confirm({
-      title: "¿Enviar tu informe?",
+      title: t("Send your report?"),
       description:
         sinTerminar > 0
-          ? `Quedan ${sinTerminar} pruebas sin terminar: irán en el informe como «sin correr». Tu ejecución queda en solo lectura y al dueño le llega un correo con el enlace.`
-          : "Tu ejecución queda en solo lectura y al dueño le llega un correo con el enlace.",
-      confirmLabel: "Enviar informe",
+          ? t("{sinTerminar} tests are still unfinished: they'll go in the report as “not run”. Your run becomes read-only and the owner gets an email with the link.", { sinTerminar })
+          : t("Your run becomes read-only and the owner gets an email with the link."),
+      confirmLabel: t("Send report||enviar-informe"),
     });
     if (!ok) return;
     setEnviando(true);
@@ -58,7 +59,7 @@ export function InformePrevio({
       toast.error(r.error);
       return;
     }
-    toast.success("Informe enviado. Queda en Informes y se le avisa al dueño por correo.");
+    toast.success(t("Report sent. It stays in Reports and the owner is notified by email."));
     onAbierto(false);
     router.push(`/testing/reports/${r.data.id}`);
     router.refresh();
@@ -67,29 +68,28 @@ export function InformePrevio({
   return (
     <Sheet open={abierto} onOpenChange={onAbierto}>
       <SheetContent
-        title="Enviar informe"
-        description="Revisa lo que va en tu informe antes de enviarlo."
+        title={t("Send report||enviar-informe")}
+        description={t("Check what goes in your report before sending it.")}
         className="sm:max-w-xl"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => onAbierto(false)}>
-              Seguir probando
+              {t("Keep testing")}
             </Button>
             <Button variant="accent" onClick={() => void enviar()} loading={enviando}>
               <Send aria-hidden className="h-4 w-4" />
-              Enviar informe
+              {t("Send report||enviar-informe")}
             </Button>
           </div>
         }
       >
         <div className="flex flex-col gap-6">
-          <section aria-label="Resumen" className="flex flex-col gap-2">
+          <section aria-label={t("Overview")} className="flex flex-col gap-2">
             <p className="text-sm text-body">
-              <span className="font-display text-sh-hero tabular-nums text-headline">{p.terminadas}</span> de {p.total}{" "}
-              pruebas terminadas ({porcentaje(p.terminadas, p.total)} %)
+              {tr("<0>{terminadas}</0> of {total} tests finished ({porcentaje}%)", { terminadas: p.terminadas, total: p.total, porcentaje: porcentaje(p.terminadas, p.total) }, [(dentro) => <span className="font-display text-sh-hero tabular-nums text-headline">{dentro}</span>])}
             </p>
             <Progress
-              label="Avance del informe"
+              label={t("Report progress")}
               value={p.terminadas}
               max={p.total || 1}
               segments={segmentosDeProgreso(p).map((s) => ({ key: s.clave, value: s.valor, label: s.label, tone: s.tono }))}
@@ -97,10 +97,10 @@ export function InformePrevio({
             <dl className="grid grid-cols-3 gap-2 text-center text-sm sm:grid-cols-5">
               {[
                 ["OK", p.ok],
-                ["Falla", p.falla],
-                ["Bloqueada", p.bloqueada],
-                ["Omitida", p.omitida],
-                ["Sin terminar", sinTerminar],
+                [t("Fail"), p.falla],
+                [t("Blocked||bloqueada"), p.bloqueada],
+                [t("Skipped"), p.omitida],
+                [t("Unfinished"), sinTerminar],
               ].map(([label, valor]) => (
                 <div key={label} className="rounded-md bg-surface-2 px-2 py-2">
                   <dt className="text-xs text-text-soft">{label}</dt>
@@ -110,10 +110,10 @@ export function InformePrevio({
             </dl>
           </section>
 
-          <section aria-label="Fallas y bloqueos" className="flex flex-col gap-3">
-            <h3 className="font-display text-sh-block text-headline">Fallas y bloqueos ({problemas.length})</h3>
+          <section aria-label={t("Failures and blocks")} className="flex flex-col gap-3">
+            <h3 className="font-display text-sh-block text-headline">{t("Failures and blocks ({length})", { length: problemas.length })}</h3>
             {problemas.length === 0 ? (
-              <p className="text-sm text-body">Ninguna prueba con falla ni bloqueo.</p>
+              <p className="text-sm text-body">{t("No failed or blocked tests.")}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {problemas.map((item) => {
@@ -131,10 +131,10 @@ export function InformePrevio({
                           return (
                             <li key={i}>
                               <span className="text-headline">
-                                Paso {i + 1} · {ESTADO_PASO[marca.estado as EstadoPaso]?.label}:
+                                {t("Step {i} · {label}:", { i: i + 1, label: ESTADO_PASO[marca.estado as EstadoPaso]?.label })}
                               </span>{" "}
                               {paso.accion}
-                              {marca.nota && <span className="block text-xs text-text-soft">Nota: {marca.nota}</span>}
+                              {marca.nota && <span className="block text-xs text-text-soft">{t("Note: {nota}", { nota: marca.nota })}</span>}
                             </li>
                           );
                         })}
@@ -144,7 +144,7 @@ export function InformePrevio({
                           {(res?.adjuntos ?? []).map((a) =>
                             a.mimetype.startsWith("image/") ? (
                               // eslint-disable-next-line @next/next/no-img-element -- captura privada servida por el BFF
-                              <img key={a.id} src={URL_ADJUNTO(a.id)} alt={`Captura ${a.nombre}`} className="h-14 w-20 rounded-sm object-cover" />
+                              <img key={a.id} src={URL_ADJUNTO(a.id)} alt={t("Screenshot {nombre}", { nombre: a.nombre })} className="h-14 w-20 rounded-sm object-cover" />
                             ) : (
                               <span key={a.id} className="rounded-sm bg-hover px-2 py-1 text-xs text-body">
                                 {a.nombre}
@@ -162,14 +162,14 @@ export function InformePrevio({
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="comentario-informe" className="text-sh-label text-headline">
-              Comentario para el dueño (opcional)
+              {t("Comment for the owner (optional)")}
             </label>
             <Textarea
               id="comentario-informe"
               rows={3}
               value={comentario}
               onChange={(e) => setComentario(e.target.value)}
-              placeholder="Lo más importante que encontraste, lo que no pudiste probar y por qué…"
+              placeholder={t("The most important things you found, what you couldn't test and why…")}
             />
           </div>
         </div>

@@ -124,12 +124,12 @@ export function FormularioArgumentos({
               {campo.tipo === "grupo" ? (
                 <span className="text-sh-label font-medium text-body">
                   {campo.titulo}
-                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">{`(${t("required)")}`}</span></span>}
+                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">{`(${t("required")})`}</span></span>}
                 </span>
               ) : (
                 <label htmlFor={id} className="text-sh-label font-medium text-body">
                   {campo.titulo}
-                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">{`(${t("required)")}`}</span></span>}
+                  {campo.requerido && <span className="text-status-danger-fg"> *<span className="sr-only">{`(${t("required")})`}</span></span>}
                 </label>
               )}
               {!disabled && (
