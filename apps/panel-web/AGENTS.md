@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 El inglés es el idioma principal de la interfaz y el español se elige en el selector.
 
-- **Textos.** Se escriben en inglés dentro de `t("…")` (o `tr` si llevan etiquetas) y su español va en `lib/i18n/es.json`. `lib/i18n/catalogo.test.ts` falla si falta una traducción, si sobra o si queda un texto en español escrito a mano.
+- **Textos.** Se escriben en inglés dentro de `t("…")` (o `tr` si llevan etiquetas) y su español va en `lib/i18n/es.json`. `lib/i18n/catalogo.test.ts` falla si falta una traducción, si sobra o si hay español escrito a mano en el JSX. No ve los demás textos (`setError("…")`, `Alert.alert`, objetos): esos dependen de quien escribe y revisa.
 - **Constantes de módulo con textos.** Van en `localized(() => …)`: si se resuelven al importar, quedan en un solo idioma.
 - **Un mismo inglés con dos sentidos.** Se distingue con `||`: `t("Active||agent")`.
 - **No se traducen** los datos del negocio ni lo que lee o dice el agente: nombres, frases, palabras de escalamiento y plantillas de mensajes. Tampoco las claves que se comparan con la API.

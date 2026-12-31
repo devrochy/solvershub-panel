@@ -25,8 +25,27 @@ describe("textos de la API", () => {
 
   it("los datos del negocio no se traducen", () => {
     estado.fijo = "en";
-    const datos = { name: "Transferencia" };
-    expect(respuestaDeLaApi("/pack/payments/types", datos)).toBe(datos);
-    expect(respuestaDeLaApi("/admin/agents/1", datos)).toBe(datos);
+    for (const ruta of [
+      "/pack/payments/types",
+      "/admin/agents/1",
+      "/admin/agents",
+      "/admin/coordinator",
+      "/admin/plugins/pack_commerce/config",
+      "/admin/settings/message-templates",
+      "/admin/connections",
+    ]) {
+      const datos = { name: "Ventas", title: "Ventas", label: "Transferencia", descripcion: "Agenda" };
+      expect(respuestaDeLaApi(ruta, datos)).toBe(datos);
+    }
+  });
+
+  it("en una ruta con rótulos, los nombres y valores del negocio se quedan igual", () => {
+    estado.fijo = "en";
+    const plan = { metrics: [{ label: "Tipos de pago" }], by_agent: [{ name: "Ventas" }] };
+    expect(respuestaDeLaApi("/admin/plan", plan)).toEqual({ ...plan, metrics: [{ label: "Payment types" }] });
+    const propuesta = { cambios: [{ etiqueta: "Calidez", actual: "Cercano", propuesto: { etiqueta: "Ventas" } }] };
+    expect(respuestaDeLaApi("/admin/settings/asistente/voz/aplicar", propuesta)).toEqual({
+      cambios: [{ etiqueta: "Warmth", actual: "Cercano", propuesto: { etiqueta: "Ventas" } }],
+    });
   });
 });

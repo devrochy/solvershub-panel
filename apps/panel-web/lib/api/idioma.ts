@@ -28,29 +28,54 @@ export function textoDeLaApi(texto: string): string {
 }
 
 /**
- * Rutas cuya respuesta es interfaz (catálogos), no datos del negocio. Un producto o un tipo de pago que el dueño llamó
- * «Transferencia» se queda como él lo escribió: por eso la lista es cerrada.
+ * Rutas cuya respuesta trae rótulos escritos por el backend, con los campos exactos que lo son. La lista es cerrada: un
+ * agente, un producto o un tipo de pago que el dueño llamó «Ventas» se queda como lo escribió, también si la pantalla
+ * lo vuelve a guardar. Antes de sumar una ruta, revisa que ninguno de esos campos lleve datos del negocio.
  */
-const CATALOGOS =
-  /^\/(admin\/(settings\/(catalog|guardrails|asistente|media|message-templates)|agent-types|agent-superpowers|skill-catalog|agents\/[^/]+\/requirements|plugins|onboarding|coordinator|plan|meta\/(checklist|health|production-readiness))|feedback\/catalogo|plantillas-opciones\/catalogo-variables|me\/notifications)(\/|\?|$)/;
+const ROTULOS: readonly (readonly [RegExp, readonly string[]])[] = [
+  [
+    /^\/admin\/settings\/catalog$/,
+    ["titulo", "etiqueta", "explicacion", "ayuda", "nota", "motivo", "ejemplo", "unidad"],
+  ],
+  [/^\/admin\/settings\/guardrails$/, ["etiqueta", "explicacion"]],
+  [/^\/admin\/settings\/media$/, ["label"]],
+  // Propuesta del asistente de configuración: `actual` y `propuesto` son valores, no rótulos.
+  [/^\/admin\/settings\/asistente\/\w+\/(vista-previa|aplicar)$/, ["etiqueta", "motivo"]],
+  [
+    /^\/admin\/agent-types$/,
+    ["name", "title", "description", "text", "help", "label", "explanation", "group_label"],
+  ],
+  [/^\/admin\/agent-superpowers$/, ["title", "description", "group_label"]],
+  [/^\/admin\/agents\/[^/]+\/requirements$/, ["title", "explanation"]],
+  [/^\/admin\/skill-catalog$/, ["name", "description"]],
+  [/^\/admin\/plugins$/, ["display_name", "description"]],
+  [/^\/admin\/onboarding$/, ["titulo", "explicacion"]],
+  // Los nombres de agentes (`name`) no entran: solo las métricas del plan.
+  [/^\/admin\/plan$/, ["label"]],
+  [/^\/admin\/meta\/checklist\/\w+$/, ["label"]],
+  [/^\/feedback\/catalogo$/, ["etiqueta"]],
+  [/^\/plantillas-opciones\/catalogo-variables$/, ["descripcion"]],
+  [/^\/me\/notifications$/, ["title"]],
+];
 
-/** Campos que se muestran. Claves, valores y ejemplos de frases del agente no entran. */
-const CAMPOS = new Set([
-  "titulo", "title", "etiqueta", "label", "group_label", "nombre", "name", "display_name", "descripcion", "description",
-  "explicacion", "explanation", "ayuda", "help", "nota", "motivo", "texto", "text", "ejemplo", "unidad", "guia", "guide",
-]);
-
-function recorrer(valor: unknown, campo: string): unknown {
-  if (typeof valor === "string") return CAMPOS.has(campo) ? textoDeLaApi(valor) : valor;
-  if (Array.isArray(valor)) return valor.map((v) => (typeof v === "string" ? v : recorrer(v, campo)));
-  if (valor && typeof valor === "object") {
-    return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, recorrer(v, k)]));
-  }
-  return valor;
+function recorrer(valor: unknown, campos: readonly string[]): unknown {
+  if (Array.isArray(valor)) return valor.map((v) => recorrer(v, campos));
+  if (!valor || typeof valor !== "object") return valor;
+  return Object.fromEntries(
+    Object.entries(valor).map(([k, v]) => [
+      k,
+      typeof v === "string" ? (campos.includes(k) ? textoDeLaApi(v) : v) : VALORES.includes(k) ? v : recorrer(v, campos),
+    ]),
+  );
 }
 
-/** La respuesta de la API con sus rótulos en el idioma de la persona. Solo toca los catálogos. */
+/** Ramas con valores del negocio dentro de una respuesta de rótulos. */
+const VALORES = ["actual", "propuesto", "por_defecto", "values", "phrases"];
+
+/** La respuesta de la API con sus rótulos en el idioma de la persona. */
 export function respuestaDeLaApi<T>(ruta: string, datos: T): T {
-  if (locale() === "es" || !CATALOGOS.test(ruta)) return datos;
-  return recorrer(datos, "") as T;
+  if (locale() === "es") return datos;
+  const limpia = ruta.replace(/\?.*$/, "");
+  const regla = ROTULOS.find(([patron]) => patron.test(limpia));
+  return regla ? (recorrer(datos, regla[1]) as T) : datos;
 }
