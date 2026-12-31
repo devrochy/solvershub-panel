@@ -257,7 +257,7 @@ export function DialogoPropuestas({ generacion, enUso, sucio, ocupado, alCerrar,
 }) {
   return (
     <Dialog open onOpenChange={(si) => !si && alCerrar()}>
-      <DialogContent className="max-w-4xl" title={t("Compare the proposals")} description={t("When you choose one, your contact, policies, deliveries and own texts are kept.")}>
+      <DialogContent className="max-w-4xl" title={t("Compare the proposals")} description={t("When you choose one, the look, the cover and the slogan change. Your contact, policies, deliveries and what you wrote about your business are kept.")}>
         <div className="flex flex-col gap-5">
           {sucio && (
             <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
