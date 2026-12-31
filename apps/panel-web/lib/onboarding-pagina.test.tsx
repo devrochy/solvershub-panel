@@ -227,9 +227,8 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
       vi.fn((url: string, init?: RequestInit) => {
         llamadas.push({ url, cuerpo: init?.body ? JSON.parse(String(init.body)) : null });
         if (url === "/api/agent-editor/from-script") return respuesta({ agentId: "a-2" });
-        if (url === "/api/onboarding/dejar-listo") {
-          return respuesta({ conexion_id: "c-1", listo: true, pasos: [], recorrido: { ...PENDIENTE, estado: "en_curso", paso: 2, agente_id: "a-2" } });
-        }
+        // Lo que responde el servidor de verdad: el chat web es público y un personal no se publica ahí.
+        if (url === "/api/onboarding/dejar-listo") return respuesta({ error: "Revisa las conexiones elegidas.", code: "invalid_connections" }, 422);
         if (url === "/api/onboarding/avanzar") return respuesta({ ...PENDIENTE, estado: "en_curso" });
         return respuesta({ ok: true });
       }),
@@ -246,6 +245,10 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     continuar("Listo");
     fireEvent.click(screen.getByRole("button", { name: /Crear a Laura y seguir/ }));
     await waitFor(() => expect(llamadas.find((l) => l.url === "/api/agent-editor/from-script")?.cuerpo).toMatchObject({ template_key: "personal" }));
+    // Sigue en Personalizar, donde elige su conexión restringida: no se publica en el chat web.
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/agentes/a-2/personalizar?paso=habilidades&modo=crear"));
+    expect(llamadas.some((l) => l.url === "/api/onboarding/dejar-listo")).toBe(false);
+    expect(screen.queryByText("Revisa las conexiones elegidas.")).toBeNull();
   });
 
   it("el chat del celular es simulado: saluda con el nombre del tipo elegido sin llamar al servidor", async () => {

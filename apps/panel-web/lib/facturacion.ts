@@ -4,6 +4,7 @@
  *
  * Los tipos de respuesta salen del OpenAPI del backend (`schema.d.ts`, `npm run api:types`).
  */
+import { etiquetaTipoDocumento } from "@/lib/clientes";
 import type { components } from "@/lib/api/schema";
 import type { StatusMap } from "@/components/domain/status-badge";
 
@@ -123,14 +124,33 @@ export const ACCIONES: Record<string, string> = {
   download: "Descargar",
 };
 
-/** Etiquetas de los datos del cliente que se piden para facturar. */
-export const CAMPOS_DEL_CLIENTE: { clave: string; etiqueta: string }[] = [
+/** Tipos de documento que acepta el servidor (`datos_cliente.TIPOS_DOCUMENTO`), con la etiqueta de la ficha del cliente. */
+const TIPOS_DE_IDENTIFICACION = ["cc", "nit", "ce", "pasaporte", "otro"].map((valor) => ({
+  valor,
+  etiqueta: etiquetaTipoDocumento(valor),
+}));
+
+/** Etiquetas de los datos del cliente que se piden para facturar. Con `opciones`, se elige de una lista. */
+export const CAMPOS_DEL_CLIENTE: { clave: string; etiqueta: string; opciones?: { valor: string; etiqueta: string }[] }[] = [
   { clave: "name", etiqueta: "Nombre o razón social" },
+  { clave: "tax_id_type", etiqueta: "Tipo de documento", opciones: TIPOS_DE_IDENTIFICACION },
   { clave: "tax_id", etiqueta: "Número de documento" },
   { clave: "email", etiqueta: "Correo" },
   { clave: "address", etiqueta: "Dirección" },
   { clave: "phone", etiqueta: "Teléfono" },
 ];
+
+/** Un dato del cliente como se lee: la etiqueta de la opción elegida, el texto, o «—» si falta. */
+export function valorDelCampo(campo: (typeof CAMPOS_DEL_CLIENTE)[number], valor: string | null | undefined): string {
+  return campo.opciones?.find((o) => o.valor === valor)?.etiqueta ?? (valor || "—");
+}
+
+/** Lo que falta para emitir, en palabras del negocio (el servidor manda las claves; `contact` = correo o teléfono). */
+export function nombresDeFaltantes(claves: string[]): string {
+  return claves
+    .map((c) => (c === "contact" ? "correo o teléfono" : (CAMPOS_DEL_CLIENTE.find((x) => x.clave === c)?.etiqueta.toLowerCase() ?? c)))
+    .join(", ");
+}
 
 export const MENSAJE_DE_ERROR_409 = "El documento cambió de estado: recarga la página y revisa.";
 
