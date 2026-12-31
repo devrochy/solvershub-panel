@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { localeFromCookies, localized, localizedList, localeTag, t, tr, type Locale } from ".";
+import { localeForVisit, localized, localizedList, localeTag, t, tr, type Locale } from ".";
 
 const estado = (globalThis as unknown as { __shI18n: { fijo?: Locale; es: Record<string, string>; importando: boolean } }).__shI18n;
 const catalogo = estado.es;
@@ -73,8 +73,8 @@ describe("localized", () => {
 });
 
 it("la cookie solo acepta los idiomas que existen", () => {
-  expect(localeFromCookies("a=1; sh_locale=es")).toBe("es");
-  expect(localeFromCookies("x_sh_locale=es")).toBe("en");
-  expect(localeFromCookies("sh_locale=fr")).toBe("en");
-  expect(localeFromCookies(undefined)).toBe("en");
+  expect(localeForVisit({ cookie: "a=1; sh_locale=es" })).toBe("es");
+  expect(localeForVisit({ cookie: "x_sh_locale=es" })).toBe("en");
+  expect(localeForVisit({ cookie: "sh_locale=fr" })).toBe("en");
+  expect(localeForVisit({ cookie: undefined })).toBe("en");
 });
