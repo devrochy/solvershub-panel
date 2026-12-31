@@ -17,6 +17,7 @@ import { IndicadoresDelAgente, type Indicador } from "@/components/domain/agente
 import { NivelDeIa } from "@/components/domain/agentes/nivel-de-ia";
 import { FichaDeConfiguracion } from "@/components/domain/agentes/ficha-de-configuracion";
 import { HabilidadesDelAgente } from "@/components/domain/agentes/habilidades-del-agente";
+import { HabilidadesFijas } from "@/components/domain/agentes/habilidades-fijas";
 import { ProbarAgente } from "@/components/domain/agentes/probar-agente";
 import { PruebasDelAgente } from "@/components/domain/agentes/pruebas/pruebas-del-agente";
 import { SelectorDeAgentes } from "@/components/domain/agentes/selector-de-agentes";
@@ -30,9 +31,11 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TabLinks } from "@/components/ui/tab-links";
 import { apiFetch, getBusinessTimezone, type ApiResult } from "@/lib/api/server";
 import type {
+  AgentActionPage,
   AgentConversationPage,
   AgentCustomerPage,
   AgentDetail,
+  AgentPosibles,
   AgentRecordPage,
   AgentsOverview,
   AgentTaskPage,
@@ -270,7 +273,7 @@ export default async function AgentePage({
       />
     );
   } else if (actual === "sabe" && agente.id) {
-    const [superpoderes, modelos, plugins, requisitos, docs, habilidades, cuentas, tiposDePago, seleccionDePagos] = await Promise.all([
+    const [superpoderes, modelos, plugins, requisitos, docs, habilidades, cuentas, tiposDePago, seleccionDePagos, posibles, acciones] = await Promise.all([
       tieneSuperpoderes(agente)
         ? apiFetch<SuperpowerPage>(`/admin/agent-superpowers?agent_id=${agente.id}&page_size=100`)
         : Promise.resolve(null),
@@ -288,7 +291,12 @@ export default async function AgentePage({
       // Con qué cobra, para la ficha de configuración; sin Comercio la selección responde 404 y la sección no se muestra.
       agente.kind === "specialist" ? apiFetch<TiposDePago>("/pack/payments/types") : Promise.resolve(null),
       agente.kind === "specialist" ? apiFetch<SeleccionDePagos>(`/pack/commerce/agents/${agente.id}/payment-types`) : Promise.resolve(null),
+      // HU-AOS-95: las habilidades de su tipo con sus acciones, y cuáles usa un superpoder. Sin respuesta, no se muestran.
+      agente.kind === "specialist" ? apiFetch<AgentPosibles>(`/admin/agents/${agente.id}/posibles`) : Promise.resolve(null),
+      agente.kind === "specialist" ? apiFetch<AgentActionPage>(`/admin/agents/${agente.id}/actions?page_size=100`) : Promise.resolve(null),
     ]);
+    const lasPosibles = posibles?.ok ? posibles.data : null;
+    const porSuperpoder = acciones?.ok ? acciones.data.items.filter((a) => a.by_superpower).map((a) => a.tool) : [];
     const nombre = nombresDeHabilidades(plugins.ok ? plugins.data : []);
     const borrador = detalle?.draft?.content as Record<string, unknown> | undefined;
     // Ficha de configuración: solo lectura, calculada desde lo que ya se cargó. Si algo no cargó, esa parte se omite.
@@ -346,6 +354,15 @@ export default async function AgentePage({
           )}
           {habilidades && (
             <Seccion titulo="Habilidades">
+              {lasPosibles && (
+                <HabilidadesFijas
+                  agenteId={agente.id}
+                  posibles={lasPosibles}
+                  contenido={borrador ?? null}
+                  porSuperpoder={porSuperpoder}
+                  puedeEditar={puedeEditar && !estaArchivado(agente)}
+                />
+              )}
               {!habilidades.ok ? (
                 <NoCargo que="las habilidades" res={habilidades} />
               ) : (
@@ -361,6 +378,8 @@ export default async function AgentePage({
                   usaPublicado={Boolean(detalle && borrador && !hayCambiosSinPublicar(detalle) && usaConocimiento(borrador))}
                   documentos={docs?.ok ? docs.data : null}
                   puedeEscribirDocumentos={meRes.ok && puedeEscribirConocimiento(meRes.data)}
+                  posibles={lasPosibles}
+                  porSuperpoder={porSuperpoder}
                 />
               )}
             </Seccion>

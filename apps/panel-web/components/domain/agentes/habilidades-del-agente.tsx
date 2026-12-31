@@ -6,12 +6,13 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Check, ChevronRight, Circle } from "lucide-react";
 
 import { ConocimientoDelAgente } from "@/app/(app)/agentes/_components/conocimiento";
+import { ListaDeAcciones } from "@/components/domain/agentes/lista-de-acciones";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { AgentSkill, KnowledgeDocument, PaymentAccount } from "@/lib/api/types";
+import type { AgentPosibles, AgentSkill, KnowledgeDocument, PaymentAccount } from "@/lib/api/types";
 import { aplicarConocimiento, conocimientoDesdeContenido, usaConocimiento } from "@/lib/conocimiento";
 import {
   CONOCIMIENTO,
@@ -25,6 +26,7 @@ import {
   textoDeHabilidad,
   type PasoDeHabilidad,
 } from "@/lib/habilidades-del-agente";
+import { estadoDeAccion, estadosDelBorrador, habilidadesAdmitidas } from "@/lib/habilidades-con-acciones";
 import { cn } from "@/lib/utils";
 import { esLimiteDePlan, RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { toast } from "@/lib/toast-store";
@@ -54,6 +56,8 @@ export function HabilidadesDelAgente({
   usaPublicado,
   documentos,
   puedeEscribirDocumentos,
+  posibles = null,
+  porSuperpoder = [],
 }: {
   agenteId: string;
   nombre: string;
@@ -67,6 +71,10 @@ export function HabilidadesDelAgente({
   /** Documentos del agente; `null` si no cargaron. */
   documentos: KnowledgeDocument[] | null;
   puedeEscribirDocumentos: boolean;
+  /** Las habilidades que admite su tipo, con sus acciones (HU-AOS-95); `null` si no cargó: se muestran todas, sin acciones. */
+  posibles?: AgentPosibles | null;
+  /** Acciones que concede un superpoder del borrador. */
+  porSuperpoder?: string[];
 }) {
   const router = useRouter();
   const confirmar = useConfirm();
@@ -185,13 +193,17 @@ export function HabilidadesDelAgente({
     }
   }
 
-  if (habilidades.length === 0) {
+  const visibles = habilidadesAdmitidas(habilidades, posibles);
+  const enBorrador = estadosDelBorrador(contenido);
+
+  if (visibles.length === 0) {
     return <p className="text-sm text-text-soft">No hay habilidades para agregar a este agente.</p>;
   }
 
   return (
     <ul className="flex flex-col gap-3">
-      {habilidades.map((h) => {
+      {visibles.map((h) => {
+        const tools = posibles?.transversal.find((t) => t.pack_id === h.pack_id)?.tools ?? [];
         const pasos = pasosDeHabilidad(h, ctx);
         const ocupado = guardando === h.pack_id;
         return (
@@ -199,27 +211,37 @@ export function HabilidadesDelAgente({
             key={h.pack_id}
             habilidad={h}
             pasos={pasos}
-            abierta={Boolean(abiertas[h.pack_id]) && h.installed}
+            sePuedeAbrir={h.installed || tools.length > 0}
+            abierta={Boolean(abiertas[h.pack_id]) && (h.installed || tools.length > 0)}
             onAbrir={(valor) => setAbiertas((a) => ({ ...a, [h.pack_id]: valor }))}
             onAlternar={(valor) => void alternar(h, valor)}
             puedeEditar={puedeEditar}
             ocupado={ocupado}
           >
-            <Pasos
-              pasos={pasos}
-              accion={(p) =>
-                p.id === "responde" && !p.hecho && puedeEditar ? (
-                  <Button size="sm" variant="outline" onClick={() => void activarBusqueda()} loading={ocupado} disabled={ocupado}>
-                    Activar
-                  </Button>
-                ) : p.id === "responde" && p.sinPublicar && puedeEditar ? (
-                  <Button asChild size="sm" variant="accent">
-                    <Link href={`/agentes/${agenteId}/personalizar?paso=publicar`}>Publicar cambios</Link>
-                  </Button>
-                ) : null
-              }
+            <ListaDeAcciones
+              titulo={`Acciones de ${textoDeHabilidad(h.pack_id).nombre}`}
+              acciones={tools.map((t) => ({
+                tool: t.name,
+                estado: h.installed ? estadoDeAccion(t.name, enBorrador, porSuperpoder) : "sin_agregar",
+              }))}
             />
-            {h.pack_id === PAGOS && (
+            {h.installed && (
+              <Pasos
+                pasos={pasos}
+                accion={(p) =>
+                  p.id === "responde" && !p.hecho && puedeEditar ? (
+                    <Button size="sm" variant="outline" onClick={() => void activarBusqueda()} loading={ocupado} disabled={ocupado}>
+                      Activar
+                    </Button>
+                  ) : p.id === "responde" && p.sinPublicar && puedeEditar ? (
+                    <Button asChild size="sm" variant="accent">
+                      <Link href={`/agentes/${agenteId}/personalizar?paso=publicar`}>Publicar cambios</Link>
+                    </Button>
+                  ) : null
+                }
+              />
+            )}
+            {h.installed && h.pack_id === PAGOS && (
               <CuentaDePagos
                 h={h}
                 cuentas={cuentas}
@@ -227,7 +249,7 @@ export function HabilidadesDelAgente({
                 onElegir={(id) => void elegirCuenta(id)}
               />
             )}
-            {h.pack_id === CONOCIMIENTO && (
+            {h.installed && h.pack_id === CONOCIMIENTO && (
               <div className="flex flex-col gap-3">
                 {documentos ? (
                   <ConocimientoDelAgente
@@ -257,6 +279,7 @@ export function HabilidadesDelAgente({
 function TarjetaDeHabilidad({
   habilidad: h,
   pasos,
+  sePuedeAbrir,
   abierta,
   onAbrir,
   onAlternar,
@@ -266,6 +289,8 @@ function TarjetaDeHabilidad({
 }: {
   habilidad: AgentSkill;
   pasos: PasoDeHabilidad[];
+  /** Sin agregar también se abre si tiene acciones que mostrar. */
+  sePuedeAbrir: boolean;
   abierta: boolean;
   onAbrir: (abierta: boolean) => void;
   onAlternar: (prender: boolean) => void;
@@ -296,7 +321,7 @@ function TarjetaDeHabilidad({
           className="flex min-w-0 flex-1 items-start gap-2 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default"
           aria-expanded={abierta}
           aria-controls={`${id}-cuerpo`}
-          disabled={!h.installed}
+          disabled={!sePuedeAbrir}
           onClick={() => onAbrir(!abierta)}
         >
           <ChevronRight
@@ -304,7 +329,7 @@ function TarjetaDeHabilidad({
             className={cn(
               "mt-0.5 h-4 w-4 shrink-0 text-text-soft transition-transform duration-150 ease-out motion-reduce:transition-none",
               abierta && "rotate-90",
-              !h.installed && "opacity-40",
+              !sePuedeAbrir && "opacity-40",
             )}
           />
           <span className="flex min-w-0 flex-col gap-1">
