@@ -4,6 +4,7 @@
  *
  * Los tipos de respuesta salen del OpenAPI del backend (`schema.d.ts`, `npm run api:types`).
  */
+import { etiquetaTipoDocumento } from "@/lib/clientes";
 import type { components } from "@/lib/api/schema";
 import type { StatusMap } from "@/components/domain/status-badge";
 import { localized, localizedList, t } from "@/lib/i18n";
@@ -124,14 +125,32 @@ export const ACCIONES: Record<string, string> = localized(() => ({
   download: t("Download"),
 }));
 
-/** Etiquetas de los datos del cliente que se piden para facturar. */
-export const CAMPOS_DEL_CLIENTE: { clave: string; etiqueta: string }[] = localizedList(() => [
-  { clave: "name", etiqueta: t("Name or legal business name") },
-  { clave: "tax_id", etiqueta: t("Document number") },
-  { clave: "email", etiqueta: t("Email") },
-  { clave: "address", etiqueta: t("Address") },
-  { clave: "phone", etiqueta: t("Phone") },
-]);
+/** Tipos de documento que acepta el servidor (`datos_cliente.TIPOS_DOCUMENTO`), con la etiqueta de la ficha del cliente. */
+const tiposDeIdentificacion = () =>
+  ["cc", "nit", "ce", "pasaporte", "otro"].map((valor) => ({ valor, etiqueta: etiquetaTipoDocumento(valor) }));
+
+/** Etiquetas de los datos del cliente que se piden para facturar. Con `opciones`, se elige de una lista. */
+export const CAMPOS_DEL_CLIENTE: { clave: string; etiqueta: string; opciones?: { valor: string; etiqueta: string }[] }[] =
+  localizedList(() => [
+    { clave: "name", etiqueta: t("Name or legal business name") },
+    { clave: "tax_id_type", etiqueta: t("Document type"), opciones: tiposDeIdentificacion() },
+    { clave: "tax_id", etiqueta: t("Document number") },
+    { clave: "email", etiqueta: t("Email") },
+    { clave: "address", etiqueta: t("Address") },
+    { clave: "phone", etiqueta: t("Phone") },
+  ]);
+
+/** Un dato del cliente como se lee: la etiqueta de la opción elegida, el texto, o «—» si falta. */
+export function valorDelCampo(campo: (typeof CAMPOS_DEL_CLIENTE)[number], valor: string | null | undefined): string {
+  return campo.opciones?.find((o) => o.valor === valor)?.etiqueta ?? (valor || "—");
+}
+
+/** Lo que falta para emitir, en palabras del negocio (el servidor manda las claves; `contact` = correo o teléfono). */
+export function nombresDeFaltantes(claves: string[]): string {
+  return claves
+    .map((c) => (c === "contact" ? t("email or phone") : (CAMPOS_DEL_CLIENTE.find((x) => x.clave === c)?.etiqueta.toLowerCase() ?? c)))
+    .join(", ");
+}
 
 export const MENSAJE_DE_ERROR_409 = () => t("The document's status changed: reload the page and check.");
 

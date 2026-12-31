@@ -3,6 +3,7 @@
  * Corre al salir de «Horario y reglas» y, otra vez, antes de «Pruébalo» y al terminar, para que la prueba
  * y la versión final usen lo último que el dueño configuró. Las dos llamadas del servidor son idempotentes.
  */
+import { esAsistentePersonal } from "@/lib/asistente-personal";
 import { plantillaDe, respuestasDeCreacion, type EstadoDelAsistente, type Recorrido, type SubPaso } from "@/lib/onboarding";
 import { t } from "@/lib/i18n";
 
@@ -36,11 +37,14 @@ export async function dejarListo(agenteId: string): Promise<Respuesta<DejarListo
 /**
  * Crea el agente con lo decidido (si aún no existe) y lo deja listo. Devuelve el id del agente y lo que
  * respondió `dejar-listo`, o el error para mostrar.
+ *
+ * Un asistente personal no pasa por `dejar-listo` (`listo: null`): esa llamada lo publica en el chat web, que es
+ * público, y el servidor solo lo deja atender en una conexión restringida (ADR-0228 §9). Sigue en Personalizar.
  */
 export async function crearYDejarListo(
   estado: EstadoDelAsistente,
   agenteId: string | null,
-): Promise<{ ok: true; agenteId: string; listo: DejarListo } | { ok: false; error: string; code?: string }> {
+): Promise<{ ok: true; agenteId: string; listo: DejarListo | null } | { ok: false; error: string; code?: string }> {
   let agente = agenteId;
   if (agente) {
     // Volvió a «Tu negocio» con el agente ya creado: el nombre lo manda esta estación (HU-UX-25).
@@ -63,6 +67,7 @@ export async function crearYDejarListo(
     // `code` viaja para reconocer el 409 del plan (`plan_plugin_not_included`, `plan_limit_agentes`).
     if (!creado.ok) return { ok: false, error: creado.error, code: creado.code };
     agente = creado.data.agentId;
+    if (esAsistentePersonal(estado.tipo)) return { ok: true, agenteId: agente, listo: null };
   }
   const listo = await dejarListo(agente);
   if (!listo.ok) return { ok: false, error: textoDeErrorAlDejarListo(listo) };

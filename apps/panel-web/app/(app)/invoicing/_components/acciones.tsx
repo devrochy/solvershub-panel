@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { CAMPOS_DEL_CLIENTE, MENSAJE_DE_ERROR_409 } from "@/lib/facturacion";
+import { Select } from "@/components/ui/select";
+import { CAMPOS_DEL_CLIENTE, MENSAJE_DE_ERROR_409, nombresDeFaltantes } from "@/lib/facturacion";
 import { useAction, type ActionResult } from "@/lib/use-action";
 import { t } from "@/lib/i18n";
 
@@ -154,18 +155,33 @@ export function AccionesDeComprobante({
       <Dialog open={completando} onOpenChange={setCompletando}>
         <DialogContent
           title={t("Complete customer details")}
-          description={faltantes.length ? t("Details are missing to issue this receipt.") : t("Correct the customer details.")}
+          description={faltantes.length ? t("To issue this receipt we still need: {faltan}.", { faltan: nombresDeFaltantes(faltantes) }) : t("Correct the customer details.")}
         >
           <form onSubmit={completar} className="flex flex-col gap-4">
             {CAMPOS_DEL_CLIENTE.map((campo) => (
               <Field key={campo.clave} label={campo.etiqueta} htmlFor={`dato-${campo.clave}`}>
-                <Input
-                  id={`dato-${campo.clave}`}
-                  value={datos[campo.clave] ?? ""}
-                  onChange={(e) => setDatos({ ...datos, [campo.clave]: e.target.value })}
-                  maxLength={300}
-                  autoComplete="off"
-                />
+                {campo.opciones ? (
+                  <Select
+                    id={`dato-${campo.clave}`}
+                    value={datos[campo.clave] ?? ""}
+                    onChange={(e) => setDatos({ ...datos, [campo.clave]: e.target.value })}
+                  >
+                    <option value="">{t("Choose a type")}</option>
+                    {campo.opciones.map((o) => (
+                      <option key={o.valor} value={o.valor}>
+                        {o.etiqueta}
+                      </option>
+                    ))}
+                  </Select>
+                ) : (
+                  <Input
+                    id={`dato-${campo.clave}`}
+                    value={datos[campo.clave] ?? ""}
+                    onChange={(e) => setDatos({ ...datos, [campo.clave]: e.target.value })}
+                    maxLength={300}
+                    autoComplete="off"
+                  />
+                )}
               </Field>
             ))}
             <div className="flex items-center gap-3">

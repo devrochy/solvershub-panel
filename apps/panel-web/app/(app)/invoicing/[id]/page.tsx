@@ -11,8 +11,10 @@ import {
   CAMPOS_DEL_CLIENTE,
   ENTREGA_DE_COMPROBANTE,
   ESTADO_DE_COMPROBANTE,
+  nombresDeFaltantes,
   plazoDeDatos,
   puedeActuar,
+  valorDelCampo,
   type DetalleDeComprobante,
 } from "@/lib/facturacion";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -69,7 +71,7 @@ export default async function ComprobantePage({ params }: { params: Promise<{ id
         </div>
         {c.rejection && <p className="text-sm text-status-danger-fg">{c.rejection}</p>}
         {plazo && <p className="text-sm text-body">{plazo}</p>}
-        {c.missing.length > 0 && <p className="text-sm text-body">{t("Missing: {missing}.", { missing: c.missing.join(", ") })}</p>}
+        {c.missing.length > 0 && <p className="text-sm text-body">{t("Missing: {missing}.", { missing: nombresDeFaltantes(c.missing) })}</p>}
         {c.delivery && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-body">
             {t("Sending to customer:")} <StatusBadge value={c.delivery.state} map={ENTREGA_DE_COMPROBANTE} />
@@ -131,7 +133,7 @@ export default async function ComprobantePage({ params }: { params: Promise<{ id
           {CAMPOS_DEL_CLIENTE.map((campo) => (
             <div key={campo.clave} className="flex min-w-0 flex-col">
               <dt className="text-xs text-text-soft">{campo.etiqueta}</dt>
-              <dd className="break-words text-headline">{c.customer_data[campo.clave] || "—"}</dd>
+              <dd className="break-words text-headline">{valorDelCampo(campo, c.customer_data[campo.clave])}</dd>
             </div>
           ))}
         </dl>
