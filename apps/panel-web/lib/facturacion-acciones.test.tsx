@@ -82,6 +82,18 @@ describe("AccionesDeComprobante", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("/api/pack/invoicing/invoices/f-1/data");
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ email: "ana@correo.test" });
   });
+
+  it("completar datos deja elegir el tipo de documento y dice qué falta con palabras", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ status: "pendiente_aprobacion" }), { status: 200 }));
+    acciones(["complete_data"], ["tax_id_type", "tax_id", "contact"]);
+    fireEvent.click(screen.getByRole("button", { name: /Completar datos/ }));
+    expect(screen.getByText("Para emitir este comprobante falta: tipo de documento, número de documento, correo o teléfono.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Tipo de documento"), { target: { value: "cc" } });
+    fireEvent.change(screen.getByLabelText("Número de documento"), { target: { value: "1020304050" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar datos" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ tax_id_type: "cc", tax_id: "1020304050" });
+  });
 });
 
 const ajustes: AjustesDeFacturacion = {
