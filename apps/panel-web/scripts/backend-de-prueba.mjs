@@ -575,6 +575,23 @@ if (process.env.COMERCIO === "1") {
     { id: "pr-2", type: "volumen", rules: { label: "Lleva más, paga menos", tiers: [{ min: 3, max: 5, discount_pct: 10 }, { min: 6, discount_pct: 15 }] }, active: true, valid_from: null, valid_to: null, category_id: null, product_id: "p-1", include_child_categories: false, eligible_segments: null },
     { id: "pr-3", type: "campaña", rules: { label: "Bienvenida", discount_pct: 10, once_per_customer: true }, active: false, valid_from: null, valid_to: null, category_id: null, product_id: null, include_child_categories: false, eligible_segments: ["nuevo"] },
   ];
+  // Uno de mostrador ya pagado (para devolver) y otro por cobrar (HU-MOS-02 y HU-MOS-03).
+  const mostrador = { origin: "mostrador", delivery_method: "recoger_en_tienda", delivery_address: null, delivery_full_name: null };
+  pedidos.push(
+    pedido(7, "Sofía Mora", "entregado", "pagado", 160000, 6, [linea("Camiseta básica S Negro", 3, 39000), linea("Medias pack x3", 2, 25000)], { ...mostrador, payment_method: "efectivo", con_factura: true }),
+    pedido(8, "Luis Peña", "entregado", "pendiente", 45000, 7, [linea("Gorra bordada", 1, 45000)], { ...mostrador, payment_method: "efectivo" }),
+  );
+  for (const o of pedidos) o.line_items.forEach((l, i) => (l.id = `${o.id}-r${i + 1}`));
+  const devoluciones = {};
+  const detalleDe = (o) => {
+    const returns = devoluciones[o.id] ?? [];
+    const devueltas = (id) => returns.flatMap((d) => d.items).filter((i) => i.order_item_id === id).reduce((n, i) => n + i.quantity, 0);
+    return {
+      ...o, line_items: o.line_items.map((l) => ({ ...l, returned_quantity: devueltas(l.id) })), returns, has_invoice: Boolean(o.con_factura),
+      buyer_phone: null, buyer_email: null, delivery_city: null, customer_visible: true,
+    };
+  };
+  const rechazo = (status, code, message) => [status, { error: { code, message } }];
   respuestas[`${C}/orders`] = pedidos;
   comercio = (metodo, ruta, url, cuerpo) => {
     if (metodo === "GET" && ruta === `${C}/orders`) {
@@ -595,6 +612,33 @@ if (process.env.COMERCIO === "1") {
       const pedido = pedidos.find((o) => o.id === decodeURIComponent(estado[1]));
       if (pedido && cuerpo.status) pedido.status = cuerpo.status;
       return [pedido ? 204 : 404, null];
+    }
+    const uno = ruta.match(new RegExp(`^${C}/orders/([^/]+)(?:/(cancel|returns|payment-status))?$`));
+    const abierto = uno && pedidos.find((o) => o.id === decodeURIComponent(uno[1]));
+    if (metodo === "GET" && abierto && !uno[2]) return [200, detalleDe(abierto)];
+    if (metodo === "POST" && abierto && uno[2]) {
+      const ahora = new Date().toISOString();
+      if (["cancelado", "expirado"].includes(abierto.status)) return rechazo(409, "order_closed", `Este pedido ya está ${abierto.status}.`);
+      if (uno[2] === "cancel") {
+        if (abierto.status === "entregado") return rechazo(409, "order_delivered", "Este pedido ya se entregó. Registra una devolución.");
+        const texto = { cliente_desistio: "El cliente desistió", sin_stock: "Sin stock", error_captura: "Error de captura" }[cuerpo.motivo];
+        Object.assign(abierto, { status: "cancelado", cancel_reason: cuerpo.motivo, cancelled_at: ahora, status_reason: [texto, cuerpo.nota].filter(Boolean).join(": ") });
+      } else if (uno[2] === "returns") {
+        const pagado = (l) => (l.unit_price * abierto.total) / abierto.line_items.reduce((n, x) => n + x.unit_price * x.quantity, 0);
+        const amount = cuerpo.items.reduce((n, i) => n + i.quantity * pagado(abierto.line_items.find((l) => l.id === i.order_item_id)), 0);
+        (devoluciones[abierto.id] ??= []).push({
+          id: `d-${Date.now()}`, reason: cuerpo.motivo, note: cuerpo.nota ?? null, amount: Math.round(amount), created_by: null, created_at: ahora,
+          items: cuerpo.items.map((i) => ({ ...i, restocked: i.quantity })),
+        });
+      } else {
+        if (abierto.payment_status === "pagado") return rechazo(409, "already_paid", "El pedido ya está pagado.");
+        const recibido = cuerpo.recibido === undefined ? null : Number(cuerpo.recibido);
+        Object.assign(abierto, {
+          payment_status: "pagado", paid_method: cuerpo.metodo, paid_reference: cuerpo.referencia ?? null, paid_at: ahora,
+          cash_received: recibido, cash_change: recibido === null ? null : recibido - abierto.total,
+        });
+      }
+      return [200, detalleDe(abierto)];
     }
     const alternar = ruta.match(new RegExp(`^${C}/promotions/([^/]+)/toggle$`));
     if (metodo === "POST" && alternar) {

@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
+
+import { CancelarPedido } from "@/app/(app)/commerce/orders/_components/cancelar-pedido";
 import { BotonConfirmar } from "@/app/(app)/commerce/orders/_components/confirmar-pedido";
 import { Button } from "@/components/ui/button";
-import { useConfirm } from "@/components/ui/confirm";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { MenuDeFila } from "@/components/domain/menu-de-fila";
 import { useAction } from "@/lib/use-action";
@@ -11,22 +13,11 @@ import { cambiosDelPedido, esperaConfirmacion, sePuedeDespachar } from "@/lib/co
 import { estadoDePedido, siguientePaso, type CambioDeEstado } from "@/lib/ventas";
 import { t } from "@/lib/i18n";
 
-/** Cambia el estado de un pedido; cancelar pide confirmación porque el cliente ya no lo recibirá. */
+/** Cambia el estado de un pedido. Cancelar va aparte: pide su motivo (`CancelarPedido`). */
 export function useCambiarEstado(pedido: { id: string; public_order_number: string }) {
   const { run, pending } = useAction();
-  const confirmar = useConfirm();
 
   async function cambiar(cambio: CambioDeEstado): Promise<boolean> {
-    if (cambio.destructivo) {
-      const ok = await confirmar({
-        title: t("Cancel order {public_order_number}?", { public_order_number: pedido.public_order_number }),
-        description: t("The order is canceled and no longer counts as a sale. If the customer already paid, the refund is handled outside the panel."),
-        confirmLabel: t("Cancel the order"),
-        cancelLabel: t("No, keep it"),
-        destructive: true,
-      });
-      if (!ok) return false;
-    }
     return run(async () => {
       const res = await fetch(`/api/pack/commerce/orders/${encodeURIComponent(pedido.id)}/status`, {
         method: "POST",
@@ -79,17 +70,21 @@ export function BotonSiguientePaso({
 }
 
 /** Los demás cambios de estado del pedido, en «Más acciones». */
-export function MasAccionesDePedido({ pedido }: { pedido: Order }) {
+export function MasAccionesDePedido({ pedido, conFactura = false }: { pedido: Order; conFactura?: boolean }) {
   const { cambiar } = useCambiarEstado(pedido);
+  const [cancelando, setCancelando] = useState(false);
   const cambios = cambiosDelPedido(pedido);
   if (cambios.length === 0) return null;
   return (
-    <MenuDeFila etiqueta={t("More actions for order {public_order_number}", { public_order_number: pedido.public_order_number })}>
-      {cambios.map((c) => (
-        <DropdownMenuItem key={c.estado} tone={c.destructivo ? "danger" : "default"} onSelect={() => void cambiar(c)}>
-          {c.label}
-        </DropdownMenuItem>
-      ))}
-    </MenuDeFila>
+    <>
+      <MenuDeFila etiqueta={t("More actions for order {public_order_number}", { public_order_number: pedido.public_order_number })}>
+        {cambios.map((c) => (
+          <DropdownMenuItem key={c.estado} tone={c.destructivo ? "danger" : "default"} onSelect={() => (c.destructivo ? setCancelando(true) : void cambiar(c))}>
+            {c.label}
+          </DropdownMenuItem>
+        ))}
+      </MenuDeFila>
+      {cancelando && <CancelarPedido pedido={pedido} conFactura={conFactura} alCerrar={() => setCancelando(false)} />}
+    </>
   );
 }

@@ -91,9 +91,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const nombreDelCliente = filtros.cliente ? (res.data.find((o) => o.customer_id === filtros.cliente)?.customer_name ?? null) : null;
   const hrefDe = (o: Order) => hrefPedidos({ ...filtros, pedido: o.id }, page);
   const abierto = filtros.pedido ? res.data.find((o) => o.id === filtros.pedido) : undefined;
-  // HU-TDA-07: el contacto del comprador no viene en la lista. Mientras su compra no se confirme tampoco tiene ficha.
-  const detalle = abierto?.origin === "tienda" ? await apiFetch<OrderDetail>(`/pack/commerce/orders/${abierto.id}`) : null;
-  const tieneFicha = !detalle || (detalle.ok && detalle.data.customer_visible);
+  // La lista no trae las devoluciones ni la factura (HU-MOS-03), ni el contacto de quien compró en la tienda (HU-TDA-07).
+  // Mientras esa compra no se confirme tampoco tiene ficha.
+  const detalle = abierto ? await apiFetch<OrderDetail>(`/pack/commerce/orders/${abierto.id}`) : null;
+  const tieneFicha = abierto?.origin !== "tienda" || Boolean(detalle?.ok && detalle.data.customer_visible);
 
   const columns: Column<Order>[] = [
     {
@@ -180,7 +181,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           key={`${abierto.id}-${abierto.status}-${abierto.confirmed_at ?? ""}`}
           pedido={abierto}
           moneda={moneda}
-          comprador={detalle ? (detalle.ok ? detalle.data : "sin-cargar") : null}
+          detalle={detalle?.ok ? detalle.data : "sin-cargar"}
           hrefFicha={puedeAbrirFicha && tieneFicha ? hrefFicha(abierto.customer_id, { agente: "ventas" }) : null}
           alCerrar={hrefPedidos({ ...filtros, pedido: "" }, page)}
           puedeRevisarPagos={puedeRevisarPagos}
