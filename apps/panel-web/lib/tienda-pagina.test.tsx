@@ -93,7 +93,9 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/commerce/store");
   refresh.mockClear();
   fetchMock.mockReset();
-  vi.stubGlobal("fetch", fetchMock);
+  // Abrir las preguntas mira si hay un manual leído (HU-TDA-16, `tienda-marca.test.tsx`): aquí no lo hay.
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    String(url).endsWith("/tienda/marca") ? Promise.resolve(json({ error: "No existe" }, 404)) : fetchMock(url, init));
   resetToasts();
 });
 afterEach(() => {
@@ -277,7 +279,7 @@ describe("Crear la tienda con IA (HU-TDA-14)", () => {
   });
   const LISTA: Generacion = {
     id: G, status: "lista", error_code: null, created_at: "2026-12-31T15:00:00Z", finished_at: "2026-12-31T15:01:00Z", creditos: 1.8, elegida: null,
-    respuestas: { que_vende: "Café", a_quien: "", estilo: "natural", destacar: "", logo: null, colores: ["#6b3f1d"] },
+    respuestas: { que_vende: "Café", a_quien: "", estilo: "natural", destacar: "", logo: null, colores: ["#6b3f1d"], tono: "", principal_fijo: false },
     propuestas: [propuesta(7, "Cálida", ["portada.texto", "algo_nuevo"]), propuesta(8, "Nocturna")],
   };
   const EN_COLA: Generacion = { ...LISTA, status: "en_cola", finished_at: null, creditos: null, propuestas: [] };

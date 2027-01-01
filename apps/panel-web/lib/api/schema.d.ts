@@ -12294,6 +12294,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/tienda/marca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Marca
+         * @description Costo, saldo, cuántas lecturas quedan hoy y lo que ya se leyó. Con `huella`, si ese archivo ya se leyó.
+         */
+        get: operations["ver_marca_api_v1_pack_commerce_tienda_marca_get"];
+        put?: never;
+        /**
+         * Leer Manual
+         * @description Pide leer un manual. No cambia la tienda: la marca se revisa y se confirma.
+         */
+        post: operations["leer_manual_api_v1_pack_commerce_tienda_marca_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/marca/{lectura_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Lectura */
+        get: operations["ver_lectura_api_v1_pack_commerce_tienda_marca__lectura_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/marca/{lectura_id}/confirmada": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Confirmar Marca
+         * @description Guarda la marca como la dejó el dueño. No cambia la tienda.
+         */
+        put: operations["confirmar_marca_api_v1_pack_commerce_tienda_marca__lectura_id__confirmada_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -15211,16 +15272,16 @@ export interface components {
              */
             mostrar_agotados: boolean;
             /**
+             * Mensaje Vacio
+             * @description Lo que se lee cuando no hay productos.
+             */
+            mensaje_vacio?: string | null;
+            /**
              * Orden
              * @default recientes
              * @enum {string}
              */
             orden: "recientes" | "nombre" | "precio_asc" | "precio_desc";
-            /**
-             * Mensaje Vacio
-             * @description Lo que se lee cuando no hay productos.
-             */
-            mensaje_vacio?: string | null;
         };
         /** CategoryOut */
         CategoryOut: {
@@ -27127,6 +27188,25 @@ export interface components {
              * @description Colores de la marca, el principal primero.
              */
             colores?: string[];
+            /**
+             * Letra Titulos
+             * @description Las dos propuestas usan esta. Vacía: la elige la IA.
+             */
+            letra_titulos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
+            /** Letra Textos */
+            letra_textos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
+            /**
+             * Tono
+             * @description Cómo deben sonar los textos de la tienda. No cambia la voz del agente.
+             * @default
+             */
+            tono: string;
+            /**
+             * Principal Fijo
+             * @description Las dos propuestas usan el primer color como principal.
+             * @default false
+             */
+            principal_fijo: boolean;
         };
         /** ResultOut */
         ResultOut: {
@@ -32367,6 +32447,196 @@ export interface components {
              * @description Su puesto en la página antes del cambio, desde 1: distingue dos iguales. Vacío: es nueva.
              */
             lugar?: number | null;
+        };
+        /** LetraLeida */
+        LetraLeida: {
+            /**
+             * Pedida
+             * @description La que nombra el manual.
+             */
+            pedida: string;
+            /**
+             * Tipografia
+             * @description La de la tienda: la misma o la más parecida.
+             * @enum {string}
+             */
+            tipografia: "sistema" | "inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto";
+            /** Es La Misma */
+            es_la_misma: boolean;
+            /** Pagina */
+            pagina: number;
+            /** Revisar */
+            revisar: boolean;
+        };
+        /**
+         * MarcaConfirmada
+         * @description La marca como la dejó el dueño: con esto se generan las propuestas.
+         */
+        MarcaConfirmada: {
+            /**
+             * Colores
+             * @description El principal primero.
+             */
+            colores?: string[];
+            /** Letra Titulos */
+            letra_titulos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
+            /** Letra Textos */
+            letra_textos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
+            /**
+             * Tono
+             * @default
+             */
+            tono: string;
+            /** Logo */
+            logo?: string | null;
+        };
+        /** Body_leer_manual_api_v1_pack_commerce_tienda_marca_post */
+        Body_leer_manual_api_v1_pack_commerce_tienda_marca_post: {
+            /**
+             * Datos
+             * @description JSON: `{huella, modo, paginas: [{numero, texto}]}`.
+             */
+            datos: string;
+            /**
+             * Clave
+             * Format: uuid
+             * @description Una por intento. Repetirla devuelve la misma lectura.
+             */
+            clave: string;
+            /**
+             * Confirmo Creditos
+             * @description El estimado que se mostró. Si cambió, 409 `estimado_cambio`.
+             */
+            confirmo_creditos: number;
+            /**
+             * Hojas
+             * @description Solo en `imagen`: JPEG de hasta 2 MB, cuatro páginas cada una.
+             */
+            hojas?: string[] | null;
+        };
+        /** TiendaMarcaOut */
+        TiendaMarcaOut: {
+            estimado: components["schemas"]["TiendaMarcaEstimadoOut"];
+            ultima: components["schemas"]["TiendaMarcaLecturaOut"] | null;
+            /** @description La última que confirmó el dueño: con ella se llena la marca. */
+            confirmada: components["schemas"]["TiendaMarcaLecturaOut"] | null;
+            /** @description La de la `huella` que se consulta: se usa sin leerla ni cobrarla. */
+            ya_leida: components["schemas"]["TiendaMarcaLecturaOut"] | null;
+        };
+        /** ColorLeido */
+        ColorLeido: {
+            /** Color */
+            color: string;
+            /** Pagina */
+            pagina: number;
+            /**
+             * Revisar
+             * @description Salió de una imagen, de CMYK o sin que la IA lo señalara: hay que mirarlo.
+             */
+            revisar: boolean;
+        };
+        /** MarcaLeida */
+        MarcaLeida: {
+            /**
+             * Colores
+             * @description El principal primero.
+             */
+            colores?: components["schemas"]["ColorLeido"][];
+            letra_titulos?: components["schemas"]["LetraLeida"] | null;
+            letra_textos?: components["schemas"]["LetraLeida"] | null;
+            tono?: components["schemas"]["TonoLeido"] | null;
+            /**
+             * Logo Pagina
+             * @description Dónde está el logo. Lo recorta el dueño.
+             */
+            logo_pagina?: number | null;
+            /**
+             * Sin Leer
+             * @description Páginas que la IA no pudo leer. Se puede pedir otra vez.
+             */
+            sin_leer?: number[];
+        };
+        /** TonoLeido */
+        TonoLeido: {
+            /** Texto */
+            texto: string;
+            /**
+             * Cita
+             * @description Lo que dice el manual.
+             */
+            cita: string;
+            /** Pagina */
+            pagina: number;
+            /** Revisar */
+            revisar: boolean;
+        };
+        /** TiendaMarcaEstimadoOut */
+        TiendaMarcaEstimadoOut: {
+            /**
+             * Creditos Texto
+             * @description Lo que cuesta cerca de leer un manual con texto.
+             */
+            creditos_texto: number;
+            /**
+             * Creditos Hojas
+             * @description Lo que cuesta cerca de leer uno escaneado con 1, 2… hojas de cuatro páginas. Vacío: ahora no se puede.
+             */
+            creditos_hojas: number[];
+            /**
+             * Disponibles
+             * @description Créditos que quedan en el ciclo. Vacío: el plan no tiene tope.
+             */
+            disponibles: number | null;
+            /**
+             * Restantes Hoy
+             * @description Cuántos se pueden leer hoy. El tope es 3 al día.
+             */
+            restantes_hoy: number;
+        };
+        /** TiendaMarcaLecturaOut */
+        TiendaMarcaLecturaOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "en_cola" | "corriendo" | "lista" | "fallida";
+            /**
+             * Error Code
+             * @description Los mismos de `…/tienda/generaciones`.
+             */
+            error_code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Creditos
+             * @description Lo que costó de verdad.
+             */
+            creditos: number | null;
+            /**
+             * Modo
+             * @enum {string}
+             */
+            modo: "texto" | "imagen";
+            /**
+             * Paginas
+             * @description Las que se leyeron.
+             */
+            paginas: number[];
+            encontrada: components["schemas"]["MarcaLeida"] | null;
+            confirmada: components["schemas"]["MarcaConfirmada"] | null;
+            /**
+             * Confirmada At
+             * @description Cuándo la confirmó el dueño.
+             */
+            confirmada_at: string | null;
         };
     };
     responses: never;
@@ -60186,6 +60456,195 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    ver_marca_api_v1_pack_commerce_tienda_marca_get: {
+        parameters: {
+            query?: {
+                huella?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leer_manual_api_v1_pack_commerce_tienda_marca_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_leer_manual_api_v1_pack_commerce_tienda_marca_post"];
+            };
+        };
+        responses: {
+            /** @description Ese manual ya se leyó o se repitió la clave: no se cobra otra vez. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la IA: `sin_tienda` · `estimado_cambio` (`error.details.estimado`) · `plan_limit_creditos` · `generacion_en_curso` · `imagenes_no_disponibles`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error` · `lectura_invalida`: las páginas no cuadran · `hoja_invalida`: una no es una imagen. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `generaciones_al_tope`: ya se usaron las de hoy. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_lectura_api_v1_pack_commerce_tienda_marca__lectura_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                lectura_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmar_marca_api_v1_pack_commerce_tienda_marca__lectura_id__confirmada_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                lectura_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarcaConfirmada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

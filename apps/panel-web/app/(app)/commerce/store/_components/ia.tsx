@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Eye, Loader2, Plus, Sparkles, X } from "lucide-react";
+import { Eye, FileText, Loader2, Plus, Sparkles, X } from "lucide-react";
 
 import { pedir, subirLogo } from "@/app/(app)/commerce/store/_components/api";
+import { LeerManual } from "@/app/(app)/commerce/store/_components/manual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,6 +24,7 @@ import {
   enMarcha, ESTILOS, MAX_COLORES, motivoDeFalla, nombresDeCampos, propuestaEnUso,
   type Estilo, type Generacion, type Generaciones, type Propuesta,
 } from "@/lib/tienda-ia";
+import { fijaDe, leyendo, muyClaro, type DatosMarca, type MarcaConfirmada, type MarcaFija } from "@/lib/tienda-marca";
 import { toast } from "@/lib/toast-store";
 import { useAction } from "@/lib/use-action";
 
@@ -141,6 +143,11 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
   const [destacar, setDestacar] = useState(antes?.destacar ?? "");
   const [colores, setColores] = useState<string[]>(antes?.colores?.length ? antes.colores : datos.colores);
   const [logo, setLogo] = useState<string | null>(!conLogo && !datos.ultima?.elegida ? (antes?.logo ?? null) : null);
+  const [fija, setFija] = useState<MarcaFija | null>(antes && (antes.principal_fijo || antes.letra_titulos || antes.letra_textos || antes.tono)
+    ? { letra_titulos: antes.letra_titulos ?? null, letra_textos: antes.letra_textos ?? null, tono: antes.tono ?? "", principal_fijo: !!antes.principal_fijo } : null);
+  // Sin respuesta (una API anterior) no se ofrece leer el manual.
+  const [manual, setManual] = useState<DatosMarca | null>(null);
+  const [leerManual, setLeerManual] = useState(false);
   const [subida, setSubida] = useState<{ subiendo?: boolean; error?: string }>({});
   const [error, setError] = useState<string | null>(null);
   // Una por intento: si se corta la red, repetir el clic no cobra otra vez. Con otras respuestas ya es otro pedido.
@@ -149,14 +156,42 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
   const { creditos, disponibles, alcanza, restantes_hoy } = datos.estimado;
   const puede = alcanza && restantes_hoy > 0;
 
+  const usarMarca = useCallback((m: MarcaConfirmada) => {
+    setFija(fijaDe(m));
+    if (m.colores?.length) setColores(m.colores);
+    if (m.logo) setLogo(m.logo);
+  }, []);
+  // La marca confirmada después de las últimas propuestas aparece puesta, salvo que ya se esté cambiando a mano.
+  const tocada = useRef(false);
+  const ultimas = datos.ultima?.created_at;
+  const leerMarca = useCallback(async (poner: boolean) => {
+    const r = await pedir<DatosMarca>("GET", "/marca");
+    if (!r.ok || !r.data?.estimado) return;
+    setManual(r.data);
+    const c = r.data.confirmada;
+    if (poner && c?.confirmada && !tocada.current && (!ultimas || Date.parse(c.confirmada_at ?? c.created_at) > Date.parse(ultimas))) usarMarca(c.confirmada);
+  }, [ultimas, usarMarca]);
+  const leidaAlAbrir = useRef(false);
+  useEffect(() => {
+    if (leidaAlAbrir.current) return;
+    leidaAlAbrir.current = true;
+    void leerMarca(true);
+  }, [leerMarca]);
+  const cambiarColores = (c: string[]) => {
+    tocada.current = true;
+    setColores(c);
+  };
+
   async function subir([archivo]: File[]) {
     if (!archivo) return;
+    tocada.current = true;
     setSubida({ subiendo: true });
     const r = await subirLogo(archivo);
     if (!r.ok) return setSubida({ error: r.error });
     setSubida({});
     setLogo(r.data.logo);
-    if (r.data.colores.length) setColores(r.data.colores);
+    // Los colores del manual mandan sobre los del logo.
+    if (r.data.colores.length && !fija?.principal_fijo) setColores(r.data.colores);
   }
 
   const generar = () => run(async () => {
@@ -165,7 +200,7 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
       document.getElementById("ia-vende")?.focus();
       return { ok: false, error: t("Tell us what you sell.") };
     }
-    const respuestas = { que_vende: queVende.trim(), a_quien: aQuien.trim(), estilo, destacar: destacar.trim(), logo, colores };
+    const respuestas = { que_vende: queVende.trim(), a_quien: aQuien.trim(), estilo, destacar: destacar.trim(), logo, colores, ...fija };
     const texto = JSON.stringify(respuestas);
     if (intento.current?.respuestas !== texto) intento.current = { clave: crypto.randomUUID(), respuestas: texto };
     const r = await pedir<Generacion>("POST", "/generaciones", {
@@ -179,6 +214,29 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
     else if (r.code && CAMBIO_EL_ESTADO.has(r.code)) await alCambiarCosto();
     return r;
   });
+
+  if (leerManual && manual) {
+    return (
+      <Dialog open onOpenChange={(si) => !si && alCerrar()}>
+        <DialogContent className="max-w-2xl" title={t("Read my brand manual")} description={t("The AI looks for your colors, lettering, tone and logo. You check everything before using it.")}>
+          <LeerManual
+            inicial={manual}
+            alGastar={() => void alCambiarCosto()}
+            alUsar={(m) => {
+              usarMarca(m);
+              setLeerManual(false);
+              void leerMarca(false);
+            }}
+            alVolver={() => {
+              setLeerManual(false);
+              void leerMarca(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  const porRevisar = manual?.ultima?.status === "lista" && !manual.ultima.confirmada;
 
   return (
     <Dialog open onOpenChange={(si) => !si && alCerrar()}>
@@ -199,6 +257,18 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
             <span aria-hidden className="text-sh-label text-body">{t("Style")}</span>
             <RadioGroup label={t("Style")} name="ia-estilo" options={ESTILOS} value={estilo} onValueChange={(v) => setEstilo(v as Estilo)} className="grid gap-3 sm:grid-cols-2" />
           </div>
+          {(manual || fija) && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sh-label text-body">{t("Brand manual (optional)")}</span>
+              {fija && <MarcaDelManual fija={fija} principal={colores[0]} alQuitar={() => setFija(null)} />}
+              {manual && (
+                <Button type="button" variant="outline" className="self-start" onClick={() => setLeerManual(true)}>
+                  <FileText className="h-4 w-4" aria-hidden />
+                  {leyendo(manual.ultima) ? t("See how the reading is going") : porRevisar ? t("Check what we found in your manual") : fija ? t("Read another manual") : t("Read my brand manual")}
+                </Button>
+              )}
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <span className="text-sh-label text-body">{t("Logo")}</span>
             {logo && (
@@ -227,13 +297,13 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
                     type="color"
                     aria-label={t("Color {n}", { n: i + 1 })}
                     value={c}
-                    onChange={(e) => setColores(colores.map((x, j) => (j === i ? e.target.value : x)))}
+                    onChange={(e) => cambiarColores(colores.map((x, j) => (j === i ? e.target.value : x)))}
                     className="h-9 w-14 cursor-pointer rounded-md border border-control-border bg-bg-deep p-1"
                   />
-                  <Button type="button" size="icon" variant="ghost" aria-label={t("Remove color {n}", { n: i + 1 })} onClick={() => setColores(colores.filter((_, j) => j !== i))}><X className="h-4 w-4" aria-hidden /></Button>
+                  <Button type="button" size="icon" variant="ghost" aria-label={t("Remove color {n}", { n: i + 1 })} onClick={() => cambiarColores(colores.filter((_, j) => j !== i))}><X className="h-4 w-4" aria-hidden /></Button>
                 </span>
               ))}
-              {colores.length < MAX_COLORES && <Button type="button" size="sm" variant="outline" onClick={() => setColores([...colores, COLORES_BASE.primario])}><Plus className="h-4 w-4" aria-hidden /> {t("Add color")}</Button>}
+              {colores.length < MAX_COLORES && <Button type="button" size="sm" variant="outline" onClick={() => cambiarColores([...colores, COLORES_BASE.primario])}><Plus className="h-4 w-4" aria-hidden /> {t("Add color")}</Button>}
             </div>
             <p className="text-sh-label text-text-soft">{colores.length ? t("The first one is the main color.") : t("Without colors, we use ones that match the style.")}</p>
           </fieldset>
@@ -250,6 +320,25 @@ export function DialogoPreguntas({ datos, conLogo, alCerrar, alEmpezar, alCambia
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Lo que las dos propuestas van a respetar. */
+function MarcaDelManual({ fija, principal, alQuitar }: { fija: MarcaFija; principal?: string; alQuitar: () => void }) {
+  const partes = [
+    fija.principal_fijo && principal && t("your main color"),
+    fija.letra_titulos && t("{letra} for titles", { letra: TIPOGRAFIAS[fija.letra_titulos] }),
+    fija.letra_textos && t("{letra} for texts", { letra: TIPOGRAFIAS[fija.letra_textos] }),
+  ].filter((x): x is string => !!x);
+  return (
+    <div role="status" className="flex flex-wrap items-start justify-between gap-2 text-sm text-body">
+      <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
+        <p className="text-headline">{partes.length ? t("Both proposals will keep: {partes}.", { partes: joinList(partes) }) : t("We'll use your manual's brand.")}</p>
+        {fija.principal_fijo && principal && muyClaro(principal) && <p>{t("Your main color is very light. On light backgrounds, buttons will use another color from your brand.")}</p>}
+        {fija.tono && <p className="break-words">{t("Tone: {tono}", { tono: fija.tono })}</p>}
+      </div>
+      <Button type="button" size="sm" variant="ghost" onClick={alQuitar}>{t("Don't use it")}</Button>
+    </div>
   );
 }
 
