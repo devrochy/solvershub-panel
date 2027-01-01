@@ -109,7 +109,7 @@ describe("/commerce/orders", () => {
     const abrir = async (detalle?: object) => {
       respuestas["/pack/commerce/orders"] = { data: [TIENDA], total: 1 };
       respuestas["/admin/me"] = { data: sesionDueno };
-      if (detalle) respuestas["/pack/commerce/orders/ped-1"] = { data: { ...TIENDA, ...detalle } };
+      if (detalle) respuestas["/pack/commerce/orders/ped-1"] = { data: { ...TIENDA, returns: [], has_invoice: false, ...detalle } };
       await pintar(await pedidos(), { pedido: "ped-1" });
       return within(await screen.findByRole("dialog"));
     };
@@ -136,11 +136,15 @@ describe("/commerce/orders", () => {
       expect((await abrir({ buyer_phone: null, buyer_email: null, customer_visible: false })).getByText(/ya no guarda los datos del comprador/)).toBeTruthy();
     });
 
-    it("uno del asistente no pide el detalle", async () => {
+    it("uno del asistente pide el detalle por sus devoluciones, sin mostrar el contacto de la tienda", async () => {
       respuestas["/pack/commerce/orders"] = { data: [PEDIDO], total: 1 };
+      respuestas["/pack/commerce/orders/ped-1"] = { data: { ...PEDIDO, returns: [], has_invoice: false, buyer_phone: "+573000000000", customer_visible: false } };
       respuestas["/admin/me"] = { data: sesionDueno };
       await pintar(await pedidos(), { pedido: "ped-1" });
-      expect(llamadas).not.toContain("/pack/commerce/orders/ped-1");
+      expect(llamadas).toContain("/pack/commerce/orders/ped-1");
+      const cajon = within(await screen.findByRole("dialog"));
+      expect(cajon.queryByRole("link", { name: "Llamar" })).toBeNull();
+      expect(cajon.getByRole("link", { name: "Ver la ficha de Ana Prueba" })).toBeTruthy();
     });
   });
 

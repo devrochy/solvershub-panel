@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import { BotonSiguientePaso, MasAccionesDePedido } from "@/app/(app)/commerce/orders/_components/cambiar-estado";
 import { ComprobanteDelPedido } from "@/app/(app)/commerce/orders/_components/comprobante-del-pedido";
 import { PorConfirmar } from "@/app/(app)/commerce/orders/_components/confirmar-pedido";
+import { DevolverProductos, HistoriaDeDevoluciones } from "@/app/(app)/commerce/orders/_components/devoluciones";
+import { RegistrarPago } from "@/app/(app)/commerce/orders/_components/registrar-pago";
 import { ResolverPago } from "@/app/(app)/commerce/orders/_components/resolver-pago";
+import { motivoDelCierre, sePuedeCobrar, sePuedeDevolver } from "@/lib/cobro-y-devolucion";
 import { esperaConfirmacion, etiquetaDelPedido } from "@/lib/confirmar-pedido";
 import { pedidoCerrado } from "@/lib/pago-por-resolver";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +58,7 @@ export function PedidoAbierto({
   pedido,
   moneda,
   hrefFicha,
-  comprador = null,
+  detalle = null,
   alCerrar,
   puedeRevisarPagos = false,
 }: {
@@ -63,8 +66,8 @@ export function PedidoAbierto({
   moneda: string;
   /** Ficha del cliente en Clientes; `null` si la sesión no ve Clientes (HU-CRM-20). */
   hrefFicha: string | null;
-  /** Solo en pedidos de la tienda (HU-TDA-07). */
-  comprador?: OrderDetail | "sin-cargar" | null;
+  /** Lo que la lista no trae: devoluciones, factura y el comprador de la tienda. */
+  detalle?: OrderDetail | "sin-cargar" | null;
   alCerrar: string;
   /** Escribir en Comercio: comprobantes (HU-COM-22) y confirmar pedidos de la tienda (HU-TDA-13). */
   puedeRevisarPagos?: boolean;
@@ -75,6 +78,10 @@ export function PedidoAbierto({
   const pago = pagoDePedido(pedido.payment_status);
   const subtotal = pedido.line_items.reduce((suma, l) => suma + l.quantity * l.unit_price, 0);
   const otros = pedido.total - subtotal;
+  const completo = detalle === "sin-cargar" ? null : detalle;
+  const comprador = pedido.origin === "tienda" ? detalle : null;
+  const lineas = completo?.line_items ?? pedido.line_items;
+  const motivo = motivoDelCierre(pedido);
 
   return (
     <Sheet open onOpenChange={(abierto) => !abierto && router.replace(alCerrar, { scroll: false })}>
@@ -90,7 +97,7 @@ export function PedidoAbierto({
         }
         footer={
           <div className="flex w-full items-center justify-between gap-2">
-            <MasAccionesDePedido pedido={pedido} />
+            <MasAccionesDePedido pedido={pedido} conFactura={completo?.has_invoice} />
             <BotonSiguientePaso pedido={pedido} puedeConfirmar={puedeRevisarPagos} className="ml-auto" />
           </div>
         }
@@ -103,8 +110,9 @@ export function PedidoAbierto({
             </Bloque>
           )}
           {pedido.confirmed_at && !pedidoCerrado(pedido.status) && <p className="text-sm text-text-soft">{t("Order confirmed: {replace}.", { replace: cuandoFue(pedido.confirmed_at).toLowerCase().replace(/\.$/, "") })}</p>}
-          {pedidoCerrado(pedido.status) && pedido.status_reason && (
-            <p className="text-sm text-body">{t("Reason for closing: {status_reason}", { status_reason: pedido.status_reason })}</p>
+          {pedidoCerrado(pedido.status) && motivo && <p className="text-sm text-body">{t("Reason for closing: {status_reason}", { status_reason: motivo })}</p>}
+          {pedido.status === "cancelado" && pedido.cancelled_at && (
+            <p className="text-sm text-text-soft">{t("Canceled: {cuando}", { cuando: cuandoFue(pedido.cancelled_at) })}</p>
           )}
 
           {comprador && (
@@ -115,12 +123,13 @@ export function PedidoAbierto({
 
           <Bloque titulo={t("Products")}>
             <ul className="flex flex-col gap-2 text-sm">
-              {pedido.line_items.length === 0 && <li className="text-text-soft">{t("The order has no products.")}</li>}
-              {pedido.line_items.map((l, i) => (
+              {lineas.length === 0 && <li className="text-text-soft">{t("The order has no products.")}</li>}
+              {lineas.map((l, i) => (
                 <li key={`${l.name}-${i}`} className="flex items-baseline justify-between gap-3">
                   <span className="text-body">
                     {l.quantity} × {l.name}
                     {l.quantity > 1 && <span className="text-text-soft"> · {formatMoney(l.unit_price, moneda)} c/u</span>}
+                    {Boolean(l.returned_quantity) && <span className="text-text-soft"> · {t("Returned: {n}", { n: l.returned_quantity ?? 0 })}</span>}
                   </span>
                   <span className="shrink-0 tabular-nums text-body">{formatMoney(l.quantity * l.unit_price, moneda)}</span>
                 </li>
@@ -136,7 +145,15 @@ export function PedidoAbierto({
                 <span className="shrink-0 font-semibold tabular-nums text-headline">{formatMoney(pedido.total, moneda)}</span>
               </li>
             </ul>
+            {puedeRevisarPagos && completo && sePuedeDevolver(completo) && <DevolverProductos pedido={completo} />}
+            {puedeRevisarPagos && detalle === "sin-cargar" && <p className="text-sm text-text-soft">{t("We couldn't load the returns. Close the order and open it again.")}</p>}
           </Bloque>
+
+          {completo && completo.returns.length > 0 && (
+            <Bloque titulo={t("Returns")}>
+              <HistoriaDeDevoluciones pedido={completo} moneda={moneda} />
+            </Bloque>
+          )}
 
           <Bloque titulo={t("Delivery||entrega")}>
             <p className="text-sm text-body">
@@ -150,8 +167,16 @@ export function PedidoAbierto({
 
           <Bloque titulo={t("Payment")}>
             <p className="text-sm text-body">
-              {metodoDePago(pedido.payment_method)} · {pago.label.toLowerCase()}
+              {metodoDePago(pedido.paid_method ?? pedido.payment_method)} · {pago.label.toLowerCase()}
             </p>
+            {typeof pedido.cash_received === "number" && (
+              <p className="text-sm text-text-soft">
+                {t("Received {recibido} · Change {cambio}", { recibido: formatMoney(pedido.cash_received, moneda), cambio: formatMoney(pedido.cash_change ?? 0, moneda) })}
+              </p>
+            )}
+            {pedido.paid_reference && <p className="break-words text-sm text-text-soft">{t("Reference: {referencia}", { referencia: pedido.paid_reference })}</p>}
+            {pedido.paid_method && pedido.paid_at && <p className="text-sm text-text-soft">{t("Recorded: {cuando}", { cuando: cuandoFue(pedido.paid_at) })}</p>}
+            {puedeRevisarPagos && sePuedeCobrar(pedido) && <RegistrarPago pedido={pedido} moneda={moneda} />}
             {puedeRevisarPagos && <ResolverPago pedido={pedido} />}
           </Bloque>
 

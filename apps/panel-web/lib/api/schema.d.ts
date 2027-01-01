@@ -9688,6 +9688,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar Pedido
+         * @description Cancela un pedido sin entregar (HU-MOS-03): guarda quién, cuándo y por qué, y sus productos vuelven al inventario
+         *     una sola vez. No devuelve dinero ni cambia la factura. Repetirlo con la misma `Idempotency-Key` no cambia nada.
+         */
+        post: operations["cancelar_pedido_api_v1_pack_commerce_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/orders/{order_id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Devolver Pedido
+         * @description Devuelve parte de un pedido pagado o, si es contra entrega, entregado (HU-MOS-03): las unidades vuelven al inventario y la devolución
+         *     queda en el pedido con su valor. El pedido conserva su estado, su pago y su factura; no se devuelve dinero. Repetirlo
+         *     con la misma `Idempotency-Key` no cambia nada.
+         */
+        post: operations["devolver_pedido_api_v1_pack_commerce_orders__order_id__returns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/commerce/orders/{order_id}/confirm": {
         parameters: {
             query?: never;
@@ -9789,6 +9832,9 @@ export interface paths {
          *     rechazar desde aquí (un reembolso no es un rechazo); rechazar un comprobante deja el pedido
          *     `rechazado` y el agente deja de presentarlo como pagado. Un pago en revisión se acepta, se registra
          *     como devuelto o se marca que no llegó (ADR-0235 §7). 409 si el pedido no admite la acción.
+         *
+         *     `marcar_pagado` con `metodo` registra cómo pagó el cliente (HU-MOS-02): en efectivo el servidor calcula el cambio.
+         *     Repetirlo con la misma `Idempotency-Key` devuelve el pedido sin cobrarlo otra vez.
          */
         post: operations["cambiar_estado_de_pago_api_v1_pack_commerce_orders__order_id__payment_status_post"];
         delete?: never;
@@ -14886,6 +14932,19 @@ export interface components {
             estable: components["schemas"]["CanaryLane"];
             canary: components["schemas"]["CanaryLane"];
         };
+        /** CancelarPedidoIn */
+        CancelarPedidoIn: {
+            /**
+             * Nota
+             * @description Obligatoria si el motivo es `otro`.
+             */
+            nota?: string | null;
+            /**
+             * Motivo
+             * @description Obligatorio.
+             */
+            motivo?: ("cliente_desistio" | "sin_stock" | "error_captura" | "otro") | null;
+        };
         /** CanjeOut */
         CanjeOut: {
             /**
@@ -15767,6 +15826,25 @@ export interface components {
             payment_status_reason: string | null;
             /** Items */
             items: components["schemas"]["ComprobanteOut"][];
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
         };
         /** ConexionDeEnvioOut */
         ConexionDeEnvioOut: {
@@ -17552,6 +17630,21 @@ export interface components {
             /** Eventos */
             eventos: components["schemas"]["SyncRow"][];
         };
+        /** DevolucionIn */
+        DevolucionIn: {
+            /**
+             * Nota
+             * @description Obligatoria si el motivo es `otro`.
+             */
+            nota?: string | null;
+            /**
+             * Motivo
+             * @description Obligatorio.
+             */
+            motivo?: ("producto_danado" | "producto_equivocado" | "cliente_desistio" | "otro") | null;
+            /** Items */
+            items: components["schemas"]["RenglonDevueltoIn"][];
+        };
         /** DiscardIn */
         DiscardIn: {
             /** Reason */
@@ -18085,6 +18178,22 @@ export interface components {
              * @default
              */
             nota: string;
+            /**
+             * Metodo
+             * @description Cómo pagó el cliente. Solo con `marcar_pagado`, sin `proof_id` y con la cabecera `Idempotency-Key`.
+             */
+            metodo?: ("efectivo" | "datafono" | "transferencia") | null;
+            /**
+             * Referencia
+             * @description Número del recibo o de la transferencia. Obligatoria si no es efectivo.
+             * @default
+             */
+            referencia: string;
+            /**
+             * Recibido
+             * @description Lo que entregó el cliente. Obligatorio en efectivo.
+             */
+            recibido?: number | string | null;
         };
         /** EstadoImportacion */
         EstadoImportacion: {
@@ -22582,6 +22691,16 @@ export interface components {
             quantity: number;
             /** Unit Price */
             unit_price: number;
+            /**
+             * Id
+             * @description Identifica el renglón al devolver parte del pedido.
+             */
+            id?: string | null;
+            /**
+             * Returned Quantity
+             * @description Unidades ya devueltas: quedan `quantity - returned_quantity`. Nulo en la lista de pedidos.
+             */
+            returned_quantity?: number | null;
         };
         /** OrderOut */
         OrderOut: {
@@ -22650,6 +22769,75 @@ export interface components {
              * @description Por qué se canceló o venció.
              */
             status_reason?: string | null;
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
+            /**
+             * Cancel Reason
+             * @description Motivo del catálogo. Nulo si no se dio uno al cancelar.
+             */
+            cancel_reason?: string | null;
+            /** Cancelled By */
+            cancelled_by?: string | null;
+            /** Cancelled At */
+            cancelled_at?: string | null;
+        };
+        /** OrderReturnLine */
+        OrderReturnLine: {
+            /**
+             * Order Item Id
+             * Format: uuid
+             */
+            order_item_id: string;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Restocked
+             * @description Unidades que volvieron al inventario. Menos que `quantity` si se vendió sin stock; nulo si no se sabe cuántas salieron.
+             */
+            restocked: number | null;
+        };
+        /** OrderReturnOut */
+        OrderReturnOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Amount
+             * @description Lo que el cliente pagó por lo devuelto, con el descuento del pedido. No es un reembolso.
+             */
+            amount: number;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Items */
+            items: components["schemas"]["OrderReturnLine"][];
         };
         /** OrderStatusUpdate */
         OrderStatusUpdate: {
@@ -26809,6 +26997,16 @@ export interface components {
             /** Can See Conversations */
             can_see_conversations: boolean;
         };
+        /** RenglonDevueltoIn */
+        RenglonDevueltoIn: {
+            /**
+             * Order Item Id
+             * Format: uuid
+             */
+            order_item_id: string;
+            /** Quantity */
+            quantity: number;
+        };
         /** ReportRow */
         ReportRow: {
             /** Cartera */
@@ -30506,6 +30704,34 @@ export interface components {
              */
             status_reason?: string | null;
             /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
+            /**
+             * Cancel Reason
+             * @description Motivo del catálogo. Nulo si no se dio uno al cancelar.
+             */
+            cancel_reason?: string | null;
+            /** Cancelled By */
+            cancelled_by?: string | null;
+            /** Cancelled At */
+            cancelled_at?: string | null;
+            /**
              * Buyer Phone
              * @description Sin verificar: lo escribió el comprador.
              */
@@ -30520,6 +30746,18 @@ export interface components {
              * @default true
              */
             customer_visible: boolean;
+            /**
+             * Returns
+             * @description Devoluciones, de la más antigua a la más reciente.
+             * @default []
+             */
+            returns: components["schemas"]["OrderReturnOut"][];
+            /**
+             * Has Invoice
+             * @description Tiene factura, emitida o en camino. Cancelar o devolver no la cambia: la nota crédito se hace por fuera. También es `false` si no se pudo consultar.
+             * @default false
+             */
+            has_invoice: boolean;
         };
         /** AccesoConexion */
         AccesoConexion: {
@@ -53498,6 +53736,112 @@ export interface operations {
             };
         };
     };
+    cancelar_pedido_api_v1_pack_commerce_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelarPedidoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description `missing_reason` o `missing_note`, con el campo en `fields`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `order_closed`, `order_delivered` (registra una devolución) o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    devolver_pedido_api_v1_pack_commerce_orders__order_id__returns_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevolucionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description `missing_reason`, `missing_note`, `invalid_item` o `return_exceeds_quantity`, con el campo o el renglón en `fields`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `order_closed`, `not_returnable` (falta pagarlo o, si es contra entrega, entregarlo) o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     confirmar_pedido_api_v1_pack_commerce_orders__order_id__confirm_post: {
         parameters: {
             query?: never;
@@ -53653,6 +53997,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "Idempotency-Key"?: string | null;
                 "X-Tenant-Id"?: string | null;
                 "X-Device-Id"?: string | null;
             };
@@ -53675,6 +54020,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ComprobantesOut"];
                 };
+            };
+            /** @description Faltan datos o sobran (`missing_reason`, `missing_reference`, `missing_cash`, `insufficient_cash`…). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El pedido no admite la acción (`already_paid`, `payment_in_review`, `proof_pending`, `order_closed`, `idempotency_key_en_uso`…). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
