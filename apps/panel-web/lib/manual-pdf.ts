@@ -12,6 +12,8 @@ const PLAZO_MS = 60_000;
 /** Con menos letras que estas, la página es un dibujo: su texto está convertido en trazos o es una foto. */
 const MIN_LETRAS = 25;
 const ANCHO_CASILLA = 800;
+/** Lo más que recibe el servidor por hoja y por logo. */
+const MAX_BYTES_IMAGEN = 2 * 1024 * 1024;
 
 export type Motivo = "clave" | "danado" | "lento";
 export class ManualIlegible extends Error {
@@ -107,7 +109,12 @@ function manualDe(doc: PDFDocumentProxy, huella: string, cerrar: () => void): Ma
       const [w, h] = [d.width * escala, d.height * escala];
       ctx.drawImage(d, (i % 2) * ANCHO_CASILLA + (ANCHO_CASILLA - w) / 2, Math.floor(i / 2) * alto + (alto - h) / 2, w, h);
     });
-    return aArchivo(c, "image/jpeg", 0.85);
+    // Una hoja llena de fotos puede pasar de lo que recibe el servidor: se guarda con menos detalle.
+    for (const calidad of [0.85, 0.7, 0.5]) {
+      const jpeg = await aArchivo(c, "image/jpeg", calidad);
+      if (jpeg.size <= MAX_BYTES_IMAGEN) return jpeg;
+    }
+    return aArchivo(c, "image/jpeg", 0.3);
   }
 
   async function preparar(numeros: number[], pedido?: Modo): Promise<Preparado> {
@@ -131,7 +138,7 @@ export async function recortar(manual: Manual, pagina: number, recuadro: Recuadr
     const c = lienzo(Math.max(1, recuadro.ancho * dibujo.width), Math.max(1, recuadro.alto * dibujo.height));
     c.getContext("2d")!.drawImage(dibujo, -recuadro.x * dibujo.width, -recuadro.y * dibujo.height);
     const png = await aArchivo(c, "image/png");
-    if (png.size <= 2 * 1024 * 1024 || lado < 200) return new File([png], "logo.png", { type: "image/png" });
+    if (png.size <= MAX_BYTES_IMAGEN || lado < 200) return new File([png], "logo.png", { type: "image/png" });
   }
 }
 

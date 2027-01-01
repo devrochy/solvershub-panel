@@ -73,6 +73,17 @@ describe("abrir el manual en el navegador (HU-TDA-16)", () => {
     expect(drawImage.mock.calls[4].slice(1, 3)).toEqual([0, 0]);
   });
 
+  it("una hoja muy pesada se guarda con menos detalle hasta que cabe", async () => {
+    const calidades: unknown[] = [];
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb, tipo, calidad) => {
+      calidades.push(calidad);
+      cb(new Blob([new Uint8Array(calidad! > 0.6 ? 2 * 1024 * 1024 + 1 : 10)], { type: tipo }));
+    });
+    const { hojas } = await (await abrir("")).preparar([1]);
+    expect(hojas.map((h) => h.size)).toEqual([10]);
+    expect(calidades).toEqual([0.85, 0.7, 0.5]);
+  });
+
   it("se puede pedir como imagen aunque tenga texto", async () => {
     expect((await (await abrir(LARGO)).preparar([1], "imagen")).modo).toBe("imagen");
   });
