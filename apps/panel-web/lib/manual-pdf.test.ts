@@ -5,6 +5,7 @@ import { abrirManual, paginasDe, recortar, type Manual } from "@/lib/manual-pdf"
 
 let textos: string[] = [];
 let falla: Error | null = null;
+let medidas = { width: 400, height: 300 };
 const destroy = vi.fn();
 const opciones = vi.fn();
 vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => ({
@@ -18,7 +19,7 @@ vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => ({
         numPages: textos.length,
         getPage: async (n: number) => ({
           getTextContent: async () => ({ items: [{ str: textos[n - 1], hasEOL: true }, { type: "marca" }] }),
-          getViewport: ({ scale }: { scale: number }) => ({ width: 400 * scale, height: 300 * scale }),
+          getViewport: ({ scale }: { scale: number }) => ({ width: medidas.width * scale, height: medidas.height * scale }),
           render: () => ({ promise: Promise.resolve() }),
           cleanup: () => undefined,
         }),
@@ -37,6 +38,7 @@ const abrir = (...t: string[]): Promise<Manual> => {
 
 beforeEach(() => {
   falla = null;
+  medidas = { width: 400, height: 300 };
   vi.clearAllMocks();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ fillRect: vi.fn(), drawImage } as never);
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, cb, tipo) {
@@ -100,6 +102,31 @@ describe("abrir el manual en el navegador (HU-TDA-16)", () => {
     const r = expect(abrirManual(lento)).rejects.toMatchObject({ motivo: "lento" });
     await vi.advanceTimersByTimeAsync(60_000);
     await r;
+  });
+
+  it("el tiempo con la pestaña oculta no cuenta", async () => {
+    vi.useFakeTimers();
+    const oculta = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const lento = { ...pdf(), arrayBuffer: () => new Promise<ArrayBuffer>(() => undefined) } as unknown as File;
+    const fin = vi.fn();
+    void abrirManual(lento).catch(fin);
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(fin).not.toHaveBeenCalled();
+    oculta.mockReturnValue(false);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fin).toHaveBeenCalledWith(expect.objectContaining({ motivo: "lento" }));
+  });
+
+  it("si el lector no se pudo descargar, no culpa al PDF", async () => {
+    falla = new Error('Setting up fake worker failed: "Failed to fetch dynamically imported module".');
+    await expect(abrir("")).rejects.toMatchObject({ motivo: "lector" });
+  });
+
+  it("un recorte pequeño de una hoja vertical no pide un dibujo más grande que el tope de Safari", async () => {
+    medidas = { width: 595, height: 842 };
+    const pagina = await (await abrir("")).dibujar(1, 4_000);
+    expect(pagina.width * pagina.height).toBeLessThanOrEqual(16_100_000);
+    expect(pagina.width).toBeGreaterThan(3_000);
   });
 
   it("recorta el recuadro como PNG", async () => {

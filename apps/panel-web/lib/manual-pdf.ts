@@ -12,10 +12,11 @@ const PLAZO_MS = 60_000;
 /** Con menos letras que estas, la página es un dibujo: su texto está convertido en trazos o es una foto. */
 const MIN_LETRAS = 25;
 const ANCHO_CASILLA = 800;
+const MAX_PIXELES = 16_000_000;
 /** Lo más que recibe el servidor por hoja y por logo. */
 const MAX_BYTES_IMAGEN = 2 * 1024 * 1024;
 
-export type Motivo = "clave" | "danado" | "lento";
+export type Motivo = "clave" | "danado" | "lento" | "lector";
 export class ManualIlegible extends Error {
   constructor(readonly motivo: Motivo) {
     super(motivo);
@@ -35,16 +36,23 @@ export type Manual = {
 };
 
 async function aTiempo<T>(trabajo: Promise<T>): Promise<T> {
-  let reloj: ReturnType<typeof setTimeout>;
+  let reloj: ReturnType<typeof setInterval>;
+  let falta = PLAZO_MS;
   const plazo = new Promise<never>((_, no) => {
-    reloj = setTimeout(() => no(new ManualIlegible("lento")), PLAZO_MS);
+    // Con la pestaña oculta el navegador deja de dibujar: ese tiempo no cuenta.
+    reloj = setInterval(() => {
+      if (!document.hidden && (falta -= 1_000) <= 0) no(new ManualIlegible("lento"));
+    }, 1_000);
   });
-  return Promise.race([trabajo, plazo]).finally(() => clearTimeout(reloj));
+  return Promise.race([trabajo, plazo]).finally(() => clearInterval(reloj));
 }
 
 function motivoDe(error: unknown): ManualIlegible {
   if (error instanceof ManualIlegible) return error;
-  return new ManualIlegible((error as Error | null)?.name === "PasswordException" ? "clave" : "danado");
+  const { name, message } = (error ?? {}) as Partial<Error>;
+  // El proceso aparte no se pudo descargar: PDF.js lo dice solo en el mensaje.
+  if (message?.includes("fake worker")) return new ManualIlegible("lector");
+  return new ManualIlegible(name === "PasswordException" ? "clave" : "danado");
 }
 
 const letras = (texto: string) => texto.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
@@ -60,7 +68,9 @@ export async function abrirManual(archivo: File): Promise<Manual> {
       // Antes de abrirlo: PDF.js se queda con los datos.
       const suma = new Uint8Array(await crypto.subtle.digest("SHA-256", datos));
       const huella = Array.from(suma, (b) => b.toString(16).padStart(2, "0")).join("");
-      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs").catch(() => {
+        throw new ManualIlegible("lector"); // sin red, o una versión nueva del panel ya no tiene este archivo
+      });
       const base = `/pdfjs/${pdfjs.version}`;
       pdfjs.GlobalWorkerOptions.workerSrc = `${base}/pdf.worker.min.mjs`;
       tarea = pdfjs.getDocument({
@@ -87,8 +97,9 @@ function manualDe(doc: PDFDocumentProxy, huella: string, cerrar: () => void): Ma
   async function dibujar(numero: number, ancho: number): Promise<HTMLCanvasElement> {
     const pagina = await doc.getPage(numero);
     const natural = pagina.getViewport({ scale: 1 });
-    // Una página muy alta no puede pedir un dibujo enorme.
-    const viewport = pagina.getViewport({ scale: Math.min(ancho / natural.width, (ancho * 3) / natural.height) });
+    // Una página muy alta no puede pedir un dibujo enorme, y Safari en iPhone deja en blanco los que pasan de ese tope.
+    const tope = Math.sqrt(MAX_PIXELES / (natural.width * natural.height));
+    const viewport = pagina.getViewport({ scale: Math.min(ancho / natural.width, (ancho * 3) / natural.height, tope) });
     const canvas = lienzo(viewport.width, viewport.height);
     await pagina.render({ canvas, viewport }).promise;
     pagina.cleanup();

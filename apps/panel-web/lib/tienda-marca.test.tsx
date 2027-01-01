@@ -203,7 +203,7 @@ describe("Leer mi manual de marca (HU-TDA-16)", () => {
     expect(llamada("POST", "/marca")).toBeUndefined();
   });
 
-  it.each([["clave", /tiene clave/], ["danado", /No pudimos abrir/], ["lento", /tarda demasiado/]] as const)("%s: dice por qué y deja seguir", async (motivo, texto) => {
+  it.each([["clave", /tiene clave/], ["danado", /No pudimos abrir/], ["lento", /tarda demasiado/], ["lector", /cargar el lector/]] as const)("%s: dice por qué y deja seguir", async (motivo, texto) => {
     abrirManual.mockRejectedValue(new ManualIlegible(motivo));
     await abrir();
     await clic("Leer mi manual de marca");
@@ -278,6 +278,31 @@ describe("Leer mi manual de marca (HU-TDA-16)", () => {
     fireEvent.keyDown(caja, { key: "ArrowRight" });
     fireEvent.keyDown(caja, { key: "ArrowDown", shiftKey: true });
     expect([caja.style.left, caja.style.height]).toEqual(["26%", "51%"]);
+  });
+
+  it("elegir el PDF para el logo no borra lo corregido, y un error posterior se ve aunque ya haya logo", async () => {
+    const m = manual({ preparar: vi.fn(async () => { throw new ManualIlegible("danado"); }) });
+    abrirManual.mockResolvedValue(m);
+    const sinColores = { ...LEIDA, encontrada: { ...LEIDA.encontrada!, colores: [] } };
+    api["GET /marca"] = () => [{ ...MARCA, ultima: sinColores }];
+    api[`GET /marca?huella=${HUELLA}`] = () => [{ ...MARCA, ya_leida: sinColores }];
+    await abrir();
+    await clic("Revisar lo que encontramos en tu manual");
+    fireEvent.change(await screen.findByLabelText("Tono"), { target: { value: "Lo que yo escribí." } });
+    await elegir();
+    await clic("Usar este recorte como logo");
+    await screen.findByText("Logo listo");
+    expect((screen.getByLabelText("Tono") as HTMLTextAreaElement).value).toBe("Lo que yo escribí.");
+    await clic("Buscar los colores en las imágenes");
+    await screen.findByText(/^No pudimos abrir este PDF/);
+    expect((screen.getByLabelText("Tono") as HTMLTextAreaElement).value).toBe("Lo que yo escribí.");
+  }, 20_000);
+
+  it("si falló con la ventana cerrada, lo dice al volver", async () => {
+    api["GET /marca"] = () => [{ ...MARCA, ultima: { ...LEIDA, status: "fallida", error_code: "proveedor", encontrada: null } }];
+    await abrir();
+    await clic("Leer mi manual de marca");
+    await screen.findByText(/^La IA no respondió/);
   });
 
   it("con una API anterior no se ofrece", async () => {

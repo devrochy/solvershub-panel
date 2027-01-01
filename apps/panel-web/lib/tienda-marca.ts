@@ -49,6 +49,8 @@ export function motivoDelManual(motivo: Motivo): string {
   switch (motivo) {
     case "clave":
       return t("This PDF has a password. Save a copy without it, or continue with your logo and the questions.");
+    case "lector":
+      return t("We couldn't load the PDF reader. Reload the page and try again, or continue with your logo and the questions.");
     case "lento":
       return t("This PDF is taking too long on this device. Try a lighter one or fewer pages, or continue with your logo and the questions.");
     default:

@@ -35,7 +35,8 @@ export function LeerManual({ inicial, alGastar, alUsar, alVolver }: {
   const [manual, setManual] = useState<Manual | null>(null);
   const [nombre, setNombre] = useState("");
   const [trabajando, setTrabajando] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Pudo fallar con la ventana cerrada: se dice al volver.
+  const [error, setError] = useState<string | null>(() => (inicial.ultima?.status === "fallida" ? motivoDeFalla(inicial.ultima.error_code) : null));
   const [rango, setRango] = useState(`1-${MAX_PAGINAS}`);
   const [listo, setListo] = useState<Preparado | null>(null);
   // La última sin confirmar se retoma: ya se cobró.
@@ -154,19 +155,24 @@ export function LeerManual({ inicial, alGastar, alUsar, alVolver }: {
     return r;
   });
 
-  if (trabajando || activa) {
+  const avance = (texto: string) => (
+    <p role="status" className="flex items-center gap-3 text-sm text-headline">
+      <Loader2 className="h-5 w-5 shrink-0 animate-spin text-text-soft motion-reduce:animate-none" aria-hidden />
+      {texto}
+    </p>
+  );
+  // Con una lectura a la vista se sigue mostrando: desmontarla borraría lo que el dueño ya corrigió.
+  const revisando = lectura?.status === "lista";
+  if (activa || (trabajando && !revisando)) {
     return (
       <div className="flex flex-col gap-4">
-        <p role="status" className="flex items-center gap-3 text-sm text-headline">
-          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-text-soft motion-reduce:animate-none" aria-hidden />
-          {trabajando ?? t("Reading your manual. It usually takes a few seconds; you can close this and come back.")}
-        </p>
+        {avance(trabajando ?? t("Reading your manual. It usually takes a few seconds; you can close this and come back."))}
         <Button type="button" variant="ghost" className="self-start" onClick={alVolver}>{t("Back to the questions")}</Button>
       </div>
     );
   }
 
-  if (lectura?.status === "lista") {
+  if (lectura && revisando) {
     const sinColores = !lectura.encontrada?.colores?.length;
     const faltan = lectura.encontrada?.sin_leer ?? [];
     return (
@@ -176,19 +182,21 @@ export function LeerManual({ inicial, alGastar, alUsar, alVolver }: {
         )}
         <div className="flex flex-wrap gap-2">
           {manual && lectura.modo === "texto" && sinColores && datos.estimado.creditos_hojas.length > 0 && (
-            <Button type="button" variant="outline" onClick={() => void preparar(manual, lectura.paginas, "imagen")}>{t("Look for the colors in the images")}</Button>
+            <Button type="button" variant="outline" disabled={!!trabajando} onClick={() => void preparar(manual, lectura.paginas, "imagen")}>{t("Look for the colors in the images")}</Button>
           )}
-          {manual && faltan.length > 0 && <Button type="button" variant="outline" onClick={() => void preparar(manual, lectura.paginas, lectura.modo)}>{t("Read it again")}</Button>}
-          <Button type="button" variant="ghost" size="sm" onClick={() => setLectura(null)}>{t("Read another manual or other pages")}</Button>
+          {manual && faltan.length > 0 && <Button type="button" variant="outline" disabled={!!trabajando} onClick={() => void preparar(manual, lectura.paginas, lectura.modo)}>{t("Read it again")}</Button>}
+          <Button type="button" variant="ghost" size="sm" disabled={!!trabajando} onClick={() => setLectura(null)}>{t("Read another manual or other pages")}</Button>
         </div>
+        {manual && trabajando && avance(trabajando)}
+        {manual && <FormFeedback error={error ?? undefined} />}
         <Revision key={lectura.id} lectura={lectura} manual={manual} alUsar={alUsar} alVolver={alVolver}>
           {!manual && (
             <>
               <p className="text-sm text-body">{t("To crop the logo, choose the same PDF again. It won't be charged.")}</p>
-              <ElegirPdf alElegir={abrir} alRechazar={setError} />
+              {trabajando ? avance(trabajando) : <ElegirPdf alElegir={abrir} alRechazar={setError} />}
+              <FormFeedback error={error ?? undefined} />
             </>
           )}
-          <FormFeedback error={error ?? undefined} />
         </Revision>
       </div>
     );
