@@ -1332,7 +1332,7 @@ const conexionDeSalud = (id: string, extra: Record<string, unknown>) => ({
   billing_manual_status: null,
   business_id: "123456789",
   meta_app_id: "987654321",
-  token_expires_at: "2027-01-01T00:00:00Z",
+  token_expires_at: "2099-01-01T00:00:00Z",
   ...extra,
 });
 export const saludMeta = {
