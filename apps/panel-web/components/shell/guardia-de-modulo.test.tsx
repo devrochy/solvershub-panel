@@ -4,6 +4,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 
 import { ShellProvider } from "@/components/shell/shell-context";
 
+import type { EstadoModulo } from "@/lib/shell/modulos";
+
 import { GuardiaDeModulo } from "./guardia-de-modulo";
 
 let ruta = "/commerce/orders";
@@ -19,7 +21,7 @@ afterEach(() => {
 
 const PACKS = { pack_commerce: { enabled: true } };
 
-function montar(modulos: Record<string, "habilitado" | "plan" | "pack">, packs = PACKS) {
+function montar(modulos: Record<string, EstadoModulo>, packs = PACKS) {
   return render(
     <ShellProvider permisos={{}} modulos={modulos}>
       <GuardiaDeModulo packs={packs}>
@@ -42,6 +44,17 @@ describe("GuardiaDeModulo", () => {
     const enlace = screen.getByRole("link", { name: "Mejorar mi plan" });
     expect(enlace.getAttribute("href")).toBe("/plan?ver=planes");
     expect(screen.getByRole("link", { name: "Volver al Resumen" }).getAttribute("href")).toBe("/dashboard");
+  });
+
+  it.each([
+    ["publicar", "Publica tu agente de Ventas", "Ir a Agentes", "/agents"],
+    ["crear", "Crea tu agente de Ventas", "Crear agente", "/agents/new"],
+  ] as const)("con cupo (%s) lleva a resolverlo y no habla de mejorar el plan", (estado, titulo, accion, href) => {
+    montar({ pack_commerce: estado });
+    expect(screen.queryByText("Contenido del módulo")).toBeNull();
+    expect(screen.getByRole("heading", { name: titulo })).toBeTruthy();
+    expect(screen.getByRole("link", { name: accion }).getAttribute("href")).toBe(href);
+    expect(screen.queryByText(/mejor/i)).toBeNull();
   });
 
   it("con la habilidad sin instalar bloquea y lleva a Agentes, sin botón de activar", () => {

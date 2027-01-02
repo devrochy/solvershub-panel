@@ -86,7 +86,12 @@ export default async function TenantsPage({
       header: <span className="sr-only">{texto("Actions")}</span>,
       align: "right",
       className: "w-14",
-      cell: (t) => <AccionesDeNegocio tenant={t} abrirHref={abrirHref(t)} />,
+      // `relative z-10`: el enlace de la fila la cubre entera y, sin esto, el clic en «⋯» abría la ficha (A-02).
+      cell: (t) => (
+        <div className="relative z-10 flex justify-end">
+          <AccionesDeNegocio tenant={t} abrirHref={abrirHref(t)} />
+        </div>
+      ),
     },
   ];
 
