@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { localizedList, t } from "@/lib/i18n";
 
 /**
  * Asistente para conectar el correo SMTP (HU-CONN-31, SPEC-56): reglas puras del alta guiada. Sin JSX ni fetch.
@@ -17,12 +18,12 @@ export const TIPO_CORREO = "email_smtp";
 export const BFF_CORREO = "/api/connections";
 
 /** Los cuatro pasos del asistente, en orden. */
-export const PASOS_CORREO = [
-  { id: "proveedor", titulo: "Proveedor" },
-  { id: "guia", titulo: "Guía" },
-  { id: "datos", titulo: "Datos" },
-  { id: "probar", titulo: "Probar y guardar" },
-] as const;
+export const PASOS_CORREO = localizedList(() => [
+  { id: "proveedor", titulo: t("Provider") },
+  { id: "guia", titulo: t("Guide") },
+  { id: "datos", titulo: t("Details") },
+  { id: "probar", titulo: t("Test and save") },
+] as const);
 
 export type IdPasoCorreo = (typeof PASOS_CORREO)[number]["id"];
 
@@ -58,7 +59,7 @@ export function datosIniciales(p: ProveedorCorreo): DatosCorreo {
     usuario: p.usuario_literal ?? "",
     contrasena: "",
     remitente: "",
-    nombre: `Correo de ${p.nombre}`,
+    nombre: t("{nombre} email", { nombre: p.nombre }),
     remitenteEditado: false,
   };
 }
@@ -81,16 +82,16 @@ export type ErroresDatos = Partial<Record<"host" | "port" | "security" | "usuari
 /** Lo que se revisa antes de llamar al servidor de correo. */
 export function erroresDeDatos(datos: DatosCorreo): ErroresDatos {
   const errores: ErroresDatos = {};
-  if (!datos.host.trim()) errores.host = "Escribe el servidor de salida de tu proveedor, por ejemplo smtp.tuproveedor.com.";
+  if (!datos.host.trim()) errores.host = t("Enter your provider's outgoing server, for example smtp.yourprovider.com.");
   const puerto = Number(datos.port);
   if (!datos.port.trim() || !(PUERTOS_CORREO as readonly number[]).includes(puerto)) {
-    errores.port = "Usa el puerto 465 (SSL) o 587 (STARTTLS); algunos servidores también aceptan 25 o 2525.";
+    errores.port = t("Use port 465 (SSL) or 587 (STARTTLS); some servers also accept 25 or 2525.");
   }
-  if (!datos.security) errores.security = "Elige SSL o STARTTLS: no se envían correos sin cifrar.";
-  if (!datos.usuario.trim()) errores.usuario = "Escribe el usuario que te dio tu proveedor.";
-  if (!datos.contrasena) errores.contrasena = "Pega la contraseña o la clave que creaste con tu proveedor.";
-  if (!CORREO.test(datos.remitente.trim())) errores.remitente = "Escribe el correo desde el que enviarás, por ejemplo contacto@tunegocio.com.";
-  if (!datos.nombre.trim()) errores.nombre = "Ponle un nombre para reconocerla en Conexiones.";
+  if (!datos.security) errores.security = t("Choose SSL or STARTTLS: emails aren't sent unencrypted.");
+  if (!datos.usuario.trim()) errores.usuario = t("Enter the username your provider gave you.");
+  if (!datos.contrasena) errores.contrasena = t("Paste the password or key you created with your provider.");
+  if (!CORREO.test(datos.remitente.trim())) errores.remitente = t("Enter the email you'll send from, for example contact@yourbusiness.com.");
+  if (!datos.nombre.trim()) errores.nombre = t("Give it a name so you can recognize it in Connections.");
   return errores;
 }
 
@@ -146,19 +147,19 @@ export function pasoParaCorregir(codigo: string): IdPasoCorreo | null {
 
 /** Texto del botón que lleva al paso a corregir, con el nombre del proveedor cuando es la guía. */
 export function textoDeCorregir(paso: IdPasoCorreo, proveedor: ProveedorCorreo): string {
-  return paso === "guia" ? `Ver la guía de ${proveedor.nombre}` : "Revisar los datos";
+  return paso === "guia" ? t("View the {nombre} guide", { nombre: proveedor.nombre }) : t("Check the details");
 }
 
 /** Consecuencia que se explica al guardar sin una prueba que haya llegado. */
 export const TEXTO_GUARDAR_SIN_PROBAR =
-  "Si los datos no están bien, los correos de tus citas no saldrán y no recibirás un aviso. Puedes probarla después desde la ficha de la conexión.";
+  () => t("If the details are wrong, your appointment emails won't go out and you won't get a notice. You can test it later from the connection's page.");
 
 /** Texto para el cuerpo cuando el BFF no trae un resultado de la prueba (caída, permisos o límite). */
-export const ERROR_PRUEBA_CORREO = "No se pudo hacer la prueba. Vuelve a intentar en unos minutos.";
+export const ERROR_PRUEBA_CORREO = () => t("Couldn't run the test. Try again in a few minutes.");
 
 /** Sin `remitente_libre` el proveedor solo deja enviar desde la cuenta o desde una dirección o dominio que verificaste. */
 export function ayudaDeRemitente(p: ProveedorCorreo): string {
   return p.remitente_libre
-    ? "El correo que verán tus clientes como remitente."
-    : `Debe ser el de la cuenta o uno que ${p.nombre} tenga verificado: si no, el servidor lo rechaza.`;
+    ? t("The email your customers will see as the sender.")
+    : t("It must be the account's address or one {nombre} has verified: otherwise the server rejects it.", { nombre: p.nombre });
 }

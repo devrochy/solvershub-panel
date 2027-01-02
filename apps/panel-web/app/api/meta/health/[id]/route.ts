@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 const PATHS: Record<string, string> = {
   diagnose: "diagnose",
@@ -36,7 +37,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
 
   const segment = PATHS[action];
   if (!segment) {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
   const res = await apiFetch(`/admin/meta/health/${id}/${segment}`, {
     method: "POST",

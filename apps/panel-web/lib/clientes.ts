@@ -8,6 +8,7 @@
 import { formatearIdentificador } from "@/lib/conversaciones/nombre";
 import { ZONA_POR_DEFECTO } from "@/lib/fechas";
 import { formatCop } from "@/lib/format";
+import { localeTag, localized, localizedList, t as i18nT } from "@/lib/i18n";
 
 export type FiltrosClientes = {
   q?: string;
@@ -69,36 +70,36 @@ export function segmentoDelFiltro(
   return opcion ? { value: opcion.value, label: opcion.label } : null;
 }
 
-export const ORIGEN_DEL_DATO: Record<string, string> = {
-  tool: "Asistente",
-  agent: "Asistente",
-  human: "Persona",
-  import: "Importado",
-};
+export const ORIGEN_DEL_DATO: Record<string, string> = localized(() => ({
+  tool: i18nT("Assistant"),
+  agent: i18nT("Assistant"),
+  human: i18nT("Person"),
+  import: i18nT("Imported"),
+}));
 
 export function origenDelDato(source: string): string {
   return ORIGEN_DEL_DATO[source] ?? source;
 }
 
-const DATO: Record<string, string> = {
-  name: "Nombre",
-  nombre: "Nombre",
-  email: "Correo",
-  correo: "Correo",
-  telefono: "Teléfono",
-  phone: "Teléfono",
-  direccion: "Dirección",
-  address: "Dirección",
-  ciudad: "Ciudad",
-  city: "Ciudad",
-  municipio: "Municipio",
-  barrio: "Barrio",
-  documento: "Documento",
-  cedula: "Cédula",
+const DATO: Record<string, string> = localized(() => ({
+  name: i18nT("Name"),
+  nombre: i18nT("Name"),
+  email: i18nT("Email"),
+  correo: i18nT("Email"),
+  telefono: i18nT("Phone"),
+  phone: i18nT("Phone"),
+  direccion: i18nT("Address"),
+  address: i18nT("Address"),
+  ciudad: i18nT("City"),
+  city: i18nT("City"),
+  municipio: i18nT("Municipality"),
+  barrio: i18nT("Neighborhood"),
+  documento: i18nT("Document"),
+  cedula: i18nT("ID number"),
   nit: "NIT",
-  empresa: "Empresa",
-  cumpleanos: "Cumpleaños",
-};
+  empresa: i18nT("Company"),
+  cumpleanos: i18nT("Birthday"),
+}));
 
 /** Etiqueta legible de la clave de un dato (`direccion_entrega` → «Direccion entrega»). */
 export function etiquetaDeDato(clave: string): string {
@@ -110,7 +111,7 @@ export function etiquetaDeDato(clave: string): string {
 /** Texto de un valor guardado (los hechos son JSON). */
 export function textoDeDato(valor: unknown): string {
   if (valor === null || valor === undefined || valor === "") return "—";
-  if (typeof valor === "boolean") return valor ? "Sí" : "No";
+  if (typeof valor === "boolean") return valor ? i18nT("Yes") : "No";
   if (typeof valor === "object") return JSON.stringify(valor);
   return String(valor);
 }
@@ -130,25 +131,25 @@ export function normalizarClave(texto: string): string {
 /** Ruta del panel a la que lleva un evento de la línea de tiempo, o null. */
 export function enlaceDeEvento(linkKind?: string | null, linkId?: string | null): string | null {
   if (!linkKind || !linkId) return null;
-  if (linkKind === "conversation") return `/conversaciones?c=${encodeURIComponent(linkId)}`;
-  if (linkKind === "order") return "/comercio/pedidos";
-  if (linkKind === "appointment") return "/calendario";
+  if (linkKind === "conversation") return `/conversations?c=${encodeURIComponent(linkId)}`;
+  if (linkKind === "order") return "/commerce/orders";
+  if (linkKind === "appointment") return "/calendar";
   return null;
 }
 
-export const TIPO_DE_EVENTO: Record<string, string> = {
-  conversacion: "Conversación",
-  escalacion: "Escalación",
-  dato: "Dato",
-  nota: "Nota",
-  etapa: "Etapa",
-  seguimiento: "Seguimiento",
-  cotizacion: "Cotización",
-  pedido: "Pedido",
-  cita: "Cita",
-  plantilla: "Plantilla",
-  cobro: "Cobro",
-};
+export const TIPO_DE_EVENTO: Record<string, string> = localized(() => ({
+  conversacion: i18nT("Conversation"),
+  escalacion: i18nT("Escalation"),
+  dato: i18nT("Data field"),
+  nota: i18nT("Note"),
+  etapa: i18nT("Stage"),
+  seguimiento: i18nT("Follow-up"),
+  cotizacion: i18nT("Quote"),
+  pedido: i18nT("Order"),
+  cita: i18nT("Appointment"),
+  plantilla: i18nT("Template"),
+  cobro: i18nT("Charge"),
+}));
 
 type ConPerfil = {
   telefono?: string | null;
@@ -184,25 +185,25 @@ export function columnasDeSoloLectura<C extends { key: string }>(
   return columns.filter((c) => !editables_.has(c.key));
 }
 
-export const CLASIFICACION: Record<string, string> = {
-  nuevo: "Nuevo",
-  prospecto: "Prospecto",
-  cliente: "Cliente",
+export const CLASIFICACION: Record<string, string> = localized(() => ({
+  nuevo: i18nT("New"),
+  prospecto: i18nT("Prospect"),
+  cliente: i18nT("Customer"),
   vip: "VIP",
-  inactivo: "Inactivo",
-  bloqueado: "Bloqueado",
-};
+  inactivo: i18nT("Inactive"),
+  bloqueado: i18nT("Blocked"),
+}));
 
-export const TIPO_DOCUMENTO: Record<string, string> = {
-  cc: "Cédula de ciudadanía",
-  ce: "Cédula de extranjería",
+export const TIPO_DOCUMENTO: Record<string, string> = localized(() => ({
+  cc: i18nT("Citizenship ID"),
+  ce: i18nT("Foreigner ID"),
   nit: "NIT",
-  pasaporte: "Pasaporte",
-  otro: "Otro",
-};
+  pasaporte: i18nT("Passport"),
+  otro: i18nT("Other"),
+}));
 
 /** Claves que ya se muestran en la pestaña General; no se repiten en «otros datos». */
-const CLAVES_DEL_PERFIL = new Set([
+const CLAVES_DEL_PERFIL = localized(() => new Set([
   "name", "nombre", "full_name", "apellido", "alias", "avatar_url", "foto",
   "phone", "telefono", "contact_phone", "pais_telefono",
   "email", "correo", "tipo_documento", "id_document", "documento", "cedula",
@@ -210,7 +211,7 @@ const CLAVES_DEL_PERFIL = new Set([
   "departamento", "department", "estado", "pais", "country",
   "latitud", "lat", "latitude", "longitud", "lng", "lon", "longitude",
   "clasificacion", "clasificación",
-]);
+]));
 
 /** `true` si la clave ya es un dato del perfil (incluye alias viejos como `full_name`). */
 export function esClaveDelPerfil(clave: string): boolean {
@@ -218,7 +219,7 @@ export function esClaveDelPerfil(clave: string): boolean {
 }
 
 export function etiquetaClasificacion(valor?: string | null, label?: string | null): string {
-  return label || (valor ? CLASIFICACION[valor] ?? valor : "Sin clasificar");
+  return label || (valor ? CLASIFICACION[valor] ?? valor : i18nT("Unclassified"));
 }
 
 export function etiquetaTipoDocumento(valor?: string | null): string {
@@ -271,21 +272,21 @@ export function datosFueraDelPerfil<T extends { namespace: string; key: string }
 export const MAX_FILAS_CSV = 5000;
 
 /** Órdenes de la lista (`orden=` de `/admin/leads`); `alta` es el valor por defecto de la API. */
-export const ORDENES_CLIENTES = [
-  { value: "alta", label: "Más nuevos primero" },
-  { value: "actividad", label: "Última actividad" },
-  { value: "nombre", label: "Nombre (A–Z)" },
-  { value: "nombre_desc", label: "Nombre (Z–A)" },
-] as const;
+export const ORDENES_CLIENTES = localizedList(() => [
+  { value: "alta", label: i18nT("Newest first") },
+  { value: "actividad", label: i18nT("Last activity") },
+  { value: "nombre", label: i18nT("Name (A–Z)") },
+  { value: "nombre_desc", label: i18nT("Name (Z–A)") },
+] as const);
 
 /** Orden extra de Ventas (HU-CRM-21): solo existe si el negocio tiene un pack con seguimiento. */
-export const ORDEN_SEGUIMIENTO = { value: "seguimiento", label: "Seguimiento (más atrasado)" } as const;
+export const ORDEN_SEGUIMIENTO = localized(() => ({ value: "seguimiento", label: i18nT("Follow-up (most overdue)") } as const));
 
 /** Órdenes por valor estimado (HU-CRM-23): solo existen si el negocio tiene un pack con ese filtro. Sin valor va al final. */
-export const ORDENES_DE_VALOR = [
-  { value: "valor_desc", label: "Valor estimado (mayor primero)" },
-  { value: "valor", label: "Valor estimado (menor primero)" },
-] as const;
+export const ORDENES_DE_VALOR = localizedList(() => [
+  { value: "valor_desc", label: i18nT("Estimated value (highest first)") },
+  { value: "valor", label: i18nT("Estimated value (lowest first)") },
+] as const);
 
 export type OrdenClientes =
   | (typeof ORDENES_CLIENTES)[number]["value"]
@@ -322,7 +323,7 @@ export function textoDeValor(valor: unknown): string {
 }
 
 export const MENSAJE_VALOR_INVALIDO =
-  "Escribe el valor como número de cero en adelante, sin puntos de miles ni símbolos (por ejemplo 250000 o 250000.50).";
+  () => i18nT("Enter the value as a number from zero up, without thousands separators or symbols (for example 250000 or 250000.50).");
 
 /** Vacío (quita el valor) o un monto simple con hasta dos decimales; el servidor vuelve a validar. */
 export function valorEstimadoValido(texto: string): boolean {
@@ -365,16 +366,16 @@ export function puedeEnviarPlantilla(me: SesionConRol): boolean {
 
 /** «Hace 3 min», «Hace 2 h», «Hace 5 días» o la fecha si pasó más de un mes; «Sin mensajes» si nunca escribió. */
 export function textoDeActividad(iso: string | null | undefined, ahora: Date = new Date()): string {
-  if (!iso) return "Sin mensajes";
+  if (!iso) return i18nT("No messages");
   const minutos = Math.max(0, Math.floor((ahora.getTime() - new Date(iso).getTime()) / 60000));
-  if (minutos < 1) return "Ahora";
-  if (minutos < 60) return `Hace ${minutos} min`;
+  if (minutos < 1) return i18nT("Now");
+  if (minutos < 60) return i18nT("{minutos} min ago", { minutos });
   const horas = Math.floor(minutos / 60);
-  if (horas < 24) return `Hace ${horas} h`;
+  if (horas < 24) return i18nT("{horas} h ago||hace-h", { horas });
   const dias = Math.floor(horas / 24);
-  if (dias === 1) return "Ayer";
-  if (dias < 31) return `Hace ${dias} días`;
-  return new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: ZONA_POR_DEFECTO }).format(
+  if (dias === 1) return i18nT("Yesterday");
+  if (dias < 31) return i18nT("{dias} days ago", { dias });
+  return new Intl.DateTimeFormat(localeTag(), { dateStyle: "medium", timeZone: ZONA_POR_DEFECTO }).format(
     new Date(iso),
   );
 }
@@ -393,7 +394,7 @@ export function pestanasDeFaceta(
   const contar = (v: string) => faceta?.counts[v] ?? 0;
   return {
     pestanas: [
-      { value: "", label: "Todas", count: faceta?.total ?? 0 },
+      { value: "", label: i18nT("All||todas"), count: faceta?.total ?? 0 },
       ...filtro.options.map((o) => ({ value: o.value, label: o.label, count: contar(o.value) })),
     ],
     sinValor: faceta?.sin_valor ?? 0,
@@ -460,6 +461,6 @@ export function puedeEditarClientes(
  */
 export function enlaceDelLead(conVentas: boolean): { href: string; etiqueta: string } {
   return conVentas
-    ? { href: "/comercio/clientes", etiqueta: "Ver en Clientes de Ventas" }
-    : { href: "/leads/captados", etiqueta: "Ver en Leads" };
+    ? { href: "/commerce/customers", etiqueta: i18nT("View in Sales Customers") }
+    : { href: "/leads/captured", etiqueta: i18nT("View in Leads") };
 }

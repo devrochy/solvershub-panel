@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { ConocimientoDelAgente } from "@/app/(app)/agentes/_components/conocimiento";
+import { ConocimientoDelAgente } from "@/app/(app)/agents/_components/conocimiento";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { KnowledgeDocument } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -33,7 +33,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/agentes/x",
+  usePathname: () => "/agents/x",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(() => {
@@ -101,7 +101,7 @@ afterEach(() => {
 });
 
 async function abrir(id: string, sp: Record<string, string> = {}) {
-  const Pagina = (await import("@/app/(app)/agentes/[id]/page")).default as Pagina;
+  const Pagina = (await import("@/app/(app)/agents/[id]/page")).default as Pagina;
   const arbol = await resolverServidor(await Pagina({ params: Promise.resolve({ id }), searchParams: Promise.resolve(sp) }));
   return render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }

@@ -1,3 +1,5 @@
+import { localeTag, localized, localizedList, t } from "@/lib/i18n";
+
 /**
  * Seguimiento del lead (HU-CRM-21): la próxima acción de un lead y cuándo. El servidor guarda la fecha
  * en UTC, decide en qué opción cae (`seguimiento_estado`, con la zona del negocio) y devuelve la fecha
@@ -18,14 +20,14 @@ export type Seguimiento = {
 type TonoDeSeguimiento = "danger" | "accent" | "info" | "neutral";
 
 /** Texto y tono de cada opción. El texto siempre acompaña al color. */
-export const ESTADO_DE_SEGUIMIENTO: Record<EstadoDeSeguimiento, { texto: string; tono: TonoDeSeguimiento }> = {
-  vencidos: { texto: "Vencido", tono: "danger" },
-  hoy: { texto: "Hoy", tono: "accent" },
-  proximos_7_dias: { texto: "Próximo", tono: "info" },
-  mas_adelante: { texto: "Programado", tono: "neutral" },
-};
+export const ESTADO_DE_SEGUIMIENTO: Record<EstadoDeSeguimiento, { texto: string; tono: TonoDeSeguimiento }> = localized(() => ({
+  vencidos: { texto: t("Overdue"), tono: "danger" },
+  hoy: { texto: t("Today"), tono: "accent" },
+  proximos_7_dias: { texto: t("Upcoming"), tono: "info" },
+  mas_adelante: { texto: t("Scheduled||programado"), tono: "neutral" },
+}));
 
-const ESTADOS = Object.keys(ESTADO_DE_SEGUIMIENTO);
+const ESTADOS = localizedList(() => Object.keys(ESTADO_DE_SEGUIMIENTO));
 
 /** El seguimiento que trae una fila de la lista o la ficha (`extras`), o null si el lead no tiene. */
 export function seguimientoDeExtras(extras: Record<string, unknown> | null | undefined): Seguimiento | null {
@@ -45,7 +47,7 @@ export function textoDeSeguimiento(en: string, zona: string = ZONA_POR_DEFECTO):
   const fecha = new Date(en);
   if (Number.isNaN(fecha.getTime())) return "—";
   try {
-    return new Intl.DateTimeFormat("es-CO", {
+    return new Intl.DateTimeFormat(localeTag(), {
       weekday: "short",
       day: "numeric",
       month: "short",
@@ -77,7 +79,7 @@ export function textoDeHoraDelNegocio(local: string): string {
   if (!esHoraDelNegocio(local)) return "—";
   const pared = new Date(`${local}:00Z`);
   if (Number.isNaN(pared.getTime())) return "—";
-  return new Intl.DateTimeFormat("es-CO", {
+  return new Intl.DateTimeFormat(localeTag(), {
     weekday: "short",
     day: "numeric",
     month: "short",

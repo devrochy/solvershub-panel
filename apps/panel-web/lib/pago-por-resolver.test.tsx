@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { ResolverPago } from "@/app/(app)/comercio/pedidos/_components/resolver-pago";
+import { ResolverPago } from "@/app/(app)/commerce/orders/_components/resolver-pago";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { decisionesDePago, efectoDeLaDecision } from "@/lib/pago-por-resolver";
 import { ESTADOS_DE_PAGO } from "@/lib/pedidos";

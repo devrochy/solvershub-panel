@@ -28,6 +28,7 @@ import {
   rangoCompatible,
   superpoderesFueraDelEnfoque,
 } from "./agentes-editor";
+import { conTextos } from "@/lib/testing/textos";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -35,10 +36,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 /** Con formas de pago la ruta tiene las 5 estaciones; sin ellas, «Cobros» no sale. */
-const FORMAS = formasDesde(
+const FORMAS = conTextos(() => formasDesde(
   [{ id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false }],
   ["ce"],
-);
+));
 
 const PEDIDO: Superpower = {
   id: "pack_commerce.consultar_catalogo",
@@ -393,7 +394,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     expect(screen.getAllByText("Paso 2 de 5 · Cobros").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { level: 1, name: "¿Cómo cobra Ventas?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Atrás/ }).hasAttribute("disabled")).toBe(true);
-    expect(screen.getByRole("link", { name: "Terminar después" }).getAttribute("href")).toBe(`/agentes/${agente.id}`);
+    expect(screen.getByRole("link", { name: "Terminar después" }).getAttribute("href")).toBe(`/agents/${agente.id}`);
     // «Datos del cliente» ya no es sección de Habilidades: es la estación 3.
     expect(screen.queryByRole("heading", { level: 3, name: "Datos del cliente" })).toBeNull();
     expect(screen.getByRole("button", { name: /Guardar y seguir: Datos del cliente/ })).toBeTruthy();
@@ -427,7 +428,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     cleanup();
     abrir({ formasDePago: FORMAS, modo: "crear", pasoInicial: "probar", destinos: [conexionDeCrear] });
     fireEvent.click(screen.getByRole("button", { name: "Guardar como borrador" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith(`/agentes/${agente.id}`));
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/agents/${agente.id}`));
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/publish"))).toBe(false);
   });
 
@@ -462,7 +463,7 @@ describe("editar con el recorrido común (HU-AOS-78)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Publicar a Ventas" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Ventas ya está atendiendo" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Ir a la ficha de Ventas" }));
-    expect(push).toHaveBeenCalledWith(`/agentes/${agente.id}`);
+    expect(push).toHaveBeenCalledWith(`/agents/${agente.id}`);
     const publicar = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/publish"));
     expect(JSON.parse(publicar?.[1].body)).toMatchObject({ connection_ids: [conexionDeCrear.connection_id] });
     const activar = fetchMock.mock.calls.find(([u]) => u === "/api/agent-editor/activate");
@@ -738,7 +739,7 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe(`/api/agent-editor/${agente.id}/datos-cliente`);
+    expect(url).toBe(`/api/agent-editor/${agente.id}/customer-data`);
     expect(init.method).toBe("PUT");
     expect(JSON.parse(init.body)).toEqual({
       politica: { "ventas.crear_pedido": {} },
@@ -822,7 +823,7 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     // HU-UX-34: «Recuerda» (en Sí por defecto en agentes nuevos) va en «Opciones avanzadas».
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }));
     await waitFor(() => expect(screen.getAllByText("Paso 4 de 5 · Datos para probar").length).toBeGreaterThan(0));
-    const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/datos-cliente"));
+    const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/customer-data"));
     expect(put?.[1].method).toBe("PUT");
     const cuerpo = JSON.parse(put?.[1].body);
     expect(cuerpo).toHaveProperty("politica");
@@ -832,7 +833,7 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
 
   it("en la bienvenida (HU-UX-25) es la estación 3: guarda política, herramientas y métodos y deja el recorrido en el paso 4 de 5", async () => {
     fetchMock.mockImplementation(async (url: string) =>
-      new Response(JSON.stringify(String(url).endsWith("/importar-datos") ? { disponible: true, plantilla: { id: "productos", titulo: "Productos", ayuda: "", columna_clave: "sku", columnas: [], importa_fotos: false } } : {}), { status: 200 }),
+      new Response(JSON.stringify(String(url).endsWith("/import-data") ? { disponible: true, plantilla: { id: "productos", titulo: "Productos", ayuda: "", columna_clave: "sku", columnas: [], importa_fotos: false } } : {}), { status: 200 }),
     );
     const avanzar = vi.fn();
     const bienvenida = {
@@ -858,7 +859,7 @@ describe("«Datos del cliente» como paso propio en Personalizar (HU-AOS-85)", (
     fireEvent.click(within(screen.getByRole("group", { name: "Correo: cuándo lo pide" })).getByRole("button", { name: "Siempre" }));
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir: Datos para probar/ }));
     await waitFor(() => expect(avanzar).toHaveBeenCalledWith(4));
-    const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/datos-cliente"));
+    const put = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/customer-data"));
     expect(put?.[1].method).toBe("PUT");
     expect(JSON.parse(put?.[1].body)).toEqual({
       politica: { "ventas.crear_pedido": { correo: "requerido" } },
@@ -905,7 +906,7 @@ describe("salir del editor con cambios sin guardar (HU-AOS-78)", () => {
     return render(
       <FeedbackProviders>
         <AvisoAlSalir>
-          <a href={`/agentes/${agente.id}`}>Volver a Ventas</a>
+          <a href={`/agents/${agente.id}`}>Volver a Ventas</a>
           <EditorDeAgente
             agente={agente}
             superpoderes={[PEDIDO]}
@@ -950,7 +951,7 @@ describe("salir del editor con cambios sin guardar (HU-AOS-78)", () => {
     cambiarNombre();
     fireEvent.click(volver());
     fireEvent.click(await screen.findByRole("button", { name: "Descartar cambios" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith(`/agentes/${agente.id}`));
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/agents/${agente.id}`));
   });
 
   it("con cambios avisa al cerrar la pestaña; tras guardar ya no", async () => {

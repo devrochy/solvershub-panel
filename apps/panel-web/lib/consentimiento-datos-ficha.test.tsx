@@ -64,7 +64,7 @@ describe("ConsentimientoDatosDelCliente", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Retirar datos" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    expect(fetchMock.mock.calls[1][0]).toBe("/api/leads/lead-1/consentimiento-datos/revocar");
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/leads/lead-1/data-consent/revoke");
     expect(fetchMock.mock.calls[1][1].method).toBe("POST");
     expect(await screen.findByText(/Se retiraron 2 dato\(s\) del perfil/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Retirar sus datos" })).toBeNull();

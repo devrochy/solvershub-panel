@@ -55,5 +55,5 @@ export function urlAvatarPropio(
   { version, preview }: EstadoAvatar,
 ): string | null {
   if (preview) return preview;
-  return avatarUrl ? `/api/perfil/avatar?v=${version}` : null;
+  return avatarUrl ? `/api/profile/avatar?v=${version}` : null;
 }

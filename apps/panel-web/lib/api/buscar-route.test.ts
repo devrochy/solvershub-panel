@@ -10,7 +10,7 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-import { GET } from "@/app/api/buscar/route";
+import { GET } from "@/app/api/search/route";
 
 describe("BFF de la búsqueda de la paleta (HU-DS-05)", () => {
   const fetchMock = vi.fn();

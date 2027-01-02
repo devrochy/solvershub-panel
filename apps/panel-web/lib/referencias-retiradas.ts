@@ -13,6 +13,7 @@ import type {
   RetiredReferenceRow,
   RetiredReferencesReport,
 } from "@/lib/api/types";
+import { joinList, localized, t } from "@/lib/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -26,28 +27,28 @@ function plural(n: number, uno: string, varios: string): string {
 
 // ------------------------------------------------------------------ master
 
-export const ETIQUETA_APARTE: Record<RetiredAsideConnection["reason"], string> = {
-  borrada: "Conexión borrada",
+export const ETIQUETA_APARTE: Record<RetiredAsideConnection["reason"], string> = localized(() => ({
+  borrada: t("Deleted connection"),
   playground: "Playground",
-  integracion: "Integración",
-};
+  integracion: t("Integration"),
+}));
 
-export const AYUDA_APARTE: Record<RetiredAsideConnection["reason"], string> = {
-  borrada: "La conexión ya no existe: conserva una release vieja que no importa.",
-  playground: "Es de pruebas: no atiende clientes.",
-  integracion: "Es una integración: no produce conversaciones de clientes.",
-};
+export const AYUDA_APARTE: Record<RetiredAsideConnection["reason"], string> = localized(() => ({
+  borrada: t("The connection no longer exists: it keeps an old release that doesn't matter."),
+  playground: t("It's for testing: it doesn't serve customers."),
+  integracion: t("It's an integration: it doesn't produce customer conversations."),
+}));
 
 /** Titular del aviso del negocio: cuántos agentes y releases siguen nombrando algo retirado. */
 export function resumenDelReporte(r: Pick<RetiredReferencesReport, "affected" | "agents_affected" | "releases_affected">): string {
-  if (!r.affected) return "Ningún agente ni release nombra algo retirado.";
-  return `${plural(r.agents_affected, "agente afectado", "agentes afectados")} y ${plural(r.releases_affected, "release afectada", "releases afectadas")}.`;
+  if (!r.affected) return t("No agent or release names anything retired.");
+  return `${joinList([plural(r.agents_affected, t("affected agent"), t("affected agents")), plural(r.releases_affected, t("affected release"), t("affected releases"))])}.`;
 }
 
 export function etiquetaDeAlcance(row: Pick<RetiredReferenceRow, "scope" | "version">): string {
-  if (row.scope === "draft") return "Borrador";
-  if (row.scope === "release") return "Release activa";
-  return row.version === null ? "Versión publicada" : `Versión ${row.version}`;
+  if (row.scope === "draft") return t("Draft");
+  if (row.scope === "release") return t("Active release");
+  return row.version === null ? t("Published version") : t("Version {version}", { version: row.version });
 }
 
 export type GrupoDeAgente = { agente: string; filas: RetiredReferenceRow[] };
@@ -65,17 +66,17 @@ export type RetiredNoticeEnCampo = Pick<RetiredNotice, "field" | "message">;
 
 /** Dónde está la referencia, en palabras: el borrador bloquea publicar; lo demás ya está en uso. */
 export function etiquetaDeAviso(scope: RetiredNotice["scope"]): string {
-  if (scope === "draft") return "En tu borrador";
-  if (scope === "published") return "En la última versión publicada";
-  return "En lo que atiende hoy";
+  if (scope === "draft") return t("In your draft");
+  if (scope === "published") return t("In the last published version");
+  return t("In what serves customers today");
 }
 
 /** Titular del aviso de un agente. */
 export function titularDelAgente(a: Pick<AgentRetiredNotices, "blocks_publish" | "in_use" | "notices">): string | null {
   if (a.notices.length === 0) return null;
-  if (a.blocks_publish) return "Este agente nombra algo que ya no existe y no se puede publicar hasta quitarlo.";
-  if (a.in_use) return "Este agente, tal como atiende hoy, nombra algo que ya no existe.";
-  return "La última versión publicada de este agente nombra algo que ya no existe.";
+  if (a.blocks_publish) return t("This agent names something that no longer exists and can't be published until you remove it.");
+  if (a.in_use) return t("This agent, as it serves customers today, names something that no longer exists.");
+  return t("This agent's last published version names something that no longer exists.");
 }
 
 /**
@@ -117,6 +118,6 @@ export function erroresDeAcciones(errores: Record<string, string>): string[] {
 /** Texto único de un resumen de avisos para la lista de agentes. */
 export function resumenDeLaLista(afectados: number): string {
   return afectados === 1
-    ? "1 agente nombra algo que ya no existe."
-    : `${afectados} agentes nombran algo que ya no existe.`;
+    ? t("1 agent names something that no longer exists.")
+    : t("{afectados} agents name something that no longer exists.", { afectados });
 }

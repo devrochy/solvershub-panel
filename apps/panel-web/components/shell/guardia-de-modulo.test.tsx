@@ -6,7 +6,7 @@ import { ShellProvider } from "@/components/shell/shell-context";
 
 import { GuardiaDeModulo } from "./guardia-de-modulo";
 
-let ruta = "/comercio/pedidos";
+let ruta = "/commerce/orders";
 vi.mock("next/navigation", () => ({
   usePathname: () => ruta,
   useRouter: () => ({ refresh: vi.fn() }),
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 
 afterEach(() => {
   cleanup();
-  ruta = "/comercio/pedidos";
+  ruta = "/commerce/orders";
 });
 
 const PACKS = { pack_commerce: { enabled: true } };
@@ -48,7 +48,7 @@ describe("GuardiaDeModulo", () => {
     montar({ pack_commerce: "pack" });
     expect(screen.queryByText("Contenido del módulo")).toBeNull();
     expect(screen.getByRole("heading", { name: "Ventas está apagado" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Ir a Agentes" }).getAttribute("href")).toBe("/agentes");
+    expect(screen.getByRole("link", { name: "Ir a Agentes" }).getAttribute("href")).toBe("/agents");
     expect(screen.queryByRole("button", { name: /Habilitar/ })).toBeNull();
   });
 

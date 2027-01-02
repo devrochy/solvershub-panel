@@ -8,6 +8,7 @@
  * aquí: lo enciende el paso «Memoria y conocimiento» (`lib/conocimiento.ts`).
  */
 import { TOOL as TOOL_CONOCIMIENTO } from "@/lib/conocimiento";
+import { t } from "@/lib/i18n";
 
 export const MAX_TOPE = 10_000;
 export const TOPE_SUGERIDO = 5;
@@ -110,8 +111,8 @@ export function erroresSueltosDeAcciones(errores: Record<string, string>, conten
 
 /** Resumen corto de una acción para su fila: «Apagada», «Hasta 3 veces por conversación · Pide confirmación». */
 export function resumenDeAccion(a: AccionEnEditor): string {
-  if (!a.activo) return "Apagada";
-  const partes = [a.tope === null ? "Sin tope" : `Hasta ${a.tope} ${a.tope === 1 ? "vez" : "veces"} por conversación`];
-  if (a.confirmar) partes.push("Pide confirmación");
+  if (!a.activo) return t("Off");
+  const partes = [a.tope === null ? t("No limit") : (a.tope === 1 ? t("Up to {tope} time per conversation", { tope: a.tope }) : t("Up to {tope} times per conversation", { tope: a.tope }))];
+  if (a.confirmar) partes.push(t("Asks for confirmation"));
   return partes.join(" · ");
 }

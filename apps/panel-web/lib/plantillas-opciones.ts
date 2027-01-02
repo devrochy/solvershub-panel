@@ -12,6 +12,7 @@ import type {
   OpcionesOpcion,
   OpcionesPlantilla,
 } from "@/lib/api/types";
+import { localized, t } from "@/lib/i18n";
 
 export const MAX_OPCIONES = 10;
 /** Hasta 3 opciones salen como botones; de 4 a 10, como lista (ADR-0172 §2). */
@@ -245,7 +246,7 @@ export function leerError(status: number, cuerpo: unknown): ErrorDeApi {
   const deValidacion = Array.isArray(c.detail) ? mensajeDeValidacion(c.detail) : "";
   return {
     status,
-    mensaje: mensaje || deValidacion || "No se pudo completar la acción.",
+    mensaje: mensaje || deValidacion || t("Couldn't complete the action."),
     ...(campos.length > 0 ? { campos } : {}),
     ...(code ? { code } : {}),
     hallazgos,
@@ -262,49 +263,49 @@ export const esSinCambios = (e: Pick<ErrorDeApi, "status" | "code">): boolean =>
 export const esLimiteDePlantillas = (e: Pick<ErrorDeApi, "status" | "code">): boolean =>
   e.status === 409 && e.code === "limite_de_plantillas";
 
-const MOTIVO_SIN_PLANTILLA: Record<string, string> = {
-  canal_sin_botones: "Ese canal no admite botones.",
-  interactivo_fuera_de_topes: "El mensaje no cabe en un interactivo de WhatsApp.",
-  version_sin_plantilla_de_meta: "Esta versión no está publicada como plantilla de Meta.",
-  plantilla_no_aprobada: "La plantilla de Meta de esta versión todavía no está aprobada.",
-  plantilla_de_otra_cuenta: "La plantilla de Meta es de otra cuenta de WhatsApp.",
-  plantilla_distinta_de_la_version: "La plantilla de Meta no coincide con esta versión.",
-};
+const MOTIVO_SIN_PLANTILLA: Record<string, string> = localized(() => ({
+  canal_sin_botones: t("That channel doesn't support buttons."),
+  interactivo_fuera_de_topes: t("The message doesn't fit in a WhatsApp interactive message."),
+  version_sin_plantilla_de_meta: t("This version isn't published as a Meta template."),
+  plantilla_no_aprobada: t("This version's Meta template isn't approved yet."),
+  plantilla_de_otra_cuenta: t("The Meta template belongs to another WhatsApp account."),
+  plantilla_distinta_de_la_version: t("The Meta template doesn't match this version."),
+}));
 
 /** Texto claro de un fallo al enviar la prueba (404, 409, 422 y 502 de la API), con qué hacer después. */
 export function mensajeDeEnvio(e: ErrorDeApi): string {
   switch (e.code) {
     case "conversacion_no_encontrada":
-      return "Esa conversación no existe en tu negocio. Elige otra de la lista.";
+      return t("That conversation doesn't exist in your business. Choose another from the list.");
     case "not_found":
-      return "La plantilla ya no existe. Vuelve a la lista y revisa que siga ahí.";
+      return t("The template no longer exists. Go back to the list and check that it's still there.");
     case "no_publicada":
-      return "Publica la plantilla antes de enviar una prueba: solo se envía la versión publicada.";
+      return t("Publish the template before sending a test: only the published version is sent.");
     case "pausada":
-      return "El asistente de esa conversación está en pausa y no envía mensajes. Reactívalo y vuelve a intentar.";
+      return t("The assistant in that conversation is paused and doesn't send messages. Resume it and try again.");
     case "contexto_incompleto":
-      return "Faltan datos del cliente para armar el mensaje (por ejemplo su nombre). Prueba con otra conversación.";
+      return t("Customer details are missing to build the message (for example their name). Try another conversation.");
     case "sin_plantilla": {
       const detalle = e.motivo ? (MOTIVO_SIN_PLANTILLA[e.motivo] ?? "") : "";
-      return `Pasaron más de 24 horas desde el último mensaje del cliente y no hay una plantilla de Meta aprobada para esta versión. ${detalle}`.trim();
+      return t("More than 24 hours have passed since the customer's last message and there's no approved Meta template for this version. {detalle}", { detalle }).trim();
     }
     case "no_se_pudo_enviar":
-      return "No se pudo enviar el mensaje por un problema del canal. Inténtalo de nuevo en unos minutos.";
+      return t("Couldn't send the message because of a channel problem. Try again in a few minutes.");
     default:
-      return e.status >= 500 ? "No se pudo enviar el mensaje. Inténtalo de nuevo en unos minutos." : e.mensaje;
+      return e.status >= 500 ? t("Couldn't send the message. Try again in a few minutes.") : e.mensaje;
   }
 }
 
 /** Dónde salió la prueba, en una frase para el dueño. */
 export function resumenDePrueba(r: { via: "interactivo" | "plantilla" | "texto" | null; ya_enviado: boolean; ejecucion_directa: boolean; degradado: boolean }): string {
-  if (r.ya_enviado) return "Este intento ya se había enviado: no se mandó otra vez.";
+  if (r.ya_enviado) return t("This attempt had already been sent: it wasn't sent again.");
   const via =
     r.via === "interactivo"
-      ? "Salió como mensaje interactivo (la ventana de 24 horas del cliente está abierta). Puede tocar las opciones."
+      ? t("Sent as an interactive message (the customer's 24-hour window is open). They can tap the options.")
       : r.via === "plantilla"
-        ? "Salió como plantilla de Meta (el cliente llevaba más de 24 horas sin escribir). Puede tocar las opciones."
-        : "Salió como texto con las opciones numeradas: este canal no tiene botones y tocar una opción no ejecuta nada.";
-  return r.degradado && r.via === "texto" ? `${via} Se degradó a texto.` : via;
+        ? t("Sent as a Meta template (the customer hadn't written in over 24 hours). They can tap the options.")
+        : t("Sent as text with numbered options: this channel has no buttons and tapping an option does nothing.");
+  return r.degradado && r.via === "texto" ? t("{via} It was downgraded to text.", { via }) : via;
 }
 
 // ------------------------------------------------------------------ estado de la plantilla

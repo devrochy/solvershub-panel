@@ -1,5 +1,6 @@
 import type { components } from "@/lib/api/schema";
 import type { Me } from "@/lib/api/types";
+import { localeTag, localized, t } from "@/lib/i18n";
 
 /**
  * WhatsApp vía Twilio en el panel (ADR-0186, HU-CONN-11 y HU-CONN-13): reglas puras del alta guiada y de la
@@ -35,74 +36,74 @@ const SID_DE_MENSAJE = /^(SM|MM)[0-9a-f]{32}$/;
 export function erroresDeCredenciales(accountSid: string, authToken: string): { account_sid?: string; auth_token?: string } {
   const errores: { account_sid?: string; auth_token?: string } = {};
   const sid = accountSid.trim();
-  if (!sid) errores.account_sid = "Pega el Account SID de tu cuenta de Twilio.";
-  else if (!SID_DE_CUENTA.test(sid)) errores.account_sid = "El Account SID empieza por «AC» y tiene 34 caracteres.";
-  if (!authToken.trim()) errores.auth_token = "Pega el Auth Token de la misma cuenta.";
+  if (!sid) errores.account_sid = t("Paste the Account SID of your Twilio account.");
+  else if (!SID_DE_CUENTA.test(sid)) errores.account_sid = t("The Account SID starts with “AC” and has 34 characters.");
+  if (!authToken.trim()) errores.auth_token = t("Paste the Auth Token from the same account.");
   return errores;
 }
 
 /** Mensajes de los `code` estables de `twilio_connections.py`. Si no hay, se usa el texto de la API. */
-const ERRORES: Record<string, string> = {
-  twilio_credentials_invalid: "Twilio no aceptó el Account SID o el Auth Token. Cópialos otra vez desde la consola de Twilio.",
-  twilio_account_suspended: "La cuenta de Twilio está suspendida o cerrada: actívala en Twilio y vuelve a intentar.",
-  cuenta_en_otro_negocio: "Esa cuenta de Twilio ya está conectada en otro negocio de solvershub.",
-  sender_ya_conectado: "Ese número ya está conectado en otro negocio de solvershub.",
-  sender_not_found: "Twilio ya no tiene ese número en la cuenta. Vuelve al paso anterior y elige otro.",
-  sender_not_online: "Ese número todavía no está en línea en Twilio: termina su registro en la consola de Twilio.",
-  webhook_overwrite_not_confirmed: "El número ya manda sus mensajes a otra dirección. Confirma que quieres reemplazarla.",
-  conexion_pausada: "La conexión está pausada: reanúdala para hacer esto.",
+const ERRORES: Record<string, string> = localized(() => ({
+  twilio_credentials_invalid: t("Twilio didn't accept the Account SID or Auth Token. Copy them again from the Twilio console."),
+  twilio_account_suspended: t("The Twilio account is suspended or closed: activate it in Twilio and try again."),
+  cuenta_en_otro_negocio: t("That Twilio account is already connected to another solvershub business."),
+  sender_ya_conectado: t("That number is already connected to another solvershub business."),
+  sender_not_found: t("Twilio no longer has that number in the account. Go back to the previous step and choose another."),
+  sender_not_online: t("That number isn't online in Twilio yet: finish registering it in the Twilio console."),
+  webhook_overwrite_not_confirmed: t("The number already sends its messages to another address. Confirm that you want to replace it."),
+  conexion_pausada: t("The connection is paused: resume it to do this."),
   fuera_de_ventana:
-    "WhatsApp solo deja mandar texto si ese número le escribió al negocio en las últimas 24 h. Escribe primero desde ese teléfono y vuelve a probar.",
-  numero_invalido: "Ese número no es válido. Escríbelo con el indicativo del país, por ejemplo +57 300 123 4567.",
-  too_many_tests: "Espera unos segundos antes de mandar otra prueba.",
-  daily_limit: "Ya mandaste las 10 pruebas de hoy. Vuelve a intentar mañana.",
-  twilio_unavailable: "Twilio no respondió. Vuelve a intentar en unos minutos.",
+    t("WhatsApp only allows sending text if that number messaged the business in the last 24 h. Message from that phone first and test again."),
+  numero_invalido: t("That number isn't valid. Enter it with the country code, for example +57 300 123 4567."),
+  too_many_tests: t("Wait a few seconds before sending another test."),
+  daily_limit: t("You've already sent today's 10 tests. Try again tomorrow."),
+  twilio_unavailable: t("Twilio didn't respond. Try again in a few minutes."),
   webhooks_no_restaurados:
-    "No se pudieron devolver los webhooks anteriores al número, así que no se desconectó nada. Vuelve a intentar, o desconecta sin devolverlos.",
-  join_code_invalido: "El código de unión son las palabras que siguen a «join», por ejemplo cloud-forgotten.",
+    t("Couldn't restore the number's previous webhooks, so nothing was disconnected. Try again, or disconnect without restoring them."),
+  join_code_invalido: t("The join code is the words that follow “join”, for example cloud-forgotten."),
   sandbox_webhook_manual:
-    "En el Sandbox las direcciones se pegan a mano en la consola de Twilio (Sandbox settings): cópialas de Recepción de mensajes.",
-  sandbox_otra_cuenta: "Este sandbox es de otra cuenta de Twilio. Para usar otra cuenta, conecta su sandbox aparte.",
-  no_aplica_sandbox: "En el Sandbox solo sirven las plantillas preaprobadas de Twilio: usa Sincronizar para traerlas.",
-  no_es_sandbox: "Esta conexión no es del Sandbox de Twilio.",
-  nombre_en_uso: "Ya hay una plantilla con ese nombre en esta conexión. Usa otro nombre.",
-  plantilla_sin_crear: "La plantilla todavía no existe en Twilio: créala de nuevo con el mismo nombre.",
-  sync_rate_limited: "Ya sincronizaste hace un momento. Espera un minuto y vuelve a intentar.",
-  password_required: "Escribe tu contraseña para continuar.",
-  password_incorrect: "La contraseña no es correcta.",
-};
+    t("In the Sandbox the addresses are pasted by hand into the Twilio console (Sandbox settings): copy them from Receiving messages."),
+  sandbox_otra_cuenta: t("This sandbox belongs to another Twilio account. To use another account, connect its sandbox separately."),
+  no_aplica_sandbox: t("In the Sandbox only Twilio's preapproved templates work: use Sync to bring them in."),
+  no_es_sandbox: t("This connection isn't from the Twilio Sandbox."),
+  nombre_en_uso: t("There's already a template with that name on this connection. Use another name."),
+  plantilla_sin_crear: t("The template doesn't exist in Twilio yet: create it again with the same name."),
+  sync_rate_limited: t("You synced a moment ago. Wait a minute and try again."),
+  password_required: t("Enter your password to continue."),
+  password_incorrect: t("The password is incorrect."),
+}));
 
 export function mensajeErrorTwilio(code: string | undefined, fallback: string): string {
   return (code && ERRORES[code]) || fallback;
 }
 
-const ESTADOS: Record<string, { label: string; tono: Tono; detalle: string }> = {
-  connected: { label: "Funciona", tono: "success", detalle: "El número recibe y manda mensajes por solvershub." },
-  pending: { label: "Sin terminar", tono: "info", detalle: "El alta no terminó: vuelve a revisar o a registrar los webhooks." },
+const ESTADOS: Record<string, { label: string; tono: Tono; detalle: string }> = localized(() => ({
+  connected: { label: t("Working"), tono: "success", detalle: t("The number receives and sends messages through solvershub.") },
+  pending: { label: t("Unfinished"), tono: "info", detalle: t("Setup didn't finish: check again or register the webhooks again.") },
   degraded: {
-    label: "Con avisos",
+    label: t("With warnings"),
     tono: "warning",
-    detalle: "El número no está en línea en Twilio o sus webhooks ya no apuntan a solvershub.",
+    detalle: t("The number isn't online in Twilio or its webhooks no longer point to solvershub."),
   },
   revoked: {
-    label: "No funciona",
+    label: t("Not working"),
     tono: "danger",
-    detalle: "Twilio rechaza las credenciales o la cuenta no está activa: cámbialas en Credenciales.",
+    detalle: t("Twilio rejects the credentials or the account isn't active: change them in Credentials."),
   },
-  error: { label: "No funciona", tono: "danger", detalle: "Twilio respondió con un error en la última revisión." },
-};
+  error: { label: t("Not working"), tono: "danger", detalle: t("Twilio returned an error on the last check.") },
+}));
 
 /** Estado de la conexión de Twilio en palabras, con su tono y qué hacer. */
 export function estadoTwilio(status: string, modo?: string): { label: string; tono: Tono; detalle: string } {
   if (modo === MODO_SANDBOX && status === "pending") {
     return {
-      label: "Falta un paso",
+      label: t("One step left"),
       tono: "info",
       detalle:
-        "Pega las dos direcciones de Recepción de mensajes en la consola de Twilio y escríbele al sandbox: con el primer mensaje queda funcionando.",
+        t("Paste the two addresses from Receiving messages into the Twilio console and message the sandbox: it starts working with the first message."),
     };
   }
-  return ESTADOS[status] ?? { label: status || "Sin revisar", tono: "neutral", detalle: "" };
+  return ESTADOS[status] ?? { label: status || t("Not checked"), tono: "neutral", detalle: "" };
 }
 
 /** Modo Sandbox de WhatsApp de Twilio (HU-CONN-20): número compartido, solo en el entorno de pruebas. */
@@ -119,7 +120,7 @@ export function errorDeJoinCode(codigo: string): string | undefined {
   const limpio = codigo.trim().toLowerCase();
   if (!limpio) return undefined;
   if (limpio.length > 64 || !JOIN_CODE.test(limpio)) {
-    return "Escribe solo las palabras que siguen a «join», por ejemplo cloud-forgotten.";
+    return t("Enter only the words that follow “join”, for example cloud-forgotten.");
   }
   return undefined;
 }
@@ -127,7 +128,7 @@ export function errorDeJoinCode(codigo: string): string | undefined {
 /** Lo que cada teléfono de prueba le manda al sandbox para unirse: «join cloud-forgotten». */
 export function mensajeDeUnion(joinCode: string | null | undefined): string {
   const codigo = (joinCode ?? "").trim();
-  return codigo ? `join ${codigo}` : "join <tu código>";
+  return codigo ? `join ${codigo}` : t("join <your code>");
 }
 
 /** «+14155238886» → «+1 415 523 8886» (el número del sandbox, que es de EE. UU.). */
@@ -138,8 +139,8 @@ export function numeroLegible(e164: string): string {
 
 /** Por qué un número de la cuenta no se puede elegir en el paso 2 (`motivo` del discover). */
 export function motivoDeSender(s: Pick<SenderTwilio, "motivo" | "status">): string {
-  if (s.motivo === "no_online") return `No está en línea en Twilio (${s.status || "sin estado"}).`;
-  if (s.motivo === "ya_conectado_aqui") return "Ya está conectado en este negocio.";
+  if (s.motivo === "no_online") return t("Not online in Twilio ({status}).", { status: s.status || t("no status") });
+  if (s.motivo === "ya_conectado_aqui") return t("Already connected to this business.");
   return "";
 }
 
@@ -165,7 +166,7 @@ export function totalDeMoneda(m: Pick<CostosTwilio["por_moneda"][number], "moned
   const valor = Math.abs(Number(m.total));
   if (!Number.isFinite(valor)) return `${m.total} ${m.moneda}`.trim();
   try {
-    return new Intl.NumberFormat("es-CO", {
+    return new Intl.NumberFormat(localeTag(), {
       style: "currency",
       currency: m.moneda || "USD",
       maximumFractionDigits: 4,
@@ -186,11 +187,11 @@ export function avisoDesconectado(
   requiereLimpiarConsola = false,
 ): string {
   if (requiereLimpiarConsola) {
-    return "Sandbox desconectado. Borra las dos direcciones de Sandbox settings en la consola de Twilio: mientras sigan ahí, Twilio recibe un error sin efecto.";
+    return t("Sandbox disconnected. Delete the two addresses from Sandbox settings in the Twilio console: while they're there, Twilio gets an error with no effect.");
   }
-  if (webhooksRestaurados) return "Número desconectado. Sus webhooks volvieron a la dirección que tenían antes.";
-  if (seRestauraba) return "Número desconectado. Sus webhooks ya apuntaban a otra dirección y no se tocaron.";
-  return "Número desconectado. Sus webhooks quedaron como estaban en Twilio.";
+  if (webhooksRestaurados) return t("Number disconnected. Its webhooks went back to their previous address.");
+  if (seRestauraba) return t("Number disconnected. Its webhooks already pointed to another address and weren't touched.");
+  return t("Number disconnected. Its webhooks stayed as they were in Twilio.");
 }
 
 const BASE_BACKEND = "/admin/connections/twilio";
@@ -246,24 +247,24 @@ export function resultadoDePrueba(
 ): { label: string; tono: Tono; detalle: string; final: boolean } {
   switch (r?.estado) {
     case "read":
-      return { label: "Leído", tono: "success", detalle: "El mensaje llegó y lo abrieron en ese WhatsApp.", final: true };
+      return { label: t("Read"), tono: "success", detalle: t("The message arrived and was opened on that WhatsApp."), final: true };
     case "failed":
-      return { label: "No llegó", tono: "danger", detalle: r.motivo || "WhatsApp no entregó el mensaje.", final: true };
+      return { label: t("Didn't arrive"), tono: "danger", detalle: r.motivo || t("WhatsApp didn't deliver the message."), final: true };
     case "delivered":
-      return { label: "Entregado", tono: "success", detalle: "El mensaje llegó al WhatsApp de ese número.", final: vencido };
+      return { label: t("Delivered"), tono: "success", detalle: t("The message arrived on that number's WhatsApp."), final: vencido };
   }
   if (vencido) {
     return {
-      label: "Sin confirmar",
+      label: t("Unconfirmed"),
       tono: "warning",
-      detalle: "Twilio aún no confirma la entrega. Si no llega en un minuto, revisa el número y vuelve a probar.",
+      detalle: t("Twilio hasn't confirmed delivery yet. If it doesn't arrive within a minute, check the number and test again."),
       final: true,
     };
   }
   if (r?.estado === "sent") {
-    return { label: "Enviado", tono: "info", detalle: "WhatsApp lo recibió; esperando que llegue al teléfono…", final: false };
+    return { label: t("Sent"), tono: "info", detalle: t("WhatsApp received it; waiting for it to reach the phone…"), final: false };
   }
-  return { label: "Enviando", tono: "info", detalle: "Twilio aceptó la prueba; esperando a WhatsApp…", final: false };
+  return { label: t("Sending"), tono: "info", detalle: t("Twilio accepted the test; waiting for WhatsApp…"), final: false };
 }
 
 /** Plantillas de una conexión: listar y crear, sincronizar, y enviar, refrescar o borrar una (con id UUID). */
@@ -309,25 +310,25 @@ export type ErroresDePlantilla = Partial<Record<"nombre" | "idioma" | "categoria
 export function erroresDePlantilla(p: PlantillaTwilioIn): ErroresDePlantilla {
   const errores: ErroresDePlantilla = {};
   if (!NOMBRE_PLANTILLA.test(p.nombre.trim())) {
-    errores.nombre = "Usa minúsculas, números y guion bajo (hasta 64), por ejemplo recordatorio_cita.";
+    errores.nombre = t("Use lowercase letters, numbers and underscores (up to 64), for example appointment_reminder.");
   }
-  if (!IDIOMA_PLANTILLA.test(p.idioma.trim())) errores.idioma = "Elige un idioma.";
-  if (!(CATEGORIAS_PLANTILLA_TWILIO as readonly string[]).includes(p.categoria)) errores.categoria = "Elige una categoría.";
-  if (!p.cuerpo.trim()) errores.cuerpo = "Escribe el mensaje.";
-  else if (p.cuerpo.length > MAX_CUERPO_PLANTILLA) errores.cuerpo = `El mensaje no puede pasar de ${MAX_CUERPO_PLANTILLA} caracteres.`;
+  if (!IDIOMA_PLANTILLA.test(p.idioma.trim())) errores.idioma = t("Choose a language.");
+  if (!(CATEGORIAS_PLANTILLA_TWILIO as readonly string[]).includes(p.categoria)) errores.categoria = t("Choose a category.");
+  if (!p.cuerpo.trim()) errores.cuerpo = t("Write the message.");
+  else if (p.cuerpo.length > MAX_CUERPO_PLANTILLA) errores.cuerpo = t("The message can't be longer than {MAX_CUERPO_PLANTILLA} characters.", { MAX_CUERPO_PLANTILLA });
   const usadas = variablesDeCuerpo(p.cuerpo);
   const consecutivas = usadas.every((n, i) => n === i + 1);
   if (!consecutivas) {
-    errores.cuerpo ??= `Las variables van de {{1}} a {{${usadas.length}}} sin saltos (hay ${usadas.map((n) => `{{${n}}}`).join(", ")}).`;
+    errores.cuerpo ??= t("Variables go from {primera} to {ultima} with no gaps (found {usadas}).", { primera: "{{1}}", ultima: `{{${usadas.length}}}`, usadas: usadas.map((n) => `{{${n}}}`).join(", ") });
     return errores;
   }
   const ejemplos = p.ejemplos ?? {};
   const faltan = usadas.filter((n) => !(ejemplos[String(n)] ?? "").trim());
   const largos = usadas.filter((n) => (ejemplos[String(n)] ?? "").length > MAX_EJEMPLO_PLANTILLA);
   const sobran = Object.keys(ejemplos).filter((k) => !usadas.includes(Number(k)) || !/^\d+$/.test(k));
-  if (faltan.length > 0) errores.ejemplos = `Escribe un ejemplo para ${faltan.map((n) => `{{${n}}}`).join(", ")}: WhatsApp lo pide para aprobarla.`;
-  else if (largos.length > 0) errores.ejemplos = `Cada ejemplo tiene hasta ${MAX_EJEMPLO_PLANTILLA} caracteres.`;
-  else if (sobran.length > 0) errores.ejemplos = "Hay ejemplos de variables que el mensaje ya no usa.";
+  if (faltan.length > 0) errores.ejemplos = t("Write an example for {faltan}: WhatsApp requires it to approve the template.", { faltan: faltan.map((n) => `{{${n}}}`).join(", ") });
+  else if (largos.length > 0) errores.ejemplos = t("Each example can have up to {MAX_EJEMPLO_PLANTILLA} characters.", { MAX_EJEMPLO_PLANTILLA });
+  else if (sobran.length > 0) errores.ejemplos = t("There are examples for variables the message no longer uses.");
   return errores;
 }
 
@@ -338,20 +339,20 @@ export function cuerpoDePlantilla(p: PlantillaTwilioIn): PlantillaTwilioIn {
   return { nombre: p.nombre.trim(), idioma: p.idioma.trim(), categoria: p.categoria, cuerpo: p.cuerpo, ejemplos };
 }
 
-const ESTADOS_PLANTILLA: Record<string, { label: string; tono: Tono }> = {
-  creating: { label: "Creándose", tono: "info" },
-  unsubmitted: { label: "Sin enviar", tono: "neutral" },
-  received: { label: "En revisión", tono: "warning" },
-  pending: { label: "En revisión", tono: "warning" },
-  approved: { label: "Aprobada", tono: "success" },
-  rejected: { label: "Rechazada", tono: "danger" },
-  paused: { label: "Pausada", tono: "warning" },
-  disabled: { label: "Desactivada", tono: "danger" },
-};
+const ESTADOS_PLANTILLA: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  creating: { label: t("Being created"), tono: "info" },
+  unsubmitted: { label: t("Not sent"), tono: "neutral" },
+  received: { label: t("In review"), tono: "warning" },
+  pending: { label: t("In review"), tono: "warning" },
+  approved: { label: t("Approved||aprobada"), tono: "success" },
+  rejected: { label: t("Rejected"), tono: "danger" },
+  paused: { label: t("Paused"), tono: "warning" },
+  disabled: { label: t("Disabled"), tono: "danger" },
+}));
 
 /** Estado de la aprobación de WhatsApp en palabras (Twilio lo da en minúsculas). */
 export function estadoPlantillaTwilio(estado: string): { label: string; tono: Tono } {
-  return ESTADOS_PLANTILLA[estado] ?? { label: estado || "Sin estado", tono: "neutral" };
+  return ESTADOS_PLANTILLA[estado] ?? { label: estado || t("No status"), tono: "neutral" };
 }
 
 /**

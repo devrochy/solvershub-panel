@@ -12,13 +12,14 @@ import { sePuedeEncender, type FormasDePago, type Metodo } from "@/lib/formas-de
 import { lineaDelHorario, type FormasElegidas } from "@/lib/habilidades-de-la-ruta";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import { esOpcional } from "@/lib/superpoderes-automaticos";
+import { localized, t } from "@/lib/i18n";
 
 /** Los títulos cortos de las formas de pago en la pregunta (tablero `E2-H`). */
-const TITULO_DE_FORMA: Record<Metodo, string> = {
-  efectivo_contraentrega: "Contra entrega",
-  transferencia: "Transferencia",
-  pago_en_linea: "Pago en línea",
-};
+const TITULO_DE_FORMA: Record<Metodo, string> = localized(() => ({
+  efectivo_contraentrega: t("Cash on delivery"),
+  transferencia: t("Bank transfer"),
+  pago_en_linea: t("Online payment"),
+}));
 
 function ErrorDeLaPregunta({ id, mensaje }: { id: string; mensaje?: string }) {
   if (!mensaje) return null;
@@ -68,18 +69,18 @@ export function preguntasDeHabilidades({
   /** En Nuevo agente «Conectar Wompi» abre el panel lateral de pagos (HU-UX-34) en lugar de salir de la pantalla. */
   onConectarWompi?: () => void;
 }): PreguntaDeLaLista[] {
-  const quien = nombre || "tu agente";
+  const quien = nombre || t("your agent");
   const optativos = catalogo.filter((p) => esOpcional(p.id));
   const sumados = optativos.filter((p) => estado.superpoderes[p.id]?.activo);
 
   const extras: PreguntaDeLaLista | null = optativos.length > 0
     ? {
         id: "extras",
-        titulo: `¿Qué más quieres que haga ${quien}?`,
-        ayuda: "Es opcional: puedes seguir sin marcar nada.",
-        respuesta: sumados.map((p) => p.title).join(" · ") || "Nada más",
+        titulo: t("What else do you want {quien} to do?", { quien }),
+        ayuda: t("It's optional: you can continue without checking anything."),
+        respuesta: sumados.map((p) => p.title).join(" · ") || t("Nothing else"),
         contenido: (
-          <GrupoDeOpciones titulo="Además de lo suyo" tituloOculto className="grid gap-3 sm:grid-cols-2">
+          <GrupoDeOpciones titulo={t("In addition to its own work")} tituloOculto className="grid gap-3 sm:grid-cols-2">
             {optativos.map((poder) => {
               const encendido = Boolean(estado.superpoderes[poder.id]?.activo);
               return (
@@ -106,13 +107,13 @@ export function preguntasDeHabilidades({
   const pagos: PreguntaDeLaLista | null = formas
     ? {
         id: "formas-de-pago",
-        titulo: "¿Cómo te pagan tus clientes?",
-        ayuda: "El agente solo ofrece las formas que marques. Las cuentas y las instrucciones se registran en Configuración › Pagos.",
-        respuesta: encendidas.map((f) => TITULO_DE_FORMA[f.method]).join(" · ") || "Nada marcado",
+        titulo: t("How do your customers pay you?"),
+        ayuda: t("The agent only offers the methods you check. Accounts and instructions are set up in Settings › Payments."),
+        respuesta: encendidas.map((f) => TITULO_DE_FORMA[f.method]).join(" · ") || t("Nothing checked"),
         puedeContinuar: encendidas.length > 0,
         contenido: (
           <div className="flex flex-col gap-3">
-            <GrupoDeOpciones titulo="Formas de pago" tituloOculto className="grid gap-3 sm:grid-cols-3">
+            <GrupoDeOpciones titulo={t("Payment methods")} tituloOculto className="grid gap-3 sm:grid-cols-3">
               {formas.forms.map((f) => {
                 const encendida = elegidas[f.method] ?? f.enabled;
                 const disponible = sePuedeEncender(formas, f.method);
@@ -129,7 +130,7 @@ export function preguntasDeHabilidades({
                     deshabilitada={soloLectura || sinTipo}
                     titulo={TITULO_DE_FORMA[f.method]}
                     ayuda={f.nombres.length > 0 ? f.nombres.join(", ") : undefined}
-                    aviso={sinWompi ? "Necesita Wompi" : sinTipo ? f.falta : undefined}
+                    aviso={sinWompi ? t("Needs Wompi") : sinTipo ? f.falta : undefined}
                     className="w-full"
                   />
                 );
@@ -137,14 +138,14 @@ export function preguntasDeHabilidades({
             </GrupoDeOpciones>
             {formas.forms.some((f) => f.method === "pago_en_linea") && !formas.pago_en_linea_disponible && (
               <p className="text-sm text-body">
-                Para cobrar con link de pago, conecta Wompi.{" "}
+                {t("To charge with a payment link, connect Wompi.")}{" "}
                 {onConectarWompi ? (
-                  <BotonDeAjuste onClick={onConectarWompi}>Conectar Wompi</BotonDeAjuste>
+                  <BotonDeAjuste onClick={onConectarWompi}>{t("Connect Wompi")}</BotonDeAjuste>
                 ) : sinEnlaces ? (
-                  "Lo haces después en Configuración › Pagos."
+                  t("You do it later in Settings › Payments.")
                 ) : (
-                  <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
-                    Conectar Wompi
+                  <Link className="text-link underline underline-offset-2" href="/settings?seccion=pagos">
+                    {t("Connect Wompi")}
                   </Link>
                 )}
               </p>
@@ -177,24 +178,24 @@ export function LineaDelHorario({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="font-display text-base font-semibold text-headline">Horario</p>
+      <p className="font-display text-base font-semibold text-headline">{t("Business hours")}</p>
       <p className="text-sm text-body">
         {onCambiarDelNegocio && horario?.source !== "agente" ? (
           <>
             {lineaDelHorario(horario, delNegocio)} ·{" "}
-            <BotonDeAjuste onClick={onCambiarDelNegocio} ariaLabel="Cambiar el horario del negocio">
-              Cambiar
+            <BotonDeAjuste onClick={onCambiarDelNegocio} ariaLabel={t("Change business hours")}>
+              {t("Change")}
             </BotonDeAjuste>
           </>
         ) : hrefCambiar ? (
           <>
             {lineaDelHorario(horario, delNegocio)} ·{" "}
-            <Link href={hrefCambiar} className="text-link underline-offset-2 hover:underline" aria-label="Cambiar el horario en Personalizar">
-              Cambiar
+            <Link href={hrefCambiar} className="text-link underline-offset-2 hover:underline" aria-label={t("Change business hours in Customize")}>
+              {t("Change")}
             </Link>
           </>
         ) : (
-          `${lineaDelHorario(horario, delNegocio).replace(/\.?$/, ".")} Lo cambias después en Personalizar.`
+          t("{replace} You can change it later in Customize.", { replace: lineaDelHorario(horario, delNegocio).replace(/\.?$/, ".") })
         )}
       </p>
     </div>

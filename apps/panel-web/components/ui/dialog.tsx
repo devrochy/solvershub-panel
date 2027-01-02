@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import { useFocoDevuelto } from "@/lib/foco";
 import { cn } from "@/lib/utils";
 import { fondoModal, posicionDialogo } from "@/components/ui/capa-modal";
+import { t } from "@/lib/i18n";
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -53,7 +54,7 @@ export function DialogContent({
             )}
           </div>
           <DialogPrimitive.Close
-            aria-label="Cerrar"
+            aria-label={t("Close")}
             className="rounded-md p-1 text-text-soft transition-colors hover:bg-hover hover:text-headline"
           >
             <X className="h-4 w-4" aria-hidden />

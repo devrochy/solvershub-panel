@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, push: vi.fn() }),
-  usePathname: () => "/agentes/x",
+  usePathname: () => "/agents/x",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -100,5 +100,18 @@ describe("habilidades del agente", () => {
     fireEvent.click(screen.getByRole("button", { name: /Cancelar/ }));
     await waitFor(() => expect(screen.queryByText(/Los documentos no se borran/)).toBeNull());
     expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining("/skills/"), expect.anything());
+  });
+
+  it("sin agregar se puede abrir para ver qué acciones trae, sin documentos ni pasos (HU-AOS-95)", () => {
+    const accion = { name: "buscar_conocimiento", group: "conocimiento", description: "", side_effect: "read", scopes: [], requires_confirmation_default: false };
+    montar({
+      inicial: [conocimiento(false), { pack_id: "pack_voice", installed: false, status: null, config: {} }],
+      posibles: { type_key: "ventas", specialty: null, customer_data: [], transversal: [{ pack_id: "pack_knowledge", status: "sin_agregar", tools: [accion] }] },
+    });
+    expect(screen.queryByText("Respuestas por voz")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Conocimiento/ }));
+    expect(screen.getByText("Buscar en tus documentos")).toBeTruthy();
+    expect(screen.queryByText(/todavía no tiene documentos/)).toBeNull();
+    expect(screen.queryByRole("list", { name: "Pasos de la habilidad" })).toBeNull();
   });
 });

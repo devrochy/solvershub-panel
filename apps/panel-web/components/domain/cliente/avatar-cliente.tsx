@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Avatar } from "@/components/ui/avatar";
 import { IconAction } from "@/components/ui/icon-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Avatar central de la ficha con cambio de foto. La subida y el borrado van por
@@ -40,7 +41,7 @@ export function AvatarCliente({
     event.target.value = "";
     if (!archivo) return;
     if (archivo.size > 2 * 1024 * 1024) {
-      setError("La imagen no puede superar 2 MB.");
+      setError(t("The image can't be larger than 2 MB."));
       return;
     }
     setError(null);
@@ -56,7 +57,7 @@ export function AvatarCliente({
     setSubiendo(false);
     if (!res?.ok) {
       setPreview(null);
-      setError(json?.error ?? "No se pudo subir la foto.");
+      setError(json?.error ?? t("Couldn't upload the photo."));
       return;
     }
     router.refresh();
@@ -70,7 +71,7 @@ export function AvatarCliente({
     );
     setSubiendo(false);
     if (!res?.ok) {
-      setError("No se pudo quitar la foto.");
+      setError(t("Couldn't remove the photo."));
       return;
     }
     setPreview(null);
@@ -95,7 +96,7 @@ export function AvatarCliente({
         <Avatar name={nombre} src={preview ?? avatarUrl} size="lg" />
         <button
           type="button"
-          aria-label={`Cambiar la foto de ${nombre}`}
+          aria-label={t("Change {nombre}'s photo", { nombre })}
           onClick={() => entrada.current?.click()}
           disabled={subiendo}
           className={`${miniatura} -bottom-1.5 -right-1.5 text-text-soft hover:text-headline`}
@@ -105,7 +106,7 @@ export function AvatarCliente({
         {avatarUrl || preview ? (
           <button
             type="button"
-            aria-label={`Quitar la foto de ${nombre}`}
+            aria-label={t("Remove {nombre}'s photo", { nombre })}
             onClick={() => void quitar()}
             disabled={subiendo}
             className={`${miniatura} -bottom-1.5 -left-1.5 text-status-danger-fg`}
@@ -129,7 +130,7 @@ export function AvatarCliente({
         <Avatar name={nombre} src={preview ?? avatarUrl} size="2xl" />
         <div className="absolute -bottom-1 right-0 flex items-center gap-1 rounded-full border border-border-soft bg-surface p-0.5 shadow-elev-1">
           <IconAction
-            label={`Cambiar la foto de ${nombre}`}
+            label={t("Change {nombre}'s photo", { nombre })}
             tone="editar"
             onClick={() => entrada.current?.click()}
             disabled={subiendo}
@@ -138,7 +139,7 @@ export function AvatarCliente({
           </IconAction>
           {avatarUrl || preview ? (
             <IconAction
-              label={`Quitar la foto de ${nombre}`}
+              label={t("Remove {nombre}'s photo", { nombre })}
               tone="eliminar"
               onClick={() => void quitar()}
               disabled={subiendo}

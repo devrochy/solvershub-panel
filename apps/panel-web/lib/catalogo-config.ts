@@ -1,4 +1,5 @@
 import type { CatalogoConfig, OpcionConfig, ValorPosibleConfig } from "@/lib/api/types";
+import { localizedList, t } from "@/lib/i18n";
 
 /**
  * Catálogo de opciones de Configuración (SPEC-37, ADR-0166): etiquetas, ayudas, valores y rangos
@@ -23,14 +24,14 @@ export function etiquetaDeValor(valor: ValorPosibleConfig): string {
 export function valoresConActual(opcion: OpcionConfig, actual: string): ValorPosibleConfig[] {
   const valores = opcion.valores ?? [];
   if (!actual || valores.some((v) => v.valor === actual)) return valores;
-  return [...valores, { valor: actual, etiqueta: actual, nota: "valor actual" }];
+  return [...valores, { valor: actual, etiqueta: actual, nota: t("current value") }];
 }
 
 /** «Entre 1 y 10 puntos», o vacío si la opción no es numérica. */
 export function rangoTexto(opcion: OpcionConfig): string {
   if (opcion.minimo == null || opcion.maximo == null) return "";
   const unidad = opcion.unidad ? ` ${opcion.unidad}` : "";
-  return `Entre ${opcion.minimo} y ${opcion.maximo}${unidad}.`;
+  return t("Between {minimo} and {maximo}{unidad}.", { minimo: opcion.minimo, maximo: opcion.maximo, unidad });
 }
 
 /**
@@ -56,7 +57,7 @@ export function ayudaDeOpcion(opcion: OpcionConfig): string {
 export function errorDeRango(opcion: OpcionConfig, valor: number): string | null {
   if (opcion.minimo == null || opcion.maximo == null) return null;
   if (!Number.isFinite(valor) || valor < opcion.minimo || valor > opcion.maximo) {
-    return `«${opcion.etiqueta}» debe estar entre ${opcion.minimo} y ${opcion.maximo}.`;
+    return t("“{etiqueta}” must be between {minimo} and {maximo}.", { etiqueta: opcion.etiqueta, minimo: opcion.minimo, maximo: opcion.maximo });
   }
   return null;
 }
@@ -80,18 +81,18 @@ export function dependencia(
 }
 
 /** Secciones de la pantalla de Identidad, en el orden en que se muestran. */
-export const GRUPOS_IDENTIDAD: { id: OpcionConfig["grupo"]; titulo: string; descripcion: string }[] = [
-  { id: "identidad", titulo: "El negocio", descripcion: "Cómo se presenta el asistente y dónde está tu negocio." },
+export const GRUPOS_IDENTIDAD: { id: OpcionConfig["grupo"]; titulo: string; descripcion: string }[] = localizedList(() => [
+  { id: "identidad", titulo: t("The business"), descripcion: t("How the assistant introduces itself and where your business is.") },
   {
     id: "voz",
-    titulo: "Cómo habla",
-    descripcion: "La voz de tu marca y la personalidad base con la que responde a tus clientes; se aplican al publicar una versión nueva.",
+    titulo: t("How it talks"),
+    descripcion: t("Your brand's voice and the base personality it uses to reply to your customers; they apply when you publish a new version."),
   },
-  { id: "respuesta", titulo: "Cómo responde", descripcion: "El ritmo y la forma de enviar sus respuestas." },
-  { id: "calidad", titulo: "Calidad de las respuestas", descripcion: "Cuándo el asistente piensa más y qué validaciones aplica." },
-  { id: "escalamiento", titulo: "Pasar con una persona", descripcion: "Cuándo el asistente cede la conversación." },
-  { id: "horario", titulo: "Horario de atención", descripcion: "Cuándo atiende el asistente y qué dice fuera de horario." },
-];
+  { id: "respuesta", titulo: t("How it replies"), descripcion: t("The pace and style of its replies.") },
+  { id: "calidad", titulo: t("Reply quality||las"), descripcion: t("When the assistant thinks harder and which checks it applies.") },
+  { id: "escalamiento", titulo: t("Hand off to a person"), descripcion: t("When the assistant hands over the conversation.") },
+  { id: "horario", titulo: t("Business hours||de-atencion"), descripcion: t("When the assistant is available and what it says outside business hours.") },
+]);
 
 /** Opciones del grupo que esta pantalla pinta con un control genérico (las demás tienen pantalla propia). */
 // `disabled_guardrails` (HU-CFG-14): las validaciones del verificador se aplican siempre y las de cada módulo

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { ChatPrueba } from "@/app/(app)/asistente/_components/chat-prueba";
+import { ChatPrueba } from "@/app/(app)/assistant/_components/chat-prueba";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import type { ConexionDelAgente } from "@/lib/agentes-ficha";
+import { t } from "@/lib/i18n";
 
 /** La opción que le habla directo al agente, sin pasar por la recepción de una conexión. */
 const SOLO_EL_AGENTE = "agente";
@@ -41,23 +42,23 @@ export function ProbarAgente({
   const solo = Boolean(agenteId) && elegida === SOLO_EL_AGENTE;
   const conexion = solo ? null : (conexiones.find((c) => c.id === elegida) ?? inicial);
   const opciones = [
-    ...(agenteId ? [{ value: SOLO_EL_AGENTE, label: `Solo ${nombre}` }] : []),
-    ...conexiones.map((c) => ({ value: c.id, label: agenteId ? `Como en ${c.label}` : c.label })),
+    ...(agenteId ? [{ value: SOLO_EL_AGENTE, label: t("Only {nombre}", { nombre }) }] : []),
+    ...conexiones.map((c) => ({ value: c.id, label: agenteId ? t("As on {label}", { label: c.label }) : c.label })),
   ];
   return (
     <Sheet defaultOpen={abierto}>
       <SheetTrigger asChild>
         <Button type="button" variant="outline">
-          Probar
+          {t("Test||probar")}
         </Button>
       </SheetTrigger>
       <SheetContent
-        title={`Probar a ${nombre}`}
+        title={t("Test {nombre}", { nombre })}
         description={
           solo
-            ? `Responde ${nombre} con lo último que guardaste. No se envía nada ni se crean datos reales.`
+            ? t("{nombre} replies with your latest save. Nothing is sent and no real data is created.", { nombre })
             : conexion
-            ? "Escribe como lo haría un cliente. Responde lo que está publicado en la conexión; no se envía nada por el canal ni se crea data real (las acciones se simulan)."
+            ? t("Type as a customer would. What's published on the connection replies; nothing is sent over the channel and no real data is created (actions are simulated).")
             : undefined
         }
         className="sm:max-w-xl"
@@ -65,12 +66,12 @@ export function ProbarAgente({
         {!conexion && !solo ? (
           <div role="status" className="flex flex-col gap-3 rounded-md border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-fg">
             <p>
-              Para probar a {nombre} tiene que estar en una conexión: la prueba corre por la conexión, como con un cliente real.
+              {t("To test {nombre}, it has to be on a connection: the test runs through the connection, like with a real customer.", { nombre })}
             </p>
             {asignarHref && (
               <div>
                 <Button asChild variant="accent">
-                  <Link href={asignarHref}>Asignar a una conexión</Link>
+                  <Link href={asignarHref}>{t("Assign to a connection")}</Link>
                 </Button>
               </div>
             )}
@@ -80,13 +81,13 @@ export function ProbarAgente({
             {opciones.length > 1 &&
               (opciones.length <= 3 ? (
                 <SegmentedControl
-                  label="Quién responde la prueba"
+                  label={t("Who answers the test")}
                   value={conexion?.id ?? SOLO_EL_AGENTE}
                   onChange={setElegida}
                   options={opciones}
                 />
               ) : (
-                <Select aria-label="Quién responde la prueba" value={conexion?.id ?? SOLO_EL_AGENTE} onChange={(e) => setElegida(e.target.value)}>
+                <Select aria-label={t("Who answers the test")} value={conexion?.id ?? SOLO_EL_AGENTE} onChange={(e) => setElegida(e.target.value)}>
                   {opciones.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
@@ -96,12 +97,12 @@ export function ProbarAgente({
               ))}
             {conexion && !conexion.atiende && (
               <p role="status" className="rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
-                {nombre} no está atendiendo en {conexion.label} ({conexion.estado.label.toLowerCase()}): la prueba la responde otro agente.
+                {t("{nombre} isn't serving on {label} ({label2}): another agent answers the test.", { nombre, label: conexion.label, label2: conexion.estado.label.toLowerCase() })}
               </p>
             )}
             {conexion?.atiende && conexion.version === null && (
               <p role="status" className="rounded-md bg-status-info-bg px-3 py-2 text-sm text-status-info-fg">
-                {nombre} todavía no está publicado en {conexion.label}: publícalo para que entre en la prueba.
+                {t("{nombre} isn't published on {label} yet: publish it so it's part of the test.", { nombre, label: conexion.label })}
               </p>
             )}
             {conexion ? (

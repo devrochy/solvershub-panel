@@ -9,26 +9,28 @@ import { etiquetaDeHora } from "@/lib/calendario/formulario";
 import { etiquetaDeValor } from "@/lib/catalogo-config";
 import { DIAS_FRANJA, type Franja } from "@/lib/horario-atencion";
 import { NIVELES_IA } from "@/lib/nivel-ia";
+import { quoted, joinList, locale, localizedList, t as i18nT } from "@/lib/i18n";
 
 const corto = (texto: string, max = 60) => {
   const una = texto.replace(/\s+/g, " ").trim();
   return una.length > max ? `${una.slice(0, max - 1)}…` : una;
 };
 
-const tramo = (f: { from: string; to: string }) => `${etiquetaDeHora(f.from)} a ${etiquetaDeHora(f.to)}`;
+const tramo = (f: { from: string; to: string }) => i18nT("{desde} to {hasta}", { desde: etiquetaDeHora(f.from), hasta: etiquetaDeHora(f.to) });
 
 /**
  * «Lun a vie, 9:00 a. m. a 6:00 p. m. · sáb, 9:00 a. m. a 1:00 p. m.»: los días seguidos con el mismo
  * horario se juntan. Sin franjas, el asistente atiende a toda hora.
  */
 export function horarioEnPalabras(franjas: readonly Franja[]): string {
-  if (franjas.length === 0) return "Sin horario: atiende a toda hora";
+  if (franjas.length === 0) return i18nT("No business hours: replies at any time");
   const porDia = DIAS_FRANJA.map((_, dia) =>
-    franjas
-      .filter((f) => f.day === dia)
-      .sort((a, b) => a.from.localeCompare(b.from))
-      .map(tramo)
-      .join(" y "),
+    joinList(
+      franjas
+        .filter((f) => f.day === dia)
+        .sort((a, b) => a.from.localeCompare(b.from))
+        .map(tramo),
+    ),
   );
   const partes: string[] = [];
   let i = 0;
@@ -39,9 +41,11 @@ export function horarioEnPalabras(franjas: readonly Franja[]): string {
     }
     let fin = i;
     while (fin + 1 < porDia.length && porDia[fin + 1] === porDia[i]) fin += 1;
-    const desde = DIAS_FRANJA[i].toLowerCase();
-    const hasta = DIAS_FRANJA[fin].toLowerCase();
-    const dias = fin === i ? desde : fin === i + 1 ? `${desde} y ${hasta}` : `${desde} a ${hasta}`;
+    // En inglés los días van siempre con mayúscula.
+    const dia = (n: number) => (locale() === "es" ? DIAS_FRANJA[n].toLowerCase() : DIAS_FRANJA[n]);
+    const desde = dia(i);
+    const hasta = dia(fin);
+    const dias = fin === i ? desde : fin === i + 1 ? joinList([desde, hasta]) : i18nT("{desde} to {hasta}", { desde, hasta });
     partes.push(`${dias}, ${porDia[i]}`);
     i = fin + 1;
   }
@@ -57,18 +61,18 @@ export function valorEnPalabras(opcion: OpcionConfig, valor: unknown): string {
       return elegido ? etiquetaDeValor(elegido) : String(valor ?? "");
     }
     case "booleano":
-      return valor === true ? "Sí" : "No";
+      return valor === true ? i18nT("Yes") : "No";
     case "entero":
     case "decimal":
       return `${valor ?? 0}${opcion.unidad ? ` ${opcion.unidad}` : ""}`;
     case "lista_de_textos":
-      return Array.isArray(valor) && valor.length ? (valor as string[]).map((v) => `«${v}»`).join(", ") : "Ninguna";
+      return Array.isArray(valor) && valor.length ? (valor as string[]).map((v) => quoted(v)).join(", ") : i18nT("None||ninguna");
     case "franjas":
       return horarioEnPalabras(Array.isArray(valor) ? (valor as Franja[]) : []);
     case "elegir_varias":
       return "";
     default:
-      return typeof valor === "string" && valor.trim() ? corto(valor) : "Sin escribir";
+      return typeof valor === "string" && valor.trim() ? corto(valor) : i18nT("Not written");
   }
 }
 
@@ -100,18 +104,18 @@ export function resumenDeGrupos(
 }
 
 /** Cuánto recuerda y cuánto busca (Memoria), en palabras. */
-export const MEMORIA_RECUERDA = [
-  { value: "5", label: "Lo último", turnos: 5 },
+export const MEMORIA_RECUERDA = localizedList(() => [
+  { value: "5", label: i18nT("The latest only"), turnos: 5 },
   { value: "10", label: "Normal", turnos: 10 },
-  { value: "30", label: "Mucho", turnos: 30 },
-] as const;
+  { value: "30", label: i18nT("A lot"), turnos: 30 },
+] as const);
 
-export const MEMORIA_BUSCA = [
-  { value: "0", label: "Nada", fichas: 0 },
-  { value: "2", label: "Poco", fichas: 2 },
+export const MEMORIA_BUSCA = localizedList(() => [
+  { value: "0", label: i18nT("Nothing"), fichas: 0 },
+  { value: "2", label: i18nT("A little"), fichas: 2 },
   { value: "4", label: "Normal", fichas: 4 },
-  { value: "8", label: "Mucho", fichas: 8 },
-] as const;
+  { value: "8", label: i18nT("A lot"), fichas: 8 },
+] as const);
 
 /** Etiqueta del valor más cercano entre las opciones en palabras: «Normal» para 10 mensajes. */
 export function cercano<T extends { label: string }>(opciones: readonly T[], valor: number, de: (o: T) => number): T {
@@ -121,15 +125,15 @@ export function cercano<T extends { label: string }>(opciones: readonly T[], val
 export function memoriaEnPalabras(memoria: { short_term_turns: number; rag_top_k: number }): string {
   const recuerda = cercano(MEMORIA_RECUERDA, memoria.short_term_turns, (o) => o.turnos);
   const busca = cercano(MEMORIA_BUSCA, memoria.rag_top_k, (o) => o.fichas);
-  return `Recuerda ${memoria.short_term_turns} mensajes (${recuerda.label.toLowerCase()}) · busca: ${busca.label.toLowerCase()}`;
+  return i18nT("Remembers {short_term_turns} messages ({label}) · searches: {label2}", { short_term_turns: memoria.short_term_turns, label: recuerda.label.toLowerCase(), label2: busca.label.toLowerCase() });
 }
 
 /** Temperatura del modelo en palabras: qué tan parecidas salen las respuestas. */
-export const TEMPERATURAS = [
-  { value: "0.2", label: "Precisas", valor: 0.2 },
-  { value: "0.5", label: "Equilibradas", valor: 0.5 },
-  { value: "0.9", label: "Creativas", valor: 0.9 },
-] as const;
+export const TEMPERATURAS = localizedList(() => [
+  { value: "0.2", label: i18nT("Precise"), valor: 0.2 },
+  { value: "0.5", label: i18nT("Balanced"), valor: 0.5 },
+  { value: "0.9", label: i18nT("Creative"), valor: 0.9 },
+] as const);
 
 export function temperaturaEnPalabras(t: number): string {
   return cercano(TEMPERATURAS, t, (o) => o.valor).label;
@@ -140,6 +144,6 @@ export function temperaturaEnPalabras(t: number): string {
  * (ADR-0223 §2), solo el nivel de IA con el que nacen los agentes nuevos.
  */
 export function cerebroEnPalabras(brain: Pick<BrainSettings, "nivel_ia" | "model_temperature">): string {
-  const nivel = NIVELES_IA.find((n) => n.value === brain.nivel_ia)?.label ?? "Estándar";
-  return `${nivel} · respuestas ${temperaturaEnPalabras(brain.model_temperature).toLowerCase()}`;
+  const nivel = NIVELES_IA.find((n) => n.value === brain.nivel_ia)?.label ?? i18nT("Standard");
+  return i18nT("{nivel} · {temperaturaEnPalabras} replies", { nivel, temperaturaEnPalabras: temperaturaEnPalabras(brain.model_temperature).toLowerCase() });
 }

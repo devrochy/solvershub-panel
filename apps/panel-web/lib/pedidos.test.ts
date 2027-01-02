@@ -57,12 +57,12 @@ describe("consultaPedidos", () => {
 describe("hrefPedidos", () => {
   it("conserva los filtros y la página", () => {
     expect(hrefPedidos({ estado: "abierto", q: "ana", cliente: "c-1" }, 2)).toBe(
-      "/comercio/pedidos?estado=abierto&q=ana&cliente=c-1&page=2",
+      "/commerce/orders?estado=abierto&q=ana&cliente=c-1&page=2",
     );
   });
 
   it("sin filtros es la lista limpia", () => {
-    expect(hrefPedidos({})).toBe("/comercio/pedidos");
+    expect(hrefPedidos({})).toBe("/commerce/orders");
     expect(filtrosLimpios({ estado: "x" }).estado).toBe("");
   });
 });

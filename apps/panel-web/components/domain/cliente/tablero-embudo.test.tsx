@@ -245,7 +245,7 @@ describe("TableroEmbudo", () => {
 
     await waitFor(() => expect(within(columnaDe("Nuevo")).getByRole("link", { name: "Zoe Prueba" })).toBeTruthy());
     const url = new URL(fetchMock.mock.calls[0][0] as string, "http://local");
-    expect(url.pathname).toBe("/api/leads/embudo");
+    expect(url.pathname).toBe("/api/leads/funnel");
     expect(url.searchParams.get("desde")).toBe("2");
     expect(url.searchParams.get("valor")).toBe("nuevo");
     expect(url.searchParams.get("q")).toBe("ana");

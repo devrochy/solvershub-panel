@@ -287,6 +287,7 @@ El Resumen se lee de arriba abajo, en secciones, y se organiza por agente:
 - Productos, promociones, categorías y aliados se editan en un cajón o diálogo que vive en la URL. Las acciones de fila van en «Más acciones», nunca como íconos sueltos; borrar dice qué pasa con lo que depende de eso.
 - Un pedido por transferencia lleva el bloque «Comprobante» (HU-COM-22, SPEC-48): la foto (enlace a la imagen firmada), lo que leyó la visión en palabras (`lib/comprobantes.ts`, la cuenta solo «terminada en 1234»), el resultado y por qué no se confirmó solo. En revisión: «Confirmar pago» y «Rechazar» (pide el motivo); sin comprobante, «Marcar pagado» con confirmación. Carga con esqueleto y error con «Reintentar». «Pago en revisión» es un estado de pago con su palabra.
 - Aliados es pestaña solo con el módulo encendido: `comercio/layout.tsx` lo consulta y las pestañas `oculta` con `mostrarCon` salen con `PestanasOpcionales`.
+- **Tienda** (HU-TDA-11): arriba el estado en una palabra y la dirección; debajo, un control segmentado (Marca, Secciones, Ajustes, Anteriores) y una barra fija con Vista previa, Guardar y Publicar. Guardar nunca cambia lo público. El único color libre del panel es la muestra de la marca del negocio; todo lo demás usa tokens.
 
 ## Consumo y plan (SPEC-29)
 

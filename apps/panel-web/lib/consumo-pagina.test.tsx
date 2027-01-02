@@ -117,7 +117,7 @@ describe("Consumo y plan (rediseño B)", () => {
     respuestas["/admin/plan"] = planDePrueba;
     respuestas["/admin/me"] = { ...sesionDueno, role: "master" } satisfies Me;
     await pintar("/plan");
-    expect(screen.getByRole("link", { name: "Costos técnicos" }).getAttribute("href")).toBe("/costos");
+    expect(screen.getByRole("link", { name: "Costos técnicos" }).getAttribute("href")).toBe("/costs");
   });
 });
 
@@ -187,7 +187,7 @@ describe("Saldo y compra de créditos (HU-BILL-27 parte 2b)", () => {
     fireEvent.click(within(paquete).getByRole("button", { name: /^Comprar 5\.000 créditos por/ }));
     await waitFor(() => expect(ubicacion.assign).toHaveBeenCalledWith("https://checkout.wompi.co/l/recarga"));
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("/api/plan/recargas");
+    expect(url).toBe("/api/plan/top-ups");
     expect(JSON.parse(String(init.body))).toEqual({ paquete: "recarga_5k" });
   });
 
@@ -241,7 +241,7 @@ describe("Saldo y compra de créditos (HU-BILL-27 parte 2b)", () => {
 describe("Costos técnicos (Plataforma, solo master)", () => {
   it("quien no es master vuelve a Consumo y plan", async () => {
     respuestas["/admin/me"] = sesionDueno;
-    await expect(pintar("/costos")).rejects.toThrow("NEXT_REDIRECT /plan");
+    await expect(pintar("/costs")).rejects.toThrow("NEXT_REDIRECT /plan");
     expect(redirigido.a).toBe("/plan");
   });
 });

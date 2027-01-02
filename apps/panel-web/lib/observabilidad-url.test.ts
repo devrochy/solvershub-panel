@@ -22,7 +22,7 @@ describe("resolverObservabilidadUrl", () => {
     expect(resolverObservabilidadUrl("data:text/html,hola")).toBeNull();
     expect(resolverObservabilidadUrl("//otro-sitio.test/x")).toBeNull();
     // A diferencia de «Documentación», no hay rutas del propio panel.
-    expect(resolverObservabilidadUrl("/ayuda")).toBeNull();
+    expect(resolverObservabilidadUrl("/help")).toBeNull();
     expect(resolverObservabilidadUrl("kibana.solvershub.site")).toBeNull();
   });
 });

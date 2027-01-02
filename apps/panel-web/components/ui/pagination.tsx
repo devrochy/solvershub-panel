@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 /**
  * Paginación uniforme: recibe el estado y una función que construye el href. `label` es el
@@ -25,17 +26,17 @@ export function Pagination({
   return (
     <div className="flex items-center justify-between gap-4 text-sm text-body">
       <span>
-        {formatNumber(total)} {total === 1 && singular ? singular : label} · página {page}
+        {t("{number} {singular} · page {page}", { number: formatNumber(total), singular: total === 1 && singular ? singular : label, page })}
       </span>
       <div className="flex gap-2">
         {page > 1 && (
           <Button asChild variant="outline" size="sm">
-            <Link href={makeHref(page - 1)}>Anterior</Link>
+            <Link href={makeHref(page - 1)}>{t("Previous")}</Link>
           </Button>
         )}
         {hasMore && (
           <Button asChild variant="outline" size="sm">
-            <Link href={makeHref(page + 1)}>Siguiente</Link>
+            <Link href={makeHref(page + 1)}>{t("Next")}</Link>
           </Button>
         )}
       </div>

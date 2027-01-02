@@ -1,6 +1,7 @@
 import { NAV_GROUPS, type NavGroupDef } from "@/components/shell/nav";
 import type { CollaboratorItem, Me, PackProfile } from "@/lib/api/types";
 import { rolLabel, seccionLabel } from "@/lib/labels";
+import { t } from "@/lib/i18n";
 
 /**
  * Reglas de la sección Colaboradores (P0 de pruebas, ciclo 2026-10-13). Lógica pura: la
@@ -23,9 +24,9 @@ export function esMasterDePlataforma(me: Pick<Me, "role">): boolean {
 
 /** "lectura" / "escritura" / "sin acceso" en vez de `read` / `write` / `none`. */
 export function accesoLabel(access: string): string {
-  if (access === "write") return "escritura";
-  if (access === "none") return "sin acceso";
-  return "lectura";
+  if (access === "write") return t("write");
+  if (access === "none") return t("no access");
+  return t("read");
 }
 
 /**
@@ -101,8 +102,8 @@ export function seccionesOtorgables(permisos: Me["permissions"] | null | undefin
 
 /** Aviso tras el alta según lo que hizo la API (`resultado` de `POST /admin/collaborators`). */
 export function mensajeDeAlta(resultado: string | undefined): string {
-  if (resultado === "invitado") return "Ese correo ya tiene cuenta: se le envió una invitación al negocio.";
-  return "Cuenta creada. Ya puede entrar al panel con la contraseña que definiste.";
+  if (resultado === "invitado") return t("That email already has an account: an invitation to the business was sent to it.");
+  return t("Account created. They can now sign in to the panel with the password you set.");
 }
 
 /** `kind` de edición que este panel sabe resolver; cualquier otro se muestra solo en lectura (ADR-0176). */
@@ -183,10 +184,10 @@ export function rolDeCuenta(fila: CollaboratorItem): string {
 
 /** Qué puede ver, en una frase (EQU-06): lo da su rol, con los cambios hechos a esta persona. */
 export function resumenDePermisos(fila: CollaboratorItem): string {
-  if (fila.is_platform_master || fila.role === "master" || esDueno(fila)) return "Acceso total";
+  if (fila.is_platform_master || fila.role === "master" || esDueno(fila)) return t("Full access");
   const cambios = fila.permissions.length;
-  if (cambios === 0) return "Según su rol";
-  return `Según su rol, con ${cambios} ${cambios === 1 ? "cambio" : "cambios"}`;
+  if (cambios === 0) return t("Based on their role");
+  return cambios === 1 ? t("Based on their role, with {cambios} change", { cambios }) : t("Based on their role, with {cambios} changes", { cambios });
 }
 
 /** Perfil de cobranza resumido para la fila (EQU-09): «Gestor · 2 carteras». `null` si no tiene. */
@@ -197,7 +198,7 @@ export function resumenDePerfiles(fila: CollaboratorItem): string | null {
     if (detalle?.estatus && detalle.estatus !== "activo") trozos.push(detalle.estatus);
     if (detalle) {
       const n = detalle.carteras.length;
-      trozos.push(n === 0 ? "sin carteras" : n === 1 ? detalle.carteras[0].nombre : `${n} carteras`);
+      trozos.push(n === 0 ? t("no portfolios") : n === 1 ? detalle.carteras[0].nombre : t("{n} portfolios", { n }));
     }
     return trozos.join(" · ");
   });
@@ -263,7 +264,7 @@ export function gruposDePermisos(secciones: string[], grupos: NavGroupDef[] = NA
     const id = def?.id ?? "otras";
     let grupo = salida.find((g) => g.id === id);
     if (!grupo) {
-      grupo = { id, label: def?.label ?? "Otras", filas: [] };
+      grupo = { id, label: def?.label ?? t("Others||otras"), filas: [] };
       salida.push(grupo);
     }
     grupo.filas.push({ section: u.section, label: u.label });

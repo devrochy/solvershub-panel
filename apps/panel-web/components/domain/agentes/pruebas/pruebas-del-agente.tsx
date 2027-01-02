@@ -18,6 +18,7 @@ import { CorridaDePruebas } from "./corrida-de-pruebas";
 import { ListaDeEscenarios } from "./lista-de-escenarios";
 import { llamar, rutaDePruebas } from "./llamar";
 import { ProbarDialog, type QueProbar } from "./probar-dialog";
+import { t } from "@/lib/i18n";
 
 type Vista = { tipo: "lista" } | { tipo: "corrida"; informe: PruebasInforme };
 
@@ -64,16 +65,16 @@ export function PruebasDelAgente({
 
   async function proponer() {
     const ok = await confirm({
-      title: "¿Pedir pruebas a la IA?",
+      title: t("Ask the AI for tests?"),
       description:
-        "La IA lee cómo está configurado tu agente y propone hasta 10 escenarios en borrador. Cuesta unos pocos créditos, como una respuesta del agente: primero se usa tu cuota gratis de pruebas.",
-      confirmLabel: "Proponer pruebas",
+        t("The AI reads how your agent is set up and suggests up to 10 draft scenarios. It costs a few credits, like one agent reply: your free test quota is used first."),
+      confirmLabel: t("Suggest tests"),
       destructive: false,
     });
     if (!ok) return;
     await run(async () => {
       const res = await llamar<EscenariosPropuestos>(
-        rutaDePruebas(agenteId, "/proponer"),
+        rutaDePruebas(agenteId, "/suggest"),
         "POST",
       );
       if (!res.ok)
@@ -88,8 +89,8 @@ export function PruebasDelAgente({
         ok: true,
         success:
           n === 0
-            ? "La IA no encontró escenarios nuevos que proponer."
-            : `Propusimos ${formatNumber(n)} ${n === 1 ? "escenario" : "escenarios"} en borrador${res.data.creditos ? ` (${creditos(res.data.creditos)})` : ""}.`,
+            ? t("The AI found no new scenarios to suggest.")
+            : (n === 1 ? t("We suggested {number} draft scenario{value}.", { number: formatNumber(n), value: res.data.creditos ? ` (${creditos(res.data.creditos)})` : "" }) : t("We suggested {number} draft scenarios{value}.", { number: formatNumber(n), value: res.data.creditos ? ` (${creditos(res.data.creditos)})` : "" })),
       };
     });
   }
@@ -120,12 +121,10 @@ export function PruebasDelAgente({
             <div className="flex flex-col gap-4 lg:flex-row">
               <div className="flex flex-1 flex-col gap-1 rounded-lg border border-border-soft bg-surface p-5">
                 <h2 className="font-display text-lg font-semibold text-headline">
-                  Pon a prueba a tu agente
+                  {t("Put your agent to the test")}
                 </h2>
                 <p className="text-sm text-body">
-                  Simulamos clientes reales en un entorno de prueba. Nada se
-                  envía a nadie ni toca tus datos. Ves qué falla y cómo
-                  arreglarlo.
+                  {t("We simulate real customers in a test environment. Nothing is sent to anyone or touches your data. You see what fails and how to fix it.")}
                 </p>
                 {ultimoInforme && (
                   <p className="mt-2 text-sm">
@@ -135,8 +134,8 @@ export function PruebasDelAgente({
                       className="text-link underline underline-offset-2"
                     >
                       {corridaEnCurso(ultimoInforme.estado)
-                        ? "Ver el avance de la corrida"
-                        : "Ver el informe de la última corrida"}
+                        ? t("View the run's progress")
+                        : t("View the last run's report")}
                     </button>
                   </p>
                 )}
@@ -144,17 +143,16 @@ export function PruebasDelAgente({
               {cuotaGratisRestante !== null && (
                 <div className="flex flex-col gap-1 rounded-lg border border-border-soft bg-surface p-5 lg:w-80">
                   <span className="text-xs font-medium uppercase tracking-wide text-text-soft">
-                    Cuota gratis del ciclo
+                    {t("Free quota this cycle")}
                   </span>
                   <span className="font-display text-3xl font-bold tabular-nums text-headline">
                     {formatNumber(cuotaGratisRestante)}{" "}
                     <span className="text-sm font-normal text-body">
-                      créditos
+                      {t("credits")}
                     </span>
                   </span>
                   <span className="text-xs text-text-soft">
-                    Se comparte con el chat de prueba. Luego se descuenta de tu
-                    saldo.
+                    {t("Shared with the test chat. After that, it comes out of your balance.")}
                   </span>
                 </div>
               )}
@@ -183,7 +181,7 @@ export function PruebasDelAgente({
           puedeComprar={puedeComprar}
           onLanzada={async (corrida) => {
             const res = await llamar<PruebasInforme>(
-              rutaDePruebas(agenteId, `/corridas/${corrida.id}`),
+              rutaDePruebas(agenteId, `/runs/${corrida.id}`),
             );
             if (res.ok) setVista({ tipo: "corrida", informe: res.data });
           }}

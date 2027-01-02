@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** BFF: prueba la conexión de un proveedor de audio o visión sin guardar la config. */
 export async function POST(request: Request) {
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
     | null;
   const kind = body?.kind ?? "";
   if (kind !== "audio" && kind !== "vision") {
-    return NextResponse.json({ error: "Tipo de proveedor inválido." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid provider type.") }, { status: 400 });
   }
 
   const res = await apiFetch(`/admin/settings/media/${kind}/test`, {

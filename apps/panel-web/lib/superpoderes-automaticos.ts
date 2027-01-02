@@ -1,5 +1,6 @@
 import type { Superpower } from "@/lib/api/types";
 import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
+import { t } from "@/lib/i18n";
 
 /**
  * Superpoderes que activa el servidor (fase 3 de «Lo que sabe»; ver `core/agents/procedimientos_de_pago.py` en
@@ -45,7 +46,7 @@ export function automaticosDe(catalogo: Pick<Superpower, "id">[], formas: Formas
   const salida: Automaticos = {};
   for (const { id } of catalogo) {
     if (SIEMPRE_ACTIVOS.has(id)) {
-      salida[id] = { activo: true, linea: "Siempre activo: es lo que le permite tomar pedidos." };
+      salida[id] = { activo: true, linea: t("Always on: it's what lets it take orders.") };
       continue;
     }
     const metodo = METODO_DE_PODER[id];
@@ -53,10 +54,10 @@ export function automaticosDe(catalogo: Pick<Superpower, "id">[], formas: Formas
     if (!forma) continue;
     const nombre = forma.label.toLowerCase();
     salida[id] = forma.enabled
-      ? { activo: true, linea: `Activo porque este agente ofrece ${nombre}.` }
+      ? { activo: true, linea: t("Active because this agent offers {nombre}.", { nombre }) }
       : {
           activo: false,
-          linea: `Sin activar: este agente no ofrece ${nombre}.${forma.falta ? ` ${forma.falta}` : ""}`,
+          linea: t("Not on: this agent doesn't offer {nombre}.{value}", { nombre, value: forma.falta ? ` ${forma.falta}` : "" }),
         };
   }
   return salida;
@@ -80,7 +81,7 @@ export function automaticosAlCrear(
   const salida = automaticosDe(catalogo, marcadas);
   const propios = catalogo.filter(({ id }) => !esOpcional(id) && !(id in METODO_DE_PODER));
   if (propios.some(({ id }) => superpoderes[id]?.activo)) return salida;
-  for (const { id } of propios) salida[id] ??= { activo: true, linea: "Viene con este tipo de agente." };
+  for (const { id } of propios) salida[id] ??= { activo: true, linea: t("Comes with this type of agent.") };
   return salida;
 }
 

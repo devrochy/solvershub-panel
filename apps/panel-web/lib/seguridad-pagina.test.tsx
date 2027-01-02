@@ -32,7 +32,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/seguridad",
+  usePathname: () => "/security",
   useSearchParams: () => new URLSearchParams(),
   redirect: (ruta: string) => redirect(ruta),
 }));
@@ -102,7 +102,7 @@ const abrirMenu = (nombre: string | RegExp) =>
 
 describe("Seguridad en una sola página (rediseño B)", () => {
   it("dice qué necesita atención: el equipo por aprobar y la alerta crítica, con su acción", async () => {
-    const Pagina = (await import("@/app/(app)/seguridad/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/page")).default as Pagina;
     const { container } = await pintar(await Pagina(buscar()));
     expect(screen.getByRole("heading", { level: 1, name: "Seguridad" })).toBeTruthy();
     expect(screen.getByText("2 cosas necesitan tu atención.")).toBeTruthy();
@@ -116,7 +116,7 @@ describe("Seguridad en una sola página (rediseño B)", () => {
   });
 
   it("los equipos van en palabras, sin el pendiente, con la acción del estado y el resto en «Más acciones»", async () => {
-    const Pagina = (await import("@/app/(app)/seguridad/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     const lista = screen.getByRole("list", { name: "Equipos" });
     expect(within(lista).queryByText(/Gestor Uno/)).toBeNull();
@@ -129,7 +129,7 @@ describe("Seguridad en una sola página (rediseño B)", () => {
   });
 
   it("bloquear abre su diálogo con el alcance en un control segmentado", async () => {
-    const Pagina = (await import("@/app/(app)/seguridad/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     abrirMenu(/^Más acciones de el Moto G54/);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Bloquear" }));
@@ -140,16 +140,16 @@ describe("Seguridad en una sola página (rediseño B)", () => {
   });
 
   it("la actividad reciente va en frases y lleva al historial; la política, en una línea", async () => {
-    const Pagina = (await import("@/app/(app)/seguridad/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     const actividad = screen.getByRole("list", { name: "Actividad reciente" });
     expect(actividad.textContent).toMatch(/3 intentos fallidos de entrar con una cuenta que no existe/);
-    expect(screen.getByRole("link", { name: "Ver todo" }).getAttribute("href")).toBe("/seguridad/alertas");
+    expect(screen.getByRole("link", { name: "Ver todo" }).getAttribute("href")).toBe("/security/alerts");
     expect(screen.getByText("Gestores: necesitan tu aprobación · Dueño y colaboradores: entran sin aprobación")).toBeTruthy();
   });
 
   it("cambiar la política pide confirmar antes de exigir aprobación al dueño", async () => {
-    const Pagina = (await import("@/app/(app)/seguridad/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     fireEvent.click(screen.getByRole("button", { name: "Cambiar" }));
     const panel = await screen.findByRole("dialog", { name: "Equipos nuevos" });
@@ -167,7 +167,7 @@ describe("Seguridad en una sola página (rediseño B)", () => {
       tenant: { id: "t", name: "T", role: "colaborador", active: true },
       permissions: { devices: "read" },
     };
-    const Pagina = (await import("@/app/(app)/seguridad/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.queryByRole("heading", { name: "Actividad reciente" })).toBeNull();
     expect(screen.queryByText(/intentó entrar/)).toBeNull();
@@ -177,34 +177,34 @@ describe("Seguridad en una sola página (rediseño B)", () => {
 
   it("si los equipos no cargan, lo dice y ofrece reintentar", async () => {
     delete respuestas["/access/devices"];
-    const Pagina = (await import("@/app/(app)/seguridad/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByText("No pudimos cargar los equipos")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
   });
 
   it("la ruta vieja de Dispositivos lleva a Seguridad", async () => {
-    const Pagina = (await import("@/app/(app)/seguridad/dispositivos/page")).default as Pagina;
-    expect(() => Pagina({})).toThrow("NEXT_REDIRECT /seguridad");
+    const Pagina = (await import("@/app/(app)/security/devices/page")).default as Pagina;
+    expect(() => Pagina({})).toThrow("NEXT_REDIRECT /security");
   });
 });
 
 describe("historial de accesos", () => {
   it("agrupa por día, cada alerta en una frase con su acción, y filtra con palabras del negocio", async () => {
-    const Pagina = (await import("@/app/(app)/seguridad/alertas/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/alerts/page")).default as Pagina;
     const { container } = await pintar(await Pagina(buscar()));
     expect(screen.getByRole("heading", { level: 1, name: "Historial de accesos" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Hoy" })).toBeTruthy();
     expect(screen.getByText("Gestor Uno pidió entrar desde un equipo nuevo")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Revisar" }).getAttribute("href")).toBe("/seguridad");
-    expect(screen.getByRole("link", { name: "Necesitan atención" }).getAttribute("href")).toBe("/seguridad/alertas?severidad=critico");
+    expect(screen.getByRole("link", { name: "Revisar" }).getAttribute("href")).toBe("/security");
+    expect(screen.getByRole("link", { name: "Necesitan atención" }).getAttribute("href")).toBe("/security/alerts?severidad=critico");
     expect(screen.queryByText(/Informativo|Crítico/)).toBeNull();
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
   it("filtra por severidad y lo dice cuando no hay", async () => {
     respuestas["/access/events?severidad=info"] = { items: [], next_cursor: null };
-    const Pagina = (await import("@/app/(app)/seguridad/alertas/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/security/alerts/page")).default as Pagina;
     await pintar(await Pagina(buscar({ severidad: "info" })));
     expect(screen.getByText("No hay alertas de este tipo.")).toBeTruthy();
     await waitFor(() => expect(screen.getByRole("link", { name: "Informativas" }).getAttribute("aria-current")).toBeTruthy());

@@ -126,7 +126,7 @@ describe("controles de Negocios (master)", () => {
     abrirMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "Eliminar negocio" }));
     await screen.findByRole("dialog");
-    expect(screen.getByText(AVISO_DESACTIVAR_PRIMERO)).toBeTruthy();
+    expect(screen.getByText(AVISO_DESACTIVAR_PRIMERO())).toBeTruthy();
     expect((screen.getByLabelText("Escribe la frase de confirmación") as HTMLInputElement).disabled).toBe(true);
   });
 });

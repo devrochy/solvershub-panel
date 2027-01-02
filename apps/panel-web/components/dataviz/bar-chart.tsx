@@ -15,6 +15,7 @@ import {
   useCursor,
 } from "@/components/dataviz/internos";
 import type { ChartProps } from "@/components/dataviz/tipos";
+import { t as texto } from "@/lib/i18n";
 
 export type BarChartProps = ChartProps;
 
@@ -34,7 +35,7 @@ const OBJETIVO_MINIMO = 24;
  * tooltip, y «Ver tabla» muestra los mismos datos.
  */
 export function BarChart(props: BarChartProps) {
-  const { title, height = 240, yDomain, xHeader = "Categoría", emptyMessage = "Sin datos para este período.", className } = props;
+  const { title, height = 240, yDomain, xHeader = texto("Category"), emptyMessage = texto("No data for this period."), className } = props;
   const { declaradas, datos, visibles, xFormat, formatoTick, formatoValor } = prepararGrafico(props);
   const [refAncho, ancho] = useAncho<HTMLDivElement>(640);
   const n = datos.length;

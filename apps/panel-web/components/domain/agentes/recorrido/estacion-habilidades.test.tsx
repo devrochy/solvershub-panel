@@ -10,6 +10,7 @@ import type { TipoDePago } from "@/lib/tipos-de-pago";
 import type { HorarioDelAgente } from "@/lib/horario-del-agente";
 import type { ToolsHttpDelAgente } from "@/lib/reglas-y-tools-del-agente";
 import { violacionesGraves } from "@/lib/testing/axe";
+import { conTextos } from "@/lib/testing/textos";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
@@ -107,7 +108,7 @@ const TIPOS = [
 ];
 const CON_WOMPI = [...TIPOS, tipo("t-l1", "pago_en_linea", "Wompi", { is_default: true, config: { cuenta_id: "c1" } })];
 /** El agente ofrece solo contra entrega. */
-const FORMAS = formasDesde(TIPOS, ["t-ce"]);
+const FORMAS = conTextos(() => formasDesde(TIPOS, ["t-ce"]));
 
 const HORARIO_DEL_NEGOCIO: HorarioDelAgente = {
   schedule: null,
@@ -124,7 +125,7 @@ const TOOLS_HTTP = { tools: [], secrets: [], omitted: [], lock_version: 1 } as u
 const fetchMock = vi.fn();
 /** Hay con qué cargar datos (CSV): la estación «Datos para probar» se queda. */
 const conCarga = (url: string) =>
-  String(url).endsWith("/importar-datos")
+  String(url).endsWith("/import-data")
     ? new Response(JSON.stringify({ disponible: true, plantilla: { id: "productos", titulo: "Productos", ayuda: "", columna_clave: "sku", columnas: [], importa_fotos: false } }), { status: 200 })
     : null;
 beforeEach(() => {
@@ -271,7 +272,7 @@ describe("Estación 2 · Cobros", () => {
 
   it("«Conectar Wompi» abre el panel de pagos y, al cerrarlo, la tarjeta «Pago en línea» ya se puede elegir sin recargar", async () => {
     fetchMock.mockImplementation(async (url: string) => {
-      if (String(url).startsWith("/api/ajustes/pagos")) {
+      if (String(url).startsWith("/api/business-settings/pagos")) {
         return new Response(
           JSON.stringify({
             tipos: { items: CON_WOMPI, kinds: [], uso: { usados: 3, limite: 10 } },
@@ -290,7 +291,7 @@ describe("Estación 2 · Cobros", () => {
     expect(enLinea().disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Conectar Wompi" }));
     const panel = await screen.findByRole("dialog", { name: "Pagos" });
-    expect(String(fetchMock.mock.calls.find(([u]) => String(u).startsWith("/api/ajustes/pagos"))?.[0])).toContain(`agente=${agente.id}`);
+    expect(String(fetchMock.mock.calls.find(([u]) => String(u).startsWith("/api/business-settings/pagos"))?.[0])).toContain(`agente=${agente.id}`);
     fireEvent.keyDown(panel, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(enLinea().disabled).toBe(false));
@@ -358,7 +359,7 @@ describe("el horario en «Revisar y publicar»", () => {
     expect(screen.getByText(/^Atiende en su propio horario:/).textContent).toContain("9:00");
     // El horario propio del agente sigue en Personalizar › Horario y reglas.
     expect(screen.getByRole("link", { name: "Cambiar el horario en Personalizar" }).getAttribute("href")).toBe(
-      `/agentes/${agente.id}/personalizar?paso=reglas`,
+      `/agents/${agente.id}/customize?paso=reglas`,
     );
     cleanup();
     // Sin respuesta de la API, el horario del negocio de Configuración.

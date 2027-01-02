@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
-import { ConocimientoDelAgente } from "@/app/(app)/agentes/_components/conocimiento";
+import { ConocimientoDelAgente } from "@/app/(app)/agents/_components/conocimiento";
+import { ListaDeAcciones } from "@/components/domain/agentes/lista-de-acciones";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { AgentSkill, KnowledgeDocument, PaymentAccount } from "@/lib/api/types";
+import type { AgentPosibles, AgentSkill, KnowledgeDocument, PaymentAccount } from "@/lib/api/types";
 import { aplicarConocimiento, conocimientoDesdeContenido, usaConocimiento } from "@/lib/conocimiento";
 import {
   CONOCIMIENTO,
@@ -25,15 +26,17 @@ import {
   textoDeHabilidad,
   type PasoDeHabilidad,
 } from "@/lib/habilidades-del-agente";
+import { estadoDeAccion, estadosDelBorrador, habilidadesAdmitidas } from "@/lib/habilidades-con-acciones";
 import { cn } from "@/lib/utils";
 import { esLimiteDePlan, RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { toast } from "@/lib/toast-store";
+import { localized, t, tr } from "@/lib/i18n";
 
-const ESTADO: Record<ReturnType<typeof estadoDeHabilidad>, { texto: string; tono: "neutral" | "success" | "warning" }> = {
-  sin_agregar: { texto: "Sin agregar", tono: "neutral" },
-  lista: { texto: "Lista", tono: "success" },
-  falta_configurar: { texto: "Falta configurar", tono: "warning" },
-};
+const ESTADO: Record<ReturnType<typeof estadoDeHabilidad>, { texto: string; tono: "neutral" | "success" | "warning" }> = localized(() => ({
+  sin_agregar: { texto: t("Not added"), tono: "neutral" },
+  lista: { texto: t("List"), tono: "success" },
+  falta_configurar: { texto: t("Needs setup"), tono: "warning" },
+}));
 
 type Contenido = Record<string, unknown>;
 type RespuestaBorrador = { error?: string; code?: string; lockVersion?: number; content?: Contenido };
@@ -54,6 +57,8 @@ export function HabilidadesDelAgente({
   usaPublicado,
   documentos,
   puedeEscribirDocumentos,
+  posibles = null,
+  porSuperpoder = [],
 }: {
   agenteId: string;
   nombre: string;
@@ -67,6 +72,10 @@ export function HabilidadesDelAgente({
   /** Documentos del agente; `null` si no cargaron. */
   documentos: KnowledgeDocument[] | null;
   puedeEscribirDocumentos: boolean;
+  /** Las habilidades que admite su tipo, con sus acciones (HU-AOS-95); `null` si no cargó: se muestran todas, sin acciones. */
+  posibles?: AgentPosibles | null;
+  /** Acciones que concede un superpoder del borrador. */
+  porSuperpoder?: string[];
 }) {
   const router = useRouter();
   const confirmar = useConfirm();
@@ -93,8 +102,8 @@ export function HabilidadesDelAgente({
       const fallo = data && "error" in data ? data : null;
       // El plan puede no incluir la habilidad (`plan_plugin_not_included`, HU-BILL-19): el toast ofrece mejorarlo.
       toast.error(
-        fallo?.error || "No se pudo guardar la habilidad.",
-        esLimiteDePlan(fallo?.code) ? { href: RUTA_MEJORAR_PLAN, label: TEXTO_MEJORAR_PLAN } : undefined,
+        fallo?.error || t("Couldn't save the skill."),
+        esLimiteDePlan(fallo?.code) ? { href: RUTA_MEJORAR_PLAN, label: TEXTO_MEJORAR_PLAN() } : undefined,
       );
       return false;
     }
@@ -105,7 +114,7 @@ export function HabilidadesDelAgente({
   /** Pone o quita la búsqueda en documentos en el borrador. Devuelve si quedó guardada. */
   async function guardarBusqueda(activo: boolean): Promise<boolean> {
     if (!contenido) {
-      toast.error("No pudimos leer el borrador del agente. Recarga la página.");
+      toast.error(t("We couldn't read the agent's draft. Reload the page."));
       return false;
     }
     const nuevo = aplicarConocimiento(contenido, { ...conocimientoDesdeContenido(contenido), activo });
@@ -117,10 +126,10 @@ export function HabilidadesDelAgente({
     const json = (await res.json().catch(() => ({}))) as RespuestaBorrador;
     if (!res.ok) {
       if (json.code === "stale_lock_version") {
-        toast.error("El borrador cambió mientras lo veías. Ya lo recargamos: vuelve a intentarlo.");
+        toast.error(t("The draft changed while you were viewing it. We've reloaded it: try again."));
         router.refresh();
       } else {
-        toast.error(json.error ?? "No se pudo guardar el borrador.");
+        toast.error(json.error ?? t("Couldn't save the draft."));
       }
       return false;
     }
@@ -135,12 +144,12 @@ export function HabilidadesDelAgente({
     if (!prender) {
       const { nombre: habilidad } = textoDeHabilidad(h.pack_id);
       const ok = await confirmar({
-        title: `¿Quitar «${habilidad}» de ${nombre}?`,
+        title: t("Remove “{habilidad}” from {nombre}?", { habilidad, nombre }),
         description:
           h.pack_id === CONOCIMIENTO
-            ? `${nombre} dejará de responder con los documentos cuando publiques. Los documentos no se borran.`
-            : `${nombre} dejará de usar esta habilidad. Puedes volver a agregarla cuando quieras.`,
-        confirmLabel: "Quitar habilidad",
+            ? t("{nombre} will stop answering with the documents when you publish. The documents aren't deleted.", { nombre })
+            : t("{nombre} will stop using this skill. You can add it again whenever you want.", { nombre }),
+        confirmLabel: t("Remove skill"),
       });
       if (!ok) return;
     }
@@ -153,12 +162,12 @@ export function HabilidadesDelAgente({
       if (h.pack_id === CONOCIMIENTO && usaEnBorrador !== prender) {
         const ok = await guardarBusqueda(prender);
         if (ok && prender) {
-          toast.success("Conocimiento agregado. Publica para que empiece a responder con los documentos.");
+          toast.success(t("Knowledge added. Publish so it starts answering with the documents."));
           return;
         }
         if (!ok) return;
       }
-      toast.success(prender ? "Habilidad agregada." : "Habilidad quitada.");
+      toast.success(prender ? t("Skill added.") : t("Skill removed."));
     } finally {
       setGuardando(null);
     }
@@ -167,7 +176,7 @@ export function HabilidadesDelAgente({
   async function activarBusqueda() {
     setGuardando(CONOCIMIENTO);
     try {
-      if (await guardarBusqueda(true)) toast.success("Guardado en el borrador. Publica para que tus clientes lo vean.");
+      if (await guardarBusqueda(true)) toast.success(t("Saved to the draft. Publish so your customers see it."));
     } finally {
       setGuardando(null);
     }
@@ -177,7 +186,7 @@ export function HabilidadesDelAgente({
     setGuardando(PAGOS);
     try {
       if (await guardarHabilidad(PAGOS, true, { cuenta_id: cuentaId })) {
-        toast.success("Cuenta guardada.");
+        toast.success(t("Account saved."));
         router.refresh();
       }
     } finally {
@@ -185,13 +194,17 @@ export function HabilidadesDelAgente({
     }
   }
 
-  if (habilidades.length === 0) {
-    return <p className="text-sm text-text-soft">No hay habilidades para agregar a este agente.</p>;
+  const visibles = habilidadesAdmitidas(habilidades, posibles);
+  const enBorrador = estadosDelBorrador(contenido);
+
+  if (visibles.length === 0) {
+    return <p className="text-sm text-text-soft">{t("There are no skills to add to this agent.")}</p>;
   }
 
   return (
     <ul className="flex flex-col gap-3">
-      {habilidades.map((h) => {
+      {visibles.map((h) => {
+        const tools = posibles?.transversal.find((t) => t.pack_id === h.pack_id)?.tools ?? [];
         const pasos = pasosDeHabilidad(h, ctx);
         const ocupado = guardando === h.pack_id;
         return (
@@ -199,27 +212,35 @@ export function HabilidadesDelAgente({
             key={h.pack_id}
             habilidad={h}
             pasos={pasos}
-            abierta={Boolean(abiertas[h.pack_id]) && h.installed}
+            sePuedeAbrir={h.installed || tools.length > 0}
+            abierta={Boolean(abiertas[h.pack_id]) && (h.installed || tools.length > 0)}
             onAbrir={(valor) => setAbiertas((a) => ({ ...a, [h.pack_id]: valor }))}
             onAlternar={(valor) => void alternar(h, valor)}
             puedeEditar={puedeEditar}
             ocupado={ocupado}
           >
-            <Pasos
-              pasos={pasos}
-              accion={(p) =>
-                p.id === "responde" && !p.hecho && puedeEditar ? (
-                  <Button size="sm" variant="outline" onClick={() => void activarBusqueda()} loading={ocupado} disabled={ocupado}>
-                    Activar
-                  </Button>
-                ) : p.id === "responde" && p.sinPublicar && puedeEditar ? (
-                  <Button asChild size="sm" variant="accent">
-                    <Link href={`/agentes/${agenteId}/personalizar?paso=publicar`}>Publicar cambios</Link>
-                  </Button>
-                ) : null
-              }
+            <ListaDeAcciones
+              titulo={t("Actions: {habilidad}", { habilidad: textoDeHabilidad(h.pack_id).nombre })}
+              acciones={tools.map((a) => ({
+                tool: a.name,
+                estado: h.installed ? estadoDeAccion(a.name, enBorrador, porSuperpoder) : "sin_agregar",
+              }))}
             />
-            {h.pack_id === PAGOS && (
+            {h.installed && (
+              <Pasos
+                pasos={pasos}
+                accion={(p) =>
+                  p.id === "responde" && !p.hecho && puedeEditar ? (
+                    <Button size="sm" variant="outline" onClick={() => void activarBusqueda()} loading={ocupado} disabled={ocupado}>{t("Activate")}</Button>
+                  ) : p.id === "responde" && p.sinPublicar && puedeEditar ? (
+                    <Button asChild size="sm" variant="accent">
+                      <Link href={`/agents/${agenteId}/customize?paso=publicar`}>{t("Publish changes")}</Link>
+                    </Button>
+                  ) : null
+                }
+              />
+            )}
+            {h.installed && h.pack_id === PAGOS && (
               <CuentaDePagos
                 h={h}
                 cuentas={cuentas}
@@ -227,7 +248,7 @@ export function HabilidadesDelAgente({
                 onElegir={(id) => void elegirCuenta(id)}
               />
             )}
-            {h.pack_id === CONOCIMIENTO && (
+            {h.installed && h.pack_id === CONOCIMIENTO && (
               <div className="flex flex-col gap-3">
                 {documentos ? (
                   <ConocimientoDelAgente
@@ -238,11 +259,11 @@ export function HabilidadesDelAgente({
                     onCantidad={alCambiarDocumentos}
                   />
                 ) : (
-                  <p className="text-sm text-text-soft">No pudimos cargar los documentos. Recarga la página.</p>
+                  <p className="text-sm text-text-soft">{t("We couldn't load the documents. Reload the page.")}</p>
                 )}
                 {puedeEditar && (
-                  <Link className="text-sm text-link underline underline-offset-2" href={`/agentes/${agenteId}/personalizar`}>
-                    Ajustes avanzados de búsqueda
+                  <Link className="text-sm text-link underline underline-offset-2" href={`/agents/${agenteId}/customize`}>
+                    {t("Advanced search settings")}
                   </Link>
                 )}
               </div>
@@ -257,6 +278,7 @@ export function HabilidadesDelAgente({
 function TarjetaDeHabilidad({
   habilidad: h,
   pasos,
+  sePuedeAbrir,
   abierta,
   onAbrir,
   onAlternar,
@@ -266,6 +288,8 @@ function TarjetaDeHabilidad({
 }: {
   habilidad: AgentSkill;
   pasos: PasoDeHabilidad[];
+  /** Sin agregar también se abre si tiene acciones que mostrar. */
+  sePuedeAbrir: boolean;
   abierta: boolean;
   onAbrir: (abierta: boolean) => void;
   onAlternar: (prender: boolean) => void;
@@ -296,7 +320,7 @@ function TarjetaDeHabilidad({
           className="flex min-w-0 flex-1 items-start gap-2 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default"
           aria-expanded={abierta}
           aria-controls={`${id}-cuerpo`}
-          disabled={!h.installed}
+          disabled={!sePuedeAbrir}
           onClick={() => onAbrir(!abierta)}
         >
           <ChevronRight
@@ -304,7 +328,7 @@ function TarjetaDeHabilidad({
             className={cn(
               "mt-0.5 h-4 w-4 shrink-0 text-text-soft transition-transform duration-150 ease-out motion-reduce:transition-none",
               abierta && "rotate-90",
-              !h.installed && "opacity-40",
+              !sePuedeAbrir && "opacity-40",
             )}
           />
           <span className="flex min-w-0 flex-col gap-1">
@@ -315,7 +339,7 @@ function TarjetaDeHabilidad({
         <div className="flex shrink-0 items-center gap-3">
           {estado.tono === "neutral" ? <Badge>{estado.texto}</Badge> : <Badge variant={estado.tono}>{estado.texto}</Badge>}
           <Switch
-            aria-label={`${h.installed ? "Quitar" : "Agregar"} ${nombre}`}
+            aria-label={h.installed ? t("Remove {nombre}", { nombre }) : t("Add {nombre}", { nombre })}
             checked={h.installed}
             disabled={!puedeEditar || ocupado}
             onCheckedChange={onAlternar}
@@ -342,7 +366,7 @@ function TarjetaDeHabilidad({
 
 function Pasos({ pasos, accion }: { pasos: PasoDeHabilidad[]; accion: (p: PasoDeHabilidad) => ReactNode }) {
   return (
-    <ol className="flex flex-col gap-2" aria-label="Pasos de la habilidad">
+    <ol className="flex flex-col gap-2" aria-label={t("Skill steps")}>
       {pasos.map((p) => (
         <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="flex items-center gap-2">
@@ -353,9 +377,9 @@ function Pasos({ pasos, accion }: { pasos: PasoDeHabilidad[]; accion: (p: PasoDe
             )}
             <span className={p.hecho ? "text-body" : "text-headline"}>
               {p.texto}
-              <span className="sr-only">{p.hecho ? " (hecho)" : " (pendiente)"}</span>
+              <span className="sr-only">{` (${p.hecho ? t("done") : t("pending")})`}</span>
             </span>
-            {p.sinPublicar && <Badge variant="warning">Sin publicar</Badge>}
+            {p.sinPublicar && <Badge variant="warning">{t("Unpublished")}</Badge>}
           </span>
           {accion(p)}
         </li>
@@ -380,28 +404,24 @@ function CuentaDePagos({
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium text-headline">
-        Cuenta Wompi con la que cobra
+        {t("Wompi account it charges with")}
       </label>
       {cuentas.length === 0 ? (
         <p className="text-sm text-text-soft">
-          Todavía no tienes cuentas.{" "}
-          <Link className="text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
-            Agrega una en Configuración › Pagos
-          </Link>
-          .
+          {tr("You don't have any accounts yet. <0>Add one in Settings › Payments</0>.", {}, [(dentro) => <Link className="text-link underline underline-offset-2" href="/settings?seccion=pagos">{dentro}</Link>])}
         </p>
       ) : (
         <>
           <Select id={id} value={elegida?.id ?? ""} disabled={disabled} onChange={(e) => e.target.value && onElegir(e.target.value)}>
-            <option value="">Elige una cuenta</option>
+            <option value="">{t("Choose an account")}</option>
             {cuentas.map((c) => (
               <option key={c.id} value={c.id}>
                 {etiquetaDeCuenta(c)}
               </option>
             ))}
           </Select>
-          <Link className="text-sm text-link underline underline-offset-2" href="/configuracion?seccion=pagos">
-            Agregar o editar cuentas
+          <Link className="text-sm text-link underline underline-offset-2" href="/settings?seccion=pagos">
+            {t("Add or edit accounts")}
           </Link>
         </>
       )}

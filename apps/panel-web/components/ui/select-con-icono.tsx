@@ -6,6 +6,7 @@ import { Check, ChevronDown, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export type Opcion = {
   value: string;
@@ -24,7 +25,7 @@ export function SelectConIcono({
   value,
   onChange,
   options,
-  placeholder = "Elige una opción",
+  placeholder = t("Choose an option"),
   id,
   compacto = false,
 }: {
@@ -75,15 +76,15 @@ export function SelectConIcono({
               autoFocus
               value={filtro}
               onChange={(e) => setFiltro(e.target.value)}
-              placeholder="Buscar…"
+              placeholder={t("Search…")}
               className="h-9 pl-9"
-              aria-label={`Buscar en ${label}`}
+              aria-label={t("Search in {label}", { label })}
             />
           </div>
         )}
         <ul role="listbox" aria-label={label} className="max-h-64 overflow-y-auto p-1">
           {visibles.length === 0 && (
-            <li className="px-3 py-4 text-center text-sm text-text-soft">Sin resultados.</li>
+            <li className="px-3 py-4 text-center text-sm text-text-soft">{t("No results.")}</li>
           )}
           {visibles.map((o) => {
             const activa = o.value === value;

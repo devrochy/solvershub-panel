@@ -54,31 +54,32 @@ import { ConsentimientoDelCliente } from "./consentimiento";
 import { ConsentimientoDatosDelCliente } from "./consentimiento-datos";
 import { HistoriaDelCliente, NotasDelCliente } from "./notas-y-historia";
 import { esCampoDeSeguimiento, SeguimientoDelLead } from "./seguimiento-lead";
+import { localized, t as i18nT } from "@/lib/i18n";
 
 /** Campo de la etapa del lead y los que solo existen mientras está «perdido» (HU-CRM-23). */
 const CLAVE_DE_ETAPA = "estado_lead";
 const CAMPOS_DE_PERDIDA = ["motivo_perdida", "nota_perdida"];
 
-const TITULO_DEL_PACK: Record<string, string> = {
+const TITULO_DEL_PACK: Record<string, string> = localized(() => ({
   // El lead es del core desde ADR-0193 (`leads`); `pack_commerce` queda para un backend sin desplegar.
   leads: "Lead",
-  pack_commerce: "Lead de venta",
-  pack_cobranza: "Datos de cobranza",
-};
+  pack_commerce: i18nT("Sales lead"),
+  pack_cobranza: i18nT("Collections data"),
+}));
 
 const ENLACE_DEL_AGENTE: Record<string, string> = {
-  ventas: "/comercio/pedidos",
-  leads: "/leads/captados",
-  cobranza: "/cobranza/clientes",
-  agenda: "/calendario",
+  ventas: "/commerce/orders",
+  leads: "/leads/captured",
+  cobranza: "/collections/customers",
+  agenda: "/calendar",
 };
 
-const GRUPOS: Record<string, string> = {
-  identidad: "Identidad",
-  contacto: "Contacto",
-  ubicacion: "Ubicación",
-  clasificacion: "Clasificación",
-};
+const GRUPOS: Record<string, string> = localized(() => ({
+  identidad: i18nT("Identity"),
+  contacto: i18nT("Contact"),
+  ubicacion: i18nT("Location"),
+  clasificacion: i18nT("Classification"),
+}));
 
 type SeccionPerfil = "general" | "ubicacion" | "preferencias";
 
@@ -127,8 +128,8 @@ export function FichaCliente({
   const tabs = useMemo(
     () => [
       { id: "general", label: "General" },
-      { id: "ubicacion", label: "Ubicación" },
-      { id: "preferencias", label: "Preferencias" },
+      { id: "ubicacion", label: i18nT("Location") },
+      { id: "preferencias", label: i18nT("Preferences") },
       // HU-CRM-12: sin pestaña para un agente que no tiene columnas ni campos editables de este cliente.
       ...detalle.agentes
         .filter((agente) => agente.columns.length > 0 || agente.editables.length > 0)
@@ -187,37 +188,37 @@ export function FichaCliente({
           <div className="space-y-6">
             <section aria-labelledby="ficha-general" className="space-y-3">
               <h3 id="ficha-general" className="text-sm font-semibold text-headline">
-                Información general
+                {i18nT("General information")}
               </h3>
               <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-2 text-sm">
-                <dt className="text-text-soft">Agente</dt>
+                <dt className="text-text-soft">{i18nT("Agent")}</dt>
                 <dd className="flex items-center gap-2">
                   <AgenteSwitch leadId={detalle.id} botPaused={detalle.bot_paused} nombre={detalle.cliente} />
                   <span className="text-body">
-                    {detalle.bot_paused ? "Pausado para este cliente" : "Atiende"}
+                    {detalle.bot_paused ? i18nT("Paused for this customer") : i18nT("Serving")}
                   </span>
                 </dd>
-                <dt className="text-text-soft">Canal</dt>
+                <dt className="text-text-soft">{i18nT("Channel")}</dt>
                 <dd className="text-body">{canalLabel(detalle.canal)}</dd>
-                <dt className="text-text-soft">Conexiones</dt>
+                <dt className="text-text-soft">{i18nT("Connections")}</dt>
                 <dd className="text-body">
                   {detalle.conexiones.length ? detalle.conexiones.map((c) => c.label).join(", ") : "—"}
                 </dd>
-                <dt className="text-text-soft">Cliente desde</dt>
+                <dt className="text-text-soft">{i18nT("Customer since")}</dt>
                 <dd className="text-body">{formatDate(detalle.alta)}</dd>
                 {identificadorVisible(detalle.identificador) && (
                   <>
-                    <dt className="text-text-soft">Identificador</dt>
+                    <dt className="text-text-soft">{i18nT("Identifier")}</dt>
                     <dd className="break-all text-body">{identificadorVisible(detalle.identificador)}</dd>
                   </>
                 )}
               </dl>
               {detalle.ultima_conversacion_id && (
                 <Link
-                  href={`/conversaciones?c=${detalle.ultima_conversacion_id}`}
+                  href={`/conversations?c=${detalle.ultima_conversacion_id}`}
                   className="inline-block text-sm text-link hover:underline"
                 >
-                  Abrir su última conversación
+                  {i18nT("Open their last conversation")}
                 </Link>
               )}
             </section>
@@ -225,11 +226,11 @@ export function FichaCliente({
             <section aria-labelledby="ficha-perfil" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 id="ficha-perfil" className="text-sm font-semibold text-headline">
-                  Datos del cliente
+                  {i18nT("Customer details")}
                 </h3>
                 {!editando ? (
                   <Button size="sm" variant="outline" onClick={() => setEditando(true)}>
-                    Editar datos
+                    {i18nT("Edit details")}
                   </Button>
                 ) : null}
               </div>
@@ -243,7 +244,7 @@ export function FichaCliente({
             {otros.length > 0 && (
               <details className="text-sm">
                 <summary className="cursor-pointer text-text-soft">
-                  Otros datos que guardó el agente ({otros.length})
+                  {i18nT("Other data the agent saved ({length})", { length: otros.length })}
                 </summary>
                 <div className="mt-3">
                   <ListaDeDatos datos={otros} conGrupo />
@@ -260,7 +261,7 @@ export function FichaCliente({
         ) : tab === "ubicacion" ? (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-headline">Ubicación</h3>
+              <h3 className="text-sm font-semibold text-headline">{i18nT("Location")}</h3>
               <div className="flex flex-wrap gap-2">
                 <GeocodificarBoton
                   leadId={detalle.id}
@@ -268,7 +269,7 @@ export function FichaCliente({
                 />
                 {!editando ? (
                   <Button size="sm" variant="outline" onClick={() => setEditando(true)}>
-                    Editar ubicación
+                    {i18nT("Edit location")}
                   </Button>
                 ) : null}
               </div>
@@ -284,11 +285,11 @@ export function FichaCliente({
             <section aria-labelledby="ficha-preferencias" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 id="ficha-preferencias" className="text-sm font-semibold text-headline">
-                  Preferencias
+                  {i18nT("Preferences")}
                 </h3>
                 {!editando ? (
                   <Button size="sm" variant="outline" onClick={() => setEditando(true)}>
-                    Editar clasificación
+                    {i18nT("Edit classification")}
                   </Button>
                 ) : null}
               </div>
@@ -348,27 +349,27 @@ function PerfilResumen({
       {seccion === "general" ? (
         <>
           <section aria-labelledby="perfil-identidad" className="space-y-2">
-            <h3 id="perfil-identidad" className="text-sm font-semibold text-headline">Identidad</h3>
+            <h3 id="perfil-identidad" className="text-sm font-semibold text-headline">{i18nT("Identity")}</h3>
             <dl className="grid gap-3 sm:grid-cols-2">
-              <CampoPar etiqueta="Nombre" valor={perfil.name} />
-              <CampoPar etiqueta="Apellido" valor={perfil.apellido} />
-              <CampoPar etiqueta="Alias" valor={perfil.alias} />
+              <CampoPar etiqueta={i18nT("Name")} valor={perfil.name} />
+              <CampoPar etiqueta={i18nT("Last name")} valor={perfil.apellido} />
+              <CampoPar etiqueta={i18nT("Aliases")} valor={perfil.alias} />
               <CampoPar
-                etiqueta="Tipo de documento"
+                etiqueta={i18nT("ID type")}
                 valor={perfil.tipo_documento ? etiquetaTipoDocumento(perfil.tipo_documento) : null}
               />
-              <CampoPar etiqueta="Número de documento" valor={perfil.id_document} />
+              <CampoPar etiqueta={i18nT("Document number")} valor={perfil.id_document} />
             </dl>
           </section>
 
           <section aria-labelledby="perfil-contacto" className="space-y-2">
-            <h3 id="perfil-contacto" className="text-sm font-semibold text-headline">Contacto</h3>
+            <h3 id="perfil-contacto" className="text-sm font-semibold text-headline">{i18nT("Contact")}</h3>
             <dl className="grid gap-3 sm:grid-cols-2">
               <CampoPar
-                etiqueta="Teléfono"
+                etiqueta={i18nT("Phone")}
                 valor={telefono ? `${pais?.bandera ?? ""} ${telefonoVisible(perfil)}`.trim() : null}
               />
-              <CampoPar etiqueta="Correo" valor={perfil.email} />
+              <CampoPar etiqueta={i18nT("Email")} valor={perfil.email} />
             </dl>
           </section>
         </>
@@ -376,13 +377,13 @@ function PerfilResumen({
 
       {seccion === "ubicacion" ? (
         <section aria-labelledby="perfil-ubicacion" className="space-y-3">
-          <h3 id="perfil-ubicacion" className="text-sm font-semibold text-headline">Ubicación</h3>
+          <h3 id="perfil-ubicacion" className="text-sm font-semibold text-headline">{i18nT("Location")}</h3>
           <dl className="grid gap-3 sm:grid-cols-2">
-            <CampoPar etiqueta="Dirección" valor={perfil.address} className="sm:col-span-2" />
-            <CampoPar etiqueta="Municipio" valor={perfil.municipio} />
-            <CampoPar etiqueta="Departamento" valor={perfil.departamento} />
-            <CampoPar etiqueta="País" valor={perfil.pais} />
-            <CampoPar etiqueta="Dirección normalizada" valor={perfil.direccion_normalizada} />
+            <CampoPar etiqueta={i18nT("Address")} valor={perfil.address} className="sm:col-span-2" />
+            <CampoPar etiqueta={i18nT("Municipality")} valor={perfil.municipio} />
+            <CampoPar etiqueta={i18nT("Department")} valor={perfil.departamento} />
+            <CampoPar etiqueta={i18nT("Country")} valor={perfil.pais} />
+            <CampoPar etiqueta={i18nT("Standardized address")} valor={perfil.direccion_normalizada} />
           </dl>
           {tieneCoords ? (
             <MapaDireccion
@@ -393,9 +394,9 @@ function PerfilResumen({
             />
           ) : (
             <div className="flex flex-col items-start gap-2 rounded-md border border-border-soft bg-surface-2 p-4 text-sm text-text-soft">
-              <p>Todavía no hay una ubicación en el mapa.</p>
+              <p>{i18nT("There's no location on the map yet.")}</p>
               <Button size="sm" variant="outline" onClick={onUbicar}>
-                Ubicar en el mapa
+                {i18nT("Place on the map")}
               </Button>
             </div>
           )}
@@ -406,7 +407,7 @@ function PerfilResumen({
               rel="noopener noreferrer"
               className="text-sm text-link hover:underline"
             >
-              Abrir en el mapa
+              {i18nT("Open in the map")}
             </a>
           ) : null}
         </section>
@@ -414,7 +415,7 @@ function PerfilResumen({
 
       {seccion === "preferencias" ? (
         <section aria-labelledby="perfil-clasificacion" className="space-y-2">
-          <h3 id="perfil-clasificacion" className="text-sm font-semibold text-headline">Clasificación</h3>
+          <h3 id="perfil-clasificacion" className="text-sm font-semibold text-headline">{i18nT("Classification")}</h3>
           <Badge variant={TONO_CLASIFICACION[perfil.clasificacion ?? ""] ?? "neutral"}>
             {etiquetaClasificacion(perfil.clasificacion, perfil.clasificacion_label)}
           </Badge>
@@ -433,7 +434,7 @@ function CampoPar({
   valor?: string | null;
   className?: string;
 }) {
-  const texto = valor?.trim() ? valor : "Sin dato";
+  const texto = valor?.trim() ? valor : i18nT("No data");
   return (
     <div className={className}>
       <dt className="text-xs font-medium text-text-soft">{etiqueta}</dt>
@@ -465,8 +466,8 @@ function AgenteTab({
   if (agente.columns.length === 0 && agente.editables.length === 0) {
     return (
       <EmptyState
-        title={`${agente.name} todavía no tiene datos de este cliente`}
-        description="Cuando el agente atienda a este cliente en su área, sus datos aparecerán aquí."
+        title={i18nT("{name} doesn't have data for this customer yet", { name: agente.name })}
+        description={i18nT("When the agent serves this customer in its area, their data will show up here.")}
       />
     );
   }
@@ -478,13 +479,13 @@ function AgenteTab({
           <Button asChild size="sm" variant="outline">
             {agente.key === "ventas" ? (
               // HU-CRM-20: los pedidos de ESTE cliente, no la lista general.
-              <Link href={`${ENLACE_DEL_AGENTE.ventas}?cliente=${encodeURIComponent(leadId)}`}>Ver sus pedidos</Link>
+              <Link href={`${ENLACE_DEL_AGENTE.ventas}?cliente=${encodeURIComponent(leadId)}`}>{i18nT("View their orders")}</Link>
             ) : agente.key === "leads" ? (
               // El lead (ADR-0193) se trabaja con su embudo y su seguimiento: en Clientes de Ventas si el negocio vende,
               // y si no, en Clientes › Leads (HU-AOS-70).
               <Link href={enlaceDelLead(conVentas).href}>{enlaceDelLead(conVentas).etiqueta}</Link>
             ) : (
-              <Link href={ENLACE_DEL_AGENTE[agente.key]}>Abrir en {agente.name}</Link>
+              <Link href={ENLACE_DEL_AGENTE[agente.key]}>{i18nT("Open in {name}", { name: agente.name })}</Link>
             )}
           </Button>
         </div>
@@ -492,7 +493,7 @@ function AgenteTab({
       {soloLectura.length > 0 && (
         <section aria-labelledby={`agente-${agente.key}`} className="space-y-3">
           <h3 id={`agente-${agente.key}`} className="text-sm font-semibold text-headline">
-            Datos de {agente.name}
+            {i18nT("{name} data", { name: agente.name })}
           </h3>
           <dl className="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-2 text-sm">
             {soloLectura.map((columna) => (
@@ -556,10 +557,10 @@ export function EditablesDelPack({
     const pasaAPerdido = esPerdido && inicial[CLAVE_DE_ETAPA] !== ETAPA_PERDIDA;
     const hayMotivo = campos.some((c) => c.key === "motivo_perdida");
     if (pasaAPerdido && hayMotivo && !(valores.motivo_perdida ?? "").trim()) {
-      problemas.motivo_perdida = "Elige el motivo de la pérdida para marcar el lead como perdido.";
+      problemas.motivo_perdida = i18nT("Choose the reason for the loss to mark the lead as lost.");
     }
     if ("valor_estimado" in cambios && !valorEstimadoValido(valores.valor_estimado ?? "")) {
-      problemas.valor_estimado = MENSAJE_VALOR_INVALIDO;
+      problemas.valor_estimado = MENSAJE_VALOR_INVALIDO();
     }
     return problemas;
   }
@@ -578,7 +579,7 @@ export function EditablesDelPack({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> };
       if (json.fields) setErrores(json.fields);
-      return { ok: res.ok, status: res.status, error: json.error, success: "Cambios guardados." };
+      return { ok: res.ok, status: res.status, error: json.error, success: i18nT("Changes saved.") };
     });
     if (ok) router.refresh();
   }
@@ -586,7 +587,7 @@ export function EditablesDelPack({
   return (
     <section aria-labelledby={tituloId} className="space-y-3">
       <h3 id={tituloId} className="text-sm font-semibold text-headline">
-        {TITULO_DEL_PACK[pluginId] ?? "Seguimiento"}
+        {TITULO_DEL_PACK[pluginId] ?? i18nT("Follow-up")}
       </h3>
       <form onSubmit={(e) => void onGuardar(e)} className="space-y-3">
         {visibles.map((c) => (
@@ -596,7 +597,7 @@ export function EditablesDelPack({
             htmlFor={`pack-${pluginId}-${c.key}`}
             error={errores[c.key]}
             required={c.key === "motivo_perdida" && inicial[CLAVE_DE_ETAPA] !== ETAPA_PERDIDA}
-            help={c.tipo === "numero" ? "Solo números, sin puntos de miles ni símbolos (por ejemplo 250000)." : undefined}
+            help={c.tipo === "numero" ? i18nT("Numbers only, no thousands separators or symbols (for example 250000).") : undefined}
           >
             {c.tipo === "opciones" ? (
               <Select
@@ -604,7 +605,7 @@ export function EditablesDelPack({
                 value={valores[c.key] ?? ""}
                 onChange={(e) => setValores((v) => ({ ...v, [c.key]: e.target.value }))}
               >
-                {!inicial[c.key] && <option value="">{c.key === "motivo_perdida" ? "Elige un motivo" : "Sin definir"}</option>}
+                {!inicial[c.key] && <option value="">{c.key === "motivo_perdida" ? i18nT("Choose a reason") : i18nT("Not set")}</option>}
                 {(c.options ?? []).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -624,7 +625,7 @@ export function EditablesDelPack({
         ))}
         <div className="flex justify-end">
           <Button type="submit" size="sm" loading={guardar.pending} disabled={Object.keys(cambios).length === 0}>
-            Guardar
+            {i18nT("Save")}
           </Button>
         </div>
       </form>
@@ -639,13 +640,13 @@ function GeocodificarBoton({ leadId, tieneCoords }: { leadId: string; tieneCoord
 
   async function onClick() {
     const ok = await accion.run(async () => {
-      const res = await fetch(`/api/leads/${leadId}/geocodificar`, { method: "POST" });
+      const res = await fetch(`/api/leads/${leadId}/geocode`, { method: "POST" });
       const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
       return {
         ok: res.ok,
         status: res.status,
         error: json.error,
-        success: "Dirección ubicada en el mapa.",
+        success: i18nT("Address placed on the map."),
       };
     });
     if (ok) router.refresh();
@@ -654,7 +655,7 @@ function GeocodificarBoton({ leadId, tieneCoords }: { leadId: string; tieneCoord
   return (
     <Button size="sm" variant="outline" onClick={() => void onClick()} loading={accion.pending}>
       <MapPin className="h-3.5 w-3.5" aria-hidden />
-      {tieneCoords ? "Recalcular ubicación" : "Geocodificar dirección"}
+      {tieneCoords ? i18nT("Recalculate location") : i18nT("Geocode address")}
     </Button>
   );
 }
@@ -753,7 +754,7 @@ function PerfilForm({
     setBuscandoDireccion(true);
     setErrorMapa(null);
     try {
-      const res = await fetch(`/api/leads/${detalle.id}/geocodificar/reverso`, {
+      const res = await fetch(`/api/leads/${detalle.id}/geocode/reverse`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ latitud, longitud }),
@@ -761,13 +762,13 @@ function PerfilForm({
       const json = (await res.json().catch(() => ({}))) as LeadGeocodificacionInversa & { error?: string };
       if (!res.ok) {
         setPropuesta(null);
-        setErrorMapa(json.error ?? "No pudimos leer la dirección en ese punto.");
+        setErrorMapa(json.error ?? i18nT("We couldn't read the address at that point."));
         return;
       }
       setPropuesta(json);
     } catch {
       setPropuesta(null);
-      setErrorMapa("No pudimos leer la dirección en ese punto.");
+      setErrorMapa(i18nT("We couldn't read the address at that point."));
     } finally {
       setBuscandoDireccion(false);
     }
@@ -806,7 +807,7 @@ function PerfilForm({
     const erroresActuales = validarPerfilCliente(camposSeccion, valores);
     if (Object.keys(erroresActuales).length > 0) {
       setEnviado(true);
-      setError("Revisa los campos marcados antes de guardar.");
+      setError(i18nT("Check the highlighted fields before saving."));
       return;
     }
     const cambios = Object.fromEntries(
@@ -814,11 +815,11 @@ function PerfilForm({
     );
     const clave = normalizarClave(otraClave);
     if (otraClave.trim() && !clave) {
-      setErroresServidor({ otro: "Escribe un nombre para el dato." });
+      setErroresServidor({ otro: i18nT("Enter a name for the field.") });
       return;
     }
     if (clave && (esClaveCanonica(clave, detalle.campos_perfil) || esClaveDelPerfil(otraClave))) {
-      setErroresServidor({ otro: "Ese dato ya se edita en los campos de arriba." });
+      setErroresServidor({ otro: i18nT("That field is already edited in the fields above.") });
       return;
     }
     const otros = clave && otroValor.trim() ? { [clave]: otroValor.trim() } : {};
@@ -831,7 +832,7 @@ function PerfilForm({
     const tocaDireccion = ["address", "municipio", "departamento"].some((k) => k in cambios);
     const tocaCoordenadas = "latitud" in cambios || "longitud" in cambios;
     const ok = await guardar.run(async () => {
-      const res = await fetch(`/api/leads/${detalle.id}/perfil`, {
+      const res = await fetch(`/api/leads/${detalle.id}/profile`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ valores: cambios, otros }),
@@ -842,9 +843,9 @@ function PerfilForm({
         return { ok: false, status: res.status, error: json.error };
       }
       if (tocaDireccion && !tocaCoordenadas) {
-        await fetch(`/api/leads/${detalle.id}/geocodificar`, { method: "POST" }).catch(() => undefined);
+        await fetch(`/api/leads/${detalle.id}/geocode`, { method: "POST" }).catch(() => undefined);
       }
-      return { ok: true, status: res.status, success: "Datos guardados. El agente los usará desde ya." };
+      return { ok: true, status: res.status, success: i18nT("Data saved. The agent will use it from now on.") };
     });
     if (ok) onListo();
   }
@@ -895,7 +896,7 @@ function PerfilForm({
                         marcarTocado(campo.key);
                       }}
                     >
-                      {!campo.required && <option value="">Sin definir</option>}
+                      {!campo.required && <option value="">{i18nT("Not set")}</option>}
                       {campo.options.map((o) => (
                         <option key={o.value} value={o.value}>
                           {o.label}
@@ -920,7 +921,7 @@ function PerfilForm({
             })}
             {grupo === "ubicacion" ? (
               <div className="space-y-3 sm:col-span-2">
-                <p className="text-xs text-text-soft">Arrastra el pin o toca el mapa para ubicar al cliente.</p>
+                <p className="text-xs text-text-soft">{i18nT("Drag the pin or tap the map to place the customer.")}</p>
                 <MapaDireccion
                   latitud={centro.latitud}
                   longitud={centro.longitud}
@@ -932,7 +933,7 @@ function PerfilForm({
                     {errorDe("latitud") ?? errorDe("longitud")}
                   </p>
                 ) : null}
-                {buscandoDireccion ? <p className="text-xs text-text-soft">Buscando la dirección del punto…</p> : null}
+                {buscandoDireccion ? <p className="text-xs text-text-soft">{i18nT("Looking up the address of this point…")}</p> : null}
                 {errorMapa ? (
                   <p role="alert" className="text-xs text-status-danger-fg">
                     {errorMapa}
@@ -940,25 +941,25 @@ function PerfilForm({
                 ) : null}
                 {propuesta ? (
                   <div className="space-y-2 rounded-md border border-border-soft bg-surface-2 p-3 text-sm">
-                    <p className="font-medium text-headline">Dirección propuesta</p>
-                    <p className="text-body">{propuesta.direccion ?? "Sin dirección exacta"}</p>
+                    <p className="font-medium text-headline">{i18nT("Suggested address")}</p>
+                    <p className="text-body">{propuesta.direccion ?? i18nT("No exact address")}</p>
                     <p className="text-text-soft">
                       {[propuesta.municipio, propuesta.departamento, propuesta.pais].filter(Boolean).join(", ") ||
-                        "Sin más datos"}
+                        i18nT("No more data")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <Button type="button" size="sm" onClick={usarPropuesta}>
-                        Usar estos datos
+                        {i18nT("Use these details")}
                       </Button>
                       <Button type="button" size="sm" variant="ghost" onClick={() => setPropuesta(null)}>
-                        Descartar
+                        {i18nT("Discard")}
                       </Button>
                     </div>
                   </div>
                 ) : null}
                 {coordenadas ? (
                   <Button type="button" size="sm" variant="ghost" onClick={quitarUbicacion}>
-                    Quitar ubicación
+                    {i18nT("Remove location")}
                   </Button>
                 ) : null}
               </div>
@@ -969,12 +970,12 @@ function PerfilForm({
 
       {seccion === "general" ? (
       <fieldset className="space-y-3 rounded-md border border-border-soft p-3">
-        <legend className="px-1 text-sm text-text-soft">Agregar otro dato</legend>
-        <Field label="Dato" htmlFor="perfil-otro-clave" help="Por ejemplo: Empresa, Preferencia de entrega" error={erroresServidor.otro}>
-          <Input id="perfil-otro-clave" value={otraClave} onChange={(e) => setOtraClave(e.target.value)} maxLength={80} placeholder="Ej. Empresa" />
+        <legend className="px-1 text-sm text-text-soft">{i18nT("Add another field")}</legend>
+        <Field label={i18nT("Data field")} htmlFor="perfil-otro-clave" help={i18nT("For example: Company, Delivery preference")} error={erroresServidor.otro}>
+          <Input id="perfil-otro-clave" value={otraClave} onChange={(e) => setOtraClave(e.target.value)} maxLength={80} placeholder={i18nT("E.g. Company")} />
         </Field>
-        <Field label="Valor" htmlFor="perfil-otro-valor">
-          <Input id="perfil-otro-valor" value={otroValor} onChange={(e) => setOtroValor(e.target.value)} maxLength={500} placeholder="Ej. Distribuidora El Sol" />
+        <Field label={i18nT("Value")} htmlFor="perfil-otro-valor">
+          <Input id="perfil-otro-valor" value={otroValor} onChange={(e) => setOtroValor(e.target.value)} maxLength={500} placeholder={i18nT("E.g. Distribuidora El Sol")} />
         </Field>
       </fieldset>
 
@@ -988,10 +989,10 @@ function PerfilForm({
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onListo} disabled={guardar.pending}>
-          Cancelar
+          {i18nT("Cancel")}
         </Button>
         <Button type="submit" loading={guardar.pending}>
-          Guardar
+          {i18nT("Save")}
         </Button>
       </div>
     </form>

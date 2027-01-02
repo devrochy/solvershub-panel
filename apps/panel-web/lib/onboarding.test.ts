@@ -36,15 +36,16 @@ import {
   type EstadoDelAsistente,
   type Recorrido,
 } from "./onboarding";
+import { conTextos } from "@/lib/testing/textos";
 
 const RECORRIDO: Recorrido = { estado: "omitido", paso: 2, total_pasos: 5, aplica: true, abrir: false, avisar: true };
-const listo: EstadoDelAsistente = {
+const listo: EstadoDelAsistente = conTextos(() => ({
   ...ESTADO_INICIAL,
   tipo: "ventas",
   negocio: "Sport Plus",
   descripcion: "Vendemos ropa deportiva en Manizales",
   nombreDelAgente: "Sofía",
-};
+}));
 
 describe("pasos del asistente", () => {
   it("exige tipo, nombre del negocio y una frase en «Tu negocio», y el nombre del agente en «Identidad» (SPEC-47)", () => {

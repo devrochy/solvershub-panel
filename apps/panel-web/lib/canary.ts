@@ -3,8 +3,10 @@
  * Versiones. Cómo va la muestra, la comparación entre la versión actual y la nueva, el veredicto y
  * por qué todavía no se puede publicar, en lenguaje claro.
  */
+import { pct as signoPct } from "@/lib/i18n";
 import type { CanaryLane, CanaryState } from "@/lib/api/types";
 import { formatDate, formatLatency, formatUsd } from "@/lib/format";
+import { joinList, localeTag, localized, t } from "@/lib/i18n";
 
 /** Límites del porcentaje (iguales a la API: 1 a 50). */
 export const PORCENTAJE_MIN = 1;
@@ -18,14 +20,12 @@ export function porcentajeValido(n: number): boolean {
 /** Qué significa el porcentaje para el dueño. */
 export function textoPorcentaje(percent: number): string {
   return (
-    `${percent} de cada 100 conversaciones nuevas las atiende esta versión; el resto sigue con la actual. ` +
-    "Cada conversación se queda con la versión que le tocó hasta que termine."
+    t("This version handles {percent} out of every 100 new conversations; the rest stay with the current one. Each conversation keeps the version it got until it ends.", { percent })
   );
 }
 
 export const TEXTO_PROBAR =
-  "Si atiende peor que la actual, se retira sola y te avisamos. Cuando junte suficientes conversaciones " +
-  "podrás publicarla para todos.";
+  () => t("If it does worse than the current one, it's withdrawn automatically and we'll let you know. Once it has enough conversations, you can publish it for everyone.");
 
 export type Tono = "info" | "success" | "danger";
 
@@ -35,53 +35,53 @@ export interface EstadoDePrueba {
   detalle: string;
 }
 
-const MOTIVO: Record<string, string> = {
-  escalamiento: "pasa más conversaciones a una persona",
-  completitud: "termina menos tareas",
-};
+const MOTIVO: Record<string, string> = localized(() => ({
+  escalamiento: t("hands off more conversations to a person"),
+  completitud: t("finishes fewer tasks"),
+}));
 
-const ADVERTENCIA: Record<string, string> = {
-  costo: "Cuesta bastante más por conversación que la versión actual.",
-  lentitud: "Responde bastante más lento que la versión actual.",
-};
+const ADVERTENCIA: Record<string, string> = localized(() => ({
+  costo: t("It costs quite a bit more per conversation than the current version."),
+  lentitud: t("It replies quite a bit slower than the current version."),
+}));
 
 function lista(cosas: string[]): string {
   if (cosas.length <= 1) return cosas.join("");
-  return `${cosas.slice(0, -1).join(", ")} y ${cosas[cosas.length - 1]}`;
+  return joinList(cosas);
 }
 
 /** El estado de la prueba como lo lee el dueño. La señal dura manda sobre el veredicto. */
 export function estadoDePrueba(e: CanaryState): EstadoDePrueba {
   if (e.senal_dura.activa) {
     return {
-      titulo: "Atiende mal a varios clientes",
+      titulo: t("It's failing several customers"),
       tono: "danger",
-      detalle: "Varias respuestas de esta versión llegaron mal al cliente. Se retira sola en unos minutos.",
+      detalle: t("Several replies from this version reached the customer wrong. It will be withdrawn automatically in a few minutes."),
     };
   }
   if (e.veredicto === "peor") {
     const motivos = e.motivos.map((m) => MOTIVO[m] ?? m);
     return {
-      titulo: "Va peor que la actual",
+      titulo: t("Doing worse than the current one"),
       tono: "danger",
       detalle: motivos.length
-        ? `Frente a la versión actual, ${lista(motivos)}. No se puede publicar: se retira sola.`
-        : "No se puede publicar: se retira sola.",
+        ? t("Compared with the current version, {lista}. It can't be published: it will be withdrawn automatically.", { lista: lista(motivos) })
+        : t("It can't be published: it will be withdrawn automatically."),
     };
   }
   if (e.veredicto === "listo") {
     return {
-      titulo: "Va bien",
+      titulo: t("Doing well"),
       tono: "success",
-      detalle: "Atiende al menos igual que la versión actual. Ya puedes publicarla para todos.",
+      detalle: t("It handles conversations at least as well as the current version. You can now publish it for everyone."),
     };
   }
   return {
-    titulo: "Juntando conversaciones",
+    titulo: t("Collecting conversations"),
     tono: "info",
     detalle: e.puede_publicar
-      ? `Pasaron ${e.dias_manual} días sin juntar suficientes conversaciones: puedes publicarla igual, sin la comparación completa.`
-      : "Todavía no hay suficientes conversaciones para compararla con la versión actual.",
+      ? t("{dias_manual} days have passed without enough conversations: you can publish it anyway, without the full comparison.", { dias_manual: e.dias_manual })
+      : t("There aren't enough conversations yet to compare it with the current version."),
   };
 }
 
@@ -97,13 +97,13 @@ export function motivoNoPublicar(e: CanaryState): string | null {
     case undefined:
       return null;
     case "senal_dura":
-      return "Varias respuestas llegaron mal al cliente: no se puede publicar.";
+      return t("Several replies reached the customer wrong: it can't be published.");
     case "peor":
-      return "Atiende peor que la versión actual: no se puede publicar.";
+      return t("It does worse than the current version: it can't be published.");
     case "sin_muestra":
-      return `Se podrá publicar al juntar ${e.umbral_conversaciones} conversaciones y ${e.umbral_horas} horas de prueba, o desde el ${formatDate(e.publicable_desde)} aunque no se junten.`;
+      return t("You can publish it once it reaches {umbral_conversaciones} conversations and {umbral_horas} hours of testing, or from {date} even if it doesn't.", { umbral_conversaciones: e.umbral_conversaciones, umbral_horas: e.umbral_horas, date: formatDate(e.publicable_desde) });
     default:
-      return "Todavía no se puede publicar.";
+      return t("It can't be published yet.");
   }
 }
 
@@ -125,13 +125,12 @@ export function muestraDePrueba(e: CanaryState): Muestra {
     horas,
     umbralHoras: e.umbral_horas,
     texto:
-      `${Math.min(conversaciones, e.umbral_conversaciones)} de ${e.umbral_conversaciones} conversaciones · ` +
-      `${Math.min(horas, e.umbral_horas)} de ${e.umbral_horas} horas`,
+      t("{min} of {umbral_conversaciones} conversations · {min2} of {umbral_horas} hours", { min: Math.min(conversaciones, e.umbral_conversaciones), umbral_conversaciones: e.umbral_conversaciones, min2: Math.min(horas, e.umbral_horas), umbral_horas: e.umbral_horas }),
   };
 }
 
-const PCT = new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 1 });
-const PP = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
+const PCT = localized(() => new Intl.NumberFormat(localeTag(), { style: "percent", maximumFractionDigits: 1 }));
+const PP = localized(() => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1, signDisplay: "exceptZero" }));
 
 export interface Fila {
   metrica: string;
@@ -158,7 +157,7 @@ function puntos(actual: number | null | undefined, nueva: number | null | undefi
 function relativa(actual: number | null | undefined, nueva: number | null | undefined) {
   if (!actual || nueva == null) return { diferencia: null, peor: false };
   const r = (nueva - actual) / actual;
-  return { diferencia: `${PP.format(r * 100)} %`, peor: r > 0 };
+  return { diferencia: `${PP.format(r * 100)}${signoPct()}`, peor: r > 0 };
 }
 
 /** La tabla comparativa: actual (carril estable) contra nueva (carril de prueba). */
@@ -167,25 +166,25 @@ export function filasDeComparacion(e: CanaryState): Fila[] {
   const n: CanaryLane = e.canary;
   const filas: Fila[] = [
     {
-      metrica: "Conversaciones",
+      metrica: t("Conversations"),
       actual: String(a.conversaciones),
       nueva: String(n.conversaciones),
       diferencia: null,
       peor: false,
     },
-    { metrica: "Pasan a una persona", actual: tasa(a.escalamiento), nueva: tasa(n.escalamiento), ...puntos(a.escalamiento, n.escalamiento, true) },
-    { metrica: "Tareas terminadas", actual: tasa(a.completitud), nueva: tasa(n.completitud), ...puntos(a.completitud, n.completitud, false) },
+    { metrica: t("Handed off to a person||pasan"), actual: tasa(a.escalamiento), nueva: tasa(n.escalamiento), ...puntos(a.escalamiento, n.escalamiento, true) },
+    { metrica: t("Completed tasks"), actual: tasa(a.completitud), nueva: tasa(n.completitud), ...puntos(a.completitud, n.completitud, false) },
   ];
   if (e.costos_visibles) {
     filas.push({
-      metrica: "Costo por conversación",
+      metrica: t("Cost per conversation"),
       actual: a.costo_por_conversacion_usd == null ? "—" : formatUsd(a.costo_por_conversacion_usd),
       nueva: n.costo_por_conversacion_usd == null ? "—" : formatUsd(n.costo_por_conversacion_usd),
       ...relativa(a.costo_por_conversacion_usd, n.costo_por_conversacion_usd),
     });
   }
   filas.push({
-    metrica: "Tiempo de respuesta (95 % de las veces)",
+    metrica: t("Response time (95% of the time)"),
     actual: a.p95_ms == null ? "—" : formatLatency(a.p95_ms),
     nueva: n.p95_ms == null ? "—" : formatLatency(n.p95_ms),
     ...relativa(a.p95_ms, n.p95_ms),
@@ -197,6 +196,6 @@ export function filasDeComparacion(e: CanaryState): Fila[] {
 export function textoSenalDura(e: CanaryState): string | null {
   const s = e.senal_dura;
   if (s.evaluadas === 0) return null;
-  const actual = s.tasa_estable == null ? "" : ` (la actual: ${tasa(s.tasa_estable)})`;
-  return `Respuestas que llegaron mal al cliente: ${s.llegaron_mal} de ${s.evaluadas}${actual}.`;
+  const actual = s.tasa_estable == null ? "" : ` (${t("current one: {tasa}", { tasa: tasa(s.tasa_estable) })})`;
+  return t("Replies that reached the customer wrong: {llegaron_mal} of {evaluadas}{actual}.", { llegaron_mal: s.llegaron_mal, evaluadas: s.evaluadas, actual });
 }

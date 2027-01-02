@@ -4,39 +4,41 @@
  * Lógica pura: las páginas solo pintan lo que devuelve.
  */
 
+import { pct as signoPct } from "@/lib/i18n";
 import { diaEnZona, ZONA_POR_DEFECTO } from "@/lib/fechas";
 import { formatNumber } from "@/lib/format";
+import { joinList, localeTag, localized, localizedList, t as i18nT } from "@/lib/i18n";
+import { mesCorto } from "@/lib/i18n/meses";
 
 export type TonoVenta = "neutral" | "info" | "success" | "warning" | "danger";
 export type Etiqueta = { label: string; tono: TonoVenta };
 
 // ------------------------------------------------------------------ fechas
 
-const HORA = new Intl.DateTimeFormat("es-CO", {
+export const HORA = localized(() => new Intl.DateTimeFormat(localeTag(), {
   hour: "numeric",
   minute: "2-digit",
   timeZone: ZONA_POR_DEFECTO,
-});
-const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
+}));
 
 const inicioDelDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /** «7 nov.», con el año solo si no es el de `ahora`. */
 function diaCorto(fecha: Date, ahora: Date): string {
-  const base = `${fecha.getDate()} ${MESES[fecha.getMonth()]}`;
-  return fecha.getFullYear() === ahora.getFullYear() ? base : `${base} ${fecha.getFullYear()}`;
+  const base = i18nT("{mes} {dia}", { mes: mesCorto(fecha.getMonth()), dia: fecha.getDate() });
+  return fecha.getFullYear() === ahora.getFullYear() ? base : i18nT("{base}, {anio}", { base, anio: fecha.getFullYear() });
 }
 
 /** Cuándo pasó algo (VEN-05): «Hoy, 5:30 p. m.», «Ayer, 3:30 p. m.», «7 nov.». */
 export function cuandoFue(valor: string | Date | null | undefined, ahora: Date = new Date()): string {
-  if (!valor) return "Sin fecha";
+  if (!valor) return i18nT("No date");
   const fecha = new Date(valor);
-  if (Number.isNaN(fecha.getTime())) return "Sin fecha";
+  if (Number.isNaN(fecha.getTime())) return i18nT("No date");
   // El servidor corre en UTC: el día se saca en la zona del negocio, como la hora.
   const [dia, hoy] = [diaEnZona(fecha), diaEnZona(ahora)];
   const dias = Math.round((hoy.getTime() - dia.getTime()) / 86_400_000);
-  if (dias === 0) return `Hoy, ${HORA.format(fecha)}`;
-  if (dias === 1) return `Ayer, ${HORA.format(fecha)}`;
+  if (dias === 0) return i18nT("Today, {fecha}", { fecha: HORA.format(fecha) });
+  if (dias === 1) return i18nT("Yesterday, {fecha}", { fecha: HORA.format(fecha) });
   return diaCorto(dia, hoy);
 }
 
@@ -52,45 +54,45 @@ export function diaGuardado(valor: string | null | undefined): Date | null {
 // ------------------------------------------------------------------ pedidos
 
 /** Estado del pedido en palabras (VEN-03). `abierto` es lo que falta despachar. */
-export const ESTADO_DE_PEDIDO: Record<string, Etiqueta> = {
-  abierto: { label: "Por despachar", tono: "info" },
-  despachado: { label: "En camino", tono: "neutral" },
-  entregado: { label: "Entregado", tono: "success" },
-  cancelado: { label: "Cancelado", tono: "neutral" },
-  expirado: { label: "Venció", tono: "neutral" },
-};
+export const ESTADO_DE_PEDIDO: Record<string, Etiqueta> = localized(() => ({
+  abierto: { label: i18nT("To ship"), tono: "info" },
+  despachado: { label: i18nT("On the way"), tono: "neutral" },
+  entregado: { label: i18nT("Delivered"), tono: "success" },
+  cancelado: { label: i18nT("Canceled||cancelado"), tono: "neutral" },
+  expirado: { label: i18nT("Expired||vencio"), tono: "neutral" },
+}));
 
 export function estadoDePedido(estado: string): Etiqueta {
-  return ESTADO_DE_PEDIDO[estado] ?? { label: "Sin estado", tono: "neutral" };
+  return ESTADO_DE_PEDIDO[estado] ?? { label: i18nT("No status"), tono: "neutral" };
 }
 
 /** El pago se lee por su palabra y su color (VEN-04); lo desconocido no se muestra crudo. */
 export function pagoDePedido(estado: string | null | undefined): Etiqueta {
   switch (estado) {
     case "pagado":
-      return { label: "Pagado", tono: "success" };
+      return { label: i18nT("Paid"), tono: "success" };
     case "pendiente":
-      return { label: "Pago pendiente", tono: "warning" };
+      return { label: i18nT("Payment pending"), tono: "warning" };
     case "en_revision":
-      return { label: "Pago en revisión", tono: "info" };
+      return { label: i18nT("Payment under review"), tono: "info" };
     case "rechazado":
-      return { label: "Pago rechazado", tono: "danger" };
+      return { label: i18nT("Payment rejected"), tono: "danger" };
     case "devuelto":
-      return { label: "Pago devuelto", tono: "neutral" };
+      return { label: i18nT("Payment refunded"), tono: "neutral" };
     default:
-      return { label: "Sin dato de pago", tono: "neutral" };
+      return { label: i18nT("No payment info"), tono: "neutral" };
   }
 }
 
 export type CambioDeEstado = { estado: string; label: string; destructivo?: boolean };
 
-const PASAR_A: Record<string, CambioDeEstado> = {
-  abierto: { estado: "abierto", label: "Volver a por despachar" },
-  despachado: { estado: "despachado", label: "Marcar como despachado" },
-  entregado: { estado: "entregado", label: "Marcar como entregado" },
-  cancelado: { estado: "cancelado", label: "Cancelar el pedido", destructivo: true },
-  expirado: { estado: "expirado", label: "Marcar como vencido" },
-};
+const PASAR_A: Record<string, CambioDeEstado> = localized(() => ({
+  abierto: { estado: "abierto", label: i18nT("Move back to To ship") },
+  despachado: { estado: "despachado", label: i18nT("Mark as shipped") },
+  entregado: { estado: "entregado", label: i18nT("Mark as delivered") },
+  cancelado: { estado: "cancelado", label: i18nT("Cancel the order"), destructivo: true },
+  expirado: { estado: "expirado", label: i18nT("Mark as expired") },
+}));
 
 const SIGUIENTE: Record<string, string> = { abierto: "despachado", despachado: "entregado" };
 
@@ -106,46 +108,46 @@ export function otrosCambios(estado: string): CambioDeEstado[] {
   return Object.values(PASAR_A).filter((c) => c.estado !== estado && c.estado !== siguiente);
 }
 
-const METODO_DE_PAGO: Record<string, string> = {
-  efectivo_contraentrega: "Efectivo al entregar",
-  transferencia: "Transferencia",
-  pago_en_linea: "Pago en línea",
+const METODO_DE_PAGO: Record<string, string> = localized(() => ({
+  efectivo_contraentrega: i18nT("Cash on delivery||efectivo-al-entregar"),
+  transferencia: i18nT("Bank transfer"),
+  pago_en_linea: i18nT("Online payment"),
   // HU-MOS-01: métodos presenciales del mostrador.
-  efectivo: "Efectivo",
-  datafono: "Datáfono",
-};
+  efectivo: i18nT("Cash"),
+  datafono: i18nT("Card terminal"),
+}));
 
-const ENTREGA: Record<string, string> = {
-  domicilio: "A domicilio",
-  recoger_en_tienda: "Recoge en la tienda",
-};
+const ENTREGA: Record<string, string> = localized(() => ({
+  domicilio: i18nT("Home delivery"),
+  recoger_en_tienda: i18nT("Store pickup"),
+}));
 
 /** «Pago en línea», «Transferencia»; un método que no conocemos, sin nombre técnico. */
 export function metodoDePago(metodo: string | null | undefined): string {
-  return (metodo && METODO_DE_PAGO[metodo]) || "Otro medio de pago";
+  return (metodo && METODO_DE_PAGO[metodo]) || i18nT("Other payment method");
 }
 
 /** «A domicilio», «Recoge en la tienda». */
 export function formaDeEntrega(metodo: string | null | undefined): string {
-  return (metodo && ENTREGA[metodo]) || "Entrega por acordar";
+  return (metodo && ENTREGA[metodo]) || i18nT("Delivery to be arranged");
 }
 
 type Linea = { name: string; quantity: number; unit_price: number };
 
 /** «Jean clásico 30 y 2 más», «2 × Gorra bordada». */
 export function productosDelPedido(lineas: readonly Linea[]): string {
-  if (lineas.length === 0) return "Sin productos";
+  if (lineas.length === 0) return i18nT("No products");
   const [primera] = lineas;
   const nombre = primera.quantity > 1 ? `${primera.quantity} × ${primera.name}` : primera.name;
-  return lineas.length === 1 ? nombre : `${nombre} y ${lineas.length - 1} más`;
+  return lineas.length === 1 ? nombre : i18nT("{nombre} and {length} more", { nombre, length: lineas.length - 1 });
 }
 
 /** Columnas del tablero por etapa (VEN-03, vista «Por etapa»): solo por estado del pedido. */
-export const ETAPAS: readonly { estado: string; titulo: string; vacio: string }[] = [
-  { estado: "abierto", titulo: "Por despachar", vacio: "Nada por despachar." },
-  { estado: "despachado", titulo: "En camino", vacio: "Nada en camino." },
-  { estado: "entregado", titulo: "Entregados", vacio: "Aún no hay entregas." },
-];
+export const ETAPAS: readonly { estado: string; titulo: string; vacio: string }[] = localizedList(() => [
+  { estado: "abierto", titulo: i18nT("To ship"), vacio: i18nT("Nothing to ship.") },
+  { estado: "despachado", titulo: i18nT("On the way"), vacio: i18nT("Nothing on the way.") },
+  { estado: "entregado", titulo: i18nT("Delivered||entregados"), vacio: i18nT("No deliveries yet.") },
+]);
 
 /** Lo vendido en el mes de `ahora`: pedidos pagados que no se cancelaron. */
 export function vendidoEnElMes<T extends { total: number; payment_status: string; status: string; created_at?: string | null }>(
@@ -174,7 +176,7 @@ export function nombreDeVariante(atributos: Record<string, unknown> | null | und
     .filter((v) => typeof v === "string" || typeof v === "number")
     .map((v) => String(v).trim())
     .filter(Boolean);
-  return valores.length ? valores.join(" · ") : "Única";
+  return valores.length ? valores.join(" · ") : i18nT("Single");
 }
 
 /**
@@ -183,15 +185,15 @@ export function nombreDeVariante(atributos: Record<string, unknown> | null | und
  */
 export function inventarioEnPalabras(variantes: readonly Pick<Variante, "stock" | "active">[]): { texto: string; aviso: Etiqueta | null } {
   const activas = variantes.filter((v) => v.active);
-  if (activas.length === 0) return { texto: "Sin variantes a la venta", aviso: { label: "No se ofrece", tono: "neutral" } };
+  if (activas.length === 0) return { texto: i18nT("No variants for sale"), aviso: { label: i18nT("Not offered"), tono: "neutral" } };
   const stock = activas.reduce((suma, v) => suma + Math.max(0, v.stock), 0);
-  const texto = activas.length === 1 ? `${formatNumber(stock)} en stock` : `${activas.length} variantes · ${formatNumber(stock)} en stock`;
-  if (stock === 0) return { texto, aviso: { label: "Agotado", tono: "danger" } };
+  const texto = activas.length === 1 ? i18nT("{number} in stock", { number: formatNumber(stock) }) : i18nT("{length} variants · {number} in stock", { length: activas.length, number: formatNumber(stock) });
+  if (stock === 0) return { texto, aviso: { label: i18nT("Out of stock"), tono: "danger" } };
   const agotadas = activas.filter((v) => v.stock <= 0).length;
   if (agotadas > 0) {
-    return { texto, aviso: { label: agotadas === 1 ? "1 variante agotada" : `${agotadas} variantes agotadas`, tono: "warning" } };
+    return { texto, aviso: { label: agotadas === 1 ? i18nT("1 variant out of stock") : i18nT("{agotadas} variants out of stock", { agotadas }), tono: "warning" } };
   }
-  if (stock <= POCAS_UNIDADES) return { texto, aviso: { label: `Quedan ${stock}`, tono: "warning" } };
+  if (stock <= POCAS_UNIDADES) return { texto, aviso: { label: i18nT("{stock} left", { stock }), tono: "warning" } };
   return { texto, aviso: null };
 }
 
@@ -207,7 +209,7 @@ export function agotadas(
       variantes += 1;
       if (!ejemplo) {
         const nombre = nombreDeVariante(v.attributes);
-        ejemplo = nombre === "Única" ? p.name : `${p.name} ${nombre}`;
+        ejemplo = nombre === i18nT("Single") ? p.name : `${p.name} ${nombre}`;
       }
     }
   }
@@ -229,15 +231,15 @@ export type PromoVenta = {
   eligible_segments: string[] | null;
 };
 
-const SEGMENTO: Record<string, string> = {
-  nuevo: "nuevos",
-  ocasional: "ocasionales",
-  frecuente: "frecuentes",
-  fiel: "fieles",
-  inactivo: "inactivos",
-};
+const SEGMENTO: Record<string, string> = localized(() => ({
+  nuevo: i18nT("new||nuevos"),
+  ocasional: i18nT("occasional"),
+  frecuente: i18nT("frequent"),
+  fiel: i18nT("loyal"),
+  inactivo: i18nT("inactive||inactivos"),
+}));
 
-const pct = (n: unknown) => `${formatNumber(Number(n))} %`;
+const pct = (n: unknown) => `${formatNumber(Number(n))}${signoPct()}`;
 
 type Escalon = { min?: unknown; discount_pct?: unknown; free_item_sku?: unknown };
 
@@ -247,13 +249,13 @@ export function beneficioEnPalabras(reglas: Record<string, unknown>): string {
   if (escalones.length > 0) {
     return escalones
       .map((t, i) => {
-        const premio = t.discount_pct ? pct(t.discount_pct) : `${String(t.free_item_sku ?? "un producto")} de regalo`;
-        return `${premio} desde ${formatNumber(Number(t.min ?? 1))}${i === 0 ? " unidades" : ""}`;
+        const premio = t.discount_pct ? pct(t.discount_pct) : i18nT("free {free_item_sku}", { free_item_sku: String(t.free_item_sku ?? i18nT("a product")) });
+        return i === 0 ? i18nT("{premio} from {number} units", { premio, number: formatNumber(Number(t.min ?? 1)) }) : i18nT("{premio} from {number}", { premio, number: formatNumber(Number(t.min ?? 1)) });
       })
       .join(", ");
   }
   if (reglas.discount_pct !== undefined && reglas.discount_pct !== null) return pct(reglas.discount_pct);
-  return "Sin beneficio";
+  return i18nT("No benefit");
 }
 
 /** El mayor descuento que puede dar (para ordenar y para la etiqueta de la vitrina). */
@@ -267,22 +269,22 @@ export function mayorDescuento(reglas: Record<string, unknown>): number {
 export function vigenciaEnPalabras(desde: string | null, hasta: string | null, ahora: Date = new Date()): string {
   const a = diaGuardado(desde);
   const b = diaGuardado(hasta);
-  if (!a && !b) return "siempre";
-  if (a && !b) return `desde el ${diaCorto(a, ahora)}`;
-  if (!a && b) return `hasta el ${diaCorto(b, ahora)}`;
-  if (a!.getTime() === b!.getTime()) return `el ${diaCorto(a!, ahora)}`;
+  if (!a && !b) return i18nT("always");
+  if (a && !b) return i18nT("from {diaCorto}", { diaCorto: diaCorto(a, ahora) });
+  if (!a && b) return i18nT("until {diaCorto}", { diaCorto: diaCorto(b, ahora) });
+  if (a!.getTime() === b!.getTime()) return i18nT("on {diaCorto}", { diaCorto: diaCorto(a!, ahora) });
   if (a!.getFullYear() === b!.getFullYear() && a!.getMonth() === b!.getMonth()) {
-    return `del ${a!.getDate()} al ${diaCorto(b!, ahora).replace(/^\d+ /, (d) => `${d}de `)}`;
+    return i18nT("from {date} to {replace}", { date: a!.getDate(), replace: diaCorto(b!, ahora).replace(/^\d+ /, (d) => `${d}de `) });
   }
-  return `del ${diaCorto(a!, ahora)} al ${diaCorto(b!, ahora)}`;
+  return i18nT("from {diaCorto} to {diaCorto2}", { diaCorto: diaCorto(a!, ahora), diaCorto2: diaCorto(b!, ahora) });
 }
 
 /** «para clientes nuevos y frecuentes»; sin segmentos, vacío (todos). */
 export function paraQuienEnPalabras(segmentos: readonly string[] | null | undefined): string {
   const nombres = (segmentos ?? []).map((s) => SEGMENTO[s] ?? s);
   if (nombres.length === 0) return "";
-  const lista = nombres.length === 1 ? nombres[0] : `${nombres.slice(0, -1).join(", ")} y ${nombres.at(-1)}`;
-  return `para clientes ${lista}`;
+  const lista = joinList(nombres);
+  return i18nT("for {lista} customers", { lista });
 }
 
 export type NombresDeVentas = {
@@ -294,12 +296,12 @@ export type NombresDeVentas = {
 /** «en toda la tienda», «en Ropa», «en Camiseta básica», con «de <aliado>» si se limita a uno. */
 export function alcanceEnPalabras(p: Pick<PromoVenta, "category_id" | "product_id" | "ally_id">, nombres: NombresDeVentas): string {
   const base = p.product_id
-    ? `en ${nombres.productos.get(p.product_id) ?? "un producto que ya no está"}`
+    ? i18nT("on {get}", { get: nombres.productos.get(p.product_id) ?? i18nT("a product that's gone") })
     : p.category_id
-      ? `en ${nombres.categorias.get(p.category_id) ?? "una categoría que ya no está"}`
-      : "en toda la tienda";
+      ? i18nT("on {get}", { get: nombres.categorias.get(p.category_id) ?? i18nT("a category that's gone") })
+      : i18nT("on the whole store");
   if (!p.ally_id) return base;
-  return `${base}, solo de ${nombres.aliados?.get(p.ally_id) ?? "un aliado eliminado"}`;
+  return i18nT("{base}, only on {get}", { base, get: nombres.aliados?.get(p.ally_id) ?? i18nT("a deleted partner") });
 }
 
 /** La promoción como frase (VEN-11): «19 % en Ropa · del 20 al 21 de nov. · para clientes nuevos». */
@@ -312,19 +314,19 @@ export function promoEnPalabras(p: PromoVenta, nombres: NombresDeVentas, ahora: 
 
 /** Un solo estado por promoción: el interruptor ya dice si está encendida. */
 export function estadoDePromo(p: Pick<PromoVenta, "active" | "valid_from" | "valid_to">, ahora: Date = new Date()): Etiqueta {
-  if (!p.active) return { label: "Apagada", tono: "neutral" };
+  if (!p.active) return { label: i18nT("Off"), tono: "neutral" };
   const desde = p.valid_from ? new Date(p.valid_from) : null;
   const hasta = p.valid_to ? new Date(p.valid_to) : null;
-  if (hasta && hasta.getTime() < ahora.getTime()) return { label: "Terminó", tono: "neutral" };
+  if (hasta && hasta.getTime() < ahora.getTime()) return { label: i18nT("Finished||termino"), tono: "neutral" };
   if (desde && desde.getTime() > ahora.getTime()) {
     const dias = Math.round((inicioDelDia(desde) - inicioDelDia(ahora)) / 86_400_000);
-    return { label: dias <= 1 ? "Empieza mañana" : `Empieza en ${dias} días`, tono: "info" };
+    return { label: dias <= 1 ? i18nT("Starts tomorrow") : i18nT("Starts in {dias} days", { dias }), tono: "info" };
   }
-  return { label: "Activa", tono: "success" };
+  return { label: i18nT("Active"), tono: "success" };
 }
 
 function vigente(p: PromoVenta, ahora: Date): boolean {
-  return estadoDePromo(p, ahora).label === "Activa";
+  return estadoDePromo(p, ahora).tono === "success";
 }
 
 /**
@@ -357,7 +359,7 @@ export function promoDelProducto<P extends PromoVenta>(
 export function etiquetaDePromo(p: PromoVenta): string {
   const nombre = String(p.rules.label ?? "").trim();
   const max = mayorDescuento(p.rules);
-  const cuanto = Array.isArray(p.rules.tiers) && p.rules.tiers.length > 1 ? `Hasta ${pct(max)}` : max > 0 ? pct(max) : "Regalo";
+  const cuanto = Array.isArray(p.rules.tiers) && p.rules.tiers.length > 1 ? i18nT("Up to {pct}", { pct: pct(max) }) : max > 0 ? pct(max) : i18nT("Gift");
   return nombre ? `${cuanto} · ${nombre}` : cuanto;
 }
 
@@ -430,8 +432,8 @@ export function conSubcategorias(id: string, categorias: readonly { id: string; 
 
 /** «1 producto», «5 productos», «Sin productos». */
 export function cuantosProductos(n: number): string {
-  if (n === 0) return "Sin productos";
-  return n === 1 ? "1 producto" : `${formatNumber(n)} productos`;
+  if (n === 0) return i18nT("No products");
+  return n === 1 ? i18nT("1 product") : i18nT("{number} products", { number: formatNumber(n) });
 }
 
 // ------------------------------------------------------------------ productos: filtros y vista
@@ -446,7 +448,7 @@ export function hrefProductos(f: FiltrosProductos): string {
   if (f.q?.trim()) qs.set("q", f.q.trim());
   if (f.vista) qs.set("vista", f.vista);
   if (f.producto) qs.set("producto", f.producto);
-  return `/comercio/productos${qs.size ? `?${qs.toString()}` : ""}`;
+  return `/commerce/products${qs.size ? `?${qs.toString()}` : ""}`;
 }
 
 /** Busca sin tildes ni mayúsculas: «camiseta» encuentra «Camiseta básica». */
@@ -459,10 +461,10 @@ export function coincide(texto: string, busqueda: string): boolean {
 export function hrefCategoria(id: string, vista = ""): string {
   const qs = new URLSearchParams({ categoria: id });
   if (vista) qs.set("vista", vista);
-  return `/comercio/categorias?${qs.toString()}`;
+  return `/commerce/categories?${qs.toString()}`;
 }
 
 /** Editor de un aliado (`nuevo` para crearlo). */
 export function hrefAliado(id: string): string {
-  return `/comercio/aliados?aliado=${encodeURIComponent(id)}`;
+  return `/commerce/partners?aliado=${encodeURIComponent(id)}`;
 }

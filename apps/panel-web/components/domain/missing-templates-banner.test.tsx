@@ -41,7 +41,7 @@ describe("MissingTemplatesBanner (SPEC-40)", () => {
     const alerta = screen.getByRole("alert");
     expect(alerta.textContent).toMatch(/2 avisos no se enviaron/);
     expect(alerta.textContent).toMatch(/el evento no tiene una plantilla aprobada/);
-    expect(screen.getByRole("link", { name: "Revisar los avisos por evento" }).getAttribute("href")).toBe("/plantillas/eventos");
+    expect(screen.getByRole("link", { name: "Revisar los avisos por evento" }).getAttribute("href")).toBe("/templates/events");
     expect(screen.queryByRole("link", { name: "Ver las plantillas con opciones" })).toBeNull();
   });
 
@@ -51,7 +51,7 @@ describe("MissingTemplatesBanner (SPEC-40)", () => {
     expect(alerta.textContent).toMatch(/1 mensaje con opciones no se envió/);
     expect(alerta.textContent).not.toMatch(/el evento no tiene/);
     expect(alerta.textContent).toMatch(/confirmar_cita/);
-    expect(screen.getByRole("link", { name: "Ver las plantillas con opciones" }).getAttribute("href")).toBe("/plantillas-opciones");
+    expect(screen.getByRole("link", { name: "Ver las plantillas con opciones" }).getAttribute("href")).toBe("/option-templates");
     expect(screen.queryByRole("link", { name: "Revisar los avisos por evento" })).toBeNull();
   });
 
@@ -62,8 +62,8 @@ describe("MissingTemplatesBanner (SPEC-40)", () => {
     const opciones = within(document.querySelector('[data-origen="opciones"]') as HTMLElement);
     expect(eventos.getByText(/3 avisos no se enviaron/)).toBeTruthy();
     expect(opciones.getByText(/2 mensajes con opciones no se enviaron/)).toBeTruthy();
-    expect(eventos.getByRole("link").getAttribute("href")).toBe("/plantillas/eventos");
-    expect(opciones.getByRole("link").getAttribute("href")).toBe("/plantillas-opciones");
+    expect(eventos.getByRole("link").getAttribute("href")).toBe("/templates/events");
+    expect(opciones.getByRole("link").getAttribute("href")).toBe("/option-templates");
   });
 
   it("un backend sin desglose cuenta todo como evento, como antes", async () => {

@@ -7,24 +7,25 @@
  */
 
 import { NOMBRE_AGENTE_MAX, NOMBRE_SUGERIDO_DE_LA_BIENVENIDA, TIPOS_DE_AGENTE, type TipoDeAgente } from "@/lib/onboarding";
+import { localizedList, t as texto } from "@/lib/i18n";
 
 /** Las estaciones de las dos rutas. «tipo» (Nuevo agente) y «negocio» (bienvenida) son la estación 1. */
 export type EstacionDeLaRuta = "negocio" | "tipo" | "habilidades" | "datos-cliente" | "datos-probar" | "revisar";
 
 export type Estacion = { id: EstacionDeLaRuta; titulo: string; corto?: string };
 
-const COMUNES: readonly Estacion[] = [
-  { id: "habilidades", titulo: "Cobros" },
-  { id: "datos-cliente", titulo: "Datos del cliente" },
-  { id: "datos-probar", titulo: "Datos para probar" },
-  { id: "revisar", titulo: "Revisar y publicar" },
-];
+const COMUNES: readonly Estacion[] = localizedList(() => [
+  { id: "habilidades", titulo: texto("Collections||cobros") },
+  { id: "datos-cliente", titulo: texto("Customer details") },
+  { id: "datos-probar", titulo: texto("Test data") },
+  { id: "revisar", titulo: texto("Review and publish") },
+]);
 
 /** Bienvenida: 1 Tu negocio · 2 Cobros · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
-export const ESTACIONES_DE_LA_BIENVENIDA: readonly Estacion[] = [{ id: "negocio", titulo: "Tu negocio" }, ...COMUNES];
+export const ESTACIONES_DE_LA_BIENVENIDA: readonly Estacion[] = localizedList(() => [{ id: "negocio", titulo: texto("Your business") }, ...COMUNES]);
 
 /** Nuevo agente: 1 Tipo · 2 Cobros · 3 Datos del cliente · 4 Datos para probar · 5 Revisar y publicar. */
-export const ESTACIONES_DE_NUEVO_AGENTE: readonly Estacion[] = [{ id: "tipo", titulo: "Tipo" }, ...COMUNES];
+export const ESTACIONES_DE_NUEVO_AGENTE: readonly Estacion[] = localizedList(() => [{ id: "tipo", titulo: texto("Type") }, ...COMUNES]);
 
 /** Lo que no aplica a cada tipo: una estación sin nada que decidir no se muestra (dueño, 2026-12-22).
  * «Datos para probar» solo se anuncia en Ventas: fuera del entorno de pruebas la API solo carga productos. Si aquí hay
@@ -82,7 +83,7 @@ function iguales(a: ValoresDeEstacion[string], b: ValoresDeEstacion[string]): bo
 
 /** «1 cambio», «2 cambios». */
 export function textoDeCambios(cuantos: number): string {
-  return cuantos === 1 ? "1 cambio" : `${cuantos} cambios`;
+  return cuantos === 1 ? texto("1 change") : texto("{cuantos} changes", { cuantos });
 }
 
 // --------------------------------------------------------------------------------- nombre
@@ -110,18 +111,18 @@ export function nombreSugeridoDelTipo(tipo: TipoDeAgente): string {
  */
 export function ideasDeNombre(sugerido: string, tipo: TipoDeAgente | null, cuantas = 4): string[] {
   const delTipo = tipo ? [...NOMBRES_DE_NUEVO_AGENTE[tipo], ...(TIPOS_DE_AGENTE.find((t) => t.id === tipo)?.nombres ?? [])] : [];
-  const funciones = new Set(["Agenda", "Cobros", "Planes"]);
+  const funciones = new Set([texto("Scheduling"), texto("Collections||cobros"), texto("Plans")]);
   const todas = [sugerido, ...delTipo].map((n) => n.trim()).filter((n) => n && !funciones.has(n));
   return [...new Set(todas)].slice(0, cuantas);
 }
 
-export const TEXTO_SIN_NOMBRE = "Ponle un nombre para seguir";
+export const TEXTO_SIN_NOMBRE = () => texto("Give it a name to continue");
 
 /** El error del nombre del agente, o `null` si sirve. Sin nombre no se puede avanzar. */
 export function errorDelNombre(nombre: string): string | null {
   const limpio = nombre.trim();
-  if (!limpio) return TEXTO_SIN_NOMBRE;
-  if (limpio.length > NOMBRE_AGENTE_MAX) return `Usa máximo ${NOMBRE_AGENTE_MAX} caracteres.`;
+  if (!limpio) return TEXTO_SIN_NOMBRE();
+  if (limpio.length > NOMBRE_AGENTE_MAX) return texto("Use at most {NOMBRE_AGENTE_MAX} characters.", { NOMBRE_AGENTE_MAX });
   return null;
 }
 

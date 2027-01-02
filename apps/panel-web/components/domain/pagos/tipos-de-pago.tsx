@@ -31,6 +31,7 @@ import {
   type TipoDePago,
   type TiposDePago,
 } from "@/lib/tipos-de-pago";
+import { t as texto } from "@/lib/i18n";
 
 const RUTA = "/api/pack/payments/types";
 
@@ -106,7 +107,7 @@ export function TiposDePagoDelNegocio({
       });
       const data = res.status === 204 ? {} : await res.json().catch(() => null);
       if (!res.ok) {
-        setError({ mensaje: data?.error?.message ?? "No se pudo guardar el tipo de pago.", code: data?.error?.code ?? null });
+        setError({ mensaje: data?.error?.message ?? texto("Couldn't save the payment type."), code: data?.error?.code ?? null });
         return null;
       }
       return data ?? {};
@@ -120,7 +121,7 @@ export function TiposDePagoDelNegocio({
     setQrPendiente(null);
     setAvisoQr(null);
     setEdicion({ id: "nuevo", kind });
-    setForm({ ...formularioVacio(), nombre: NOMBRE_DE_KIND[kind] === "Contra entrega" ? "Contra entrega" : "" });
+    setForm({ ...formularioVacio(), nombre: kind === "contra_entrega" ? texto("Cash on delivery") : "" });
   }
 
   function editar(t: TipoDePago) {
@@ -153,19 +154,19 @@ export function TiposDePagoDelNegocio({
         await recargar();
         if (!r.ok) {
           setQrPendiente(null);
-          setAvisoQr(`La cuenta quedó guardada, pero el código QR no se subió: ${r.mensaje} Súbelo de nuevo aquí.`);
+          setAvisoQr(texto("The account was saved, but the QR code didn't upload: {mensaje} Upload it again here.", { mensaje: r.mensaje }));
           setEdicion({ id: creado.id, kind: edicion.kind });
           return;
         }
         setQrPendiente(null);
         setEdicion(null);
-        toast.success("Tipo de pago agregado con su código QR.");
+        toast.success(texto("Payment type added with its QR code."));
         return;
       }
     }
     await recargar();
     setEdicion(null);
-    toast.success(edicion.id === "nuevo" ? "Tipo de pago agregado." : "Tipo de pago actualizado.");
+    toast.success(edicion.id === "nuevo" ? texto("Payment type added.") : texto("Payment type updated."));
   }
 
   async function encender(t: TipoDePago, enabled: boolean) {
@@ -175,21 +176,21 @@ export function TiposDePagoDelNegocio({
   async function predeterminar(t: TipoDePago) {
     if ((await llamar(`${RUTA}/${t.id}/default`, "POST")) !== null) {
       await recargar();
-      toast.success(`«${t.nombre}» es ahora el pago en línea predeterminado.`);
+      toast.success(texto("“{nombre}” is now the default online payment.", { nombre: t.nombre }));
     }
   }
 
   async function borrar(t: TipoDePago) {
     const ok = await confirmar({
-      title: `¿Borrar «${t.nombre}»?`,
-      description: "Los agentes dejan de ofrecerlo y se libera un cupo de tu plan. Los pedidos ya hechos no cambian.",
-      confirmLabel: "Borrar",
+      title: texto("Delete “{nombre}”?", { nombre: t.nombre }),
+      description: texto("Agents stop offering it and a slot in your plan is freed. Orders already placed don't change."),
+      confirmLabel: texto("Delete||borrar"),
       destructive: true,
     });
     if (!ok) return;
     if ((await llamar(`${RUTA}/${t.id}`, "DELETE")) !== null) {
       await recargar();
-      toast.success("Tipo de pago borrado.");
+      toast.success(texto("Payment type deleted."));
     }
   }
 
@@ -199,7 +200,7 @@ export function TiposDePagoDelNegocio({
     if (t.kind === "transferencia") return [c.entity, c.accountType, c.accountNumber && `N° ${c.accountNumber}`].filter(Boolean).join(" · ");
     if (t.kind === "pago_en_linea") {
       const cuenta = cuentaDe(t);
-      return cuenta ? `Cuenta Wompi «${cuenta.name}»${cuenta.sandbox ? " (pruebas)" : ""}` : "Cuenta Wompi no encontrada";
+      return cuenta ? (cuenta.sandbox ? texto("Wompi account “{name}” (test)", { name: cuenta.name }) : texto("Wompi account “{name}”", { name: cuenta.name })) : texto("Wompi account not found");
     }
     return DESCRIPCION_DE_KIND.contra_entrega;
   };
@@ -209,7 +210,7 @@ export function TiposDePagoDelNegocio({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-text-soft">
-        {usoEnPalabras(datos.uso)}. «Contra entrega» no cuenta. Apagar un tipo no libera cupo: solo borrarlo.
+        {texto("{usoEnPalabras}. “Cash on delivery” doesn't count. Turning a type off doesn't free a slot: only deleting it does.", { usoEnPalabras: usoEnPalabras(datos.uso) })}
       </p>
       <ResultadoConPlan error={error?.mensaje} code={error?.code} />
 
@@ -220,18 +221,18 @@ export function TiposDePagoDelNegocio({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium text-headline">{t.nombre}</span>
                 <Badge variant="neutral">{NOMBRE_DE_KIND[t.kind]}</Badge>
-                {t.is_default && <Badge variant="success">Predeterminado</Badge>}
-                {!t.enabled && <Badge variant="neutral">Apagado</Badge>}
+                {t.is_default && <Badge variant="success">{texto("Default")}</Badge>}
+                {!t.enabled && <Badge variant="neutral">{texto("Off||apagado")}</Badge>}
               </div>
               {puedeEditar && (
                 <div className="flex items-center gap-2">
-                  <Switch aria-label={`Ofrecer ${t.nombre}`} checked={t.enabled} disabled={ocupado} onCheckedChange={(v) => void encender(t, v)} />
+                  <Switch aria-label={texto("Offer {nombre}", { nombre: t.nombre })} checked={t.enabled} disabled={ocupado} onCheckedChange={(v) => void encender(t, v)} />
                   <Button variant="outline" size="sm" disabled={ocupado} onClick={() => editar(t)}>
-                    Editar
+                    {texto("Edit")}
                   </Button>
                   {t.kind !== "contra_entrega" && (
                     <Button variant="ghost" size="sm" disabled={ocupado} onClick={() => void borrar(t)}>
-                      Borrar
+                      {texto("Delete||borrar")}
                     </Button>
                   )}
                 </div>
@@ -241,7 +242,7 @@ export function TiposDePagoDelNegocio({
             {puedeEditar && t.kind === "pago_en_linea" && !t.is_default && t.enabled && (
               <div>
                 <Button variant="ghost" size="sm" disabled={ocupado} onClick={() => void predeterminar(t)}>
-                  Usar como predeterminado
+                  {texto("Use as default")}
                 </Button>
               </div>
             )}
@@ -251,11 +252,11 @@ export function TiposDePagoDelNegocio({
 
       {puedeEditar && edicion === null && (
         <div className="flex flex-col gap-2">
-          {topeLleno && <p className="text-sm text-text-soft">Llegaste al tope de tu plan: borra un tipo para agregar otro.</p>}
+          {topeLleno && <p className="text-sm text-text-soft">{texto("You've reached your plan's limit: delete a type to add another.")}</p>}
           <div className="flex flex-wrap gap-2">
             {kindsNuevos.map((k) => (
               <Button key={k.kind} variant="outline" onClick={() => nuevo(k.kind)} disabled={ocupado}>
-                Agregar {k.nombre.toLowerCase()}
+                {texto("Add {nombre}", { nombre: k.nombre.toLowerCase() })}
               </Button>
             ))}
           </div>
@@ -271,19 +272,18 @@ export function TiposDePagoDelNegocio({
           }}
         >
           <h3 className="font-medium text-headline">
-            {edicion.id === "nuevo" ? "Nuevo: " : "Editar: "}
-            {NOMBRE_DE_KIND[edicion.kind]}
+            {edicion.id === "nuevo" ? texto("New: {NOMBRE_DE_KIND}", { NOMBRE_DE_KIND: NOMBRE_DE_KIND[edicion.kind] }) : texto("Edit: {NOMBRE_DE_KIND}", { NOMBRE_DE_KIND: NOMBRE_DE_KIND[edicion.kind] })}
           </h3>
           <p className="text-sm text-text-soft">{DESCRIPCION_DE_KIND[edicion.kind]}</p>
           <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-            Nombre
+            {texto("Name")}
             <Input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
           </label>
 
           {edicion.kind === "transferencia" && (
             <>
               <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-                Banco o entidad
+                {texto("Bank or institution")}
                 <Input list={`${idListas}-entidades`} autoComplete="off" value={form.entity} onChange={(e) => setForm({ ...form, entity: e.target.value })} />
                 <datalist id={`${idListas}-entidades`}>
                   {entidadesSugeridas(sugerencias).map((e) => (
@@ -292,7 +292,7 @@ export function TiposDePagoDelNegocio({
                 </datalist>
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-                Tipo de cuenta
+                {texto("Account type")}
                 <Input list={`${idListas}-cuentas`} autoComplete="off" value={form.accountType} onChange={(e) => setForm({ ...form, accountType: e.target.value })} />
                 <datalist id={`${idListas}-cuentas`}>
                   {sugerencias.tipos_de_cuenta.map((e) => (
@@ -301,16 +301,16 @@ export function TiposDePagoDelNegocio({
                 </datalist>
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-                Número de cuenta
+                {texto("Account number")}
                 <Input value={form.accountNumber} onChange={(e) => setForm({ ...form, accountNumber: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-                Titular
+                {texto("Account holder")}
                 <Input value={form.holderName} onChange={(e) => setForm({ ...form, holderName: e.target.value })} />
               </label>
               <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
                 <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-                  Tipo de documento
+                  {texto("ID type")}
                   <Input list={`${idListas}-documentos`} autoComplete="off" value={form.documentType} onChange={(e) => setForm({ ...form, documentType: e.target.value })} />
                   <datalist id={`${idListas}-documentos`}>
                     {sugerencias.tipos_de_documento.map((e) => (
@@ -319,7 +319,7 @@ export function TiposDePagoDelNegocio({
                   </datalist>
                 </label>
                 <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-                  Documento del titular
+                  {texto("Account holder's ID")}
                   <Input value={form.holderDocument} onChange={(e) => setForm({ ...form, holderDocument: e.target.value })} />
                 </label>
               </div>
@@ -336,13 +336,13 @@ export function TiposDePagoDelNegocio({
               <div className="flex items-center gap-2">
                 <Switch id="tp-proof" checked={form.proof_required} onCheckedChange={(v) => setForm({ ...form, proof_required: v, ocr_enabled: v && form.ocr_enabled })} />
                 <label htmlFor="tp-proof" className="text-sm text-headline">
-                  Pedir el comprobante al cliente
+                  {texto("Ask the customer for the receipt")}
                 </label>
               </div>
               <div className="flex items-center gap-2">
                 <Switch id="tp-ocr" checked={form.ocr_enabled && form.proof_required} disabled={!form.proof_required} onCheckedChange={(v) => setForm({ ...form, ocr_enabled: v })} />
                 <label htmlFor="tp-ocr" className="text-sm text-headline">
-                  Leer el comprobante automáticamente
+                  {texto("Read the receipt automatically")}
                 </label>
               </div>
             </>
@@ -350,27 +350,26 @@ export function TiposDePagoDelNegocio({
 
           {edicion.kind === "pago_en_linea" && (
             <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-              Cuenta Wompi
+              {texto("Wompi account")}
               <Select value={form.cuenta_id} onChange={(e) => setForm({ ...form, cuenta_id: e.target.value })}>
-                <option value="">Elige una cuenta…</option>
+                <option value="">{texto("Choose an account…")}</option>
                 {cuentas.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
-                    {c.sandbox ? " (pruebas)" : ""}
+                    {c.sandbox ? texto("{name} (test)", { name: c.name }) : c.name}
                   </option>
                 ))}
               </Select>
-              {cuentas.length === 0 && <span className="text-xs font-normal text-text-soft">Primero registra una cuenta Wompi más abajo.</span>}
+              {cuentas.length === 0 && <span className="text-xs font-normal text-text-soft">{texto("First set up a Wompi account further down.")}</span>}
             </label>
           )}
 
           <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-            Instrucciones para el agente (opcional)
+            {texto("Instructions for the agent (optional)")}
             <Textarea value={form.instructions} onChange={(e) => setForm({ ...form, instructions: e.target.value })} />
           </label>
           <div className="flex gap-2">
             <Button type="submit" disabled={ocupado}>
-              Guardar
+              {texto("Save")}
             </Button>
             <Button
               type="button"
@@ -382,7 +381,7 @@ export function TiposDePagoDelNegocio({
               }}
               disabled={ocupado}
             >
-              Cancelar
+              {texto("Cancel")}
             </Button>
           </div>
         </form>

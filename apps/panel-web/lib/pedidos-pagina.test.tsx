@@ -26,7 +26,7 @@ vi.mock("@/lib/api/server", async (original) => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/comercio/pedidos",
+  usePathname: () => "/commerce/orders",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -72,8 +72,8 @@ async function pintar(pagina: Pagina, sp: Record<string, string> = {}) {
   render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }
 
-describe("/comercio/pedidos", () => {
-  const pedidos = async () => (await import("@/app/(app)/comercio/pedidos/page")).default as unknown as Pagina;
+describe("/commerce/orders", () => {
+  const pedidos = async () => (await import("@/app/(app)/commerce/orders/page")).default as unknown as Pagina;
 
   it("la fila abre el pedido en un cajón, que enlaza a la ficha del cliente en la pestaña Ventas", async () => {
     respuestas["/pack/commerce/orders"] = { data: [PEDIDO], total: 1 };
@@ -81,7 +81,7 @@ describe("/comercio/pedidos", () => {
     await pintar(await pedidos());
 
     const fila = screen.getAllByRole("link", { name: "Abrir el pedido OC-0007 de Ana Prueba" })[0];
-    expect(fila.getAttribute("href")).toBe("/comercio/pedidos?pedido=ped-1");
+    expect(fila.getAttribute("href")).toBe("/commerce/orders?pedido=ped-1");
     cleanup();
 
     await pintar(await pedidos(), { pedido: "ped-1" });
@@ -109,7 +109,7 @@ describe("/comercio/pedidos", () => {
     const abrir = async (detalle?: object) => {
       respuestas["/pack/commerce/orders"] = { data: [TIENDA], total: 1 };
       respuestas["/admin/me"] = { data: sesionDueno };
-      if (detalle) respuestas["/pack/commerce/orders/ped-1"] = { data: { ...TIENDA, ...detalle } };
+      if (detalle) respuestas["/pack/commerce/orders/ped-1"] = { data: { ...TIENDA, returns: [], has_invoice: false, ...detalle } };
       await pintar(await pedidos(), { pedido: "ped-1" });
       return within(await screen.findByRole("dialog"));
     };
@@ -136,11 +136,15 @@ describe("/comercio/pedidos", () => {
       expect((await abrir({ buyer_phone: null, buyer_email: null, customer_visible: false })).getByText(/ya no guarda los datos del comprador/)).toBeTruthy();
     });
 
-    it("uno del asistente no pide el detalle", async () => {
+    it("uno del asistente pide el detalle por sus devoluciones, sin mostrar el contacto de la tienda", async () => {
       respuestas["/pack/commerce/orders"] = { data: [PEDIDO], total: 1 };
+      respuestas["/pack/commerce/orders/ped-1"] = { data: { ...PEDIDO, returns: [], has_invoice: false, buyer_phone: "+573000000000", customer_visible: false } };
       respuestas["/admin/me"] = { data: sesionDueno };
       await pintar(await pedidos(), { pedido: "ped-1" });
-      expect(llamadas).not.toContain("/pack/commerce/orders/ped-1");
+      expect(llamadas).toContain("/pack/commerce/orders/ped-1");
+      const cajon = within(await screen.findByRole("dialog"));
+      expect(cajon.queryByRole("link", { name: "Llamar" })).toBeNull();
+      expect(cajon.getByRole("link", { name: "Ver la ficha de Ana Prueba" })).toBeTruthy();
     });
   });
 
@@ -195,12 +199,12 @@ describe("/comercio/pedidos", () => {
     const consulta = new URLSearchParams(llamadas.find((l) => l.startsWith("/pack/commerce/orders"))!.split("?")[1]);
     expect(consulta.get("customer_id")).toBe("cli-1");
     const chip = screen.getByRole("link", { name: /Quitar el filtro de cliente Ana Prueba/ });
-    expect(chip.getAttribute("href")).toBe("/comercio/pedidos?estado=despachado");
+    expect(chip.getAttribute("href")).toBe("/commerce/orders?estado=despachado");
   });
 });
 
-describe("/escalaciones", () => {
-  const pagina = async () => (await import("@/app/(app)/escalaciones/page")).default as unknown as Pagina;
+describe("/escalations", () => {
+  const pagina = async () => (await import("@/app/(app)/escalations/page")).default as unknown as Pagina;
 
   it("la fila tiene un solo destino: abre el chat", async () => {
     respuestas["/admin/escalations"] = { data: escalaciones };
@@ -210,7 +214,7 @@ describe("/escalaciones", () => {
     const enlaces = within(fila).getAllByRole("link");
     expect(enlaces).toHaveLength(1);
     expect(enlaces[0].getAttribute("aria-label")).toBe("Abrir el chat de Ana Prueba");
-    expect(enlaces[0].getAttribute("href")).toBe("/conversaciones?c=test-conv-1");
+    expect(enlaces[0].getAttribute("href")).toBe("/conversations?c=test-conv-1");
     expect(within(fila).getByText("Ana Prueba")).toBeTruthy();
   });
 });
@@ -256,7 +260,7 @@ describe("ficha del cliente", () => {
     }
 
     const enlace = screen.getByRole("link", { name: "Ver sus pedidos" });
-    expect(enlace.getAttribute("href")).toBe("/comercio/pedidos?cliente=cli-1");
+    expect(enlace.getAttribute("href")).toBe("/commerce/orders?cliente=cli-1");
     expect(screen.queryByRole("link", { name: "Abrir en Ventas" })).toBeNull();
   });
 });

@@ -11,6 +11,7 @@ import type { PasoPrimerosPasos, PrimerosPasos as DatosDePrimerosPasos } from "@
 import { estadoPasoLabel } from "@/lib/labels";
 import { PASOS_PLEGADOS_COOKIE, copiaDelPaso, porcentajeDeAvance } from "@/lib/primeros-pasos";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 function IconoDeEstado({ estado }: { estado: PasoPrimerosPasos["estado"] }) {
   // El estado también va en texto (sr-only o la insignia): el color nunca es el único portador.
@@ -84,16 +85,16 @@ export function PrimerosPasos({
       <CardHeader className="gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <CardTitle as="h2" id={`${listaId}-titulo`}>Primeros pasos</CardTitle>
+            <CardTitle as="h2" id={`${listaId}-titulo`}>{t("Getting started")}</CardTitle>
             <CardDescription>
-              Deja tu asistente listo para atender. {datos.completos} de {datos.total} listos.
+              {t("Get your assistant ready to serve. {completos} of {total} done.", { completos: datos.completos, total: datos.total })}
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-1">
             {onVerRecorrido && (
               <Button id={idVerRecorrido} variant="ghost" size="sm" onClick={onVerRecorrido} type="button">
                 <Compass className="h-4 w-4" aria-hidden />
-                Ver recorrido del panel
+                {t("Take the panel tour")}
               </Button>
             )}
             <Button
@@ -108,18 +109,18 @@ export function PrimerosPasos({
                 className={cn("h-4 w-4 transition-transform duration-150", plegado && "-rotate-90")}
                 aria-hidden
               />
-              {plegado ? "Mostrar pasos" : "Ocultar pasos"}
+              {plegado ? t("Show steps") : t("Hide steps")}
             </Button>
           </div>
         </div>
         <div
           className="h-1.5 w-full overflow-hidden rounded-pill bg-hover"
           role="progressbar"
-          aria-label="Avance de los primeros pasos"
+          aria-label={t("Getting started progress")}
           aria-valuenow={datos.completos}
           aria-valuemin={0}
           aria-valuemax={datos.total}
-          aria-valuetext={`${datos.completos} de ${datos.total} pasos listos`}
+          aria-valuetext={t("{completos} of {total} steps done", { completos: datos.completos, total: datos.total })}
         >
           <div
             className="h-full rounded-pill bg-focus transition-[width] duration-200"

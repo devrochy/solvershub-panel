@@ -4,6 +4,7 @@ import { AlertCircle } from "lucide-react";
 
 import { BotonDeAjuste } from "@/components/domain/agentes/recorrido/panel-de-ajuste";
 import { textoDePendientes, type PendienteDePublicar, type PendientesDePublicar } from "@/lib/pendientes-antes-de-publicar";
+import { t } from "@/lib/i18n";
 
 /**
  * «Antes de publicar: falta 1 cosa» o «Puedes completar 2 cosas después» (HU-UX-34, parte 3): una línea plegada; al
@@ -31,8 +32,8 @@ export function PendientesAntesDePublicar({
         {textoDePendientes(obligatorios.length, opcionales.length, necesario ? nombre : undefined)}
       </summary>
       <div className="flex flex-col gap-4 border-t border-border-soft p-3">
-        <Grupo titulo="Obligatorio para publicar" items={obligatorios} onAbrir={onAbrir} />
-        <Grupo titulo={necesario ? "Por configurar" : "Opcional"} items={opcionales} onAbrir={onAbrir} />
+        <Grupo titulo={t("Required to publish")} items={obligatorios} onAbrir={onAbrir} />
+        <Grupo titulo={necesario ? t("To set up") : t("Optional")} items={opcionales} onAbrir={onAbrir} />
       </div>
     </details>
   );
@@ -58,8 +59,8 @@ function Grupo({
             <span className="text-body">{p.descripcion}</span>
             {p.ajuste ? (
               <span className="w-fit">
-                <BotonDeAjuste onClick={() => onAbrir(p.ajuste!)} ariaLabel={`Configurar: ${p.titulo}`}>
-                  Configurar
+                <BotonDeAjuste onClick={() => onAbrir(p.ajuste!)} ariaLabel={t("Set up: {titulo}", { titulo: p.titulo })}>
+                  {t("Set up")}
                 </BotonDeAjuste>
               </span>
             ) : (
@@ -68,9 +69,9 @@ function Grupo({
                 href={p.href}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Configurar: ${p.titulo} (se abre en otra pestaña)`}
+                aria-label={t("Set up: {titulo} (opens in another tab)", { titulo: p.titulo })}
               >
-                Configurar
+                {t("Set up")}
               </a>
             )}
           </li>

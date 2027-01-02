@@ -1,3 +1,5 @@
+import { localeTag, localized, t } from "@/lib/i18n";
+
 /**
  * Ventanas del Resumen (ADR-0171, adenda): 7, 15 o 30 días. La preferencia vive en la URL
  * (`/dashboard?dias=15`) para que el enlace se pueda compartir y el servidor haga el fetch.
@@ -13,15 +15,22 @@ export function diasValidos(valor: string | undefined): DiasDelResumen {
 }
 
 export function etiquetaDeDias(dias: number): string {
-  return `${dias} días`;
+  return t("{dias} days", { dias });
+}
+
+/** Contra qué compara el backend, en el idioma de la persona: llega en español («los 7 días anteriores», «el mes anterior»). */
+export function versusLegible(versus: string): string {
+  const dias = /^los (\d+) días anteriores$/.exec(versus);
+  if (dias) return versusDeDias(Number(dias[1]));
+  return versus === "el mes anterior" ? t("the previous month") : versus;
 }
 
 /** «los 15 días anteriores», para cuando el backend no manda `versus`. */
 export function versusDeDias(dias: number): string {
-  return `los ${dias} días anteriores`;
+  return t("the previous {dias} days", { dias });
 }
 
-const fecha = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "UTC" });
+const fecha = localized(() => new Intl.DateTimeFormat(localeTag(), { day: "numeric", month: "short", timeZone: "UTC" }));
 
 /** «20 oct – 28 oct»: el rango que cubre la ventana, sin repetir el año. */
 export function rangoDePeriodo(periodo: { desde: string; hasta: string }): string {

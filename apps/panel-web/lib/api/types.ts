@@ -411,6 +411,8 @@ export type FeedbackRechazarIn = components["schemas"]["FeedbackRechazarIn"];
 export type AgentSkill = components["schemas"]["AgentSkill"];
 export type AgentSkillPage = components["schemas"]["Page_AgentSkill_"];
 export type AgentAction = components["schemas"]["AgentAction"];
+// Las habilidades que admite el tipo del agente, con sus acciones (HU-AOS-94/95).
+export type AgentPosibles = components["schemas"]["AgentPosibles"];
 export type AgentFlowOut = components["schemas"]["AgentFlowOut"];
 export type AgentFlowOptionsOut = components["schemas"]["AgentFlowOptionsOut"];
 export type AgentActionPage = components["schemas"]["Page_AgentAction_"];

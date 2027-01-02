@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /**
  * Carga por defecto de las páginas del panel (HU-UI-03): la forma de una página de lista
@@ -7,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export default function CargandoPagina() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Cargando la página">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={t("Loading the page")}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-4 w-96 max-w-full" />

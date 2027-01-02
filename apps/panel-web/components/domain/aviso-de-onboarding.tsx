@@ -3,6 +3,7 @@ import { Rocket } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { accionDelAviso, textoDelAviso, type Recorrido } from "@/lib/onboarding";
+import { t } from "@/lib/i18n";
 
 /**
  * Aviso permanente del asistente de primer uso (HU-UX-21): se ve en todas las pantallas del panel mientras el
@@ -19,10 +20,10 @@ export function AvisoDeOnboarding({ recorrido }: { recorrido: Recorrido | null |
       <Rocket className="h-5 w-5 shrink-0 text-status-warning-fg" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-headline">{textoDelAviso(recorrido)}</p>
-        <p className="text-sm text-body">Termina la configuración inicial para probarlo y empezar a operar.</p>
+        <p className="text-sm text-body">{t("Finish the initial setup to test it and start operating.")}</p>
       </div>
       <Button asChild size="sm" variant="accent">
-        <Link href="/bienvenida">{accionDelAviso(recorrido)}</Link>
+        <Link href="/welcome">{accionDelAviso(recorrido)}</Link>
       </Button>
     </div>
   );

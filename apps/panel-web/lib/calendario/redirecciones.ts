@@ -25,5 +25,5 @@ export function destinoDeRutaVieja(seccion: SeccionVieja, query: Query = {}): st
   const ajustes = AJUSTES[seccion];
   if (ajustes && !params.has("ajustes")) params.set("ajustes", ajustes);
   const cadena = params.toString();
-  return cadena ? `/calendario?${cadena}` : "/calendario";
+  return cadena ? `/calendar?${cadena}` : "/calendar";
 }

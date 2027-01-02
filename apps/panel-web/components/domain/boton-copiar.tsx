@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 /** Copia un texto al portapapeles y lo confirma en el mismo botón durante un momento. */
-export function BotonCopiar({ texto, etiqueta = "Copiar", variant = "outline" }: { texto: string; etiqueta?: string; variant?: "outline" | "ghost" }) {
+export function BotonCopiar({ texto, etiqueta = t("Copy"), variant = "outline" }: { texto: string; etiqueta?: string; variant?: "outline" | "ghost" }) {
   const [copiado, setCopiado] = useState(false);
 
   async function copiar() {
@@ -22,7 +23,7 @@ export function BotonCopiar({ texto, etiqueta = "Copiar", variant = "outline" }:
   return (
     <Button type="button" variant={variant} onClick={() => void copiar()} aria-live="polite">
       {copiado ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-      {copiado ? "Copiado" : etiqueta}
+      {copiado ? t("Copied") : etiqueta}
     </Button>
   );
 }

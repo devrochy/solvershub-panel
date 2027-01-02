@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import CobrosPage from "@/app/(app)/cobranza/cobros/page";
-import ClienteViejoPage from "@/app/(app)/cobranza/clientes/[id]/page";
+import CobrosPage from "@/app/(app)/collections/charges/page";
+import ClienteViejoPage from "@/app/(app)/collections/customers/[id]/page";
 
 const redirect = vi.fn((destino: string) => {
   throw new Error(`REDIRECT:${destino}`);
@@ -24,13 +24,13 @@ beforeEach(() => {
 /** Rutas de Cobranza que cambiaron de lugar con la navegación por jerarquía de datos. */
 describe("redirecciones de Cobranza", () => {
   it("«Cobros al propietario» salió de Cobranza: el enlace viejo llega a Pagos", () => {
-    expect(() => CobrosPage()).toThrow("REDIRECT:/cobranza/pagos");
+    expect(() => CobrosPage()).toThrow("REDIRECT:/collections/payments");
   });
 
   it("la ficha vieja de un cliente llega a su ficha dentro de la cartera", async () => {
     respuesta = { ok: true, status: 200, data: { cliente: { id: "42", cartera_id: "7" } } };
     await expect(ClienteViejoPage({ params: Promise.resolve({ id: "42" }) })).rejects.toThrow(
-      "REDIRECT:/cobranza/carteras/7/clientes/42",
+      "REDIRECT:/collections/portfolios/7/customers/42",
     );
   });
 

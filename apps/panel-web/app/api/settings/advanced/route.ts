@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** BFF: LLM propio (BYOK) de Configuración avanzada. Spec, guardrails y versiones se retiraron con el v2 (HU-AOS-91). */
 export async function POST(request: Request) {
@@ -22,5 +23,5 @@ export async function POST(request: Request) {
     return NextResponse.json(res.data);
   }
 
-  return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+  return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
 }

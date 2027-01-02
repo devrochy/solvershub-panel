@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useConfirm } from "@/components/ui/confirm";
 import { enlaceDeWhatsApp } from "@/lib/referidos";
 import { useAction } from "@/lib/use-action";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Código y enlace para recomendar SolversHub (HU-REF-11). Copiar y compartir por WhatsApp son un toque;
@@ -22,19 +23,19 @@ export function TarjetaDeCodigo({ codigo, enlace, programaActivo }: { codigo: st
 
   async function regenerar() {
     const ok = await confirm({
-      title: "¿Regenerar tu código?",
-      description: `Tu código ${codigo} y el enlace que ya compartiste dejan de funcionar. Los referidos que ya llegaron con él no se pierden.`,
-      confirmLabel: "Regenerar código",
+      title: t("Regenerate your code?"),
+      description: t("Your code {codigo} and the link you already shared stop working. Referrals that already came through it aren't lost.", { codigo }),
+      confirmLabel: t("Regenerate code"),
       destructive: true,
     });
     if (!ok) return;
     clave.current ??= crypto.randomUUID();
     await run(async () => {
-      const res = await fetch("/api/referidos/mi-codigo/regenerar", { method: "POST", headers: { "Idempotency-Key": clave.current as string } }).catch(() => null);
-      if (!res) return { ok: false, error: "No se pudo contactar el servidor." };
+      const res = await fetch("/api/referrals/my-code/regenerate", { method: "POST", headers: { "Idempotency-Key": clave.current as string } }).catch(() => null);
+      if (!res) return { ok: false, error: t("Couldn't reach the server.") };
       if (res.ok) {
         clave.current = null;
-        return { ok: true, success: "Generamos un código nuevo." };
+        return { ok: true, success: t("We generated a new code.") };
       }
       const json = (await res.json().catch(() => ({}))) as { error?: unknown; code?: unknown };
       // Un error definitivo (no de red ni del servidor) cierra el intento: la próxima pulsación usa otra clave.
@@ -42,7 +43,7 @@ export function TarjetaDeCodigo({ codigo, enlace, programaActivo }: { codigo: st
       return {
         ok: false,
         status: res.status,
-        error: typeof json.error === "string" && json.error ? json.error : "No se pudo regenerar el código.",
+        error: typeof json.error === "string" && json.error ? json.error : t("Couldn't regenerate the code."),
       };
     });
   }
@@ -50,17 +51,17 @@ export function TarjetaDeCodigo({ codigo, enlace, programaActivo }: { codigo: st
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">Recomienda SolversHub</CardTitle>
+        <CardTitle as="h2">{t("Recommend SolversHub")}</CardTitle>
         <CardDescription>
           {programaActivo
-            ? "Cuando un negocio entra con tu código y paga su primer plan, los dos reciben créditos de regalo."
-            : "El programa está en pausa por ahora. Tu código se conserva y vuelve a funcionar cuando se encienda."}
+            ? t("When a business joins with your code and pays for its first plan, you both get gift credits.")
+            : t("The program is paused for now. Your code is kept and works again when it's turned on.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-sh-label text-body">Tu código</span>
+            <span className="text-sh-label text-body">{t("Your code")}</span>
             <span
               data-testid="codigo-de-referido"
               className="w-fit rounded-md border border-border-soft bg-hover px-4 py-2 font-mono text-2xl font-semibold tracking-[0.25em] text-headline"
@@ -69,24 +70,23 @@ export function TarjetaDeCodigo({ codigo, enlace, programaActivo }: { codigo: st
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <BotonCopiar texto={codigo} etiqueta="Copiar código" />
-            <BotonCopiar texto={enlace} etiqueta="Copiar enlace" />
+            <BotonCopiar texto={codigo} etiqueta={t("Copy code")} />
+            <BotonCopiar texto={enlace} etiqueta={t("Copy link")} />
             <Button asChild>
               <a href={enlaceDeWhatsApp(enlace)} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="h-4 w-4" aria-hidden />
-                Compartir por WhatsApp
-                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                {tr("Share on WhatsApp<0> (opens in a new tab)</0>", {}, [(dentro) => <span className="sr-only">{dentro}</span>])}
               </a>
             </Button>
           </div>
         </div>
         <p className="break-all text-sm text-text-soft">
-          Tu enlace: <span className="text-body">{enlace.replace(/^https?:\/\//, "")}</span>
+          {tr("Your link: <0>{replace}</0>", { replace: enlace.replace(/^https?:\/\//, "") }, [(dentro) => <span className="text-body">{dentro}</span>])}
         </p>
         <div className="border-t border-border-soft pt-3">
           <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => void regenerar()}>
             <RefreshCw className="h-4 w-4" aria-hidden />
-            Regenerar código
+            {t("Regenerate code")}
           </Button>
         </div>
       </CardContent>

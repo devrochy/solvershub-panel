@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, BookOpen, ChevronUp, ClipboardList, LogOut, MessageSquareWarning, Palette, ScrollText, UserRound } from "lucide-react";
+import { Activity, BookOpen, ChevronUp, ClipboardList, Languages, LogOut, MessageSquareWarning, Palette, ScrollText, UserRound } from "lucide-react";
 
 import { EVENTO_CAMBIAR_TEMA } from "@/components/shell/atajos-context";
 import {
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { LanguageSwitch } from "@/components/domain/language-switch";
 import { ThemeSwitch } from "@/components/ui/theme-switch";
 import type { Me } from "@/lib/api/types";
 import { useAvatarPerfil, urlAvatarPropio } from "@/lib/avatar-version";
@@ -25,12 +26,13 @@ import { EVENTO_REPORTAR } from "@/lib/feedback";
 import { SIN_OBSERVABILIDAD, type EnlacesObservabilidad } from "@/lib/observabilidad-url";
 import { THEME_COOKIE, toggleTheme, type ThemeName } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Tarjeta del usuario al pie del menú (D-SPEC-34): avatar + nombre en una tarjeta resaltada y
  * un submenú con el perfil, la documentación (si hay `WIKI_URL`), Grafana y Kibana (solo master, si hay
  * `GRAFANA_URL`/`KIBANA_URL`), «Reportar un problema» y «Mis reportes» (con los reportes encendidos, SPEC-54),
- * un interruptor de tema y cerrar sesión. En la barra plegada queda
+ * el tema, el idioma y cerrar sesión. En la barra plegada queda
  * solo el avatar.
  */
 export function UserCard({
@@ -61,7 +63,7 @@ export function UserCard({
   const nombre = me.nombre?.trim() || me.username || me.email;
   const src = urlAvatarPropio(me.avatar_url, { version, preview });
   // La tarjeta muestra el negocio y el rol; el correo queda en el encabezado del menú.
-  const rol = me.tenant?.role === "owner" ? "Dueño" : me.tenant?.role === "colaborador" ? "Colaborador" : null;
+  const rol = me.tenant?.role === "owner" ? t("Owner") : me.tenant?.role === "colaborador" ? t("Collaborator") : null;
   const contexto = [me.tenant?.name, rol].filter(Boolean).join(" · ") || me.email;
 
   function aplicarTema(next: ThemeName) {
@@ -89,7 +91,7 @@ export function UserCard({
         <button
           type="button"
           title={collapsed ? nombre : contexto}
-          aria-label={collapsed ? nombre : "Menú de tu cuenta"}
+          aria-label={collapsed ? nombre : t("Your account menu")}
           className={cn(
             "group flex items-center rounded-md text-left transition-colors",
             "hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
@@ -131,9 +133,9 @@ export function UserCard({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuLinkItem href="/perfil" current={pathname === "/perfil"} onClick={onNavigate}>
+        <DropdownMenuLinkItem href="/profile" current={pathname === "/profile"} onClick={onNavigate}>
           <UserRound className="h-4 w-4 text-text-soft" aria-hidden />
-          Editar perfil
+          {t("Edit profile")}
         </DropdownMenuLinkItem>
         {docsUrl && (
           <DropdownMenuExternalLinkItem
@@ -157,7 +159,7 @@ export function UserCard({
             >
               {REPORTES.reportar}
             </DropdownMenuItem>
-            <DropdownMenuLinkItem href="/reportes" current={pathname?.startsWith("/reportes")} onClick={onNavigate}>
+            <DropdownMenuLinkItem href="/reports" current={pathname?.startsWith("/reports")} onClick={onNavigate}>
               <ClipboardList className="h-4 w-4 text-text-soft" aria-hidden />
               {REPORTES.misReportes}
             </DropdownMenuLinkItem>
@@ -186,16 +188,23 @@ export function UserCard({
         <div className="flex items-center justify-between gap-3 px-2 py-1.5">
           <span className="flex items-center gap-2 text-sm text-body">
             <Palette className="h-4 w-4 text-text-soft" aria-hidden />
-            Tema
+            {t("Theme")}
           </span>
           <ThemeSwitch
             oscuro={theme === "sh-dark"}
             onChange={(oscuro) => aplicarTema(oscuro ? "sh-dark" : "sh-light")}
           />
         </div>
+        <div className="flex items-center justify-between gap-3 px-2 py-1.5">
+          <span className="flex items-center gap-2 text-sm text-body">
+            <Languages className="h-4 w-4 text-text-soft" aria-hidden />
+            {t("Language")}
+          </span>
+          <LanguageSwitch />
+        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void salir()} tone="danger" icon={<LogOut aria-hidden />}>
-          Cerrar sesión
+          {t("Sign out")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

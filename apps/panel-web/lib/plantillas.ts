@@ -1,18 +1,20 @@
+import { localized, localizedList, t as i18nT } from "@/lib/i18n";
+
 /**
  * Plantillas de WhatsApp por evento (HU-ARCH-13, ADR-0108): lógica pura del editor
  * y del selector del operador.
  */
 
 /** Etiqueta de un evento del catálogo. */
-export const EVENTO: Record<string, string> = {
-  "subscription.charge_created": "Cargo de suscripción generado",
-  "subscription.charge_reminder": "Recordatorio de pago de suscripción",
-  "subscription.paused": "Suscripción pausada por mora",
-  "subscription.trial_ending": "Fin de la prueba gratis",
-  "appointment.confirmed": "Cita agendada desde el panel",
-  "appointment.reminder": "Recordatorio de cita",
-  "appointment.no_show": "Cita perdida: oferta de reagendar",
-};
+export const EVENTO: Record<string, string> = localized(() => ({
+  "subscription.charge_created": i18nT("Subscription charge generated"),
+  "subscription.charge_reminder": i18nT("Subscription payment reminder"),
+  "subscription.paused": i18nT("Subscription paused for nonpayment"),
+  "subscription.trial_ending": i18nT("End of free trial"),
+  "appointment.confirmed": i18nT("Appointment booked from the panel"),
+  "appointment.reminder": i18nT("Appointment reminder"),
+  "appointment.no_show": i18nT("Missed appointment: offer to reschedule"),
+}));
 
 export function eventoLabel(evento: string): string {
   return EVENTO[evento] ?? evento;
@@ -87,24 +89,24 @@ export const TEXTO_POR_CANAL_MAX = 1000;
 
 export type CanalDeTexto = { tipo: string; etiqueta: string; ayuda: string };
 
-export const CANALES_DE_TEXTO: readonly CanalDeTexto[] = [
+export const CANALES_DE_TEXTO: readonly CanalDeTexto[] = localizedList(() => [
   {
     tipo: "whatsapp_waweb",
-    etiqueta: "WhatsApp por QR",
-    ayuda: "Sale solo si tu conexión por QR permite escribir primero, dentro del cupo del día y sin pausa.",
+    etiqueta: i18nT("WhatsApp via QR"),
+    ayuda: i18nT("Sent only if your QR connection allows writing first, within the daily limit and not paused."),
   },
-  { tipo: "webchat", etiqueta: "Chat web", ayuda: "Se guarda en la conversación y el chat lo muestra al cliente." },
+  { tipo: "webchat", etiqueta: i18nT("Web chat"), ayuda: i18nT("It's saved in the conversation and the chat shows it to the customer.") },
   {
     tipo: "messenger_meta",
     etiqueta: "Messenger",
-    ayuda: "Solo sale si el cliente escribió en las últimas 24 horas.",
+    ayuda: i18nT("Only sent if the customer wrote in the last 24 hours."),
   },
   {
     tipo: "instagram_meta",
     etiqueta: "Instagram",
-    ayuda: "Solo sale si el cliente escribió en las últimas 24 horas.",
+    ayuda: i18nT("Only sent if the customer wrote in the last 24 hours."),
   },
-];
+]);
 
 const TIPO_QR = "whatsapp_waweb";
 
@@ -149,9 +151,9 @@ export function textosPorCanalParaApi(evento: string, textos: Record<string, str
 
 /** Módulo de cada aviso, para agruparlos como el menú (PLA-08). */
 export function moduloDeEvento(evento: string): string {
-  if (evento.startsWith("subscription.")) return "Suscripciones";
-  if (evento.startsWith("appointment.")) return "Agenda";
-  return "Otros avisos";
+  if (evento.startsWith("subscription.")) return i18nT("Subscriptions");
+  if (evento.startsWith("appointment.")) return i18nT("Scheduling");
+  return i18nT("Other notices");
 }
 
 /** Los avisos en grupos por módulo, en el orden en que llegan. */
@@ -177,11 +179,11 @@ export type EstadoDeAviso = { etiqueta: string; tono: "success" | "warning" | "n
  */
 export function estadoDeAviso(aviso: { plantilla: string; respaldo: string; porCanal: Record<string, string> }): EstadoDeAviso {
   const canales = Object.values(aviso.porCanal).filter((t) => t.trim()).length;
-  const conCanales = canales > 0 ? ` · ${canales === 1 ? "1 canal" : `${canales} canales`} con texto propio` : "";
-  if (aviso.plantilla) return { etiqueta: "Con plantilla", tono: "success", detalle: `Sale también fuera de las 24 horas${conCanales}` };
+  const conCanales = canales > 0 ? (canales === 1 ? ` · ${i18nT("1 channel with its own text")}` : ` · ${i18nT("{canales} channels with their own text", { canales })}`) : "";
+  if (aviso.plantilla) return { etiqueta: i18nT("With template"), tono: "success", detalle: i18nT("Also sent outside the 24 hours{conCanales}", { conCanales }) };
   if (aviso.respaldo.trim() || canales > 0)
-    return { etiqueta: "Solo dentro de 24 horas", tono: "warning", detalle: `Fuera de las 24 horas no sale${conCanales}` };
-  return { etiqueta: "Sin aviso", tono: "neutral", detalle: "Sin plantilla ni texto" };
+    return { etiqueta: i18nT("Only within 24 hours"), tono: "warning", detalle: i18nT("Not sent outside the 24 hours{conCanales}", { conCanales }) };
+  return { etiqueta: i18nT("No notice"), tono: "neutral", detalle: i18nT("No template or text") };
 }
 
 /** «Nombre del cliente, Monto del cargo»: los datos que admite un aviso, en palabras (PLA-05). */

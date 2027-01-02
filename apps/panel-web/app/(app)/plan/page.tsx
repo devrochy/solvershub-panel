@@ -1,3 +1,4 @@
+import { pct as signoPct } from "@/lib/i18n";
 import Link from "next/link";
 
 import { CajonDePagos, CajonDePlanes, CajonDeRecargas } from "@/app/(app)/plan/_components/cajones";
@@ -24,8 +25,11 @@ import {
 import { formatCop, formatNumber } from "@/lib/format";
 import { RUTA_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { cn } from "@/lib/utils";
+import { t as texto, tr } from "@/lib/i18n";
 
-export const metadata = { title: "Consumo y plan" };
+export function generateMetadata() {
+  return { title: texto("Usage & plan") };
+}
 
 const TONO_DE_BARRA: Record<string, ProgressTone> = { info: "data", warning: "warning", danger: "danger", neutral: "neutral", success: "success" };
 /** Colores de series para repartir un total (tokens `data-*`), en orden. */
@@ -36,7 +40,7 @@ function Reparto({ titulo, partes, enlace }: { titulo: string; partes: Parte[]; 
   return (
     <section className="flex flex-col gap-3" aria-label={titulo}>
       <h3 className="text-sm font-medium text-headline">{titulo}</h3>
-      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-hover" role="img" aria-label={`${titulo}: ${partes.map((p) => `${p.nombre} ${p.porcentaje} %`).join(", ")}`}>
+      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-hover" role="img" aria-label={`${titulo}: ${partes.map((p) => `${p.nombre} ${p.porcentaje}${signoPct()}`).join(", ")}`}>
         {partes.map((p, i) => (
           <span key={p.nombre} className={cn("h-full", SERIES[i % SERIES.length])} style={{ width: `${p.porcentaje}%` }} />
         ))}
@@ -76,13 +80,13 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const [sp, res, me] = await Promise.all([searchParams, apiFetch<PlanResponse>("/admin/plan"), apiFetch<Me>("/admin/me")]);
   const header = (
     <PageHeader
-      title="Consumo y plan"
-      description="Lo que usa tu asistente este mes y tu plan."
+      title={texto("Usage & plan")}
+      description={texto("What your assistant uses this month and your plan.")}
       helpSection="plan"
       actions={
         <Button asChild variant="outline">
           <Link href="/plan?ver=planes" scroll={false}>
-            Ver planes
+            {texto("See plans")}
           </Link>
         </Button>
       }
@@ -92,7 +96,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorDeCarga titulo="No pudimos cargar tu consumo" detalle={res.error} />
+        <ErrorDeCarga titulo={texto("We couldn't load your usage")} detalle={res.error} />
       </div>
     );
   }
@@ -118,7 +122,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="credito-titulo" className="flex flex-col gap-4 rounded-lg border border-border-soft bg-surface p-5">
           <div className="flex flex-col gap-1">
-            <span className="text-sm text-text-soft">Crédito del mes</span>
+            <span className="text-sm text-text-soft">{texto("Month's credit")}</span>
             {credito ? (
               <>
                 <h2 id="credito-titulo" className="font-display text-2xl font-semibold tabular-nums text-headline">
@@ -128,20 +132,20 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
               </>
             ) : (
               <h2 id="credito-titulo" className="font-display text-xl font-semibold text-headline">
-                Tu plan no trae crédito mensual
+                {texto("Your plan doesn't include monthly credit")}
               </h2>
             )}
           </div>
           {credito && credit?.used != null && (
             <Progress
-              label="Crédito usado"
+              label={texto("Credit used")}
               value={credito.porcentaje}
-              valueText={`${Math.floor(credito.porcentaje)} % usado`}
-              segments={[{ key: "usado", value: credito.porcentaje, label: "Usado", tone: TONO_DE_BARRA[credito.tono] ?? "data" }]}
+              valueText={texto("{porcentaje}% used", { porcentaje: Math.floor(credito.porcentaje) })}
+              segments={[{ key: "usado", value: credito.porcentaje, label: texto("Used"), tone: TONO_DE_BARRA[credito.tono] ?? "data" }]}
             />
           )}
           {saldo && (
-            <div className="flex flex-col gap-2" aria-label="Saldo de créditos">
+            <div className="flex flex-col gap-2" aria-label={texto("Credit balance")}>
               <p className="text-sm font-medium tabular-nums text-headline">{saldo.total}</p>
               <ul className="flex flex-col gap-1 text-sm">
                 {saldo.partes.map((p) => (
@@ -159,7 +163,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           {puedeComprar && (
             <Button asChild variant="outline" className="self-start">
               <Link href="/plan?ver=recargas" scroll={false}>
-                Comprar créditos
+                {texto("Buy credits")}
               </Link>
             </Button>
           )}
@@ -179,13 +183,13 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                 {puedeComprar && (
                   <>
                     <Link href="/plan?ver=recargas" scroll={false} className="text-link hover:underline">
-                      Comprar créditos
+                      {texto("Buy credits")}
                     </Link>
                     {" · "}
                   </>
                 )}
                 <Link href="/plan?ver=planes" scroll={false} className="text-link hover:underline">
-                  Ver planes
+                  {texto("See plans")}
                 </Link>
               </span>
             </div>
@@ -193,7 +197,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         </section>
 
         <section aria-labelledby="plan-titulo" className="flex flex-col gap-3 rounded-lg border border-border-soft bg-surface p-5">
-          <span className="text-sm text-text-soft">Tu plan</span>
+          <span className="text-sm text-text-soft">{texto("Your plan")}</span>
           {overview?.has_plan ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
@@ -203,31 +207,30 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                 <Badge variant={estado.tono}>{estado.label}</Badge>
               </div>
               <p className="text-sm text-body">
-                {actual ? precioDelPlan(actual) : null}
-                {renueva ? `${actual ? " · " : ""}se renueva el ${diaCorto(renueva)}` : null}
+                {renueva ? texto("{precioDelPlan}{value}renews on {diaCorto}", { precioDelPlan: actual ? precioDelPlan(actual) : null, value: actual ? " · " : "", diaCorto: diaCorto(renueva) }) : `${actual ? precioDelPlan(actual) : null}${null}`}
               </p>
               {pendiente && cobro ? (
                 porElAsistente ? (
-                  <p className="text-sm text-text-soft">Paga {formatCop(cobro.monto_cop)} escribiéndole al asistente de SolversHub por WhatsApp.</p>
+                  <p className="text-sm text-text-soft">{texto("Pay {cop} by messaging the SolversHub assistant on WhatsApp.", { cop: formatCop(cobro.monto_cop) })}</p>
                 ) : (
-                  <SubscribeButton planId={cobro.plan_id} label={`Pagar ${formatCop(cobro.monto_cop)}`} variant="accent" />
+                  <SubscribeButton planId={cobro.plan_id} label={texto("Pay {cop}", { cop: formatCop(cobro.monto_cop) })} variant="accent" />
                 )
               ) : cobro?.disponible_desde ? (
-                <p className="text-sm text-text-soft">Estás al día. El pago del siguiente período se habilita el {diaCorto(cobro.disponible_desde)}.</p>
+                <p className="text-sm text-text-soft">{texto("You're up to date. Payment for the next period opens on {diaCorto}.", { diaCorto: diaCorto(cobro.disponible_desde) })}</p>
               ) : null}
               <Link href="/plan?ver=pagos" scroll={false} className="self-start text-sm text-link hover:underline">
-                Pagos anteriores
+                {texto("Earlier payments")}
               </Link>
             </>
           ) : (
             <>
               <h2 id="plan-titulo" className="font-display text-xl font-semibold text-headline">
-                Aún no tienes un plan
+                {texto("You don't have a plan yet")}
               </h2>
-              <p className="text-sm text-body">Elige uno para que tu asistente responda sin límites de prueba.</p>
+              <p className="text-sm text-body">{texto("Choose one so your assistant can reply without trial limits.")}</p>
               <Button asChild variant="accent" className="self-start">
                 <Link href="/plan?ver=planes" scroll={false}>
-                  Ver planes
+                  {texto("See plans")}
                 </Link>
               </Button>
             </>
@@ -238,41 +241,41 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       {agentes.length > 0 && (
         <section aria-labelledby="por-agente" className="flex flex-col gap-3">
           <h2 id="por-agente" className="font-display text-lg font-semibold text-headline">
-            Por agente
+            {texto("By agent")}
           </h2>
           <ul className="overflow-hidden rounded-lg border border-border-soft bg-surface">
             {agentes.map((a) => (
               <li key={a.agentId ?? "otros"} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-4 border-b border-border-soft px-4 py-3 last:border-b-0 max-sm:grid-cols-[minmax(0,1fr)_auto]">
                 {a.agentId ? (
-                  <Link href={`/agentes/${a.agentId}`} className="truncate font-medium text-headline hover:underline">
+                  <Link href={`/agents/${a.agentId}`} className="truncate font-medium text-headline hover:underline">
                     {a.nombre}
                   </Link>
                 ) : (
-                  <span className="truncate font-medium text-headline" title="Medios y turnos que no son de un agente">
+                  <span className="truncate font-medium text-headline" title={texto("Media and turns that don't belong to an agent")}>
                     {a.nombre}
                   </span>
                 )}
-                <Progress label={`Crédito de ${a.nombre}`} value={a.porcentaje} valueText={`${a.porcentaje} % del crédito usado`} size="sm" className="max-sm:order-last max-sm:col-span-2" />
+                <Progress label={texto("Credit: {nombre}", { nombre: a.nombre })} value={a.porcentaje} valueText={texto("{porcentaje}% of credit used", { porcentaje: a.porcentaje })} size="sm" className="max-sm:order-last max-sm:col-span-2" />
                 <span className="text-sm tabular-nums text-text-soft">
-                  {formatNumber(Math.round(a.usado))} créditos · {a.porcentaje} %
+                  {texto("{number} credits · {porcentaje}%", { number: formatNumber(Math.round(a.usado)), porcentaje: a.porcentaje })}
                 </span>
               </li>
             ))}
           </ul>
-          {credit?.by_agent_truncated && <p className="text-xs text-text-soft">Se muestran los agentes que más usan.</p>}
+          {credit?.by_agent_truncated && <p className="text-xs text-text-soft">{texto("The agents that use the most are shown.")}</p>}
         </section>
       )}
 
       <div className={cn("grid items-start gap-4", conceptos.length > 0 && "lg:grid-cols-2")}>
         {conceptos.length > 0 && (
           <div className="rounded-lg border border-border-soft bg-surface p-5">
-            <Reparto titulo="En qué se usó el crédito" partes={conceptos} />
+            <Reparto titulo={texto("What the credit was used on")} partes={conceptos} />
           </div>
         )}
         {topes.length > 0 && (
           <section aria-labelledby="topes" className="flex flex-col gap-4 rounded-lg border border-border-soft bg-surface p-5">
             <h3 id="topes" className="text-sm font-medium text-headline">
-              Lo que incluye tu plan
+              {texto("What your plan includes")}
             </h3>
             <ul className="flex flex-col gap-4">
               {topes.map((t) => (
@@ -301,7 +304,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                       <>
                         {" · "}
                         <Link href={`${RUTA_MEJORAR_PLAN}?ver=planes`} scroll={false} className="text-link hover:underline">
-                          Mejorar mi plan
+                          {texto("Upgrade my plan")}
                         </Link>
                       </>
                     )}
@@ -315,11 +318,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
 
       {esMaster && (
         <p className="text-xs text-text-soft">
-          Equipo de SolversHub: los costos en dólares de este negocio (IA y WhatsApp) están en{" "}
-          <Link href="/costos" className="text-link hover:underline">
-            Costos técnicos
-          </Link>
-          .
+          {tr("SolversHub team: this business's costs in dollars (AI and WhatsApp) are in <0>Technical costs</0>.", {}, [(dentro) => <Link href="/costs" className="text-link hover:underline">{dentro}</Link>])}
         </p>
       )}
 

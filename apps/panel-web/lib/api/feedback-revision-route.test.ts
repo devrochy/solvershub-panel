@@ -132,7 +132,7 @@ describe("BFF de los adjuntos de un reporte", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("descarga por la URL firmada del backend y lo sirve con su tipo", async () => {
-    const { GET } = await import("@/app/api/platform/feedback/reports/[id]/adjuntos/[adjunto]/route");
+    const { GET } = await import("@/app/api/platform/feedback/reports/[id]/attachments/[adjunto]/route");
     fetchMock
       .mockResolvedValueOnce(detalleCon("https://api.publica.test/api/v1/files/abc.123.firma"))
       .mockResolvedValueOnce(new Response("PNG", { status: 200 }));
@@ -149,7 +149,7 @@ describe("BFF de los adjuntos de un reporte", () => {
   });
 
   it("no sigue otra ruta que la de archivos ni sirve tipos fuera del perfil", async () => {
-    const { GET } = await import("@/app/api/platform/feedback/reports/[id]/adjuntos/[adjunto]/route");
+    const { GET } = await import("@/app/api/platform/feedback/reports/[id]/attachments/[adjunto]/route");
     fetchMock.mockResolvedValueOnce(detalleCon("https://api.publica.test/api/v1/admin/me"));
     expect((await GET(new Request("http://panel.test/x"), ctxAdjunto(ID, ADJUNTO))).status).toBe(502);
     fetchMock.mockResolvedValueOnce(detalleCon("https://api.publica.test/api/v1/files/abc", "text/html"));

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { focoParaDevolver } from "@/lib/foco";
 import { cn } from "@/lib/utils";
 import { fondoModal, posicionDialogo } from "@/components/ui/capa-modal";
+import { t } from "@/lib/i18n";
 
 export interface ConfirmOptions {
   title: string;
@@ -94,7 +95,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             )}
             <div className="mt-6 flex justify-end gap-2">
               <Button variant="ghost" onClick={() => cerrar(false)} type="button">
-                {pending?.options.cancelLabel ?? "Cancelar"}
+                {pending?.options.cancelLabel ?? t("Cancel")}
               </Button>
               <Button
                 autoFocus
@@ -102,7 +103,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 onClick={() => cerrar(true)}
                 type="button"
               >
-                {pending?.options.confirmLabel ?? "Confirmar"}
+                {pending?.options.confirmLabel ?? t("Confirm")}
               </Button>
             </div>
           </DialogPrimitive.Content>

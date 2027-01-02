@@ -7,6 +7,7 @@
 import type { components } from "@/lib/api/schema";
 import { ZONA_POR_DEFECTO } from "@/lib/fechas";
 import { formatDateTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 export type RevisionPlataforma = components["schemas"]["EsPlatformCheck"];
 
@@ -17,18 +18,18 @@ export function resumenRevision(
   const fecha = revision.finished_at ? ` (${formatDateTime(revision.finished_at, timeZone)})` : "";
   switch (revision.status) {
     case "never":
-      return "Todavía no se ha revisado la app de Meta de la plataforma.";
+      return t("The platform's Meta app hasn't been reviewed yet.");
     case "queued":
     case "running":
-      return "La revisión de la app de Meta está en curso.";
+      return t("The Meta app review is in progress.");
     case "failed":
-      return "La última revisión de la app de Meta falló: vuelve a revisarla.";
+      return t("The last Meta app review failed: review it again.");
     default:
       if (revision.expired) {
         // Vale 30 días (decisión del dueño, 2026-10-10): vencida, hay que revisar de nuevo.
-        return `La última revisión venció${fecha}: vale 30 días, corre la revisión de nuevo en App de Meta.`;
+        return t("The last review expired{fecha}: it's valid for 30 days, run the review again in Meta app.", { fecha });
       }
-      return revision.ok ? `La última revisión está en verde${fecha}.` : `La última revisión tiene pendientes${fecha}:`;
+      return revision.ok ? t("The last review is green{fecha}.", { fecha }) : t("The last review has pending items{fecha}:", { fecha });
   }
 }
 
@@ -38,14 +39,14 @@ export function faltaEnPalabras(estado: {
   manual: { done: boolean }[];
   platform_check: { expired: boolean; pending: string[] };
 }): string {
-  if (estado.ready) return "Lista para que los negocios conecten su WhatsApp con Facebook.";
+  if (estado.ready) return t("Ready for businesses to connect their WhatsApp with Facebook.");
   const aprobaciones = estado.manual.filter((m) => !m.done).length;
   const revision = estado.platform_check;
   const chequeos = revision.expired ? 1 : revision.pending.length;
   const partes = [
-    aprobaciones > 0 ? `${aprobaciones} ${aprobaciones === 1 ? "aprobación" : "aprobaciones"} de Meta` : null,
-    chequeos > 0 ? (revision.expired ? "una revisión del servidor nueva" : `${chequeos} ${chequeos === 1 ? "chequeo" : "chequeos"} del servidor`) : null,
+    aprobaciones > 0 ? (aprobaciones === 1 ? t("{aprobaciones} Meta approval", { aprobaciones }) : t("{aprobaciones} Meta approvals", { aprobaciones })) : null,
+    chequeos > 0 ? (revision.expired ? t("a new server review") : (chequeos === 1 ? t("{chequeos} server check", { chequeos }) : t("{chequeos} server checks", { chequeos }))) : null,
   ].filter(Boolean);
-  if (partes.length === 0) return "Falta revisar el servidor en «App de Meta».";
-  return `${aprobaciones + chequeos === 1 ? "Falta" : "Faltan"} ${partes.join(" y ")}.`;
+  if (partes.length === 0) return t("The server still needs to be reviewed in “Meta app”.");
+  return aprobaciones + chequeos === 1 ? t("Still needed: {partes}.", { partes: partes.join(" y ") }) : t("Still needed: {partes}.||faltan", { partes: partes.join(" y ") });
 }

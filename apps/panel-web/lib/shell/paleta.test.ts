@@ -12,21 +12,22 @@ import {
   seccionesDePaleta,
 } from "./paleta";
 import { cookieAtajos, leerAtajosActivos } from "./preferencias";
+import { conTextos } from "@/lib/testing/textos";
 
-const TODO = Object.fromEntries(rutasDelMenu().map((r) => [hojaDe(r).section, "write"]));
+const TODO = conTextos(() => Object.fromEntries(rutasDelMenu().map((r) => [hojaDe(r).section, "write"])));
 const labels = (entradas: { label: string }[]) => entradas.map((e) => e.label);
 
 describe("índice de la paleta: permisos (HU-DS-05)", () => {
   it("con permiso de cobranza, «prome» encuentra Cobranza › Promesas primero", () => {
     const secciones = seccionesDePaleta(TODO);
     const encontradas = filtrar(secciones, "prome", (s) => [s.nombre, s.grupo]);
-    expect(encontradas[0]).toMatchObject({ label: "Cobranza › Promesas", href: "/cobranza/promesas" });
+    expect(encontradas[0]).toMatchObject({ label: "Cobranza › Promesas", href: "/collections/promises" });
   });
 
   it("un colaborador sin permiso de cobranza no ve ninguna sección de cobranza", () => {
     const colaborador = { conversations: "write", escalations: "read", leads: "read", pack_commerce: "read" };
     const secciones = seccionesDePaleta(colaborador);
-    expect(secciones.some((s) => s.href.startsWith("/cobranza"))).toBe(false);
+    expect(secciones.some((s) => s.href.startsWith("/collections"))).toBe(false);
     expect(labels(filtrar(secciones, "prom", (s) => [s.nombre, s.grupo]))).toEqual(["Ventas › Promociones"]);
   });
 
@@ -37,8 +38,8 @@ describe("índice de la paleta: permisos (HU-DS-05)", () => {
 
   it("un pack apagado para el negocio no aparece, aunque haya permiso", () => {
     const secciones = seccionesDePaleta(TODO, { pack_cobranza: { enabled: false }, pack_commerce: { enabled: true } });
-    expect(secciones.some((s) => s.href.startsWith("/cobranza"))).toBe(false);
-    expect(secciones.some((s) => s.href === "/comercio/pedidos")).toBe(true);
+    expect(secciones.some((s) => s.href.startsWith("/collections"))).toBe(false);
+    expect(secciones.some((s) => s.href === "/commerce/orders")).toBe(true);
   });
 
   it("sin permisos no hay secciones, y las rutas no se repiten", () => {
@@ -92,17 +93,17 @@ describe("filtro", () => {
 
 describe("resultados de la búsqueda", () => {
   it("lleva a la ficha cuando existe y a la lista cuando no", () => {
-    expect(rutaDeResultado({ id: "c1", tipo: "conversacion", titulo: "Ana", subtitulo: "" })).toBe("/conversaciones?c=c1");
+    expect(rutaDeResultado({ id: "c1", tipo: "conversacion", titulo: "Ana", subtitulo: "" })).toBe("/conversations?c=c1");
     expect(rutaDeResultado({ id: "k1", tipo: "cliente_cobranza", titulo: "Ana", subtitulo: "" })).toBe(
-      "/cobranza/clientes/k1",
+      "/collections/customers/k1",
     );
     expect(
       rutaDeResultado({ id: "p1", tipo: "promesa", titulo: "Ana", subtitulo: "", extra: { clienteId: "k1" } }),
-    ).toBe("/cobranza/clientes/k1");
+    ).toBe("/collections/customers/k1");
     expect(rutaDeResultado({ id: "l1", tipo: "cliente", titulo: "Ana Pérez", subtitulo: "" })).toBe(
       "/leads?q=Ana%20P%C3%A9rez",
     );
-    expect(rutaDeResultado({ id: "o1", tipo: "pedido", titulo: "#12", subtitulo: "" })).toBe("/comercio/pedidos");
+    expect(rutaDeResultado({ id: "o1", tipo: "pedido", titulo: "#12", subtitulo: "" })).toBe("/commerce/orders");
     expect(rutaDeResultado({ id: "x", tipo: "desconocido", titulo: "", subtitulo: "" })).toBeNull();
   });
 });
@@ -111,9 +112,9 @@ describe("atajos g + letra", () => {
   it("van a la primera sección permitida y no hacen nada sin permiso", () => {
     const todo = seccionesDePaleta(TODO);
     expect(destinoDeAtajo("i", todo)).toBe("/dashboard");
-    expect(destinoDeAtajo("v", todo)).toBe("/cobranza");
+    expect(destinoDeAtajo("v", todo)).toBe("/collections");
     const soloComercio = seccionesDePaleta({ pack_commerce: "read" });
-    expect(destinoDeAtajo("v", soloComercio)).toBe("/comercio");
+    expect(destinoDeAtajo("v", soloComercio)).toBe("/commerce");
     expect(destinoDeAtajo("c", soloComercio)).toBeNull();
     expect(destinoDeAtajo("z", todo)).toBeNull();
   });

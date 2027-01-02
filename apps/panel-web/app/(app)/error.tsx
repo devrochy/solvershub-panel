@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 /**
  * Error de una página del panel (HU-UI-03): dice qué pasó y cómo seguir, en español, sin
@@ -22,15 +23,14 @@ export default function ErrorDePagina({ error, retry }: { error: Error & { diges
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-status-danger-bg text-status-danger-fg">
           <AlertCircle className="h-5 w-5" aria-hidden />
         </span>
-        <h1 className="font-display text-sh-block text-headline">No se pudo cargar esta página</h1>
+        <h1 className="font-display text-sh-block text-headline">{t("Couldn't load this page")}</h1>
         <p className="max-w-sm text-sm text-body">
-          Puede ser un problema de conexión o del servidor. Reintenta en unos segundos; si sigue pasando, avísanos con
-          la hora en que ocurrió{error.digest ? ` y este código: ${error.digest}` : ""}.
+          {error.digest ? t("It may be a connection or server problem. Retry in a few seconds; if it keeps happening, let us know the time it happened and this code: {digest}.", { digest: error.digest }) : t("It may be a connection or server problem. Retry in a few seconds; if it keeps happening, let us know the time it happened.")}
         </p>
         <div className="mt-1 flex flex-wrap justify-center gap-2">
-          <Button onClick={() => retry()}>Reintentar</Button>
+          <Button onClick={() => retry()}>{t("Retry")}</Button>
           <Button asChild variant="outline">
-            <Link href="/dashboard">Ir al Resumen</Link>
+            <Link href="/dashboard">{t("Go to Overview")}</Link>
           </Button>
         </div>
       </div>

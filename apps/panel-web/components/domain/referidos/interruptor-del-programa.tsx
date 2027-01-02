@@ -12,6 +12,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Textarea } from "@/components/ui/textarea";
 import { MOTIVO_MAX, type ErrorDelBff } from "@/lib/referidos-plataforma";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Interruptor del programa (HU-REF-12): encender o apagar con un motivo que queda en la auditoría. Apagar
@@ -30,30 +31,30 @@ export function InterruptorDelPrograma({ activo }: { activo: boolean }) {
     event.preventDefault();
     if (enviando) return;
     if (!motivo.trim()) {
-      setError("Indica el motivo: queda en la auditoría.");
+      setError(t("Give the reason: it's recorded in the audit log."));
       return;
     }
     setEnviando(true);
     setError(null);
-    const res = await fetch(`/api/platform/referidos/programa/${accion}`, {
+    const res = await fetch(`/api/platform/referrals/program/${accion}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ motivo: motivo.trim() }),
     }).catch(() => null);
     setEnviando(false);
-    if (!res) return setError("No se pudo contactar el servidor.");
+    if (!res) return setError(t("Couldn't reach the server."));
     if (!res.ok) {
       const json = (await res.json().catch(() => null)) as ErrorDelBff;
-      return setError(json?.fields?.motivo ?? json?.error ?? "No se pudo cambiar el programa.");
+      return setError(json?.fields?.motivo ?? json?.error ?? t("Couldn't change the program."));
     }
     setOpen(false);
-    toast.success(activo ? "Programa apagado." : "Programa encendido.");
+    toast.success(activo ? t("Program turned off.") : t("Program turned on."));
     router.refresh();
   }
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Badge variant={activo ? "success" : "neutral"}>{activo ? "Encendido" : "Apagado"}</Badge>
+      <Badge variant={activo ? "success" : "neutral"}>{activo ? t("On||encendido") : t("Off||apagado")}</Badge>
       <Button
         type="button"
         variant={activo ? "outline" : "accent"}
@@ -64,30 +65,30 @@ export function InterruptorDelPrograma({ activo }: { activo: boolean }) {
         }}
       >
         <Power className="h-4 w-4" aria-hidden />
-        {activo ? "Apagar programa" : "Encender programa"}
+        {activo ? t("Turn off program") : t("Turn on program")}
       </Button>
       <Dialog open={open} onOpenChange={(v) => !enviando && setOpen(v)}>
         <DialogContent
-          title={activo ? "¿Apagar el programa de referidos?" : "¿Encender el programa de referidos?"}
+          title={activo ? t("Turn off the referral program?") : t("Turn on the referral program?")}
           description={
             activo
-              ? "Nadie nace ni califica y el cron no libera créditos. Los referidos en espera conservan su estado y se retoman al encender."
-              : "Los negocios empiezan a registrar referidos, a calificar y a recibir créditos de regalo."
+              ? t("No referrals are created or qualify, and the cron doesn't release credits. Pending referrals keep their status and resume when it's turned on.")
+              : t("Businesses start registering referrals, qualifying, and receiving gift credits.")
           }
         >
           <form onSubmit={enviar} className="flex flex-col gap-4">
-            <Field label="Motivo" htmlFor="ref-interruptor-motivo" required help="Queda en la auditoría.">
+            <Field label={t("Reason")} htmlFor="ref-interruptor-motivo" required help={t("It's recorded in the audit log.")}>
               <Textarea id="ref-interruptor-motivo" value={motivo} maxLength={MOTIVO_MAX} onChange={(e) => setMotivo(e.target.value)} />
             </Field>
             <FormFeedback error={error} />
             <div className="flex justify-end gap-2">
               <DialogClose asChild>
                 <Button type="button" variant="ghost" disabled={enviando}>
-                  Cancelar
+                  {t("Cancel")}
                 </Button>
               </DialogClose>
               <Button type="submit" variant={activo ? "danger" : "accent"} loading={enviando} disabled={enviando}>
-                {activo ? "Apagar" : "Encender"}
+                {activo ? t("Turn off") : t("Turn on")}
               </Button>
             </div>
           </form>

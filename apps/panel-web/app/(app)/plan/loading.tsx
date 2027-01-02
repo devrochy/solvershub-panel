@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n";
 
 /** Mientras carga Consumo y plan (CYP-12): la cabecera, el crédito, el plan y la forma de las listas. */
 export default function CargandoConsumo() {
   return (
-    <div role="status" aria-busy="true" aria-label="Cargando tu consumo" className="flex flex-col gap-6">
+    <div role="status" aria-busy="true" aria-label={t("Loading your usage")} className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-8 w-48" />

@@ -14,6 +14,7 @@ import type { ReglasDelAgente } from "@/lib/reglas-y-tools-del-agente";
 import { creditosEnPalabras, NIVELES_IA, type NivelIa } from "@/lib/nivel-ia";
 import { RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
 import { toast } from "@/lib/toast-store";
+import { t, tr } from "@/lib/i18n";
 
 async function guardarOpciones(cambios: Record<string, unknown>) {
   const res = await fetch("/api/coordinator", {
@@ -60,13 +61,13 @@ export function OpcionesDelCoordinador({
     try {
       const r = await guardarOpciones(cambios);
       if (!r.ok || !r.cuerpo) {
-        setError(r.cuerpo?.error ?? "No pudimos guardar. Inténtalo de nuevo.");
+        setError(r.cuerpo?.error ?? t("We couldn't save. Try again."));
         return;
       }
       setGuardada(r.cuerpo);
-      toast.success("Voz guardada. Entra con la próxima publicación.");
+      toast.success(t("Voice saved. It takes effect with the next publish."));
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo de nuevo.");
+      setError(t("No connection to the server. Try again."));
     } finally {
       setGuardando(false);
     }
@@ -77,27 +78,25 @@ export function OpcionesDelCoordinador({
     if (nuevo === guardada.nivel_ia) return;
     const r = await guardarOpciones({ nivel_ia: nuevo }).catch(() => null);
     if (!r?.ok || !r.cuerpo) {
-      toast.error(r?.cuerpo?.error ?? "No se pudo cambiar el nivel de IA.");
+      toast.error(r?.cuerpo?.error ?? t("Couldn't change the AI level."));
       return;
     }
     setGuardada(r.cuerpo);
-    toast.success(`Nivel ${nuevo === "avanzado" ? "Avanzado" : "Estándar"} guardado. Entra con la próxima publicación.`);
+    toast.success(nuevo === "avanzado" ? t("Advanced level saved. It takes effect with the next publish.") : t("Standard level saved. It takes effect with the next publish."));
   }
 
   const bloqueado = incluyeAvanzado === false;
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <p className="text-sm text-body">
-        El Coordinador recibe todos los mensajes y los reparte a tus agentes. Solo conversa él cuando el negocio no tiene
-        especialistas; con especialistas, estas opciones no se notan en la conversación. Sus herramientas y habilidades
-        las fija el sistema.
+        {t("The Coordinator receives all messages and passes them to your agents. It only chats itself when the business has no specialists; with specialists, these options don't show in the conversation. Its tools and skills are set by the system.")}
       </p>
 
       <section aria-labelledby={`${id}-voz`} className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
         <h3 id={`${id}-voz`} className="text-sm font-medium text-headline">
-          Voz e identidad
+          {t("Voice and identity")}
         </h3>
-        <Field label="Qué hace tu negocio" htmlFor={`${id}-desc`}>
+        <Field label={t("What your business does")} htmlFor={`${id}-desc`}>
           <Textarea
             id={`${id}-desc`}
             value={voz.business_description}
@@ -106,7 +105,7 @@ export function OpcionesDelCoordinador({
             onChange={(e) => setVoz((v) => ({ ...v, business_description: e.target.value }))}
           />
         </Field>
-        <Field label="Cómo habla tu marca" htmlFor={`${id}-voz-marca`}>
+        <Field label={t("How your brand talks")} htmlFor={`${id}-voz-marca`}>
           <Textarea
             id={`${id}-voz-marca`}
             value={voz.brand_voice}
@@ -119,7 +118,7 @@ export function OpcionesDelCoordinador({
         {puedeEditar && (
           <div>
             <Button type="button" className="min-h-11" loading={guardando} disabled={sinCambios} onClick={() => void guardarVoz()}>
-              Guardar voz
+              {t("Save voice")}
             </Button>
           </div>
         )}
@@ -127,10 +126,10 @@ export function OpcionesDelCoordinador({
 
       <section aria-labelledby={`${id}-nivel`} className="flex flex-col gap-3 rounded-md border border-border-soft p-4">
         <h3 id={`${id}-nivel`} className="text-sm font-medium text-headline">
-          Nivel de IA de la recepción
+          {t("Reception AI level")}
         </h3>
         <RadioGroup
-          label="Nivel de IA"
+          label={t("AI level")}
           name={`nivel-coordinador-${agenteId}`}
           value={guardada.nivel_ia}
           onValueChange={(v) => void elegirNivel(v)}
@@ -138,40 +137,34 @@ export function OpcionesDelCoordinador({
           options={NIVELES_IA.map((n) => ({
             value: n.value,
             label: `${n.label} · ${creditosEnPalabras(n.value)}`,
-            description: n.value === "avanzado" && bloqueado ? "Tu plan no incluye el nivel Avanzado." : n.descripcion,
+            description: n.value === "avanzado" && bloqueado ? t("Your plan doesn't include the Advanced level.") : n.descripcion,
             disabled: n.value === "avanzado" && bloqueado && guardada.nivel_ia !== "avanzado",
           }))}
         />
         {bloqueado && (
           <p className="text-sm text-body">
-            Avanzado viene en Premium y Empresarial.{" "}
-            <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">
-              {TEXTO_MEJORAR_PLAN}
-            </Link>
+            {tr("Advanced comes with Premium and Enterprise. <0>{TEXTO_MEJORAR_PLAN}</0>", { TEXTO_MEJORAR_PLAN: TEXTO_MEJORAR_PLAN() }, [(dentro) => <Link href={RUTA_MEJORAR_PLAN} className="font-medium text-link underline underline-offset-2">{dentro}</Link>])}
           </p>
         )}
       </section>
 
       <section aria-labelledby={`${id}-horario`} className="flex flex-col gap-2 rounded-md border border-border-soft p-4">
         <h3 id={`${id}-horario`} className="text-sm font-medium text-headline">
-          Horario
+          {t("Business hours")}
         </h3>
         <p className="text-sm text-body">
-          {guardada.business_ranges.length === 0
-            ? "Sin horario: atiende a toda hora."
-            : `${guardada.business_ranges.length} franja(s) en ${guardada.business_tz}.`}{" "}
-          Es el horario de todo el negocio y rige apenas lo guardas.
+          {guardada.business_ranges.length === 0 ? t("No business hours: it serves at all times. These are the whole business's hours and they apply as soon as you save them.") : t("{length} time slot(s) in {business_tz}. These are the whole business's hours and they apply as soon as you save them.", { length: guardada.business_ranges.length, business_tz: guardada.business_tz })}
         </p>
         <div>
           <Button asChild variant="outline" className="min-h-11">
-            <Link href="/configuracion?seccion=horario">Editar el horario del negocio</Link>
+            <Link href="/settings?seccion=horario">{t("Edit the business hours")}</Link>
           </Button>
         </div>
       </section>
 
       {guardada.guardrails_problems && guardada.guardrails_problems.length > 0 && (
         <FormFeedback
-          error={`Hay reglas guardadas que ya no son válidas y bloquean publicar: ${guardada.guardrails_problems.join("; ")}. Corrígelas o quítalas.`}
+          error={t("Some saved rules are no longer valid and block publishing: {guardrails_problems}. Fix or remove them.", { guardrails_problems: guardada.guardrails_problems.join("; ") })}
         />
       )}
       <ReglasDelAgenteEditable

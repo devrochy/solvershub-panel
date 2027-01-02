@@ -33,9 +33,9 @@ describe("bandeja de reportes", () => {
   });
 
   it("cambiar un filtro vuelve a la primera página", () => {
-    expect(enlaceDeBandeja({ estado: "recibido", cursor: "abc" }, { tipo: "error" })).toBe("/plataforma/feedback?estado=recibido&tipo=error");
-    expect(enlaceDeBandeja({ estado: "recibido" }, { cursor: "abc" })).toBe("/plataforma/feedback?estado=recibido&cursor=abc");
-    expect(enlaceDeBandeja({})).toBe("/plataforma/feedback");
+    expect(enlaceDeBandeja({ estado: "recibido", cursor: "abc" }, { tipo: "error" })).toBe("/platform/feedback?estado=recibido&tipo=error");
+    expect(enlaceDeBandeja({ estado: "recibido" }, { cursor: "abc" })).toBe("/platform/feedback?estado=recibido&cursor=abc");
+    expect(enlaceDeBandeja({})).toBe("/platform/feedback");
   });
 
   it("los errores de la revisión se explican y los 409 recargan", () => {

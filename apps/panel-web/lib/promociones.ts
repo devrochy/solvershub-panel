@@ -10,6 +10,7 @@
  */
 import type { PlanOut, PromocionBody, PromocionOut } from "@/lib/api/types";
 import { formatMoney } from "@/lib/format";
+import { localized, t } from "@/lib/i18n";
 
 export const TIPOS_DE_DESCUENTO = ["porcentaje", "monto"] as const;
 export type TipoDeDescuento = (typeof TIPOS_DE_DESCUENTO)[number];
@@ -97,32 +98,32 @@ export type CuerpoDePromocion = { cuerpo: PromocionBody } | { error: string };
 /** Cuerpo de `POST/PUT /promociones`. Valida lo mismo que el servidor, con mensajes para el dueño. */
 export function cuerpoDePromocion(f: PromocionFormulario): CuerpoDePromocion {
   const etiqueta = f.etiqueta.trim();
-  if (!etiqueta) return { error: "Escribe el nombre de la promoción." };
+  if (!etiqueta) return { error: t("Enter the promotion name.") };
   const codigo = f.codigo.trim();
   if (codigo && !CODIGO_VALIDO.test(codigo)) {
-    return { error: "El código lleva de 3 a 40 letras, números, guiones o guion bajo, sin espacios." };
+    return { error: t("The code takes 3 to 40 letters, numbers, hyphens or underscores, with no spaces.") };
   }
-  if (!TIPOS_DE_DESCUENTO.includes(f.tipo_descuento)) return { error: "Elige el tipo de descuento." };
+  if (!TIPOS_DE_DESCUENTO.includes(f.tipo_descuento)) return { error: t("Choose the discount type.") };
   const valor = Number(f.valor);
   if (f.valor.trim() === "" || !Number.isFinite(valor) || valor <= 0) {
-    return { error: "El descuento tiene que ser un número mayor a 0." };
+    return { error: t("The discount must be a number greater than 0.") };
   }
   if (f.tipo_descuento === "porcentaje" && (!Number.isInteger(valor) || valor > 99)) {
-    return { error: "Un porcentaje es un número entero de 1 a 99." };
+    return { error: t("A percentage is a whole number from 1 to 99.") };
   }
   const periodos = f.periodos.trim() === "" ? 1 : Number(f.periodos);
   if (!Number.isInteger(periodos) || periodos < 1 || periodos > 12) {
-    return { error: "Los cobros que descuenta son de 1 a 12." };
+    return { error: t("The number of discounted charges is from 1 to 12.") };
   }
   if (f.tipo_descuento === "monto" && periodos > 1) {
-    return { error: "Un monto fijo descuenta un solo cobro." };
+    return { error: t("A fixed amount discounts a single charge.") };
   }
   let max: number | null = null;
   if (f.max_canjes.trim() !== "") {
     max = Number(f.max_canjes);
-    if (!Number.isInteger(max) || max < 1) return { error: "El tope de canjes es un número entero desde 1." };
+    if (!Number.isInteger(max) || max < 1) return { error: t("The redemption limit is a whole number from 1.") };
   }
-  if (f.desde && f.hasta && f.hasta < f.desde) return { error: "La promoción no puede terminar antes de empezar." };
+  if (f.desde && f.hasta && f.hasta < f.desde) return { error: t("The promotion can't end before it starts.") };
   return {
     cuerpo: {
       etiqueta,
@@ -163,22 +164,22 @@ export function descuentoEnPalabras(
   moneda = "COP",
 ): string {
   const base =
-    promo.tipo_descuento === "porcentaje" ? `${promo.valor} % de descuento` : `${formatMoney(promo.valor, moneda)} de descuento`;
-  if (promo.tipo_descuento === "monto" || promo.periodos <= 1) return `${base} en el primer cobro`;
-  return `${base} en los primeros ${promo.periodos} cobros`;
+    promo.tipo_descuento === "porcentaje" ? `${promo.valor} % de descuento` : t("{money} off", { money: formatMoney(promo.valor, moneda) });
+  if (promo.tipo_descuento === "monto" || promo.periodos <= 1) return t("{base} on the first charge", { base });
+  return t("{base} on the first {periodos} charges", { base, periodos: promo.periodos });
 }
 
 export function textoDePlanDePromocion(promo: Pick<PromocionOut, "plan_id">, planes: Pick<PlanOut, "id" | "nombre">[]): string {
-  if (!promo.plan_id) return "Cualquier plan de pago";
-  return planes.find((p) => p.id === promo.plan_id)?.nombre ?? "Un plan que ya no existe";
+  if (!promo.plan_id) return t("Any paid plan");
+  return planes.find((p) => p.id === promo.plan_id)?.nombre ?? t("A plan that no longer exists");
 }
 
 /** «Hasta 50 · quedan 12», «Sin tope · 3 usados». */
 export function textoDeCupo(promo: Pick<PromocionOut, "max_canjes" | "canjes_usados" | "canjes_restantes">): string {
   const usados = promo.canjes_usados ?? 0;
-  if (promo.max_canjes == null) return usados === 1 ? "Sin tope · 1 canje" : `Sin tope · ${usados} canjes`;
+  if (promo.max_canjes == null) return usados === 1 ? t("No limit · 1 redemption") : t("No limit · {usados} redemptions", { usados });
   const quedan = promo.canjes_restantes ?? Math.max(promo.max_canjes - usados, 0);
-  return `${usados} de ${promo.max_canjes} usados · quedan ${quedan}`;
+  return t("{usados} of {max_canjes} used · {quedan} left", { usados, max_canjes: promo.max_canjes, quedan });
 }
 
 export type EstadoDePromocion = "activa" | "pausada" | "agotada" | "programada" | "vencida";
@@ -198,55 +199,54 @@ export function estadoDePromocion(
   return "activa";
 }
 
-export const PROMOCION_ESTADO = {
-  activa: { label: "Activa", variant: "success" },
-  pausada: { label: "Pausada", variant: "neutral" },
-  agotada: { label: "Agotada", variant: "warning" },
-  programada: { label: "Programada", variant: "accent" },
-  vencida: { label: "Vencida", variant: "neutral" },
-} as const;
+export const PROMOCION_ESTADO = localized(() => ({
+  activa: { label: t("Active"), variant: "success" },
+  pausada: { label: t("Paused"), variant: "neutral" },
+  agotada: { label: t("Used up"), variant: "warning" },
+  programada: { label: t("Scheduled"), variant: "accent" },
+  vencida: { label: t("Expired"), variant: "neutral" },
+} as const));
 
-export const CANJE_ESTADO = {
-  reservado: { label: "Reservado", variant: "warning" },
-  confirmado: { label: "Confirmado", variant: "success" },
-  agotado: { label: "Descuento aplicado", variant: "neutral" },
-  terminado: { label: "Terminado", variant: "neutral" },
-  liberado: { label: "Liberado", variant: "neutral" },
-} as const;
+export const CANJE_ESTADO = localized(() => ({
+  reservado: { label: t("Reserved"), variant: "warning" },
+  confirmado: { label: t("Confirmed"), variant: "success" },
+  agotado: { label: t("Discount applied"), variant: "neutral" },
+  terminado: { label: t("Finished"), variant: "neutral" },
+  liberado: { label: t("Released"), variant: "neutral" },
+} as const));
 
 export type AccionDePromocion = "pausar" | "activar" | "eliminar";
 
-export const ACCION_DE_PROMOCION_EXITO: Record<AccionDePromocion, string> = {
-  pausar: "La promoción quedó en pausa: su código no aplica.",
-  activar: "La promoción vuelve a aplicar.",
-  eliminar: "Promoción eliminada.",
-};
+export const ACCION_DE_PROMOCION_EXITO: Record<AccionDePromocion, string> = localized(() => ({
+  pausar: t("The promotion is paused: its code doesn't apply."),
+  activar: t("The promotion applies again."),
+  eliminar: t("Promotion deleted."),
+}));
 
 /** Confirmación de pausar, activar o eliminar: dice qué pasa con quienes ya la canjearon. */
 export function confirmacionDeAccionDePromocion(accion: AccionDePromocion, promo: Pick<PromocionOut, "etiqueta">) {
   switch (accion) {
     case "pausar":
       return {
-        title: `¿Pausar «${promo.etiqueta}»?`,
+        title: t("Pause “{etiqueta}”?", { etiqueta: promo.etiqueta }),
         description:
-          "Su código deja de aplicar a inscripciones nuevas. Quienes ya la canjearon conservan su descuento. " +
-          "Puedes volver a activarla cuando quieras.",
-        confirmLabel: "Pausar",
+          t("Its code stops applying to new sign-ups. Those who already redeemed it keep their discount. You can activate it again whenever you want."),
+        confirmLabel: t("Pause"),
         destructive: false,
       };
     case "activar":
       return {
-        title: `¿Activar «${promo.etiqueta}»?`,
-        description: "Su código vuelve a aplicar, dentro de su vigencia y su tope de canjes.",
-        confirmLabel: "Activar",
+        title: t("Activate “{etiqueta}”?", { etiqueta: promo.etiqueta }),
+        description: t("Its code applies again, within its validity period and redemption limit."),
+        confirmLabel: t("Activate"),
         destructive: false,
       };
     case "eliminar":
       return {
-        title: `¿Eliminar «${promo.etiqueta}»?`,
+        title: t("Delete “{etiqueta}”?", { etiqueta: promo.etiqueta }),
         description:
-          "Su código deja de aplicar y desaparece de esta lista. Quienes ya la canjearon conservan lo que se les descontó.",
-        confirmLabel: "Eliminar promoción",
+          t("Its code stops applying and disappears from this list. Those who already redeemed it keep what was discounted."),
+        confirmLabel: t("Delete promotion"),
         destructive: true,
       };
   }

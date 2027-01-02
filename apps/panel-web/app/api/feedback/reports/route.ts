@@ -1,5 +1,6 @@
 import { CLAVE_DE_IDEMPOTENCIA, invalido, reenviar } from "@/app/api/feedback/proxy";
 import { queryDeReportes } from "@/lib/feedback";
+import { t } from "@/lib/i18n";
 
 const CAMPOS = ["tipo", "area", "titulo", "descripcion"] as const;
 
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
 /** Envía un reporte (multipart: los cuatro campos y hasta 5 `adjuntos`) con su `Idempotency-Key`. */
 export async function POST(request: Request) {
   const clave = request.headers.get("Idempotency-Key")?.trim() ?? "";
-  if (!CLAVE_DE_IDEMPOTENCIA.test(clave)) return invalido("Falta la clave del envío. Cierra el formulario y ábrelo de nuevo.");
+  if (!CLAVE_DE_IDEMPOTENCIA.test(clave)) return invalido(t("The submission key is missing. Close the form and open it again."));
   const recibido = await request.formData().catch(() => null);
   if (!recibido) return invalido();
   // Solo los campos que la API conoce: nunca se reenvía otra cosa.

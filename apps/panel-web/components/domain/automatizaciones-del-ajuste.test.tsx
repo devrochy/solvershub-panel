@@ -76,7 +76,7 @@ describe("AutomatizacionesDelAjuste (HU-CFG-19)", () => {
     });
     montar();
     expect(await screen.findByText("2 automatizaciones · 1 encendida")).toBeTruthy();
-    expect(fetchFalso).toHaveBeenCalledWith("/api/automatizaciones?modulo=pack_subscriptions", { cache: "no-store" });
+    expect(fetchFalso).toHaveBeenCalledWith("/api/automations?modulo=pack_subscriptions", { cache: "no-store" });
   });
 
   it("abre un cajón lateral con sus tarjetas", async () => {

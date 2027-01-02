@@ -12,6 +12,7 @@ import { useNotificaciones } from "@/lib/notificaciones/use-notificaciones";
 import { avisoDePlanFree } from "@/lib/plan-limite";
 import { cn } from "@/lib/utils";
 import { fondoModal } from "@/components/ui/capa-modal";
+import { t } from "@/lib/i18n";
 
 /** Debajo de `md` (768 px) el centro es una hoja a pantalla casi completa; desde ahí, un popover. */
 function useEsPantallaChica() {
@@ -50,10 +51,10 @@ export function CampanaNotificaciones({ className }: { className?: string }) {
 
   const etiqueta =
     n.noLeidas > 0
-      ? `Notificaciones, ${textoDelContador(n.noLeidas)} sin leer`
+      ? t("Notifications, {textoDelContador} unread", { textoDelContador: textoDelContador(n.noLeidas) })
       : avisoPlanActivo
-        ? "Notificaciones, tienes un aviso de plan"
-        : "Notificaciones";
+        ? t("Notifications, you have a plan notice")
+        : t("Notifications");
   const boton = (
     <button
       type="button"
@@ -92,12 +93,12 @@ export function CampanaNotificaciones({ className }: { className?: string }) {
           <DialogPrimitive.Overlay className={cn("sh-notif-overlay", fondoModal)} />
           <DialogPrimitive.Content className="sh-notif-hoja fixed inset-x-0 bottom-0 top-[calc(4rem+0.5rem)] z-50 flex flex-col rounded-t-lg border border-border bg-surface shadow-elev-3 focus:outline-none">
             <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border-soft px-4 py-3">
-              <DialogPrimitive.Title className="font-display text-sh-block text-headline">Notificaciones</DialogPrimitive.Title>
+              <DialogPrimitive.Title className="font-display text-sh-block text-headline">{t("Notifications")}</DialogPrimitive.Title>
               <DialogPrimitive.Description className="sr-only">
-                Avisos de tu negocio: escalaciones, ventas, cobros, agenda y sistema.
+                {t("Your business's notices: escalations, sales, payments, schedule, and system.")}
               </DialogPrimitive.Description>
               <DialogPrimitive.Close
-                aria-label="Cerrar"
+                aria-label={t("Close")}
                 className="flex h-9 w-9 items-center justify-center rounded-md text-text-soft transition-colors hover:bg-hover hover:text-headline"
               >
                 <X className="h-4 w-4" aria-hidden />
@@ -114,12 +115,12 @@ export function CampanaNotificaciones({ className }: { className?: string }) {
     <Popover open={abierto} onOpenChange={setAbierto}>
       <PopoverTrigger asChild>{boton}</PopoverTrigger>
       <PopoverContent
-        label="Notificaciones"
+        label={t("Notifications")}
         align="end"
         className="sh-notif-popover flex max-h-[min(36rem,calc(100vh-5rem))] w-[26rem] flex-col p-0"
       >
         <div className="shrink-0 border-b border-border-soft px-4 py-3">
-          <h2 className="font-display text-sh-block text-headline">Notificaciones</h2>
+          <h2 className="font-display text-sh-block text-headline">{t("Notifications")}</h2>
         </div>
         {centro}
       </PopoverContent>

@@ -66,6 +66,6 @@ describe("validaciones de un módulo (HU-CFG-14)", () => {
 
   it("el botón «Ajustes» tiene nombre y lleva a la habilidad", () => {
     render(<BotonAjustesModulo pack="pack_calendar" modulo="Agenda" />);
-    expect(screen.getByRole("link", { name: "Ajustes de Agenda" }).getAttribute("href")).toBe("/habilidades/pack_calendar");
+    expect(screen.getByRole("link", { name: "Ajustes de Agenda" }).getAttribute("href")).toBe("/skills/pack_calendar");
   });
 });

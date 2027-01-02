@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { localized, t } from "@/lib/i18n";
 
 /** Pagos que esperan la decisión de una persona (HU-TDA-06, ADR-0235 §7), en palabras del negocio. */
 
@@ -9,31 +10,31 @@ export type DecisionDePago = Extract<
 /** Lo que hace cada decisión, según el pedido: devolver el dinero de un pedido abierto también lo cancela. */
 export function efectoDeLaDecision(d: DecisionDePago, p: PagoPorResolver): string {
   const cancela = d === "registrar_devolucion" && (p.status === "abierto" || p.status === "despachado");
-  return cancela ? `${DECISIONES_DE_PAGO[d].efecto} El pedido queda cancelado.` : DECISIONES_DE_PAGO[d].efecto;
+  return cancela ? t("{efecto} The order is canceled.", { efecto: DECISIONES_DE_PAGO[d].efecto }) : DECISIONES_DE_PAGO[d].efecto;
 }
 
 export type PagoPorResolver = { status: string; payment_status: string; payment_method: string };
 
-export const DECISIONES_DE_PAGO: Record<DecisionDePago, { label: string; efecto: string; ejemplo: string; hecho: string }> = {
+export const DECISIONES_DE_PAGO: Record<DecisionDePago, { label: string; efecto: string; ejemplo: string; hecho: string }> = localized(() => ({
   aceptar_pago: {
-    label: "Aceptar el pago",
-    efecto: "El pedido queda pagado. Si estaba cancelado o vencido, vuelve a quedar abierto para despacharlo.",
-    ejemplo: "Por ejemplo: sí tenemos el producto y lo vamos a entregar.",
-    hecho: "Pago aceptado.",
+    label: t("Accept the payment"),
+    efecto: t("The order is marked paid. If it was canceled or expired, it reopens so you can ship it."),
+    ejemplo: t("For example: we do have the product and we'll deliver it."),
+    hecho: t("Payment accepted."),
   },
   registrar_devolucion: {
-    label: "Registrar la devolución",
-    efecto: "Devuelve primero el dinero en tu pasarela o tu banco. Aquí queda registrado y no se puede deshacer.",
-    ejemplo: "Por ejemplo: devuelto por la pasarela, no había unidades.",
-    hecho: "Devolución registrada.",
+    label: t("Record the refund"),
+    efecto: t("First return the money through your payment gateway or bank. It's recorded here and can't be undone."),
+    ejemplo: t("For example: refunded by the gateway, no units were left."),
+    hecho: t("Refund recorded."),
   },
   no_llego: {
-    label: "El pago no llegó",
-    efecto: "El pago queda rechazado.",
-    ejemplo: "Por ejemplo: no aparece en la cuenta.",
-    hecho: "El pago quedó como rechazado.",
+    label: t("The payment didn't arrive"),
+    efecto: t("The payment is rejected."),
+    ejemplo: t("For example: it doesn't show in the account."),
+    hecho: t("The payment was marked as rejected."),
   },
-};
+}));
 
 export function pedidoCerrado(estado: string): boolean {
   return estado === "cancelado" || estado === "expirado";
@@ -52,8 +53,8 @@ export function decisionesDePago(p: PagoPorResolver): DecisionDePago[] {
 }
 
 export function explicacionDelPago(p: PagoPorResolver): string {
-  const cierre = p.status === "expirado" ? "vencido" : "cancelado";
-  if (p.payment_status === "pagado") return `El cliente pagó y el pedido está ${cierre}. Si le devolviste el dinero, regístralo aquí.`;
-  if (pedidoCerrado(p.status)) return `Hay un pago por revisar y el pedido está ${cierre}. Decide qué hacer con ese dinero.`;
-  return "El pago necesita que lo revises. Compáralo con el total del pedido antes de aceptarlo.";
+  const cierre = p.status === "expirado" ? t("expired") : t("canceled");
+  if (p.payment_status === "pagado") return t("The customer paid and the order is {cierre}. If you refunded the money, record it here.", { cierre });
+  if (pedidoCerrado(p.status)) return t("There's a payment to review and the order is {cierre}. Decide what to do with that money.", { cierre });
+  return t("The payment needs your review. Compare it with the order total before accepting it.");
 }

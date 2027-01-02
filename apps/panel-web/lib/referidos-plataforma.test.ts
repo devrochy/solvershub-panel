@@ -100,8 +100,8 @@ describe("bandeja y anulación", () => {
   });
 
   it("cambiar un filtro vuelve a la primera página", () => {
-    expect(enlaceDeBandeja({ estado: "otorgado", cursor: "c1" }, { estado: "en_espera" })).toBe("/plataforma/referidos?estado=en_espera");
-    expect(enlaceDeBandeja({ estado: "otorgado" }, { tenant_id: ID })).toBe(`/plataforma/referidos?estado=otorgado&tenant_id=${ID}`);
+    expect(enlaceDeBandeja({ estado: "otorgado", cursor: "c1" }, { estado: "en_espera" })).toBe("/platform/referrals?estado=en_espera");
+    expect(enlaceDeBandeja({ estado: "otorgado" }, { tenant_id: ID })).toBe(`/platform/referrals?estado=otorgado&tenant_id=${ID}`);
   });
 
   it("traduce los motivos internos y marca las reglas del antiabuso", () => {

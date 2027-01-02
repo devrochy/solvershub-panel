@@ -21,7 +21,7 @@ describe("salud de Meta (HU-CONN-04)", () => {
     // Antes se buscaba por la clave del check (`token_valid`) y el enlace nunca aparecía.
     expect(reparacion("reauthorize", "c1")).toEqual({
       tipo: "enlace",
-      href: "/conexiones/whatsapp",
+      href: "/connections/whatsapp",
       label: "Reconectar",
     });
     expect(reparacion("token_valid", "c1")).toBeNull();
@@ -42,7 +42,7 @@ describe("salud de Meta (HU-CONN-04)", () => {
   });
 
   it("las reparaciones llevan al lugar correcto", () => {
-    expect(reparacion("sync_templates", "c1")).toMatchObject({ href: "/conexiones/meta/c1/plantillas" });
+    expect(reparacion("sync_templates", "c1")).toMatchObject({ href: "/connections/meta/c1/templates" });
     expect(reparacion("configure_billing", "c1")).toMatchObject({ href: `#${anclaFacturacion("c1")}` });
     expect(reparacion("subscribe_waba", "c1")).toMatchObject({ tipo: "accion", accion: "resubscribe" });
     expect(reparacion("refresh_token", "c1")).toMatchObject({ tipo: "accion", accion: "extend_token" });

@@ -1,28 +1,30 @@
+import { localeTag, localized, localizedList, t } from "@/lib/i18n";
+
 /**
  * Mi agente y su data (HU-AOS-47): lógica pura de la sección Agentes. Pestañas, filtros
  * (conexión y período) y textos legibles de lo que devuelve `/admin/agents/*`.
  */
 
-export const PESTANAS = [
+export const PESTANAS = localizedList(() => [
   // AGT-04: lo que hizo (conversaciones, tareas, clientes y registros), lo que sabe (superpoderes y
   // documentos), dónde atiende y cuánto consume. «Probar» es un botón de la cabecera.
-  { id: "actividad", label: "Actividad" },
-  { id: "sabe", label: "Lo que sabe" },
-  { id: "atiende", label: "Dónde atiende" },
-  { id: "consumo", label: "Consumo" },
+  { id: "actividad", label: t("Activity") },
+  { id: "sabe", label: t("What it knows") },
+  { id: "atiende", label: t("Where it serves") },
+  { id: "consumo", label: t("Usage") },
   // SPEC-53 (HU-AOS-105): pruebas con clientes simulados. Solo en un especialista activo y con la bandera encendida.
-  { id: "pruebas", label: "Pruebas" },
-] as const;
+  { id: "pruebas", label: t("Tests") },
+] as const);
 
 export type Pestana = (typeof PESTANAS)[number]["id"];
 
 /** Qué se ve dentro de Actividad. */
-export const VISTAS_DE_ACTIVIDAD = [
-  { id: "conversaciones", label: "Conversaciones" },
-  { id: "tareas", label: "Tareas" },
-  { id: "clientes", label: "Clientes" },
-  { id: "registros", label: "Registros" },
-] as const;
+export const VISTAS_DE_ACTIVIDAD = localizedList(() => [
+  { id: "conversaciones", label: t("Conversations") },
+  { id: "tareas", label: t("Tasks") },
+  { id: "clientes", label: t("Customers") },
+  { id: "registros", label: t("Records") },
+] as const);
 
 export type VistaDeActividad = (typeof VISTAS_DE_ACTIVIDAD)[number]["id"];
 
@@ -57,11 +59,11 @@ export function pestanaValida(valor: string | undefined): Pestana {
   return ubicacionDe({ tab: valor }).tab;
 }
 
-export const PERIODOS = [
-  { dias: 7, label: "7 días" },
-  { dias: 30, label: "30 días" },
-  { dias: 90, label: "90 días" },
-] as const;
+export const PERIODOS = localizedList(() => [
+  { dias: 7, label: t("7 days") },
+  { dias: 30, label: t("30 days") },
+  { dias: 90, label: t("90 days") },
+] as const);
 
 export const DIAS_POR_DEFECTO = 30;
 
@@ -122,41 +124,41 @@ export function hrefDeAgente(
   const cambiaLaVista = cambios.tab || cambios.ver || cambios.dias || "conexion" in cambios || "estado" in cambios;
   const page = cambios.page ?? (cambiaLaVista ? 1 : actual.pagina);
   if (page > 1) qs.set("page", String(page));
-  return `/agentes/${ref}${qs.size ? `?${qs.toString()}` : ""}`;
+  return `/agents/${ref}${qs.size ? `?${qs.toString()}` : ""}`;
 }
 
-const TAREA: Record<string, string> = {
-  active: "En curso",
-  suspended: "En pausa",
-  completed: "Completada",
-  cancelled: "Cancelada",
-  failed: "Falló",
-  escalated: "Pasó a una persona",
-};
+const TAREA: Record<string, string> = localized(() => ({
+  active: t("In progress"),
+  suspended: t("Paused||en-pausa"),
+  completed: t("Completed"),
+  cancelled: t("Canceled"),
+  failed: t("Failed"),
+  escalated: t("Handed off to a person"),
+}));
 
 export function estadoDeTarea(status: string): string {
-  return TAREA[status] ?? "Otro estado";
+  return TAREA[status] ?? t("Other status");
 }
 
-const REGISTRO: Record<string, string> = {
-  pedido: "Pedido",
+const REGISTRO: Record<string, string> = localized(() => ({
+  pedido: t("Order"),
   lead: "Lead",
-  cita: "Cita",
-  promesa: "Promesa de pago",
-};
+  cita: t("Appointment"),
+  promesa: t("Promise to pay"),
+}));
 
 export function tipoDeRegistro(kind: string): string {
   return REGISTRO[kind] ?? kind.replaceAll("_", " ");
 }
 
-const TIPO_AGENTE: Record<string, string> = {
-  specialist: "Especialista",
+const TIPO_AGENTE: Record<string, string> = localized(() => ({
+  specialist: t("Specialist"),
   backoffice: "Back-office",
-  core: "Coordinador",
-};
+  core: t("Coordinator"),
+}));
 
 export function tipoDeAgente(kind: string): string {
-  return TIPO_AGENTE[kind] ?? "Agente";
+  return TIPO_AGENTE[kind] ?? t("Agent");
 }
 
 /**
@@ -167,7 +169,7 @@ export function papelDelAgente(agente: { key: string; kind: string }, proposito?
   // Sin el punto final: la frase sigue con «· Atiende en…».
   const texto = proposito?.trim().replace(/\.+$/, "");
   if (texto) return texto;
-  if (agente.kind === "core") return "Reparte cada conversación al agente que sabe";
+  if (agente.kind === "core") return t("Routes each conversation to the agent that knows");
   return tipoDeAgente(agente.kind);
 }
 
@@ -178,25 +180,25 @@ export function nombreDeProcedimiento(id: string): string {
 }
 
 /** Palabras que los ids escriben sin tilde. */
-const TILDES: Record<string, string> = {
-  direccion: "dirección",
-  informacion: "información",
-  cotizacion: "cotización",
-  confirmacion: "confirmación",
-  verificacion: "verificación",
-  devolucion: "devolución",
-  ubicacion: "ubicación",
-  envio: "envío",
-  dia: "día",
-  telefono: "teléfono",
-  numero: "número",
-  metodo: "método",
-};
+const TILDES: Record<string, string> = localized(() => ({
+  direccion: t("address"),
+  informacion: t("information"),
+  cotizacion: t("quote"),
+  confirmacion: t("confirmation"),
+  verificacion: t("verification"),
+  devolucion: t("refund"),
+  ubicacion: t("location"),
+  envio: t("delivery"),
+  dia: t("day"),
+  telefono: t("phone"),
+  numero: t("number"),
+  metodo: t("method"),
+}));
 
 /** Etapa de una tarea en palabras (AGT-07): `confirmar_direccion` → «Confirmar dirección»; `fin`, «Terminó». */
 export function nombreDeEtapa(stage: string | null | undefined): string {
   if (!stage) return "—";
-  if (stage === "fin" || stage === "end") return "Terminó";
+  if (stage === "fin" || stage === "end") return t("Finished||termino");
   const nombre = nombreDeProcedimiento(stage);
   return nombre.replaceAll(/[a-záéíóúñ]+/gi, (palabra) => {
     const con = TILDES[palabra.toLowerCase()];
@@ -268,9 +270,9 @@ export function archivadosAlFinal<T extends { status?: string | null }>(agentes:
 
 /** Dónde atiende, en palabras: «Atiende en Chat de la tienda», «Atiende en 3 conexiones». */
 export function dondeAtiende(conexiones: { label: string }[]): string {
-  if (conexiones.length === 0) return "Todavía no está en ninguna conexión";
-  if (conexiones.length === 1) return `Atiende en ${conexiones[0].label}`;
-  return `Atiende en ${conexiones.length} conexiones`;
+  if (conexiones.length === 0) return t("Not on any connection yet");
+  if (conexiones.length === 1) return t("Serves on {label}", { label: conexiones[0].label });
+  return t("Serves on {length} connections", { length: conexiones.length });
 }
 
 /** Estado del agente en la lista y en la ficha. */
@@ -278,19 +280,19 @@ export function estadoDelAgente(agente: { virtual: boolean; published: boolean; 
   label: string;
   tono: "success" | "neutral" | "info";
 } {
-  if (agente.virtual) return { label: "Historial del asistente", tono: "info" };
-  if (estaArchivado(agente)) return { label: "Archivado", tono: "neutral" };
-  return agente.published ? { label: "Atendiendo", tono: "success" } : { label: "Sin conexión activa", tono: "neutral" };
+  if (agente.virtual) return { label: t("Assistant history"), tono: "info" };
+  if (estaArchivado(agente)) return { label: t("Archived"), tono: "neutral" };
+  return agente.published ? { label: t("Serving||atendiendo"), tono: "success" } : { label: t("No active connection"), tono: "neutral" };
 }
 
-const CONVERSACION: Record<string, { label: string; tono: "info" | "success" | "warning" }> = {
-  open: { label: "Abierta", tono: "info" },
-  active: { label: "Abierta", tono: "info" },
-  resolved: { label: "Resuelta", tono: "success" },
-  closed: { label: "Cerrada", tono: "success" },
-  escalated: { label: "Pasó a una persona", tono: "warning" },
-  handoff: { label: "Pasó a una persona", tono: "warning" },
-};
+const CONVERSACION: Record<string, { label: string; tono: "info" | "success" | "warning" }> = localized(() => ({
+  open: { label: t("Open"), tono: "info" },
+  active: { label: t("Open"), tono: "info" },
+  resolved: { label: t("Resolved"), tono: "success" },
+  closed: { label: t("Closed||cerrada"), tono: "success" },
+  escalated: { label: t("Handed off to a person"), tono: "warning" },
+  handoff: { label: t("Handed off to a person"), tono: "warning" },
+}));
 
 /** Estado de una conversación del agente; uno que no conocemos no se muestra. */
 export function estadoDeConversacion(status: string | null | undefined): { label: string; tono: "info" | "success" | "warning" } | null {
@@ -299,5 +301,5 @@ export function estadoDeConversacion(status: string | null | undefined): { label
 
 /** «1 respuesta», «14 respuestas»: lo que la API llama turnos. */
 export function respuestas(n: number): string {
-  return `${n.toLocaleString("es-CO")} ${n === 1 ? "respuesta" : "respuestas"}`;
+  return n === 1 ? t("{n} reply", { n: n.toLocaleString(localeTag()) }) : t("{n} replies", { n: n.toLocaleString(localeTag()) });
 }

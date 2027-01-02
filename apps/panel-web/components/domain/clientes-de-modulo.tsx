@@ -34,6 +34,7 @@ import {
   ORDENES_CLIENTES,
   ORDENES_DE_VALOR,
   textoDeValor,
+  esPropietarioOPlataforma,
   puedeEditarClientes,
   puedeEnviarPlantilla,
   TONO_DE_ETAPA,
@@ -50,6 +51,7 @@ import {
   seguimientoDeExtras,
   textoDeSeguimiento,
 } from "@/lib/seguimiento";
+import { t } from "@/lib/i18n";
 
 type Fila = LeadRow;
 type Columna = LeadsResponse["agents"][number]["columns"][number];
@@ -120,7 +122,7 @@ type Faceta = NonNullable<LeadsResponse["facetas"]>[number];
 type OpcionDeSelect = { value: string; label: string; disabled?: boolean };
 
 /** Opciones de un filtro del pack con su contador, para un select: «Nuevo (3)», «Todas (12)». */
-export function opcionesConConteo(filtro: LeadFilter, faceta?: Faceta, todas = "Todas"): OpcionDeSelect[] {
+export function opcionesConConteo(filtro: LeadFilter, faceta?: Faceta, todas = t("All||todas")): OpcionDeSelect[] {
   return [
     { value: "", label: faceta ? `${todas} (${formatNumber(faceta.total)})` : todas },
     ...filtro.options.map((opcion) => ({
@@ -132,13 +134,13 @@ export function opcionesConConteo(filtro: LeadFilter, faceta?: Faceta, todas = "
 
 /** «Todos · Con datos · Sin datos» con sus contadores; «Sin datos» incluye los clientes sin lead. */
 export function opcionesDeDatos(filtro: LeadFilter, faceta?: Faceta): OpcionDeSelect[] {
-  if (!faceta) return [{ value: "", label: "Todos" }, ...filtro.options.map((o) => ({ value: `${filtro.key}:${o.value}`, label: o.label }))];
+  if (!faceta) return [{ value: "", label: t("All") }, ...filtro.options.map((o) => ({ value: `${filtro.key}:${o.value}`, label: o.label }))];
   const con = faceta.counts.con ?? 0;
   const sin = (faceta.counts.sin ?? 0) + (faceta.sin_valor ?? 0);
   return [
-    { value: "", label: `Todos (${formatNumber(faceta.total)})` },
-    { value: `${filtro.key}:con`, label: `Con datos (${formatNumber(con)})` },
-    { value: `${filtro.key}:sin`, label: `Sin datos (${formatNumber(sin)})` },
+    { value: "", label: t("All ({number})", { number: formatNumber(faceta.total) }) },
+    { value: `${filtro.key}:con`, label: t("With data ({number})", { number: formatNumber(con) }) },
+    { value: `${filtro.key}:sin`, label: t("No data ({number})", { number: formatNumber(sin) }) },
   ];
 }
 
@@ -260,6 +262,7 @@ export async function ClientesDeModulo({
     (columna) => !columnasOcultas.includes(columna.key),
   );
   const puedeEnviar = me ? puedeEnviarPlantilla(me) : false;
+  const puedeEliminar = me ? esPropietarioOPlataforma(me) : false;
   const puedeCambiarEtapa = Boolean(operable?.pluginDeEtapa) && (me ? puedeEditarClientes(me) : false);
 
   // — Etapas (pestañas) y filtros declarados por el pack —
@@ -347,22 +350,22 @@ export async function ClientesDeModulo({
   const chips: Chip[] = [];
   if (operable) {
     if (sp.q?.trim()) {
-      chips.push({ clave: "q", texto: `Búsqueda: ${sp.q.trim()}`, quitarLabel: "Quitar la búsqueda", href: hrefCon({ q: null }) });
+      chips.push({ clave: "q", texto: t("Search: {q}", { q: sp.q.trim() }), quitarLabel: t("Remove search"), href: hrefCon({ q: null }) });
     }
     if (sp.channel) {
       chips.push({
         clave: "channel",
-        texto: `Canal: ${canalLabel(sp.channel)}`,
-        quitarLabel: "Quitar el canal",
+        texto: t("Channel: {canalLabel}", { canalLabel: canalLabel(sp.channel) }),
+        quitarLabel: t("Remove channel"),
         href: hrefCon({ channel: null }),
       });
     }
     if (sp.connection_id) {
-      const conexion = conexionesLista.find((c) => c.id === sp.connection_id)?.label ?? "la conexión";
+      const conexion = conexionesLista.find((c) => c.id === sp.connection_id)?.label ?? t("the connection");
       chips.push({
         clave: "connection_id",
-        texto: `Conexión: ${conexion}`,
-        quitarLabel: "Quitar la conexión",
+        texto: t("Connection: {conexion}", { conexion }),
+        quitarLabel: t("Remove connection"),
         href: hrefCon({ connection_id: null }),
       });
     }
@@ -373,7 +376,7 @@ export async function ClientesDeModulo({
       chips.push({
         clave: f.key,
         texto: `${f.label}: ${opcion}`,
-        quitarLabel: `Quitar el filtro ${f.label}: ${opcion}`,
+        quitarLabel: t("Remove filter {label}: {opcion}", { label: f.label, opcion }),
         href: hrefCon({ filtro: filtrosCon(filtroSp, f.key, "") }),
       });
     }
@@ -407,7 +410,7 @@ export async function ClientesDeModulo({
     return etapa ? (
       <Badge variant={TONO_DE_ETAPA[etapa.codigo] ?? "neutral"}>{etapa.texto}</Badge>
     ) : (
-      <span className="text-xs text-text-soft">{directorio ? "Sin etapa" : "Sin lead de venta"}</span>
+      <span className="text-xs text-text-soft">{directorio ? t("No stage") : t("No sales lead")}</span>
     );
   };
 
@@ -457,7 +460,7 @@ export async function ClientesDeModulo({
   /** Próxima acción del lead: «Vencido» (texto y color), la fecha en hora del negocio y la nota. */
   const seguimientoDeFila = (lead: Fila) => {
     const seg = seguimientoDeExtras(lead.extras);
-    if (!seg) return <span className="text-xs text-text-soft">Sin seguimiento</span>;
+    if (!seg) return <span className="text-xs text-text-soft">{t("No follow-up")}</span>;
     const estado = seg.estado ? ESTADO_DE_SEGUIMIENTO[seg.estado] : null;
     return (
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -472,7 +475,7 @@ export async function ClientesDeModulo({
 
   const accionesDeFila = (lead: Fila) => (
     <div className="relative z-10 flex items-center justify-end">
-      <AccionesDeFila lead={lead} puedeEnviar={puedeEnviar} />
+      <AccionesDeFila lead={lead} puedeEnviar={puedeEnviar} puedeEliminar={puedeEliminar} />
     </div>
   );
 
@@ -482,10 +485,10 @@ export async function ClientesDeModulo({
     .map(
       (columna): Column<Fila> => ({
         key: `extra-${columna.key}`,
-        header: columna.key === COLUMNA_DE_VALOR ? "Valor del lead" : columna.label,
+        header: columna.key === COLUMNA_DE_VALOR ? t("Lead value") : columna.label,
         info:
           columna.key === COLUMNA_DE_VALOR
-            ? "Lo que el negocio estima que vale esta oportunidad. Se usa en el embudo y en Ventas."
+            ? t("What the business estimates this opportunity is worth. It's used in the funnel and in Sales.")
             : undefined,
         cell: (lead) => (
           <span className="text-body">
@@ -501,7 +504,7 @@ export async function ClientesDeModulo({
     ? [
         {
           key: "cliente",
-          header: "Cliente",
+          header: t("Customer"),
           cell: (lead) => (
             <div className="flex items-center gap-3">
               <Avatar name={lead.perfil.nombre_visible} src={lead.perfil.avatar_url} size="sm" />
@@ -518,8 +521,8 @@ export async function ClientesDeModulo({
           ? [
               {
                 key: "etapa",
-                header: "Etapa",
-                info: "El agente la mueve al calificar o al actualizar el lead; cada cambio queda con quién lo hizo.",
+                header: t("Stage"),
+                info: t("The agent moves it when qualifying or updating the lead; each change records who made it."),
                 cell: (lead) => <div className="relative z-10 w-fit">{badgeDeEtapa(lead)}</div>,
               } satisfies Column<Fila>,
             ]
@@ -528,15 +531,15 @@ export async function ClientesDeModulo({
           ? [
               {
                 key: "seguimiento",
-                header: "Próxima acción",
-                info: "La programa una persona desde la ficha o el alta. El agente no crea seguimientos.",
+                header: t("Next action"),
+                info: t("A person schedules it from the profile or when creating the customer. The agent doesn't create follow-ups."),
                 cell: (lead) => seguimientoDeFila(lead),
               } satisfies Column<Fila>,
             ]
           : []),
         {
           key: "contacto",
-          header: "Contacto",
+          header: t("Contact"),
           cell: (lead) => (
             <div className="flex flex-col whitespace-nowrap">
               <span className="tabular-nums text-body">{contactoDeFila(lead)}</span>
@@ -546,30 +549,30 @@ export async function ClientesDeModulo({
         },
         {
           key: "origen",
-          header: "Origen",
-          info: "Cómo entró el lead y, si aplica, por qué conexión llegó. El canal está en Contacto.",
+          header: t("Source"),
+          info: t("How the lead came in and, if applicable, through which connection. The channel is under Contact."),
           className: "max-xl:hidden",
           cell: (lead) => origenDeFila(lead),
         },
         {
           key: "actividad",
-          header: "Última actividad",
+          header: t("Last activity"),
           className: "max-lg:hidden",
           cell: (lead) => <span className="text-body">{textoDeActividad(lead.ultima_actividad)}</span>,
         },
         ...columnasDelPack,
         {
           key: "modulos",
-          header: "También en",
-          info: "Módulos donde este cliente también tiene datos. El detalle vive en la sección de cada módulo; «Solo lead» significa que no hay más datos fuera del lead.",
+          header: t("Also in"),
+          info: t("Modules where this customer also has data. The details are in each module's section; “Lead only” means there's no other data beyond the lead."),
           className: "max-2xl:hidden",
           cell: (lead) => {
             const modulos = modulosDeFila(lead);
-            if (!modulos.length) return <span className="text-xs text-text-soft">Solo lead</span>;
+            if (!modulos.length) return <span className="text-xs text-text-soft">{t("Lead only")}</span>;
             return (
               <div className="flex items-center gap-1">
                 {modulos.map((modulo) => (
-                  <span key={modulo.key} role="img" aria-label={`Con datos en ${modulo.name}`} title={modulo.name}>
+                  <span key={modulo.key} role="img" aria-label={t("With data in {name}", { name: modulo.name })} title={modulo.name}>
                     <AgentIcon agentKey={modulo.key} name={modulo.name} />
                   </span>
                 ))}
@@ -579,8 +582,8 @@ export async function ClientesDeModulo({
         },
         {
           key: "agente",
-          header: "Agente",
-          info: "Activo: el agente responde a este cliente. Pausado: el agente no le responde.",
+          header: t("Agent"),
+          info: t("Active: the agent replies to this customer. Paused: the agent doesn't reply to them."),
           cell: (lead) => (
             <div className="relative z-10 flex w-fit items-center gap-2">
               <AgenteSwitch
@@ -588,7 +591,7 @@ export async function ClientesDeModulo({
                 botPaused={lead.bot_paused ?? false}
                 nombre={lead.perfil.nombre_visible}
               />
-              <span className="text-body">{lead.bot_paused ? "Pausado" : "Activo"}</span>
+              <span className="text-body">{lead.bot_paused ? t("Paused||pausado") : t("Active||activo")}</span>
             </div>
           ),
         },
@@ -596,7 +599,7 @@ export async function ClientesDeModulo({
           ? [
               {
                 key: "acciones",
-                header: "Acciones",
+                header: t("Actions"),
                 align: "right",
                 cell: (lead) => accionesDeFila(lead),
               } satisfies Column<Fila>,
@@ -606,31 +609,31 @@ export async function ClientesDeModulo({
     : [
         {
           key: "cliente",
-          header: "Cliente",
+          header: t("Customer"),
           cell: (lead) => <span className="truncate font-medium text-headline">{lead.perfil.nombre_visible}</span>,
         },
         ...(operable?.etapa
           ? [
               {
                 key: "etapa",
-                header: "Etapa",
+                header: t("Stage"),
                 cell: (lead) => <div className="relative z-10 w-fit">{badgeDeEtapa(lead)}</div>,
               } satisfies Column<Fila>,
             ]
           : []),
         ...(operable?.seguimiento
-          ? [{ key: "seguimiento", header: "Seguimiento", cell: (lead) => seguimientoDeFila(lead) } satisfies Column<Fila>]
+          ? [{ key: "seguimiento", header: t("Follow-up"), cell: (lead) => seguimientoDeFila(lead) } satisfies Column<Fila>]
           : []),
         {
           key: "telefono",
-          header: "Teléfono",
+          header: t("Phone"),
           cell: (lead) => <span className="text-body">{telefonoVisible(lead.perfil)}</span>,
         },
         ...(operable
           ? [
               {
                 key: "actividad",
-                header: "Última actividad",
+                header: t("Last activity"),
                 cell: (lead) => <span className="text-body">{textoDeActividad(lead.ultima_actividad)}</span>,
               } satisfies Column<Fila>,
             ]
@@ -640,7 +643,7 @@ export async function ClientesDeModulo({
           ? [
               {
                 key: "acciones",
-                header: "Acciones",
+                header: t("Actions"),
                 align: "right",
                 cell: (lead) => accionesDeFila(lead),
               } satisfies Column<Fila>,
@@ -666,12 +669,12 @@ export async function ClientesDeModulo({
   if (filtroDeEtapa && faceta?.sin_valor) {
     opcionesEtapa.push({
       value: "__sin_etapa",
-      label: `Sin etapa (${formatNumber(faceta.sin_valor)})`,
+      label: t("No stage ({number})", { number: formatNumber(faceta.sin_valor) }),
       disabled: true,
     });
   }
   const opcionesSeguimiento = filtroDeSeguimiento
-    ? opcionesConConteo(filtroDeSeguimiento, facetaDeSeguimiento, "Todos")
+    ? opcionesConConteo(filtroDeSeguimiento, facetaDeSeguimiento, t("All"))
     : [];
   const opcionesDatos = filtroDeDatos ? opcionesDeDatos(filtroDeDatos, facetaDeDatos) : [];
   const camposAvanzados: CampoAvanzado[] = [
@@ -679,24 +682,24 @@ export async function ClientesDeModulo({
       ? [
           {
             key: filtroDeDatos.key,
-            label: "Datos del lead",
+            label: t("Lead data"),
             value: datosActual ? `${filtroDeDatos.key}:${datosActual}` : "",
             options: opcionesDatos,
-            help: "Con datos: nombre, teléfono, correo o interés.",
+            help: t("With data: name, phone, email, or interest."),
           } satisfies CampoAvanzado,
         ]
       : []),
     ...filtrosSecundarios.map(
       (f): CampoAvanzado => ({
         key: f.key,
-        label: f.key === operable?.valor ? "Valor del lead" : f.label,
+        label: f.key === operable?.valor ? t("Lead value") : f.label,
         help:
           f.key === operable?.valor
-            ? "Lo que estimas que vale la oportunidad. No es el total comprado en Ventas."
+            ? t("What you estimate the opportunity is worth. It isn't the total bought in Sales.")
             : undefined,
         value: valorDeFiltro(filtroSp, f.key) ? `${f.key}:${valorDeFiltro(filtroSp, f.key)}` : "",
         options: [
-          { value: "", label: "Todos" },
+          { value: "", label: t("All") },
           ...f.options.map((o) => ({ value: `${f.key}:${o.value}`, label: o.label })),
         ],
       }),
@@ -720,12 +723,12 @@ export async function ClientesDeModulo({
 
   const vistaControl = puedeVerEmbudo ? (
     <SegmentedControl
-      label="Vista de los clientes"
+      label={t("Customer view")}
       className="ml-auto"
       value={modoEmbudo ? "embudo" : "lista"}
       options={[
-        { value: "lista", label: "Lista", href: hrefCon({ vista: "lista" }), icon: <List aria-hidden /> },
-        { value: "embudo", label: "Embudo", href: hrefCon({ vista: "embudo" }), icon: <Columns3 aria-hidden /> },
+        { value: "lista", label: t("List"), href: hrefCon({ vista: "lista" }), icon: <List aria-hidden /> },
+        { value: "embudo", label: t("Funnel"), href: hrefCon({ vista: "embudo" }), icon: <Columns3 aria-hidden /> },
       ]}
     />
   ) : null;
@@ -743,9 +746,9 @@ export async function ClientesDeModulo({
         <input type="hidden" name="filtro" value={`${operable.conDatos}:${datosActual}`} />
       )}
       {directorio && (
-        <Field label="Canal" htmlFor="channel" className="w-44">
+        <Field label={t("Channel")} htmlFor="channel" className="w-44">
           <Select id="channel" name="channel" defaultValue={sp.channel ?? ""}>
-            <option value="">Todos los canales</option>
+            <option value="">{t("All channels")}</option>
             {CANALES_FILTRO.map((canal) => (
               <option key={canal} value={canal}>
                 {canalLabel(canal)}
@@ -755,9 +758,9 @@ export async function ClientesDeModulo({
         </Field>
       )}
       {directorio && conexionesLista.length > 1 && (
-        <Field label="Conexión" htmlFor="connection_id" className="w-52">
+        <Field label={t("Connection")} htmlFor="connection_id" className="w-52">
           <Select id="connection_id" name="connection_id" defaultValue={sp.connection_id ?? ""}>
-            <option value="">Todas las conexiones</option>
+            <option value="">{t("All connections")}</option>
             {conexionesLista.map((conexion) => (
               <option key={conexion.id} value={conexion.id}>
                 {conexion.label}
@@ -769,11 +772,11 @@ export async function ClientesDeModulo({
       {directorio && sp.connection_id && conexionesLista.length <= 1 && (
         <input type="hidden" name="connection_id" value={sp.connection_id} />
       )}
-      <Field label="Buscar" htmlFor="q" className="w-72 max-w-full">
-        <Input id="q" name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Nombre o teléfono" />
+      <Field label={t("Search")} htmlFor="q" className="w-72 max-w-full">
+        <Input id="q" name="q" type="search" defaultValue={sp.q ?? ""} placeholder={t("Name or phone")} />
       </Field>
       {filtroDeEtapa && (
-        <Field label="Etapa" htmlFor="filtro-estado_lead" className="w-44">
+        <Field label={t("Stage")} htmlFor="filtro-estado_lead" className="w-44">
           <Select
             id="filtro-estado_lead"
             name="filtro"
@@ -788,7 +791,7 @@ export async function ClientesDeModulo({
         </Field>
       )}
       {filtroDeSeguimiento && (
-        <Field label="Seguimiento" htmlFor="filtro-seguimiento" className="w-44">
+        <Field label={t("Follow-up")} htmlFor="filtro-seguimiento" className="w-44">
           <Select
             id="filtro-seguimiento"
             name="filtro"
@@ -810,7 +813,7 @@ export async function ClientesDeModulo({
         limpiarHref={limpiarAvanzados}
       />
       {operable && (
-        <Field label="Ordenar por" htmlFor="orden" className="w-48">
+        <Field label={t("Sort by")} htmlFor="orden" className="w-48">
           <Select id="orden" name="orden" defaultValue={ordenActual}>
             {[
               ...ORDENES_CLIENTES,
@@ -825,11 +828,11 @@ export async function ClientesDeModulo({
         </Field>
       )}
       <Button type="submit" variant="outline" className={operable ? undefined : "sr-only"}>
-        {operable ? "Filtrar" : "Buscar"}
+        {operable ? t("Filter") : t("Search")}
       </Button>
       {hayFiltros && (
         <Link href={basePath} className="pb-2.5 text-sm text-link hover:underline">
-          {operable ? "Limpiar todo" : "Limpiar"}
+          {operable ? t("Clear all") : t("Clear")}
         </Link>
       )}
         </form>
@@ -847,43 +850,43 @@ export async function ClientesDeModulo({
       emptyTitle={
         directorio
           ? hayFiltros
-            ? "No hay clientes con estos filtros"
-            : "Sin clientes todavía"
+            ? t("No customers match these filters")
+            : t("No customers yet")
           : operable && hayFiltros
-            ? "Ningún cliente coincide"
-            : "Sin clientes todavía"
+            ? t("No customers match")
+            : t("No customers yet")
       }
       emptyDescription={
         directorio
           ? hayFiltros
-            ? "Prueba con otra búsqueda o quita los filtros."
+            ? t("Try another search or remove the filters.")
             : vacioDescripcion
           : operable && hayFiltros
-            ? "Prueba con otra etapa o quita algún filtro para ver más clientes."
+            ? t("Try another stage or remove a filter to see more customers.")
             : vacioDescripcion
       }
       emptyAction={
         (directorio || operable) && hayFiltros ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={basePath}>Limpiar filtros</Link>
+            <Link href={basePath}>{t("Clear filters")}</Link>
           </Button>
         ) : undefined
       }
-      error={res.ok ? null : `No se pudieron cargar los clientes: ${res.error}`}
-      errorTitle="No pudimos cargar los clientes"
+      error={res.ok ? null : t("Couldn't load the customers: {error}", { error: res.error })}
+      errorTitle={t("We couldn't load the customers")}
       errorAction={
         directorio ? (
           <BotonReintentar />
         ) : operable ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={hrefCon({})}>Reintentar</Link>
+            <Link href={hrefCon({})}>{t("Retry")}</Link>
           </Button>
         ) : undefined
       }
       caption={nombreDeLista}
       serverPaginated
       getRowHref={(lead) => hrefFicha(lead.id, { agente, qs: qsFicha })}
-      getRowLabel={(lead) => `Abrir la ficha de ${lead.perfil.nombre_visible}`}
+      getRowLabel={(lead) => t("Open {nombre_visible}'s profile", { nombre_visible: lead.perfil.nombre_visible })}
     />
   );
 
@@ -899,7 +902,7 @@ export async function ClientesDeModulo({
               {operable && (
                 <Button asChild variant="outline">
                   <a href={`/api/leads/export?${csv.toString()}`} download>
-                    Exportar CSV
+                    {t("Export CSV")}
                   </a>
                 </Button>
               )}
@@ -911,13 +914,12 @@ export async function ClientesDeModulo({
     >
       {modoEmbudo && operable?.conDatos && (
         <p className="text-xs text-text-soft">
-          El embudo muestra solo clientes con datos de lead. Los contactos sin datos quedan en la lista, filtro
-          «Sin datos».
+          {t("The funnel only shows customers with lead data. Contacts without data stay in the list, under the “No data” filter.")}
         </p>
       )}
 
       {chips.length > 0 && (
-        <ul aria-label="Filtros activos" className="flex flex-wrap items-center gap-2">
+        <ul aria-label={t("Active filters")} className="flex flex-wrap items-center gap-2">
           {chips.map((chip) => (
             <li key={chip.clave}>
               <Link
@@ -935,15 +937,13 @@ export async function ClientesDeModulo({
 
       {csvTruncado && (
         <p role="status" className="text-sm text-text-soft">
-          El CSV incluye solo los {formatNumber(MAX_FILAS_CSV)} clientes más recientes de {formatNumber(total)}. Filtra por
-          etapa o búsqueda para exportar el resto.
+          {t("The CSV only includes the {number} most recent customers of {number2}. Filter by stage or search to export the rest.", { number: formatNumber(MAX_FILAS_CSV), number2: formatNumber(total) })}
         </p>
       )}
 
       {modoEmbudo && sinLeadDeVenta > 0 && (
         <p className="text-xs text-text-soft">
-          {formatNumber(sinLeadDeVenta)} {sinLeadDeVenta === 1 ? "cliente aún no tiene" : "clientes aún no tienen"}{" "}
-          {directorio ? "una etapa" : "lead de venta"} y no aparecen en ninguna etapa.
+          {sinLeadDeVenta === 1 ? directorio ? t("{number} customer doesn't have a stage yet and doesn't appear in any stage.", { number: formatNumber(sinLeadDeVenta) }) : t("{number} customer doesn't have a sales lead yet and doesn't appear in any stage.", { number: formatNumber(sinLeadDeVenta) }) : directorio ? t("{number} customers don't have a stage yet and don't appear in any stage.", { number: formatNumber(sinLeadDeVenta) }) : t("{number} customers don't have a sales lead yet and don't appear in any stage.", { number: formatNumber(sinLeadDeVenta) })}
         </p>
       )}
 
@@ -980,10 +980,10 @@ export async function ClientesDeModulo({
                   </p>
                 </div>
                 {operable.seguimiento && seguimientoDeFila(lead)}
-                <p className="text-xs text-text-soft">Última actividad: {textoDeActividad(lead.ultima_actividad)}</p>
+                <p className="text-xs text-text-soft">{t("Last activity: {textoDeActividad}", { textoDeActividad: textoDeActividad(lead.ultima_actividad) })}</p>
                 {directorio && (
                   <div className="flex items-center justify-between gap-2 rounded-md bg-hover/40 px-3 py-2">
-                    <span className="text-xs text-text-soft">Agente para este cliente</span>
+                    <span className="text-xs text-text-soft">{t("Agent for this customer")}</span>
                     <AgenteSwitch
                       leadId={lead.id}
                       botPaused={lead.bot_paused ?? false}
@@ -1024,8 +1024,8 @@ export async function ClientesDeModulo({
           page={page}
           hasMore={has_more}
           total={total}
-          label="clientes"
-          singular="cliente"
+          label={t("customers")}
+          singular={t("customer")}
           makeHref={(target) => {
             const next = new URLSearchParams(qs);
             next.delete("agente");
@@ -1082,7 +1082,7 @@ async function columnasDelTablero({
       tarjetas: pagina.ok ? pagina.data.items.map((fila) => tarjetaDeFila(fila, agente, qsTarjeta)) : [],
       entraron: [],
       hayMas: pagina.ok && pagina.data.has_more,
-      error: pagina.ok ? undefined : `No se pudo cargar la etapa: ${pagina.error}`,
+      error: pagina.ok ? undefined : t("Couldn't load the stage: {error}", { error: pagina.error }),
     };
   });
 }

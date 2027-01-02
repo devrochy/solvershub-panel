@@ -1,4 +1,5 @@
 import type { TipoDeFicha } from "@/lib/conexion-ficha";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Acceso restringido de una conexión (HU-PERS-04, ADR-0228): reglas puras. Sin JSX ni fetch.
@@ -32,11 +33,11 @@ export function sePuedeRestringir(tipo: TipoDeFicha): boolean {
   return modoDeAlta(tipo) !== "ninguno";
 }
 
-export const AVISO_SIN_RESTRINGIR: Record<"webchat" | "otro", string> = {
+export const AVISO_SIN_RESTRINGIR: Record<"webchat" | "otro", string> = localized(() => ({
   webchat:
-    "El chat web no se puede restringir: quien escribe es un visitante anónimo y no hay forma de comprobar quién es. Para atender solo a personas conocidas usa WhatsApp o Telegram.",
-  otro: "Este tipo de conexión no admite acceso restringido.",
-};
+    t("Web chat can't be restricted: whoever writes is an anonymous visitor and there's no way to verify who they are. To serve only known people, use WhatsApp or Telegram."),
+  otro: t("This type of connection doesn't support restricted access."),
+}));
 
 export function avisoSinRestringir(tipo: TipoDeFicha): string {
   return tipo === "webchat" ? AVISO_SIN_RESTRINGIR.webchat : AVISO_SIN_RESTRINGIR.otro;
@@ -45,14 +46,14 @@ export function avisoSinRestringir(tipo: TipoDeFicha): string {
 /** Cómo se explica el vínculo a la persona, según el canal (Telegram o QR). */
 export function instruccionDeCodigo(tipo: TipoDeFicha): string {
   return tipo === "telegram"
-    ? "Pídele a la persona que abra el bot en Telegram y le envíe este código (o lo toque con /start código)."
-    : "Pídele a la persona que le envíe este código por WhatsApp al número conectado.";
+    ? t("Ask the person to open the bot in Telegram and send it this code (or tap it with /start code).")
+    : t("Ask the person to send this code on WhatsApp to the connected number.");
 }
 
 /** «Vence en 10 minutos». */
 export function vencimientoLegible(segundos: number): string {
   const minutos = Math.max(1, Math.round(segundos / 60));
-  return `Vence en ${minutos} ${minutos === 1 ? "minuto" : "minutos"}`;
+  return minutos === 1 ? t("Expires in {minutos} minute", { minutos }) : t("Expires in {minutos} minutes", { minutos });
 }
 
 const CELULAR_COLOMBIA = /^\+57(\d{3})(\d{3})(\d{4})$/;
@@ -64,21 +65,21 @@ const CELULAR_COLOMBIA = /^\+57(\d{3})(\d{3})(\d{4})$/;
 export function identificadorLegible(canal: string, externalId: string): string {
   if (canal === "telegram") return `Telegram · id ${externalId}`;
   const sinPrefijo = externalId.replace(/^whatsapp:/, "");
-  if (sinPrefijo.endsWith("@lid")) return "Cuenta de WhatsApp sin número visible";
+  if (sinPrefijo.endsWith("@lid")) return t("WhatsApp account without a visible number");
   const partes = CELULAR_COLOMBIA.exec(sinPrefijo);
   return partes ? `+57 ${partes[1]} ${partes[2]} ${partes[3]}` : sinPrefijo;
 }
 
-const ERRORES: Record<string, string> = {
-  contacto_duplicado: "Ese número ya está autorizado en esta conexión.",
-  numero_invalido: "Escribe el número completo con el indicativo del país, por ejemplo +57 300 123 4567.",
-  usar_codigo: "En esta conexión la persona se vincula con un código: genéralo y envíaselo.",
-  usar_numero: "En esta conexión se autoriza escribiendo el número, no con un código.",
-  no_restringida: "Restringe primero el acceso de la conexión para generar un código.",
-  no_restringible: "Este tipo de conexión no admite acceso restringido.",
+const ERRORES: Record<string, string> = localized(() => ({
+  contacto_duplicado: t("That number is already authorized on this connection."),
+  numero_invalido: t("Enter the full number with the country code, for example +57 300 123 4567."),
+  usar_codigo: t("On this connection the person is linked with a code: generate it and send it to them."),
+  usar_numero: t("On this connection you authorize by entering the number, not with a code."),
+  no_restringida: t("Restrict the connection's access first to generate a code."),
+  no_restringible: t("This type of connection doesn't support restricted access."),
   personal_en_conexion_publica:
-    "Esta conexión tiene un asistente personal: quítalo de la conexión antes de volverla pública.",
-};
+    t("This connection has a personal assistant: remove it from the connection before making it public."),
+}));
 
 /** El mensaje de la API traducido a algo que el dueño pueda actuar; cae al texto de la API. */
 export function mensajeErrorAcceso(code: string | undefined, fallback: string): string {

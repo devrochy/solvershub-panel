@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** BFF: importa productos desde un CSV (multipart) a la API del pack. */
 export async function POST(request: Request) {
@@ -9,12 +10,12 @@ export async function POST(request: Request) {
   const token = store.get(SESSION_COOKIE)?.value ?? null;
   const tenant = store.get(TENANT_COOKIE)?.value ?? null;
   if (!token) {
-    return NextResponse.json({ error: "Sesión requerida." }, { status: 401 });
+    return NextResponse.json({ error: t("Session required.") }, { status: 401 });
   }
 
   const form = await request.formData().catch(() => null);
   if (!form) {
-    return NextResponse.json({ error: "Archivo requerido." }, { status: 400 });
+    return NextResponse.json({ error: t("A file is required.") }, { status: 400 });
   }
 
   let res: Response;
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
   const json = await res.json().catch(() => null);
   return NextResponse.json(json ?? {}, { status: res.status });

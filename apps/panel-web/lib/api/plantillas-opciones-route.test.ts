@@ -7,7 +7,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (n: string) => (n === "panel_session" ? { value: "token-de-prueba" } : undefined) }),
 }));
 
-import { GET, POST } from "@/app/api/plantillas-opciones/[[...ruta]]/route";
+import { GET, POST } from "@/app/api/option-templates/[[...ruta]]/route";
 
 const pedir = (metodo: string, cuerpo?: unknown) =>
   new Request("http://panel.test/api/plantillas-opciones", {

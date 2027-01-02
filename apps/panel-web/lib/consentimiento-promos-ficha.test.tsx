@@ -67,17 +67,17 @@ describe("quién ofrece «Aceptó recibir promociones» (D-SPEC-33-9)", () => {
     // «Sin consentimiento» se pinta también antes de que lleguen los datos (es el estado por defecto): se espera algo
     // que solo sale con los datos cargados. Sin esto, con el runner cargado el botón aún no estaba (2026-12-05).
     if (visible) expect(await screen.findByRole("button", ACEPTO)).toBeTruthy();
-    else expect(await screen.findByText(AVISO_SOLO_PROPIETARIO)).toBeTruthy();
+    else expect(await screen.findByText(AVISO_SOLO_PROPIETARIO())).toBeTruthy();
     expect(screen.getByText("Sin consentimiento")).toBeTruthy();
     expect(Boolean(screen.queryByRole("button", ACEPTO))).toBe(visible);
-    expect(Boolean(screen.queryByText(AVISO_SOLO_PROPIETARIO))).toBe(!visible);
+    expect(Boolean(screen.queryByText(AVISO_SOLO_PROPIETARIO()))).toBe(!visible);
   });
 
   it("sin la prop, por defecto no se ofrece (cerrado ante la duda)", async () => {
     fetchMock.mockResolvedValue(responde(sinRegistro));
     montar();
     // Con los datos cargados (el aviso solo sale con ellos): antes miraba el botón antes del fetch y pasaba sin probar.
-    expect(await screen.findByText(AVISO_SOLO_PROPIETARIO)).toBeTruthy();
+    expect(await screen.findByText(AVISO_SOLO_PROPIETARIO())).toBeTruthy();
     expect(screen.queryByRole("button", ACEPTO)).toBeNull();
   });
 
@@ -96,7 +96,7 @@ describe("quién ofrece «Aceptó recibir promociones» (D-SPEC-33-9)", () => {
     montar(false);
     expect(await screen.findByText("Se dio de baja")).toBeTruthy();
     expect(screen.queryByRole("button", ACEPTO)).toBeNull();
-    expect(screen.getByText(AVISO_SOLO_PROPIETARIO)).toBeTruthy();
+    expect(screen.getByText(AVISO_SOLO_PROPIETARIO())).toBeTruthy();
   });
 
   it("el propietario marca que aceptó y se guarda", async () => {
@@ -129,7 +129,7 @@ describe("quién ofrece «Aceptó recibir promociones» (D-SPEC-33-9)", () => {
     fetchMock.mockResolvedValue(responde(bajaFicha));
     montar(true);
     expect(await screen.findByRole("button", ACEPTO)).toBeTruthy();
-    expect(screen.queryByText(AVISO_BAJA_DEL_CLIENTE)).toBeNull();
+    expect(screen.queryByText(AVISO_BAJA_DEL_CLIENTE())).toBeNull();
   });
 });
 
@@ -143,22 +143,22 @@ describe("baja del cliente: no se reactiva desde la ficha", () => {
     expect(await screen.findByText("Se dio de baja")).toBeTruthy();
     expect(screen.queryByRole("button", ACEPTO)).toBeNull();
     expect(screen.queryByRole("button", YA_NO)).toBeNull();
-    expect(screen.getByText(AVISO_BAJA_DEL_CLIENTE)).toBeTruthy();
-    expect(screen.queryByText(AVISO_SOLO_PROPIETARIO)).toBeNull();
+    expect(screen.getByText(AVISO_BAJA_DEL_CLIENTE())).toBeTruthy();
+    expect(screen.queryByText(AVISO_SOLO_PROPIETARIO())).toBeNull();
   });
 
   it("el colaborador ve la explicación de la baja del cliente, no la del propietario", async () => {
     fetchMock.mockResolvedValue(responde(bajaPalabra));
     montar(false);
-    expect(await screen.findByText(AVISO_BAJA_DEL_CLIENTE)).toBeTruthy();
-    expect(screen.queryByText(AVISO_SOLO_PROPIETARIO)).toBeNull();
+    expect(await screen.findByText(AVISO_BAJA_DEL_CLIENTE())).toBeTruthy();
+    expect(screen.queryByText(AVISO_SOLO_PROPIETARIO())).toBeNull();
   });
 
   it("si el cliente aceptó de nuevo después de una baja, vuelve el estado normal", async () => {
     fetchMock.mockResolvedValue(responde({ estado: "otorgado", historial: [fila("otorgado", "ficha"), fila("revocado", "palabra_de_baja")] }));
     montar(true);
     expect(await screen.findByRole("button", YA_NO)).toBeTruthy();
-    expect(screen.queryByText(AVISO_BAJA_DEL_CLIENTE)).toBeNull();
+    expect(screen.queryByText(AVISO_BAJA_DEL_CLIENTE())).toBeNull();
   });
 });
 
@@ -175,13 +175,13 @@ describe("errores del servidor", () => {
   it("409 baja_del_cliente se traduce y se vuelve a leer el estado", async () => {
     await guardarComoPropietario(responde({ error: "texto del servidor", code: "baja_del_cliente" }, 409), bajaPalabra);
     // El aviso sale en el toast y, tras releer el estado, también en la ficha.
-    await waitFor(() => expect(screen.getAllByText(AVISO_BAJA_DEL_CLIENTE).length).toBe(2));
+    await waitFor(() => expect(screen.getAllByText(AVISO_BAJA_DEL_CLIENTE()).length).toBe(2));
     expect(screen.queryByRole("button", ACEPTO)).toBeNull();
   });
 
   it("403 se traduce al mensaje del propietario", async () => {
     await guardarComoPropietario(responde({ error: "Forbidden" }, 403));
-    expect(await screen.findByText(AVISO_SOLO_PROPIETARIO)).toBeTruthy();
+    expect(await screen.findByText(AVISO_SOLO_PROPIETARIO())).toBeTruthy();
   });
 });
 
@@ -196,8 +196,8 @@ describe("lib/consentimiento-promos", () => {
   });
 
   it("mensajeDeErrorAlGuardarConsentimiento", () => {
-    expect(mensajeDeErrorAlGuardarConsentimiento(403, "x")).toBe(AVISO_SOLO_PROPIETARIO);
-    expect(mensajeDeErrorAlGuardarConsentimiento(409, "x", "baja_del_cliente")).toBe(AVISO_BAJA_DEL_CLIENTE);
+    expect(mensajeDeErrorAlGuardarConsentimiento(403, "x")).toBe(AVISO_SOLO_PROPIETARIO());
+    expect(mensajeDeErrorAlGuardarConsentimiento(409, "x", "baja_del_cliente")).toBe(AVISO_BAJA_DEL_CLIENTE());
     expect(mensajeDeErrorAlGuardarConsentimiento(409, "Otro conflicto", "otro")).toBe("Otro conflicto");
     expect(mensajeDeErrorAlGuardarConsentimiento(500, "")).toBe("No se pudo guardar el consentimiento.");
   });

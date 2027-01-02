@@ -5,6 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { textoDeCambios } from "@/lib/ruta-de-lanzamiento";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Línea de lo recomendado de una estación (HU-UX-24, D-SPEC-49-5). Todo llega preelegido y eso no se avisa: solo
@@ -28,7 +29,7 @@ export function BarraRecomendado({
       </p>
       <Button variant="outline" size="sm" onClick={onUsar}>
         <RotateCcw className="h-4 w-4" aria-hidden />
-        Usar lo recomendado
+        {t("Use the recommended")}
       </Button>
     </div>
   );

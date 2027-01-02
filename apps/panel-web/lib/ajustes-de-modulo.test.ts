@@ -45,6 +45,6 @@ describe("ajustes por módulo (HU-CFG-14)", () => {
   });
 
   it("la ruta del botón «Ajustes» es la de la habilidad", () => {
-    expect(rutaDeAjustes("pack_calendar")).toBe("/habilidades/pack_calendar");
+    expect(rutaDeAjustes("pack_calendar")).toBe("/skills/pack_calendar");
   });
 });

@@ -26,8 +26,9 @@ import {
   type ValoresDelPrograma,
 } from "@/lib/referidos-plataforma";
 import { toast } from "@/lib/toast-store";
+import { localized, t } from "@/lib/i18n";
 
-const NOMBRE_DE_PLAN: Record<string, string> = { basic: "Básico", premium: "Premium", empresarial: "Empresarial" };
+const NOMBRE_DE_PLAN: Record<string, string> = localized(() => ({ basic: t("Basic"), premium: "Premium", empresarial: t("Enterprise") }));
 
 /**
  * Parámetros del programa y recompensas por plan (HU-REF-12). Solo se envía lo que cambió; el servidor
@@ -49,19 +50,19 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
     setEnviando(true);
     setError(null);
     setCampos({});
-    const res = await fetch("/api/platform/referidos/programa", {
+    const res = await fetch("/api/platform/referrals/program", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(cambios),
     }).catch(() => null);
     setEnviando(false);
-    if (!res) return setError("No se pudo contactar el servidor.");
+    if (!res) return setError(t("Couldn't reach the server."));
     if (!res.ok) {
       const json = (await res.json().catch(() => null)) as ErrorDelBff;
       setCampos(json?.fields ?? {});
-      return setError(json?.error ?? "No se pudo guardar la configuración.");
+      return setError(json?.error ?? t("Couldn't save the settings."));
     }
-    toast.success("Configuración guardada.");
+    toast.success(t("Settings saved."));
     setV((actual) => ({ ...actual, motivo: "" }));
     router.refresh();
   }
@@ -72,11 +73,9 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">Configuración del programa</CardTitle>
+        <CardTitle as="h2">{t("Program settings")}</CardTitle>
         <CardDescription>
-          Versión {programa.version}
-          {programa.actualizado_por ? ` · última edición de ${programa.actualizado_por}` : ""}. Los cambios aplican a los referidos que
-          califiquen desde ahora: lo ya congelado no se recalcula.
+          {programa.actualizado_por ? t("Version {version} · last edited by {actualizado_por}. Changes apply to referrals that qualify from now on: what's already locked in isn't recalculated.", { version: programa.version, actualizado_por: programa.actualizado_por }) : t("Version {version}. Changes apply to referrals that qualify from now on: what's already locked in isn't recalculated.", { version: programa.version })}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -90,8 +89,8 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-medium text-headline">Medios de pago que califican</legend>
-            <p className="text-xs text-text-soft">Solo un primer pago hecho por estos medios cuenta para el programa.</p>
+            <legend className="text-sm font-medium text-headline">{t("Qualifying payment methods")}</legend>
+            <p className="text-xs text-text-soft">{t("Only a first payment made with these methods counts for the program.")}</p>
             {PROVEEDORES.map((p) => (
               <Checkbox
                 key={p.value}
@@ -106,7 +105,7 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
             {campos.proveedores_que_califican && <FormFeedback error={campos.proveedores_que_califican} />}
           </fieldset>
 
-          <Field label="Plan mínimo del referidor" htmlFor="ref-plan-minimo" help="Plan que debe tener quien refiere para ganar créditos." error={campos.referidor_plan_minimo}>
+          <Field label={t("Referrer's minimum plan")} htmlFor="ref-plan-minimo" help={t("Plan the referrer must have to earn credits.")} error={campos.referidor_plan_minimo}>
             <Select id="ref-plan-minimo" value={v.referidor_plan_minimo} onChange={(e) => setV((a) => ({ ...a, referidor_plan_minimo: e.target.value }))}>
               {PLANES_MINIMOS.map((p) => (
                 <option key={p.value} value={p.value}>
@@ -118,15 +117,15 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
           </Field>
 
           <fieldset className="flex flex-col gap-3">
-            <legend className="text-sm font-medium text-headline">Recompensas por plan (créditos de regalo)</legend>
+            <legend className="text-sm font-medium text-headline">{t("Rewards by plan (gift credits)")}</legend>
             <p className="text-xs text-text-soft">
-              Lo que se congela al calificar el referido, según el plan que paga. Techo por abono: {formatNumber(programa.techo_recompensa)} créditos.
+              {t("What gets locked in when the referral qualifies, based on the plan they pay for. Cap per credit grant: {number} credits.", { number: formatNumber(programa.techo_recompensa) })}
             </p>
             <div className="grid gap-3 sm:grid-cols-3">
               {PLANES_CON_RECOMPENSA.map((plan) => (
                 <div key={plan} className="flex flex-col gap-3 rounded-md border border-border-soft p-3">
                   <p className="text-sm font-medium text-headline">{NOMBRE_DE_PLAN[plan]}</p>
-                  <Field label="Referidor" htmlFor={`ref-rec-${plan}-referidor`} error={campos[`recompensas.${plan}.referidor`] ?? campos[`recompensas.${plan}`]}>
+                  <Field label={t("Referrer")} htmlFor={`ref-rec-${plan}-referidor`} error={campos[`recompensas.${plan}.referidor`] ?? campos[`recompensas.${plan}`]}>
                     <InputNumero
                       id={`ref-rec-${plan}-referidor`}
                       value={v.recompensas[plan].referidor}
@@ -135,7 +134,7 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
                       onValueChange={(n) => setV((a) => ({ ...a, recompensas: { ...a.recompensas, [plan]: { ...a.recompensas[plan], referidor: n } } }))}
                     />
                   </Field>
-                  <Field label="Referido" htmlFor={`ref-rec-${plan}-referido`} error={campos[`recompensas.${plan}.referido`]}>
+                  <Field label={t("Referred")} htmlFor={`ref-rec-${plan}-referido`} error={campos[`recompensas.${plan}.referido`]}>
                     <InputNumero
                       id={`ref-rec-${plan}-referido`}
                       value={v.recompensas[plan].referido}
@@ -149,15 +148,15 @@ export function FormularioDelPrograma({ programa }: { programa: ReferidosProgram
             </div>
           </fieldset>
 
-          <Field label="Motivo del cambio (opcional)" htmlFor="ref-motivo" help="Queda en la auditoría.">
+          <Field label={t("Reason for the change (optional)")} htmlFor="ref-motivo" help={t("It's recorded in the audit log.")}>
             <Textarea id="ref-motivo" value={v.motivo} maxLength={MOTIVO_MAX} onChange={(e) => setV((a) => ({ ...a, motivo: e.target.value }))} className="min-h-16" />
           </Field>
 
           <FormFeedback error={error} />
           <div className="flex flex-wrap items-center justify-end gap-3">
-            {!cambios && <span className="text-sm text-text-soft">Sin cambios por guardar.</span>}
+            {!cambios && <span className="text-sm text-text-soft">{t("No changes to save.")}</span>}
             <Button type="submit" variant="accent" loading={enviando} disabled={!cambios || enviando}>
-              Guardar configuración
+              {t("Save settings")}
             </Button>
           </div>
         </form>

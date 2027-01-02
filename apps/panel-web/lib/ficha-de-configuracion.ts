@@ -1,6 +1,7 @@
 import type { AgentSkill } from "@/lib/api/types";
 import type { FormasDePago, Metodo } from "@/lib/formas-de-pago";
 import { CONOCIMIENTO, estadoDeHabilidad, textoDeHabilidad } from "@/lib/habilidades-del-agente";
+import { joinList, localized, t } from "@/lib/i18n";
 
 /**
  * Ficha de configuración de un agente (propuesta «Lo que sabe», fase 1): un resumen legible que se CALCULA desde el
@@ -54,11 +55,11 @@ const SUPERPODER_DE_METODO: Partial<Record<Metodo, string>> = {
   transferencia: "comprobar_transferencia",
 };
 
-const ETIQUETA_DE_METODO: Record<Metodo, string> = {
-  efectivo_contraentrega: "Contra entrega",
-  transferencia: "Transferencia",
-  pago_en_linea: "Pago en línea",
-};
+const ETIQUETA_DE_METODO: Record<Metodo, string> = localized(() => ({
+  efectivo_contraentrega: t("Cash on delivery"),
+  transferencia: t("Bank transfer"),
+  pago_en_linea: t("Online payment"),
+}));
 
 function plural(n: number, uno: string, varios: string): string {
   return n === 1 ? `1 ${uno}` : `${n} ${varios}`;
@@ -67,13 +68,13 @@ function plural(n: number, uno: string, varios: string): string {
 function seccionAtiende(e: EntradaDeFicha, revisar: string[]): SeccionDeFicha | null {
   if (!e.conexiones) return null;
   if (e.conexiones.length === 0) {
-    revisar.push(`${e.nombre} todavía no atiende en ninguna conexión.`);
-    return { id: "atiende", titulo: "Dónde atiende", lineas: [{ texto: "Todavía no atiende en ninguna conexión.", estado: "atencion" }] };
+    revisar.push(t("{nombre} doesn't serve any connection yet.", { nombre: e.nombre }));
+    return { id: "atiende", titulo: t("Where it serves"), lineas: [{ texto: t("It doesn't serve any connection yet."), estado: "atencion" }] };
   }
   return {
     id: "atiende",
-    titulo: "Dónde atiende",
-    lineas: e.conexiones.map((c) => ({ texto: c.atiende ? `${c.label} · atendiendo` : `${c.label} · en pausa`, estado: c.atiende ? "ok" : "info" })),
+    titulo: t("Where it serves"),
+    lineas: e.conexiones.map((c) => ({ texto: c.atiende ? t("{label} · replying", { label: c.label }) : t("{label} · paused", { label: c.label }), estado: c.atiende ? "ok" : "info" })),
   };
 }
 
@@ -84,12 +85,12 @@ function seccionCobra(e: EntradaDeFicha): SeccionDeFicha | null {
       // Un tipo que se llama igual que su método («Contra entrega») no aporta nada repetido.
       const propios = f.nombres.filter((n) => n.trim().toLowerCase() !== ETIQUETA_DE_METODO[f.method].toLowerCase());
       const detalle = propios.length > 0 ? `: ${propios.join(", ")}` : "";
-      return { texto: `${ETIQUETA_DE_METODO[f.method]} · lo ofrece${detalle}`, estado: "ok" };
+      return { texto: t("{ETIQUETA_DE_METODO} · offered{detalle}", { ETIQUETA_DE_METODO: ETIQUETA_DE_METODO[f.method], detalle }), estado: "ok" };
     }
-    if (f.falta) return { texto: `${ETIQUETA_DE_METODO[f.method]} · no lo ofrece. ${f.falta}`, estado: "info" };
-    return { texto: `${ETIQUETA_DE_METODO[f.method]} · no lo ofrece (está apagado para este agente)`, estado: "info" };
+    if (f.falta) return { texto: t("{ETIQUETA_DE_METODO} · not offered. {falta}", { ETIQUETA_DE_METODO: ETIQUETA_DE_METODO[f.method], falta: f.falta }), estado: "info" };
+    return { texto: t("{ETIQUETA_DE_METODO} · not offered (it's turned off for this agent)", { ETIQUETA_DE_METODO: ETIQUETA_DE_METODO[f.method] }), estado: "info" };
   });
-  return { id: "cobra", titulo: "Con qué cobra", lineas };
+  return { id: "cobra", titulo: t("How it collects payment"), lineas };
 }
 
 function seccionHabilidades(e: EntradaDeFicha, revisar: string[]): SeccionDeFicha | null {
@@ -97,31 +98,31 @@ function seccionHabilidades(e: EntradaDeFicha, revisar: string[]): SeccionDeFich
   const lineas = e.habilidades.map((h): LineaDeFicha => {
     const { nombre } = textoDeHabilidad(h.pack_id);
     const estado = estadoDeHabilidad(h);
-    if (estado === "sin_agregar") return { texto: `${nombre} · no agregada`, estado: "info" };
+    if (estado === "sin_agregar") return { texto: t("{nombre} · not added", { nombre }), estado: "info" };
     if (estado === "falta_configurar") {
-      revisar.push(`${nombre} está agregada pero falta configurarla.`);
-      return { texto: `${nombre} · agregada, falta configurarla`, estado: "atencion" };
+      revisar.push(t("{nombre} is added but needs setup.", { nombre }));
+      return { texto: t("{nombre} · added, needs setup", { nombre }), estado: "atencion" };
     }
     if (h.pack_id === CONOCIMIENTO) {
       const docs = e.documentos;
-      const detalle = docs === null ? "" : docs === 0 ? ", sin documentos" : `, ${plural(docs, "documento", "documentos")}`;
-      if (docs === 0) revisar.push("Conocimiento está agregado pero todavía no hay documentos cargados.");
-      if (e.busquedaEnDocumentos === false) revisar.push("Conocimiento está agregado, pero el borrador todavía no responde con los documentos.");
-      return { texto: `${nombre} · activa${detalle}`, estado: docs === 0 ? "atencion" : "ok" };
+      const detalle = docs === null ? "" : docs === 0 ? `, ${t("no documents")}` : `, ${plural(docs, t("document"), t("documents"))}`;
+      if (docs === 0) revisar.push(t("Knowledge is added but no documents have been uploaded yet."));
+      if (e.busquedaEnDocumentos === false) revisar.push(t("Knowledge is added, but the draft doesn't reply using the documents yet."));
+      return { texto: t("{nombre} · active{detalle}", { nombre, detalle }), estado: docs === 0 ? "atencion" : "ok" };
     }
-    return { texto: `${nombre} · activa`, estado: "ok" };
+    return { texto: t("{nombre} · active", { nombre }), estado: "ok" };
   });
-  return { id: "habilidades", titulo: "Habilidades agregadas", lineas };
+  return { id: "habilidades", titulo: t("Added skills"), lineas };
 }
 
 function seccionConversaciones(e: EntradaDeFicha): SeccionDeFicha | null {
   if (!e.superpoderes || e.superpoderes.length === 0) return null;
-  const lineas = e.superpoderes.map((s): LineaDeFicha => ({ texto: `${s.titulo} · ${s.activo ? "encendida" : "apagada"}`, estado: s.activo ? "ok" : "info" }));
+  const lineas = e.superpoderes.map((s): LineaDeFicha => ({ texto: s.activo ? t("{titulo} · on", { titulo: s.titulo }) : t("{titulo} · off", { titulo: s.titulo }), estado: s.activo ? "ok" : "info" }));
   return {
     id: "conversaciones",
-    titulo: "Conversaciones guiadas",
+    titulo: t("Guided conversations"),
     lineas,
-    nota: e.sinPublicar ? "Sale del borrador: hay cambios que tus clientes todavía no ven." : undefined,
+    nota: e.sinPublicar ? t("Comes from the draft: there are changes your customers don't see yet.") : undefined,
   };
 }
 
@@ -135,24 +136,24 @@ function desajustesDePagos(e: EntradaDeFicha, revisar: string[]): void {
     if (!poder) continue;
     const metodo = ETIQUETA_DE_METODO[forma.method];
     if (poder.activo && !forma.enabled) {
-      revisar.push(`«${poder.titulo}» está encendida, pero ${e.nombre} no ofrece ${metodo.toLowerCase()}.${forma.falta ? ` ${forma.falta}` : ""}`);
+      revisar.push(t("“{titulo}” is on, but {nombre} doesn't offer {metodo}.{value}", { titulo: poder.titulo, nombre: e.nombre, metodo: metodo.toLowerCase(), value: forma.falta ? ` ${forma.falta}` : "" }));
     } else if (!poder.activo && forma.enabled) {
-      revisar.push(`${e.nombre} ofrece ${metodo.toLowerCase()}, pero «${poder.titulo}» está apagada.`);
+      revisar.push(t("{nombre} offers {metodo}, but “{titulo}” is off.", { nombre: e.nombre, metodo: metodo.toLowerCase(), titulo: poder.titulo }));
     }
   }
 }
 
 function listar(items: string[]): string {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
+  return joinList(items);
 }
 
 /** «Atiende en Chat web y WhatsApp» y «Cobra con contra entrega y transferencia». */
 function resumenCorto(e: EntradaDeFicha): Ficha["resumen"] {
   const atendiendo = e.conexiones?.filter((c) => c.atiende).map((c) => c.label) ?? [];
-  const atiende = !e.conexiones ? null : atendiendo.length > 0 ? `Atiende en ${listar(atendiendo)}` : "No atiende en ninguna conexión";
+  const atiende = !e.conexiones ? null : atendiendo.length > 0 ? t("Serves {listar}", { listar: listar(atendiendo) }) : t("Doesn't serve any connection");
   const formas = e.formas?.forms.filter((f) => f.enabled).map((f) => ETIQUETA_DE_METODO[f.method].toLowerCase()) ?? [];
-  const cobra = !e.formas ? null : formas.length > 0 ? `Cobra con ${listar(formas)}` : "Todavía no ofrece ninguna forma de pago";
+  const cobra = !e.formas ? null : formas.length > 0 ? t("Collects with {listar}", { listar: listar(formas) }) : t("Doesn't offer any payment method yet");
   return { atiende, cobra };
 }
 
@@ -170,12 +171,12 @@ const MARCA: Record<EstadoDeLinea, string> = { ok: "✓", atencion: "!", info: "
 /** La misma ficha como Markdown, para descargarla. `generadoEl` entra de afuera para que la función siga pura. */
 export function fichaComoMarkdown(ficha: Ficha, generadoEl: string): string {
   const partes: string[] = [
-    `# Configuración de ${ficha.nombre}`,
+    t("# {nombre} settings", { nombre: ficha.nombre }),
     "",
-    `Resumen generado el ${generadoEl} desde la configuración actual. Puede incluir cambios que tus clientes todavía no ven.`,
+    t("Summary generated on {generadoEl} from the current settings. It may include changes your customers don't see yet.", { generadoEl }),
   ];
   if (ficha.revisar.length > 0) {
-    partes.push("", "## Para revisar", "", ...ficha.revisar.map((r) => `- ${r}`));
+    partes.push("", `## ${t("To review")}`, "", ...ficha.revisar.map((r) => `- ${r}`));
   }
   for (const s of ficha.secciones) {
     partes.push("", `## ${s.titulo}`, "");

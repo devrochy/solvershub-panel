@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { localized, t } from "@/lib/i18n";
 
 /** Tipos de la API del pack inmobiliario (HU-INMO-11), derivados del OpenAPI. */
 type S = components["schemas"];
@@ -19,48 +20,48 @@ export const BFF = "/api/pack/inmobiliario";
 
 export type Tono = "neutral" | "info" | "success" | "warning" | "danger";
 
-export const ESTADOS: Record<string, { label: string; tono: Tono }> = {
-  borrador: { label: "Borrador", tono: "neutral" },
-  en_validacion: { label: "En validación", tono: "warning" },
-  publicado: { label: "Publicado", tono: "success" },
-  reservado: { label: "Reservado", tono: "info" },
-  arrendado: { label: "Arrendado", tono: "info" },
-  vendido: { label: "Vendido", tono: "info" },
-  retirado: { label: "Retirado", tono: "danger" },
-};
+export const ESTADOS: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  borrador: { label: t("Draft"), tono: "neutral" },
+  en_validacion: { label: t("In validation"), tono: "warning" },
+  publicado: { label: t("Published"), tono: "success" },
+  reservado: { label: t("Reserved"), tono: "info" },
+  arrendado: { label: t("Rented"), tono: "info" },
+  vendido: { label: t("Sold"), tono: "info" },
+  retirado: { label: t("Withdrawn"), tono: "danger" },
+}));
 
-export const OPERACIONES: Record<string, string> = {
-  venta: "Venta",
-  arriendo: "Arriendo",
-  venta_arriendo: "Venta y arriendo",
-};
+export const OPERACIONES: Record<string, string> = localized(() => ({
+  venta: t("Sale"),
+  arriendo: t("Rent"),
+  venta_arriendo: t("Sale and rent"),
+}));
 
-export const ESTADOS_CAPTACION: Record<string, { label: string; tono: Tono }> = {
-  borrador: { label: "Borrador", tono: "neutral" },
-  enviada: { label: "Por validar", tono: "warning" },
-  en_validacion: { label: "En validación", tono: "warning" },
-  aprobada: { label: "Aprobada", tono: "success" },
-  rechazada: { label: "Rechazada", tono: "danger" },
-};
+export const ESTADOS_CAPTACION: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  borrador: { label: t("Draft"), tono: "neutral" },
+  enviada: { label: t("To validate"), tono: "warning" },
+  en_validacion: { label: t("In validation"), tono: "warning" },
+  aprobada: { label: t("Approved||aprobada"), tono: "success" },
+  rechazada: { label: t("Rejected"), tono: "danger" },
+}));
 
-export const ESTADOS_CONTRATO: Record<string, { label: string; tono: Tono }> = {
-  borrador: { label: "Borrador", tono: "neutral" },
-  vigente: { label: "Vigente", tono: "success" },
-  terminado: { label: "Terminado", tono: "info" },
-};
+export const ESTADOS_CONTRATO: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  borrador: { label: t("Draft"), tono: "neutral" },
+  vigente: { label: t("Current"), tono: "success" },
+  terminado: { label: t("Finished"), tono: "info" },
+}));
 
-export const ESTADOS_COBRO: Record<string, { label: string; tono: Tono }> = {
-  sin_suscripcion: { label: "Sin cobro", tono: "neutral" },
-  al_dia: { label: "Al día", tono: "success" },
-  pendiente: { label: "Pendiente", tono: "warning" },
-  en_mora: { label: "En mora", tono: "danger" },
-};
+export const ESTADOS_COBRO: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  sin_suscripcion: { label: t("No charge"), tono: "neutral" },
+  al_dia: { label: t("Up to date"), tono: "success" },
+  pendiente: { label: t("Pending"), tono: "warning" },
+  en_mora: { label: t("Past due"), tono: "danger" },
+}));
 
-export const ESTADOS_CARGO: Record<string, { label: string; tono: Tono }> = {
-  pendiente: { label: "Pendiente", tono: "warning" },
-  pagado: { label: "Pagado", tono: "success" },
-  vencido: { label: "Vencido", tono: "danger" },
-};
+export const ESTADOS_CARGO: Record<string, { label: string; tono: Tono }> = localized(() => ({
+  pendiente: { label: t("Pending"), tono: "warning" },
+  pagado: { label: t("Paid"), tono: "success" },
+  vencido: { label: t("Overdue"), tono: "danger" },
+}));
 
 /** «apartamento» → «Apartamento»; «zona_bbq» → «Zona bbq». */
 export function etiqueta(valor: string | null | undefined): string {
@@ -76,7 +77,7 @@ export function precioEnPalabras(
 ): string {
   const venta = i.precio_venta ? formato(Number(i.precio_venta)) : null;
   const canon = i.canon_mensual ? `${formato(Number(i.canon_mensual))}/mes` : null;
-  return [venta, canon].filter(Boolean).join(" · ") || "Sin precio";
+  return [venta, canon].filter(Boolean).join(" · ") || t("No price");
 }
 
 export type FiltrosInventario = {

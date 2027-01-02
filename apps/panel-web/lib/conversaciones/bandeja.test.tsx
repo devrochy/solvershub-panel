@@ -29,7 +29,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/conversaciones",
+  usePathname: () => "/conversations",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(),
@@ -59,7 +59,7 @@ afterEach(() => {
 });
 
 async function renderBandeja(searchParams: Record<string, string>) {
-  const { default: Pagina } = await import("@/app/(app)/conversaciones/page");
+  const { default: Pagina } = await import("@/app/(app)/conversations/page");
   const arbol = await resolverServidor(await Pagina({ searchParams: Promise.resolve(searchParams) }));
   return render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }
@@ -75,7 +75,7 @@ describe("bandeja de conversaciones", () => {
     expect(actual.textContent).toContain("WhatsApp · Ventas");
     // Al abrir el chat, el conteo de pendientes desaparece en este dispositivo.
     expect(within(actual).queryByText(/mensajes sin responder/)).toBeNull();
-    expect(actual.getAttribute("href")).toBe("/conversaciones?c=test-conv-1");
+    expect(actual.getAttribute("href")).toBe("/conversations?c=test-conv-1");
 
     const otros = within(lista).getAllByRole("link").filter((enlace) => enlace !== actual);
     expect(within(otros[0]).queryByText(/mensajes sin responder/)).toBeNull();
@@ -89,7 +89,7 @@ describe("bandeja de conversaciones", () => {
     expect(screen.getByText("Cliente frecuente")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
     // En el celular se vuelve a la lista.
-    expect(within(chat).getByRole("link", { name: "Volver" }).getAttribute("href")).toBe("/conversaciones");
+    expect(within(chat).getByRole("link", { name: "Volver" }).getAttribute("href")).toBe("/conversations");
 
     // Filtro por conexión con las del negocio.
     expect(screen.getByRole("button", { name: /Conexión/ })).toBeTruthy();
@@ -109,7 +109,7 @@ describe("bandeja de conversaciones", () => {
     await screen.findByRole("menu");
     const enlace = await screen.findByRole("menuitem", { name: /Ver ficha del cliente/ });
     const href = enlace.getAttribute("href") ?? "";
-    expect(href.startsWith("/conversaciones?")).toBe(true);
+    expect(href.startsWith("/conversations?")).toBe(true);
     expect(href).toContain("c=test-conv-1");
     expect(href).toContain("cliente=test-lead-1");
   });
@@ -143,7 +143,7 @@ describe("bandeja de conversaciones", () => {
     await renderBandeja({ c: "no-existe" });
     const panel = screen.getByRole("region", { name: "Conversación" });
     expect(within(panel).getByText("Esa conversación no existe o es de otro negocio.")).toBeTruthy();
-    expect(within(panel).getByRole("link", { name: "Volver a la bandeja" }).getAttribute("href")).toBe("/conversaciones");
+    expect(within(panel).getByRole("link", { name: "Volver a la bandeja" }).getAttribute("href")).toBe("/conversations");
     expect(screen.getByRole("navigation", { name: "Lista de conversaciones" })).toBeTruthy();
   });
 

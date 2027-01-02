@@ -5,6 +5,9 @@ import { Inter, JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 import { THEME_COOKIE, normalizeTheme } from "@/lib/theme";
 import { esNavidad } from "@/lib/navidad";
+import { locale } from "@/lib/i18n";
+import { VERSION_ES } from "@/lib/i18n/catalog";
+import { t } from "@/lib/i18n";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -33,7 +36,7 @@ export function generateMetadata(): Metadata {
       default: "Panel · SolversHub",
       template: "%s · SolversHub",
     },
-    description: "Centro de control de SolversHub — Centro de soluciones impulsado con IA.",
+    description: t("SolversHub control center — AI-powered solutions hub."),
     icons: {
       icon: [
         { url: `${dir}/favicon.svg`, type: "image/svg+xml" },
@@ -47,13 +50,21 @@ export function generateMetadata(): Metadata {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const store = await cookies();
   const theme = normalizeTheme(store.get(THEME_COOKIE)?.value);
+  const idioma = locale();
 
   return (
     <html
-      lang="es"
+      lang={idioma}
       data-theme={theme}
       className={`${montserrat.variable} ${inter.variable} ${jetbrainsMono.variable} h-full`}
     >
+      {idioma === "es" && (
+        <head>
+          {/* Bloquea a propósito: el catálogo tiene que estar antes de hidratar o el texto saltaría a inglés. */}
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+          <script src={`/i18n/${VERSION_ES}`} />
+        </head>
+      )}
       <body className="min-h-full antialiased">{children}</body>
     </html>
   );

@@ -1,4 +1,5 @@
 import type { AgentsOverview, MePlanSummary, PlanResponse } from "@/lib/api/types";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Planes por agentes (D-35, HU-BILL-05, ADR-0142 del backend) y por créditos (D-79, HU-BILL-27).
@@ -8,7 +9,7 @@ import type { AgentsOverview, MePlanSummary, PlanResponse } from "@/lib/api/type
 
 /** Adónde lleva «Mejorar mi plan». */
 export const RUTA_MEJORAR_PLAN = "/plan";
-export const TEXTO_MEJORAR_PLAN = "Mejorar mi plan";
+export const TEXTO_MEJORAR_PLAN = () => t("Upgrade my plan");
 
 /**
  * Los 409 de alcance del plan v3 (HU-BILL-19, ADR-0208): lo pedido no viene en el plan actual (un canal,
@@ -37,7 +38,7 @@ export function esLimiteDePlan(code: string | null | undefined): boolean {
  */
 export function mensajeDeLimiteDePlan(
   error: { code?: string | null; error?: string | null } | null | undefined,
-  respaldo = "Tu plan no incluye esto.",
+  respaldo = t("Your plan doesn't include this."),
 ): string | null {
   if (!error || !esLimiteDePlan(error.code)) return null;
   return error.error || respaldo;
@@ -51,8 +52,8 @@ type CuotaDeAgentes = AgentsOverview["cuota_agentes"];
  */
 export function avisoDeTopeDeAgentes(cuota: CuotaDeAgentes): string | null {
   if (!cuota || cuota.allowed || cuota.limit === null) return null;
-  const permitidos = cuota.limit === 1 ? "1 agente publicado" : `${cuota.limit} agentes publicados`;
-  return `Tu plan permite ${permitidos} y ya tienes ${cuota.used}. Mejora tu plan para crear otro agente.`;
+  const permitidos = cuota.limit === 1 ? t("1 published agent") : t("{limit} published agents", { limit: cuota.limit });
+  return t("Your plan allows {permitidos} and you already have {used}. Upgrade your plan to create another agent.", { permitidos, used: cuota.used });
 }
 
 /**
@@ -89,12 +90,12 @@ export function enlaceDePago(pago: Pago): string | null {
 }
 
 /** Nombre legible de cada concepto del desglose del crédito (`credit.by_concept`). */
-export const CONCEPTOS_DE_CREDITO: Record<string, string> = {
-  llm_turn: "Respuestas del asistente (IA)",
-  stt: "Notas de voz",
-  vision: "Imágenes",
-  template_sent: "Plantillas enviadas",
-};
+export const CONCEPTOS_DE_CREDITO: Record<string, string> = localized(() => ({
+  llm_turn: t("Assistant replies (AI)"),
+  stt: t("Voice notes"),
+  vision: t("Images"),
+  template_sent: t("Templates sent"),
+}));
 
 /** ¿El negocio está en Free (o sin suscripción) y por tanto se le ofrece mejorar? */
 export function esPlanFree(plan: MePlanSummary | null | undefined): boolean {
@@ -122,23 +123,23 @@ export function avisoDePlanFree(plan: MePlanSummary | null | undefined): AvisoDe
   if (vencido) {
     return {
       tono: "danger",
-      titulo: "Tu plan Free terminó",
-      texto: "Tu asistente dejó de atender clientes nuevos. Reactívalo con un plan pago y sigue operando.",
-      cta: TEXTO_MEJORAR_PLAN,
+      titulo: t("Your Free plan ended"),
+      texto: t("Your assistant stopped serving new customers. Resume it with a paid plan to keep operating."),
+      cta: TEXTO_MEJORAR_PLAN(),
     };
   }
   const dias = plan?.days_left;
   const restante =
     dias === 1
-      ? "Te queda 1 día de prueba."
+      ? t("You have 1 trial day left.")
       : dias != null && dias > 0
-        ? `Te quedan ${dias} días de prueba.`
-        : "Tu prueba está por terminar.";
+        ? t("You have {dias} trial days left.", { dias })
+        : t("Your trial is about to end.");
   return {
     tono: "warning",
-    titulo: "Estás en el plan Free",
-    texto: `${restante} Con un plan pago tienes más agentes, canales y crédito mensual.`,
-    cta: TEXTO_MEJORAR_PLAN,
+    titulo: t("You're on the Free plan"),
+    texto: t("{restante} With a paid plan you get more agents, channels and monthly credit.", { restante }),
+    cta: TEXTO_MEJORAR_PLAN(),
   };
 }
 
@@ -167,14 +168,14 @@ export function avisoDeHistorial(
   if (!error || error.code !== "plan_feature_not_included" || error.details?.feature !== "historial") return null;
   const dias = error.details?.historial_dias;
   if (typeof dias === "number" && dias > 0) {
-    const n = dias === 1 ? "1 día" : `${dias} días`;
+    const n = dias === 1 ? t("1 day") : t("{dias} days", { dias });
     return {
-      titulo: `Esta conversación es de hace más de ${n}`,
-      descripcion: `Tu plan muestra ${n} de historial. No se borró nada: al mejorar tu plan la vuelves a ver.`,
+      titulo: t("This conversation is more than {n} old", { n }),
+      descripcion: t("Your plan shows {n} of history. Nothing was deleted: upgrade your plan to see it again.", { n }),
     };
   }
   return {
-    titulo: "Esta conversación es más antigua que el historial de tu plan",
-    descripcion: "No se borró nada: al mejorar tu plan la vuelves a ver.",
+    titulo: t("This conversation is older than your plan's history"),
+    descripcion: t("Nothing was deleted: upgrade your plan to see it again."),
   };
 }

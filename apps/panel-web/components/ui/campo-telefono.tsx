@@ -4,12 +4,13 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SelectConIcono, type Opcion } from "@/components/ui/select-con-icono";
 import { PAISES, PAIS_POR_DEFECTO } from "@/lib/paises";
+import { localizedList, t } from "@/lib/i18n";
 
-const OPCIONES: Opcion[] = PAISES.map((p) => ({
+const OPCIONES: Opcion[] = localizedList(() => PAISES.map((p) => ({
   value: p.codigo,
   label: `${p.nombre} (${p.indicativo})`,
   icono: <span aria-hidden>{p.bandera}</span>,
-}));
+})));
 
 /**
  * Teléfono con indicativo (bandera) y número, en una sola fila. El valor que entrega es el
@@ -21,8 +22,8 @@ export function CampoTelefono({
   onIndicativo,
   onNumero,
   id = "telefono",
-  label = "Teléfono",
-  help = "Con indicativo, por ejemplo +57.",
+  label = t("Phone"),
+  help = t("With country code, for example +57."),
   placeholder = "300 123 4567",
   error,
   required = false,
@@ -47,7 +48,7 @@ export function CampoTelefono({
       <div className="grid grid-cols-[9.5rem_1fr] gap-2">
         <SelectConIcono
           id={`${id}-indicativo`}
-          label="Indicativo"
+          label={t("Country code")}
           value={pais.codigo}
           onChange={onIndicativo}
           options={OPCIONES}

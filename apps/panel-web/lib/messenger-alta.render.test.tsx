@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { MessengerAlta } from "@/app/(app)/conexiones/messenger/_components/messenger-alta";
+import { MessengerAlta } from "@/app/(app)/connections/messenger/_components/messenger-alta";
 import type { EstadoMessenger } from "@/lib/messenger-alta";
 
 // Alta de Messenger: el intento se pide al abrir, el popup se abre en el mismo clic, el `code` viaja

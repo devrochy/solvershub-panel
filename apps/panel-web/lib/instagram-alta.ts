@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { t } from "@/lib/i18n";
 
 /**
  * Alta de Instagram con Facebook Login (HU-CHAN-04, ADR-0152): reglas puras de presentación. Sin JSX ni fetch.
@@ -17,14 +18,14 @@ export function bloqueoDelAltaInstagram(
 ): BloqueoDelAlta | null {
   if (!estado.plan_includes) {
     return {
-      titulo: "Tu plan no incluye Instagram",
-      texto: "Instagram está en los planes de pago. Cambia de plan para conectar la cuenta de tu negocio.",
+      titulo: t("Your plan doesn't include Instagram"),
+      texto: t("Instagram is on paid plans. Change plans to connect your business's account."),
     };
   }
   if (!estado.meta_configured) {
     return {
-      titulo: "Conectar Instagram no está disponible en este entorno",
-      texto: "Falta configurar la app de Meta de la plataforma para Instagram.",
+      titulo: t("Connecting Instagram isn't available in this environment"),
+      texto: t("The platform's Meta app still needs to be set up for Instagram."),
     };
   }
   return null;
@@ -42,29 +43,29 @@ export function seleccionInicialInstagram(cuentas: CuentaDescubierta[]): string[
 
 /** Por qué una cuenta no se puede marcar, o `null` si sí. */
 export function motivoCuentaNoSeleccionable(c: CuentaDescubierta): string | null {
-  if (c.already_connected) return "Ya está conectada a este negocio.";
-  if (!c.eligible) return c.reason ?? "No cumples los roles que pide Meta para la Página vinculada.";
+  if (c.already_connected) return t("It's already connected to this business.");
+  if (!c.eligible) return c.reason ?? t("You don't have the roles Meta requires for the linked Page.");
   return null;
 }
 
 /** Nombre de la cuenta: «@usuario», o su ID si Meta no devolvió el usuario. */
 export function nombreDeCuenta(c: Pick<CuentaDescubierta, "ig_user_id" | "username">): string {
-  return c.username ? `@${c.username}` : `Cuenta ${c.ig_user_id}`;
+  return c.username ? `@${c.username}` : t("Account {ig_user_id}", { ig_user_id: c.ig_user_id });
 }
 
 /** Texto de una cuenta en el resultado: su nombre si se conoce, si no el ID. */
 export function nombreDeCuentaPorId(igUserId: string, cuentas: CuentaDescubierta[]): string {
   const c = cuentas.find((x) => x.ig_user_id === igUserId);
-  return c ? nombreDeCuenta(c) : `Cuenta ${igUserId}`;
+  return c ? nombreDeCuenta(c) : t("Account {igUserId}", { igUserId });
 }
 
 /** Aviso cuando la persona no administra ninguna cuenta de Instagram vinculada a una Página. */
 export function avisoSinCuentas(paginasSinInstagram: number): string {
-  const base = "No encontramos cuentas de Instagram vinculadas a las Páginas que administras con esa cuenta de Facebook.";
+  const base = t("We found no Instagram accounts linked to the Pages you manage with that Facebook account.");
   const ayuda =
-    " La cuenta de Instagram debe ser profesional (empresa o creador) y estar vinculada a una Página de Facebook.";
+    ` ${t("The Instagram account must be professional (business or creator) and linked to a Facebook Page.")}`;
   return paginasSinInstagram > 0
-    ? `${base} ${paginasSinInstagram === 1 ? "1 de tus Páginas no tiene" : `${paginasSinInstagram} de tus Páginas no tienen`} Instagram vinculado.${ayuda}`
+    ? (paginasSinInstagram === 1 ? t("{base} 1 of your Pages has no Instagram linked.{ayuda}", { base, ayuda }) : t("{base} {paginasSinInstagram} of your Pages have no Instagram linked.{ayuda}", { base, paginasSinInstagram, ayuda }))
     : `${base}${ayuda}`;
 }
 
@@ -94,7 +95,7 @@ export type DiagnosticoDeInstagram = components["schemas"]["InstagramDiagnosticO
 export function etiquetaDeRuta(ruta: string | null | undefined): string {
   if (ruta === "ig_instagram_login") return "Instagram Login";
   if (ruta === "ig_facebook_login") return "Facebook Login";
-  return "Conexión de Instagram";
+  return t("Instagram connection");
 }
 
 /** Estado de la cuenta en la lista: etiqueta, tono y qué hacer. Una cuenta degradada pide reconectar. */
@@ -105,12 +106,12 @@ export function estadoDeCuenta(c: Pick<CuentaDeInstagram, "status" | "status_rea
 } {
   if (c.status === "degraded") {
     return {
-      etiqueta: "Degradada",
+      etiqueta: t("Degraded"),
       tono: "warning",
-      ayuda: c.status_reason ?? "El acceso a la cuenta falló: reconéctala con Instagram.",
+      ayuda: c.status_reason ?? t("Access to the account failed: reconnect it with Instagram."),
     };
   }
-  return { etiqueta: "Conectada", tono: "success", ayuda: null };
+  return { etiqueta: t("Connected||conectada"), tono: "success", ayuda: null };
 }
 
 /** Días hasta que vence el acceso de una cuenta de Instagram Login, o `null` si no aplica. */
@@ -124,8 +125,8 @@ export function diasParaVencer(vence: string | null | undefined, ahora: Date = n
 export function avisoDeVencimiento(vence: string | null | undefined, ahora: Date = new Date()): string | null {
   const dias = diasParaVencer(vence, ahora);
   if (dias === null) return null;
-  if (dias < 0) return "El acceso a la cuenta venció: reconéctala con Instagram para volver a responder.";
-  if (dias <= 5) return `El acceso a la cuenta vence en ${dias === 0 ? "menos de un día" : `${dias} ${dias === 1 ? "día" : "días"}`}. Se renueva solo; si no, reconéctala.`;
+  if (dias < 0) return t("Access to the account expired: reconnect it with Instagram to start replying again.");
+  if (dias <= 5) return dias === 0 ? t("Access to the account expires in less than a day. It renews on its own; if not, reconnect it.") : dias === 1 ? t("Access to the account expires in {dias} day. It renews on its own; if not, reconnect it.", { dias }) : t("Access to the account expires in {dias} days. It renews on its own; if not, reconnect it.", { dias });
   return null;
 }
 
@@ -148,7 +149,7 @@ export function interpretarRetorno(params: {
   error_description?: string;
 }): RetornoDeInstagram {
   if (params.error) {
-    const quien = params.error === "access_denied" ? "Cancelaste la autorización en Instagram." : "Instagram no autorizó la conexión.";
+    const quien = params.error === "access_denied" ? t("You canceled the authorization in Instagram.") : t("Instagram didn't authorize the connection.");
     return { tipo: "cancelado", motivo: quien };
   }
   const code = limpiarCodigoDeInstagram(params.code ?? "");
@@ -162,22 +163,22 @@ export function explicarDiagnostico(causa: string | null | undefined): { titulo:
   switch (causa) {
     case "token_degraded":
       return {
-        titulo: "El acceso a la cuenta falló",
-        pasos: ["Reconecta la cuenta con Instagram desde esta pantalla. Mientras tanto no recibe ni responde mensajes."],
+        titulo: t("Access to the account failed"),
+        pasos: [t("Reconnect the account with Instagram from this screen. Meanwhile it doesn't receive or reply to messages.")],
       };
     case "not_subscribed":
       return {
-        titulo: "Meta no confirmó que la cuenta pueda recibir mensajes",
-        pasos: ["Vuelve a conectar la cuenta. Si el problema sigue, revisa que la app tenga activos los mensajes de Instagram."],
+        titulo: t("Meta didn't confirm that the account can receive messages"),
+        pasos: [t("Connect the account again. If the problem continues, check that the app has Instagram messaging turned on.")],
       };
     default:
       return {
-        titulo: "No llegó el mensaje de prueba",
+        titulo: t("The test message didn't arrive"),
         pasos: [
-          "En Instagram abre Configuración → Mensajes y respuestas → Herramientas conectadas.",
-          "Activa «Permitir acceso a los mensajes». Si está apagado, Meta no entrega los mensajes y nunca lo reporta como error.",
-          "Confirma que la cuenta sea profesional (empresa o creador) y que mandaste el mensaje desde otro perfil.",
-          "Vuelve a probar.",
+          t("In Instagram, open Settings → Messages and story replies → Connected tools."),
+          t("Turn on “Allow access to messages”. If it's off, Meta doesn't deliver the messages and never reports it as an error."),
+          t("Confirm that the account is professional (business or creator) and that you sent the message from another profile."),
+          t("Test again."),
         ],
       };
   }

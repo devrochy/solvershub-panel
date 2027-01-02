@@ -24,10 +24,10 @@ const [meta, evento, opciones, pack] = catalogoDeMensajes.mensajes as [MensajeDe
 
 describe("enlace al editor de origen", () => {
   it("cada tipo apunta a su editor actual", () => {
-    expect(enlaceAlEditor(meta.fuente)).toBe("/conexiones/meta/c1/plantillas");
-    expect(enlaceAlEditor(evento.fuente)).toBe("/plantillas/eventos");
-    expect(enlaceAlEditor(opciones.fuente)).toBe("/plantillas-opciones/confirmar_cita");
-    expect(enlaceAlEditor(pack.fuente)).toBe("/habilidades/pack_calendar");
+    expect(enlaceAlEditor(meta.fuente)).toBe("/connections/meta/c1/templates");
+    expect(enlaceAlEditor(evento.fuente)).toBe("/templates/events");
+    expect(enlaceAlEditor(opciones.fuente)).toBe("/option-templates/confirmar_cita");
+    expect(enlaceAlEditor(pack.fuente)).toBe("/skills/pack_calendar");
   });
 
   it("sin el dato necesario no inventa una ruta", () => {
@@ -41,7 +41,7 @@ describe("enlace al editor de origen", () => {
   });
 
   it("codifica la clave", () => {
-    expect(enlaceAlEditor({ editor: "opciones", clave: "a b/c" })).toBe("/plantillas-opciones/a%20b%2Fc");
+    expect(enlaceAlEditor({ editor: "opciones", clave: "a b/c" })).toBe("/option-templates/a%20b%2Fc");
   });
 });
 

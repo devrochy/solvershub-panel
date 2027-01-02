@@ -18,14 +18,15 @@ import type { AgenteResumen, PuntoActividad, ResumenPorAgente } from "@/lib/api/
 import { formatUsd } from "@/lib/format";
 import { rangoDePeriodo } from "@/lib/resumen/periodos";
 import { cn } from "@/lib/utils";
+import { localeTag, localizedList, t, tr } from "@/lib/i18n";
 
 type Metrica = "turnos" | "conversaciones" | "costo";
 
-const METRICAS: { id: Metrica; label: string }[] = [
-  { id: "turnos", label: "Respuestas" },
-  { id: "conversaciones", label: "Conversaciones" },
-  { id: "costo", label: "Costo IA" },
-];
+const METRICAS: { id: Metrica; label: string }[] = localizedList(() => [
+  { id: "turnos", label: t("Replies") },
+  { id: "conversaciones", label: t("Conversations") },
+  { id: "costo", label: t("AI cost") },
+]);
 
 function valorDe(punto: PuntoActividad | undefined, metrica: Metrica): number | null {
   if (!punto) return null;
@@ -64,7 +65,7 @@ export function ActividadDeAgentes({ datos }: { datos: ResumenPorAgente }) {
 
   const declaradas = useMemo<ChartSeries[]>(() => {
     const top = conActividad.slice(0, 4).map((a) => ({ key: a.ref, label: a.name }));
-    if (conActividad.length > 4) top.push({ key: CLAVE_OTROS, label: "Otros" });
+    if (conActividad.length > 4) top.push({ key: CLAVE_OTROS, label: t("Others") });
     return top;
   }, [conActividad]);
 
@@ -103,16 +104,16 @@ export function ActividadDeAgentes({ datos }: { datos: ResumenPorAgente }) {
     metrica === "costo"
       ? (v: number) => formatUsd(v, 2)
       : ("number" as const);
-  const etiquetaMetrica = METRICAS.find((m) => m.id === metrica)?.label ?? "Respuestas";
+  const etiquetaMetrica = METRICAS.find((m) => m.id === metrica)?.label ?? t("Replies");
 
   return (
     <section aria-labelledby="actividad-agentes" className="flex flex-col gap-3">
       <Card>
         <CardHeader className="gap-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle as="h2" id="actividad-agentes">Evolución diaria</CardTitle>
+            <CardTitle as="h2" id="actividad-agentes">{t("Daily trend")}</CardTitle>
             <SegmentedControl
-              label="Métrica de la actividad"
+              label={t("Activity metric")}
               className={cn("w-full sm:w-96", !verGrafico && "max-md:hidden")}
               value={metrica}
               onChange={(valor) => setMetricaElegida(valor as Metrica)}
@@ -120,8 +121,7 @@ export function ActividadDeAgentes({ datos }: { datos: ResumenPorAgente }) {
             />
           </div>
           <CardDescription>
-            <span className="font-mono text-xs tabular-nums">{rangoDePeriodo(datos.periodo)}</span> ·{" "}
-            {metrica === "costo" ? "Costo de IA por día." : `${etiquetaMetrica} por día.`}
+            {metrica === "costo" ? tr("<0>{rangoDePeriodo}</0> · AI cost per day.", { rangoDePeriodo: rangoDePeriodo(datos.periodo) }, [(dentro) => <span className="font-mono text-xs tabular-nums">{dentro}</span>]) : tr("<0>{rangoDePeriodo}</0> · {etiquetaMetrica} per day.", { rangoDePeriodo: rangoDePeriodo(datos.periodo), etiquetaMetrica }, [(dentro) => <span className="font-mono text-xs tabular-nums">{dentro}</span>])}
           </CardDescription>
           <Button
             type="button"
@@ -131,24 +131,24 @@ export function ActividadDeAgentes({ datos }: { datos: ResumenPorAgente }) {
             aria-expanded={verGrafico}
             onClick={() => setVerGrafico((actual) => !actual)}
           >
-            {verGrafico ? "Ocultar gráfico" : "Ver gráfico"}
+            {verGrafico ? t("Hide chart") : t("View chart")}
           </Button>
         </CardHeader>
         <CardContent className={cn("flex flex-col gap-3", !verGrafico && "max-md:hidden")}>
           {conActividad.length === 0 ? (
             <EmptyState
-              title="Sin actividad en este período"
-              description="Cuando tus agentes atiendan conversaciones, aquí verás su actividad por día."
+              title={t("No activity in this period")}
+              description={t("Once your agents handle conversations, you'll see their daily activity here.")}
               action={
-                <Link href="/agentes" className="text-sm text-link hover:underline">
-                  Ver agentes
+                <Link href="/agents" className="text-sm text-link hover:underline">
+                  {t("View agents")}
                 </Link>
               }
             />
           ) : (
             <>
               {declaradas.length > 1 && (
-                <div role="group" aria-label="Series del gráfico" className="flex flex-wrap items-center gap-1.5">
+                <div role="group" aria-label={t("Chart series")} className="flex flex-wrap items-center gap-1.5">
                   {declaradas.map((s) => {
                     const activa = !ocultas.has(s.key);
                     const clases = clasesDeSerie(s.key, declaradas);
@@ -174,26 +174,25 @@ export function ActividadDeAgentes({ datos }: { datos: ResumenPorAgente }) {
               )}
               {conActividad.length > 4 && (
                 <p className="text-xs text-text-soft">
-                  Se dibujan los 4 agentes con más respuestas; el resto se suma en «Otros» y sigue en su
-                  tarjeta.
+                  {t("The 4 agents with the most replies are charted; the rest are added up in “Others” and stay on their card.")}
                 </p>
               )}
               <LineChart
-                title={`${etiquetaMetrica} por agente y día`}
+                title={t("{etiquetaMetrica} by agent and day", { etiquetaMetrica })}
                 series={declaradas}
                 data={datosGrafico}
                 visibleKeys={visibles}
                 xFormat={(x) =>
-                  new Date(`${x}T12:00:00Z`).toLocaleDateString("es-CO", {
+                  new Date(`${x}T12:00:00Z`).toLocaleDateString(localeTag(), {
                     day: "numeric",
                     month: "short",
                     timeZone: "UTC",
                   })
                 }
-                xHeader="Día"
+                xHeader={t("Day")}
                 yFormat={yFormat}
                 height={220}
-                emptyMessage="Sin actividad en este período."
+                emptyMessage={t("No activity in this period.")}
               />
             </>
           )}

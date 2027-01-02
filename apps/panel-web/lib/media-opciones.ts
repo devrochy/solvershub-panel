@@ -10,6 +10,7 @@
 
 import type { MediaSettings } from "@/lib/api/types";
 import { formatUsd } from "@/lib/format";
+import { localized, t } from "@/lib/i18n";
 
 export type CapacidadMedia = "audio" | "vision";
 
@@ -32,31 +33,31 @@ export type OpcionMedia = {
 type Copia = { nombre: string; descripcion: string; recomendada?: boolean };
 
 /** Copy de la opción; el catálogo solo aporta el `tier`, no el texto. */
-const COPIA: Record<CapacidadMedia, Record<string, Copia>> = {
+const COPIA: Record<CapacidadMedia, Record<string, Copia>> = localized(() => ({
   audio: {
-    rapido: { nombre: "Rápido", descripcion: "Responde en segundos, para chats en vivo." },
+    rapido: { nombre: t("Fast"), descripcion: t("Replies in seconds, for live chats.") },
     precision: {
-      nombre: "Precisión",
-      descripcion: "El día a día, con algo de ruido.",
+      nombre: t("Accuracy"),
+      descripcion: t("Everyday use, with some noise."),
       recomendada: true,
     },
     maxima: {
-      nombre: "Máxima",
-      descripcion: "Audios difíciles: acentos o varias personas.",
+      nombre: t("Maximum"),
+      descripcion: t("Difficult audio: accents or several people."),
     },
   },
   vision: {
-    economico: { nombre: "Económico", descripcion: "Fotos simples: productos y capturas." },
-    equilibrado: { nombre: "Equilibrado", descripcion: "Documentos y comprobantes del día a día." },
+    economico: { nombre: t("Economy"), descripcion: t("Simple photos: products and screenshots.") },
+    equilibrado: { nombre: t("Balanced||equilibrado"), descripcion: t("Everyday documents and receipts.") },
     preciso: {
-      nombre: "Preciso",
-      descripcion: "Letra pequeña, pedidos y varios detalles.",
+      nombre: t("Precise||preciso"),
+      descripcion: t("Small print, orders and several details."),
       recomendada: true,
     },
-    detallado: { nombre: "Detallado", descripcion: "Fotos complejas y descripciones largas." },
-    maxima: { nombre: "Máxima", descripcion: "Letra a mano, poca luz o mucho detalle." },
+    detallado: { nombre: t("Detailed||detallado"), descripcion: t("Complex photos and long descriptions.") },
+    maxima: { nombre: t("Maximum"), descripcion: t("Handwriting, low light or lots of detail.") },
   },
-};
+}));
 
 /** Respaldo para un backend anterior a esta entrega, o para un modelo nuevo sin `tier`. */
 const TIER_POR_MODELO: Record<CapacidadMedia, Record<string, string>> = {
@@ -77,23 +78,23 @@ const TIER_POR_MODELO: Record<CapacidadMedia, Record<string, string>> = {
   },
 };
 
-const CALIDAD: Record<number, string> = {
-  1: "Básica",
-  2: "Buena",
-  3: "Muy buena",
-  4: "Excelente",
-  5: "Máxima",
-};
+const CALIDAD: Record<number, string> = localized(() => ({
+  1: t("Basic||basica"),
+  2: t("Good||buena"),
+  3: t("Very good"),
+  4: t("Excellent"),
+  5: t("Maximum"),
+}));
 
 const FACTOR_COSTO: Record<string, number> = { minute: 10, image: 100 };
-const UNIDAD_COSTO: Record<string, string> = {
+const UNIDAD_COSTO: Record<string, string> = localized(() => ({
   minute: "/ 10 min",
-  image: "/ 100 imágenes",
-};
+  image: t("/ 100 images"),
+}));
 
 export function etiquetaCalidad(calidad: number): string {
   const n = Math.min(5, Math.max(1, Math.round(Number.isFinite(calidad) ? calidad : 3)));
-  return CALIDAD[n] ?? "Muy buena";
+  return CALIDAD[n] ?? t("Very good");
 }
 
 function tierDe(capacidad: CapacidadMedia, tier: string | undefined, modeloId: string): string {
@@ -123,8 +124,8 @@ function construir(
         provider: proveedor.key,
         model: modelo.id,
         tier,
-        nombre: copia?.nombre ?? `Calidad ${etiquetaCalidad(calidad)}`,
-        descripcion: copia?.descripcion ?? "Una opción disponible para tu cuenta.",
+        nombre: copia?.nombre ?? t("{etiquetaCalidad} quality", { etiquetaCalidad: etiquetaCalidad(calidad) }),
+        descripcion: copia?.descripcion ?? t("One option available for your account."),
         recomendada: Boolean(copia?.recomendada),
         calidad,
         costoUsd: typeof modelo.cost_usd === "number" ? modelo.cost_usd : null,
@@ -224,7 +225,7 @@ export function resolverSeleccion(
     retirada: teniaSeleccion && cambio,
     nota:
       teniaSeleccion && cambio
-        ? `Actualizamos tu elección a ${elegida.nombre}. Guarda para confirmarla.`
+        ? t("We updated your choice to {nombre}. Save to confirm it.", { nombre: elegida.nombre })
         : undefined,
     hayOpciones: true,
   };

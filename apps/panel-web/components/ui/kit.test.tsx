@@ -70,9 +70,9 @@ describe("Avatar", () => {
 
 describe("Breadcrumbs", () => {
   it("enlaza los niveles y marca la página actual", () => {
-    render(<Breadcrumbs items={[{ label: "Cobranza", href: "/cobranza" }, { label: "Carteras", href: "/cobranza/carteras" }, { label: "Norte" }]} />);
+    render(<Breadcrumbs items={[{ label: "Cobranza", href: "/collections" }, { label: "Carteras", href: "/collections/portfolios" }, { label: "Norte" }]} />);
     const nav = screen.getByRole("navigation", { name: "Migas de pan" });
-    expect(within(nav).getAllByRole("link", { name: "Cobranza" })[0].getAttribute("href")).toBe("/cobranza");
+    expect(within(nav).getAllByRole("link", { name: "Cobranza" })[0].getAttribute("href")).toBe("/collections");
     expect(within(nav).getByText("Norte").getAttribute("aria-current")).toBe("page");
   });
 });
@@ -82,10 +82,10 @@ describe("TabLinks", () => {
     render(
       <TabLinks
         label="Secciones de agenda"
-        current="/calendario/tipos"
+        current="/calendar/types"
         items={[
-          { href: "/calendario/citas", label: "Citas" },
-          { href: "/calendario/tipos", label: "Tipos" },
+          { href: "/calendar/appointments", label: "Citas" },
+          { href: "/calendar/types", label: "Tipos" },
         ]}
       />,
     );
@@ -101,8 +101,8 @@ describe("TabLinks", () => {
       <TabLinks
         label="Secciones de Ventas"
         size="compact"
-        current="/agentes/v?tab=probar"
-        items={OCHO.map((nombre, i) => ({ label: nombre, href: i === 7 ? "/agentes/v?tab=probar" : `/agentes/v?tab=${i}` }))}
+        current="/agents/v?tab=probar"
+        items={OCHO.map((nombre, i) => ({ label: nombre, href: i === 7 ? "/agents/v?tab=probar" : `/agents/v?tab=${i}` }))}
       />,
     );
     const nav = screen.getByRole("navigation", { name: "Secciones de Ventas" });
@@ -209,8 +209,8 @@ describe("KpiTile", () => {
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     rerender(<KpiTile label="Recaudo" error="No se pudo calcular." />);
     expect(screen.getByRole("alert").textContent).toBe("No se pudo calcular.");
-    rerender(<KpiTile label="Por atender" value="3" href="/escalaciones" />);
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/escalaciones");
+    rerender(<KpiTile label="Por atender" value="3" href="/escalations" />);
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/escalations");
   });
 });
 

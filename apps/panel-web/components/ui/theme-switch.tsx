@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Interruptor de tema con el icono del tema activo dentro del pulgar. Accesible como
@@ -23,7 +24,7 @@ export function ThemeSwitch({
       role="switch"
       id={id}
       aria-checked={oscuro}
-      aria-label="Tema oscuro"
+      aria-label={t("Dark theme")}
       onClick={() => onChange(!oscuro)}
       className={cn(
         "relative inline-flex h-6 w-12 shrink-0 items-center rounded-full border px-0.5 transition-colors duration-200",

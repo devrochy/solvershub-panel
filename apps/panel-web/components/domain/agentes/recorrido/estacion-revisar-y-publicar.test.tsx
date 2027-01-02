@@ -9,6 +9,7 @@ import type { AgentDetail, LlmModelCatalog, PublishTarget, Superpower } from "@/
 import { formasDesde } from "@/lib/formas-de-pago";
 import type { TipoDePago } from "@/lib/tipos-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
+import { conTextos } from "@/lib/testing/textos";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -307,7 +308,7 @@ describe("estación 5: dónde atiende", () => {
     continuar();
     const web = screen.getByRole("switch", { name: "Atiende en Chat web" });
     expect(web.getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByRole("link", { name: "Conectar en Conexiones" }).getAttribute("href")).toBe("/conexiones");
+    expect(screen.getByRole("link", { name: "Conectar en Conexiones" }).getAttribute("href")).toBe("/connections");
     fireEvent.click(web);
     expect((screen.getByRole("button", { name: "Listo" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(web);
@@ -403,7 +404,7 @@ describe("estación 5: publicar", () => {
     expect(screen.queryByRole("button", { name: /Atrás/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Guardar como borrador" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Ir a la ficha de Tomás" }));
-    expect(push).toHaveBeenCalledWith(`/agentes/${ID}`);
+    expect(push).toHaveBeenCalledWith(`/agents/${ID}`);
   });
 });
 
@@ -454,7 +455,7 @@ const tipo = (id: string, kind: TipoDePago["kind"], nombre: string, extra: Parti
 });
 const CONTRA_ENTREGA = tipo("t-ce", "contra_entrega", "Efectivo contra entrega");
 /** El agente ofrece «Pago en línea», pero el negocio ya apagó ese tipo (se quitó Wompi). */
-const SIN_COBRO_EN_LINEA = formasDesde([CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi", { enabled: false })], ["t-ce", "t-l1"]);
+const SIN_COBRO_EN_LINEA = conTextos(() => formasDesde([CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi", { enabled: false })], ["t-ce", "t-l1"]));
 const CON_COBRO_EN_LINEA = [CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi")];
 
 describe("estación 5: antes de publicar", () => {
@@ -466,7 +467,7 @@ describe("estación 5: antes de publicar", () => {
   const publicar = () => screen.getByRole("button", { name: "Publicar a Tomás" }) as HTMLButtonElement;
   const montarPagos = () =>
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
-      if (String(url).startsWith("/api/ajustes/pagos")) {
+      if (String(url).startsWith("/api/business-settings/pagos")) {
         return json({
           tipos: { items: CON_COBRO_EN_LINEA, kinds: [], uso: { usados: 2, limite: 10 } },
           cuentas: [],

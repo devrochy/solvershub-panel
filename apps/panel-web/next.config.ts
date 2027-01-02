@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { REDIRECCIONES_A_INGLES } from "./lib/legacy-routes";
+
 // CSP de referencia (HU-ARCH-04): presencia sobre estrictez — el panel de
 // Next inyecta scripts y estilos inline, por eso `'unsafe-inline'` en ambos.
 // frame-ancestors 'none' replica X-Frame-Options DENY.
@@ -65,6 +67,10 @@ const nextConfig: NextConfig = {
   experimental: {
     proxyClientMaxBodySize: "26mb",
   },
+  // Las rutas en español de antes llevan a las de inglés (308; conserva método, cuerpo y query).
+  async redirects() {
+    return REDIRECCIONES_A_INGLES.map((r) => ({ ...r, permanent: true }));
+  },
   // Cabeceras de seguridad (HU-ARCH-04): HSTS, CSP, X-Frame-Options,
   // Referrer-Policy y refuerzos afines.
   async headers() {
@@ -82,16 +88,16 @@ const nextConfig: NextConfig = {
       },
       // Va después: con la misma cabecera, la última regla que coincide gana.
       {
-        source: "/conexiones/whatsapp",
+        source: "/connections/whatsapp",
         headers: [{ key: "Content-Security-Policy", value: CSP_EMBEDDED_SIGNUP }],
       },
       {
-        source: "/comercio/productos",
+        source: "/commerce/products",
         headers: [{ key: "Content-Security-Policy", value: CSP_FOTOS_DE_PRODUCTOS }],
       },
       // SPEC-45: la precarga del asistente muestra la miniatura de cada foto subida (URL firmada del backend).
       {
-        source: "/agentes/nuevo",
+        source: "/agents/new",
         headers: [{ key: "Content-Security-Policy", value: CSP_FOTOS_DE_PRODUCTOS }],
       },
       {
@@ -99,11 +105,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Security-Policy", value: CSP_FICHA_CLIENTE }],
       },
       {
-        source: "/conversaciones",
+        source: "/conversations",
         headers: [{ key: "Content-Security-Policy", value: CSP_FICHA_CLIENTE }],
       },
       {
-        source: "/api/platform/feedback/reports/:id/adjuntos/:adjunto",
+        source: "/api/platform/feedback/reports/:id/attachments/:adjunto",
         headers: [
           { key: "Content-Security-Policy", value: CSP_ADJUNTO_DE_REPORTE },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -112,27 +118,27 @@ const nextConfig: NextConfig = {
       // SPEC-54: el detalle de un reporte muestra la miniatura de cada captura (URL firmada del backend).
       // HU-PAG-09: Configuración › Pagos muestra el QR de la cuenta (URL firmada del backend).
       {
-        source: "/configuracion",
+        source: "/settings",
         headers: [{ key: "Content-Security-Policy", value: CSP_FICHA_CLIENTE }],
       },
       {
-        source: "/cobranza/carteras/:id/ruta",
+        source: "/collections/portfolios/:id/route",
         headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
       },
       {
-        source: "/cobranza/en-campo",
+        source: "/collections/in-field",
         headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
       },
       {
-        source: "/inmobiliario/captaciones/:id",
+        source: "/real-estate/listings-intake/:id",
         headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
       },
       {
-        source: "/inmobiliario/inventario/:id",
+        source: "/real-estate/inventory/:id",
         headers: [{ key: "Content-Security-Policy", value: CSP_MAPAS }],
       },
       {
-        source: "/reportes/:id",
+        source: "/reports/:id",
         headers: [{ key: "Content-Security-Policy", value: CSP_FICHA_CLIENTE }],
       },
     ];

@@ -3,7 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { SettingsTabs } from "@/app/(app)/configuracion/_components/settings-tabs";
+import { SettingsTabs } from "@/app/(app)/settings/_components/settings-tabs";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { CatalogoConfig } from "@/lib/api/types";
 import { ajustes, ajustesAvanzados, ajustesMultimedia, chatWeb } from "@/lib/testing/fixtures";
@@ -19,7 +19,7 @@ globalThis.ResizeObserver ??= ResizeObserverFalso as unknown as typeof ResizeObs
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/configuracion",
+  usePathname: () => "/settings",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -86,7 +86,7 @@ beforeAll(() => {
     dispatchEvent: () => false,
   })) as typeof window.matchMedia;
 });
-beforeEach(() => window.history.replaceState(null, "", "/configuracion"));
+beforeEach(() => window.history.replaceState(null, "", "/settings"));
 afterEach(cleanup);
 
 describe("ayudas del catálogo (HU-CFG-09)", () => {

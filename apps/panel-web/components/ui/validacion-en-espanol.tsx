@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { toast } from "@/lib/toast-store";
 import { mensajeDeValidacion } from "@/lib/validacion-nativa";
+import { t as texto } from "@/lib/i18n";
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -33,7 +34,7 @@ export function ValidacionEnEspanol() {
       pendientes = [];
       if (controles.length === 0) return;
       const [primero, ...resto] = controles;
-      const extra = resto.length > 0 ? ` Revisa también ${resto.length === 1 ? "otro campo" : `otros ${resto.length} campos`}.` : "";
+      const extra = resto.length > 0 ? (resto.length === 1 ? ` ${texto("Check one other field too.")}` : ` ${texto("Check {length} other fields too.", { length: resto.length })}`) : "";
       toast.error(`${mensajeDeValidacion(primero)}${extra}`);
       primero.focus();
     };

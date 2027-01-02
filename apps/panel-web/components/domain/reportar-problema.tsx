@@ -33,6 +33,7 @@ import {
   type ErroresDelReporte,
   type TipoDeReporte,
 } from "@/lib/feedback";
+import { t as texto } from "@/lib/i18n";
 
 /**
  * «Reportar un problema» (SPEC-54, HU-FB-05): se monta una vez en el layout y se abre con el evento
@@ -56,8 +57,8 @@ export function ReportarProblema({ catalogo }: { catalogo: FeedbackCatalogo }) {
     <Dialog open={abierto} onOpenChange={setAbierto}>
       {abierto && (
         <DialogContent
-          title="Reportar un problema"
-          description="Cuéntanos qué pasó o qué te gustaría. Si lo aprobamos, tu negocio recibe créditos de regalo."
+          title={texto("Report a problem")}
+          description={texto("Tell us what happened or what you'd like. If we approve it, your business gets gift credits.")}
           className="max-w-xl"
         >
           <FormularioDeReporte key={apertura} catalogo={catalogo} onCerrar={() => setAbierto(false)} />
@@ -130,7 +131,7 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
       if (campo && cuerpo?.error) setErrores({ [campo]: cuerpo.error });
       else setError(mensajeDeEnvio(res.status, cuerpo, segundosDeEspera(res.headers.get("Retry-After"))));
     } catch {
-      setError("No pudimos contactar el servidor. Revisa tu conexión y vuelve a enviar: no se duplicará.");
+      setError(texto("We couldn't reach the server. Check your connection and send again: it won't be duplicated."));
     } finally {
       setEnviando(false);
     }
@@ -139,15 +140,15 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
   if (enviado) {
     return (
       <div className="flex flex-col gap-5">
-        <FormFeedback success="Recibimos tu reporte. Te avisaremos cuando lo revisemos." />
+        <FormFeedback success={texto("We got your report. We'll let you know when we review it.")} />
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" asChild>
-            <Link href={`/reportes/${enviado.id}`} onClick={onCerrar}>
-              Ver el reporte
+            <Link href={`/reports/${enviado.id}`} onClick={onCerrar}>
+              {texto("View the report")}
             </Link>
           </Button>
           <Button type="button" onClick={onCerrar}>
-            Listo
+            {texto("Done")}
           </Button>
         </div>
       </div>
@@ -156,9 +157,9 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
 
   return (
     <form noValidate onSubmit={enviar} onPaste={alPegar} className="flex flex-col gap-5">
-      <Field label="¿Qué quieres reportar?" error={errores.tipo} required>
+      <Field label={texto("What do you want to report?")} error={errores.tipo} required>
         <RadioGroup
-          label="¿Qué quieres reportar?"
+          label={texto("What do you want to report?")}
           name="tipo-de-reporte"
           value={tipo}
           onValueChange={(v) => setTipo(v as TipoDeReporte)}
@@ -170,9 +171,9 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
           className="sm:flex-row sm:gap-6"
         />
       </Field>
-      <Field label="¿En qué parte del panel?" htmlFor="reporte-area" error={errores.area} required>
+      <Field label={texto("Which part of the panel?")} htmlFor="reporte-area" error={errores.area} required>
         <Select id="reporte-area" value={area} onChange={(e) => setArea(e.target.value)}>
-          <option value="">Elige una sección</option>
+          <option value="">{texto("Choose a section")}</option>
           {areas.map((a) => (
             <option key={a.clave} value={a.clave}>
               {a.etiqueta}
@@ -180,14 +181,14 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
           ))}
         </Select>
       </Field>
-      <Field label="Título" htmlFor="reporte-titulo" error={errores.titulo} help="En una frase: qué pasa o qué propones." required>
+      <Field label={texto("Title")} htmlFor="reporte-titulo" error={errores.titulo} help={texto("In one sentence: what's happening or what you suggest.")} required>
         <Input id="reporte-titulo" value={titulo} maxLength={TITULO_MAX} onChange={(e) => setTitulo(e.target.value)} />
       </Field>
       <Field
-        label="Descripción"
+        label={texto("Description")}
         htmlFor="reporte-descripcion"
         error={errores.descripcion}
-        help={`Qué hacías, qué esperabas y qué pasó. ${descripcion.length}/${DESCRIPCION_MAX}`}
+        help={texto("What you were doing, what you expected, and what happened. {length}/{DESCRIPCION_MAX}", { length: descripcion.length, DESCRIPCION_MAX })}
         required
       >
         <Textarea
@@ -199,18 +200,18 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
         />
       </Field>
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-headline">Evidencia (opcional)</span>
+        <span className="text-sm font-medium text-headline">{texto("Evidence (optional)")}</span>
         <Dropzone
           accept={limites.mimetypes}
           maxBytes={limites.max_bytes_por_archivo}
           onFiles={agregar}
           onReject={(motivo) => setAvisos([motivo])}
           disabled={enviando || adjuntos.length >= limites.max_adjuntos}
-          label="Pega una captura con Ctrl+V, arrástrala o elígela"
+          label={texto("Paste a screenshot with Ctrl+V, drag it in, or choose it")}
           hint={ayudaDeAdjuntos(limites)}
         />
         {adjuntos.length > 0 && (
-          <ul aria-label="Adjuntos" className="flex flex-col gap-1.5">
+          <ul aria-label={texto("Attachments")} className="flex flex-col gap-1.5">
             {adjuntos.map((archivo, i) => (
               <li
                 key={`${archivo.name}-${archivo.size}-${archivo.lastModified}-${i}`}
@@ -221,7 +222,7 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
                 <span className="shrink-0 text-xs text-text-soft">{tamanoDeArchivo(archivo.size)}</span>
                 <button
                   type="button"
-                  aria-label={`Quitar ${archivo.name || "captura"}`}
+                  aria-label={texto("Remove {name}", { name: archivo.name || texto("screenshot") })}
                   onClick={() => setAdjuntos(adjuntos.filter((_, j) => j !== i))}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-soft hover:bg-hover hover:text-headline"
                 >
@@ -238,10 +239,10 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
       <FormFeedback error={error} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onCerrar} disabled={enviando}>
-          Cancelar
+          {texto("Cancel")}
         </Button>
         <Button type="submit" loading={enviando}>
-          Enviar reporte
+          {texto("Send report")}
         </Button>
       </div>
     </form>

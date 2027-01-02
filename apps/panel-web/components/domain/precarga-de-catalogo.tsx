@@ -18,6 +18,7 @@ import {
   type FilaEditable,
 } from "@/lib/carga-de-datos";
 import { resumenDeVistaPrevia } from "@/lib/importar-datos";
+import { t } from "@/lib/i18n";
 
 /**
  * Precarga del catálogo (SPEC-45, HU-COM-19/20): las filas propuestas desde un CSV o desde fotos, editables
@@ -89,8 +90,8 @@ export function PrecargaDeCatalogo({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12">Fila</TableHead>
-              {conFotos && <TableHead>Foto</TableHead>}
+              <TableHead className="w-12">{t("Row")}</TableHead>
+              {conFotos && <TableHead>{t("Photo")}</TableHead>}
               {columnas.map((c) => (
                 <TableHead key={c} className="font-mono text-xs">
                   {c}
@@ -98,7 +99,7 @@ export function PrecargaDeCatalogo({
                 </TableHead>
               ))}
               <TableHead className="w-10">
-                <span className="sr-only">Quitar</span>
+                <span className="sr-only">{t("Remove")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -112,7 +113,7 @@ export function PrecargaDeCatalogo({
                     <TableCell className="align-top">
                       {f.imagenUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element -- URL firmada del backend, sin optimizar
-                        <img src={f.imagenUrl} alt={`Foto de ${f.valores.nombre || "producto"}`} className="size-12 rounded-sm object-cover" />
+                        <img src={f.imagenUrl} alt={t("Photo of {nombre}", { nombre: f.valores.nombre || "producto" })} className="size-12 rounded-sm object-cover" />
                       ) : null}
                     </TableCell>
                   )}
@@ -123,7 +124,7 @@ export function PrecargaDeCatalogo({
                       <TableCell key={c} className="min-w-32 align-top">
                         <div className="flex flex-col gap-1">
                           <Input
-                            aria-label={`${c} de la fila ${f.fila}`}
+                            aria-label={t("{c} in row {fila}", { c, fila: f.fila })}
                             aria-invalid={errorCelda ? true : undefined}
                             value={f.valores[c] ?? ""}
                             onChange={(e) => cambiar(editarCelda(filas, f.fila, c, e.target.value))}
@@ -131,7 +132,7 @@ export function PrecargaDeCatalogo({
                           />
                           {ia && (
                             <Badge variant="accent" icon={<Sparkles aria-hidden />} className="self-start">
-                              IA
+                              {t("AI")}
                             </Badge>
                           )}
                           {errorCelda && <span className="text-xs text-status-danger-fg">{errorCelda.mensaje}</span>}
@@ -143,7 +144,7 @@ export function PrecargaDeCatalogo({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={`Quitar la fila ${f.fila}`}
+                      aria-label={t("Remove row {fila}", { fila: f.fila })}
                       onClick={() => cambiar(quitarFila(filas, f.fila))}
                       disabled={trabajando !== null}
                     >
@@ -156,14 +157,14 @@ export function PrecargaDeCatalogo({
           </TableBody>
         </Table>
       </div>
-      <p className="text-xs text-text-soft">* obligatoria. Puedes corregir cualquier celda antes de confirmar.</p>
+      <p className="text-xs text-text-soft">{t("* required. You can fix any cell before confirming.")}</p>
 
       {vista && (
         <div className="flex flex-col gap-1" aria-live="polite">
           <p className="text-sm text-body">{resumenDeVistaPrevia(vista)}</p>
           {deLaVistaSinColumna(vista).map((e, i) => (
             <p key={`${e.fila}-${i}`} className="text-xs text-status-danger-fg">
-              Fila {e.fila}: {e.mensaje}
+              {t("Row {fila}: {mensaje}", { fila: e.fila, mensaje: e.mensaje })}
             </p>
           ))}
         </div>
@@ -173,7 +174,7 @@ export function PrecargaDeCatalogo({
       <div className="flex flex-wrap items-center gap-2">
         {!vista ? (
           <Button onClick={() => void revisar()} loading={trabajando === "revisar"} disabled={ocupado || trabajando !== null}>
-            Revisar {filas.length} {filas.length === 1 ? "fila" : "filas"}
+            {filas.length === 1 ? t("Review {length} row", { length: filas.length }) : t("Review {length} rows", { length: filas.length })}
           </Button>
         ) : hayErrores ? (
           <Button
@@ -181,7 +182,7 @@ export function PrecargaDeCatalogo({
             loading={trabajando === "importar"}
             disabled={ocupado || trabajando !== null || nuevas === 0}
           >
-            Importar solo las {nuevas} válidas
+            {t("Import only the {nuevas} valid ones", { nuevas })}
           </Button>
         ) : (
           <Button
@@ -190,7 +191,7 @@ export function PrecargaDeCatalogo({
             loading={trabajando === "importar"}
             disabled={ocupado || trabajando !== null || nuevas === 0}
           >
-            {nuevas === 0 ? "No hay filas nuevas" : `Confirmar e importar ${nuevas} ${nuevas === 1 ? "fila" : "filas"}`}
+            {nuevas === 0 ? t("There are no new rows") : (nuevas === 1 ? t("Confirm and import {nuevas} row", { nuevas }) : t("Confirm and import {nuevas} rows", { nuevas }))}
           </Button>
         )}
       </div>

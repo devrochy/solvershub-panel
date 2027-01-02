@@ -26,6 +26,7 @@ import {
 import { formatCop, formatNumber } from "@/lib/format";
 import { enlaceDePago, limitesOrdenados } from "@/lib/plan-limite";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 type Plan = PlanResponse["plans"][number];
 type Pago = PlanResponse["payments"][number];
@@ -43,14 +44,14 @@ export function CajonDePlanes({ planes, porElAsistente }: { planes: Plan[]; porE
   return (
     <Sheet open onOpenChange={(abierto) => !abierto && router.replace("/plan", { scroll: false })}>
       <SheetContent
-        title="Planes"
-        description="Lo que incluye cada uno. Todo lo que hace tu asistente en el mes sale del crédito: respuestas, notas de voz, imágenes y plantillas. 1 crédito = $ 10."
+        title={t("Plans")}
+        description={t("What each one includes. Everything your assistant does in the month comes out of the credit: replies, voice notes, images and templates. 1 credit = $10.")}
         className="sm:max-w-2xl"
       >
         {planes.length === 0 ? (
-          <EmptyState title="No hay planes para mostrar" description="Escríbenos y te ayudamos a elegir." />
+          <EmptyState title={t("No plans to show")} description={t("Write to us and we'll help you choose.")} />
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2" aria-label="Planes">
+          <ul className="grid gap-3 sm:grid-cols-2" aria-label={t("Plans")}>
             {planes.map((plan) => {
               const accion = accionDePlan(plan, actual);
               const destacado = plan.id === PLAN_MAS_ELEGIDO;
@@ -68,14 +69,14 @@ export function CajonDePlanes({ planes, porElAsistente }: { planes: Plan[]; porE
                       <span className="font-medium text-headline">{plan.name}</span>
                       <span className="font-display text-xl font-semibold tabular-nums text-headline">{precioDelPlan(plan)}</span>
                       {plan.monthly_credits != null && (
-                        <span className="text-sm tabular-nums text-body">{formatNumber(plan.monthly_credits)} créditos al mes</span>
+                        <span className="text-sm tabular-nums text-body">{t("{number} credits a month", { number: formatNumber(plan.monthly_credits) })}</span>
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      {plan.current && <Badge variant="accent">Tu plan</Badge>}
+                      {plan.current && <Badge variant="accent">{t("Your plan")}</Badge>}
                       {destacado && (
                         <Badge variant="accent" icon={<Star className="h-3 w-3" aria-hidden />}>
-                          Más elegido
+                          {t("Most popular")}
                         </Badge>
                       )}
                     </div>
@@ -99,7 +100,7 @@ export function CajonDePlanes({ planes, porElAsistente }: { planes: Plan[]; porE
                     {accion.tipo === "actual" || accion.tipo === "gratis" ? (
                       <p className="text-sm text-text-soft">{accion.label}</p>
                     ) : porElAsistente ? (
-                      <p className="text-sm text-text-soft">Para cambiar de plan, escríbele al asistente de SolversHub por WhatsApp.</p>
+                      <p className="text-sm text-text-soft">{t("To change plans, message the SolversHub assistant on WhatsApp.")}</p>
                     ) : (
                       <SubscribeButton planId={plan.id} label={accion.label} variant={accion.tipo === "mejorar" ? "accent" : "outline"} />
                     )}
@@ -125,7 +126,7 @@ export function CajonDeRecargas({ paquetes }: { paquetes: Recarga[] }) {
 
   async function comprar(paquete: string) {
     setEstado({ abriendo: paquete });
-    const res = await fetch("/api/plan/recargas", {
+    const res = await fetch("/api/plan/top-ups", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ paquete }),
@@ -141,15 +142,15 @@ export function CajonDeRecargas({ paquetes }: { paquetes: Recarga[] }) {
   return (
     <Sheet open onOpenChange={(abierto) => !abierto && router.replace("/plan", { scroll: false })}>
       <SheetContent
-        title="Comprar créditos"
-        description="Se suman a tu saldo y se usan después del crédito del mes y lo acumulado. 1 crédito = $ 10."
+        title={t("Buy credits")}
+        description={t("They're added to your balance and used after the month's credit and the rollover. 1 credit = $10.")}
         className="sm:max-w-lg"
       >
         {paquetes.length === 0 ? (
-          <EmptyState title="Tu plan no permite comprar créditos" description="Las recargas son para negocios con un plan pago activo." />
+          <EmptyState title={t("Your plan doesn't allow buying credits")} description={t("Top-ups are for businesses with an active paid plan.")} />
         ) : (
           <div className="flex flex-col gap-3">
-            <ul className="flex flex-col gap-3" aria-label="Paquetes de créditos">
+            <ul className="flex flex-col gap-3" aria-label={t("Credit packs")}>
               {paquetes.map((p) => {
                 const r = recargaEnPalabras(p);
                 return (
@@ -159,7 +160,7 @@ export function CajonDeRecargas({ paquetes }: { paquetes: Recarga[] }) {
                       <span className="flex flex-wrap items-baseline gap-2 text-sm tabular-nums">
                         {r.lista && (
                           <s className="text-text-soft">
-                            <span className="sr-only">Antes </span>
+                            <span className="sr-only">{t("Before")} </span>
                             {r.lista}
                           </s>
                         )}
@@ -173,9 +174,9 @@ export function CajonDeRecargas({ paquetes }: { paquetes: Recarga[] }) {
                       onClick={() => void comprar(p.id)}
                       loading={estado.abriendo === p.id}
                       disabled={Boolean(estado.abriendo)}
-                      aria-label={`Comprar ${r.creditos} por ${r.precio}`}
+                      aria-label={t("Buy {creditos} for {precio}", { creditos: r.creditos, precio: r.precio })}
                     >
-                      {estado.abriendo === p.id ? "Abriendo el pago…" : "Comprar"}
+                      {estado.abriendo === p.id ? t("Opening the payment…") : t("Buy")}
                     </Button>
                   </li>
                 );
@@ -194,11 +195,11 @@ export function CajonDePagos({ pagos, planes }: { pagos: Pago[]; planes: Plan[] 
   const router = useRouter();
   return (
     <Sheet open onOpenChange={(abierto) => !abierto && router.replace("/plan", { scroll: false })}>
-      <SheetContent title="Pagos" description="Los pagos de tu plan y tus recargas, del más reciente al más antiguo." className="sm:max-w-lg">
+      <SheetContent title={t("Payments")} description={t("Your plan and top-up payments, from newest to oldest.")} className="sm:max-w-lg">
         {pagos.length === 0 ? (
-          <EmptyState title="Aún no hay pagos" description="Cuando pagues tu plan, el pago aparece aquí." />
+          <EmptyState title={t("No payments yet")} description={t("When you pay for your plan, the payment appears here.")} />
         ) : (
-          <ul className="flex flex-col" aria-label="Pagos">
+          <ul className="flex flex-col" aria-label={t("Payments")}>
             {pagos.map((p, i) => {
               const estado = estadoDelPago(p.status);
               const enlace = enlaceDePago(p);
@@ -218,7 +219,7 @@ export function CajonDePagos({ pagos, planes }: { pagos: Pago[]; planes: Plan[] 
                     <Badge variant={estado.tono}>{estado.label}</Badge>
                     {enlace && (
                       <Button asChild size="sm" variant="accent">
-                        <a href={enlace}>Pagar {formatCop(p.amount_cop)}</a>
+                        <a href={enlace}>{t("Pay {cop}", { cop: formatCop(p.amount_cop) })}</a>
                       </Button>
                     )}
                   </div>

@@ -7,6 +7,7 @@ import { useShell } from "@/components/shell/shell-context";
 import { Button } from "@/components/ui/button";
 import { RUTA_MEJORAR_PLAN, avisoDePlanFree } from "@/lib/plan-limite";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Tarjeta fija del plan Free dentro de la campana (HU-BILL-15). No es una notificación
@@ -52,7 +53,7 @@ export function TarjetaPlanFree({ onCerrar }: { onCerrar: () => void }) {
       </div>
       <button
         type="button"
-        aria-label="Cerrar el aviso de plan"
+        aria-label={t("Close the plan notice")}
         className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-md text-text-soft transition-colors hover:bg-hover hover:text-headline focus-visible:outline-2 focus-visible:outline-focus"
         onClick={shell.cerrarAvisoPlan}
       >

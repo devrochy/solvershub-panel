@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** BFF de "Pasar a producción" de una conexión BYOK (HU-CONN-06): estado, número real,
  * verificar y terminar. El access token viaja solo hacia la API, nunca vuelve. */
@@ -18,7 +19,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     | null;
   const action = body?.action ?? "";
   if (action !== "number" && action !== "verify" && action !== "finish") {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
   const texto = (v: unknown) => (typeof v === "string" ? v : "");
   const payload =
