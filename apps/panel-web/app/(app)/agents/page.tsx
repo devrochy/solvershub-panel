@@ -176,13 +176,16 @@ export default async function AgentesPage({
           })}
         />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filas.map((f) => (
-            <li key={f.agente.ref} className="flex">
-              <AgentCard {...f} />
-            </li>
-          ))}
-        </ul>
+        // Por el ancho de la lista, no de la ventana: con la ayuda abierta al lado queda menos.
+        <div className="@container">
+          <ul className="grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
+            {filas.map((f) => (
+              <li key={f.agente.ref} className="flex">
+                <AgentCard {...f} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
