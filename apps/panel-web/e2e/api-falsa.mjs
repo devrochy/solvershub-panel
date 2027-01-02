@@ -14,8 +14,17 @@ const ME = {
   role: "master",
   tenant: null,
   tenant_count: 0,
-  permissions: { dashboard: "read" },
+  permissions: { dashboard: "read", tenants: "write" },
   invitaciones_pendientes: 0,
+};
+
+/** El único negocio de Plataforma › Negocios. */
+export const NEGOCIO = {
+  id: "00000000-0000-4000-8000-000000000010",
+  slug: "negocio-de-prueba",
+  name: "Negocio de prueba",
+  status: "active",
+  created_at: "2027-01-01T12:00:00Z",
 };
 
 function responder(res, status, cuerpo) {
@@ -43,6 +52,11 @@ const servidor = createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/api/v1/admin/me") {
     if (req.headers.authorization === `Bearer ${TOKEN}`) return responder(res, 200, ME);
     return responder(res, 401, { error: { message: "Sesión no válida." } });
+  }
+
+  if (req.method === "GET" && req.url.split("?")[0] === "/api/v1/admin/platform/tenants") {
+    if (req.headers.authorization !== `Bearer ${TOKEN}`) return responder(res, 401, { error: { message: "Sesión no válida." } });
+    return responder(res, 200, { items: [NEGOCIO], total: 1, page: 1, page_size: 20, pages: 1 });
   }
 
   return responder(res, 404, { error: { message: "No existe en la API falsa." } });

@@ -1,5 +1,7 @@
 {
   "textos": {
+    "No se puede eliminar: este cliente tiene 1 préstamo sin pagar. Registra los pagos o elimina las cuotas pendientes primero.": "It can't be deleted: this customer has 1 unpaid loan. Record the payments or delete the pending installments first.",
+    "No se puede eliminar: esta cartera tiene 1 préstamo sin pagar. Registra los pagos o elimina las cuotas pendientes primero.": "It can't be deleted: this portfolio has 1 unpaid loan. Record the payments or delete the pending installments first.",
     "0 08:00-18:00 es el lunes de 8 a 18": "0 08:00-18:00 is Monday from 8 to 18",
     "1 por respuesta": "1 per reply",
     "720 = 12 horas": "720 = 12 hours",
@@ -1042,6 +1044,8 @@
     "No se lee bien sobre su fondo. Prueba con {}.": "It's hard to read on its background. Try {}.",
     "No se pudo eliminar: {}": "It couldn't be deleted: {}",
     "No se pudo guardar la conexión: {}": "We couldn't save the connection: {}",
+    "No se puede eliminar: este cliente tiene {} préstamos sin pagar. Registra los pagos o elimina las cuotas pendientes primero.": "It can't be deleted: this customer has {} unpaid loans. Record the payments or delete the pending installments first.",
+    "No se puede eliminar: esta cartera tiene {} préstamos sin pagar. Registra los pagos o elimina las cuotas pendientes primero.": "It can't be deleted: this portfolio has {} unpaid loans. Record the payments or delete the pending installments first.",
     "No se puede eliminar todavía: {}.": "It can't be deleted yet: {}.",
     "Revisa el mapeo de plantillas. {}": "Check the template mapping. {}",
     "Segmento desconocido: {}": "Unknown segment: {}",

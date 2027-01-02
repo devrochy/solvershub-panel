@@ -67,6 +67,40 @@ describe("módulos del negocio", () => {
     expect(estados.pack_commerce).toBe("plan");
   });
 
+  describe("sin especialista publicado dice lo que falta (A-03 del ciclo 2027-01-01)", () => {
+    const conCupo = { used: 3, limit: 5, allowed: true };
+    const alTope = { used: 5, limit: 5, allowed: false };
+    const sinPublicar = agente({ key: "ventas_2", source_template: "ventas", published: false });
+
+    it("con cupo: publicar si el agente ya existe, crear si no", () => {
+      const estados = estadosDeModulos(PACKS, { items: [sinPublicar], cuota_agentes: conCupo });
+      expect(estados.pack_commerce).toBe("publicar");
+      expect(estados.pack_cobranza).toBe("crear");
+    });
+
+    it("un plan sin tope de agentes también tiene cupo", () => {
+      const estados = estadosDeModulos(PACKS, { items: [], cuota_agentes: { used: 9, limit: null, allowed: true } });
+      expect(estados.pack_commerce).toBe("crear");
+    });
+
+    it("al tope del plan sí pide mejorarlo, aunque el agente exista", () => {
+      const estados = estadosDeModulos(PACKS, { items: [sinPublicar], cuota_agentes: alTope });
+      expect(estados.pack_commerce).toBe("plan");
+      expect(estados.pack_cobranza).toBe("plan");
+    });
+
+    it("un agente archivado no se ofrece para publicar", () => {
+      const archivado = { ...sinPublicar, status: "archived" };
+      expect(estadosDeModulos(PACKS, { items: [archivado], cuota_agentes: conCupo }).pack_commerce).toBe("crear");
+    });
+
+    it("sin el cupo no promete que el plan alcance", () => {
+      const estados = estadosDeModulos(PACKS, { items: [sinPublicar], cuota_agentes: null });
+      expect(estados.pack_commerce).toBe("publicar");
+      expect(estados.pack_cobranza).toBe("plan");
+    });
+  });
+
   it("con especialista pero pack apagado, el módulo queda en pack", () => {
     const estados = estadosDeModulos({ ...PACKS, pack_commerce: { enabled: false } }, { items: [agente({})] });
     expect(estados.pack_commerce).toBe("pack");

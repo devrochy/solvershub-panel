@@ -16,6 +16,7 @@ import { Select } from "@/components/ui/select";
 import { RIESGO_STATUS } from "@/lib/cobranza/presentacion";
 import { ETIQUETA_GEO } from "@/lib/cobranza/ubicacion";
 import { t } from "@/lib/i18n";
+import { toast } from "@/lib/toast-store";
 
 export type CarteraOpcion = { id: string; nombre: string };
 
@@ -208,7 +209,6 @@ export function ClientRowActions({
   const router = useRouter();
   const confirmar = useConfirm();
   const [editando, setEditando] = useState(false);
-  const [error, setError] = useState<string>();
   const nombre = `${cliente.nombre} ${cliente.apellido}`.trim();
 
   async function eliminar() {
@@ -219,11 +219,10 @@ export function ClientRowActions({
       destructive: true,
     });
     if (!ok) return;
-    setError(undefined);
     const res = await fetch(`/api/pack/cobranza/clients/${cliente.id}`, { method: "DELETE" });
     if (!res.ok) {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(json.error ?? t("Couldn't delete the customer."));
+      toast.error(json.error ?? t("Couldn't delete the customer."));
       return;
     }
     router.refresh();
@@ -231,7 +230,6 @@ export function ClientRowActions({
 
   return (
     <div className="flex items-center justify-end gap-1">
-      <FormFeedback error={error} className="text-xs" />
       <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
         <DropdownMenuItem icon={<Pencil />} onSelect={() => setEditando(true)}>
           {t("Edit")}
