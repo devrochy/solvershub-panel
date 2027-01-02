@@ -8,7 +8,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CollaboratorItem } from "@/lib/api/types";
-import { gruposDePermisos, permisosAGuardar } from "@/lib/colaboradores";
+import { type EstadoDePermiso, fijarPermiso, gruposDePermisos, permisosAGuardar, volverPermisoAlRol } from "@/lib/colaboradores";
 import { useAction } from "@/lib/use-action";
 import { localizedList, t } from "@/lib/i18n";
 
@@ -19,7 +19,7 @@ const NIVELES = localizedList(() => [
 ]);
 
 /** `access` vacío: se pidió volver a lo de su rol y su valor se sabrá al guardar. */
-type EstadoDeSeccion = { access: string; heredado: boolean };
+type EstadoDeSeccion = EstadoDePermiso;
 
 /**
  * Permisos de una persona (EQU-05 a EQU-07): agrupados como el menú, un control Sin acceso · Ver ·
@@ -83,11 +83,11 @@ export function GrillaDePermisos({
   const delRol = (section: string) => (original[section]?.heredado ? original[section].access : undefined);
 
   function fijar(section: string, access: string) {
-    setEstado((prev) => ({ ...prev, [section]: { access, heredado: delRol(section) === access } }));
+    setEstado((prev) => fijarPermiso(prev, original, section, access));
   }
 
   function volverAlRol(section: string) {
-    setEstado((prev) => ({ ...prev, [section]: { access: delRol(section) ?? "", heredado: true } }));
+    setEstado((prev) => volverPermisoAlRol(prev, original, section));
   }
 
   function volverTodoAlRol() {
