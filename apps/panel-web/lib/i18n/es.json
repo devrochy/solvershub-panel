@@ -9616,5 +9616,7 @@
   "Stopped: they were going in circles": "Se detuvo: daban vueltas en lo mismo",
   "Stopped: it reached its limit": "Se detuvo: llegó a su límite",
   "AI costs": "Costos de IA",
+  "Web panel": "Panel web",
+  "The agent that replies by default in that version is paused. Resume it or create a version with another default agent.": "El agente que atiende por defecto en esa versión está en pausa. Reanúdalo o crea una versión con otro agente por defecto.",
   "⚠️ Escalated to a human": "⚠️ Escalado a un humano"
 }
