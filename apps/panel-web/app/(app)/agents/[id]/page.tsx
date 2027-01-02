@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { AgentFilters } from "@/app/(app)/agents/_components/agent-filters";
 import {
@@ -53,6 +53,7 @@ import type {
   RequirementPage,
   SuperpowerPage,
   AgentSkillPage,
+  AgentSummary,
   PaymentAccount,
 } from "@/lib/api/types";
 import {
@@ -86,6 +87,7 @@ import {
   instanciasDelAgente,
   nombresDeHabilidades,
   resueltasSinPersona,
+  unicoEspecialistaEn,
 } from "@/lib/agentes-ficha";
 import { creditosPorAgenteId, puedeComprarCreditos } from "@/lib/consumo";
 import { pruebasHabilitadas } from "@/lib/pruebas-del-agente";
@@ -172,7 +174,12 @@ export default async function AgentePage({
     );
   }
   const agente = overviewRes.data.items.find((a) => a.ref === ref);
-  if (!agente) notFound();
+  if (!agente) {
+    // El Coordinador no está en el resumen: su ficha son sus opciones (HU-AOS-98).
+    const todos = await apiFetch<AgentSummary[]>("/admin/agents");
+    if (todos.ok && todos.data.some((a) => a.id === ref && a.kind === "core")) redirect(rutaDePersonalizar(ref));
+    notFound();
+  }
   // Nunca un 403 por diseño: sin permiso de conversaciones, esas vistas no se muestran.
   const permisos = (meRes.ok ? meRes.data.permissions : null) ?? {};
   const esMaster = meRes.ok && meRes.data.role === "master";
@@ -503,7 +510,7 @@ export default async function AgentePage({
               <BotonPersonalizar agenteId={agente.id} />
             )}
             {puedeEditar && agente.id && agente.kind === "specialist" && !archivado && (
-              <PausarAgente agenteId={agente.id} nombre={agente.name} pausado={pausado} />
+              <PausarAgente agenteId={agente.id} nombre={agente.name} pausado={pausado} unicoEn={consolaItems ? unicoEspecialistaEn(consolaItems, agente.id) : null} />
             )}
             {puedeEditar && agente.id && puedeArchivar(agente) && (
               <ArchivarAgente agenteId={agente.id} nombre={agente.name} archivado={archivado} />

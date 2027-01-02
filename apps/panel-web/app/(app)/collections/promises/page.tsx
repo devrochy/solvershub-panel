@@ -14,6 +14,7 @@ import {
   type GrupoDeAgenda,
   type PromesaDeAgenda,
 } from "@/lib/cobranza/agenda";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { PROMESA_STATUS, loQueCubre, quienPacto } from "@/lib/cobranza/presentacion";
 import { formatCop } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -24,7 +25,7 @@ export function generateMetadata() {
 
 const ORDEN: GrupoDeAgenda[] = ["vencidas", "hoy", "semana", "despues"];
 
-function FilaDePromesa({ promesa: p, cuando }: { promesa: PromesaDeAgenda; cuando?: string }) {
+function FilaDePromesa({ promesa: p, cuando, puedeEditar }: { promesa: PromesaDeAgenda; cuando?: string; puedeEditar: boolean }) {
   const detalle = [cuando, loQueCubre(p.alcance, p.tipo), t("Agreed by {quienPacto}", { quienPacto: quienPacto(p.creado_por) })].filter(Boolean).join(" · ");
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border-soft py-3 first:border-t-0">
@@ -35,7 +36,7 @@ function FilaDePromesa({ promesa: p, cuando }: { promesa: PromesaDeAgenda; cuand
       <div className="flex items-center gap-3 max-sm:w-full max-sm:justify-between">
         <span className="text-sm font-medium tabular-nums text-headline">{formatCop(p.valor_prometido)}</span>
         {p.estado !== "pendiente" && <StatusBadge value={p.estado} map={PROMESA_STATUS} />}
-        <PromiseStatus promiseId={p.id} estado={p.estado} cliente={p.cliente} />
+        {puedeEditar && <PromiseStatus promiseId={p.id} estado={p.estado} cliente={p.cliente} />}
       </div>
     </li>
   );
@@ -47,9 +48,10 @@ export default async function PromisesPage({
   searchParams: Promise<{ estado?: string }>;
 }) {
   const sp = await searchParams;
-  const [res, zona] = await Promise.all([
+  const [res, zona, puedeEditar] = await Promise.all([
     apiFetch<PromesaDeAgenda[]>("/pack/cobranza/promises"),
     getBusinessTimezone(),
+    puedeEscribirCobranza("promesas"),
   ]);
   const header = { title: t("Promises"), description: t("Promises to pay from the agent and collectors."), helpSection: "cobranza" };
   if (!res.ok) {
@@ -88,7 +90,7 @@ export default async function PromisesPage({
           </div>
           <ul>
             {grupos[grupo].map((p) => (
-              <FilaDePromesa key={p.id} promesa={p} cuando={grupo === "hoy" ? undefined : cuandoEs(p.fecha_prometida, hoy)} />
+              <FilaDePromesa key={p.id} puedeEditar={puedeEditar} promesa={p} cuando={grupo === "hoy" ? undefined : cuandoEs(p.fecha_prometida, hoy)} />
             ))}
           </ul>
         </section>
@@ -101,7 +103,7 @@ export default async function PromisesPage({
         >
           <ul>
             {decididas.map((p) => (
-              <FilaDePromesa key={p.id} promesa={p} cuando={cuandoEs(p.fecha_prometida, hoy)} />
+              <FilaDePromesa key={p.id} puedeEditar={puedeEditar} promesa={p} cuando={cuandoEs(p.fecha_prometida, hoy)} />
             ))}
           </ul>
         </SeccionPlegada>

@@ -71,7 +71,7 @@ describe("tipos de pago del negocio", () => {
       vi.fn(async () => ({
         ok: false,
         status: 409,
-        json: async () => ({ error: { code: "plan_limit_tipos_de_pago", message: "Tu plan permite 2 tipos de pago y ya tienes 2." } }),
+        json: async () => ({ error: "Tu plan permite 2 tipos de pago y ya tienes 2.", code: "plan_limit_tipos_de_pago", details: null }),
       })),
     );
     montar(inicial([], 2));

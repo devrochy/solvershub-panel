@@ -188,13 +188,14 @@ function FilaAgenda({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(destino ? { move_to: destino } : {}),
     });
-    if (res.status === 409) {
+    const json = res.ok ? {} : ((await res.json().catch(() => ({}))) as { error?: string; code?: string });
+    if (json.code === "agenda_con_citas") {
       setMoverA(otras[0]?.id ?? "");
       setError(t("It has upcoming appointments: choose which calendar to move them to before deleting it."));
       return;
     }
     if (!res.ok) {
-      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      // Un choque (`citas_en_conflicto`) dice cuáles citas son; el selector sigue a la vista para elegir otra agenda.
       setError(json.error ?? t("Couldn't delete the calendar."));
       return;
     }

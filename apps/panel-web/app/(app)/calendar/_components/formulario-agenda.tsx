@@ -11,6 +11,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { AgendaCalendario } from "@/lib/api/types";
+import { toast } from "@/lib/toast-store";
 import { aliasesDeTexto } from "@/lib/calendario/agenda";
 import { parseBusinessHours, serializeBusinessHours, type BusinessHours } from "@/lib/business-hours";
 
@@ -39,7 +40,7 @@ export function FormularioAgenda({
   const [propio, setPropio] = useState(Boolean(agenda?.business_hours));
   const [activa, setActiva] = useState(agenda?.active ?? true);
   const [horas, setHoras] = useState<BusinessHours>(() => parseBusinessHours(agenda?.business_hours ?? ""));
-  const [status, setStatus] = useState<{ loading?: boolean; error?: string; success?: string }>({});
+  const [status, setStatus] = useState<{ loading?: boolean; error?: string }>({});
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,7 +73,9 @@ export function FormularioAgenda({
       setStatus({ error: json.error ?? t("Couldn't save the calendar.") });
       return;
     }
-    setStatus({ success: agenda ? t("Calendar saved.") : t("Calendar created.") });
+    setStatus({});
+    // En un aviso y no en el formulario: `onSaved` lo desmonta y el texto no llegaba a verse.
+    toast.success(agenda ? t("Calendar saved.") : t("Calendar created."));
     router.refresh();
     onSaved?.();
   }
@@ -129,7 +132,7 @@ export function FormularioAgenda({
           </div>
         )}
       </fieldset>
-      <FormFeedback error={status.error} success={status.success} />
+      <FormFeedback error={status.error} />
       {!soloLectura && (
         <div className="flex justify-end gap-2">
           {onCancel && (

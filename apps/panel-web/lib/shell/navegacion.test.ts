@@ -98,6 +98,14 @@ describe("menú v2 (HU-UX-02)", () => {
     }
   });
 
+  it("el tester abre los reportes de clientes por enlace, sin verlos en el menú (A-41)", () => {
+    const tester = { tenants: "read", qa: "write" } as const;
+    const sesion = { permisos: tester, esMaster: false, negocioId: "t" };
+    expect(puedeVerRuta("/platform/feedback", sesion)).toBe(true);
+    expect(puedeVerRuta("/platform/crons", sesion)).toBe(false);
+    expect(puedeVerRuta("/platform/feedback", { ...sesion, permisos: { tenants: "read" } })).toBe(false);
+  });
+
   it("un dueño con todos los packs ve 16 entradas en 4 grupos (Suscripciones tiene la suya, D-43)", () => {
     const owner = { ...TODO, tenants: null, qa: null };
     const visibles = gruposVisibles(owner);

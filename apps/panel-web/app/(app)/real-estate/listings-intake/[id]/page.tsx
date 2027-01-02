@@ -7,6 +7,7 @@ import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { formatCop } from "@/lib/format";
 import { BASE, ESTADOS_CAPTACION, OPERACIONES, etiqueta, type CaptacionDetalle } from "@/lib/inmobiliario";
 import { localizedList, t, tr } from "@/lib/i18n";
@@ -31,7 +32,10 @@ const CAMPOS: [string, string][] = localizedList(() => [
 /** Una captación por validar (HU-INMO-11): datos, ubicación en el mapa, fotos y posibles duplicados. */
 export default async function CaptacionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await apiFetch<CaptacionDetalle>(`${BASE}/captaciones/${id}`);
+  const [res, puedeEditar] = await Promise.all([
+    apiFetch<CaptacionDetalle>(`${BASE}/captaciones/${id}`),
+    puedeEscribirEn("pack_inmobiliario:captaciones"),
+  ]);
   if (!res.ok && res.status === 404) notFound();
   if (!res.ok) {
     return (
@@ -131,7 +135,7 @@ export default async function CaptacionPage({ params }: { params: Promise<{ id: 
         </section>
       )}
 
-      {porValidar && <Resolver captacionId={c.id} duplicados={c.validaciones.duplicados.length} />}
+      {porValidar && puedeEditar && <Resolver captacionId={c.id} duplicados={c.validaciones.duplicados.length} />}
     </div>
   );
 }

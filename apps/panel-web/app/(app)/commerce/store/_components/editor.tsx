@@ -347,6 +347,7 @@ export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajus
           tienda={tienda}
           pendiente={accion.pending}
           marca={config.marca.nombre}
+          sinDatosPersonales={!config.politicas?.datos_personales?.trim()}
           alCerrar={() => setDialogo(null)}
           alVerPrevia={() => verPrevia()}
           alPublicar={(subdominio, confirmo) => void escribir("POST", "/publicar", { version_id: base.id, ...(subdominio ? { subdominio } : {}), ...(confirmo ? { confirmo_revision: true } : {}) }, tienda.status === "pausada" ? texto("Changes published. The store is still paused.") : texto("Your store is published."))}

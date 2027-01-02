@@ -47,6 +47,7 @@ export function FichaDeProducto({
   categorias,
   aliados = null,
   moneda = "COP",
+  soloLectura = false,
   alCerrar,
 }: {
   /** Sin producto, es uno nuevo. */
@@ -55,6 +56,8 @@ export function FichaDeProducto({
   /** HU-CRM-03: `null` = aliados apagados; el producto se guarda sin tocar su aliado. */
   aliados?: { id: string; name: string }[] | null;
   moneda?: string;
+  /** Con «Ver» en Ventas: los mismos datos, sin cambiarlos. */
+  soloLectura?: boolean;
   alCerrar: string;
 }) {
   const router = useRouter();
@@ -148,16 +151,17 @@ export function FichaDeProducto({
         footer={
           <>
             <Button type="button" variant="outline" onClick={cerrar}>
-              {t("Cancel")}
+              {soloLectura ? t("Close") : t("Cancel")}
             </Button>
-            <Button type="submit" form="ficha-producto" variant="accent" loading={estado.guardando} disabled={subiendo}>
+            {!soloLectura && <Button type="submit" form="ficha-producto" variant="accent" loading={estado.guardando} disabled={subiendo}>
               {t("Save product")}
-            </Button>
+            </Button>}
           </>
         }
         className="sm:max-w-lg"
       >
-        <form id="ficha-producto" onSubmit={guardar} className="flex flex-col gap-5">
+        <form id="ficha-producto" onSubmit={guardar}>
+          <fieldset disabled={soloLectura} className="flex min-w-0 flex-col gap-5">
           <div className="flex items-start gap-4">
             <div aria-live="polite">
               <FotoProducto url={preview} nombre={producto?.name || t("the product")} size="lg" />
@@ -283,6 +287,7 @@ export function FichaDeProducto({
           </section>
 
           <FormFeedback error={estado.error} />
+          </fieldset>
         </form>
       </SheetContent>
     </Sheet>

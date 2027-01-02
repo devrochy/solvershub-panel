@@ -29,7 +29,7 @@ export default async function BienvenidaPage({ searchParams }: { searchParams: P
   if (!me.ok) redirect(me.status === 401 ? "/api/session/close" : "/login");
   if (!onboarding.ok || !ajustes.ok || !me.data.tenant) redirect("/dashboard");
   const recorrido = onboarding.data.recorrido;
-  const puede = me.data.tenant.role === "owner" || me.data.role === "master";
+  const puede = me.data.tenant.role === "owner" || me.data.role === "master" || me.data.role === "tester";
   if (!recorrido.aplica || recorrido.estado === "completo" || !puede) redirect("/dashboard");
   const pidioUnPasoDelNegocio = pasoPedido >= 1 && pasoPedido <= PASOS_DEL_NEGOCIO;
   if (!pidioUnPasoDelNegocio && pasoDeCinco(recorrido) > PASOS_DEL_NEGOCIO && recorrido.agente_id) {

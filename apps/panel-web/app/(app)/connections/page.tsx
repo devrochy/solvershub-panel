@@ -13,7 +13,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { apiFetch } from "@/lib/api/server";
 import type { ConnectionsConsole, ConnectionsResponse, Me } from "@/lib/api/types";
-import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
+import { VISTAS, vistaElegida } from "@/lib/vista-guardada";
 import { t } from "@/lib/i18n";
 
 export function generateMetadata() {
@@ -38,12 +38,11 @@ export default async function ConnectionsPage({
   const guardada = jar.get(VISTAS.conexiones.cookie)?.value;
   const vista = vistaElegida("conexiones", typeof sp.vista === "string" ? sp.vista : undefined, guardada);
   const enlace = (v: string) => {
-    const valor = vistaEnEnlace("conexiones", v, guardada);
+    // Siempre con la vista: la cookie la cambia el navegador después de pintar y aquí se lee la anterior.
     const params = new URLSearchParams();
     if (pagina > 1) params.set("page", String(pagina));
-    if (valor) params.set("vista", valor);
-    const qs = params.toString();
-    return qs ? `/connections?${qs}` : "/connections";
+    params.set("vista", v);
+    return `/connections?${params.toString()}`;
   };
   const acciones: ReactNode = resConsola.ok ? (
     <>

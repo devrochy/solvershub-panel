@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useFormato } from "@/components/shell/formato";
 import { Kbd } from "@/components/ui/kbd";
 import {
   accionesDePaleta,
@@ -23,6 +24,7 @@ import {
   type EntradaSeccion,
   type SeccionBusqueda,
   type TipoAccion,
+  conFechaLocal,
 } from "@/lib/shell/paleta";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -70,6 +72,7 @@ export function PaletaDeComandos({
   onIr: (href: string) => void;
   onAccion: (accion: TipoAccion) => void;
 }) {
+  const { fechaHora } = useFormato();
   const [consulta, setConsulta] = useState("");
   const [busqueda, setBusqueda] = useState<Busqueda | null>(null);
   const [activo, setActivo] = useState("");
@@ -212,7 +215,7 @@ export function PaletaDeComandos({
                     {items.map((r) => (
                       <Elemento key={r.clave} valor={r.clave} onSelect={() => onIr(r.href)}>
                         <span className="truncate text-headline">{r.titulo}</span>
-                        {r.subtitulo && <span className="ml-2 truncate text-text-soft">{r.subtitulo}</span>}
+                        {r.subtitulo && <span className="ml-2 truncate text-text-soft">{conFechaLocal(r.subtitulo, fechaHora)}</span>}
                       </Elemento>
                     ))}
                   </Grupo>

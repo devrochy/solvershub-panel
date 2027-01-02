@@ -109,6 +109,8 @@ describe("textos y permisos", () => {
     expect(mensajeDeError("habilidad_retirada")).toMatch(/seguridad/);
     expect(mensajeDeError("canary_en_curso")).toMatch(/en prueba/);
     expect(mensajeDeError("canary_sin_muestra")).toMatch(/suficientes conversaciones/);
+    expect(mensajeDeError("agente_por_defecto_pausado")).toMatch(/está en pausa\. Reanúdalo/);
+    expect(mensajeDeError("agente_por_defecto_pausado", "«Laura» atiende por defecto")).toMatch(/Laura/);
     expect(mensajeDeError("porcentaje_invalido")).toMatch(/1 y 50/);
   });
 });

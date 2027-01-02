@@ -148,6 +148,15 @@ describe("/commerce/orders", () => {
     });
   });
 
+  it("el cajón sigue abierto si el pedido ya no está en la lista filtrada (A-32)", async () => {
+    const id = "00000000-0000-4000-8000-0000000000aa";
+    respuestas["/admin/me"] = { data: sesionDueno };
+    respuestas["/pack/commerce/orders"] = { data: [], total: 0 };
+    respuestas[`/pack/commerce/orders/${id}`] = { data: { ...PEDIDO, id, returns: [], customer_visible: true } };
+    await pintar((await import("@/app/(app)/commerce/orders/page")).default as Pagina, { estado: "confirmado", pedido: id });
+    expect((await screen.findByRole("dialog")).textContent).toContain("OC-0007");
+  });
+
   it("marcar como entregado manda el estado nuevo al servidor", async () => {
     respuestas["/pack/commerce/orders"] = { data: [PEDIDO], total: 1 };
     respuestas["/admin/me"] = { data: sesionDueno };
@@ -239,6 +248,8 @@ describe("ficha del cliente", () => {
       perfil,
       agentes: [
         { key: "ventas", name: "Ventas", columns: [{ key: "pedidos", label: "Pedidos", value: 3 }], editables: [] },
+        { key: "agenda", name: "Agenda", columns: [{ key: "tipo", label: "Tipo frecuente", value: null }], editables: [] },
+        { key: "suscripciones", name: "Suscripciones", columns: [{ key: "sub_plan", label: "Plan", value: "Básico" }], editables: [] },
         { key: "cobranza", name: "Cobranza", columns: [{ key: "saldo", label: "Saldo", value: 10 }], editables: [] },
       ],
       campos_perfil: [],
@@ -254,6 +265,15 @@ describe("ficha del cliente", () => {
     ) as unknown as typeof fetch;
     try {
       const Leads = (await import("@/app/(app)/leads/page")).default as unknown as Pagina;
+      // panel#216: sin datos hay mensaje y no guiones, y cada módulo tiene su enlace.
+      await pintar(Leads, { cliente: "cli-1", agente: "agenda" });
+      expect(screen.getByText(/Agenda todavía no tiene datos de este cliente/)).toBeTruthy();
+      expect(screen.queryByText("Tipo frecuente")).toBeNull();
+      expect(screen.getByRole("link", { name: "Abrir en Agenda" }).getAttribute("href")).toBe("/calendar");
+      cleanup();
+      await pintar(Leads, { cliente: "cli-1", agente: "suscripciones" });
+      expect(screen.getByRole("link", { name: "Abrir en Suscripciones" }).getAttribute("href")).toBe("/subscriptions/list");
+      cleanup();
       await pintar(Leads, { cliente: "cli-1", agente: "ventas" });
     } finally {
       globalThis.fetch = fetchOriginal;

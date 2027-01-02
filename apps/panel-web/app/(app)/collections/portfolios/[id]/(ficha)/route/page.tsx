@@ -10,6 +10,7 @@ import { MapaRuta } from "@/components/domain/cobranza/mapa-ruta";
 import { comparacionConLoReal, paradasDelPlan, trayectosDelPlan } from "@/lib/cobranza/mapa-ruta";
 import { ETIQUETA_ZONA, resumenDeCheckins, textoDeDistancia } from "@/lib/cobranza/checkins";
 import { ETIQUETA_ESTADO, enElMapa, haceCuanto } from "@/lib/cobranza/en-campo";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { RIESGO_STATUS, cifrasDelCierre, diasDeMora, etiquetaDeRiesgo } from "@/lib/cobranza/presentacion";
 import { formatCop, formatDate, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -31,11 +32,12 @@ function Posicion({ valor }: { valor: number | null }) {
 
 export default async function CarteraRutaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [res, rutaRes, checkinsRes, zona] = await Promise.all([
+  const [res, rutaRes, checkinsRes, zona, puedeEditar] = await Promise.all([
     cargarCartera(id),
     apiFetch<RutaOut>(`/pack/cobranza/portfolios/${id}/route`),
     apiFetch<CheckIns>(`/pack/cobranza/portfolios/${id}/checkins?solo_fuera_de_zona=true&limit=50`),
     getBusinessTimezone(),
+    puedeEscribirCobranza("carteras"),
   ]);
   if (!res.ok) {
     if (res.status === 404) notFound();
@@ -72,7 +74,7 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
         t("about {number} minutes", { number: formatNumber(ruta.plan.tiempo_min) }),
         ruta.plan.fecha === fechaDeHoy(zona) ? t("today's plan") : t("plan for {date}", { date: formatDate(ruta.plan.fecha) }),
       ].join(" · ")
-    : t("No plan yet. Optimize the route to order the visits.");
+    : puedeEditar ? t("No plan yet. Optimize the route to order the visits.") : t("No plan yet.");
 
   const rutaColumns: Column<RutaCliente>[] = [
     { key: "orden", header: t("Order||orden"), className: "w-16", cell: (r) => <Posicion valor={posicion(r)} /> },
@@ -142,7 +144,7 @@ export default async function CarteraRutaPage({ params }: { params: Promise<{ id
             </h2>
             <p className="text-sm text-body">{resumenDelPlan}</p>
           </div>
-          <RouteOptimizeButton portfolioId={c.id} />
+          {puedeEditar && <RouteOptimizeButton portfolioId={c.id} />}
         </div>
         {(paradas.length > 0 || gestor) && (
           <MapaRuta

@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/domain/status-badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { CARTERA_STATUS } from "@/lib/cobranza/presentacion";
 import { CashAdjustDialog } from "../_components/cash-actions";
 import { FichaTabs } from "../_components/ficha-tabs";
@@ -27,9 +28,10 @@ export default async function FichaDeCarteraLayout({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [res, configRes] = await Promise.all([
+  const [res, configRes, puedeEditar] = await Promise.all([
     cargarCartera(id),
     apiFetch<{ values: Record<string, unknown> }>(`/pack/cobranza/portfolios/${id}/config`),
+    puedeEscribirCobranza("carteras"),
   ]);
   if (!res.ok) {
     if (res.status === 404) notFound();
@@ -58,6 +60,7 @@ export default async function FichaDeCarteraLayout({
         description={condiciones.filter(Boolean).join(" · ")}
         tabs={<FichaTabs carteraId={c.id} />}
         actions={
+          puedeEditar && (
           <>
             <PortfolioConfigDialog
               portfolioId={c.id}
@@ -70,6 +73,7 @@ export default async function FichaDeCarteraLayout({
               trigger={<Button variant="accent">{t("Adjust cash")}</Button>}
             />
           </>
+          )
         }
       />
 

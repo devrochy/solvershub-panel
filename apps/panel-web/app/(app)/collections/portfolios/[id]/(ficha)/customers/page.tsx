@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { formatNumber } from "@/lib/format";
 import {
   ClientFormDialog,
@@ -19,10 +20,11 @@ export function generateMetadata() {
 
 export default async function CarteraClientesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [res, clientesRes, carterasRes] = await Promise.all([
+  const [res, clientesRes, carterasRes, puedeEditar] = await Promise.all([
     cargarCartera(id),
     apiFetch<Cliente[]>(`/pack/cobranza/clients?cartera_id=${id}`),
     apiFetch<CarteraOpcion[]>("/pack/cobranza/portfolios"),
+    puedeEscribirCobranza("clientes"),
   ]);
   if (!res.ok) {
     if (res.status === 404) notFound();
@@ -38,7 +40,7 @@ export default async function CarteraClientesPage({ params }: { params: Promise<
         <h2 id="clientes-cartera" className="font-display text-sh-block text-headline">
           {t("Customers ({number})", { number: formatNumber(c.clientes) })}
         </h2>
-        {carteras.length > 0 && (
+        {puedeEditar && carteras.length > 0 && (
           <ClientFormDialog
             carteras={carteras}
             defaultCarteraId={c.id}
@@ -53,8 +55,9 @@ export default async function CarteraClientesPage({ params }: { params: Promise<
       <TablaDeClientes
         clientes={clientes}
         carteras={carteras}
+        puedeEditar={puedeEditar}
         emptyTitle={t("No customers in this portfolio")}
-        emptyDescription={t("Add the first customer with “New customer”: they're assigned to this portfolio.")}
+        emptyDescription={puedeEditar ? t("Add the first customer with “New customer”: they're assigned to this portfolio.") : ""}
       />
     </section>
   );

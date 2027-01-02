@@ -12,8 +12,10 @@ import { t } from "@/lib/i18n";
 type Comun = { tienda: Tienda; pendiente: boolean; alCerrar: () => void };
 
 /** Publica lo guardado. La primera vez también se elige la dirección, que queda reservada para siempre. */
-export function DialogoPublicar({ tienda, pendiente, alCerrar, marca, alVerPrevia, alPublicar }: Comun & {
+export function DialogoPublicar({ tienda, pendiente, alCerrar, marca, sinDatosPersonales, alVerPrevia, alPublicar }: Comun & {
   marca: string;
+  /** Falta el texto de datos personales: la tienda publicada no recibe pedidos. */
+  sinDatosPersonales: boolean;
   alVerPrevia: () => void;
   alPublicar: (direccion: string | undefined, confirmo: boolean) => void;
 }) {
@@ -45,6 +47,11 @@ export function DialogoPublicar({ tienda, pendiente, alCerrar, marca, alVerPrevi
               <p role="status" className="text-sm text-body">{faltaVer ? t("Part of this store was written by the AI. Open the preview to see how it looks before publishing.") : t("Part of this store was written by the AI. You've already seen it in the preview.")}</p>
               {faltaAceptar && <Checkbox id="t-confirmo" label={t("I reviewed the store and I can use this brand")} checked={confirmo} onCheckedChange={setConfirmo} />}
             </div>
+          )}
+          {sinDatosPersonales && (
+            <p role="note" className="rounded-md border border-status-warning-border bg-status-warning-bg px-4 py-3 text-sm text-headline">
+              {t("The “Personal data” text is missing. The store will show your products but won't take orders until you write it in Settings and publish again.")}
+            </p>
           )}
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant={faltaVer ? "accent" : "outline"} onClick={alVerPrevia}>{t("Preview")}</Button>

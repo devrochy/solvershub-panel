@@ -278,9 +278,18 @@ export function fraseDeEvento(e: Pick<EventoAcceso, "tipo" | "cuenta" | "detalle
   }
 }
 
+/** El canal `panel_apk` es el panel y la app: los distingue `detalle.origen`; los eventos viejos no lo traen. */
+function origenDelEvento(e: Pick<EventoAcceso, "canal"> & Partial<Pick<EventoAcceso, "detalle">>): string {
+  const origen = (e.detalle as { origen?: unknown } | null | undefined)?.origen;
+  return e.canal === "panel_apk" && origen === "panel" ? t("Web panel") : CANAL[e.canal];
+}
+
 /** Desde dónde, con qué equipo y cuándo: la segunda línea de una alerta. */
-export function lineaDeEvento(e: Pick<EventoAcceso, "canal" | "device_id_corto" | "ip" | "occurred_at">, ahora: Date = new Date()): string {
-  return [CANAL[e.canal], e.ip ? `IP ${e.ip}` : null, distanciaRelativa(e.occurred_at, ahora)].filter(Boolean).join(" · ");
+export function lineaDeEvento(
+  e: Pick<EventoAcceso, "canal" | "device_id_corto" | "ip" | "occurred_at"> & Partial<Pick<EventoAcceso, "detalle">>,
+  ahora: Date = new Date(),
+): string {
+  return [origenDelEvento(e), e.ip ? `IP ${e.ip}` : null, distanciaRelativa(e.occurred_at, ahora)].filter(Boolean).join(" · ");
 }
 
 /** La política en una línea (SEG-02): «Gestores: necesitan tu aprobación · Dueño y colaboradores: entran sin aprobación». */

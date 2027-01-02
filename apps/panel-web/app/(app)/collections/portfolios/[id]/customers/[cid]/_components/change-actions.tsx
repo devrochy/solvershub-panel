@@ -18,7 +18,7 @@ type Cambio = {
 };
 
 /** Cambios propuestos por los gestores: aprobar (aplica) o rechazar (con motivo). */
-export function ChangeActions({ cambios }: { cambios: Cambio[] }) {
+export function ChangeActions({ cambios, puedeDecidir }: { cambios: Cambio[]; puedeDecidir: boolean }) {
   const router = useRouter();
   const [status, setStatus] = useState<{ loading?: string; error?: string; success?: string }>({});
   const [rechazando, setRechazando] = useState<string>();
@@ -63,7 +63,7 @@ export function ChangeActions({ cambios }: { cambios: Cambio[] }) {
             <p>
               {tr("<0>{solicitado_por}</0> proposes changing {propuesta}", { solicitado_por: cambio.solicitado_por || t("A collector"), propuesta }, [(dentro) => <strong className="font-semibold">{dentro}</strong>])}
             </p>
-            {rechazando === cambio.id ? (
+            {!puedeDecidir ? null : rechazando === cambio.id ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   aria-label={t("Rejection reason")}

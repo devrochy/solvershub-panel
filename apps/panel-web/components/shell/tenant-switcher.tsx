@@ -70,7 +70,10 @@ export function TenantSwitcher({
     try {
       const res = await fetch(`/api/tenants?q=${encodeURIComponent(value)}`);
       const json = (await res.json().catch(() => null)) as { items?: TenantOption[] } | null;
-      setResults(json?.items ?? []);
+      const items = json?.items ?? [];
+      // La API manda los primeros 20 por nombre: sin buscar, el negocio actual va siempre, marcado.
+      const falta = current && !value.trim() && !items.some((t) => t.id === current.id);
+      setResults(falta ? [{ ...current, active: true }, ...items] : items);
     } finally {
       setLoading(false);
     }

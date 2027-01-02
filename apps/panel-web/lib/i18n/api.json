@@ -1029,6 +1029,7 @@
     "La ayuda no está disponible.": "Help isn't available."
   },
   "patrones": {
+    "«{}» atiende por defecto en esa versión y está en pausa: la conexión dejaría de responder a los clientes. Reanúdalo o crea una versión con otro agente por defecto.": "“{}” replies by default in that version and is paused: the connection would stop replying to customers. Resume it or create a version with another default agent.",
     "Agente no válido para filtrar: {}.": "Invalid agent to filter by: {}.",
     "Categorías desconocidas: {}.": "Unknown categories: {}.",
     "Color inválido: {}. Válidos: {}": "Invalid color: {}. Valid ones: {}",

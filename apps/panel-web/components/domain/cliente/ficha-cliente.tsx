@@ -72,6 +72,8 @@ const ENLACE_DEL_AGENTE: Record<string, string> = {
   leads: "/leads/captured",
   cobranza: "/collections/customers",
   agenda: "/calendar",
+  suscripciones: "/subscriptions/list",
+  inmobiliaria: "/real-estate/inventory",
 };
 
 const GRUPOS: Record<string, string> = localized(() => ({
@@ -463,9 +465,27 @@ function AgenteTab({
   const tieneSeguimiento = agente.editables.some((e) => esCampoDeSeguimiento(e.key));
   const tieneLead = agente.editables.some((e) => e.key === "estado_lead" && Boolean(e.value));
 
-  if (agente.columns.length === 0 && agente.editables.length === 0) {
+  const enlace = ENLACE_DEL_AGENTE[agente.key] && (
+    <Button asChild size="sm" variant="outline">
+      {agente.key === "ventas" ? (
+        // HU-CRM-20: los pedidos de ESTE cliente, no la lista general.
+        <Link href={`${ENLACE_DEL_AGENTE.ventas}?cliente=${encodeURIComponent(leadId)}`}>{i18nT("View their orders")}</Link>
+      ) : agente.key === "leads" ? (
+        // El lead (ADR-0193) se trabaja con su embudo y su seguimiento: en Clientes de Ventas si el negocio vende,
+        // y si no, en Clientes › Leads (HU-AOS-70).
+        <Link href={enlaceDelLead(conVentas).href}>{enlaceDelLead(conVentas).etiqueta}</Link>
+      ) : (
+        <Link href={ENLACE_DEL_AGENTE[agente.key]}>{i18nT("Open in {name}", { name: agente.name })}</Link>
+      )}
+    </Button>
+  );
+
+  // Un módulo manda sus columnas aunque no tenga nada de este cliente: todas en guiones también es «sin datos».
+  const sinValores = agente.columns.every((c) => c.value === null || c.value === undefined || c.value === "");
+  if (sinValores && agente.editables.length === 0) {
     return (
       <EmptyState
+        action={enlace}
         title={i18nT("{name} doesn't have data for this customer yet", { name: agente.name })}
         description={i18nT("When the agent serves this customer in its area, their data will show up here.")}
       />
@@ -474,22 +494,7 @@ function AgenteTab({
 
   return (
     <div className="space-y-6">
-      {ENLACE_DEL_AGENTE[agente.key] && (
-        <div className="flex justify-end">
-          <Button asChild size="sm" variant="outline">
-            {agente.key === "ventas" ? (
-              // HU-CRM-20: los pedidos de ESTE cliente, no la lista general.
-              <Link href={`${ENLACE_DEL_AGENTE.ventas}?cliente=${encodeURIComponent(leadId)}`}>{i18nT("View their orders")}</Link>
-            ) : agente.key === "leads" ? (
-              // El lead (ADR-0193) se trabaja con su embudo y su seguimiento: en Clientes de Ventas si el negocio vende,
-              // y si no, en Clientes › Leads (HU-AOS-70).
-              <Link href={enlaceDelLead(conVentas).href}>{enlaceDelLead(conVentas).etiqueta}</Link>
-            ) : (
-              <Link href={ENLACE_DEL_AGENTE[agente.key]}>{i18nT("Open in {name}", { name: agente.name })}</Link>
-            )}
-          </Button>
-        </div>
-      )}
+      {enlace && <div className="flex justify-end">{enlace}</div>}
       {soloLectura.length > 0 && (
         <section aria-labelledby={`agente-${agente.key}`} className="space-y-3">
           <h3 id={`agente-${agente.key}`} className="text-sm font-semibold text-headline">
@@ -814,12 +819,16 @@ function PerfilForm({
       Object.entries(valores).filter(([k, v]) => v.trim() !== (inicial[k] ?? "").trim()),
     );
     const clave = normalizarClave(otraClave);
-    if (otraClave.trim() && !clave) {
+    if ((otraClave.trim() || otroValor.trim()) && !clave) {
       setErroresServidor({ otro: i18nT("Enter a name for the field.") });
       return;
     }
     if (clave && (esClaveCanonica(clave, detalle.campos_perfil) || esClaveDelPerfil(otraClave))) {
       setErroresServidor({ otro: i18nT("That field is already edited in the fields above.") });
+      return;
+    }
+    if (clave && !otroValor.trim()) {
+      setErroresServidor({ otro: i18nT("Enter the value of the field.") });
       return;
     }
     const otros = clave && otroValor.trim() ? { [clave]: otroValor.trim() } : {};

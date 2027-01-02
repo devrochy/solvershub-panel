@@ -14,7 +14,6 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { SIN_ALIADO } from "@/lib/aliados";
 import { hrefProductos, type FiltrosProductos } from "@/lib/ventas";
-import { vistaEnEnlace } from "@/lib/vista-guardada";
 import { t } from "@/lib/i18n";
 
 /**
@@ -78,7 +77,6 @@ export function FiltrosDeProductos({
   filtros,
   aliados,
   vista,
-  guardada,
   nombreDeCategoria = null,
 }: {
   /** Los de la URL; `vista` es la que va en los enlaces (vacía si es la guardada). */
@@ -86,8 +84,6 @@ export function FiltrosDeProductos({
   aliados: { id: string; name: string }[] | null;
   /** La vista que se está viendo. */
   vista: string;
-  /** La vista guardada en este navegador. */
-  guardada: string | undefined;
   /** Con `?categoria=` (desde Categorías), su nombre para el chip que la quita. */
   nombreDeCategoria?: string | null;
 }) {
@@ -133,8 +129,8 @@ export function FiltrosDeProductos({
         label={t("How to view products")}
         value={vista}
         options={[
-          { value: "lista", label: t("List"), icon: <List />, href: hrefProductos({ ...base, vista: vistaEnEnlace("productos", "lista", guardada) }) },
-          { value: "vitrina", label: t("Showcase"), icon: <LayoutGrid />, href: hrefProductos({ ...base, vista: vistaEnEnlace("productos", "vitrina", guardada) }) },
+          { value: "lista", label: t("List"), icon: <List />, href: hrefProductos({ ...base, vista: "lista" }) },
+          { value: "vitrina", label: t("Showcase"), icon: <LayoutGrid />, href: hrefProductos({ ...base, vista: "vitrina" }) },
         ]}
         className="sm:ml-auto"
       />

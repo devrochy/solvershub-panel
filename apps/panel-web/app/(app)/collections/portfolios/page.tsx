@@ -7,6 +7,7 @@ import { ListPage } from "@/components/templates/list-page";
 import { Button } from "@/components/ui/button";
 import { type Column } from "@/components/ui/data-table";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { CARTERA_STATUS } from "@/lib/cobranza/presentacion";
 import { formatCop, formatNumber } from "@/lib/format";
 import {
@@ -25,13 +26,14 @@ export function generateMetadata() {
 type FilaDeReporte = { cartera: string; clientes: number; saldo: number; vencidas: number };
 
 export default async function CarterasPage() {
-  const [res, gestoresRes, reportesRes] = await Promise.all([
+  const [res, gestoresRes, reportesRes, puedeEditar] = await Promise.all([
     apiFetch<Cartera[]>("/pack/cobranza/portfolios"),
     apiFetch<Gestor[]>("/pack/cobranza/collectors"),
     apiFetch<{ filas: FilaDeReporte[] }>("/pack/cobranza/reports"),
+    puedeEscribirCobranza("carteras"),
   ]);
   const gestores = gestoresRes.ok ? gestoresRes.data : [];
-  const nuevaCartera = (
+  const nuevaCartera = puedeEditar ? (
     <PortfolioFormDialog
       gestores={gestores}
       trigger={
@@ -40,7 +42,7 @@ export default async function CarterasPage() {
         </Button>
       }
     />
-  );
+  ) : undefined;
   const header = { title: t("Portfolios"), helpSection: "cobranza", actions: nuevaCartera };
   if (!res.ok) {
     return (
@@ -83,17 +85,21 @@ export default async function CarterasPage() {
       ),
     },
     { key: "estatus", header: t("Status"), cell: (c) => <StatusBadge value={c.estatus} map={CARTERA_STATUS} /> },
-    {
-      key: "acciones",
-      header: <span className="sr-only">{t("Actions")}</span>,
-      align: "right",
-      className: "w-10",
-      cell: (c) => (
-        <div className="relative z-10 w-fit">
-          <PortfolioRowActions cartera={c} gestores={gestores} />
-        </div>
-      ),
-    },
+    ...(puedeEditar
+      ? ([
+          {
+            key: "acciones",
+            header: <span className="sr-only">{t("Actions")}</span>,
+            align: "right",
+            className: "w-10",
+            cell: (c) => (
+              <div className="relative z-10 w-fit">
+                <PortfolioRowActions cartera={c} gestores={gestores} />
+              </div>
+            ),
+          },
+        ] satisfies Column<Cartera>[])
+      : []),
   ];
 
   return (
@@ -105,7 +111,7 @@ export default async function CarterasPage() {
         getRowKey={(c) => c.id}
         getRowHref={(c) => `/collections/portfolios/${c.id}`}
         getRowLabel={(c) => t("Open the portfolio {nombre}", { nombre: c.nombre })}
-        emptyTitle={t("Create your first portfolio")}
+        emptyTitle={puedeEditar ? t("Create your first portfolio") : t("No portfolios yet")}
         emptyDescription={t("A portfolio groups customers and loans, and you assign it a collector.")}
         emptyAction={nuevaCartera}
         filaCelular={(c) => ({
@@ -115,7 +121,7 @@ export default async function CarterasPage() {
             : (c.gestor ?? t("No collector")),
           fin: conCifras ? formatCop(reporte.get(c.nombre)?.saldo ?? 0) : undefined,
           href: `/collections/portfolios/${c.id}`,
-          accion: <PortfolioRowActions cartera={c} gestores={gestores} />,
+          accion: puedeEditar ? <PortfolioRowActions cartera={c} gestores={gestores} /> : undefined,
         })}
       />
     </ListPage>

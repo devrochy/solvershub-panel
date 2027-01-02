@@ -83,6 +83,21 @@ describe("reglas del plan por agentes (lógica pura)", () => {
 });
 
 describe("Consumo y plan (rediseño B)", () => {
+  it("con el período sin pagar no anuncia la renovación siguiente (A-76)", async () => {
+    const { default: PlanPage } = await import("@/app/(app)/plan/page");
+    const ver = async (estado: string) => {
+      respuestaDelPlan.actual = { ...planDePrueba, cobro: { estado, plan_id: "basic", monto_cop: 129000, inicio: "2027-02-01", fin: "2027-03-01", disponible_desde: null } } as unknown as PlanResponse;
+      const r = render(<FeedbackProviders>{await resolverServidor(await PlanPage({ searchParams: Promise.resolve({}) }))}</FeedbackProviders>);
+      const texto = r.container.textContent ?? "";
+      r.unmount();
+      return texto;
+    };
+    expect(await ver("al_dia")).toMatch(/se renueva el/);
+    const pendiente = await ver("pendiente");
+    expect(pendiente).not.toMatch(/se renueva el/);
+    expect(pendiente).not.toContain("null");
+  });
+
   it("el crédito en palabras, el reparto y los topes con lo que pasa al llegar (CYP-02 a 04)", async () => {
     respuestaDelPlan.actual = planDePrueba satisfies PlanResponse;
     const { default: PlanPage } = await import("@/app/(app)/plan/page");

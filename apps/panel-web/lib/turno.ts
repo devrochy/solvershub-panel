@@ -5,12 +5,13 @@
 import type { InProgressMissing, InProgressTask, TurnDetail, TurnStep, TurnTaskEvent } from "@/lib/api/types";
 import { formatLatency } from "@/lib/format";
 import { localized, t as texto } from "@/lib/i18n";
+import { conTildes } from "@/lib/tildes";
 
 /** `pack_commerce.contratar_plan` → «contratar plan»; `crear_pedido` → «crear pedido». */
 export function humanizar(id: string | null | undefined): string {
   if (!id) return "";
   const ultimo = id.includes(".") ? id.slice(id.lastIndexOf(".") + 1) : id;
-  return ultimo.replace(/[_-]+/g, " ").trim();
+  return conTildes(ultimo.replace(/[_-]+/g, " ").trim());
 }
 
 export const TIPO_DE_PASO: Record<string, string> = localized(() => ({
@@ -208,6 +209,20 @@ export function estadoDeEnvio(status: string | null | undefined): string {
 
 export function tipoDeConsumo(kind: string): string {
   return CONSUMO[kind] ?? humanizar(kind);
+}
+
+const ESTADO_A2A: Record<string, string> = localized(() => ({
+  open: texto("In progress"),
+  accepted: texto("Accepted"),
+  completed: texto("Completed"),
+  denied: texto("Not allowed"),
+  failed: texto("Failed"),
+  loop_detected: texto("Stopped: they were going in circles"),
+  budget_exhausted: texto("Stopped: it reached its limit"),
+}));
+
+export function estadoEntreAgentes(status: string): string {
+  return ESTADO_A2A[status] ?? humanizar(status);
 }
 
 export function modoEntreAgentes(mode: string | null | undefined): string {

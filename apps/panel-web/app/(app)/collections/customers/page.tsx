@@ -5,6 +5,7 @@ import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { ListPage } from "@/components/templates/list-page";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { ClientFormDialog, type CarteraOpcion, type Cliente } from "./_components/client-dialog";
 import { FiltrosClientes } from "./_components/filtros-clientes";
 import { TablaDeClientes } from "./_components/tabla-de-clientes";
@@ -24,16 +25,18 @@ export default async function ClientesPage({
   if (sp.cartera) qs.set("cartera_id", sp.cartera);
   if (sp.q) qs.set("q", sp.q);
 
-  const [res, carterasRes] = await Promise.all([
+  const [res, carterasRes, puedeEditar, puedeCrearCartera] = await Promise.all([
     apiFetch<Cliente[]>(`/pack/cobranza/clients${qs.size ? `?${qs}` : ""}`),
     apiFetch<CarteraOpcion[]>("/pack/cobranza/portfolios"),
+    puedeEscribirCobranza("clientes"),
+    puedeEscribirCobranza("carteras"),
   ]);
   const carteras = carterasRes.ok ? carterasRes.data : [];
   const header = {
     title: t("Customers"),
     helpSection: "cobranza",
     actions:
-      carteras.length > 0 ? (
+      !puedeEditar ? undefined : carteras.length > 0 ? (
         <ClientFormDialog
           carteras={carteras}
           trigger={
@@ -42,7 +45,7 @@ export default async function ClientesPage({
             </Button>
           }
         />
-      ) : (
+      ) : !puedeCrearCartera ? undefined : (
         <Button asChild variant="outline">
           <Link href="/collections/portfolios">{t("Create a portfolio first")}</Link>
         </Button>
@@ -62,8 +65,9 @@ export default async function ClientesPage({
         clientes={res.data}
         carteras={carteras}
         conCartera
+        puedeEditar={puedeEditar}
         emptyTitle={sp.cartera || sp.q ? t("No customers match these filters") : t("No customers")}
-        emptyDescription={sp.cartera || sp.q ? t("Try another search or remove the filters.") : t("Create the first one with “New customer”.")}
+        emptyDescription={sp.cartera || sp.q ? t("Try another search or remove the filters.") : puedeEditar ? t("Create the first one with “New customer”.") : ""}
       />
     </ListPage>
   );

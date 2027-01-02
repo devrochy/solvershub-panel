@@ -66,7 +66,9 @@ function Editor({ aviso, puedeEditar }: { aviso: AvisoDatos; puedeEditar: boolea
   useAvisarCambios("aviso-datos", sinGuardar);
   // Dejar el borrador tal cual no cuenta como texto propio: sigue siendo borrador.
   const sigueBorrador = texto.trim() === aviso.texto.trim() && aviso.es_borrador && !aviso.texto_propio;
-  const faltaConfirmar = activo && !aviso.activo && !puedeActivar(texto, confirmo, false);
+  // El servidor pide la confirmación cada vez que se guarda encendido: al activarlo y al cambiar el texto (A-42).
+  const pideConfirmar = activo && sinGuardar;
+  const faltaConfirmar = pideConfirmar && !puedeActivar(texto, confirmo, false);
 
   async function guardar() {
     await run(async () => {
@@ -119,7 +121,7 @@ function Editor({ aviso, puedeEditar }: { aviso: AvisoDatos; puedeEditar: boolea
                 {t("Show the notice in the chat")}
                 <Switch id="aviso-activo" checked={activo} disabled={pending} onCheckedChange={setActivo} />
               </label>
-              {activo && !aviso.activo && (
+              {pideConfirmar && (
                 <Checkbox
                   id="aviso-revision-legal"
                   label={t("I confirm this text was legally reviewed.")}

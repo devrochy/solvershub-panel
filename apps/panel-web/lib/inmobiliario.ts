@@ -1,5 +1,6 @@
 import type { components } from "@/lib/api/schema";
 import { localized, t } from "@/lib/i18n";
+import { conTildes } from "@/lib/tildes";
 
 /** Tipos de la API del pack inmobiliario (HU-INMO-11), derivados del OpenAPI. */
 type S = components["schemas"];
@@ -66,7 +67,7 @@ export const ESTADOS_CARGO: Record<string, { label: string; tono: Tono }> = loca
 /** «apartamento» → «Apartamento»; «zona_bbq» → «Zona bbq». */
 export function etiqueta(valor: string | null | undefined): string {
   if (!valor) return "";
-  const texto = valor.replace(/_/g, " ");
+  const texto = conTildes(valor.replace(/_/g, " "));
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 

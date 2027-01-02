@@ -1,7 +1,9 @@
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
+import { SinAcceso } from "@/components/shell/guardia-de-seccion";
 import { PageHeader } from "@/components/ui/page-header";
 import { FormularioInmueble } from "@/app/(app)/real-estate/inventory/_components/formulario-inmueble";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { BASE, type OpcionesInventario } from "@/lib/inmobiliario";
 import { t } from "@/lib/i18n";
 
@@ -10,6 +12,7 @@ export function generateMetadata() {
 }
 
 export default async function NuevoInmueblePage() {
+  if (!(await puedeEscribirEn("pack_inmobiliario:inventario"))) return <SinAcceso destino={null} />;
   const opciones = await apiFetch<OpcionesInventario>(`${BASE}/opciones`);
   return (
     <div className="flex flex-col gap-6">
