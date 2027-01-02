@@ -239,6 +239,9 @@ export function mensajeDeError(code: string | undefined, porDefecto?: string): s
       return t("The connection has no active version to compare against.");
     case "sin_version_anterior":
       return t("There's no previous version to go back to.");
+    case "agente_por_defecto_pausado":
+      // La API dice además qué agente es.
+      return porDefecto ?? t("The agent that replies by default in that version is paused. Resume it or create a version with another default agent.");
     case "gate_abierto":
       return t("Automated tests aren't turned on for your business.");
     default:

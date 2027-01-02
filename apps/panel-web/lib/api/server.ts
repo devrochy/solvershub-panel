@@ -83,7 +83,7 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
     const error = cuerpo?.error;
     // 422 de FastAPI: `detail` con mensajes en inglés; se traduce a qué campos revisar.
     const message =
-      (error?.message ? textoDeLaApi(error.message) : null) ??
+      (error?.message ? sinNombreInterno(textoDeLaApi(error.message), error.message, opts.method) : null) ??
       (res.status === 422 ? mensajeDeValidacion(cuerpo?.detail) : `Error ${res.status}`);
     return {
       ok: false,
@@ -102,6 +102,14 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
     data: respuestaDeLaApi(path, json as T),
     ...(res.headers.get("X-Total-Count") !== null && Number.isInteger(total) && total >= 0 ? { total } : {}),
   };
+}
+
+/** «Sin permiso para la sección 'pack_x:y'.» trae el nombre interno de la sección: se dice en palabras. */
+function sinNombreInterno(texto: string, original: string, metodo: FetchOptions["method"]): string {
+  if (!/^Sin permiso para la sección '/.test(original)) return texto;
+  return metodo && metodo !== "GET"
+    ? t("You don't have permission to change this. Ask whoever manages the business for access.")
+    : t("You don't have access to this section");
 }
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {

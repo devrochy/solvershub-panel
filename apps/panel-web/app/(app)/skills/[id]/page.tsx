@@ -20,6 +20,9 @@ import { t } from "@/lib/i18n";
 /**
  * Ajustes de una habilidad (CFG-07): se titula con su nombre visible y su estado en palabras; el reintento de su salud vive aquí. Una habilidad sin ajustes lo dice en vez de romper la pantalla.
  */
+/** La descripción del pack a veces cita la decisión interna: «… (ADR-0083)». */
+const sinReferencias = (texto: string | null | undefined) => texto?.replace(/\s*\((?:ADR|HU|SPEC)-[^)]*\)/g, "") || undefined;
+
 export default async function PluginConfigPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const modulo = AJUSTES_POR_MODULO[id];
@@ -54,7 +57,7 @@ export default async function PluginConfigPage({ params }: { params: Promise<{ i
     <div className="flex max-w-2xl flex-col gap-6">
       <PageHeader
         title={nombre}
-        description={config.description ?? resumen?.description ?? undefined}
+        description={sinReferencias(config.description ?? resumen?.description)}
         actions={estado ? <Badge variant={estado.tono}>{estado.etiqueta}</Badge> : undefined}
       />
 

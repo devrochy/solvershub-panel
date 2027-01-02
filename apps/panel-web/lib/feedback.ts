@@ -77,6 +77,8 @@ export function areasDelCatalogo(catalogo: Pick<FeedbackCatalogo, "areas">): Fee
   const resto = catalogo.areas
     .filter((a) => a.clave !== "otra")
     .map((a) => ({ clave: a.clave, etiqueta: etiquetaDeArea(a.clave) }))
+    // «Suscripciones» llegaba como módulo y como sección: queda una, la del menú (la que se preselecciona).
+    .filter((a, _, todas) => a.clave.includes(":") || !todas.some((b) => b.clave.startsWith(`${a.clave}:`) && b.etiqueta === a.etiqueta))
     .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, "es"));
   return [...resto, ...otra.map((a) => ({ clave: a.clave, etiqueta: a.etiqueta || i18nT("Other||otra") }))];
 }

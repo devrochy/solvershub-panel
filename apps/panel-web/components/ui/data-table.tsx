@@ -109,7 +109,7 @@ export function DataTable<T>({
 
   return (
     <div className={marco} aria-busy={loading || undefined}>
-      {!loading && !serverPaginated && rows.length > 7 && <TableEnhancer />}
+      {!loading && !serverPaginated && rows.length > 7 && <TableEnhancer filas={rows.map(getRowKey).join("|")} />}
       <Table containerClassName={cn(maxHeight && cn(maxHeight, "overflow-y-auto"))}>
         {caption && <caption className="sr-only">{caption}</caption>}
         <TableHeader className={cn(maxHeight && "sticky top-0 z-10 bg-surface-2")}>

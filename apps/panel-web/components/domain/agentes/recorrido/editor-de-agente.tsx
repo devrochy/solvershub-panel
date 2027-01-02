@@ -438,6 +438,8 @@ export function EditorDeAgente({
   // HU-UX-34: en agentes nuevos (ruta de creación) «Recuerda» arranca en Sí; lo guardado sigue siendo lo que dice la API.
   const herramientasDeLaApi = datosCliente?.herramientas_del_agente ?? false;
   const [herramientas, setHerramientas] = useState(comoCreacionRapida ? true : herramientasDeLaApi);
+  // El «Sí» de fábrica no es un cambio de la persona: no se avisa por él al salir.
+  const [herramientasTocadas, setHerramientasTocadas] = useState(false);
   const [herramientasGuardado, setHerramientasGuardado] = useState(herramientasDeLaApi);
   const [metodos, setMetodos] = useState<MetodoEntrega[]>(
     () => datosCliente?.metodos_entrega ?? METODOS_ENTREGA.map((m) => m.id),
@@ -463,7 +465,7 @@ export function EditorDeAgente({
   const cambios = JSON.stringify(estado) !== JSON.stringify(guardado);
   const datosSinGuardar =
     JSON.stringify(datos) !== JSON.stringify(datosGuardado) ||
-    herramientas !== herramientasGuardado ||
+    ((!comoCreacionRapida || herramientasTocadas) && herramientas !== herramientasGuardado) ||
     JSON.stringify(metodos) !== JSON.stringify(metodosGuardado);
   useAvisarCambios("datos-cliente-agente", datosSinGuardar);
   useAvisarCambios("editor-de-agente", cambios);
@@ -542,6 +544,7 @@ export function EditorDeAgente({
   /** Como los niveles y los métodos, queda «con cambios» hasta guardar (HU-AOS-85: un solo guardado). */
   function cambiarHerramientas(activo: boolean) {
     setHerramientas(activo);
+    setHerramientasTocadas(true);
   }
 
   /** En la ruta (HU-UX-29) se pueden desmarcar todas: la pregunta no deja seguir sin una. En Personalizar, la última no se apaga. */

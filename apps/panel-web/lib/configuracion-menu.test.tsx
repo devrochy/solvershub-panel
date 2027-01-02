@@ -196,6 +196,12 @@ describe("resumen de Configuración (rediseño B)", () => {
     expect(titulo().textContent).toBe("Cerebro");
   });
 
+  it("?seccion= de un extra abre solo ese cajón, sin Identidad debajo (A-37)", async () => {
+    montar({ defaultSeccion: "captar-leads" });
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
+    expect(screen.getByRole("dialog").textContent).not.toContain("Nombre del asistente");
+  });
+
   it("?tab= sigue valiendo, con los ids de la antigua pantalla y los del panel clásico", () => {
     montar({ defaultTab: "brain" });
     expect(titulo().textContent).toBe("Cerebro");

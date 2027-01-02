@@ -15,7 +15,7 @@ import { t } from "@/lib/i18n";
 type Nota = { id: string; nota: string; fecha: string; autor: string };
 
 /** Notas de la cartera: agregar y eliminar (con confirmación). */
-export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: Nota[] }) {
+export function NotesCard({ portfolioId, notes, puedeEditar }: { portfolioId: string; notes: Nota[]; puedeEditar: boolean }) {
   const { timeZone } = useFormato();
   const router = useRouter();
   const [status, setStatus] = useState<{ loading?: boolean; error?: string; success?: string }>({});
@@ -61,7 +61,7 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
         <CardTitle as="h2">{t("Portfolio notes")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 pt-0">
-        <form onSubmit={onSubmit} className="flex flex-col gap-3">
+        {puedeEditar && (<form onSubmit={onSubmit} className="flex flex-col gap-3">
           <Textarea name="nota" rows={2} placeholder={t("E.g., review customer X's limit")} required />
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={status.loading}>
@@ -69,7 +69,7 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
             </Button>
             <FormFeedback error={status.error} success={status.success} />
           </div>
-        </form>
+        </form>)}
 
         {notes.length === 0 ? (
           <p className="text-sm text-text-soft">{t("No notes.")}</p>
@@ -86,7 +86,7 @@ export function NotesCard({ portfolioId, notes }: { portfolioId: string; notes: 
                     {fechaHoraDeApi(n.fecha, timeZone)} · {n.autor || "—"}
                   </p>
                 </div>
-                {confirmando === n.id ? (
+                {!puedeEditar ? null : confirmando === n.id ? (
                   <div className="flex items-center gap-1">
                     <Button
                       aria-label={t("Confirm deletion")}

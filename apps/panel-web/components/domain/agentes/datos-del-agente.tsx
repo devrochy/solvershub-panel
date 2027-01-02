@@ -377,7 +377,8 @@ function FilaDeDato({
               key={opcion.id}
               title={opcion.ayuda}
               className={cn(
-                "flex cursor-pointer items-center gap-1 border-l border-control-border px-3 py-2 text-sm first:border-l-0",
+                // `relative` ancla el radio oculto: sin él, al enfocarlo la página saltaba a una zona en blanco (A-63).
+                "relative flex cursor-pointer items-center gap-1 border-l border-control-border px-3 py-2 text-sm first:border-l-0",
                 "transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus",
                 marcado ? "bg-hover font-medium text-headline" : "text-body hover:text-headline",
                 bloqueado && "cursor-not-allowed opacity-60",

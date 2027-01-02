@@ -17,6 +17,12 @@ export type InvitacionPendiente = { id: string; email: string; rol: string; crea
  */
 export function InvitacionesPendientes({ invitaciones }: { invitaciones: InvitacionPendiente[] }) {
   const [visibles, setVisibles] = useState(invitaciones);
+  // Al invitar a alguien la página se refresca con la lista nueva: manda lo que dice el servidor (A-48).
+  const [recibidas, setRecibidas] = useState(invitaciones);
+  if (recibidas !== invitaciones) {
+    setRecibidas(invitaciones);
+    setVisibles(invitaciones);
+  }
   const confirm = useConfirm();
   const { run, pending } = useAction();
 

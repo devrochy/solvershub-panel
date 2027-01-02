@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,11 +17,32 @@ const ERRORES: Record<string, string> = localized(() => ({
 /**
  * Pausar o reanudar un especialista desde su ficha (HU-ARCH-38). Aplica en segundos y sin publicar: mientras está
  * en pausa atiende el agente por defecto y nadie le pasa conversaciones; al reanudar vuelve a atender las suyas.
+ * El que atiende por defecto en una versión publicada no se pausa (409 `agent_is_default`): si se sabe de antes
+ * (`unicoEn`) o lo dice la API, el botón queda desactivado con el motivo a la vista. Reanudar nunca se bloquea.
  * Solo especialistas activos (el Coordinador y los archivados no llegan aquí; la API los rechaza igual).
  */
-export function PausarAgente({ agenteId, nombre, pausado }: { agenteId: string; nombre: string; pausado: boolean }) {
+export function PausarAgente({
+  agenteId,
+  nombre,
+  pausado,
+  unicoEn = null,
+}: {
+  agenteId: string;
+  nombre: string;
+  pausado: boolean;
+  /** Conexión en la que es el único especialista publicado: ahí atiende por defecto seguro. */
+  unicoEn?: string | null;
+}) {
   const confirm = useConfirm();
   const { run, pending } = useAction();
+  const idMotivo = useId();
+  const [rechazo, setRechazo] = useState<string | null>(null);
+  const motivo = pausado
+    ? null
+    : (rechazo ??
+      (unicoEn
+        ? t("It can't be paused: it's the only agent serving on “{conexion}” and nobody would reply. Publish a version with another default agent first, or pause the business or the connection.", { conexion: unicoEn })
+        : null));
 
   async function cambiar() {
     const ok = await confirm(
@@ -34,7 +56,7 @@ export function PausarAgente({ agenteId, nombre, pausado }: { agenteId: string; 
         : {
             title: t("Pause {nombre}?", { nombre }),
             description:
-              t("It stops serving from the next message, without publishing anything. The default agent handles its conversations and no other agent passes it customers. If this is the default agent, nobody replies until you resume it."),
+              t("It stops serving from the next message, without publishing anything. The default agent handles its conversations and no other agent passes it customers. The agent that serves by default can't be paused."),
             confirmLabel: t("Pause"),
           },
     );
@@ -47,6 +69,11 @@ export function PausarAgente({ agenteId, nombre, pausado }: { agenteId: string; 
       });
       if (res.ok) return { ok: true, success: pausado ? t("Agent resumed.") : t("Agent paused.") };
       const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      if (json.code === "agent_is_default") {
+        const porque = json.error || t("It serves by default on a published connection: publish a version with another default agent first.");
+        setRechazo(porque);
+        return { ok: false, status: res.status, error: porque };
+      }
       return {
         ok: false,
         status: res.status,
@@ -56,9 +83,16 @@ export function PausarAgente({ agenteId, nombre, pausado }: { agenteId: string; 
   }
 
   return (
-    <Button variant="outline" onClick={cambiar} disabled={pending}>
-      {pausado ? <Play aria-hidden /> : <Pause aria-hidden />}
-      {pausado ? t("Resume") : t("Pause")}
-    </Button>
+    <div className="flex max-w-xs flex-col gap-1">
+      <Button variant="outline" className="self-start" onClick={cambiar} disabled={pending || motivo !== null} aria-describedby={motivo ? idMotivo : undefined}>
+        {pausado ? <Play aria-hidden /> : <Pause aria-hidden />}
+        {pausado ? t("Resume") : t("Pause")}
+      </Button>
+      {motivo && (
+        <p id={idMotivo} className="text-xs text-text-soft">
+          {motivo}
+        </p>
+      )}
+    </div>
   );
 }

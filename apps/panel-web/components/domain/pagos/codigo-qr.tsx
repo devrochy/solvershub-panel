@@ -48,6 +48,8 @@ export function CodigoQrDeLaCuenta({
   const [ocupado, setOcupado] = useState(false);
   const [local, setLocal] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(avisoInicial);
+  // Cuenta los reemplazos: con otro archivo, `tipoId` y `tieneQr` no cambian y la vista previa no se volvía a pedir (A-38).
+  const [reemplazos, setReemplazos] = useState(0);
   const reintento = useRef(0);
   const onError = setAviso;
 
@@ -92,7 +94,7 @@ export function CodigoQrDeLaCuenta({
       vivo = false;
       if (timer) clearTimeout(timer);
     };
-  }, [cargar]);
+  }, [cargar, reemplazos]);
 
   function elegido(archivos: File[]) {
     const archivo = archivos[0];
@@ -114,6 +116,7 @@ export function CodigoQrDeLaCuenta({
     setOcupado(false);
     if (!r.ok) return onError(r.mensaje);
     onError(null);
+    setReemplazos((n) => n + 1);
     onCambio(r.datos);
   }
 

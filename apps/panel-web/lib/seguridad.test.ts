@@ -188,6 +188,10 @@ describe("en palabras (SEG)", () => {
     expect(lineaDeEvento({ canal: "campo", device_id_corto: "ab", ip: "1.2.3.4", occurred_at: "2026-11-11T11:00:00Z" }, ahora)).toBe(
       "App de campo · IP 1.2.3.4 · hace 1 h",
     );
+    const entrada = { canal: "panel_apk" as const, device_id_corto: null, ip: null, occurred_at: "2026-11-11T11:00:00Z" };
+    expect(lineaDeEvento({ ...entrada, detalle: { origen: "panel" } }, ahora)).toBe("Panel web · hace 1 h");
+    expect(lineaDeEvento({ ...entrada, detalle: { origen: "app" } }, ahora)).toBe("App móvil · hace 1 h");
+    expect(lineaDeEvento({ ...entrada, detalle: null }, ahora)).toBe("App móvil · hace 1 h");
   });
 
   it("la política en una línea", async () => {

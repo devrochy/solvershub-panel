@@ -2,6 +2,7 @@ import { RulesForm } from "@/app/(app)/collections/rules/_components/rules-form"
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { ListPage } from "@/components/templates/list-page";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { t } from "@/lib/i18n";
 
 export function generateMetadata() {
@@ -16,7 +17,7 @@ type Rules = {
 };
 
 export default async function RulesPage() {
-  const res = await apiFetch<Rules>("/pack/cobranza/rules");
+  const [res, puedeEditar] = await Promise.all([apiFetch<Rules>("/pack/cobranza/rules"), puedeEscribirCobranza("reglas")]);
   const header = {
     title: t("Negotiation rules"),
     description: t("The limits the agent respects when negotiating extensions, partial payments and reschedules."),
@@ -33,7 +34,7 @@ export default async function RulesPage() {
   return (
     <ListPage header={header}>
       <div className="max-w-2xl">
-        <RulesForm rules={res.data} />
+        <RulesForm rules={res.data} puedeEditar={puedeEditar} />
       </div>
     </ListPage>
   );

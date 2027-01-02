@@ -120,6 +120,20 @@ function abrirFiltrosAvanzados() {
   fireEvent.click(screen.getByRole("button", { name: /Más filtros/ }));
 }
 
+it("«Limpiar todo» también vacía los campos del formulario, no solo la lista (A-33)", async () => {
+  responder();
+  const pagina = async (sp: Parameters<typeof ClientesDeModulo>[0]["sp"]) => (
+    <FeedbackProviders>
+      {await resolverServidor(await ClientesDeModulo({ agente: "ventas", basePath: "/commerce/customers", titulo: "Clientes", descripcion: "", sp, vacioDescripcion: "", operable: OPERABLE }))}
+    </FeedbackProviders>
+  );
+  const { container, rerender } = render(await pagina({ q: "ana" }));
+  const busqueda = () => container.querySelector<HTMLInputElement>("input[name=q]")!.value;
+  expect(busqueda()).toBe("ana");
+  rerender(await pagina({}));
+  expect(busqueda()).toBe("");
+});
+
 describe("consultaClientesDeModulo", () => {
   it("sin operable solo lleva agente, búsqueda y página (Agenda no cambia)", () => {
     const qs = consultaClientesDeModulo("agenda", { q: " ana ", page: "2", filtro: "estado_lead:nuevo", orden: "nombre" });

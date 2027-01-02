@@ -70,6 +70,40 @@ describe("JsonSchemaForm (HU-UI-04)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("una lista de objetos se lee y se edita como JSON, y la de números se envía como números (panel#215)", async () => {
+    const fetchMock = vi.fn(() => respuesta(200, { ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <JsonSchemaForm
+        resourcePath="/api/prueba"
+        schema={{ type: "object", properties: {
+          ventana: { type: "array", title: "Ventana", items: { type: "object" } },
+          dias: { type: "array", title: "Días", items: { type: "integer" } },
+        } }}
+        initialValues={{ ventana: [{ day: 0, from: "07:00", to: "19:00" }], dias: [-3, 0] }}
+        configuredSecrets={[]}
+      />,
+    );
+    const ventana = screen.getByLabelText("Ventana") as HTMLTextAreaElement;
+    const dias = screen.getByLabelText("Días") as HTMLTextAreaElement;
+    expect(ventana.value).toContain('"from": "07:00"');
+    expect(ventana.value).not.toContain("[object Object]");
+    // El salto de línea se conserva mientras se escribe.
+    fireEvent.change(dias, { target: { value: "-3\n" } });
+    expect(dias.value).toBe("-3\n");
+    fireEvent.change(dias, { target: { value: "-3\ntres" } });
+    fireEvent.change(ventana, { target: { value: '{"day": 0}' } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("Escribe un número por línea.")).toBeTruthy();
+    expect(screen.getByText("El JSON no es válido.")).toBeTruthy();
+    fireEvent.change(dias, { target: { value: "-3\n7\n" } });
+    fireEvent.change(ventana, { target: { value: '[{"day": 1}]' } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).values).toEqual({ ventana: [{ day: 1 }], dias: [-3, 7] });
+  });
+
   it("muestra los errores por campo y el mensaje del backend", async () => {
     vi.stubGlobal(
       "fetch",

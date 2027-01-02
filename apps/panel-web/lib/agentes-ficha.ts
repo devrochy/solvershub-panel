@@ -90,6 +90,18 @@ export function conexionesDelAgente(items: ConexionDeConsola[], agenteId: string
   );
 }
 
+/**
+ * Conexión en cuya versión activa este agente es el único especialista: ahí atiende por defecto sin duda. Con varios,
+ * `is_default` no alcanza para afirmarlo: es el del borrador y puede no ser el publicado (lo decide la API).
+ */
+export function unicoEspecialistaEn(items: ConexionDeConsola[], agenteId: string): string | null {
+  for (const c of items) {
+    const publicados = c.agents.filter((a) => a.role === "specialist" && a.release_version !== null);
+    if (c.active_release && publicados.length === 1 && publicados[0].agent_id === agenteId) return c.label.trim() || tipoDeConexion(c);
+  }
+  return null;
+}
+
 /** Instancias del agente (una por conexión): con ellas se cruza `reliability.by_agent`. */
 export function instanciasDelAgente(items: ConexionDeConsola[], agenteId: string): Set<string> {
   const ids = new Set<string>();

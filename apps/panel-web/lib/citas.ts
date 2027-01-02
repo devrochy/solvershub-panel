@@ -18,7 +18,7 @@ export function puedeMarcarAsistencia(
 export function mensajeAsistencia(asistio: boolean): string {
   return asistio
     ? t("Marked as attended.")
-    : t("Marked as no-show. We offered the customer to reschedule by WhatsApp.");
+    : t("Marked as no-show. If the customer can get WhatsApp messages from your business, they'll be offered to reschedule.");
 }
 
 /** Enlace de reunión válido (vacío o https://). */

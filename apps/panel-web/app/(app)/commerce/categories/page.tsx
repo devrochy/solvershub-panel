@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { fotoMini, type FotosDeProducto } from "@/lib/foto-producto";
 import { cn } from "@/lib/utils";
 import { arbolDeCategorias, conSubcategorias, cuantosProductos, hrefCategoria, hrefProductos, type Categoria } from "@/lib/ventas";
@@ -29,11 +30,12 @@ type Producto = FotosDeProducto & { id: string; name: string; category_id: strin
  * sus acciones en «Más acciones». En vitrina, una tarjeta por categoría principal con sus fotos.
  */
 export default async function CategoriesPage({ searchParams }: { searchParams: Promise<{ categoria?: string; vista?: string }> }) {
-  const [sp, jar, res, productosRes] = await Promise.all([
+  const [sp, jar, res, productosRes, puedeEditar] = await Promise.all([
     searchParams,
     cookies(),
     apiFetch<Categoria[]>("/pack/commerce/categories"),
     apiFetch<Producto[]>("/pack/commerce/products"),
+    puedeEscribirEn("pack_commerce"),
   ]);
   const guardada = jar.get(VISTAS.categorias.cookie)?.value;
   const vista = vistaElegida("categorias", sp.vista, guardada);
@@ -46,7 +48,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
       description={t("How the catalog is grouped. The assistant uses them to filter and suggest products.")}
       helpSection="ventas"
       actions={
-        <Button asChild variant="accent">
+        puedeEditar && <Button asChild variant="accent">
           <Link href={hrefCategoria("nueva", enlace(vista))} scroll={false}>
             <Plus className="h-4 w-4" aria-hidden /> {t("New category")}
           </Link>
@@ -66,7 +68,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
   const productos = productosRes.ok ? productosRes.data : [];
   const arbol = arbolDeCategorias(categorias, productos);
   const hijas = (id: string) => categorias.filter((c) => c.parent_id === id).length;
-  const abierta = sp.categoria === "nueva" ? "nueva" : categorias.find((c) => c.id === sp.categoria);
+  const abierta = !puedeEditar ? undefined : sp.categoria === "nueva" ? "nueva" : categorias.find((c) => c.id === sp.categoria);
 
   return (
     <div className="flex flex-col gap-6">
@@ -77,8 +79,8 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           label={t("How to view categories")}
           value={vista}
           options={[
-            { value: "lista", label: t("List"), icon: <List />, href: `/commerce/categories${enlace("lista") ? `?vista=${enlace("lista")}` : ""}` },
-            { value: "vitrina", label: t("Showcase"), icon: <LayoutGrid />, href: `/commerce/categories${enlace("vitrina") ? `?vista=${enlace("vitrina")}` : ""}` },
+            { value: "lista", label: t("List"), icon: <List />, href: "/commerce/categories?vista=lista" },
+            { value: "vitrina", label: t("Showcase"), icon: <LayoutGrid />, href: "/commerce/categories?vista=vitrina" },
           ]}
           className="self-end"
         />
@@ -122,7 +124,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                     </div>
                     <div className="relative z-10 flex items-center gap-1">
                       {!categoria.active && <Badge variant="neutral">{t("Paused")}</Badge>}
-                      <AccionesDeCategoria categoria={categoria} productos={cuantos} subcategorias={subs.length} vista={enlace(vista)} />
+                      {puedeEditar && <AccionesDeCategoria categoria={categoria} productos={cuantos} subcategorias={subs.length} vista={enlace(vista)} />}
                     </div>
                   </div>
                   {subs.length > 0 && <p className="px-1 pb-1 text-xs text-text-soft">{subs.map((s) => s.name).join(" · ")}</p>}
@@ -140,9 +142,10 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
             >
               <div className="flex min-w-0 flex-1 flex-col">
                 <Link
-                  href={hrefCategoria(categoria.id, enlace(vista))}
+                  // Con «Ver» no hay editor que abrir: la fila lleva a sus productos.
+                  href={puedeEditar ? hrefCategoria(categoria.id, enlace(vista)) : hrefProductos({ categoria: categoria.id })}
                   scroll={false}
-                  aria-label={t("Edit {name}", { name: categoria.name })}
+                  aria-label={puedeEditar ? t("Edit {name}", { name: categoria.name }) : undefined}
                   className={cn(
                     "truncate font-medium outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus",
                     categoria.active ? "text-headline" : "text-text-soft",
@@ -155,8 +158,8 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                 </span>
               </div>
               <div className="relative z-10 flex items-center gap-1">
-                <MoverCategoria categoria={categoria} anterior={anterior} siguiente={siguiente} />
-                <AccionesDeCategoria categoria={categoria} productos={cuantos} subcategorias={hijas(categoria.id)} vista={enlace(vista)} />
+                {puedeEditar && <MoverCategoria categoria={categoria} anterior={anterior} siguiente={siguiente} />}
+                {puedeEditar && <AccionesDeCategoria categoria={categoria} productos={cuantos} subcategorias={hijas(categoria.id)} vista={enlace(vista)} />}
               </div>
             </li>
           ))}

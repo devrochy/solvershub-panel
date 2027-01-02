@@ -49,15 +49,20 @@ export default async function PersonalizarAgentePage({
     );
   }
   const titulo = creando ? t("New agent: {nombre}", { nombre: carga.nombre }) : t("Customize {nombre}", { nombre: carga.nombre });
+  const deCoordinador = carga.estado === "no_especialista" && carga.coordinador;
   const migas = creando
     ? [{ label: t("Agents"), href: "/agents" }, { label: t("New agent") }]
-    : [{ label: t("Agents"), href: "/agents" }, { label: carga.nombre, href: `/agents/${id}` }, { label: t("Customize") }];
-  const volver = (
+    : [{ label: t("Agents"), href: "/agents" }, deCoordinador ? { label: carga.nombre } : { label: carga.nombre, href: `/agents/${id}` }, { label: t("Customize") }];
+  const volver = deCoordinador ? (
+    <Button asChild variant="outline">
+      <Link href="/agents">{t("Back to Agents")}</Link>
+    </Button>
+  ) : (
     <Button asChild variant="outline">
       <Link href={`/agents/${id}`}>{creando ? t("Finish later") : t("Back to {nombre}", { nombre: carga.nombre })}</Link>
     </Button>
   );
-  if (carga.estado === "no_especialista" && carga.coordinador) {
+  if (deCoordinador) {
     // HU-AOS-98 (ADR-0211): las opciones propias del Coordinador, sin borrador ni recorrido por pasos.
     const opciones = await cargarOpcionesDelCoordinador();
     return (

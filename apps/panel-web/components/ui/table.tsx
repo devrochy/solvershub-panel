@@ -6,7 +6,8 @@ const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement> & { containerClassName?: string }
 >(({ className, containerClassName, ...props }, ref) => (
-  <div className={cn("w-full overflow-x-auto", containerClassName)}>
+  // `relative`: sin él, lo `absolute` de las celdas (textos `sr-only`) no se recorta aquí y ensancha la página.
+  <div className={cn("relative w-full overflow-x-auto", containerClassName)}>
     <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
   </div>
 ));

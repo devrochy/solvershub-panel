@@ -125,4 +125,14 @@ describe("selector de negocio", () => {
     );
     expect(refresh).not.toHaveBeenCalled();
   });
+
+  it("sin buscar, el negocio actual va primero aunque la API no lo traiga (A-54)", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => respuesta(200, { items: [negocios.items[1]] })));
+    render(<TenantSwitcher current={negocios.items[0]} count={25} />);
+    fireEvent.click(screen.getByRole("button", { name: /Tienda Norte/ }));
+    await screen.findByRole("option", { name: /Tienda Sur/ });
+    const opciones = screen.getAllByRole("option");
+    expect(opciones[0].textContent).toMatch(/Tienda Norte/);
+    expect(opciones[0].getAttribute("aria-selected")).toBe("true");
+  });
 });

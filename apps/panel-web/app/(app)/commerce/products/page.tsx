@@ -29,6 +29,7 @@ import {
   type FiltrosProductos,
   type PromoVenta,
 } from "@/lib/ventas";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
 import { t } from "@/lib/i18n";
 
@@ -67,7 +68,7 @@ export default async function ProductsPage({
   const filtros: FiltrosProductos = { aliado: aliado ?? "", categoria, q, vista: vistaEnEnlace("productos", vista, guardada) };
   const abierto = uno(sp.producto);
 
-  const [productsRes, categoriesRes, alliesRes, datosPruebaRes, promosRes, moneda, agentesRes] = await Promise.all([
+  const [productsRes, categoriesRes, alliesRes, datosPruebaRes, promosRes, moneda, agentesRes, puedeEditar] = await Promise.all([
     apiFetch<Producto[]>(`/pack/commerce/products${aliado ? `?ally_id=${aliado}` : ""}`),
     apiFetch<Categoria[]>("/pack/commerce/categories"),
     conAliados ? apiFetch<Aliado[]>("/pack/commerce/allies") : Promise.resolve(null),
@@ -76,6 +77,7 @@ export default async function ProductsPage({
     getBusinessCurrency(),
     // SPEC-45: los especialistas, para importar el catálogo con IA (CSV propio o fotos) desde aquí.
     apiFetch<AgentSummary[]>("/admin/agents"),
+    puedeEscribirEn("pack_commerce"),
   ]);
   const especialistas = agentesRes.ok
     ? agentesRes.data.filter((a) => a.kind === "specialist" && a.status !== "archived").map((a) => ({ id: a.id, name: a.name }))
@@ -142,6 +144,8 @@ export default async function ProductsPage({
 
   const vacio = hayFiltros ? (
     <EmptyState title={t("No products with that filter")} description={t("Try another word or remove the filters.")} />
+  ) : !puedeEditar ? (
+    <EmptyState title={t("No products")} description={t("When someone on the team adds them, they'll show up here.")} />
   ) : (
     <EmptyState
       title={t("Add your first product")}
@@ -156,11 +160,11 @@ export default async function ProductsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      {header(<AccionesDeProductos filtros={filtros} aliados={aliados} agentes={especialistas} />)}
+      {header(puedeEditar && <AccionesDeProductos filtros={filtros} aliados={aliados} agentes={especialistas} />)}
       <RecordarVista lista="productos" vista={vista} />
       {/* VEN-09: el aviso de datos de prueba solo cuando se pueden generar. */}
-      {datosPruebaRes.ok && datosPruebaRes.data.disponible && <DatosDePruebaDelModulo modulo="ventas" estado={datosPruebaRes.data} />}
-      <FiltrosDeProductos filtros={filtros} aliados={aliados} vista={vista} guardada={guardada} nombreDeCategoria={nombreDeCategoria} />
+      {puedeEditar && datosPruebaRes.ok && datosPruebaRes.data.disponible && <DatosDePruebaDelModulo modulo="ventas" estado={datosPruebaRes.data} />}
+      <FiltrosDeProductos filtros={filtros} aliados={aliados} vista={vista} nombreDeCategoria={nombreDeCategoria} />
 
       {vista === "vitrina" ? (
         productos.length === 0 ? (
@@ -196,7 +200,7 @@ export default async function ProductsPage({
                 </li>
               );
             })}
-            <li>
+            {puedeEditar && <li>
               <Link
                 href={hrefProductos({ ...filtros, producto: "nuevo" })}
                 scroll={false}
@@ -206,7 +210,7 @@ export default async function ProductsPage({
                 <span className="font-medium text-headline">{t("New product")}</span>
                 <span className="text-xs text-text-soft">{t("A photo and price are enough")}</span>
               </Link>
-            </li>
+            </li>}
           </ul>
         )
       ) : productos.length === 0 ? (
@@ -235,13 +239,14 @@ export default async function ProductsPage({
         />
       )}
 
-      {(productoAbierto || abierto === "nuevo") && (
+      {(productoAbierto || (abierto === "nuevo" && puedeEditar)) && (
         <FichaDeProducto
           key={productoAbierto?.id ?? "nuevo"}
           producto={productoAbierto}
           categorias={categorias}
           aliados={aliados}
           moneda={moneda}
+          soloLectura={!puedeEditar}
           alCerrar={hrefProductos(filtros)}
         />
       )}

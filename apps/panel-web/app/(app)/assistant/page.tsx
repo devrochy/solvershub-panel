@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
-import { CLAVE_VALIDA, puedeEscribirOpciones } from "@/lib/plantillas-opciones";
+import { CLAVE_VALIDA, esBanderaApagada, puedeEscribirOpciones } from "@/lib/plantillas-opciones";
 import { ChatPrueba } from "./_components/chat-prueba";
 import { t } from "@/lib/i18n";
 
@@ -14,7 +14,10 @@ export default async function AsistentePage({ searchParams }: { searchParams: Pr
   const inicial = typeof plantilla === "string" && CLAVE_VALIDA.test(plantilla) ? plantilla : undefined;
   // «Probar plantilla con opciones» ejecuta tools de verdad: solo para quien puede escribir (dueño o master), como el editor.
   const me = await apiFetch<Me>("/admin/me");
-  const puedeProbarOpciones = me.ok && puedeEscribirOpciones(me.data);
+  const escribe = me.ok && puedeEscribirOpciones(me.data);
+  // Con la función apagada no se ofrece: el navegador la pedía igual y dejaba un 404 en la consola.
+  const opciones = escribe ? await apiFetch<unknown>("/plantillas-opciones") : null;
+  const puedeProbarOpciones = opciones !== null && (opciones.ok || !esBanderaApagada({ status: opciones.status, code: opciones.code }));
 
   return (
     <div className="flex flex-col gap-6">

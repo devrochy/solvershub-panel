@@ -34,7 +34,18 @@ const cartera = {
   estadisticas: [],
 };
 
+const sesion = (acceso: "read" | "write") => ({
+  role: "colaborador",
+  permissions: Object.fromEntries(["carteras", "clientes", "promesas", "gestores", "reglas"].map((s) => [`pack_cobranza:${s}`, acceso])),
+});
+
 const RESPUESTAS: Record<string, unknown> = {
+  "/admin/me": sesion("write"),
+  [`${C}/portfolios`]: [cartera],
+  [`${C}/collectors`]: [{ id: "g1", nombre: "Pedro Gestor", correo: null, telefono: null, codigo: null, estatus: "activo" }],
+  [`${C}/portfolios/c1/notes`]: [{ id: "n1", nota: "Revisar cupo", fecha: "2026-01-10T10:00:00Z", autor: "Ana" }],
+  [`${C}/clients`]: [{ id: "k1", nombre: "Ana", apellido: "Pérez", telefono: "", negocio: "", cartera: "Ruta Centro", cartera_id: "c1", tipo_documento: "", numero_documento: "", tope_maximo_deuda: 0, color_riesgo: "rojo" }],
+  [`${C}/rules`]: { max_dias_prorroga: 5, min_abono_pct: 10, max_reprogramaciones: 1, umbral_saldo_autonomo: 0 },
   [`${C}/portfolios/c1`]: cartera,
   [`${C}/portfolios/c1/config`]: { values: {} },
   [`${C}/portfolios/c1/route`]: {
@@ -124,5 +135,32 @@ describe("pantallas de Cobranza", () => {
     const { default: Layout } = await import("@/app/(app)/collections/portfolios/[id]/(ficha)/layout");
     await pintar(await Layout({ children: null, params: Promise.resolve({ id: "c1" }) }));
     expect(screen.getByText("Activa")).toBeTruthy();
+  });
+
+  describe("con permiso «Ver» no se ofrecen acciones que la API rechaza (panel#202)", () => {
+    const ID = Promise.resolve({ id: "c1" });
+    const PAGINAS: [string, () => Promise<ReactNode>, RegExp][] = [
+      ["Carteras", async () => (await import("@/app/(app)/collections/portfolios/page")).default(), /Nueva cartera|Más acciones|Editar|Eliminar/],
+      ["encabezado de la cartera", async () => (await import("@/app/(app)/collections/portfolios/[id]/(ficha)/layout")).default({ children: null, params: ID }), /Configuración|Ajustar caja/],
+      ["Caja", async () => (await import("@/app/(app)/collections/portfolios/[id]/(ficha)/cash/page")).default({ params: ID }), /Registrar gasto|caja|Inyec|Liquid/i],
+      ["Notas", async () => (await import("@/app/(app)/collections/portfolios/[id]/(ficha)/notes/page")).default({ params: ID }), /Guardar nota|Eliminar nota/],
+      ["clientes de la cartera", async () => (await import("@/app/(app)/collections/portfolios/[id]/(ficha)/customers/page")).default({ params: ID }), /Nuevo cliente|acciones/i],
+      ["ficha del cliente", async () => (await import("@/app/(app)/collections/portfolios/[id]/customers/[cid]/page")).default({ params: Promise.resolve({ id: "c1", cid: "k1" }) }), /Nuevo préstamo|Registrar pago|^Abono$|^Cuota/],
+      ["Promesas", async () => (await import("@/app/(app)/collections/promises/page")).default({ searchParams: Promise.resolve({}) }), /cumplió la promesa/],
+      ["Gestores", async () => (await import("@/app/(app)/collections/collectors/page")).default(), /Nuevo gestor|acciones/i],
+      ["Reglas", async () => (await import("@/app/(app)/collections/rules/page")).default(), /Guardar reglas/],
+    ];
+    it.each(PAGINAS)("%s", async (_nombre, pagina, acciones) => {
+      await pintar(await pagina());
+      expect(screen.getAllByRole("button", { name: acciones }).length).toBeGreaterThan(0);
+      cleanup();
+      RESPUESTAS["/admin/me"] = sesion("read");
+      try {
+        await pintar(await pagina());
+      } finally {
+        RESPUESTAS["/admin/me"] = sesion("write");
+      }
+      expect(screen.queryAllByRole("button", { name: acciones })).toEqual([]);
+    });
   });
 });
