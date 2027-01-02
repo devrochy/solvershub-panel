@@ -7,6 +7,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { formatCop } from "@/lib/format";
 import { BASE, ESTADOS_CONTRATO, ESTADOS_COBRO, type ContratoResumen, type Pagina } from "@/lib/inmobiliario";
 import { localizedList, t } from "@/lib/i18n";
@@ -30,13 +31,16 @@ export default async function ContratosPage({
   const sp = await searchParams;
   const estado = FILTROS.some((f) => f.value === sp.estado) ? (sp.estado as string) : "vigente";
   const page = Math.max(1, Number(sp.page) || 1);
-  const lista = await apiFetch<Pagina<ContratoResumen>>(`${BASE}/contratos?estado=${estado}&page=${page}`);
+  const [lista, puedeEditar] = await Promise.all([
+    apiFetch<Pagina<ContratoResumen>>(`${BASE}/contratos?estado=${estado}&page=${page}`),
+    puedeEscribirEn("pack_inmobiliario:contratos"),
+  ]);
   const header = (
     <PageHeader
       title={t("Contracts")}
       description={t("Lease contracts and the rent collection for each one.")}
       actions={
-        <Link href="/real-estate/contracts/new" className={buttonVariants()}>
+        puedeEditar && <Link href="/real-estate/contracts/new" className={buttonVariants()}>
           {t("New contract")}
         </Link>
       }
@@ -99,7 +103,7 @@ export default async function ContratosPage({
         getRowLabel={(c) => t("Open {cop} contract", { cop: formatCop(Number(c.canon)) })}
         serverPaginated
         emptyTitle={t("No contracts with that status")}
-        emptyDescription={t("Create a contract to start collecting rent.")}
+        emptyDescription={puedeEditar ? t("Create a contract to start collecting rent.") : ""}
         caption={t("Contracts")}
       />
       <Pagination

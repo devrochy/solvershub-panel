@@ -17,6 +17,7 @@ import {
   estadoDeConversacion,
   estadoDeTarea,
   nombreDeEtapa,
+  motivoDeTarea,
   nombreDeProcedimiento,
   respuestas,
   tipoDeRegistro,
@@ -113,7 +114,7 @@ export function TareasDelAgente({ page, nombre, timezone = ZONA_POR_DEFECTO }: {
       cell: (r) => (
         <span className="flex flex-col items-start gap-1">
           <EstadoDeTarea fila={r} />
-          {r.status_reason && <span className="max-w-xs text-xs text-text-soft">{r.status_reason}</span>}
+          {r.status_reason && <span className="max-w-xs text-xs text-text-soft">{motivoDeTarea(r.status_reason)}</span>}
         </span>
       ),
     },
@@ -142,7 +143,7 @@ export function TareasDelAgente({ page, nombre, timezone = ZONA_POR_DEFECTO }: {
       serverPaginated
       filaCelular={(r) => ({
         titulo: nombreDeProcedimiento(r.procedure_id),
-        detalle: r.status_reason ?? (r.open ? t("Currently at: {nombreDeEtapa}", { nombreDeEtapa: nombreDeEtapa(r.stage) }) : tiempoRelativo(r.completed_at ?? r.updated_at)),
+        detalle: (r.status_reason && motivoDeTarea(r.status_reason)) ?? (r.open ? t("Currently at: {nombreDeEtapa}", { nombreDeEtapa: nombreDeEtapa(r.stage) }) : tiempoRelativo(r.completed_at ?? r.updated_at)),
         fin: <EstadoDeTarea fila={r} />,
         href: enlace(r),
       })}

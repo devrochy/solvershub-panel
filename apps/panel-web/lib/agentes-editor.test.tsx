@@ -902,7 +902,7 @@ describe("salir del editor con cambios sin guardar (HU-AOS-78)", () => {
   } as unknown as AgentDetail;
   const modelos = { items: [], min_phrases: 3, business_model: "deepseek-flash" } as unknown as LlmModelCatalog;
 
-  function abrir() {
+  function abrir(extra: Partial<Parameters<typeof EditorDeAgente>[0]> = {}) {
     return render(
       <FeedbackProviders>
         <AvisoAlSalir>
@@ -914,6 +914,7 @@ describe("salir del editor con cambios sin guardar (HU-AOS-78)", () => {
             destinos={[]}
             destinosError={null}
             puedeActivar
+            {...extra}
           />
         </AvisoAlSalir>
       </FeedbackProviders>,
@@ -932,6 +933,19 @@ describe("salir del editor con cambios sin guardar (HU-AOS-78)", () => {
     fireEvent.click(volver());
     expect(screen.queryByText("Tienes cambios sin guardar")).toBeNull();
     expect(sinAviso).toHaveBeenCalled();
+    expect(cerrarPestana()).toBe(false);
+  });
+
+  it("al crear, el «Sí» de fábrica de las herramientas no cuenta como cambio (A-58)", () => {
+    const datosCliente = {
+      agente_id: agente.id,
+      niveles: ["requerido", "recomendado", "no_pedir"],
+      herramientas_del_agente: false,
+      metodos_entrega: ["domicilio"],
+      procedimientos: [],
+      acciones: [],
+    } as unknown as AgenteDatos;
+    abrir({ modo: "crear", pasoInicial: "datos-cliente", datosCliente });
     expect(cerrarPestana()).toBe(false);
   });
 

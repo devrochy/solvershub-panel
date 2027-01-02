@@ -26,7 +26,7 @@ export default async function BienvenidaDelAgentePage({ params }: { params: Prom
   if (!me.ok) redirect(me.status === 401 ? "/api/session/close" : "/login");
   if (!onboarding.ok || !me.data.tenant) redirect("/dashboard");
   const recorrido = onboarding.data.recorrido;
-  const puede = me.data.tenant.role === "owner" || me.data.role === "master";
+  const puede = me.data.tenant.role === "owner" || me.data.role === "master" || me.data.role === "tester";
   if (!recorrido.aplica || recorrido.estado === "completo" || !puede) redirect("/dashboard");
   if (recorrido.agente_id !== id) redirect("/welcome");
 

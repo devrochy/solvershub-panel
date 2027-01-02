@@ -1,4 +1,5 @@
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
+import { SinAcceso } from "@/components/shell/guardia-de-seccion";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
@@ -18,6 +19,8 @@ export default async function ConectarWhatsappPage() {
     // En qué paso quedó el alta con Facebook (sin efectos): para reanudarla.
     apiFetch<Sesion | null>("/admin/meta/wizard/session?environment=production"),
   ]);
+  // Un permiso que falta no es una falla de conexión.
+  if (!res.ok && res.status === 403) return <SinAcceso destino={null} />;
   if (!res.ok) {
     return <ErrorDeCarga titulo={t("Couldn't prepare the WhatsApp connection")} detalle={res.error} />;
   }

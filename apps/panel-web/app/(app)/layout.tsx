@@ -73,7 +73,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const primerUso = me.tenant ? await apiFetch<PrimerosPasos>("/admin/onboarding") : null;
   const recorrido = primerUso?.ok ? primerUso.data.recorrido : null;
   if (recorrido?.abrir) redirect("/welcome");
-  const puedeTerminarPrimerUso = me.tenant?.role === "owner" || me.role === "master";
+  // El tester actúa como dueño de su negocio de pruebas (SPEC-41 pide el aviso para los dos).
+  const puedeTerminarPrimerUso = me.tenant?.role === "owner" || me.role === "master" || me.role === "tester";
   // Packs habilitados del tenant para el gating del menú (ADR-0019). Si la
   // consulta falla, no se bloquea nada (el menú se comporta como antes).
   const packs = Object.fromEntries(

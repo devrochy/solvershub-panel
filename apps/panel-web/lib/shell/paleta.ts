@@ -135,6 +135,11 @@ export function filtrar<T>(entradas: T[], consulta: string, textos: (entrada: T)
 }
 
 /** Resultado de `GET /api/v1/search` (ADR-0096), con los tipos del OpenAPI. */
+/** El subtítulo de una cita trae la fecha de la API en UTC («Cita · 2027-01-05T15:00:00+00:00»): va en la hora del negocio. */
+export function conFechaLocal(subtitulo: string, fechaHora: (iso: string) => string): string {
+  return subtitulo.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})/g, (iso) => fechaHora(iso));
+}
+
 export type ItemBusqueda = SearchItem;
 export type SeccionBusqueda = SearchSection;
 

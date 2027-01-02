@@ -15,6 +15,7 @@ import type { Column } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import type { Aliado, ModulosComercio } from "@/lib/aliados";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { estadoDePromo, promoEnPalabras, type NombresDeVentas } from "@/lib/ventas";
 import { t } from "@/lib/i18n";
 
@@ -30,12 +31,13 @@ const nombreDe = (p: Promotion) => String(p.rules.label ?? "").trim() || t("Unna
  * estado y su interruptor; tocarla la abre en el editor. Primero las encendidas.
  */
 export default async function PromotionsPage({ searchParams }: { searchParams: Promise<{ promocion?: string }> }) {
-  const [sp, res, categoriasRes, productosRes, modulosRes] = await Promise.all([
+  const [sp, res, categoriasRes, productosRes, modulosRes, puedeEditar] = await Promise.all([
     searchParams,
     apiFetch<Promotion[]>("/pack/commerce/promotions"),
     apiFetch<Option[]>("/pack/commerce/categories"),
     apiFetch<Option[]>("/pack/commerce/products"),
     apiFetch<ModulosComercio>("/pack/commerce/modulos"),
+    puedeEscribirEn("pack_commerce"),
   ]);
   // HU-CRM-03: `null` = aliados apagados en el negocio.
   const aliadosRes = modulosRes.ok && modulosRes.data.aliados ? await apiFetch<Aliado[]>("/pack/commerce/allies") : null;
@@ -47,7 +49,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
       description={t("Discounts the assistant offers. If several apply to a cart, it uses the one with the biggest benefit.")}
       helpSection="ventas"
       actions={
-        <Button asChild variant="accent">
+        puedeEditar && <Button asChild variant="accent">
           <Link href={hrefPromocion("nueva")} scroll={false}>
             <Plus className="h-4 w-4" aria-hidden /> {t("New promotion")}
           </Link>
@@ -71,7 +73,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
     aliados: new Map((aliados ?? []).map((a) => [a.id, a.name])),
   };
   const promos = [...res.data].sort((a, b) => Number(b.active) - Number(a.active) || nombreDe(a).localeCompare(nombreDe(b), "es"));
-  const abierta = sp.promocion === "nueva" ? "nueva" : promos.find((p) => p.id === sp.promocion);
+  const abierta = !puedeEditar ? undefined : sp.promocion === "nueva" ? "nueva" : promos.find((p) => p.id === sp.promocion);
 
   const columns: Column<Promotion>[] = [
     {
@@ -97,7 +99,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
       header: <span className="sr-only">{t("On")}</span>,
       align: "right",
       className: "relative z-10 w-16",
-      cell: (p) => <InterruptorDePromocion key={`${p.id}-${p.active}`} id={p.id} nombre={nombreDe(p)} activa={p.active} />,
+      cell: (p) => (puedeEditar ? <InterruptorDePromocion key={`${p.id}-${p.active}`} id={p.id} nombre={nombreDe(p)} activa={p.active} /> : null),
     },
   ];
 
@@ -110,17 +112,19 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
         columns={columns}
         rows={promos}
         getRowKey={(p) => p.id}
-        getRowHref={(p) => hrefPromocion(p.id)}
-        getRowLabel={(p) => t("Edit {nombreDe}", { nombreDe: nombreDe(p) })}
+        {...(puedeEditar
+          ? { getRowHref: (p: Promotion) => hrefPromocion(p.id), getRowLabel: (p: Promotion) => t("Edit {nombreDe}", { nombreDe: nombreDe(p) }) }
+          : {})}
         scrollAlAbrir={false}
         density="comfortable"
         emptyTitle={t("No promotions yet")}
-        emptyDescription={t("Create one so the assistant offers discounts: by dates, by quantity or as a welcome.")}
+        emptyDescription={!puedeEditar ? "" : t("Create one so the assistant offers discounts: by dates, by quantity or as a welcome.")}
         filaCelular={(p) => ({
           titulo: nombreDe(p),
           detalle: `${estadoDePromo(p).label} · ${promoEnPalabras(p, nombres)}`,
-          href: hrefPromocion(p.id),
-          accion: <InterruptorDePromocion key={`${p.id}-${p.active}`} id={p.id} nombre={nombreDe(p)} activa={p.active} />,
+          ...(puedeEditar
+            ? { href: hrefPromocion(p.id), accion: <InterruptorDePromocion key={`${p.id}-${p.active}`} id={p.id} nombre={nombreDe(p)} activa={p.active} /> }
+            : {}),
         })}
       />
       {promos.length > 1 && (

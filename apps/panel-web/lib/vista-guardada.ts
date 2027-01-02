@@ -1,7 +1,8 @@
 /**
  * La vista que cada quien prefiere en una lista con dos formas de verse (lista o vitrina, lista o
  * por etapa, cuadrícula o lista). Se recuerda en una cookie de este navegador: la página la usa cuando la URL no trae
- * `vista`, y los enlaces solo la escriben cuando difiere de la guardada.
+ * `vista`, y los filtros solo la escriben cuando difiere de la guardada. El control que cambia de vista la escribe
+ * siempre: su enlace se pinta antes de que el navegador guarde la vista nueva.
  */
 
 export const VISTAS = {

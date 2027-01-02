@@ -242,6 +242,7 @@ export function NuevoAgente({
               elegir(key);
               setTiposAbierto(false);
             }}
+            onReelegir={() => setTiposAbierto(false)}
             titulo={p.name}
             ayuda={p.description}
             icono={<Icono className="h-5 w-5" />}
