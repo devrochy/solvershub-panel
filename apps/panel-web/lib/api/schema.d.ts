@@ -14064,6 +14064,8 @@ export interface components {
             calendar_id?: string | null;
             /** Referencia */
             referencia?: string | null;
+            /** Ofrece Reagendar */
+            ofrece_reagendar?: boolean | null;
         };
         /** AppointmentPatch */
         AppointmentPatch: {
@@ -23458,6 +23460,11 @@ export interface components {
             /** Created By */
             created_by?: string | null;
             /**
+             * Created By Name
+             * @description Nombre de quien lo creó, para mostrar.
+             */
+            created_by_name?: string | null;
+            /**
              * Awaiting Confirmation
              * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
              * @default false
@@ -23509,6 +23516,11 @@ export interface components {
             cancel_reason?: string | null;
             /** Cancelled By */
             cancelled_by?: string | null;
+            /**
+             * Cancelled By Name
+             * @description Nombre de quien lo canceló, para mostrar.
+             */
+            cancelled_by_name?: string | null;
             /** Cancelled At */
             cancelled_at?: string | null;
         };
@@ -23545,6 +23557,11 @@ export interface components {
             amount: number;
             /** Created By */
             created_by: string | null;
+            /**
+             * Created By Name
+             * @description Nombre de quien la registró, para mostrar.
+             */
+            created_by_name?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -28860,8 +28877,16 @@ export interface components {
             promocion?: string | null;
             /** Link Pago */
             link_pago?: string | null;
-            /** Instrucciones Transferencia */
+            /**
+             * Instrucciones Transferencia
+             * @description Cómo transferir: el texto del negocio o, si no lo escribió, sus cuentas activas.
+             */
             instrucciones_transferencia?: string | null;
+            /**
+             * Aviso
+             * @description Por qué el cliente todavía no tiene cómo pagar (medio de pago sin configurar).
+             */
+            aviso?: string | null;
         };
         /** SyncResponse */
         SyncResponse: {
@@ -29205,6 +29230,11 @@ export interface components {
              * @default cercano
              */
             tone: string;
+            /**
+             * Packs
+             * @deprecated
+             */
+            packs?: unknown;
             /**
              * Escalation Triggers
              * @default []
@@ -31804,6 +31834,11 @@ export interface components {
             /** Created By */
             created_by?: string | null;
             /**
+             * Created By Name
+             * @description Nombre de quien lo creó, para mostrar.
+             */
+            created_by_name?: string | null;
+            /**
              * Awaiting Confirmation
              * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
              * @default false
@@ -31855,6 +31890,11 @@ export interface components {
             cancel_reason?: string | null;
             /** Cancelled By */
             cancelled_by?: string | null;
+            /**
+             * Cancelled By Name
+             * @description Nombre de quien lo canceló, para mostrar.
+             */
+            cancelled_by_name?: string | null;
             /** Cancelled At */
             cancelled_at?: string | null;
             /**
@@ -41958,7 +41998,10 @@ export interface operations {
     };
     list_connections_endpoint_api_v1_admin_connections_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Incluye el chat web (`type_id` = `webchat`). Por defecto no sale: se administra en su propia pantalla y las rutas de esta sección responden 404 para él. */
+                include_webchat?: boolean;
+            };
             header?: {
                 "X-Tenant-Id"?: string | null;
                 "X-Device-Id"?: string | null;
