@@ -36,9 +36,10 @@
 .ayuda-contenido pre:not([data-lang]) { padding-top: 0.9rem; }
 .ayuda-contenido pre code { background: none; border: 0; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; }
 
-.ayuda-contenido .ayuda-tabla { overflow-x: auto; border: 1px solid var(--sh-border); border-radius: 8px; }
+/* La tabla ancha se desplaza dentro de su marco: las celdas no heredan `anywhere`, que las encogía partiendo palabras. */
+.ayuda-contenido .ayuda-tabla { overflow-x: auto; overflow-wrap: normal; border: 1px solid var(--sh-border); border-radius: 8px; }
 .ayuda-contenido table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
-.ayuda-contenido th, .ayuda-contenido td { text-align: left; vertical-align: top; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--sh-border-soft); }
+.ayuda-contenido th, .ayuda-contenido td { text-align: left; vertical-align: top; padding: 0.55rem 0.75rem; min-width: 7rem; border-bottom: 1px solid var(--sh-border-soft); }
 .ayuda-contenido th { background: var(--sh-surface-2); color: var(--sh-text); font-weight: 600; white-space: nowrap; }
 .ayuda-contenido tbody tr:last-child td { border-bottom: 0; }
 

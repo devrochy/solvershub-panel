@@ -86,6 +86,7 @@ import {
   instanciasDelAgente,
   nombresDeHabilidades,
   resueltasSinPersona,
+  unicoEspecialistaEn,
 } from "@/lib/agentes-ficha";
 import { creditosPorAgenteId, puedeComprarCreditos } from "@/lib/consumo";
 import { pruebasHabilitadas } from "@/lib/pruebas-del-agente";
@@ -503,7 +504,7 @@ export default async function AgentePage({
               <BotonPersonalizar agenteId={agente.id} />
             )}
             {puedeEditar && agente.id && agente.kind === "specialist" && !archivado && (
-              <PausarAgente agenteId={agente.id} nombre={agente.name} pausado={pausado} />
+              <PausarAgente agenteId={agente.id} nombre={agente.name} pausado={pausado} unicoEn={consolaItems ? unicoEspecialistaEn(consolaItems, agente.id) : null} />
             )}
             {puedeEditar && agente.id && puedeArchivar(agente) && (
               <ArchivarAgente agenteId={agente.id} nombre={agente.name} archivado={archivado} />

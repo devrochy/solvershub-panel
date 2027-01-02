@@ -19,12 +19,15 @@ export function TablaDeClientes({
   clientes,
   carteras,
   conCartera = false,
+  puedeEditar,
   emptyTitle,
   emptyDescription,
 }: {
   clientes: Cliente[];
   carteras: CarteraOpcion[];
   conCartera?: boolean;
+  /** Sin permiso de escritura en Clientes no hay menú por fila. */
+  puedeEditar: boolean;
   emptyTitle: string;
   emptyDescription: string;
 }) {
@@ -60,17 +63,21 @@ export function TablaDeClientes({
       cell: (c) => (c.tope_maximo_deuda > 0 ? formatCop(c.tope_maximo_deuda) : "—"),
     },
     { key: "riesgo", header: t("Risk"), cell: (c) => <StatusBadge value={c.color_riesgo} map={RIESGO_STATUS} /> },
-    {
-      key: "acciones",
-      header: <span className="sr-only">{t("Actions")}</span>,
-      align: "right",
-      className: "w-10",
-      cell: (c) => (
-        <div className="relative z-10 w-fit">
-          <ClientRowActions cliente={c} carteras={carteras} />
-        </div>
-      ),
-    },
+    ...(puedeEditar
+      ? ([
+          {
+            key: "acciones",
+            header: <span className="sr-only">{t("Actions")}</span>,
+            align: "right",
+            className: "w-10",
+            cell: (c) => (
+              <div className="relative z-10 w-fit">
+                <ClientRowActions cliente={c} carteras={carteras} />
+              </div>
+            ),
+          },
+        ] satisfies Column<Cliente>[])
+      : []),
   ];
 
   return (
@@ -87,7 +94,7 @@ export function TablaDeClientes({
         titulo: nombreDe(c),
         detalle: [conCartera ? c.cartera : c.telefono, etiquetaDeRiesgo(c.color_riesgo)].filter(Boolean).join(" · "),
         href: hrefDe(c),
-        accion: <ClientRowActions cliente={c} carteras={carteras} />,
+        accion: puedeEditar ? <ClientRowActions cliente={c} carteras={carteras} /> : undefined,
       })}
     />
   );

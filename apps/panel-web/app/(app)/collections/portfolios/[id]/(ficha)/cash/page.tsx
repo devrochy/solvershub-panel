@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type Column } from "@/components/ui/data-table";
 import { getBusinessTimezone } from "@/lib/api/server";
+import { puedeEscribirCobranza } from "@/lib/cobranza/permisos";
 import { INYECCION_STATUS, fechaHoraDeApi } from "@/lib/cobranza/presentacion";
 import { formatCop, formatDate } from "@/lib/format";
 import { CashDayActions, InjectionDialog, LiquidationDialog } from "../../_components/cash-actions";
@@ -21,7 +22,7 @@ export function generateMetadata() {
 
 export default async function CarteraCajaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [res, zona] = await Promise.all([cargarCartera(id), getBusinessTimezone()]);
+  const [res, zona, puedeEditar] = await Promise.all([cargarCartera(id), getBusinessTimezone(), puedeEscribirCobranza("carteras")]);
   if (!res.ok) {
     if (res.status === 404) notFound();
     return null; // el layout ya muestra el error
@@ -54,12 +55,16 @@ export default async function CarteraCajaPage({ params }: { params: Promise<{ id
       header: t("Status"),
       cell: (g) => <Badge variant={g.aprobado ? "success" : "warning"}>{g.aprobado ? t("Approved") : t("To approve")}</Badge>,
     },
-    {
-      key: "acciones",
-      header: <span className="sr-only">{t("Actions")}</span>,
-      align: "right",
-      cell: (g) => <ExpenseRowActions expense={g} portfolioId={c.id} />,
-    },
+    ...(puedeEditar
+      ? ([
+          {
+            key: "acciones",
+            header: <span className="sr-only">{t("Actions")}</span>,
+            align: "right",
+            cell: (g) => <ExpenseRowActions expense={g} portfolioId={c.id} />,
+          },
+        ] satisfies Column<PortfolioDetail["gastos"][number]>[])
+      : []),
   ];
 
   return (
@@ -73,11 +78,13 @@ export default async function CarteraCajaPage({ params }: { params: Promise<{ id
               {c.caja.actualizado ? t("Opening {cop} · updated {fechaHoraDeApi}", { cop: formatCop(c.caja.saldo_inicial), fechaHoraDeApi: fechaHoraDeApi(c.caja.actualizado, zona) }) : t("Opening {cop}", { cop: formatCop(c.caja.saldo_inicial) })}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <CashDayActions portfolioId={c.id} />
-            <InjectionDialog portfolioId={c.id} />
-            <LiquidationDialog portfolioId={c.id} />
-          </div>
+          {puedeEditar && (
+            <div className="flex flex-wrap items-center gap-2">
+              <CashDayActions portfolioId={c.id} />
+              <InjectionDialog portfolioId={c.id} />
+              <LiquidationDialog portfolioId={c.id} />
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -86,10 +93,12 @@ export default async function CarteraCajaPage({ params }: { params: Promise<{ id
           <h2 id="gastos" className="font-display text-sh-block text-headline">
             {t("Expenses")}
           </h2>
-          <ExpenseFormDialog
-            portfolioId={c.id}
-            trigger={<Button variant="outline">{t("Record expense")}</Button>}
-          />
+          {puedeEditar && (
+            <ExpenseFormDialog
+              portfolioId={c.id}
+              trigger={<Button variant="outline">{t("Record expense")}</Button>}
+            />
+          )}
         </div>
         <TablaResponsiva
           etiqueta={t("Expenses")}
@@ -101,7 +110,7 @@ export default async function CarteraCajaPage({ params }: { params: Promise<{ id
           filaCelular={(g) => ({
             titulo: g.descripcion,
             detalle: g.aprobado ? t("{date} · {cop} · Approved", { date: formatDate(g.fecha), cop: formatCop(g.valor) }) : `${formatDate(g.fecha)} · ${formatCop(g.valor)}`,
-            accion: <ExpenseRowActions expense={g} portfolioId={c.id} />,
+            accion: puedeEditar ? <ExpenseRowActions expense={g} portfolioId={c.id} /> : undefined,
           })}
         />
       </section>

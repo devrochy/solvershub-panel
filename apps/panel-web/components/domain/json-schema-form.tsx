@@ -20,7 +20,7 @@ import { quoted, t } from "@/lib/i18n";
  *
  * Soporta:
  *   - `anyOf` con `null` → campo opcional (nullable).
- *   - `array` de strings → lista de una por línea.
+ *   - `array` de strings o números → lista de una por línea; de objetos → JSON, validado al enviar.
  *   - `object` → JSON en un textarea, validado al enviar.
  *   - `enum` (+ `x-enumLabels`) → select con etiqueta legible.
  *   - `format: textarea` → textarea.
@@ -71,6 +71,12 @@ export function effType(prop: JsonSchema): { type: string; nullable: boolean; so
   }
   return { type: "string", nullable: false, source: prop };
 }
+
+/** Lista de objetos: no cabe en «uno por línea» (se pintaba «[object Object]»), se edita como JSON. */
+const esListaDeObjetos = (prop: JsonSchema) => {
+  const { type, source } = effType(prop);
+  return type === "array" && source.items?.type === "object";
+};
 
 export function enumLabels(prop: JsonSchema): Record<string, string> {
   const raw = prop["x-enumLabels"];
@@ -160,8 +166,8 @@ export function JsonSchemaForm({
   function valueToText(name: string, prop: JsonSchema, tipo: string): string {
     const v = values[name];
     if (v === undefined || v === null) return "";
-    if (tipo === "array") return Array.isArray(v) ? v.join("\n") : String(v);
-    if (tipo === "object") return typeof v === "object" ? JSON.stringify(v, null, 2) : String(v);
+    if (tipo === "array" && !esListaDeObjetos(prop)) return Array.isArray(v) ? v.join("\n") : String(v);
+    if (tipo === "object" || tipo === "array") return typeof v === "object" ? JSON.stringify(v, null, 2) : String(v);
     return String(v);
   }
 
@@ -182,10 +188,18 @@ export function JsonSchemaForm({
         locales[name] = errorLocal;
         continue;
       }
-      if (type === "object" && typeof enviados[name] === "string") {
-        const parsed = parseJsonField(enviados[name] as string);
-        if (parsed.ok) enviados[name] = parsed.data;
+      const texto = enviados[name];
+      if (typeof texto !== "string") continue;
+      if (type === "object" || esListaDeObjetos(prop)) {
+        const parsed = parseJsonField(texto);
+        if (parsed.ok && (type === "object" || Array.isArray(parsed.data))) enviados[name] = parsed.data;
         else locales[name] = t("The JSON isn't valid.");
+      } else if (type === "array") {
+        // Se reparte al enviar y no al escribir: partirlo en cada tecla se comía el salto de línea.
+        const lineas = texto.split("\n").map((s) => s.trim()).filter(Boolean);
+        const numerica = ["integer", "number"].includes(effType(prop).source.items?.type ?? "");
+        if (numerica && lineas.some((l) => !Number.isFinite(Number(l)))) locales[name] = t("Write one number per line.");
+        else enviados[name] = numerica ? lineas.map(Number) : lineas;
       }
     }
     if (Object.keys(locales).length > 0) {
@@ -276,7 +290,7 @@ export function JsonSchemaForm({
     }
 
     // Arrays: una entrada por línea (listas de strings).
-    if (type === "array" && widget !== "json") {
+    if (type === "array" && widget !== "json" && !esListaDeObjetos(prop)) {
       return (
         <Textarea
           id={id}
@@ -284,28 +298,20 @@ export function JsonSchemaForm({
           rows={4}
           placeholder={t("One per line")}
           value={valueToText(name, prop, "array")}
-          onChange={(e) =>
-            update(
-              name,
-              e.target.value
-                .split("\n")
-                .map((s) => s.trim())
-                .filter(Boolean),
-            )
-          }
+          onChange={(e) => update(name, e.target.value)}
         />
       );
     }
 
     // Objetos: JSON en textarea.
-    if (type === "object" || widget === "json") {
+    if (type === "object" || widget === "json" || esListaDeObjetos(prop)) {
       return (
         <Textarea
           id={id}
           name={name}
-          rows={4}
+          rows={esListaDeObjetos(prop) ? 8 : 4}
           className="font-mono text-xs"
-          placeholder="{ }"
+          placeholder={type === "array" ? "[ ]" : "{ }"}
           value={valueToText(name, prop, "object")}
           onChange={(e) => update(name, e.target.value)}
         />

@@ -144,10 +144,24 @@ export function InstallmentEditor({
   );
 }
 
-/** Una cuota del plan: su estado va en texto y en color, y al tocarla se edita. */
-export function CuotaDelPlan({ cuota }: { cuota: Cuota }) {
+/** Una cuota del plan: su estado va en texto y en color, y al tocarla se edita (con permiso de escritura en Clientes). */
+export function CuotaDelPlan({ cuota, puedeEditar }: { cuota: Cuota; puedeEditar: boolean }) {
   const pagada = cuota.estatus === "pagada";
   const atrasada = cuota.estatus === "atrasada";
+  const clase = cn(
+    "flex min-h-15 flex-col gap-0.5 rounded-md border px-2.5 py-2 text-left text-xs text-body",
+    pagada && "border-status-success-border bg-status-success-bg",
+    atrasada && "border-status-danger-border bg-status-danger-bg",
+    !pagada && !atrasada && "border-border-soft",
+  );
+  const contenido = (
+    <>
+      <span>{t("Installment {numero}", { numero: cuota.numero })}</span>
+      <span className="text-sm font-semibold tabular-nums text-headline">{formatCop(cuota.valor)}</span>
+      <span>{pagada || atrasada || cuota.estatus === "parcial" ? ESTATUS[cuota.estatus] : formatDate(cuota.vence)}</span>
+    </>
+  );
+  if (!puedeEditar) return <div className={clase}>{contenido}</div>;
   return (
     <InstallmentEditor
       installment={cuota}
@@ -155,16 +169,9 @@ export function CuotaDelPlan({ cuota }: { cuota: Cuota }) {
         <button
           type="button"
           aria-label={t("Installment {numero}: {cop}, {ESTATUS}, due {date}", { numero: cuota.numero, cop: formatCop(cuota.valor), ESTATUS: ESTATUS[cuota.estatus] ?? cuota.estatus, date: formatDate(cuota.vence) })}
-          className={cn(
-            "flex min-h-15 flex-col gap-0.5 rounded-md border px-2.5 py-2 text-left text-xs text-body transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus",
-            pagada && "border-status-success-border bg-status-success-bg",
-            atrasada && "border-status-danger-border bg-status-danger-bg",
-            !pagada && !atrasada && "border-border-soft",
-          )}
+          className={cn(clase, "transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus")}
         >
-          <span>{t("Installment {numero}", { numero: cuota.numero })}</span>
-          <span className="text-sm font-semibold tabular-nums text-headline">{formatCop(cuota.valor)}</span>
-          <span>{pagada || atrasada || cuota.estatus === "parcial" ? ESTATUS[cuota.estatus] : formatDate(cuota.vence)}</span>
+          {contenido}
         </button>
       }
     />

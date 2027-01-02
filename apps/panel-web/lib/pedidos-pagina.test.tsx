@@ -239,6 +239,8 @@ describe("ficha del cliente", () => {
       perfil,
       agentes: [
         { key: "ventas", name: "Ventas", columns: [{ key: "pedidos", label: "Pedidos", value: 3 }], editables: [] },
+        { key: "agenda", name: "Agenda", columns: [{ key: "tipo", label: "Tipo frecuente", value: null }], editables: [] },
+        { key: "suscripciones", name: "Suscripciones", columns: [{ key: "sub_plan", label: "Plan", value: "Básico" }], editables: [] },
         { key: "cobranza", name: "Cobranza", columns: [{ key: "saldo", label: "Saldo", value: 10 }], editables: [] },
       ],
       campos_perfil: [],
@@ -254,6 +256,15 @@ describe("ficha del cliente", () => {
     ) as unknown as typeof fetch;
     try {
       const Leads = (await import("@/app/(app)/leads/page")).default as unknown as Pagina;
+      // panel#216: sin datos hay mensaje y no guiones, y cada módulo tiene su enlace.
+      await pintar(Leads, { cliente: "cli-1", agente: "agenda" });
+      expect(screen.getByText(/Agenda todavía no tiene datos de este cliente/)).toBeTruthy();
+      expect(screen.queryByText("Tipo frecuente")).toBeNull();
+      expect(screen.getByRole("link", { name: "Abrir en Agenda" }).getAttribute("href")).toBe("/calendar");
+      cleanup();
+      await pintar(Leads, { cliente: "cli-1", agente: "suscripciones" });
+      expect(screen.getByRole("link", { name: "Abrir en Suscripciones" }).getAttribute("href")).toBe("/subscriptions/list");
+      cleanup();
       await pintar(Leads, { cliente: "cli-1", agente: "ventas" });
     } finally {
       globalThis.fetch = fetchOriginal;

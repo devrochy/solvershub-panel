@@ -27,6 +27,17 @@ describe("ajustes por módulo (HU-CFG-14)", () => {
     expect(Object.keys((curado as { properties: object }).properties)).toEqual(["tienda_max_unidades"]);
   });
 
+  it("cada campo sale con nombre legible y los de un grupo van juntos (panel#215)", () => {
+    for (const [pack, { campos }] of Object.entries(AJUSTES_POR_MODULO)) {
+      const crudo = { properties: Object.fromEntries([...campos].reverse().map((c) => [c, { type: "string", title: "Dias Crudo" }])) };
+      const props = Object.values((esquemaCurado(pack, crudo) as { properties: Record<string, { title: string; "x-group": string }> }).properties);
+      expect(props).toHaveLength(campos.length);
+      expect(props.filter((p) => p.title === "Dias Crudo" || !p["x-group"])).toEqual([]);
+      const seguidos = props.map((p) => p["x-group"]).filter((g, i, todos) => g !== todos[i - 1]);
+      expect(new Set(seguidos).size).toBe(seguidos.length);
+    }
+  });
+
   it("un pack sin lista conserva su formulario completo", () => {
     expect(esquemaCurado("pack_payments", esquema)).toBe(esquema);
   });

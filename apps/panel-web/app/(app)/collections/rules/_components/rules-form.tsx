@@ -19,7 +19,7 @@ type Rules = {
 };
 
 /** Los límites que el agente respeta al negociar. Cada campo se acota mientras se escribe. */
-export function RulesForm({ rules }: { rules: Rules }) {
+export function RulesForm({ rules, puedeEditar }: { rules: Rules; puedeEditar: boolean }) {
   const router = useRouter();
   const [valores, setValores] = useState({
     max_dias_prorroga: rules.max_dias_prorroga,
@@ -51,7 +51,7 @@ export function RulesForm({ rules }: { rules: Rules }) {
     <Card>
       <CardContent className="pt-5">
         <form onSubmit={onSubmit} className="flex flex-col gap-5">
-          <div className="grid gap-4 md:grid-cols-2">
+          <fieldset disabled={!puedeEditar} className="grid gap-4 md:grid-cols-2">
             <Field label={t("Maximum extension days")} htmlFor="max_dias_prorroga" help={t("How many days a payment date can be pushed back.")}>
               <InputNumero id="max_dias_prorroga" min={0} value={valores.max_dias_prorroga} onValueChange={cambiar("max_dias_prorroga")} />
             </Field>
@@ -72,15 +72,15 @@ export function RulesForm({ rules }: { rules: Rules }) {
             >
               <InputNumero id="umbral_saldo_autonomo" min={0} step={10000} value={valores.umbral_saldo_autonomo} onValueChange={cambiar("umbral_saldo_autonomo")} />
             </Field>
-          </div>
+          </fieldset>
 
           <FormFeedback error={status.error} success={status.success} />
 
-          <div>
+          {puedeEditar && <div>
             <Button type="submit" variant="accent" disabled={status.loading}>
               {status.loading ? t("Saving…") : t("Save rules")}
             </Button>
-          </div>
+          </div>}
         </form>
       </CardContent>
     </Card>
