@@ -15,7 +15,7 @@ import type { Me } from "@/lib/api/types";
 import { gruposVisibles, itemActivo } from "@/lib/shell/navegacion";
 import { SIN_OBSERVABILIDAD, type EnlacesObservabilidad } from "@/lib/observabilidad-url";
 import { esCampoEditable } from "@/lib/shell/paleta";
-import type { EstadoModulo } from "@/lib/shell/modulos";
+import { estaBloqueado, type EstadoModulo } from "@/lib/shell/modulos";
 import { DEFAULT_THEME, type ThemeName } from "@/lib/theme";
 import { cookieModoSidebar, type ModoSidebar } from "@/lib/shell/preferencias";
 import { cn } from "@/lib/utils";
@@ -42,6 +42,19 @@ export type PackState = { enabled: boolean };
 const ACTIVO =
   "relative bg-surface-raised text-headline before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-focus";
 
+function motivoDeBloqueo(estado: Exclude<EstadoModulo, "habilitado">): string {
+  switch (estado) {
+    case "publicar":
+      return t("Publish its agent to use this module");
+    case "crear":
+      return t("Create its agent to use this module");
+    case "plan":
+      return t("Upgrade your plan to use this module");
+    case "pack":
+      return t("Module off");
+  }
+}
+
 function NavRow({
   item,
   active,
@@ -50,15 +63,14 @@ function NavRow({
 }: {
   item: NavItem;
   active: boolean;
-  /** `plan` = sin agente (mejora el plan); `pack` = el módulo está apagado. */
+  /** Por qué está bloqueado, si lo está (ver `EstadoModulo`). */
   estado?: EstadoModulo;
   onNavigate?: () => void;
 }) {
   const Icon = item.icon;
   const base = "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors";
-  const bloqueado = estado === "plan" || estado === "pack";
-  const motivo =
-    estado === "plan" ? t("Upgrade your plan to use this module") : estado === "pack" ? t("Module off") : null;
+  const bloqueado = estaBloqueado(estado);
+  const motivo = bloqueado ? motivoDeBloqueo(estado) : null;
 
   if (!item.ready) {
     return (
@@ -92,7 +104,7 @@ function NavRow({
           Plan
         </Badge>
       )}
-      {estado === "pack" && <Lock className="h-3.5 w-3.5 shrink-0" aria-label={t("Module off")} />}
+      {bloqueado && estado !== "plan" && <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />}
       {item.legacy && <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-text-soft" aria-label={t("Opens the classic panel")} />}
     </Link>
   );
@@ -105,13 +117,15 @@ function NavRow({
  */
 function IconoDeRiel({ item, active, estado }: { item: NavItem; active: boolean; estado?: EstadoModulo }) {
   const Icon = item.icon;
-  const bloqueado = estado === "plan" || estado === "pack";
+  const bloqueado = estaBloqueado(estado);
   const nombre =
     estado === "plan"
       ? t("{label} (upgrade your plan)", { label: item.label })
       : estado === "pack"
         ? t("{label} (module off)", { label: item.label })
-        : item.label;
+        : bloqueado
+          ? `${item.label} (${motivoDeBloqueo(estado)})`
+          : item.label;
   return (
     <Tooltip label={nombre} side="right" focusable={false}>
       <Link
@@ -251,10 +265,7 @@ export function Sidebar({
     return packs[item.pack] && !packs[item.pack].enabled ? "pack" : undefined;
   }
 
-  const habilitado = (item: NavItem) => {
-    const estado = estadoDe(item);
-    return estado !== "plan" && estado !== "pack";
-  };
+  const habilitado = (item: NavItem) => !estaBloqueado(estadoDe(item));
   /** Los módulos usables primero; los bloqueados al final, conservando el orden del menú. */
   const ordenados = (visible: NavItem[]) =>
     [...visible].sort((a, b) => Number(!habilitado(a)) - Number(!habilitado(b)));
