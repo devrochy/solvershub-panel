@@ -443,9 +443,9 @@ describe("Crear la tienda con IA (HU-TDA-14)", () => {
 
   it("marca lo que escribió la IA hasta que el dueño lo cambia, y se puede volver", async () => {
     await abrir(ELEGIDA, "write", EN_USO);
-    expect(screen.getByText("Propuesto por IA.")).toBeTruthy();
+    expect(screen.getByText(/^Propuesto por IA\./)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/^Eslogan/), { target: { value: "El mío" } });
-    expect(screen.queryByText("Propuesto por IA.")).toBeNull();
+    expect(screen.queryByText(/^Propuesto por IA\./)).toBeNull();
     expect(boton("Volver a lo que tenía")).toHaveProperty("disabled", true);
     fireEvent.change(screen.getByLabelText(/^Eslogan/), { target: { value: "Café para madrugar" } });
     parte("Secciones");
