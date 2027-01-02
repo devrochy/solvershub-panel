@@ -15,7 +15,9 @@ import {
   negociosDeFilas,
   perfilDePack,
   permisoLegible,
+  fijarPermiso,
   permisosAGuardar,
+  volverPermisoAlRol,
   puedeActuarSobre,
   puedeEliminar,
   puedeReactivar,
@@ -161,6 +163,17 @@ describe("reglas de Colaboradores (lógica pura)", () => {
     expect(grupos[4].filas.map((f) => f.label)).toEqual(["Algo nuevo"]);
   });
 
+  it("el módulo entero y su primera pestaña no se llaman igual (A-23)", () => {
+    const filas = (secciones: string[]) => gruposDePermisos(secciones).flatMap((g) => g.filas);
+    expect(filas(["pack_cobranza:resumen", "pack_cobranza", "pack_cobranza:clientes"])).toEqual([
+      { section: "pack_cobranza", label: "Cobranza (todo el módulo)" },
+      { section: "pack_cobranza:resumen", label: "Cobranza · Resumen" },
+      { section: "pack_cobranza:clientes", label: "Cobranza · Clientes" },
+    ]);
+    // Facturación usa la misma sección para el módulo y su primera pestaña: no hay nada que distinguir.
+    expect(filas(["pack_invoicing", "pack_invoicing:config"])[0].label).toBe("Facturación");
+  });
+
   it("solo se guarda lo cambiado para la persona: lo demás vuelve a su rol", () => {
     const estado = {
       conversations: { access: "write", heredado: false },
@@ -168,6 +181,42 @@ describe("reglas de Colaboradores (lógica pura)", () => {
       plugins: { access: "", heredado: true },
     };
     expect(permisosAGuardar(estado, ["conversations", "leads", "plugins"])).toEqual({ conversations: "write" });
+  });
+
+  describe("cambiar un pack arrastra sus subsecciones (A-23)", () => {
+    const S = ["pack_cobranza", "pack_cobranza:carteras", "pack_cobranza:reportes", "leads"];
+    const mapa = (access: string, heredado: boolean) => Object.fromEntries(S.map((s) => [s, { access, heredado }]));
+
+    it("«Sin acceso» cierra también lo que ya tenía en «Editar»", () => {
+      const antes = mapa("write", false); // así lo devuelve la API tras guardar el pack en «Editar»
+      const despues = fijarPermiso(antes, antes, "pack_cobranza", "none");
+      expect(permisosAGuardar(despues, S)).toEqual({
+        pack_cobranza: "none",
+        "pack_cobranza:carteras": "none",
+        "pack_cobranza:reportes": "none",
+        leads: "write",
+      });
+    });
+
+    it("«Editar» no abre una subsección que se había cerrado", () => {
+      const antes = { ...mapa("read", true), "pack_cobranza:reportes": { access: "none", heredado: false } };
+      const despues = fijarPermiso(antes, antes, "pack_cobranza", "write");
+      expect(despues["pack_cobranza:carteras"].access).toBe("write");
+      expect(permisosAGuardar(despues, S)["pack_cobranza:reportes"]).toBe("none");
+    });
+
+    it("con el pack en «Editar», dejar una en «Ver» se guarda aunque sea lo de su rol", () => {
+      const rol = mapa("read", true);
+      const editado = fijarPermiso(rol, rol, "pack_cobranza", "write");
+      expect(permisosAGuardar(fijarPermiso(editado, rol, "pack_cobranza:reportes", "read"), S)["pack_cobranza:reportes"]).toBe("read");
+    });
+
+    it("volver a lo de su rol deshace el pack y sus subsecciones", () => {
+      const rol = mapa("read", true);
+      const cerrado = fijarPermiso(rol, rol, "pack_cobranza", "none");
+      expect(volverPermisoAlRol(cerrado, rol, "pack_cobranza")).toEqual(rol);
+      expect(permisosAGuardar(fijarPermiso(cerrado, rol, "pack_cobranza", "read"), S)).toEqual({});
+    });
   });
 
   it("perfil de cobranza resumido para la fila (EQU-09)", () => {
