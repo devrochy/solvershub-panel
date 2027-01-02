@@ -92,6 +92,7 @@ export function enlaceDePago(pago: Pago): string | null {
 /** Nombre legible de cada concepto del desglose del crédito (`credit.by_concept`). */
 export const CONCEPTOS_DE_CREDITO: Record<string, string> = localized(() => ({
   llm_turn: t("Assistant replies (AI)"),
+  generacion: t("Content created with AI"),
   stt: t("Voice notes"),
   vision: t("Images"),
   template_sent: t("Templates sent"),

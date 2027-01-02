@@ -37,3 +37,6 @@ next-env.d.ts
 # Playwright
 /test-results/
 /playwright-report/
+
+# lector de PDF, copiado de node_modules al construir (scripts/copiar-pdfjs.mjs)
+/public/pdfjs/

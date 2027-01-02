@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
+import { Ajustar, useAjustes } from "@/app/(app)/commerce/store/_components/ajustar";
 import { Ajustes } from "@/app/(app)/commerce/store/_components/ajustes";
 import { Anteriores } from "@/app/(app)/commerce/store/_components/anteriores";
 import { pedir, type Respuesta } from "@/app/(app)/commerce/store/_components/api";
 import { DialogoDireccion, DialogoPublicar } from "@/app/(app)/commerce/store/_components/dialogos";
+import { DialogoPreguntas, DialogoPropuestas, TarjetaIA, useGeneraciones } from "@/app/(app)/commerce/store/_components/ia";
 import { Marca } from "@/app/(app)/commerce/store/_components/marca";
 import { Secciones } from "@/app/(app)/commerce/store/_components/secciones";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +26,8 @@ import {
   coloresPropuestos, erroresPorCampo, estadoEnPalabras, hayCambios, paraGuardar, parteDelError,
   type Color, type Config, type Errores, type Parte, type Tienda, type Version, type Versiones, type VistaPrevia,
 } from "@/lib/tienda";
+import { AJUSTE_VIEJO, type Ajustes as DatosDeAjustes } from "@/lib/tienda-ajustes";
+import { enMarcha, propuestaEnUso, type Generaciones, type TextosDeLaIA } from "@/lib/tienda-ia";
 import { useAction } from "@/lib/use-action";
 import { localizedList, t as texto } from "@/lib/i18n";
 
@@ -31,6 +35,8 @@ export interface ParteProps {
   config: Config;
   cambiar: (config: Config) => void;
   errores: Errores;
+  /** Lo que escribió la IA en el borrador. */
+  textosIA: TextosDeLaIA;
   soloLectura: boolean;
 }
 
@@ -39,9 +45,10 @@ const PARTES: { value: Parte; label: string }[] = localizedList(() => [
   { value: "ajustes", label: texto("Settings||ajustes") }, { value: "anteriores", label: texto("Previous||anteriores") },
 ]);
 const DIAS_DE_GRACIA = 30;
+const CADA_MS = 3000;
 
 /** El editor trabaja sobre lo guardado sin publicar; si no hay, sobre lo publicado. Guardar nunca cambia lo público. */
-export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inicial: Tienda; versiones: Versiones | null; puedeEditar: boolean; zona: string }) {
+export function EditorDeTienda({ inicial, versiones, generaciones, ajustes: ajustesIniciales, puedeEditar, zona }: { inicial: Tienda; versiones: Versiones | null; generaciones: Generaciones | null; ajustes: DatosDeAjustes | null; puedeEditar: boolean; zona: string }) {
   const [tienda, setTienda] = useState(inicial);
   const base = (tienda.draft ?? tienda.published)!;
   const [config, setConfig] = useState(base.config);
@@ -49,8 +56,13 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
   const [propuestos, setPropuestos] = useState<Partial<Record<Color, string>>>({});
   const [choque, setChoque] = useState(false);
   const [previaBloqueada, setPreviaBloqueada] = useState<string | null>(null);
-  const [dialogo, setDialogo] = useState<"publicar" | "direccion" | null>(null);
-  const pedida = useSearchParams().get("parte");
+  const ia = useGeneraciones(puedeEditar ? generaciones : null);
+  const ajustes = useAjustes(puedeEditar ? ajustesIniciales : null, tienda.lock_version);
+  const direccionDeLaPagina = useSearchParams();
+  const [dialogo, setDialogo] = useState<"publicar" | "direccion" | "preguntas" | "propuestas" | null>(
+    direccionDeLaPagina.has("ia") && ia.datos && inicial.included_in_plan ? "preguntas" : null,
+  );
+  const pedida = direccionDeLaPagina.get("parte");
   const [parte, setParte] = useState<Parte>(PARTES.find((p) => p.value === pedida)?.value ?? "marca");
   const guardar = useAction({ refresh: false });
   const accion = useAction();
@@ -103,12 +115,21 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
     return r.ok ? { ok: true, success: texto("Saved. The public won't see these changes until you publish.") } : r;
   });
 
+  /** Las propuestas y los ajustes comparten la cola y lo que se puede deshacer: se leen juntos. */
+  const releerIA = async () => {
+    await Promise.all([ia.datos && ia.recargar(), ajustes.datos && ajustes.recargar()]);
+  };
+
   /** Una escritura que devuelve la tienda. `base` puede cambiar: por eso no se llama con cambios sin guardar. */
   const escribir = (metodo: "POST" | "PUT", ruta: string, cuerpo: object, exito: string) => accion.run(async () => {
     const r = await pedir<Tienda>(metodo, ruta, { ...cuerpo, lock_version: tienda.lock_version });
-    if (!r.ok) return anotar(r);
+    if (!r.ok) {
+      if (r.code && AJUSTE_VIEJO.has(r.code)) void releerIA();
+      return anotar(r);
+    }
     recibir(r.data);
     setDialogo(null);
+    if (ia.datos) void ia.recargar();
     return { ok: true, success: exito };
   });
 
@@ -143,6 +164,35 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
     setDialogo("publicar");
   }
 
+  // La vista previa se abre en otra pestaña: aquí se espera a que el servidor diga que ya se vio.
+  const esperandoVista = dialogo === "publicar" && !!tienda.draft?.falta_ver;
+  useEffect(() => {
+    if (!esperandoVista) return;
+    const reloj = setInterval(async () => {
+      const r = await pedir<Tienda>("GET", "");
+      if (r.ok) setTienda((t) => (r.data.lock_version === t.lock_version ? r.data : t));
+    }, CADA_MS);
+    return () => clearInterval(reloj);
+  }, [esperandoVista]);
+
+  function cerrarPreguntas() {
+    setDialogo(null);
+    irA(parte);
+  }
+
+  async function deshacer(id: string, ajuste = false) {
+    const si = await confirm(ajuste ? {
+      title: texto("Undo the last change?"),
+      description: texto("Your store goes back to how it was before applying it. What you edited by hand afterwards is undone too."),
+      confirmLabel: texto("Undo"),
+    } : {
+      title: texto("Go back to what you had?"),
+      description: texto("Your store goes back to how it was before choosing the proposal. What you changed afterwards is undone."),
+      confirmLabel: texto("Go back"),
+    });
+    if (si) void escribir("POST", `/generaciones/${id}/volver`, {}, texto("Done, you're back to what you had."));
+  }
+
   async function pausar() {
     const si = await confirm({ title: texto("Pause the store?"), description: texto("The public will stop seeing it and won't be able to buy. Orders already received carry on."), confirmLabel: texto("Pause") });
     if (si) void escribir("POST", "/pausar", {}, texto("Store paused."));
@@ -161,10 +211,13 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
     const r = await pedir<Tienda>("GET", "");
     if (!r.ok) return r;
     recibir(r.data);
+    void releerIA();
     return { ok: true, success: texto("You're seeing the latest now.") };
   });
 
-  const comunes: ParteProps = { config, cambiar: setConfig, errores, soloLectura: !puedeEditar };
+  const usada = propuestaEnUso(ia.datos);
+  const ultimoAjuste = ia.datos?.deshacer?.kind === "ajustar" ? ia.datos.deshacer.id : null;
+  const comunes: ParteProps = { config, cambiar: setConfig, errores, textosIA: ia.datos?.textos ?? {}, soloLectura: !puedeEditar };
 
   return (
     <div className="flex flex-col gap-6">
@@ -198,6 +251,38 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
         </Aviso>
       ) : (
         tienda.ineligible_since && <Aviso>{texto("Your subscription isn't up to date.{status}", { status: tienda.status !== "retirada" && cierre(tienda, zona) })}</Aviso>
+      )}
+
+      {ia.datos && (
+        <TarjetaIA
+          datos={ia.datos}
+          conDerecho={conDerecho}
+          ocupado={ocupado}
+          ajustando={ajustes.activo}
+          sucio={sucio}
+          alPedir={() => setDialogo("preguntas")}
+          alComparar={() => setDialogo("propuestas")}
+          alVolver={(g) => void deshacer(g.id)}
+        />
+      )}
+
+      {ajustes.datos && conDerecho && (
+        <Ajustar
+          datos={ajustes.datos}
+          sucio={sucio}
+          ocupado={ocupado}
+          esperandoPropuestas={enMarcha(ia.datos?.ultima)}
+          recargar={releerIA}
+          alCambiar={ajustes.ponerUltimo}
+          alAplicar={async (a) => {
+            const si = await escribir("POST", `/ajustes/${a.id}/aplicar`, { huella: a.huella }, texto("Applied. No one sees it until you publish."));
+            // Sin esperar la recarga: mientras llega no se puede aplicar otra vez.
+            if (si) ajustes.ponerUltimo({ ...a, situacion: "aplicado", huella: null });
+          }}
+          alDeshacer={ultimoAjuste ? () => void deshacer(ultimoAjuste, true) : undefined}
+          alGuardar={() => void alGuardar()}
+          alDescartarCambios={() => recibir(tienda)}
+        />
       )}
 
       <SegmentedControl label={texto("Store parts")} options={PARTES} value={parte} onChange={(v) => irA(v as Parte)} className="max-w-xl" />
@@ -265,7 +350,33 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
           sinDatosPersonales={!config.politicas?.datos_personales?.trim()}
           alCerrar={() => setDialogo(null)}
           alVerPrevia={() => verPrevia()}
-          alPublicar={(subdominio) => void escribir("POST", "/publicar", { version_id: base.id, ...(subdominio ? { subdominio } : {}) }, tienda.status === "pausada" ? texto("Changes published. The store is still paused.") : texto("Your store is published."))}
+          alPublicar={(subdominio, confirmo) => void escribir("POST", "/publicar", { version_id: base.id, ...(subdominio ? { subdominio } : {}), ...(confirmo ? { confirmo_revision: true } : {}) }, tienda.status === "pausada" ? texto("Changes published. The store is still paused.") : texto("Your store is published."))}
+        />
+      )}
+      {dialogo === "preguntas" && ia.datos && (
+        <DialogoPreguntas
+          datos={ia.datos}
+          conLogo={!!base.config.marca.logo}
+          alCerrar={cerrarPreguntas}
+          alCambiarCosto={releerIA}
+          alEmpezar={(g) => {
+            ia.ponerUltima(g);
+            cerrarPreguntas();
+          }}
+        />
+      )}
+      {dialogo === "propuestas" && ia.datos?.ultima && (
+        <DialogoPropuestas
+          generacion={ia.datos.ultima}
+          enUso={usada?.version_id ?? null}
+          conAjustes={!!ultimoAjuste && ia.datos.en_uso?.id === ia.datos.ultima.id}
+          sucio={sucio}
+          ocupado={ocupado}
+          alCerrar={() => setDialogo(null)}
+          alVer={verPrevia}
+          alGuardar={() => void alGuardar()}
+          alDescartar={() => recibir(tienda)}
+          alElegir={(p) => void escribir("POST", `/generaciones/${ia.datos!.ultima!.id}/elegir`, { version_id: p.version_id }, texto("Done. Check your store: no one sees it until you publish."))}
         />
       )}
       {dialogo === "direccion" && (

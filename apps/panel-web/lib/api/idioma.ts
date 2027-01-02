@@ -57,6 +57,8 @@ const ROTULOS: readonly (readonly [RegExp, readonly string[]])[] = [
   [/^\/feedback\/catalogo$/, ["etiqueta"]],
   [/^\/plantillas-opciones\/catalogo-variables$/, ["descripcion"]],
   [/^\/me\/notifications$/, ["title"]],
+  // Qué parte de un ajuste no se hizo. Los demás textos de la respuesta son del negocio.
+  [/^\/pack\/commerce\/tienda\/ajustes(\/|$)/, ["mensaje"]],
 ];
 
 function recorrer(valor: unknown, campos: readonly string[]): unknown {
