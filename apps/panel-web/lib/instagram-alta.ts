@@ -19,7 +19,7 @@ export function bloqueoDelAltaInstagram(
   if (!estado.plan_includes) {
     return {
       titulo: t("Your plan doesn't include Instagram"),
-      texto: t("Instagram is on paid plans. Change plans to connect your business's account."),
+      texto: t("Instagram comes with Premium and Enterprise. Change plans to connect your business's account."),
     };
   }
   if (!estado.meta_configured) {

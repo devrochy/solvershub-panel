@@ -13,6 +13,7 @@ import { resolverServidor } from "@/lib/testing/servidor";
 
 const respuestas: Record<string, unknown> = {};
 const llamadas: string[] = [];
+const redirect = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/api/server", async (original) => ({
   ...(await original<typeof import("@/lib/api/server")>()),
@@ -32,7 +33,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/agents/00000000-0000-4000-8000-000000000001",
   useSearchParams: () => new URLSearchParams(),
-  redirect: vi.fn(),
+  redirect,
   notFound: vi.fn(() => {
     throw new Error("NOT_FOUND");
   }),
@@ -72,6 +73,18 @@ afterEach(() => {
   cleanup();
   llamadas.length = 0;
   for (const k of Object.keys(respuestas)) delete respuestas[k];
+});
+
+const COORDINADOR = "00000000-0000-4000-8000-0000000000cc";
+describe("ficha del Coordinador", () => {
+  it("lleva a sus opciones en vez de «no existe» (A-28)", async () => {
+    Object.assign(respuestas, { "/admin/agents/overview": agentes, "/admin/me": me, "/admin/agents": [{ id: COORDINADOR, kind: "core", status: "published", name: "Coordinador" }] });
+    await expect(abrir(COORDINADOR)).rejects.toThrow("NOT_FOUND");
+    expect(redirect).toHaveBeenCalledWith(`/agents/${COORDINADOR}/customize`);
+    redirect.mockClear();
+    await expect(abrir("00000000-0000-4000-8000-0000000000ff")).rejects.toThrow("NOT_FOUND");
+    expect(redirect).not.toHaveBeenCalled();
+  });
 });
 
 async function abrir(id: string, sp: Record<string, string> = {}) {

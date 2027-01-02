@@ -148,6 +148,15 @@ describe("/commerce/orders", () => {
     });
   });
 
+  it("el cajón sigue abierto si el pedido ya no está en la lista filtrada (A-32)", async () => {
+    const id = "00000000-0000-4000-8000-0000000000aa";
+    respuestas["/admin/me"] = { data: sesionDueno };
+    respuestas["/pack/commerce/orders"] = { data: [], total: 0 };
+    respuestas[`/pack/commerce/orders/${id}`] = { data: { ...PEDIDO, id, returns: [], customer_visible: true } };
+    await pintar((await import("@/app/(app)/commerce/orders/page")).default as Pagina, { estado: "confirmado", pedido: id });
+    expect((await screen.findByRole("dialog")).textContent).toContain("OC-0007");
+  });
+
   it("marcar como entregado manda el estado nuevo al servidor", async () => {
     respuestas["/pack/commerce/orders"] = { data: [PEDIDO], total: 1 };
     respuestas["/admin/me"] = { data: sesionDueno };

@@ -195,6 +195,17 @@ describe("Ventas › Tienda (HU-TDA-11)", () => {
     expect(llamada("POST", "/publicar")!.cuerpo).toEqual({ version_id: BORRADOR.draft!.id, subdominio: "alba-cafe", lock_version: 1 });
   });
 
+  it("publicar sin el texto de datos personales avisa que no recibirá pedidos (A-08)", async () => {
+    const con = { ...CONFIG, politicas: { datos_personales: "Usamos tus datos para el pedido." } };
+    await abrir({ ...PUBLICADA, draft: version(3, CONFIG) });
+    fireEvent.click(boton("Publicar"));
+    expect(within(await screen.findByRole("dialog")).getByText(/no recibirá pedidos/)).toBeTruthy();
+    cleanup();
+    await abrir({ ...PUBLICADA, draft: version(3, con) });
+    fireEvent.click(boton("Publicar"));
+    expect(within(await screen.findByRole("dialog")).queryByText(/no recibirá pedidos/)).toBeNull();
+  });
+
   it("pausar pide confirmación y volver publica la versión elegida", async () => {
     await abrir(PUBLICADA);
     fetchMock.mockResolvedValue(json({ ...PUBLICADA, status: "pausada", lock_version: 5 }));

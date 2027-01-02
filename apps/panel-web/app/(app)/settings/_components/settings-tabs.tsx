@@ -163,15 +163,21 @@ export function SettingsTabs({
   const [cuentasWompi, setCuentasWompi] = useState<PaymentAccount[]>(pagos?.cuentas ?? []);
   const visibles = seccionesVisibles({ waweb: Boolean(waweb && catalogo), agentspec: esMaster }).filter((s) => s.id !== "pagos" || pagos !== null);
   const disponibles = new Set(visibles.map((s) => s.id));
-  const pedidaPorUrl = defaultSeccion || defaultTab ? resolverSeccion({ seccion: defaultSeccion, tab: defaultTab }, disponibles) : null;
-  const [abierta, setAbierta] = useState<SeccionId | null>(pedidaPorUrl);
   const extraPorUrl = extraDeUrl(defaultSeccion);
+  // Un extra no es una sección: sin esta guarda, `resolverSeccion` caía en Identidad y abría su cajón encima (A-37).
+  const pedidaPorUrl = extraPorUrl ? null : defaultSeccion || defaultTab ? resolverSeccion({ seccion: defaultSeccion, tab: defaultTab }, disponibles) : null;
+  const [abierta, setAbierta] = useState<SeccionId | null>(pedidaPorUrl);
   const [extra, setExtra] = useState<Extra | null>(extraPorUrl);
   // Si la página se vuelve a pedir con otra sección (un enlace a ?seccion=… estando aquí), se sigue la URL.
   const [pedidaAntes, setPedidaAntes] = useState(pedidaPorUrl);
   if (pedidaPorUrl !== pedidaAntes) {
     setPedidaAntes(pedidaPorUrl);
     setAbierta(pedidaPorUrl);
+  }
+  const [extraAntes, setExtraAntes] = useState(extraPorUrl);
+  if (extraPorUrl !== extraAntes) {
+    setExtraAntes(extraPorUrl);
+    setExtra(extraPorUrl);
   }
 
   function abrirDirecto(id: SeccionId) {

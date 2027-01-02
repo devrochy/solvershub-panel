@@ -77,6 +77,8 @@ export type NavItem = {
    * los permisos: un tester actúa como master en la operación pero no gestiona la plataforma.
    */
   soloMaster?: boolean;
+  /** No sale en el menú del tester, pero la abre por enlace en solo lectura. */
+  testerPorEnlace?: boolean;
   /**
    * Pack de la entrada: con el pack apagado para el negocio se muestra con candado y su
    * página ofrece habilitarlo (ADR-0019).
@@ -311,7 +313,7 @@ export const NAV_GROUPS: NavGroupDef[] = localizedList(() => [
       { section: "tenants", label: "Crons", href: "/platform/crons", icon: Timer, ready: true, soloMaster: true },
       // Reportes de clientes (SPEC-54, ADR-0213): bandeja entre negocios; aprobar regala créditos. Solo master en el
       // menú; la página también la abre el tester por enlace, sin acciones.
-      { section: "tenants", label: t("Customer reports"), href: "/platform/feedback", icon: MessageSquareWarning, ready: true, soloMaster: true },
+      { section: "tenants", label: t("Customer reports"), href: "/platform/feedback", icon: MessageSquareWarning, ready: true, soloMaster: true, testerPorEnlace: true },
       // Referidos (SPEC-55, ADR-0214, HU-REF-12): configuración, interruptor y bandeja de todos los negocios. Solo master.
       { section: "tenants", label: t("Referrals"), href: "/platform/referrals", icon: Megaphone, ready: true, soloMaster: true },
       // Centro de pruebas (SPEC-30): sección global `qa`, de master y testers (solo en test).

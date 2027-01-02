@@ -7,9 +7,9 @@ import { CoordinadorEnLaLista } from "@/components/domain/agentes/coordinador-en
 afterEach(cleanup);
 
 describe("CoordinadorEnLaLista", () => {
-  it("lleva a su ficha y, con permiso, a Personalizar", () => {
+  it("lleva a sus opciones, que son su ficha (A-28)", () => {
     render(<CoordinadorEnLaLista id="c1" nombre="Coordinador" puedeEditar />);
-    expect(screen.getByRole("link", { name: /Coordinador/ }).getAttribute("href")).toBe("/agents/c1");
+    expect(screen.getByRole("link", { name: /Coordinador/ }).getAttribute("href")).toBe("/agents/c1/customize");
     expect(screen.getByRole("link", { name: "Personalizar" }).getAttribute("href")).toBe("/agents/c1/customize");
   });
 

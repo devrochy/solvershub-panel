@@ -736,7 +736,8 @@ export async function ClientesDeModulo({
   const filtrosForm = (
     <>
       <FiltrosDeClientes activos={chips.length}>
-        <form method="get" action={basePath} className="flex w-full flex-wrap items-end gap-3">
+        {/* La clave vuelve a montar los campos cuando cambian los filtros: `defaultValue` no se actualiza solo (A-33). */}
+        <form key={hrefCon({})} method="get" action={basePath} className="flex w-full flex-wrap items-end gap-3">
       {modoEmbudo && <input type="hidden" name="vista" value="embudo" />}
       {/* La etapa elegida en las pestañas no es un campo del formulario: se conserva al filtrar. */}
       {etapaComoPestanas && etapaActual && operable?.etapa && (

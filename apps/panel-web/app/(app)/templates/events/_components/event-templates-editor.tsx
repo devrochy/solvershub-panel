@@ -11,7 +11,6 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import type { EventTemplateEntry, MessageTemplatesSettings } from "@/lib/api/types";
 import {
   CANALES_DE_TEXTO,
@@ -147,11 +146,13 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
   const ev = abierto?.evento;
   const e = abierto?.borrador;
   const t = e ? porClave.get(e.plantilla) : undefined;
+  const datos = ev ? Object.entries(ev.variables).map(([ruta, descripcion]) => ({ etiqueta: descripcion, texto: `{${ruta}}`, ayuda: i18nT("Replaced with: {descripcion}", { descripcion }) })) : [];
   const permitidas = ev ? Object.keys(ev.variables) : [];
   const incompleto = Boolean(t && e && faltantes(t.variables, e.rutas).length > 0);
   const conInvalidas = Boolean(
     ev && e && CANALES_DE_TEXTO.some(({ tipo }) => admiteTextoPorCanal(ev.event, tipo) && variablesNoPermitidas(e.porCanal[tipo] ?? "", permitidas).length > 0),
   );
+  const muyLargo = Boolean(e && Object.values(e.porCanal).some((x) => Array.from(x).length > TEXTO_POR_CANAL_MAX));
   const textosPorCanal = e ? Object.values(e.porCanal).filter((x) => x.trim()).length : 0;
 
   return (
@@ -205,7 +206,7 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                 <Button type="button" variant="ghost" onClick={() => void cerrar()}>
                   {i18nT("Cancel")}
                 </Button>
-                <Button type="button" variant="accent" onClick={() => void guardarAviso()} loading={guardar.pending} disabled={incompleto || conInvalidas}>
+                <Button type="button" variant="accent" onClick={() => void guardarAviso()} loading={guardar.pending} disabled={incompleto || conInvalidas || muyLargo}>
                   {i18nT("Save notice")}
                 </Button>
               </div>
@@ -268,7 +269,7 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                   onChange={(respaldo) => cambiar({ respaldo })}
                   max={1000}
                   rows={3}
-                  chips={Object.entries(ev.variables).map(([ruta, descripcion]) => ({ etiqueta: descripcion, texto: `{${ruta}}`, ayuda: i18nT("Replaced with: {descripcion}", { descripcion }) }))}
+                  chips={datos}
                   chipsLabel={i18nT("Add a detail")}
                   help={i18nT("Sent to people who wrote in the last day. Tap a field to insert it at the cursor.")}
                 />
@@ -294,31 +295,24 @@ export function EventTemplatesEditor({ initial }: { initial: MessageTemplatesSet
                       {i18nT("For QR, web chat, Messenger and Instagram. They're only sent when SolversHub turns on per-channel notices for your business; until then they're saved. Fields you can use: {datosEnPalabras}.", { datosEnPalabras: datosEnPalabras(ev.variables) })}
                     </p>
                     {CANALES_DE_TEXTO.map(({ tipo, etiqueta, ayuda }) => {
-                      const id = `ev-${ev.event}-canal-${tipo}`;
                       const admitido = admiteTextoPorCanal(ev.event, tipo);
                       const texto = e.porCanal[tipo] ?? "";
                       const invalidas = admitido ? variablesNoPermitidas(texto, permitidas) : [];
                       return (
-                        <Field
+                        // Cada canal lleva sus propios datos: los del texto principal escribían siempre en el principal (A-43).
+                        <TextoConChips
                           key={tipo}
                           label={etiqueta}
-                          htmlFor={id}
-                          help={
-                            admitido
-                              ? i18nT("{ayuda} {usados}/{maximo} characters.", { ayuda, usados: texto.length, maximo: TEXTO_POR_CANAL_MAX })
-                              : i18nT("Payment notices aren't sent over QR: there's no way to guarantee they arrive within the hours allowed by law.")
-                          }
+                          value={admitido ? texto : ""}
+                          onChange={(valor) => cambiar({ porCanal: { ...e.porCanal, [tipo]: valor } })}
+                          max={TEXTO_POR_CANAL_MAX}
+                          rows={2}
+                          disabled={!admitido}
+                          chips={datos}
+                          chipsLabel={i18nT("Add a detail")}
+                          help={admitido ? ayuda : i18nT("Payment notices aren't sent over QR: there's no way to guarantee they arrive within the hours allowed by law.")}
                           error={invalidas.length > 0 ? i18nT("This notice doesn't support: {invalidas}.", { invalidas: invalidas.map((v) => `{${v}}`).join(", ") }) : undefined}
-                        >
-                          <Textarea
-                            id={id}
-                            rows={2}
-                            maxLength={TEXTO_POR_CANAL_MAX}
-                            disabled={!admitido}
-                            value={admitido ? texto : ""}
-                            onChange={(event) => cambiar({ porCanal: { ...e.porCanal, [tipo]: event.target.value } })}
-                          />
-                        </Field>
+                        />
                       );
                     })}
                   </div>

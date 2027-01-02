@@ -113,7 +113,8 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const conceptos = credito && credit?.used != null ? creditoPorConcepto(credit) : [];
   const agentes = credito && credit?.used != null ? creditoPorAgente(credit) : [];
   const topes = topesEnPalabras(usage);
-  const renueva = cobro?.fin ?? credit?.period_end ?? null;
+  // Con el período sin pagar no se anuncia la renovación siguiente: antes hay que pagar este (A-76).
+  const renueva = pendiente ? null : (cobro?.fin ?? credit?.period_end ?? null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -207,7 +208,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                 <Badge variant={estado.tono}>{estado.label}</Badge>
               </div>
               <p className="text-sm text-body">
-                {renueva ? texto("{precioDelPlan}{value}renews on {diaCorto}", { precioDelPlan: actual ? precioDelPlan(actual) : null, value: actual ? " · " : "", diaCorto: diaCorto(renueva) }) : `${actual ? precioDelPlan(actual) : null}${null}`}
+                {renueva ? texto("{precioDelPlan}{value}renews on {diaCorto}", { precioDelPlan: actual ? precioDelPlan(actual) : null, value: actual ? " · " : "", diaCorto: diaCorto(renueva) }) : actual ? precioDelPlan(actual) : null}
               </p>
               {pendiente && cobro ? (
                 porElAsistente ? (

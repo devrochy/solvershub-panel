@@ -18,7 +18,7 @@ export function bloqueoDelAlta(estado: Pick<EstadoMessenger, "plan_includes" | "
   if (!estado.plan_includes) {
     return {
       titulo: t("Your plan doesn't include Messenger"),
-      texto: t("Messenger is on paid plans. Change plans to connect your business's Page."),
+      texto: t("Messenger comes with Premium and Enterprise. Change plans to connect your business's Page."),
     };
   }
   if (!estado.meta_configured) {
