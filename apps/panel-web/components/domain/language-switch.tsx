@@ -7,8 +7,9 @@ import { cn } from "@/lib/utils";
 const NOMBRE: Record<Locale, string> = { en: "English", es: "Español" };
 
 function elegir(idioma: Locale) {
-  if (idioma === locale()) return;
+  // También si es el actual: pudo venir del país, y así deja de cambiar al viajar.
   document.cookie = `${LOCALE_COOKIE}=${idioma}; path=/; max-age=${LOCALE_MAX_AGE}; samesite=lax`;
+  if (idioma === locale()) return;
   window.location.reload();
 }
 

@@ -72,12 +72,16 @@ describe("qué se le ofrece al negocio", () => {
     expect(sePuedeDespachar(pedido())).toBe(false);
   });
 
+  it("uno entregado no se cancela ni vence: se devuelve", () => {
+    for (const origin of ["agente", "mostrador"] as const) expect(acciones({ origin, status: "entregado" })).toEqual(["abierto", "despachado"]);
+  });
+
   it("con el pago devuelto no ofrece reabrir, venga de donde venga", () => {
     for (const origin of ["agente", "mostrador"] as const) {
-      expect(acciones({ origin, status: "cancelado", payment_status: "devuelto" })).toEqual(["expirado"]);
-      expect(acciones({ origin, status: "expirado", payment_status: "devuelto" })).toEqual(["cancelado"]);
+      expect(acciones({ origin, status: "cancelado", payment_status: "devuelto" })).toEqual([]);
+      expect(acciones({ origin, status: "expirado", payment_status: "devuelto" })).toEqual([]);
     }
-    expect(acciones({ origin: "agente", status: "cancelado" })).toEqual(["abierto", "despachado", "entregado", "expirado"]);
+    expect(acciones({ origin: "agente", status: "cancelado" })).toEqual(["abierto", "despachado", "entregado"]);
     // El servidor solo impide reabrir: uno entregado con el pago devuelto conserva sus cambios.
     expect(acciones({ origin: "agente", status: "entregado", payment_status: "devuelto" })).toContain("abierto");
   });

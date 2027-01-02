@@ -103,11 +103,11 @@ describe("bloque Comprobante", () => {
     expect(JSON.parse(String(fetch.mock.calls[1][1]?.body))).toMatchObject({ accion: "rechazar", nota: "No coincide" });
   });
 
-  it("sin comprobante ofrece marcar pagado; sin permiso, solo se lee", async () => {
+  it("sin comprobante y pendiente no marca pagado aquí; sin permiso, solo se lee", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => respuesta({ ...EN_REVISION, payment_status: "pendiente", items: [] })));
     montar();
     expect(await screen.findByText(/Aún no llega un comprobante/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Marcar pagado" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Marcar pagado" })).toBeNull();
     cleanup();
     vi.stubGlobal("fetch", vi.fn(async () => respuesta(EN_REVISION)));
     montar(false);

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useConfirm } from "@/components/ui/confirm";
 import { EstadoDeError } from "@/components/ui/estado-de-error";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,7 +19,8 @@ type Carga = { estado: "cargando" } | { estado: "error"; detalle: string } | { e
 /**
  * Bloque «Comprobante» del pedido por transferencia (SPEC-48, HU-COM-22): la foto, lo que leyó la
  * visión, el resultado y, si está en revisión, «Confirmar pago» y «Rechazar» (con motivo). Sin
- * comprobante, «Marcar pagado» para el pago que se verificó por fuera (con motivo si está en revisión).
+ * comprobante, «Marcar pagado» con motivo si el pago está en revisión; uno pendiente se cobra con «Registrar pago»,
+ * que guarda la referencia (HU-MOS-02).
  */
 export function ComprobanteDelPedido({
   pedidoId,
@@ -32,7 +32,6 @@ export function ComprobanteDelPedido({
   puedeEditar: boolean;
 }) {
   const router = useRouter();
-  const confirmar = useConfirm();
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [rechazando, setRechazando] = useState(false);
   const [marcando, setMarcando] = useState(false);
@@ -121,12 +120,14 @@ export function ComprobanteDelPedido({
   const ultimo = (pagado ? undefined : datos.items.find((c) => c.status === "en_revision")) ?? datos.items[0];
 
   if (!ultimo) {
+    // El servidor exige el motivo.
+    const sinComprobanteEnRevision = puedeEditar && datos.payment_status === "en_revision";
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-text-soft">
           {datos.payment_status === "devuelto" ? t("The payment was refunded. There's no receipt.") : pagado ? t("The payment was marked by hand, without a receipt.") : t("No receipt yet. The agent asks for it when the customer says they've transferred.")}
         </p>
-        {puedeEditar && !pagado && marcando && (
+        {sinComprobanteEnRevision && marcando && (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-text-soft">{t("The payment is under review: write how you verified it. The agent will be able to tell the customer it's confirmed.")}</p>
             <label htmlFor={idMotivo} className="text-sm font-medium text-headline">
@@ -143,23 +144,14 @@ export function ComprobanteDelPedido({
             </div>
           </div>
         )}
-        {puedeEditar && !pagado && !marcando && (
+        {sinComprobanteEnRevision && !marcando && (
           <div>
             <Button
               type="button"
               variant="outline"
               className="min-h-11"
               loading={enviando}
-              onClick={async () => {
-                // Con el pago en revisión el servidor exige el motivo.
-                if (datos.payment_status === "en_revision") return setMarcando(true);
-                const ok = await confirmar({
-                  title: t("Mark the order as paid?"),
-                  description: t("Use it if you verified the transfer in your bank. The agent will be able to tell the customer their payment is confirmed."),
-                  confirmLabel: t("Mark as paid"),
-                });
-                if (ok) void enviar("marcar_pagado");
-              }}
+              onClick={() => setMarcando(true)}
             >
               {t("Mark as paid")}
             </Button>
