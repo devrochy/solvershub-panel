@@ -7203,6 +7203,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/ayuda/consultas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Consultas
+         * @description Preguntas de todos los negocios, de la más nueva a la más vieja. No dice quién preguntó.
+         */
+        get: operations["listar_consultas_api_v1_platform_ayuda_consultas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Resumen
+         * @description Cifras del mes, también de las preguntas cuyo texto ya se venció.
+         */
+        get: operations["ver_resumen_api_v1_platform_ayuda_resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/platform/referidos/programa": {
         parameters: {
             query?: never;
@@ -14068,6 +14108,71 @@ export interface components {
              */
             motivo_no_util?: ("incorrecta" | "incompleta" | "no_entendi") | null;
         };
+        /** AyudaConsultaRecibida */
+        AyudaConsultaRecibida: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Tenant Name */
+            tenant_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Pregunta
+             * @description Nula cuando ya se venció su conservación (`AYUDA_RETENCION_DIAS`).
+             */
+            pregunta: string | null;
+            /** Respuesta */
+            respuesta: string | null;
+            /**
+             * Resultado
+             * @enum {string}
+             */
+            resultado: "en_proceso" | "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces" | "error";
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "usuario" | "administrador";
+            /**
+             * Superficie
+             * @enum {string}
+             */
+            superficie: "panel" | "apk";
+            /**
+             * Ruta
+             * @description Pantalla de origen, sin ids.
+             */
+            ruta: string | null;
+            /** Util */
+            util: boolean | null;
+            /** Motivo No Util */
+            motivo_no_util: ("incorrecta" | "incompleta" | "no_entendi") | null;
+            /** Fuentes */
+            fuentes: components["schemas"]["AyudaFuenteCitada"][];
+            /**
+             * Contenido Version
+             * @description Versión de la guía con la que se respondió.
+             */
+            contenido_version: number | null;
+        };
+        /** AyudaConsultasRecibidas */
+        AyudaConsultasRecibidas: {
+            /** Items */
+            items: components["schemas"]["AyudaConsultaRecibida"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** AyudaConversacion */
         AyudaConversacion: {
             /**
@@ -14094,6 +14199,18 @@ export interface components {
              * @description Vacía si la fuente es la página completa.
              */
             ancla: string;
+        };
+        /** AyudaFuenteCitada */
+        AyudaFuenteCitada: {
+            /** Slug */
+            slug: string;
+            /** Ancla */
+            ancla: string;
+            /**
+             * Titulo
+             * @description Nulo si la sección ya no está en la guía vigente.
+             */
+            titulo: string | null;
         };
         /** AyudaInicio */
         AyudaInicio: {
@@ -14176,6 +14293,50 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** AyudaResumen */
+        AyudaResumen: {
+            /**
+             * Encendida
+             * @description `AYUDA_ENABLED` en este ambiente.
+             */
+            encendida: boolean;
+            /**
+             * Mes
+             * Format: date
+             * @description Primer día del mes, en UTC.
+             */
+            mes: string;
+            /**
+             * Preguntas
+             * @description Sin contar las que fallaron ni las que están en curso.
+             */
+            preguntas: number;
+            /** Respondidas */
+            respondidas: number;
+            /** Sin Respuesta */
+            sin_respuesta: number;
+            /** No Sirvieron */
+            no_sirvieron: number;
+            /** Fallidas */
+            fallidas: number;
+            /**
+             * Porcentaje Respondidas
+             * @description Nulo si no hubo preguntas.
+             */
+            porcentaje_respondidas: number | null;
+            /**
+             * Gasto Usd
+             * @description Con la tarifa del tope; incluye lo que costaron las fallidas.
+             */
+            gasto_usd: number;
+            /** Tope Usd */
+            tope_usd: number;
+            /**
+             * Usd Por Mil
+             * @description Costo por cada 1.000 preguntas. Nulo si no hubo.
+             */
+            usd_por_mil: number | null;
         };
         /**
          * BajasSettings
@@ -48667,6 +48828,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AyudaVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_consultas_api_v1_platform_ayuda_consultas_get: {
+        parameters: {
+            query?: {
+                resultado?: ("en_proceso" | "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces" | "error") | null;
+                /** @description `false`: las que no sirvieron. */
+                util?: boolean | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaConsultasRecibidas"];
+                };
+            };
+            /** @description `cursor_invalido` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_resumen_api_v1_platform_ayuda_resumen_get: {
+        parameters: {
+            query?: {
+                /** @description `AAAA-MM`; por defecto, el mes en curso. */
+                mes?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaResumen"];
                 };
             };
             /** @description Validation Error */

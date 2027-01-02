@@ -2087,6 +2087,30 @@ function ayudaDePrueba(ruta, seccion, cuerpo) {
   return [201, respuesta];
 }
 
+// Plataforma → Chat de ayuda (HU-AYU-07), con MASTER=1. AYUDA=0 la muestra apagada.
+function ayudaDePlataforma(ruta, qs) {
+  const mes = qs.get("mes") ?? new Date().toISOString().slice(0, 7);
+  if (ruta.endsWith("/resumen")) {
+    const actual = mes === new Date().toISOString().slice(0, 7);
+    const cifras = actual
+      ? { preguntas: 412, respondidas: 371, sin_respuesta: 27, no_sirvieron: 9, fallidas: 3, porcentaje_respondidas: 90, gasto_usd: 8.214, usd_por_mil: 19.94 }
+      : { preguntas: 0, respondidas: 0, sin_respuesta: 0, no_sirvieron: 0, fallidas: 0, porcentaje_respondidas: null, gasto_usd: 0, usd_por_mil: null };
+    return { encendida: process.env.AYUDA !== "0", mes: `${mes}-01`, tope_usd: 10, ...cifras };
+  }
+  const base = { tenant_id: NEGOCIO_MASTER, tenant_name: "Café Aurora", nivel: "administrador", superficie: "panel", ruta: "/connections", util: null, motivo_no_util: null, fuentes: [], contenido_version: 4 };
+  const hace = (h) => new Date(Date.now() - h * 3_600_000).toISOString();
+  const todas = [
+    { ...base, id: "a1", created_at: hace(1), resultado: "sin_respuesta", pregunta: "¿Puedo conectar la caja registradora de mi local para que las ventas del mostrador se descuenten solas del inventario?", respuesta: "No encontré eso." },
+    { ...base, id: "a2", created_at: hace(5), resultado: "sin_respuesta", tenant_name: "Ferretería Central", nivel: "usuario", superficie: "apk", ruta: "/cobranza", pregunta: "¿Cómo cambio el idioma del recibo?", respuesta: "No encontré eso." },
+    { ...base, id: "a3", created_at: hace(20), resultado: "respondida", ruta: "/calendar", pregunta: "¿Cómo pongo mi horario de atención?", respuesta: "1. Entra a **Agenda**.\n2. Pulsa **Horario**.", util: false, motivo_no_util: "incompleta", fuentes: [{ slug: "", ancla: "", titulo: "Horario de la agenda" }, { slug: "03-modulos/99-vieja", ancla: "x", titulo: null }] },
+    { ...base, id: "a4", created_at: hace(30), resultado: "error", ruta: null, pregunta: "¿Cuánto cuesta cambiar de plan?", respuesta: null, contenido_version: null },
+    { ...base, id: "a5", created_at: hace(40), resultado: "fuera_de_tema", pregunta: "¿Quién ganó el partido?", respuesta: "x" },
+    { ...base, id: "a6", created_at: hace(24 * 95), resultado: "sin_respuesta", pregunta: null, respuesta: null, contenido_version: 1 },
+  ];
+  const items = todas.filter((c) => (!qs.get("resultado") || c.resultado === qs.get("resultado")) && (!qs.get("util") || String(c.util) === qs.get("util")));
+  return { items, next_cursor: qs.get("cursor") || items.length < 3 ? null : "MjAyNy0wMQ==" };
+}
+
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   const ruta = url.pathname.replace(/^\/api\/v1/, "");
@@ -2108,6 +2132,10 @@ createServer(async (req, res) => {
     const valores = JSON.parse(texto || "{}").valores ?? {};
     if (lead && valores.estado_lead) lead.extras.estado_lead = valores.estado_lead;
     res.end(JSON.stringify({}));
+    return;
+  }
+  if (ruta.startsWith("/platform/ayuda/") && process.env.MASTER === "1") {
+    res.end(JSON.stringify(ayudaDePlataforma(ruta, url.searchParams)));
     return;
   }
   // «Reportar un problema» (SPEC-54): apagado (404) salvo con REPORTES=1.
