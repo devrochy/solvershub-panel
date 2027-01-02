@@ -15,6 +15,13 @@ describe("textos de la API", () => {
     expect(textoDeLaApi("Cliente no encontrado.")).toBe("Customer not found.");
     expect(textoDeLaApi("La conversación ya la atiende Ana.")).toBe("Ana is already handling the conversation.");
     expect(textoDeLaApi("Algo nuevo del backend.")).toBe("Algo nuevo del backend.");
+    const fin = "Registra los pagos o elimina las cuotas pendientes primero.";
+    expect(textoDeLaApi(`No se puede eliminar: este cliente tiene 1 préstamo sin pagar. ${fin}`)).toMatch(
+      /^It can't be deleted: this customer has 1 unpaid loan\./,
+    );
+    expect(textoDeLaApi(`No se puede eliminar: esta cartera tiene 3 préstamos sin pagar. ${fin}`)).toMatch(
+      /^It can't be deleted: this portfolio has 3 unpaid loans\./,
+    );
   });
 
   it("en un catálogo traduce lo que se muestra y respeta claves, valores y frases", () => {
