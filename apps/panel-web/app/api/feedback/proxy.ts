@@ -18,10 +18,14 @@ export const CLAVE_DE_IDEMPOTENCIA = /^[A-Za-z0-9_.:-]{8,128}$/;
  * `{error, code, details}`; además pasa `Idempotency-Key` hacia la API y `Retry-After` de vuelta (429 y 503),
  * para que el formulario diga cuándo reintentar.
  */
-export async function reenviar(
-  ruta: string,
-  init: { method: "GET" | "POST"; body?: FormData; idempotencyKey?: string },
-): Promise<Response> {
+type Envio = { method: "GET" | "POST"; body?: FormData; json?: unknown; idempotencyKey?: string };
+
+export function reenviar(ruta: string, init: Envio): Promise<Response> {
+  return reenviarA(`/feedback${ruta}`, init);
+}
+
+/** Lo mismo hacia otra ruta de `/api/v1` (el chat de ayuda, SPEC-64). `json` viaja como cuerpo JSON. */
+export async function reenviarA(ruta: string, init: Envio): Promise<Response> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value ?? null;
   const tenant = store.get(TENANT_COOKIE)?.value ?? null;
@@ -29,14 +33,15 @@ export async function reenviar(
 
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}/api/v1/feedback${ruta}`, {
+    res = await fetch(`${API_BASE}/api/v1${ruta}`, {
       method: init.method,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(tenant ? { "X-Tenant-Id": tenant } : {}),
+        ...(init.json !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(init.idempotencyKey ? { "Idempotency-Key": init.idempotencyKey } : {}),
       },
-      body: init.body,
+      body: init.json !== undefined ? JSON.stringify(init.json) : init.body,
       cache: "no-store",
     });
   } catch {
@@ -44,6 +49,7 @@ export async function reenviar(
   }
   const retryAfter = res.headers.get("Retry-After");
   const headers = retryAfter && /^\d+$/.test(retryAfter.trim()) ? { "Retry-After": retryAfter.trim() } : undefined;
+  if (res.status === 204) return new Response(null, { status: 204 });
   const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (res.ok) return NextResponse.json(json ?? {}, { status: res.status });
   const error = json?.error && typeof json.error === "object" ? (json.error as Record<string, unknown>) : {};

@@ -2046,6 +2046,71 @@ if (process.env.PRUEBAS === "1") {
   const yo = respuestas["/admin/me"];
   respuestas["/admin/me"] = { ...yo, permissions: { ...(yo.permissions ?? {}), qa: "write" }, qa_testers_habilitados: true };
 }
+const preguntasDeAyuda = [];
+function ayudaDePrueba(ruta, seccion, cuerpo) {
+  const modo = process.env.AYUDA;
+  if (modo === "0") return [404, { error: { code: "ayuda_apagada", message: "La ayuda no está disponible." } }];
+  if (ruta === "/ayuda") {
+    const sugerencias = seccion === "connections"
+      ? ["¿Cómo conecto WhatsApp con el código QR?", "¿Cómo pauso una conexión?", "¿Por qué mi número aparece desconectado?"]
+      : ["¿Por dónde empiezo a configurar mi negocio?", "¿Cómo creo un agente?", "¿Cómo invito a alguien de mi equipo?"];
+    return [200, { disponible: true, sugerencias, correo_soporte: "soporte@example.com" }];
+  }
+  if (ruta.startsWith("/ayuda/conversaciones/")) {
+    const id = ruta.split("/").at(-1);
+    const suyas = preguntasDeAyuda.filter((p) => p.conversacion_id === id);
+    return suyas.length ? [200, { conversacion_id: id, preguntas: suyas }] : [404, { error: { code: "not_found", message: "No existe." } }];
+  }
+  if (ruta.endsWith("/calificacion")) {
+    const pregunta = preguntasDeAyuda.find((p) => p.id === ruta.split("/").at(-2));
+    if (pregunta) Object.assign(pregunta, { util: cuerpo.util, motivo_no_util: cuerpo.motivo_no_util ?? null });
+    return [pregunta ? 204 : 404, null];
+  }
+  if (modo === "limite") return [429, { error: { code: "demasiadas_preguntas", message: "Llegaste al máximo de preguntas por hora. Puedes volver a preguntar en 12 min." } }];
+  if (modo === "caida") return [503, { error: { code: "ayuda_no_disponible", message: "No pudimos responder ahora. Intenta de nuevo." } }];
+  const sin = /marte/i.test(cuerpo.pregunta);
+  const respuesta = {
+    id: crypto.randomUUID(),
+    conversacion_id: cuerpo.conversacion_id ?? crypto.randomUUID(),
+    pregunta: cuerpo.pregunta,
+    respuesta: sin
+      ? "No encontré eso en la guía de SolversHub. Prueba con otras palabras o escríbele al equipo de soporte."
+      : "Para conectar tu WhatsApp con el código QR:\n\n1. Entra a **Conexiones** y pulsa **Agregar conexión**.\n2. Elige **WhatsApp con código QR**.\n3. En tu teléfono abre WhatsApp:\n   - Entra a **Dispositivos vinculados**.\n   - Pulsa **Vincular un dispositivo**.\n4. Apunta la cámara al código de la pantalla.\n\nCuando termine, la conexión aparece como **Conectada**.",
+    resultado: sin ? "sin_respuesta" : "respondida",
+    fuentes: sin ? [] : [{ titulo: "Conectar WhatsApp", pagina: "Conexiones", slug: "", ancla: "" }],
+    acciones: sin ? ["reportar_problema", "escribir_a_soporte"] : [],
+    util: null,
+    motivo_no_util: null,
+    created_at: new Date().toISOString(),
+  };
+  preguntasDeAyuda.push(respuesta);
+  return [201, respuesta];
+}
+
+// Plataforma → Chat de ayuda (HU-AYU-07), con MASTER=1. AYUDA=0 la muestra apagada.
+function ayudaDePlataforma(ruta, qs) {
+  const mes = qs.get("mes") ?? new Date().toISOString().slice(0, 7);
+  if (ruta.endsWith("/resumen")) {
+    const actual = mes === new Date().toISOString().slice(0, 7);
+    const cifras = actual
+      ? { preguntas: 412, respondidas: 371, sin_respuesta: 27, no_sirvieron: 9, fallidas: 3, porcentaje_respondidas: 90, gasto_usd: 8.214, usd_por_mil: 19.94 }
+      : { preguntas: 0, respondidas: 0, sin_respuesta: 0, no_sirvieron: 0, fallidas: 0, porcentaje_respondidas: null, gasto_usd: 0, usd_por_mil: null };
+    return { encendida: process.env.AYUDA !== "0", mes: `${mes}-01`, tope_usd: 10, ...cifras };
+  }
+  const base = { tenant_id: NEGOCIO_MASTER, tenant_name: "Café Aurora", nivel: "administrador", superficie: "panel", ruta: "/connections", util: null, motivo_no_util: null, fuentes: [], contenido_version: 4 };
+  const hace = (h) => new Date(Date.now() - h * 3_600_000).toISOString();
+  const todas = [
+    { ...base, id: "a1", created_at: hace(1), resultado: "sin_respuesta", pregunta: "¿Puedo conectar la caja registradora de mi local para que las ventas del mostrador se descuenten solas del inventario?", respuesta: "No encontré eso." },
+    { ...base, id: "a2", created_at: hace(5), resultado: "sin_respuesta", tenant_name: "Ferretería Central", nivel: "usuario", superficie: "apk", ruta: "/cobranza", pregunta: "¿Cómo cambio el idioma del recibo?", respuesta: "No encontré eso." },
+    { ...base, id: "a3", created_at: hace(20), resultado: "respondida", ruta: "/calendar", pregunta: "¿Cómo pongo mi horario de atención?", respuesta: "1. Entra a **Agenda**.\n2. Pulsa **Horario**.", util: false, motivo_no_util: "incompleta", fuentes: [{ slug: "", ancla: "", titulo: "Horario de la agenda" }, { slug: "03-modulos/99-vieja", ancla: "x", titulo: null }] },
+    { ...base, id: "a4", created_at: hace(30), resultado: "error", ruta: null, pregunta: "¿Cuánto cuesta cambiar de plan?", respuesta: null, contenido_version: null },
+    { ...base, id: "a5", created_at: hace(40), resultado: "fuera_de_tema", pregunta: "¿Quién ganó el partido?", respuesta: "x" },
+    { ...base, id: "a6", created_at: hace(24 * 95), resultado: "sin_respuesta", pregunta: null, respuesta: null, contenido_version: 1 },
+  ];
+  const items = todas.filter((c) => (!qs.get("resultado") || c.resultado === qs.get("resultado")) && (!qs.get("util") || String(c.util) === qs.get("util")));
+  return { items, next_cursor: qs.get("cursor") || items.length < 3 ? null : "MjAyNy0wMQ==" };
+}
+
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   const ruta = url.pathname.replace(/^\/api\/v1/, "");
@@ -2067,6 +2132,31 @@ createServer(async (req, res) => {
     const valores = JSON.parse(texto || "{}").valores ?? {};
     if (lead && valores.estado_lead) lead.extras.estado_lead = valores.estado_lead;
     res.end(JSON.stringify({}));
+    return;
+  }
+  if (ruta.startsWith("/platform/ayuda/") && process.env.MASTER === "1") {
+    res.end(JSON.stringify(ayudaDePlataforma(ruta, url.searchParams)));
+    return;
+  }
+  // «Reportar un problema» (SPEC-54): apagado (404) salvo con REPORTES=1.
+  if (ruta === "/feedback/catalogo" && process.env.REPORTES) {
+    res.end(JSON.stringify({
+      tipos: [{ clave: "no_funciona", etiqueta: "Algo no funciona" }, { clave: "duda", etiqueta: "No entiendo algo" }],
+      areas: [{ clave: "connections", etiqueta: "Conexiones" }, { clave: "otra", etiqueta: "Otra" }],
+      limites: { max_adjuntos: 5, max_bytes_por_archivo: 10485760, max_bytes_total: 26214400, mimetypes: ["image/png", "image/jpeg"] },
+    }));
+    return;
+  }
+  // Chat de ayuda (SPEC-64). AYUDA=0 lo apaga; AYUDA=limite responde 429; AYUDA=caida, 503; AYUDA_DEMORA=21000 tarda eso
+  // en contestar. Preguntar por
+  // «Marte» da «sin respuesta».
+  if (ruta === "/ayuda" || ruta.startsWith("/ayuda/")) {
+    let texto = "";
+    for await (const trozo of req) texto += trozo;
+    if (process.env.AYUDA_DEMORA && ruta === "/ayuda/preguntas") await new Promise((ok) => setTimeout(ok, Number(process.env.AYUDA_DEMORA)));
+    const [estado, cuerpo] = ayudaDePrueba(ruta, url.searchParams.get("seccion"), texto ? JSON.parse(texto) : {});
+    res.statusCode = estado;
+    res.end(cuerpo === null ? undefined : JSON.stringify(cuerpo));
     return;
   }
   if (ruta === "/plantillas-opciones" || ruta.startsWith("/plantillas-opciones/")) {

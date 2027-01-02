@@ -190,6 +190,15 @@ locales de carga/éxito/error en las páginas migradas.
 | `lib/labels.ts` | Estados, canales, roles, motivos de escalación y claves de permiso en español claro; **nunca** se muestra el enum crudo |
 | `components/ui/providers.tsx` | `FeedbackProviders` (ConfirmProvider + Toaster), montado en el layout de `(app)` |
 
+## Chat de ayuda (SPEC-64, ADR-0240)
+
+«Ayuda» va en la barra superior, no como globo flotante. Desde 1280 px es una columna de 384 px **al lado** del contenido
+(no modal: se puede seguir trabajando); por debajo, una hoja lateral modal. El menú lateral automático se
+pliega mientras está abierta (hasta 1535 px). Aun así el contenido se angosta: una rejilla que
+se rompa con la ayuda abierta se mide con `@container`, no con `lg:`/`xl:`. `components/ayuda/chat-de-ayuda.tsx` guarda la
+conversación en el layout: sigue al cambiar de sección. La respuesta se pinta con `TextoDeRespuesta`, que nunca inserta HTML
+ni enlaces escritos por el modelo; los únicos enlaces son las fuentes. Con la ayuda apagada en el servidor no hay botón.
+
 ## Centro de notificaciones (ADR-0167)
 
 La campana vive siempre en la barra superior (sticky), a la derecha. Dos ejes visuales: el

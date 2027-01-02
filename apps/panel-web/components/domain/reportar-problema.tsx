@@ -31,6 +31,7 @@ import {
   tamanoDeArchivo,
   validarReporte,
   type ErroresDelReporte,
+  type ReporteInicial,
   type TipoDeReporte,
 } from "@/lib/feedback";
 import { t as texto } from "@/lib/i18n";
@@ -43,9 +44,11 @@ import { t as texto } from "@/lib/i18n";
 export function ReportarProblema({ catalogo }: { catalogo: FeedbackCatalogo }) {
   const [apertura, setApertura] = useState(0);
   const [abierto, setAbierto] = useState(false);
+  const [inicial, setInicial] = useState<ReporteInicial | undefined>();
 
   useEffect(() => {
-    const abrir = () => {
+    const abrir = (e: Event) => {
+      setInicial((e as CustomEvent<ReporteInicial | undefined>).detail ?? undefined);
       setApertura((n) => n + 1);
       setAbierto(true);
     };
@@ -61,14 +64,22 @@ export function ReportarProblema({ catalogo }: { catalogo: FeedbackCatalogo }) {
           description={texto("Tell us what happened or what you'd like. If we approve it, your business gets gift credits.")}
           className="max-w-xl"
         >
-          <FormularioDeReporte key={apertura} catalogo={catalogo} onCerrar={() => setAbierto(false)} />
+          <FormularioDeReporte key={apertura} catalogo={catalogo} inicial={inicial} onCerrar={() => setAbierto(false)} />
         </DialogContent>
       )}
     </Dialog>
   );
 }
 
-export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: FeedbackCatalogo; onCerrar: () => void }) {
+export function FormularioDeReporte({
+  catalogo,
+  inicial,
+  onCerrar,
+}: {
+  catalogo: FeedbackCatalogo;
+  inicial?: ReporteInicial;
+  onCerrar: () => void;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const { limites } = catalogo;
@@ -77,8 +88,8 @@ export function FormularioDeReporte({ catalogo, onCerrar }: { catalogo: Feedback
   const [clave] = useState(claveDeEnvio);
   const [tipo, setTipo] = useState<TipoDeReporte | "">("");
   const [area, setArea] = useState(() => areaDeLaRuta(pathname ?? "", areas));
-  const [titulo, setTitulo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
+  const [titulo, setTitulo] = useState(() => inicial?.titulo.slice(0, TITULO_MAX) ?? "");
+  const [descripcion, setDescripcion] = useState(() => inicial?.descripcion.slice(0, DESCRIPCION_MAX) ?? "");
   const [adjuntos, setAdjuntos] = useState<File[]>([]);
   const [avisos, setAvisos] = useState<string[]>([]);
   const [errores, setErrores] = useState<ErroresDelReporte>({});

@@ -535,6 +535,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ayuda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inicio */
+        get: operations["inicio_api_v1_ayuda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ayuda/preguntas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preguntar */
+        post: operations["preguntar_api_v1_ayuda_preguntas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ayuda/conversaciones/{conversacion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Conversacion */
+        get: operations["ver_conversacion_api_v1_ayuda_conversaciones__conversacion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ayuda/preguntas/{consulta_id}/calificacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calificar */
+        post: operations["calificar_api_v1_ayuda_preguntas__consulta_id__calificacion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search": {
         parameters: {
             query?: never;
@@ -7085,6 +7153,90 @@ export interface paths {
          *     nunca ve a qué reporte apunta.
          */
         post: operations["rechazar_api_v1_platform_feedback_reports__report_id__rechazar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/contenido": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Versiones
+         * @description Las últimas 50 versiones publicadas, de la más nueva a la más vieja.
+         */
+        get: operations["listar_versiones_api_v1_platform_ayuda_contenido_get"];
+        put?: never;
+        /**
+         * Publicar
+         * @description Publica un paquete y lo deja vigente. Los demás procesos lo toman en menos de un minuto.
+         */
+        post: operations["publicar_api_v1_platform_ayuda_contenido_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/contenido/{version}/activar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activar
+         * @description Vuelve a una versión publicada antes.
+         */
+        post: operations["activar_api_v1_platform_ayuda_contenido__version__activar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/consultas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Consultas
+         * @description Preguntas de todos los negocios, de la más nueva a la más vieja. No dice quién preguntó.
+         */
+        get: operations["listar_consultas_api_v1_platform_ayuda_consultas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Resumen
+         * @description Cifras del mes, también de las preguntas cuyo texto ya se venció.
+         */
+        get: operations["ver_resumen_api_v1_platform_ayuda_resumen_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13945,6 +14097,246 @@ export interface components {
         AvisosPorCanalBanderaIn: {
             /** Habilitada */
             habilitada: boolean;
+        };
+        /** AyudaCalificacion */
+        AyudaCalificacion: {
+            /** Util */
+            util: boolean;
+            /**
+             * Motivo No Util
+             * @description Solo cuando no sirvió.
+             */
+            motivo_no_util?: ("incorrecta" | "incompleta" | "no_entendi") | null;
+        };
+        /** AyudaConsultaRecibida */
+        AyudaConsultaRecibida: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Tenant Name */
+            tenant_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Pregunta
+             * @description Nula cuando ya se venció su conservación (`AYUDA_RETENCION_DIAS`).
+             */
+            pregunta: string | null;
+            /** Respuesta */
+            respuesta: string | null;
+            /**
+             * Resultado
+             * @enum {string}
+             */
+            resultado: "en_proceso" | "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces" | "error";
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "usuario" | "administrador";
+            /**
+             * Superficie
+             * @enum {string}
+             */
+            superficie: "panel" | "apk";
+            /**
+             * Ruta
+             * @description Pantalla de origen, sin ids.
+             */
+            ruta: string | null;
+            /** Util */
+            util: boolean | null;
+            /** Motivo No Util */
+            motivo_no_util: ("incorrecta" | "incompleta" | "no_entendi") | null;
+            /** Fuentes */
+            fuentes: components["schemas"]["AyudaFuenteCitada"][];
+            /**
+             * Contenido Version
+             * @description Versión de la guía con la que se respondió.
+             */
+            contenido_version: number | null;
+        };
+        /** AyudaConsultasRecibidas */
+        AyudaConsultasRecibidas: {
+            /** Items */
+            items: components["schemas"]["AyudaConsultaRecibida"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** AyudaConversacion */
+        AyudaConversacion: {
+            /**
+             * Conversacion Id
+             * Format: uuid
+             */
+            conversacion_id: string;
+            /** Preguntas */
+            preguntas: components["schemas"]["AyudaRespuesta"][];
+        };
+        /** AyudaFuente */
+        AyudaFuente: {
+            /** Titulo */
+            titulo: string;
+            /** Pagina */
+            pagina: string;
+            /**
+             * Slug
+             * @description Página de la guía: `/help/<slug>#<ancla>`.
+             */
+            slug: string;
+            /**
+             * Ancla
+             * @description Vacía si la fuente es la página completa.
+             */
+            ancla: string;
+        };
+        /** AyudaFuenteCitada */
+        AyudaFuenteCitada: {
+            /** Slug */
+            slug: string;
+            /** Ancla */
+            ancla: string;
+            /**
+             * Titulo
+             * @description Nulo si la sección ya no está en la guía vigente.
+             */
+            titulo: string | null;
+        };
+        /** AyudaInicio */
+        AyudaInicio: {
+            /**
+             * Disponible
+             * @description `false` si todavía no se ha publicado contenido: no se puede preguntar.
+             */
+            disponible: boolean;
+            /**
+             * Sugerencias
+             * @description Preguntas de ejemplo para la sección y el nivel de quien pregunta.
+             */
+            sugerencias: string[];
+            /** Correo Soporte */
+            correo_soporte: string;
+        };
+        /** AyudaPregunta */
+        AyudaPregunta: {
+            /**
+             * Pregunta
+             * @description De 2 a 1.000 caracteres.
+             */
+            pregunta: string;
+            /**
+             * Superficie
+             * @enum {string}
+             */
+            superficie: "panel" | "apk";
+            /**
+             * Conversacion Id
+             * @description Para seguir una conversación ya empezada.
+             */
+            conversacion_id?: string | null;
+            /**
+             * Ruta
+             * @description Pantalla de origen. Se guarda sin ids.
+             */
+            ruta?: string | null;
+        };
+        /** AyudaRespuesta */
+        AyudaRespuesta: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Conversacion Id
+             * Format: uuid
+             */
+            conversacion_id: string;
+            /**
+             * Pregunta
+             * @description Nula cuando ya se venció su conservación.
+             */
+            pregunta: string | null;
+            /**
+             * Respuesta
+             * @description Markdown simple y sin enlaces. Nula cuando ya se venció.
+             */
+            respuesta: string | null;
+            /**
+             * Resultado
+             * @enum {string}
+             */
+            resultado: "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces";
+            /** Fuentes */
+            fuentes: components["schemas"]["AyudaFuente"][];
+            /**
+             * Acciones
+             * @description Salidas que se ofrecen cuando la ayuda no alcanzó.
+             */
+            acciones: ("reportar_problema" | "escribir_a_soporte")[];
+            /** Util */
+            util: boolean | null;
+            /** Motivo No Util */
+            motivo_no_util: ("incorrecta" | "incompleta" | "no_entendi") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AyudaResumen */
+        AyudaResumen: {
+            /**
+             * Encendida
+             * @description `AYUDA_ENABLED` en este ambiente.
+             */
+            encendida: boolean;
+            /**
+             * Mes
+             * Format: date
+             * @description Primer día del mes, en UTC.
+             */
+            mes: string;
+            /**
+             * Preguntas
+             * @description Sin contar las que fallaron ni las que están en curso.
+             */
+            preguntas: number;
+            /** Respondidas */
+            respondidas: number;
+            /** Sin Respuesta */
+            sin_respuesta: number;
+            /** No Sirvieron */
+            no_sirvieron: number;
+            /** Fallidas */
+            fallidas: number;
+            /**
+             * Porcentaje Respondidas
+             * @description Nulo si no hubo preguntas.
+             */
+            porcentaje_respondidas: number | null;
+            /**
+             * Gasto Usd
+             * @description Con la tarifa del tope; incluye lo que costaron las fallidas.
+             */
+            gasto_usd: number;
+            /** Tope Usd */
+            tope_usd: number;
+            /**
+             * Usd Por Mil
+             * @description Costo por cada 1.000 preguntas. Nulo si no hubo.
+             */
+            usd_por_mil: number | null;
         };
         /**
          * BajasSettings
@@ -32060,6 +32452,56 @@ export interface components {
             /** Lock Version */
             lock_version: number;
         };
+        /** SeccionDelPaquete */
+        SeccionDelPaquete: {
+            /** Id */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Ancla */
+            ancla: string;
+            /** Pagina */
+            pagina: string;
+            /** Titulo */
+            titulo: string;
+            /**
+             * Acceso
+             * @description Una sección `tecnico` invalida el paquete completo.
+             * @enum {string}
+             */
+            acceso: "usuario" | "administrador";
+            /** Texto */
+            texto: string;
+        };
+        /**
+         * Paquete
+         * @description Lo que genera `tools/generar_paquete_ayuda.py` en el repositorio de la wiki.
+         */
+        Paquete: {
+            /**
+             * Formato
+             * @constant
+             */
+            formato: 1;
+            /** Sinonimos */
+            sinonimos?: string[][];
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDelPaquete"][];
+        };
+        /** AyudaVersion */
+        AyudaVersion: {
+            /** Version */
+            version: number;
+            /** Secciones Total */
+            secciones_total: number;
+            /** Vigente */
+            vigente: boolean;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -33331,6 +33773,233 @@ export interface operations {
                 };
             };
             /** @description `not_found`: no existe, es de otro usuario (sin ser propietario) o de otro negocio; o reportes apagados. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inicio_api_v1_ayuda_get: {
+        parameters: {
+            query?: {
+                /** @description Clave de la sección donde se abre. */
+                seccion?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaInicio"];
+                };
+            };
+            /** @description `sin_negocio`: la cuenta no tiene un negocio activo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `ayuda_apagada` (`AYUDA_ENABLED`): ocultar la entrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preguntar_api_v1_ayuda_preguntas_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+                /** @description Una por pregunta; se repite solo al reintentar esa misma pregunta. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AyudaPregunta"];
+            };
+        };
+        responses: {
+            /** @description La clave ya se había respondido: devuelve esa respuesta. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaRespuesta"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaRespuesta"];
+                };
+            };
+            /** @description `idempotency_key_requerida`, `idempotency_key_invalida` o `sin_negocio`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: la conversación no existe o es de otra persona; `ayuda_apagada`: ocultar la entrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `pregunta_en_proceso` (con `Retry-After`), `idempotency_key_en_uso` o `idempotency_key_vencida`: las dos últimas piden una clave nueva. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `pregunta_invalida` o `validation_error`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `demasiadas_preguntas` o `demasiadas_preguntas_del_negocio`, con `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `ayuda_no_disponible` o `ayuda_sin_contenido`, con `Retry-After`. No cuenta para el límite. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_conversacion_api_v1_ayuda_conversaciones__conversacion_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                conversacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaConversacion"];
+                };
+            };
+            /** @description `sin_negocio`: la cuenta no tiene un negocio activo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: no existe o es de otra persona; `ayuda_apagada`: ocultar la entrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calificar_api_v1_ayuda_preguntas__consulta_id__calificacion_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                consulta_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AyudaCalificacion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `sin_negocio`: la cuenta no tiene un negocio activo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: no existe o es de otra persona; `ayuda_apagada`: ocultar la entrada. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -48058,6 +48727,197 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listar_versiones_api_v1_platform_ayuda_contenido_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publicar_api_v1_platform_ayuda_contenido_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Paquete"];
+            };
+        };
+        responses: {
+            /** @description Ese mismo contenido ya estaba publicado; queda vigente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activar_api_v1_platform_ayuda_contenido__version__activar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_consultas_api_v1_platform_ayuda_consultas_get: {
+        parameters: {
+            query?: {
+                resultado?: ("en_proceso" | "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces" | "error") | null;
+                /** @description `false`: las que no sirvieron. */
+                util?: boolean | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaConsultasRecibidas"];
+                };
+            };
+            /** @description `cursor_invalido` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_resumen_api_v1_platform_ayuda_resumen_get: {
+        parameters: {
+            query?: {
+                /** @description `AAAA-MM`; por defecto, el mes en curso. */
+                mes?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaResumen"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
