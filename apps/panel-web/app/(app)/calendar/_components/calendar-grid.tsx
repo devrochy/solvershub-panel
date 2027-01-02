@@ -91,6 +91,7 @@ export function CalendarGrid({
   onAbrir,
   onHueco,
   onDatos,
+  onMovido,
 }: {
   timezone: string;
   horario: HorarioDeGrilla;
@@ -107,6 +108,8 @@ export function CalendarGrid({
   onAbrir: (evento: CalendarEvent) => void;
   onHueco: (borrador: Borrador) => void;
   onDatos: (datos: DatosDeEventos) => void;
+  /** Se movió o estiró algo: hay que volver a leer para que la ficha y la columna Hoy tengan la hora nueva. */
+  onMovido: () => void;
 }) {
   const calRef = useRef<FullCalendar | null>(null);
   const confirm = useConfirm();
@@ -173,6 +176,7 @@ export function CalendarGrid({
         return;
       }
       toast.success(texto("Block moved."));
+      onMovido();
       return;
     }
     const id = p.id.replace("appt-", "");
@@ -201,6 +205,7 @@ export function CalendarGrid({
     }
     const json = (await res.json().catch(() => ({}))) as { notification?: ClientNotification };
     toast.success(describeNotification(texto("Appointment moved."), json.notification));
+    onMovido();
   }
 
   function startCreate(arg: DateSelectArg) {

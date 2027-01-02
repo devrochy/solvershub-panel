@@ -180,6 +180,7 @@ export function AgendaVista({
           tiposPorId={tiposPorId}
           agendasVisibles={filtro}
           recargar={recargar}
+          onMovido={() => setRecargar((n) => n + 1)}
           anchoCambio={hoyVisible}
           extra={
             <BarraAgenda
