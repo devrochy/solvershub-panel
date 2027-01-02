@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
 const TAMANO = {
   xs: "h-6 w-6 text-sh-caption leading-none",
@@ -13,10 +14,10 @@ const TAMANO = {
   "2xl": "h-28 w-28 text-3xl",
 } as const;
 
-const ESTADO = {
-  online: { clase: "bg-status-success-fg", texto: "En línea" },
-  offline: { clase: "bg-text-soft", texto: "Desconectado" },
-} as const;
+const ESTADO = localized(() => ({
+  online: { clase: "bg-status-success-fg", texto: t("Online") },
+  offline: { clase: "bg-text-soft", texto: t("Disconnected") },
+} as const));
 
 /** Iniciales del nombre (máximo 2), para cuando no hay imagen. */
 export function iniciales(nombre: string): string {

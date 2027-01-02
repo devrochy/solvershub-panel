@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableEnhancer } from "@/components/ui/table-enhancer";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export type Column<T> = {
   key: string;
@@ -40,7 +41,7 @@ export function DataTable<T>({
   columns,
   rows,
   getRowKey,
-  emptyTitle = "Sin registros",
+  emptyTitle = t("No records"),
   emptyDescription,
   emptyAction,
   density = "comfortable",
@@ -91,7 +92,7 @@ export function DataTable<T>({
   if (error) {
     return (
       <div role="alert" className={marco}>
-        <EmptyState title={errorTitle ?? "No se pudieron cargar los datos"} description={error} action={errorAction} />
+        <EmptyState title={errorTitle ?? t("Couldn't load the data")} description={error} action={errorAction} />
       </div>
     );
   }
@@ -124,7 +125,7 @@ export function DataTable<T>({
             ))}
             {getRowHref && (
               <TableHead className="w-10">
-                <span className="sr-only">Abrir</span>
+                <span className="sr-only">{t("Open||abrir")}</span>
               </TableHead>
             )}
           </TableRow>
@@ -161,7 +162,7 @@ export function DataTable<T>({
                       <Link
                         href={getRowHref(row)}
                         scroll={scrollAlAbrir ? undefined : false}
-                        aria-label={getRowLabel?.(row) ?? "Abrir"}
+                        aria-label={getRowLabel?.(row) ?? t("Open||abrir")}
                         className="inline-flex text-text-soft outline-none after:absolute after:inset-0 after:content-[''] hover:text-headline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
                       >
                         <ChevronRight aria-hidden className="h-4 w-4" />

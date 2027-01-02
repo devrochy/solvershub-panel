@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
+import { t } from "@/lib/i18n";
 
 export type CampoAvanzado = {
   key: string;
@@ -42,13 +43,13 @@ export function FiltrosAvanzados({
     <>
       <Button type="button" variant="outline" onClick={() => setAbierto(true)}>
         <SlidersHorizontal className="h-4 w-4" aria-hidden />
-        Más filtros
+        {t("More filters")}
         {activos > 0 && <span className="tabular-nums text-text-soft">({activos})</span>}
       </Button>
       <Dialog open={abierto} onOpenChange={setAbierto}>
         <DialogContent
-          title="Filtros avanzados"
-          description="Ajusta los datos del lead, el motivo, el valor o el origen. La búsqueda, el canal, la etapa y el seguimiento se conservan."
+          title={t("Advanced filters")}
+          description={t("Adjust the lead details, reason, value or source. Search, channel, stage and follow-up are kept.")}
         >
           <form method="get" action={basePath} className="flex flex-col gap-4">
             {ocultos.map((oculto, indice) => (
@@ -75,10 +76,10 @@ export function FiltrosAvanzados({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-soft pt-4">
               <Button asChild type="button" variant="ghost">
-                <Link href={limpiarHref}>Quitar filtros avanzados</Link>
+                <Link href={limpiarHref}>{t("Remove advanced filters")}</Link>
               </Button>
               <Button type="submit" variant="accent">
-                Aplicar filtros
+                {t("Apply filters")}
               </Button>
             </div>
           </form>

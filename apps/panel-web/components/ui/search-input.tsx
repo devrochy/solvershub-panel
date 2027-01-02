@@ -6,6 +6,7 @@ import { Loader2, Search, X } from "lucide-react";
 import { useAtajos } from "@/components/shell/atajos-context";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Buscador con nombre accesible, botón para limpiar y atajo opcional (por ejemplo "/"
@@ -70,7 +71,7 @@ export function SearchInput({
         )}
       />
       <span className="absolute right-2 flex items-center gap-1">
-        {loading && <Loader2 className="h-4 w-4 animate-spin text-text-soft" aria-label="Buscando" />}
+        {loading && <Loader2 className="h-4 w-4 animate-spin text-text-soft" aria-label={t("Searching")} />}
         {value ? (
           <button
             type="button"
@@ -78,7 +79,7 @@ export function SearchInput({
               onChange("");
               ref.current?.focus();
             }}
-            aria-label="Limpiar búsqueda"
+            aria-label={t("Clear search")}
             className="rounded-sm p-1 text-text-soft hover:bg-hover hover:text-headline"
           >
             <X className="h-3.5 w-3.5" aria-hidden />

@@ -7,6 +7,7 @@
  * que lleva al interruptor desde el estado vacío del editor. Los textos están en lenguaje del dueño.
  */
 import type { Me } from "@/lib/api/types";
+import { localized, t } from "@/lib/i18n";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,22 +24,19 @@ export function esMasterDePlataforma(me: Pick<Me, "role">): boolean {
   return me.role === "master";
 }
 
-export const TITULO = "Plantillas con opciones";
+export const TITULO = () => t("Templates with options");
 export const DESCRIPCION =
-  "Mensajes con botones que ejecutan una acción cuando el cliente los toca. Apagado de fábrica en cada negocio.";
+  () => t("Messages with buttons that run an action when the customer taps them. Off by default in every business.");
 
-export const ESTADO = { encendida: "Encendidas", apagada: "Apagadas" } as const;
+export const ESTADO = localized(() => ({ encendida: t("On||encendidas"), apagada: t("Off||apagadas") } as const));
 
 /** Qué se confirma al encender: qué habilita, la restricción de prueba y cómo se apaga. */
 export function confirmarEncender(negocio: string) {
   return {
-    title: `¿Encender las plantillas con opciones en ${negocio}?`,
+    title: t("Turn on templates with options in {negocio}?", { negocio }),
     description:
-      "Esto habilita en este negocio: el editor de plantillas con opciones, la herramienta de envío para los agentes del " +
-      "negocio y que los toques en los botones ejecuten acciones sin pasar por el asistente (sin LLM). " +
-      "Enciéndelas solo en negocios de prueba hasta cerrar la prueba real de Meta. " +
-      "Para apagarlas, vuelve a este interruptor: es inmediato y no hay nada que limpiar.",
-    confirmLabel: "Encender",
+      t("This enables in this business: the template editor with options, the send tool for the business's agents, and button taps running actions without going through the assistant (no LLM). Turn them on only in test businesses until the real Meta test is complete. To turn them off, come back to this switch: it's immediate and there's nothing to clean up."),
+    confirmLabel: t("Turn on"),
     destructive: false,
   };
 }
@@ -46,27 +44,26 @@ export function confirmarEncender(negocio: string) {
 /** Apagar es más liviano: avisa qué deja de pasar. */
 export function confirmarApagar(negocio: string) {
   return {
-    title: `¿Apagar las plantillas con opciones en ${negocio}?`,
+    title: t("Turn off templates with options in {negocio}?", { negocio }),
     description:
-      "Los botones que ya se enviaron dejan de ejecutar su acción cuando el cliente los toca, y el editor vuelve a " +
-      "mostrar «no activada». Las plantillas guardadas se conservan.",
-    confirmLabel: "Apagar",
+      t("Buttons already sent stop running their action when the customer taps them, and the editor shows “not enabled” again. Saved templates are kept."),
+    confirmLabel: t("Turn off"),
     destructive: false,
   };
 }
 
 export function avisoDeExito(habilitada: boolean, negocio: string): string {
   return habilitada
-    ? `Plantillas con opciones encendidas en ${negocio}.`
-    : `Plantillas con opciones apagadas en ${negocio}.`;
+    ? t("Templates with options turned on in {negocio}.", { negocio })
+    : t("Templates with options turned off in {negocio}.", { negocio });
 }
 
 /** Mensaje de un error de la API para el master, sin lenguaje técnico. `0` = no hubo respuesta. */
 export function mensajeDeError(status: number): string {
-  if (status === 401) return "Tu sesión terminó. Vuelve a iniciar sesión.";
-  if (status === 403) return "No tienes permiso para esto: solo el admin de plataforma puede encender o apagar las plantillas con opciones.";
-  if (status === 404) return "No encontramos este negocio. Puede que ya se haya eliminado: actualiza la lista de tenants.";
-  return "No se pudo contactar el servidor. Revisa tu conexión y vuelve a intentarlo.";
+  if (status === 401) return t("Your session ended. Sign in again.");
+  if (status === 403) return t("You don't have permission for this: only the platform admin can turn templates with options on or off.");
+  if (status === 404) return t("We couldn't find this business. It may have been deleted already: refresh the tenant list.");
+  return t("Couldn't reach the server. Check your connection and try again.");
 }
 
 /** Los errores que reintentar no arregla (permiso, negocio inexistente, sesión). */

@@ -76,13 +76,13 @@ describe("PrimerosPasos (HU-SH-06)", () => {
   it("cada paso pendiente lleva a donde se resuelve", () => {
     render(<PrimerosPasos datos={datos(PASOS)} />);
     expect(within(fila("Conecta tu WhatsApp")).getByRole("link", { name: "Revisar conexión" }).getAttribute("href")).toBe(
-      "/conexiones",
+      "/connections",
     );
     expect(within(fila("Carga tu catálogo")).getByRole("link", { name: "Cargar productos" }).getAttribute("href")).toBe(
-      "/comercio/productos",
+      "/commerce/products",
     );
     expect(within(fila("Invita a tu equipo")).getByRole("link", { name: "Invitar" }).getAttribute("href")).toBe(
-      "/colaboradores",
+      "/collaborators",
     );
   });
 
@@ -95,7 +95,7 @@ describe("PrimerosPasos (HU-SH-06)", () => {
     render(<PrimerosPasos datos={datos(PASOS)} />);
     const pagos = fila("Configura Pagos en línea");
     expect(within(pagos).getByText(/llaves de Wompi/)).toBeTruthy();
-    expect(within(pagos).getByRole("link", { name: "Configurar" }).getAttribute("href")).toBe("/habilidades/pack_payments");
+    expect(within(pagos).getByRole("link", { name: "Configurar" }).getAttribute("href")).toBe("/skills/pack_payments");
   });
 
   it("se pliega con el teclado y recuerda la preferencia", () => {

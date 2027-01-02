@@ -3,9 +3,23 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import type { InteractivoLeido } from "@/lib/playground-opciones";
+import { t as texto } from "@/lib/i18n";
 
 /** Un turno del chat de prueba: lo del cliente (`user`) o lo del agente (`assistant`). */
-export type TurnoDePrueba = { role?: string; text?: string; content?: string; interactivo?: InteractivoLeido; simulado?: boolean };
+export type TurnoDePrueba = { role?: string; text?: string; content?: string; interactivo?: InteractivoLeido; simulado?: boolean; sinRespuesta?: boolean };
+
+/** Lo que ve el dueño cuando falla el servicio: nunca «Error 500». Lo que explica la API (límites, permisos) se muestra tal cual. */
+export const SIN_RESPUESTA_AHORA = () => texto("We couldn't reply right now. Try again.");
+
+export function errorDeLaPrueba(status: number | undefined, mensaje: string | undefined): string {
+  if (!status || status >= 500 || !mensaje || /^error\s*\d+/i.test(mensaje)) return SIN_RESPUESTA_AHORA();
+  return mensaje;
+}
+
+/** Los mensajes del cliente que el agente sí contestó: un error no cuenta como prueba. */
+export function mensajesContestados(turnos: readonly TurnoDePrueba[]): number {
+  return turnos.filter((t) => t.role === "user" && !t.sinRespuesta).length;
+}
 
 export function textoDelTurno(t: TurnoDePrueba): string {
   return t.text ?? t.content ?? JSON.stringify(t);
@@ -86,14 +100,18 @@ export function useChatDePrueba({
       | { text?: string; image_url?: string | null; escalated?: boolean; simulado?: boolean; error?: string }
       | undefined;
     if (!res?.ok) {
-      setEstado({ loading: false, error: json?.error ?? "No se pudo procesar el mensaje." });
+      setEstado({ loading: false, error: errorDeLaPrueba(res?.status, json?.error) });
+      setTurnos((previos) => {
+        const i = previos.findLastIndex((t) => t.role === "user" && t.text === limpio);
+        return previos.map((t, j) => (j === i ? { ...t, sinRespuesta: true } : t));
+      });
       return false;
     }
     setEstado({ loading: false });
     setTurnos((previos) => [
       ...previos,
-      { role: "assistant", text: json?.text ?? "(sin respuesta)", simulado: json?.simulado },
-      ...(json?.escalated ? [{ role: "assistant", text: "⚠️ Escalado a un humano" }] : []),
+      { role: "assistant", text: json?.text ?? `(${texto("no reply")})`, simulado: json?.simulado },
+      ...(json?.escalated ? [{ role: "assistant", text: texto("⚠️ Escalated to a human") }] : []),
     ]);
     if (!json?.escalated) alResponder.current?.();
     return true;
@@ -107,7 +125,7 @@ export function useChatDePrueba({
       body: JSON.stringify({ action: "reset", ...destino }),
     }).catch(() => null);
     if (!res?.ok) {
-      setEstado({ loading: false, error: "No se pudo reiniciar la prueba." });
+      setEstado({ loading: false, error: texto("Couldn't restart the test.") });
       return false;
     }
     setEstado({ loading: false });

@@ -6,7 +6,7 @@ import { violacionesGraves } from "@/lib/testing/axe";
 import { ConfirmProvider } from "@/components/ui/confirm";
 import type { ProveedorCorreo } from "@/lib/conexion-correo";
 
-import { AltaCorreo } from "@/app/(app)/conexiones/_components/correo/alta-correo";
+import { AltaCorreo } from "@/app/(app)/connections/_components/correo/alta-correo";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh, replace: vi.fn() }) }));

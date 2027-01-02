@@ -73,7 +73,7 @@ describe("VistaPreviaWhatsApp", () => {
     const telefono = screen.getByRole("region", { name: "Vista previa en WhatsApp" });
     expect(within(telefono).getByText(/te ayudo con eso: agendar citas/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Alternar" }));
-    expect(within(telefono).getByText(RESPUESTA_SIN_HABILIDAD)).toBeTruthy();
+    expect(within(telefono).getByText(RESPUESTA_SIN_HABILIDAD())).toBeTruthy();
     expect(screen.getByText("Así respondería · vista previa, no envía mensajes")).toBeTruthy();
   });
 
@@ -363,7 +363,7 @@ describe("RecorridoDelAgente en disposición ruta", () => {
     expect(celular.parentElement?.className).toContain("hidden");
     const burbuja = screen.getByRole("button", { name: "Probar el chat" });
     expect(burbuja.className).toContain("xl:hidden");
-    expect(burbuja.className).toContain("fixed");
+    expect(burbuja.className).toContain("absolute");
     fireEvent.click(screen.getByRole("button", { name: /Guardar y seguir/ }));
     expect(screen.getAllByText("Paso 2 de 5 · Habilidades").length).toBeGreaterThanOrEqual(1);
   });

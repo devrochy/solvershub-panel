@@ -48,7 +48,7 @@ describe("Estado del asistente (HU-UI-03)", () => {
 
     expect(await screen.findByText("El asistente volvió a responder.")).toBeTruthy();
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("/api/settings/asistente");
+    expect(url).toBe("/api/settings/assistant");
     expect(JSON.parse(String(init.body))).toEqual({ pausado: false });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });

@@ -1,6 +1,7 @@
 import { useCallback, useRef } from "react";
 
 import { claveDeFrase } from "@/lib/agentes-editor";
+import { t } from "@/lib/i18n";
 
 /** Largo máximo de una frase, igual al `maxLength` del campo. */
 export const MAX_LARGO_FRASE = 300;
@@ -30,10 +31,10 @@ export function completarLista(frases: string[], pendiente: string, minLargo: nu
   const clave = claveDeFrase(texto);
   if (frases.some((f) => claveDeFrase(f) === clave)) return { frases: null };
   if (texto.length < minLargo) {
-    return { frases: null, error: `Tienes texto sin agregar («${texto}»): mínimo ${minLargo} caracteres. Complétalo y pulsa Agregar, o bórralo para guardar.` };
+    return { frases: null, error: t("You have text not added yet (“{texto}”): minimum {minLargo} characters. Complete it and press Add, or delete it to save.", { texto, minLargo }) };
   }
   if (frases.length >= max) {
-    return { frases: null, error: `Tienes texto sin agregar («${texto}») y la lista ya llegó al máximo de ${max}. Bórralo para guardar.` };
+    return { frases: null, error: t("You have text not added yet (“{texto}”) and the list already reached the maximum of {max}. Delete it to save.", { texto, max }) };
   }
   return { frases: [...frases, texto.slice(0, MAX_LARGO_FRASE)] };
 }

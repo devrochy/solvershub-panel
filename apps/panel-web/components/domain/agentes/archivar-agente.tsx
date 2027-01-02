@@ -5,11 +5,12 @@ import { Archive, ArchiveRestore } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { useAction } from "@/lib/use-action";
+import { localized, t } from "@/lib/i18n";
 
 /** Lo que pide cada 409 del PATCH del agente, en palabras del dueño. */
-const ERRORES: Record<string, string> = {
-  agent_in_use: "Este agente sigue atendiendo en una conexión. Quítalo en la pestaña Conexiones y vuelve a archivarlo.",
-};
+const ERRORES: Record<string, string> = localized(() => ({
+  agent_in_use: t("This agent is still serving on a connection. Remove it in the Connections tab and archive it again."),
+}));
 
 /**
  * Archivar o reactivar un agente desde su ficha. Archivado no atiende, no se edita, no se publica y
@@ -24,16 +25,16 @@ export function ArchivarAgente({ agenteId, nombre, archivado }: { agenteId: stri
     const ok = await confirm(
       archivado
         ? {
-            title: `¿Reactivar a ${nombre}?`,
-            description: "Vuelve a poder editarse y publicarse. Para que atienda, agrégalo a una conexión.",
-            confirmLabel: "Reactivar",
+            title: t("Reactivate {nombre}?", { nombre }),
+            description: t("It can be edited and published again. To have it serve customers, add it to a connection."),
+            confirmLabel: t("Resume||reactivar"),
             destructive: false,
           }
         : {
-            title: `¿Archivar a ${nombre}?`,
+            title: t("Archive {nombre}?", { nombre }),
             description:
-              "Deja de poder editarse y publicarse, y no cuenta en tu plan. Sus conversaciones y registros se conservan, y puedes reactivarlo cuando quieras.",
-            confirmLabel: "Archivar",
+              t("It can no longer be edited or published, and doesn't count toward your plan. Its conversations and records are kept, and you can reactivate it whenever you want."),
+            confirmLabel: t("Archive"),
           },
     );
     if (!ok) return;
@@ -43,12 +44,12 @@ export function ArchivarAgente({ agenteId, nombre, archivado }: { agenteId: stri
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: archivado ? "active" : "archived" }),
       });
-      if (res.ok) return { ok: true, success: archivado ? "Agente reactivado." : "Agente archivado." };
+      if (res.ok) return { ok: true, success: archivado ? t("Agent reactivated.") : t("Agent archived.") };
       const json = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
       return {
         ok: false,
         status: res.status,
-        error: (json.code && ERRORES[json.code]) || json.error || "No se pudo guardar.",
+        error: (json.code && ERRORES[json.code]) || json.error || t("Couldn't save."),
       };
     });
   }
@@ -56,7 +57,7 @@ export function ArchivarAgente({ agenteId, nombre, archivado }: { agenteId: stri
   return (
     <Button variant="outline" onClick={cambiar} disabled={pending}>
       {archivado ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
-      {archivado ? "Reactivar" : "Archivar"}
+      {archivado ? t("Resume||reactivar") : t("Archive")}
     </Button>
   );
 }

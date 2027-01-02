@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { localizedList, t as i18nT } from "@/lib/i18n";
 
 /**
  * «Reglas» y «Tools HTTP» del editor del agente (HU-AOS-97, D-78 decisión 4): lo que antes se editaba para todo el
@@ -15,20 +16,20 @@ type ToolApi = components["schemas"]["DeclarativeTool"];
 export type TipoDeRegla = ReglaApi["kind"];
 export type AccionDeRegla = NonNullable<ReglaApi["action"]>;
 
-export const TIPOS_DE_REGLA: { id: TipoDeRegla; titulo: string; ayuda: string }[] = [
-  { id: "forbidden_phrase", titulo: "Frase prohibida", ayuda: "El agente nunca dice estas frases." },
+export const TIPOS_DE_REGLA: { id: TipoDeRegla; titulo: string; ayuda: string }[] = localizedList(() => [
+  { id: "forbidden_phrase", titulo: i18nT("Forbidden phrase"), ayuda: i18nT("The agent never says these phrases.") },
   {
     id: "required_tool",
-    titulo: "Acción obligatoria",
-    ayuda: "Si el agente dice una de estas frases, antes tiene que haber usado la acción.",
+    titulo: i18nT("Required action"),
+    ayuda: i18nT("If the agent says one of these phrases, it must have used the action first."),
   },
-  { id: "max_length", titulo: "Largo máximo", ayuda: "La respuesta no pasa de este número de caracteres." },
-];
+  { id: "max_length", titulo: i18nT("Maximum length"), ayuda: i18nT("The reply doesn't exceed this number of characters.") },
+]);
 
-export const ACCIONES_DE_REGLA: { id: AccionDeRegla; titulo: string }[] = [
-  { id: "retry", titulo: "Corregir y volver a intentar" },
-  { id: "escalate", titulo: "Pasar a una persona" },
-];
+export const ACCIONES_DE_REGLA: { id: AccionDeRegla; titulo: string }[] = localizedList(() => [
+  { id: "retry", titulo: i18nT("Fix and try again") },
+  { id: "escalate", titulo: i18nT("Hand off to a person||a") },
+]);
 
 export type ReglaForm = {
   name: string;
@@ -64,13 +65,13 @@ export function reglaParaApi(r: ReglaForm): Record<string, unknown> {
 
 /** Lo que impide guardar una regla en el panel, o `null` (el backend vuelve a validar). */
 export function problemaDeRegla(r: ReglaForm): string | null {
-  if (!r.name.trim()) return "Ponle un nombre a la regla.";
-  if (r.name.trim().length > 60) return "El nombre de la regla tiene hasta 60 caracteres.";
-  if (r.kind !== "max_length" && r.phrases.length === 0) return "Agrega al menos una frase.";
-  if (r.kind === "required_tool" && !r.tool.trim()) return "Elige la acción obligatoria.";
+  if (!r.name.trim()) return i18nT("Give the rule a name.");
+  if (r.name.trim().length > 60) return i18nT("The rule name can be up to 60 characters.");
+  if (r.kind !== "max_length" && r.phrases.length === 0) return i18nT("Add at least one phrase.");
+  if (r.kind === "required_tool" && !r.tool.trim()) return i18nT("Choose the required action.");
   if (r.kind === "max_length") {
     const n = Number(r.value);
-    if (!Number.isInteger(n) || n < 1 || n > 100_000) return "El largo máximo va de 1 a 100.000 caracteres.";
+    if (!Number.isInteger(n) || n < 1 || n > 100_000) return i18nT("The maximum length is from 1 to 100,000 characters.");
   }
   return null;
 }
@@ -170,7 +171,7 @@ export function toolsParaApi(tools: ToolForm[]): ToolsParaApi {
       parameters = json(t.parameters, PARAMETROS_VACIOS);
       body = json(t.body, {});
     } catch {
-      throw new Error(`La tool ${i + 1} tiene un JSON que no se puede leer en parámetros o cuerpo.`);
+      throw new Error(i18nT("Tool {i} has JSON in parameters or body that can't be read.", { i: i + 1 }));
     }
     const headers: Record<string, string | { secret: string }> = {};
     for (const h of t.headers) {
@@ -181,7 +182,7 @@ export function toolsParaApi(tools: ToolForm[]): ToolsParaApi {
         headers[nombre] = { secret: secreto };
         if (h.valorSecreto) {
           if (secrets[secreto] !== undefined && secrets[secreto] !== h.valorSecreto) {
-            throw new Error(`El secreto «${secreto}» tiene dos valores distintos: deja uno solo.`);
+            throw new Error(i18nT("The secret “{secreto}” has two different values: keep only one.", { secreto }));
           }
           secrets[secreto] = h.valorSecreto;
         }
@@ -230,10 +231,7 @@ export function avisoDeIdentidad(t: Pick<ToolForm, "url" | "body" | "headers">):
   const elegido = nombres.find(esIdentificador);
   if (!elegido) return null;
   return (
-    `Esta tool consulta con la credencial del negocio un dato que elige el agente («{${elegido}}»), y nada lo ata a ` +
-    "quien escribe: un cliente podría pedir el de otro. Si es un dato de cada cliente, usa {ctx.customer_phone} " +
-    "(WhatsApp y Telegram) en la URL o el cuerpo, o asegúrate de que la API del negocio compruebe que ese dato es " +
-    "de ese cliente."
+    i18nT("This tool uses the business's credential to look up a value the agent chooses (“{{elegido}}”), and nothing ties it to the person writing: a customer could request someone else's. If it's data belonging to each customer, use {ctx.customer_phone} (WhatsApp and Telegram) in the URL or body, or make sure the business's API checks that the data belongs to that customer.", { elegido })
   );
 }
 

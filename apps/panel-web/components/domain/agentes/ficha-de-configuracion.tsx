@@ -11,15 +11,16 @@ import {
   type EstadoDeLinea,
   type Ficha,
 } from "@/lib/ficha-de-configuracion";
+import { localized, t } from "@/lib/i18n";
 
 /** Cuántos avisos se leen en la pestaña; el resto está en el resumen completo. */
 const AVISOS_VISIBLES = 3;
 
-const ICONO: Record<EstadoDeLinea, { Icono: typeof Check; clase: string; texto: string }> = {
-  ok: { Icono: Check, clase: "text-status-success-fg", texto: "Bien" },
-  atencion: { Icono: TriangleAlert, clase: "text-status-warning-fg", texto: "Revisar" },
-  info: { Icono: Minus, clase: "text-text-soft", texto: "Sin activar" },
-};
+const ICONO: Record<EstadoDeLinea, { Icono: typeof Check; clase: string; texto: string }> = localized(() => ({
+  ok: { Icono: Check, clase: "text-status-success-fg", texto: t("Good") },
+  atencion: { Icono: TriangleAlert, clase: "text-status-warning-fg", texto: t("Review") },
+  info: { Icono: Minus, clase: "text-text-soft", texto: t("Not activated") },
+}));
 
 function descargar(ficha: Ficha) {
   const fecha = formatFechaLarga(new Date());
@@ -58,31 +59,31 @@ export function FichaDeConfiguracion({ ficha, puedeDescargar = false }: { ficha:
   const visibles = ficha.revisar.slice(0, AVISOS_VISIBLES);
   const ocultos = ficha.revisar.length - visibles.length;
   return (
-    <section aria-label={`Cómo está configurado ${ficha.nombre}`} className="flex flex-col gap-3 rounded-lg border border-border-soft bg-surface p-4">
+    <section aria-label={t("How {nombre} is set up", { nombre: ficha.nombre })} className="flex flex-col gap-3 rounded-lg border border-border-soft bg-surface p-4">
       {visibles.length > 0 && (
-        <div className="flex flex-col gap-1.5" role="note" aria-label="Para revisar">
+        <div className="flex flex-col gap-1.5" role="note" aria-label={t("To review")}>
           <Avisos avisos={visibles} />
-          {ocultos > 0 && <p className="text-sm text-text-soft">y {ocultos === 1 ? "1 más" : `${ocultos} más`} en el resumen completo.</p>}
+          {ocultos > 0 && <p className="text-sm text-text-soft">{ocultos === 1 ? t("and 1 more in the full summary.") : t("and {ocultos} more in the full summary.", { ocultos })}</p>}
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="min-w-0 text-sm text-text-soft">{linea || "Resumen de la configuración"}</p>
+        <p className="min-w-0 text-sm text-text-soft">{linea || t("Settings summary")}</p>
         {ficha.secciones.length > 0 && (
           <Sheet>
             <SheetTrigger asChild>
               <Button type="button" variant="outline" size="sm">
-                Ver resumen completo
+                {t("View full summary")}
               </Button>
             </SheetTrigger>
             <SheetContent
-              title={`Cómo está configurado ${ficha.nombre}`}
-              description="Se calcula desde la configuración actual. Puede incluir cambios que tus clientes todavía no ven."
+              title={t("How {nombre} is set up", { nombre: ficha.nombre })}
+              description={t("Calculated from the current settings. It may include changes your customers don't see yet.")}
               footer={
                 // Solo el dueño del negocio descarga la ficha (decisión de la fase 3).
                 puedeDescargar ? (
                   <Button type="button" variant="outline" size="sm" onClick={() => descargar(ficha)}>
                     <Download aria-hidden className="mr-2 h-4 w-4" />
-                    Descargar como .md
+                    {t("Download as .md")}
                   </Button>
                 ) : undefined
               }
@@ -90,7 +91,7 @@ export function FichaDeConfiguracion({ ficha, puedeDescargar = false }: { ficha:
               <div className="flex flex-col gap-5">
                 {ficha.revisar.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <h3 className="text-sm font-medium text-headline">Para revisar</h3>
+                    <h3 className="text-sm font-medium text-headline">{t("To review")}</h3>
                     <Avisos avisos={ficha.revisar} />
                   </section>
                 )}

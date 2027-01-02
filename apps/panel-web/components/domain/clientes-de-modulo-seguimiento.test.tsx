@@ -110,7 +110,7 @@ async function pintar(sp: Parameters<typeof ClientesDeModulo>[0]["sp"] = {}) {
   const arbol = await resolverServidor(
     await ClientesDeModulo({
       agente: "ventas",
-      basePath: "/comercio/clientes",
+      basePath: "/commerce/customers",
       titulo: "Clientes de Ventas",
       descripcion: "Descripción",
       sp,

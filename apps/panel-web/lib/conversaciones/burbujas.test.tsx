@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
-import { MessageThread } from "@/app/(app)/conversaciones/_components/message-thread";
+import { MessageThread } from "@/app/(app)/conversations/_components/message-thread";
 import type { MessageItem } from "@/lib/api/types";
 
 function mensaje(overrides: Partial<MessageItem>): MessageItem {

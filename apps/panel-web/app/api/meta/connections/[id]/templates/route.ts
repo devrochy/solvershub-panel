@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** BFF: plantillas de una conexión Meta (listar, sincronizar, eliminar). */
 export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -41,5 +42,5 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
     return NextResponse.json({ ok: true });
   }
-  return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+  return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
 }

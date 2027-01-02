@@ -3,15 +3,15 @@
 import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 
-import type { TipoDeNegocio } from "@/lib/onboarding";
 import type { EstacionDeLaRuta } from "@/lib/ruta-de-lanzamiento";
 import { cn } from "@/lib/utils";
-import type { CargadoDeVistaPrevia, FrasePropiaDePrueba } from "@/lib/vista-previa";
+import type { CargadoDeVistaPrevia, FrasePropiaDePrueba, TipoDeChat } from "@/lib/vista-previa";
 
 import { CajaSinEscribir, ChatDeVistaPrevia } from "./vista-previa-whatsapp";
+import { localizedList, t } from "@/lib/i18n";
 
 /** La leyenda del celular: el chat es una vista previa y los canales se conectan después. */
-export const LEYENDA_DEL_CELULAR = "Vista previa: no le escribe a nadie. Conectas tus canales después.";
+export const LEYENDA_DEL_CELULAR = () => t("Preview: it doesn't message anyone. You connect your channels later.");
 
 /**
  * El celular del recorrido del agente (HU-UX-26, D-SPEC-52-2, tablero `CelularCanales`): el chat simulado de la
@@ -36,14 +36,14 @@ export function CelularDeVistaPrevia({
   agente,
   negocio,
   cargados,
-  sinChat = "Elige qué hará tu agente para verlo responder aquí.",
+  sinChat = t("Choose what your agent will do to see it reply here."),
   aviso,
   onCerrarAviso,
   frasesPropias,
   pantalla,
   className,
 }: {
-  tipo: TipoDeNegocio | null | undefined;
+  tipo: TipoDeChat | null | undefined;
   estacion?: EstacionDeLaRuta;
   agente: string;
   negocio: string;
@@ -66,7 +66,7 @@ export function CelularDeVistaPrevia({
 
   return (
     <section
-      aria-label="Vista previa del agente en el celular"
+      aria-label={t("Preview of the agent on a phone")}
       className={cn(
         "@container/celular relative flex w-full flex-col items-center gap-2 overflow-hidden rounded-xl px-3 pb-3 pt-4",
         className,
@@ -124,7 +124,7 @@ export function CelularDeVistaPrevia({
               <button
                 type="button"
                 onClick={cerrarAviso}
-                aria-label="Cerrar aviso"
+                aria-label={t("Close notice")}
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface/15 hover:bg-surface/25"
               >
                 <X className="h-3 w-3" strokeWidth={3} aria-hidden />
@@ -135,14 +135,14 @@ export function CelularDeVistaPrevia({
         </div>
         <RielDeCanales canales={CANALES.slice(4)} lado="derecho" />
       </div>
-      <p className="text-center text-xs text-text-soft">{LEYENDA_DEL_CELULAR}</p>
+      <p className="text-center text-xs text-text-soft">{LEYENDA_DEL_CELULAR()}</p>
     </section>
   );
 }
 
 type Canal = { etiqueta: string; color: string; icono: ReactNode };
 
-const CANALES: readonly Canal[] = [
+const CANALES: readonly Canal[] = localizedList(() => [
   { etiqueta: "WhatsApp", color: "stroke-focus", icono: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /> },
   {
     etiqueta: "Web",
@@ -165,7 +165,7 @@ const CANALES: readonly Canal[] = [
     ),
   },
   {
-    etiqueta: "Correo",
+    etiqueta: t("Email"),
     color: "stroke-focus",
     icono: (
       <>
@@ -175,12 +175,12 @@ const CANALES: readonly Canal[] = [
     ),
   },
   {
-    etiqueta: "Catálogo",
+    etiqueta: t("Catalog"),
     color: "stroke-data-3",
     icono: <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0" />,
   },
   {
-    etiqueta: "Agenda",
+    etiqueta: t("Scheduling"),
     color: "stroke-data-1",
     icono: (
       <>
@@ -190,7 +190,7 @@ const CANALES: readonly Canal[] = [
     ),
   },
   {
-    etiqueta: "Pagos",
+    etiqueta: t("Payments"),
     color: "stroke-focus",
     icono: (
       <>
@@ -209,7 +209,7 @@ const CANALES: readonly Canal[] = [
       </>
     ),
   },
-];
+]);
 
 /** Altura de cada canal en su riel, en % del alto del celular: separados como los de `CelularCanales`. */
 const ALTO_DE_CANAL = ["14%", "37%", "61%", "84%"] as const;

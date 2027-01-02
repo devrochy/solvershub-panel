@@ -6,8 +6,11 @@ import { TarjetaDeAcceso } from "@/components/domain/tarjeta-de-acceso";
 import { apiFetch } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 import { destinoTrasLogin } from "@/lib/ruta-segura";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Iniciar sesión" };
+export function generateMetadata() {
+  return { title: t("Sign in") };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ volver?: string | string[] }> }) {
   // `volver`: la ruta del panel a la que se regresa al entrar (la Wiki manda aquí a quien no tiene sesión).
@@ -16,13 +19,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (res.ok) redirect(destino);
 
   return (
-    <TarjetaDeAcceso titulo="Inicia sesión">
+    <TarjetaDeAcceso titulo={t("Sign in||inicia")}>
       <LoginForm destino={destino} />
       <Link
-        href="/recuperar"
+        href="/recover"
         className="mt-6 block text-center text-sm font-medium text-link underline-offset-4 hover:underline"
       >
-        ¿Olvidaste tu contraseña?
+        {t("Forgot your password?")}
       </Link>
     </TarjetaDeAcceso>
   );

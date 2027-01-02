@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/field";
 import { InputPassword } from "@/components/ui/input-password";
 import { parsePin } from "@/lib/meta-pin";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Registro de un número en la Cloud API con su PIN de verificación en dos pasos, en línea
@@ -37,7 +38,7 @@ export function RegistroPinForm({
       return;
     }
     if (requerido && parsed.pin === null) {
-      setPinError("Escribe el PIN de 6 dígitos del número.");
+      setPinError(t("Enter the number's 6-digit PIN."));
       return;
     }
     setPinError(undefined);
@@ -53,8 +54,8 @@ export function RegistroPinForm({
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       return {
         ok: res.ok,
-        error: json.error ?? "No se pudo registrar el número.",
-        success: "Número registrado.",
+        error: json.error ?? t("Couldn't register the number."),
+        success: t("Number registered."),
       };
     });
     if (ok) onRegistered?.();
@@ -63,12 +64,12 @@ export function RegistroPinForm({
   return (
     <form onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-3">
       <Field
-        label="PIN de verificación en dos pasos"
+        label={t("Two-step verification PIN")}
         htmlFor={id}
         help={
           requerido
-            ? "Si el número ya tiene verificación en dos pasos, escribe ese PIN. Si no, el que escribas queda como su PIN: guárdalo."
-            : "Si el número ya tiene verificación en dos pasos, escribe ese PIN. Si no, el que escribas queda como su PIN; vacío, se genera uno y se guarda cifrado."
+            ? t("If the number already has two-step verification, enter that PIN. If not, the one you enter becomes its PIN: save it.")
+            : t("If the number already has two-step verification, enter that PIN. If not, the one you enter becomes its PIN; if empty, one is generated and stored encrypted.")
         }
         error={pinError}
         className="sm:max-w-xs"
@@ -85,7 +86,7 @@ export function RegistroPinForm({
       </Field>
       <div>
         <Button type="submit" variant="accent" disabled={pending}>
-          {pending ? "Registrando…" : "Registrar número"}
+          {pending ? t("Recording…") : t("Register number")}
         </Button>
       </div>
     </form>

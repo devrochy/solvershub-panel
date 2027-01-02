@@ -20,11 +20,12 @@ import type { PlanResponse, PlatformTenant, TenantOwnerInvitation } from "@/lib/
 import { AVISO_DESACTIVAR_PRIMERO, sePuedeEliminar } from "@/lib/eliminar-negocio";
 import { formatDate } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
+import { localized, t } from "@/lib/i18n";
 
-const AVISOS: Record<string, string> = {
-  deactivate: "Negocio desactivado.",
-  purge: "Negocio eliminado.",
-};
+const AVISOS: Record<string, string> = localized(() => ({
+  deactivate: t("Business deactivated."),
+  purge: t("Business deleted."),
+}));
 
 /** Acciones de la API sobre un negocio (master): reenviar acceso, desactivar y eliminar. */
 function useAccionDeNegocio(tenantId: string) {
@@ -37,13 +38,13 @@ function useAccionDeNegocio(tenantId: string) {
         body: JSON.stringify({ action, ...payload }),
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string; invitation?: TenantOwnerInvitation };
-      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? "No se pudo completar la acción." };
+      if (!res.ok) return { ok: false, status: res.status, error: json.error ?? t("Couldn't complete the action.") };
       if (action === "resend_access" && json.invitation) {
         const m = mensajeAcceso(json.invitation, { reenvio: true });
         // Un correo que no salió no es un éxito: se muestra como error para que no pase de largo.
         return m.tono === "aviso" ? { ok: false, error: m.texto } : { ok: true, success: m.texto };
       }
-      return { ok: true, success: AVISOS[action] ?? "Listo." };
+      return { ok: true, success: AVISOS[action] ?? t("Done.") };
     });
   }
   return { run, pending };
@@ -74,25 +75,25 @@ export function EliminarNegocio({
   return (
     <Dialog open={abierto} onOpenChange={onAbierto}>
       <DialogContent
-        title={`Eliminar ${nombre}`}
-        description="Borra todos sus datos: conversaciones, clientes, pedidos y cuentas. No se puede deshacer."
+        title={t("Delete {nombre}", { nombre })}
+        description={t("Deletes all its data: conversations, customers, orders and accounts. This can't be undone.")}
         className="max-w-lg"
       >
         <form onSubmit={onPurge} className="flex flex-col gap-3">
           {!eliminable && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border-soft p-3">
-              <p className="text-sm text-body">{AVISO_DESACTIVAR_PRIMERO}</p>
+              <p className="text-sm text-body">{AVISO_DESACTIVAR_PRIMERO()}</p>
               {activo && (
                 <Button type="button" variant="outline" size="sm" onClick={() => void run("deactivate")} disabled={pending}>
-                  Desactivar
+                  {t("Deactivate||desactivar")}
                 </Button>
               )}
             </div>
           )}
           <Field
-            label="Escribe la frase de confirmación"
+            label={t("Type the confirmation phrase")}
             htmlFor={`purge-${tenant.id}`}
-            help={`Debe ser exactamente: ELIMINAR ${tenant.slug}`}
+            help={t("Must be exactly: ELIMINAR {slug}", { slug: tenant.slug })}
           >
             <Input
               id={`purge-${tenant.id}`}
@@ -105,11 +106,11 @@ export function EliminarNegocio({
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="ghost" disabled={pending}>
-                Cancelar
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" variant="danger" disabled={pending || !eliminable}>
-              Eliminar definitivamente
+              {t("Delete permanently")}
             </Button>
           </div>
         </form>
@@ -124,12 +125,12 @@ export function AccionesDeNegocio({ tenant, abrirHref }: { tenant: PlatformTenan
   const nombre = tenant.name || tenant.slug;
   return (
     <>
-      <MenuDeFila etiqueta={`Más acciones de ${nombre}`}>
+      <MenuDeFila etiqueta={t("More actions for {nombre}", { nombre })}>
         <DropdownMenuLinkItem href={abrirHref} scroll={false}>
-          Abrir
+          {t("Open||abrir")}
         </DropdownMenuLinkItem>
         <DropdownMenuItem tone="danger" onSelect={() => setEliminar(true)}>
-          Eliminar negocio
+          {t("Delete business")}
         </DropdownMenuItem>
       </MenuDeFila>
       <EliminarNegocio tenant={tenant} abierto={eliminar} onAbierto={setEliminar} />
@@ -191,30 +192,30 @@ export function FichaDeNegocio({
     >
       <SheetContent
         title={nombre}
-        description={`${tenant.slug} · creado el ${formatDate(tenant.created_at)}`}
+        description={t("{slug} · created on {date}", { slug: tenant.slug, date: formatDate(tenant.created_at) })}
         className="sm:max-w-xl"
         footer={
           <Button type="button" variant="ghost" className="text-status-danger-fg" onClick={() => setEliminar(true)}>
-            Eliminar negocio
+            {t("Delete business")}
           </Button>
         }
       >
         <div className="flex flex-col gap-6">
-          <Seccion titulo="Cuenta">
-            <Fila nombre="Estado" detalle={activo ? "Atiende a sus clientes." : "No atiende hasta que lo reactives."}>
+          <Seccion titulo={t("Account")}>
+            <Fila nombre={t("Status")} detalle={activo ? t("Serving its customers.") : t("Not serving until you resume it.")}>
               <TenantStatusToggle tenant={tenant} />
             </Fila>
             <Fila nombre="Plan">
               <TenantPlanBadge tenant={tenant} plans={plans} />
             </Fila>
-            <Fila nombre="Acceso del dueño" detalle="Reenvía el correo para definir la contraseña, mientras el dueño no haya entrado.">
+            <Fila nombre={t("Owner access")} detalle={t("Resends the email to set the password, as long as the owner hasn't signed in.")}>
               <Button variant="outline" size="sm" onClick={() => void run("resend_access")} disabled={pending || !activo}>
-                Reenviar acceso
+                {t("Resend access")}
               </Button>
             </Fila>
           </Seccion>
 
-          <Seccion titulo="Funciones">
+          <Seccion titulo={t("Features")}>
             {esMaster && (
               <>
                 <OpcionesDirectasSection tenantId={tenant.id} negocio={nombre} enfocar={enfocarOpciones} />

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { ConversationPage, MessageItem, MessagesSince } from "@/lib/api/types";
+import { t } from "@/lib/i18n";
 
 // Bandeja en vivo (HU-UX-15, D-SPEC-31-1): polling solo con la pestaña visible, sin SSE.
 /** Hilo abierto: lo nuevo con `?after=` cada 4 s. */
@@ -172,12 +173,12 @@ export function useBandejaEnVivo(query: string, iniciales: ChatDeLista[], metaIn
       const qs = new URLSearchParams(query);
       qs.set("page", String(actual.meta.page + 1));
       const res = await fetch(`/api/conversations?${qs.toString()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`No se pudo cargar más: ${res.status}`);
+      if (!res.ok) throw new Error(t("Couldn't load more: {status}", { status: res.status }));
       const data = (await res.json()) as ConversationPage;
       setChats((previos) => unirChats(previos, data.items));
       setMeta({ page: data.page, total: data.total, has_more: data.has_more });
     } catch {
-      setError("No se pudieron cargar más conversaciones.");
+      setError(t("Couldn't load more conversations."));
     } finally {
       setCargandoMas(false);
     }

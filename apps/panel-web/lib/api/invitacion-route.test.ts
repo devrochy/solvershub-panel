@@ -14,7 +14,7 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-import { POST } from "@/app/api/invitacion/route";
+import { POST } from "@/app/api/invitation/route";
 
 function pedido(): Request {
   return new Request("http://panel.test/api/invitacion", {

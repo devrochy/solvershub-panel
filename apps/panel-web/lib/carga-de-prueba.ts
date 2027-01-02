@@ -7,6 +7,7 @@
 import type { EstadoDatosDePrueba, MapeoPropuesto, PlantillaImportacion, RegistroDePrueba } from "@/lib/api/types";
 import type { FilaEditable } from "@/lib/carga-de-datos";
 import type { TipoDeNegocio } from "@/lib/onboarding";
+import { localized, t } from "@/lib/i18n";
 
 type AsignacionOut = MapeoPropuesto["mapeo"][number];
 
@@ -48,29 +49,39 @@ export function preguntasDelMetodo(metodo: MetodoDeCarga): PreguntaDeCarga[] {
   return ["metodo", "archivo", "revision", "prueba"];
 }
 
+/** Los tipos con datos de prueba: los 4 de negocio y Inmobiliaria (sus inmuebles). Personal no tiene datos que cargar. */
+export type TipoDeDatos = TipoDeNegocio | "inmobiliaria";
+
+/** El tipo de datos de prueba de un agente: Inmobiliaria por su clave; los demás, el tipo de negocio que ya se conocía. */
+export function tipoDeDatosDe(key: string | null | undefined, delNegocio: TipoDeNegocio | null): TipoDeDatos | null {
+  return key === "inmobiliaria" ? "inmobiliaria" : delNegocio;
+}
+
 /** Cómo se llama lo que se carga en cada tipo: «¿Cómo le damos productos para probar?». */
-export const LO_DEL_TIPO: Record<TipoDeNegocio, { uno: string; varios: string }> = {
-  ventas: { uno: "producto", varios: "productos" },
-  agenda: { uno: "servicio", varios: "servicios" },
-  cobranza: { uno: "cliente", varios: "clientes" },
-  suscripciones: { uno: "plan", varios: "planes" },
-};
+export const LO_DEL_TIPO: Record<TipoDeDatos, { uno: string; varios: string }> = localized(() => ({
+  ventas: { uno: t("product"), varios: t("products") },
+  agenda: { uno: t("service"), varios: t("services") },
+  cobranza: { uno: t("customer"), varios: t("customers") },
+  suscripciones: { uno: t("plan"), varios: t("plans||planes") },
+  inmobiliaria: { uno: t("property"), varios: t("properties") },
+}));
 
 /** El `tipo` de los registros que se muestran en «Pruébalo con tus {…}», por tipo de agente. */
-const KIND_DEL_TIPO: Record<TipoDeNegocio, string> = {
+const KIND_DEL_TIPO: Record<TipoDeDatos, string> = {
   ventas: "producto",
   agenda: "tipo",
   cobranza: "cliente",
   suscripciones: "plan",
+  inmobiliaria: "inmueble",
 };
 
-/** Lo cargado que se nombra en la prueba: los productos, tipos de cita, clientes o planes (sin categorías ni cuotas). */
-export function cargadosDelTipo(tipo: TipoDeNegocio, registros: readonly RegistroDePrueba[]): RegistroDePrueba[] {
+/** Lo cargado que se nombra en la prueba: los productos, tipos de cita, clientes, planes o inmuebles (sin categorías ni cuotas). */
+export function cargadosDelTipo(tipo: TipoDeDatos, registros: readonly RegistroDePrueba[]): RegistroDePrueba[] {
   return registros.filter((r) => r.tipo === KIND_DEL_TIPO[tipo] && r.nombre.trim());
 }
 
 /** «3 productos», «1 servicio». */
-export function cuantos(tipo: TipoDeNegocio, n: number): string {
+export function cuantos(tipo: TipoDeDatos, n: number): string {
   const { uno, varios } = LO_DEL_TIPO[tipo];
   return `${n} ${n === 1 ? uno : varios}`;
 }
@@ -179,11 +190,11 @@ export function textoDelCostoPorFoto(c: {
   usado: number;
   disponible: number | null;
 }): string {
-  const costo = `Cada foto cuesta ${c.por_foto} ${c.por_foto === 1 ? "crédito" : "créditos"}`;
-  const llave = c.llave_propia ? " (usas tu propia llave de visión: solo se cobra el uso de la plataforma)" : "";
-  if (c.limite === null) return `${costo}${llave}. Te decimos el total antes de reconocerlas.`;
+  const costo = c.por_foto === 1 ? t("Each photo costs {por_foto} credit", { por_foto: c.por_foto }) : t("Each photo costs {por_foto} credits", { por_foto: c.por_foto });
+  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged")})` : "";
+  if (c.limite === null) return t("{costo}{llave}. We'll tell you the total before recognizing them.", { costo, llave });
   const quedan = c.disponible ?? Math.max(0, c.limite - c.usado);
-  return `${costo}${llave}. Te quedan ${quedan} este mes; te decimos el total antes de reconocerlas.`;
+  return t("{costo}{llave}. You have {quedan} left this month; we'll tell you the total before recognizing them.", { costo, llave, quedan });
 }
 
 /** Lo cargado se borra por origen: lo generado (`datos-de-prueba`) y lo importado (`importar-datos`). */

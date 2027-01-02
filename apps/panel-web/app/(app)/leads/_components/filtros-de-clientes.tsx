@@ -5,6 +5,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * En el celular los filtros viven en una sección plegada: se abre con el botón y se vuelve a cerrar al
@@ -33,7 +34,7 @@ export function FiltrosDeClientes({ activos, children }: { activos: number; chil
         onClick={() => setAbierto((valor) => !valor)}
       >
         {abierto ? <X className="h-4 w-4" aria-hidden /> : <SlidersHorizontal className="h-4 w-4" aria-hidden />}
-        Filtros
+        {t("Filters")}
         {activos > 0 && <span className="tabular-nums text-text-soft">({activos})</span>}
       </Button>
       <div

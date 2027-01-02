@@ -10,6 +10,7 @@ import {
   conversacionDeFlujo,
   conversacionDeHabilidad,
   conversacionDeVoz,
+  tipoDeChatDe,
   ultimosMensajes,
 } from "@/lib/vista-previa";
 
@@ -35,7 +36,7 @@ describe("vista previa del recorrido del agente", () => {
     ]);
     const apagada = conversacionDeHabilidad({ ...habilidad, activa: false }, "Quiero una cita");
     expect(apagada[0].texto).toBe("Quiero una cita");
-    expect(apagada[1].texto).toBe(RESPUESTA_SIN_HABILIDAD);
+    expect(apagada[1].texto).toBe(RESPUESTA_SIN_HABILIDAD());
   });
 
   it("no inventa cifras", () => {
@@ -68,7 +69,7 @@ describe("vista previa del recorrido del agente", () => {
 });
 
 describe("chat simulado por estación (HU-UX-24)", () => {
-  const TIPOS = ["ventas", "agenda", "cobranza", "suscripciones"] as const;
+  const TIPOS = ["ventas", "agenda", "cobranza", "suscripciones", "inmobiliaria", "personal"] as const;
   const ESTACIONES = ["negocio", "tipo", "habilidades", "datos-cliente", "datos-probar", "revisar"] as const;
   const CARGADOS = [
     { tipo: "producto", nombre: "Torta de zanahoria", detalle: "$ 45.000 · Porción para 8" },
@@ -94,6 +95,23 @@ describe("chat simulado por estación (HU-UX-24)", () => {
     expect(sugerenciasPorEstacion("agenda", "habilidades").map((s) => s.texto)).toContain("Quiero agendar una cita");
     expect(rotuloDePruebas("datos-cliente")).toBe("Pruebas de «Datos del cliente» · toca una");
     expect(rotuloDePruebas("tipo")).toBe("Pruebas de «Tipo» · toca una");
+  });
+
+  it("Inmobiliaria y Personal tienen su saludo y sus respuestas, sin pasar a una persona", () => {
+    expect(tipoDeChatDe("inmobiliaria")).toBe("inmobiliaria");
+    expect(tipoDeChatDe("personal")).toBe("personal");
+    expect(tipoDeChatDe("otro")).toBeNull();
+    for (const tipo of ["inmobiliaria", "personal"] as const) {
+      for (const estacion of ESTACIONES) {
+        for (const s of sugerenciasPorEstacion(tipo, estacion, CARGADOS)) {
+          const r = textos(respuestaDePrueba(tipo, estacion, s.id, CONTEXTO)).join(" ");
+          expect(r).not.toContain("Eso no lo puedo resolver");
+          expect(r).not.toMatch(/\$/);
+        }
+      }
+    }
+    expect(saludoDePrueba("inmobiliaria", "Valentina", "Casas Sol").texto).toContain("comprar o arrendar");
+    expect(saludoDePrueba("personal", "Nora", "Yo").texto).toContain("¿En qué te ayudo hoy?");
   });
 
   it("en las estaciones 1 a 3 no hay cifras ni productos, aunque haya algo cargado", () => {
@@ -144,7 +162,7 @@ describe("chat simulado por estación (HU-UX-24)", () => {
     expect(respuestaDePrueba("agenda", "tipo", quien.id, { agente: "Tomás", negocio: "La Espiga" })[0].texto).toBe(
       "Soy Tomás, de La Espiga. Agendo, cambio y confirmo citas.",
     );
-    expect(respuestaDePrueba("ventas", "revisar", "otra-cosa", CONTEXTO)).toEqual([{ tipo: "agente", texto: RESPUESTA_SIN_HABILIDAD }]);
-    expect(LEYENDA_DEL_CHAT).toBe("Es una vista previa: no le escribe a nadie");
+    expect(respuestaDePrueba("ventas", "revisar", "otra-cosa", CONTEXTO)).toEqual([{ tipo: "agente", texto: RESPUESTA_SIN_HABILIDAD() }]);
+    expect(LEYENDA_DEL_CHAT()).toBe("Es una vista previa: no le escribe a nadie");
   });
 });

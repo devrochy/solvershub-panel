@@ -29,7 +29,7 @@ vi.mock("next/headers", () => ({
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh, prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/configuracion",
+  usePathname: () => "/settings",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
 }));

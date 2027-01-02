@@ -30,6 +30,7 @@ import { useAction } from "@/lib/use-action";
 
 import { EscenarioForm } from "./escenario-form";
 import { llamar, rutaDePruebas } from "./llamar";
+import { t, tr } from "@/lib/i18n";
 
 /**
  * Lista de escenarios del agente (HU-AOS-105): estado, origen y resultado de la última corrida. Los aprobados
@@ -115,24 +116,24 @@ export function ListaDeEscenarios({
         ok: true,
         success:
           ids.length === 1
-            ? "Escenario aprobado."
-            : `${formatNumber(ids.length)} escenarios aprobados.`,
+            ? t("Scenario approved.")
+            : t("{number} scenarios approved.", { number: formatNumber(ids.length) }),
       };
     });
   }
 
   async function borrar(e: EscenarioDePrueba) {
     const ok = await confirm({
-      title: `¿Borrar «${e.titulo}»?`,
+      title: t("Delete “{titulo}”?", { titulo: e.titulo }),
       description:
-        "El escenario deja de salir en la lista y de correrse. Los informes anteriores se conservan.",
-      confirmLabel: "Borrar escenario",
+        t("The scenario no longer appears in the list or runs. Previous reports are kept."),
+      confirmLabel: t("Delete scenario"),
     });
     if (!ok) return;
     await run(async () => {
       const res = await llamar(rutaDePruebas(agenteId, `/${e.id}`), "DELETE");
       return res.ok
-        ? { ok: true, success: "Escenario borrado." }
+        ? { ok: true, success: t("Scenario deleted.") }
         : { ok: false, status: res.status, error: res.error, code: res.code };
     });
   }
@@ -142,13 +143,13 @@ export function ListaDeEscenarios({
       <>
         <div className="rounded-lg border border-border-soft bg-surface">
           <EmptyState
-            title="Pon a prueba a tu agente"
-            description="Simulamos clientes reales en un entorno de prueba: nada se envía a nadie ni toca tus datos. Ves qué falla y cómo arreglarlo."
+            title={t("Put your agent to the test")}
+            description={t("We simulate real customers in a test environment: nothing is sent to anyone or touches your data. You see what fails and how to fix it.")}
             action={
               puedeEditar ? (
                 <div className="flex flex-wrap justify-center gap-3">
                   <Button onClick={onProponer} loading={proponiendo}>
-                    Proponer pruebas
+                    {t("Suggest tests")}
                   </Button>
                   <Button
                     variant="outline"
@@ -156,7 +157,7 @@ export function ListaDeEscenarios({
                       setFormulario({ escenario: null, clave: Date.now() })
                     }
                   >
-                    Escribir una
+                    {t("Write one")}
                   </Button>
                 </div>
               ) : undefined
@@ -186,10 +187,7 @@ export function ListaDeEscenarios({
           id="pruebas-escenarios"
           className="flex-1 font-display text-sh-block text-headline"
         >
-          Escenarios{" "}
-          <span className="text-sm font-normal text-text-soft">
-            · {formatNumber(escenarios.length)} de {formatNumber(tope)}
-          </span>
+          {tr("Scenarios <0>· {number} of {number2}</0>", { number: formatNumber(escenarios.length), number2: formatNumber(tope) }, [(dentro) => <span className="text-sm font-normal text-text-soft">{dentro}</span>])}
         </h2>
         {puedeEditar && (
           <>
@@ -199,20 +197,20 @@ export function ListaDeEscenarios({
                 setFormulario({ escenario: null, clave: Date.now() })
               }
             >
-              Escribir uno
+              {t("Write one||uno")}
             </Button>
             <Button
               variant="outline"
               onClick={onProponer}
               loading={proponiendo}
             >
-              Pedir a la IA
+              {t("Ask the AI")}
             </Button>
             <Button
               onClick={() => onProbar([...seleccion])}
               disabled={seleccion.size === 0}
             >
-              {seleccion.size === 0 ? "Probar" : textoDeProbar(seleccion.size)}
+              {seleccion.size === 0 ? t("Test||probar") : textoDeProbar(seleccion.size)}
             </Button>
           </>
         )}
@@ -221,10 +219,7 @@ export function ListaDeEscenarios({
       {borradores.length > 0 && puedeEditar && (
         <div className="flex flex-wrap items-center gap-3 rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
           <span className="flex-1">
-            {borradores.length === 1
-              ? "Hay 1 escenario en borrador."
-              : `Hay ${formatNumber(borradores.length)} escenarios en borrador.`}{" "}
-            Revísalos y apruébalos antes de probar.
+            {borradores.length === 1 ? t("There's 1 scenario in draft. Review and approve it before testing.") : t("There are {number} scenarios in draft. Review and approve them before testing.", { number: formatNumber(borradores.length) })}
           </span>
           <Button
             size="sm"
@@ -233,15 +228,14 @@ export function ListaDeEscenarios({
             onClick={() => void aprobar(borradores.map((b) => b.id))}
           >
             {borradores.length === 1
-              ? "Aprobar el borrador"
-              : "Aprobar todos los borradores"}
+              ? t("Approve the draft")
+              : t("Approve all drafts")}
           </Button>
         </div>
       )}
       {aprobados.length > MAX_ESCENARIOS_POR_CORRIDA && (
         <p className="text-sm text-text-soft">
-          Cada corrida prueba hasta {MAX_ESCENARIOS_POR_CORRIDA} escenarios:
-          marca los que quieras.
+          {t("Each run tests up to {MAX_ESCENARIOS_POR_CORRIDA} scenarios: check the ones you want.", { MAX_ESCENARIOS_POR_CORRIDA })}
         </p>
       )}
 
@@ -250,15 +244,15 @@ export function ListaDeEscenarios({
           <TableHeader>
             <TableRow>
               <TableHead className="w-10">
-                <span className="sr-only">Incluir en la prueba</span>
+                <span className="sr-only">{t("Include in the test")}</span>
               </TableHead>
-              <TableHead>Escenario</TableHead>
-              <TableHead>Origen</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Última prueba</TableHead>
+              <TableHead>{t("Scenario")}</TableHead>
+              <TableHead>{t("Source")}</TableHead>
+              <TableHead>{t("Status")}</TableHead>
+              <TableHead>{t("Last test")}</TableHead>
               {puedeEditar && (
                 <TableHead className="text-right">
-                  <span className="sr-only">Acciones</span>
+                  <span className="sr-only">{t("Actions")}</span>
                 </TableHead>
               )}
             </TableRow>
@@ -273,7 +267,7 @@ export function ListaDeEscenarios({
                     {e.estado === "aprobado" && puedeEditar ? (
                       <Checkbox
                         id={`prueba-${e.id}`}
-                        label={`Incluir «${e.titulo}» en la prueba`}
+                        label={t("Include “{titulo}” in the test", { titulo: e.titulo })}
                         checked={seleccion.has(e.id)}
                         onCheckedChange={(v) => alternar(e.id, v)}
                         className="[&_label]:sr-only"
@@ -309,7 +303,7 @@ export function ListaDeEscenarios({
                         )}
                       </span>
                     ) : (
-                      <span className="text-sm text-text-soft">Sin probar</span>
+                      <span className="text-sm text-text-soft">{t("Not tested")}</span>
                     )}
                   </TableCell>
                   {puedeEditar && (
@@ -322,13 +316,13 @@ export function ListaDeEscenarios({
                             onClick={() => void aprobar([e.id])}
                             disabled={pending}
                           >
-                            Aprobar
+                            {t("Approve")}
                           </Button>
                         )}
                         <Button
                           size="icon"
                           variant="ghost"
-                          aria-label={`Editar «${e.titulo}»`}
+                          aria-label={t("Edit “{titulo}”", { titulo: e.titulo })}
                           onClick={() =>
                             setFormulario({ escenario: e, clave: Date.now() })
                           }
@@ -338,7 +332,7 @@ export function ListaDeEscenarios({
                         <Button
                           size="icon"
                           variant="ghost"
-                          aria-label={`Borrar «${e.titulo}»`}
+                          aria-label={t("Delete “{titulo}”", { titulo: e.titulo })}
                           onClick={() => void borrar(e)}
                           disabled={pending}
                         >
@@ -354,8 +348,7 @@ export function ListaDeEscenarios({
         </Table>
       </div>
       <p className="text-xs text-text-soft">
-        Los escenarios de la IA nacen como borrador: revísalos y apruébalos
-        antes de probar.
+        {t("AI scenarios start as drafts: review and approve them before testing.")}
       </p>
       {formulario && (
         <EscenarioForm

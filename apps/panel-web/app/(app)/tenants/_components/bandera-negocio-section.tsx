@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { esReintentable } from "@/lib/opciones-directas-bandera";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 type Confirmacion = { title: string; description: string; confirmLabel: string; destructive: boolean };
 
@@ -154,13 +155,13 @@ export function BanderaDeNegocioSection({
           {esReintentable(falla) && (
             <div>
               <Button type="button" variant="outline" size="sm" onClick={() => void cargar()}>
-                Reintentar
+                {t("Retry")}
               </Button>
             </div>
           )}
         </div>
       ) : !listo ? (
-        <div role="status" aria-busy="true" aria-label={`Cargando ${TITULO.toLowerCase()}`} className="flex items-center justify-between gap-3">
+        <div role="status" aria-busy="true" aria-label={t("Loading {TITULO}", { TITULO: TITULO.toLowerCase() })} className="flex items-center justify-between gap-3">
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-5 w-9 rounded-full" />
         </div>
@@ -184,8 +185,8 @@ export function BanderaDeNegocioSection({
               <p className="text-status-danger-fg">{errorDeCambio.mensaje}</p>
               <p className="text-xs text-body">
                 {esReintentable(errorDeCambio.status)
-                  ? "Puede que el cambio no se haya aplicado. Usa el interruptor para volver a intentarlo: repetirlo es seguro."
-                  : "No se cambió nada."}
+                  ? t("The change may not have been applied. Use the switch to try again: repeating it is safe.")
+                  : t("Nothing was changed.")}
               </p>
             </div>
           )}

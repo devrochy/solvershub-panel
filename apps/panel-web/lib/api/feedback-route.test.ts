@@ -10,7 +10,7 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-import { GET as getCatalogo } from "@/app/api/feedback/catalogo/route";
+import { GET as getCatalogo } from "@/app/api/feedback/catalog/route";
 import { GET as getReporte } from "@/app/api/feedback/reports/[id]/route";
 import { GET as getReportes, POST as postReporte } from "@/app/api/feedback/reports/route";
 

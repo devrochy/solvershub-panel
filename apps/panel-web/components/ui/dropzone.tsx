@@ -4,6 +4,7 @@ import { useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode }
 import { ImagePlus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * Zona para adjuntar archivos (HU-QA-03): arrastrar, pegar con Ctrl+V cuando tiene el foco
@@ -20,7 +21,7 @@ export function Dropzone({
   esAdmitido,
   maxBytes,
   disabled,
-  label = "Pega, arrastra o elige una captura",
+  label = t("Paste, drag, or choose a screenshot"),
   hint,
   icono,
   className,
@@ -47,9 +48,9 @@ export function Dropzone({
     const validos: File[] = [];
     for (const archivo of Array.from(lista)) {
       if (!(esAdmitido ? esAdmitido(archivo) : accept.includes(archivo.type))) {
-        onReject?.(`«${archivo.name || "archivo"}» no es un tipo admitido.`);
+        onReject?.(t("“{name}” isn't a supported type.", { name: archivo.name || t("file") }));
       } else if (maxBytes && archivo.size > maxBytes) {
-        onReject?.(`«${archivo.name || "archivo"}» supera ${Math.round(maxBytes / 1024 / 1024)} MB.`);
+        onReject?.(t("“{name}” exceeds {round} MB.", { name: archivo.name || t("file"), round: Math.round(maxBytes / 1024 / 1024) }));
       } else {
         validos.push(archivo);
       }
@@ -104,7 +105,7 @@ export function Dropzone({
         onClick={() => input.current?.click()}
         className="rounded-md px-2 py-1 text-sm font-medium text-link hover:bg-hover"
       >
-        Elegir archivo
+        {t("Choose file")}
       </button>
       <input
         ref={input}

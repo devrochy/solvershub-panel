@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "re
 import { Button } from "@/components/ui/button";
 import { FaviconDeLaMarca } from "@/components/ui/glifos-de-marca";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export type EstadoDeLaPregunta = "abierta" | "respondida" | "pendiente";
 
@@ -25,7 +26,7 @@ export function PreguntaDelRecorrido({
   titulo,
   ayuda,
   respuesta,
-  textoContinuar = "Continuar",
+  textoContinuar = t("Continue"),
   puedeContinuar = true,
   onContinuar,
   onCambiar,
@@ -65,13 +66,13 @@ export function PreguntaDelRecorrido({
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Titulo ref={tituloRef} id={idTitulo} tabIndex={-1} className="text-sm font-medium text-text-soft outline-none">
             {titulo}
-            <span className="sr-only">, respondida</span>
+            <span className="sr-only">{`, ${t("answered")}`}</span>
           </Titulo>
           {respuesta !== undefined && <p className="min-w-0 truncate text-base font-semibold text-headline">{respuesta}</p>}
         </div>
         {onCambiar && (
-          <Button variant="ghost" size="sm" onClick={onCambiar} aria-label={`Cambiar: ${titulo}`}>
-            Cambiar
+          <Button variant="ghost" size="sm" onClick={onCambiar} aria-label={t("Change: {titulo}", { titulo })}>
+            {t("Change")}
           </Button>
         )}
       </section>
@@ -89,7 +90,7 @@ export function PreguntaDelRecorrido({
         </span>
         <Titulo ref={tituloRef} id={idTitulo} tabIndex={-1} className="text-base font-medium text-text-soft outline-none">
           {titulo}
-          <span className="sr-only">, pregunta {numero} de {total}, pendiente</span>
+          <span className="sr-only">{`, ${t("question {numero} of {total}, pending", { numero, total })}`}</span>
         </Titulo>
       </section>
     );
@@ -101,9 +102,11 @@ export function PreguntaDelRecorrido({
       className={cn("flex flex-col gap-5 rounded-lg border border-focus/40 bg-surface p-5 sm:p-6", className)}
     >
       <div className="flex flex-col gap-1.5">
-        <p className="text-[0.8125rem] font-medium text-link">
-          Pregunta {numero} de {total}
-        </p>
+        {total > 1 && (
+          <p className="text-[0.8125rem] font-medium text-link">
+            {t("Question {numero} of {total}", { numero, total })}
+          </p>
+        )}
         <Titulo
           ref={tituloRef}
           id={idTitulo}
@@ -138,8 +141,17 @@ export type PreguntaDeLaLista = {
 
 /** «Faltan 2 preguntas», «Falta 1 pregunta» o «Listo»: el estado del pie de la estación. */
 export function textoDeFaltan(faltan: number): string {
-  if (faltan <= 0) return "Listo";
-  return faltan === 1 ? "Falta 1 pregunta" : `Faltan ${faltan} preguntas`;
+  if (faltan <= 0) return t("Done");
+  return faltan === 1 ? t("1 question left") : t("{faltan} questions left", { faltan });
+}
+
+/**
+ * Cuántas preguntas faltan en una estación con `sinPasosSiEsUnica`: una pregunta sola ya está respondida con lo que
+ * trae marcado, salvo que le falte algo.
+ */
+export function faltanEn(preguntas: readonly PreguntaDeLaLista[], abierta: number): number {
+  if (preguntas.length === 1) return preguntas[0].puedeContinuar === false ? 1 : 0;
+  return preguntas.length - Math.min(abierta, preguntas.length);
 }
 
 /**
@@ -151,6 +163,8 @@ export function textoDeFaltan(faltan: number): string {
  *
  * Puede ir sola (`abiertaInicial`) o controlada (`abierta` + `onAbrir`), por ejemplo para que el pie diga
  * cuántas faltan con `textoDeFaltan(preguntas.length - abierta)`.
+ *
+ * Con `sinPasosSiEsUnica`, una pregunta sola queda siempre abierta y sin «Listo»: se sigue con el botón del pie.
  */
 export function ListaDePreguntas({
   preguntas,
@@ -158,7 +172,8 @@ export function ListaDePreguntas({
   onAbrir,
   abiertaInicial = 0,
   onTerminar,
-  textoDeLaUltima = "Listo",
+  textoDeLaUltima = t("Done"),
+  sinPasosSiEsUnica = false,
   nivel = "h2",
   className,
 }: {
@@ -169,11 +184,13 @@ export function ListaDePreguntas({
   abiertaInicial?: number;
   onTerminar?: () => void;
   textoDeLaUltima?: string;
+  sinPasosSiEsUnica?: boolean;
   nivel?: "h2" | "h3";
   className?: string;
 }) {
   const [abiertaPropia, setAbiertaPropia] = useState(abiertaInicial);
   const abierta = Math.min(abiertaControlada ?? abiertaPropia, preguntas.length);
+  const unica = sinPasosSiEsUnica && preguntas.length === 1;
   const titulos = useRef<(HTMLHeadingElement | null)[]>([]);
   const enfocar = useRef<number | null>(null);
 
@@ -194,7 +211,7 @@ export function ListaDePreguntas({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {preguntas.map((p, i) => {
-        const estado: EstadoDeLaPregunta = i < abierta ? "respondida" : i === abierta ? "abierta" : "pendiente";
+        const estado: EstadoDeLaPregunta = unica ? "abierta" : i < abierta ? "respondida" : i === abierta ? "abierta" : "pendiente";
         const ultima = i === preguntas.length - 1;
         return (
           <PreguntaDelRecorrido
@@ -206,8 +223,8 @@ export function ListaDePreguntas({
             ayuda={p.ayuda}
             respuesta={p.respuesta}
             puedeContinuar={p.puedeContinuar}
-            textoContinuar={ultima ? textoDeLaUltima : "Continuar"}
-            onContinuar={() => abrir(i + 1)}
+            textoContinuar={ultima ? textoDeLaUltima : t("Continue")}
+            onContinuar={unica ? undefined : () => abrir(i + 1)}
             onCambiar={() => abrir(i)}
             nivel={nivel}
             tituloRef={(el) => {

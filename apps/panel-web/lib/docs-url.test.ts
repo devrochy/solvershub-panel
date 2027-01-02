@@ -10,8 +10,8 @@ describe("resolverDocsUrl", () => {
   });
 
   it("acepta una ruta del propio panel", () => {
-    expect(resolverDocsUrl("/ayuda")).toBe("/ayuda");
-    expect(resolverDocsUrl("  /ayuda/guia  ")).toBe("/ayuda/guia");
+    expect(resolverDocsUrl("/help")).toBe("/help");
+    expect(resolverDocsUrl("  /help/guia  ")).toBe("/help/guia");
   });
 
   it("acepta una URL https absoluta", () => {

@@ -28,7 +28,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/agentes/nuevo",
+  usePathname: () => "/agents/new",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -77,7 +77,7 @@ afterEach(() => {
 });
 
 async function abrir() {
-  const Pagina = (await import("@/app/(app)/agentes/nuevo/page")).default as () => Promise<ReactNode>;
+  const Pagina = (await import("@/app/(app)/agents/new/page")).default as () => Promise<ReactNode>;
   return render(<FeedbackProviders>{await resolverServidor(await Pagina())}</FeedbackProviders>);
 }
 

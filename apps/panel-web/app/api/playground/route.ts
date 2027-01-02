@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF del playground del asistente (historial, mensaje y reinicio). `connection_id` es opcional
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
   if (action !== "message") {
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: t("Invalid action.") }, { status: 400 });
   }
   const res = await apiFetch("/admin/playground/message", {
     method: "POST",

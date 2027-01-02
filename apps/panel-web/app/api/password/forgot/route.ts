@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { mensajeDelPedidoDeCodigo } from "@/lib/acceso";
 import { API_BASE } from "@/lib/api/server";
 import { clientIpHeaders } from "@/lib/client-ip";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF: pide el código de recuperación (ADR-0098). La API responde siempre igual, exista o no
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { identifier?: unknown } | null;
   const identifier = typeof body?.identifier === "string" ? body.identifier.trim() : "";
   if (!identifier) {
-    return NextResponse.json({ error: "Escribe tu correo." }, { status: 400 });
+    return NextResponse.json({ error: t("Enter your email.") }, { status: 400 });
   }
   let res: Response;
   try {
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el servidor." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the server.") }, { status: 502 });
   }
   if (!res.ok) {
     console.error("password_forgot_api_error", { status: res.status });

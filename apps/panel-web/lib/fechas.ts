@@ -1,3 +1,5 @@
+import { localeTag, t } from "@/lib/i18n";
+
 /**
  * Fechas y horas del panel (ADR-0199).
  *
@@ -34,7 +36,7 @@ function instante(value: string | Date): Date | null {
 }
 
 function partes(fecha: Date, timeZone: string, opciones: Intl.DateTimeFormatOptions): Record<string, string> {
-  const formato = new Intl.DateTimeFormat("es-CO", { ...opciones, timeZone });
+  const formato = new Intl.DateTimeFormat(localeTag(), { ...opciones, timeZone });
   const salida: Record<string, string> = {};
   for (const p of formato.formatToParts(fecha)) {
     if (p.type !== "literal") salida[p.type] = p.value;
@@ -45,11 +47,19 @@ function partes(fecha: Date, timeZone: string, opciones: Intl.DateTimeFormatOpti
 function zonaValida(timeZone: string | null | undefined): string {
   const zona = (timeZone || "").trim() || ZONA_POR_DEFECTO;
   try {
-    new Intl.DateTimeFormat("es-CO", { timeZone: zona });
+    new Intl.DateTimeFormat(localeTag(), { timeZone: zona });
     return zona;
   } catch {
     return ZONA_POR_DEFECTO;
   }
+}
+
+/** El día de calendario de un instante en `timeZone`, como fecha local a medianoche: sirve para comparar días y leer día, mes y año. */
+export function diaEnZona(value: string | Date, timeZone: string = ZONA_POR_DEFECTO): Date {
+  const fecha = instante(value);
+  if (!fecha) return new Date(NaN);
+  const p = partes(fecha, zonaValida(timeZone), { day: "numeric", month: "numeric", year: "numeric" });
+  return new Date(Number(p.year), Number(p.month) - 1, Number(p.day));
 }
 
 /** `dd/MM/yyyy`. Una fecha-solo no se convierte; un instante se pinta en `timeZone`. */
@@ -107,7 +117,7 @@ export function formatFechaLarga(
     year: "numeric",
     ...(conHora ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : {}),
   });
-  const texto = `${p.day} de ${p.month} de ${p.year}`;
+  const texto = t("{month} {day}, {year}", { day: p.day, month: p.month, year: p.year });
   return conHora ? `${texto}, ${p.hour}:${p.minute}` : texto;
 }
 
@@ -148,7 +158,7 @@ export function formatRelativo(
   if (!fecha) return "—";
   const segundos = Math.round((fecha.getTime() - ahora.getTime()) / 1000);
   const abs = Math.abs(segundos);
-  const rtf = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(localeTag(), { numeric: "auto" });
   if (abs < 60) return rtf.format(segundos, "second");
   if (abs < 3600) return rtf.format(Math.round(segundos / 60), "minute");
   if (abs < 86400) return rtf.format(Math.round(segundos / 3600), "hour");

@@ -7,6 +7,7 @@ import type { FeedbackCatalogo, FeedbackLimites, FeedbackOpcion, FeedbackReporte
 import { formatNumber } from "@/lib/format";
 import { seccionLabel } from "@/lib/labels";
 import { itemDeRuta } from "@/lib/shell/sesion";
+import { localized, t as i18nT } from "@/lib/i18n";
 
 export type TipoDeReporte = FeedbackReporteResumen["tipo"];
 export type EstadoDeReporte = FeedbackReporteResumen["estado"];
@@ -20,29 +21,29 @@ export const DESCRIPCION_MAX = 2000;
 /** El menú del avatar lo emite y el host del formulario, montado una vez en el layout, lo escucha. */
 export const EVENTO_REPORTAR = "sh:reportar-problema";
 
-export const ESTADOS_DE_REPORTE: Record<EstadoDeReporte, { label: string; variant: "neutral" | "accent" | "success" | "danger" }> = {
-  recibido: { label: "Recibido", variant: "neutral" },
-  en_revision: { label: "En revisión", variant: "accent" },
-  aprobado: { label: "Aprobado", variant: "success" },
-  rechazado: { label: "Rechazado", variant: "danger" },
-};
+export const ESTADOS_DE_REPORTE: Record<EstadoDeReporte, { label: string; variant: "neutral" | "accent" | "success" | "danger" }> = localized(() => ({
+  recibido: { label: i18nT("Received"), variant: "neutral" },
+  en_revision: { label: i18nT("In review"), variant: "accent" },
+  aprobado: { label: i18nT("Approved"), variant: "success" },
+  rechazado: { label: i18nT("Rejected||rechazado"), variant: "danger" },
+}));
 
-export const TIPOS_DE_REPORTE: Record<TipoDeReporte, string> = { error: "Error", mejora: "Mejora", idea: "Idea" };
+export const TIPOS_DE_REPORTE: Record<TipoDeReporte, string> = localized(() => ({ error: "Error", mejora: i18nT("Improvement"), idea: "Idea" }));
 
 /** Ayuda de cada tipo en el formulario: qué esperamos leer. */
-export const AYUDA_DEL_TIPO: Record<TipoDeReporte, string> = {
-  error: "Algo no funciona como debería.",
-  mejora: "Algo que ya existe y podría ser mejor.",
-  idea: "Algo que todavía no existe.",
-};
+export const AYUDA_DEL_TIPO: Record<TipoDeReporte, string> = localized(() => ({
+  error: i18nT("Something isn't working as it should."),
+  mejora: i18nT("Something that already exists and could be better."),
+  idea: i18nT("Something that doesn't exist yet."),
+}));
 
-export const MOTIVOS_DE_RECHAZO: Record<MotivoDeRechazo, string> = {
-  duplicado: "Ya lo habían reportado",
-  no_reproducible: "No lo pudimos reproducir",
-  fuera_de_alcance: "Fuera de lo que hace SolversHub",
-  informacion_insuficiente: "Faltó información",
-  otro: "Otro motivo",
-};
+export const MOTIVOS_DE_RECHAZO: Record<MotivoDeRechazo, string> = localized(() => ({
+  duplicado: i18nT("Already reported"),
+  no_reproducible: i18nT("We couldn't reproduce it"),
+  fuera_de_alcance: i18nT("Outside what SolversHub does"),
+  informacion_insuficiente: i18nT("Information was missing"),
+  otro: i18nT("Other reason"),
+}));
 
 /** Clave de idempotencia de un envío: una por apertura del formulario, la misma en sus reintentos. */
 export function claveDeEnvio(): string {
@@ -69,7 +70,7 @@ export function areasDelCatalogo(catalogo: Pick<FeedbackCatalogo, "areas">): Fee
     .filter((a) => a.clave !== "otra")
     .map((a) => ({ clave: a.clave, etiqueta: etiquetaDeArea(a.clave) }))
     .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, "es"));
-  return [...resto, ...otra.map((a) => ({ clave: a.clave, etiqueta: a.etiqueta || "Otra" }))];
+  return [...resto, ...otra.map((a) => ({ clave: a.clave, etiqueta: a.etiqueta || i18nT("Other||otra") }))];
 }
 
 /** El área que se preselecciona: la sección del menú donde está la persona, si el catálogo la tiene. */
@@ -91,7 +92,7 @@ export function tamanoDeArchivo(bytes: number): string {
 /** Texto de la zona de adjuntos con los límites del catálogo. */
 export function ayudaDeAdjuntos(limites: FeedbackLimites): string {
   const pdf = limites.mimetypes.includes("application/pdf");
-  return `${pdf ? "Imágenes o PDF" : "Imágenes"}: hasta ${limites.max_adjuntos}, de ${megas(limites.max_bytes_por_archivo)} cada uno y ${megas(limites.max_bytes_total)} en total.`;
+  return pdf ? i18nT("Images or PDF: up to {max_adjuntos}, {megas} each and {megas2} in total.", { max_adjuntos: limites.max_adjuntos, megas: megas(limites.max_bytes_por_archivo), megas2: megas(limites.max_bytes_total) }) : i18nT("Images: up to {max_adjuntos}, {megas} each and {megas2} in total.", { max_adjuntos: limites.max_adjuntos, megas: megas(limites.max_bytes_por_archivo), megas2: megas(limites.max_bytes_total) });
 }
 
 /**
@@ -109,11 +110,11 @@ export function sumarAdjuntos(
   for (const archivo of nuevos) {
     const nombre = archivo.name || "archivo";
     if (archivos.some((a) => igual(a, archivo))) {
-      avisos.push(`«${nombre}» ya está adjunto.`);
+      avisos.push(i18nT("“{nombre}” is already attached.", { nombre }));
     } else if (archivos.length >= limites.max_adjuntos) {
-      avisos.push(`Puedes adjuntar hasta ${limites.max_adjuntos} archivos.`);
+      avisos.push(i18nT("You can attach up to {max_adjuntos} files.", { max_adjuntos: limites.max_adjuntos }));
     } else if (archivos.reduce((t, a) => t + a.size, 0) + archivo.size > limites.max_bytes_total) {
-      avisos.push(`«${nombre}» no cabe: los adjuntos suman más de ${megas(limites.max_bytes_total)}.`);
+      avisos.push(i18nT("“{nombre}” doesn't fit: attachments add up to more than {megas}.", { nombre, megas: megas(limites.max_bytes_total) }));
     } else {
       archivos.push(archivo);
     }
@@ -127,14 +128,14 @@ export type ErroresDelReporte = Partial<Record<keyof CamposDelReporte, string>>;
 /** Las mismas reglas que el backend, para avisar antes de enviar. */
 export function validarReporte(campos: CamposDelReporte): ErroresDelReporte {
   const errores: ErroresDelReporte = {};
-  if (!campos.tipo) errores.tipo = "Elige si es un error, una mejora o una idea.";
-  if (!campos.area) errores.area = "Elige en qué parte del panel pasa.";
+  if (!campos.tipo) errores.tipo = i18nT("Choose whether it's an error, an improvement or an idea.");
+  if (!campos.area) errores.area = i18nT("Choose which part of the panel it happens in.");
   const titulo = campos.titulo.trim().length;
-  if (titulo < TITULO_MIN) errores.titulo = `Escribe un título de al menos ${TITULO_MIN} caracteres.`;
-  else if (titulo > TITULO_MAX) errores.titulo = `El título admite hasta ${TITULO_MAX} caracteres.`;
+  if (titulo < TITULO_MIN) errores.titulo = i18nT("Write a title of at least {TITULO_MIN} characters.", { TITULO_MIN });
+  else if (titulo > TITULO_MAX) errores.titulo = i18nT("The title allows up to {TITULO_MAX} characters.", { TITULO_MAX });
   const descripcion = campos.descripcion.trim().length;
-  if (descripcion < DESCRIPCION_MIN) errores.descripcion = `Cuéntanos un poco más: al menos ${DESCRIPCION_MIN} caracteres.`;
-  else if (descripcion > DESCRIPCION_MAX) errores.descripcion = `La descripción admite hasta ${DESCRIPCION_MAX} caracteres.`;
+  if (descripcion < DESCRIPCION_MIN) errores.descripcion = i18nT("Tell us a bit more: at least {DESCRIPCION_MIN} characters.", { DESCRIPCION_MIN });
+  else if (descripcion > DESCRIPCION_MAX) errores.descripcion = i18nT("The description allows up to {DESCRIPCION_MAX} characters.", { DESCRIPCION_MAX });
   return errores;
 }
 
@@ -151,11 +152,11 @@ export function campoDelError(code: string | undefined): keyof CamposDelReporte 
 }
 
 function enMinutos(segundos: number): string {
-  if (segundos < 90) return "en un minuto";
+  if (segundos < 90) return i18nT("in a minute");
   const minutos = Math.ceil(segundos / 60);
-  if (minutos < 90) return `en ${minutos} minutos`;
+  if (minutos < 90) return i18nT("in {minutos} minutes", { minutos });
   const horas = Math.round(minutos / 60);
-  return horas === 1 ? "en una hora" : `en ${horas} horas`;
+  return horas === 1 ? i18nT("in an hour") : i18nT("in {horas} hours", { horas });
 }
 
 /**
@@ -167,32 +168,32 @@ export function mensajeDeEnvio(
   cuerpo: { error?: string; code?: string } | null,
   reintentarEnSegundos: number | null = null,
 ): string {
-  const espera = reintentarEnSegundos && reintentarEnSegundos > 0 ? ` Vuelve a intentarlo ${enMinutos(reintentarEnSegundos)}.` : "";
+  const espera = reintentarEnSegundos && reintentarEnSegundos > 0 ? ` ${i18nT("Try again {enMinutos}.", { enMinutos: enMinutos(reintentarEnSegundos) })}` : "";
   switch (cuerpo?.code) {
     case "adjunto_invalido":
-      return "Uno de los adjuntos no es una imagen o un PDF válido. Quítalo y vuelve a enviar.";
+      return i18nT("One of the attachments isn't a valid image or PDF. Remove it and send again.");
     case "adjunto_repetido":
-      return "Adjuntaste el mismo archivo dos veces. Quita uno y vuelve a enviar.";
+      return i18nT("You attached the same file twice. Remove one and send again.");
     case "demasiados_adjuntos":
-      return "Son demasiados adjuntos. Quita alguno y vuelve a enviar.";
+      return i18nT("That's too many attachments. Remove some and send again.");
     case "adjunto_muy_grande":
-      return "Uno de los adjuntos pesa demasiado. Quítalo o envía una captura más liviana.";
+      return i18nT("One of the attachments is too large. Remove it or send a smaller screenshot.");
     case "adjuntos_muy_grandes":
-      return "Los adjuntos pesan demasiado en total. Quita alguno y vuelve a enviar.";
+      return i18nT("The attachments are too large in total. Remove some and send again.");
     case "demasiados_reportes":
-      return `Enviaste varios reportes seguidos.${espera || " Vuelve a intentarlo en un rato."}`;
+      return i18nT("You sent several reports in a row.{espera}", { espera: espera || ` ${i18nT("Try again in a while.")}` });
     case "demasiados_reportes_del_negocio":
-      return `Tu negocio ya envió muchos reportes hoy.${espera || " Vuelve a intentarlo mañana."}`;
+      return i18nT("Your business has already sent many reports today.{espera}", { espera: espera || ` ${i18nT("Try again tomorrow.")}` });
     case "almacenamiento_no_disponible":
-      return `No pudimos guardar los adjuntos y no se envió nada.${espera || " Vuelve a intentarlo en un momento."}`;
+      return i18nT("We couldn't save the attachments and nothing was sent.{espera}", { espera: espera || ` ${i18nT("Try again in a moment.")}` });
     case "idempotency_key_en_uso":
-      return "Este formulario ya se usó desde otra cuenta. Ciérralo y ábrelo de nuevo.";
+      return i18nT("This form was already used from another account. Close it and open it again.");
   }
-  if (status === 413) return "Los adjuntos pesan demasiado. Quita alguno y vuelve a enviar.";
-  if (status === 429) return `Enviaste varios reportes seguidos.${espera || " Vuelve a intentarlo en un rato."}`;
+  if (status === 413) return i18nT("The attachments are too large. Remove some and send again.");
+  if (status === 429) return i18nT("You sent several reports in a row.{espera}", { espera: espera || ` ${i18nT("Try again in a while.")}` });
   if (cuerpo?.error) return cuerpo.error;
-  if (status === 422) return "Revisa los datos del reporte y vuelve a enviar.";
-  return "No pudimos enviar el reporte. Vuelve a intentarlo.";
+  if (status === 422) return i18nT("Check the report details and send again.");
+  return i18nT("We couldn't send the report. Try again.");
 }
 
 /** `Retry-After` en segundos (solo la forma numérica, la que manda la API). */
@@ -208,7 +209,7 @@ export function esDuplicado(reporte: Pick<FeedbackReporteResumen, "estado" | "mo
 
 /** «+5.000 créditos» si se aprobó; si no, una raya. */
 export function creditosDelReporte(reporte: Pick<FeedbackReporteResumen, "estado" | "creditos_otorgados">): string {
-  return reporte.estado === "aprobado" && reporte.creditos_otorgados ? `+${formatNumber(reporte.creditos_otorgados)} créditos` : "—";
+  return reporte.estado === "aprobado" && reporte.creditos_otorgados ? `+${i18nT("{number} credits", { number: formatNumber(reporte.creditos_otorgados) })}` : "—";
 }
 
 /** Query del listado: solo las claves y valores que la API conoce. */

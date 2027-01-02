@@ -12,6 +12,7 @@ import type { MensajeDeVistaPrevia } from "@/lib/vista-previa";
 import { BurbujaDePrueba } from "./burbuja-de-prueba";
 import { useCabeceraDeLaRuta } from "./marco-de-bienvenida";
 import { HojaDeVistaPrevia, VistaPreviaWhatsApp, type SugerenciaDeVistaPrevia } from "./vista-previa-whatsapp";
+import { t } from "@/lib/i18n";
 
 export type AccionDelPie = {
   texto: string;
@@ -55,7 +56,7 @@ export function RecorridoDelAgente({
   actual,
   modo,
   onIr,
-  etiquetaDePasos = "Pasos del agente",
+  etiquetaDePasos = t("Agent steps"),
   pregunta,
   nivelDePregunta = "h1",
   vistaPrevia,
@@ -117,7 +118,7 @@ export function RecorridoDelAgente({
     pasos.findIndex((p) => p.id === actual),
   );
   const pasoActual = pasos[indice];
-  const eyebrow = pasoActual ? `Paso ${indice + 1} de ${pasos.length} · ${pasoActual.corto ?? pasoActual.titulo}` : "";
+  const eyebrow = pasoActual ? t("Step {indice} of {length} · {corto}", { indice: indice + 1, length: pasos.length, corto: pasoActual.corto ?? pasoActual.titulo }) : "";
   const conCelular = ruta && Boolean(celular);
   const cabecera = useCabeceraDeLaRuta();
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -174,7 +175,7 @@ export function RecorridoDelAgente({
             conCelular ? "xl:grid-cols-[minmax(0,1fr)_clamp(560px,47vw,760px)]" : !ruta && vistaPrevia && "lg:grid-cols-[minmax(0,1fr)_21rem]",
           )}
         >
-          <div className={cn("flex min-w-0 flex-col pb-6", ruta ? "mx-auto w-full max-w-[60rem] gap-6" : "gap-8")}>
+          <div className={cn("flex min-w-0 flex-col", conCelular ? "pb-20 xl:pb-6" : "pb-6", ruta ? "mx-auto w-full max-w-[60rem] gap-6" : "gap-8")}>
             {ruta ? (
               <div className="flex flex-col gap-2">
                 <p className="hidden text-sm font-semibold text-link md:block">{eyebrow}</p>
@@ -207,6 +208,7 @@ export function RecorridoDelAgente({
           dentroDelPanel && "-bottom-6 -mb-6 md:-bottom-8 md:-mb-8",
         )}
       >
+        {conCelular && <BurbujaDePrueba conAviso={avisoEnLaBurbuja}>{celular}</BurbujaDePrueba>}
         {!ruta && vistaPrevia && <HojaDeVistaPrevia {...vistaPrevia} className="lg:hidden" />}
         <footer className="flex items-center justify-between gap-2 border-t border-border-soft bg-surface px-4 py-3 sm:gap-3 md:px-6">
           <div className="shrink-0">
@@ -257,7 +259,6 @@ export function RecorridoDelAgente({
           </div>
         </footer>
       </div>
-      {conCelular && <BurbujaDePrueba conAviso={avisoEnLaBurbuja}>{celular}</BurbujaDePrueba>}
     </div>
   );
 }

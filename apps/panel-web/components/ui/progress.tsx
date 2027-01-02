@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 export type ProgressTone = "data" | "success" | "danger" | "warning" | "info" | "neutral";
 
@@ -48,7 +49,7 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={acotado}
-      aria-valuetext={valueText ?? `${acotado} de ${total}`}
+      aria-valuetext={valueText ?? t("{acotado} of {total}", { acotado, total })}
       className={cn(
         "flex w-full gap-0.5 overflow-hidden rounded-full bg-hover",
         size === "sm" ? "h-1.5" : "h-2.5",

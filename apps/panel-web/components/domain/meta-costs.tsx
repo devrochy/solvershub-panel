@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormFeedback } from "@/components/ui/form-feedback";
+import { t } from "@/lib/i18n";
 
 type Connection = {
   id: string;
@@ -27,11 +28,11 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
     const res = await fetch("/api/costs/meta/sync", { method: "POST" });
     const json = (await res.json().catch(() => ({}))) as { errors?: string[]; error?: string };
     if (!res.ok) {
-      setStatus({ error: json.error ?? "No se pudo sincronizar." });
+      setStatus({ error: json.error ?? t("Couldn't sync.") });
       return;
     }
     setStatus({
-      success: json.errors?.length ? `Con avisos: ${json.errors.join("; ")}` : "Costos sincronizados.",
+      success: json.errors?.length ? t("With warnings: {errors}", { errors: json.errors.join("; ") }) : t("Costs synced."),
       error: undefined,
     });
   }
@@ -44,7 +45,7 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
       | (CreditsResult & { error?: string })
       | null;
     if (!res.ok || !json) {
-      setStatus({ error: json?.error ?? "No se pudieron consultar los créditos." });
+      setStatus({ error: json?.error ?? t("Couldn't check the credit.") });
       return;
     }
     setStatus({});
@@ -57,9 +58,9 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle as="h3">Créditos y pago en Meta</CardTitle>
+          <CardTitle as="h3">{t("Credit and payment in Meta")}</CardTitle>
           <Button variant="ghost" onClick={() => void sync()} loading={status.loading === "sync"} disabled={Boolean(status.loading)}>
-            Traer costos de Meta
+            {t("Fetch costs from Meta")}
           </Button>
         </div>
       </CardHeader>
@@ -68,14 +69,14 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
 
         {connections.length === 0 ? (
           <EmptyState
-            title="Sin cuentas de WhatsApp Business"
-            description="Cuando conectes WhatsApp Business verás aquí sus créditos con Meta."
+            title={t("No WhatsApp Business accounts")}
+            description={t("When you connect WhatsApp Business you'll see your Meta credit here.")}
           />
         ) : (
           <ul className="flex flex-col divide-y divide-border-soft">
             {connections.map((connection) => (
               <li key={connection.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <span className="text-sm text-headline">{connection.label ?? "Cuenta de WhatsApp Business"}</span>
+                <span className="text-sm text-headline">{connection.label ?? t("WhatsApp Business account")}</span>
                 <Button
                   variant="outline"
                   size="sm"
@@ -83,7 +84,7 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
                   loading={status.loading === connection.id}
                   disabled={Boolean(status.loading)}
                 >
-                  Consultar créditos
+                  {t("Check credit")}
                 </Button>
               </li>
             ))}
@@ -94,13 +95,13 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
         {result && !result.error && (
           <div className="rounded-md border border-border-soft bg-bg-deep p-3">
             {result.credits.length === 0 ? (
-              <p className="text-sm text-text-soft">Meta no tiene líneas de crédito para esta cuenta.</p>
+              <p className="text-sm text-text-soft">{t("Meta has no credit lines for this account.")}</p>
             ) : (
               <ul className="flex flex-col divide-y divide-border-soft text-sm">
                 {result.credits.map((linea, indice) => (
                   <li key={String(linea.id ?? indice)} className="flex flex-wrap justify-between gap-2 py-2">
-                    <span className="text-headline">{String(linea.legal_entity_name ?? "Línea de crédito")}</span>
-                    <span className="text-text-soft">{String(linea.currency ?? "Sin moneda")}</span>
+                    <span className="text-headline">{String(linea.legal_entity_name ?? t("Credit line"))}</span>
+                    <span className="text-text-soft">{String(linea.currency ?? t("No currency"))}</span>
                   </li>
                 ))}
               </ul>
@@ -110,13 +111,13 @@ export function MetaCosts({ connections }: { connections: Connection[] }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border-soft p-3">
           <p className="max-w-prose text-sm text-body">
-            El saldo y el método de pago se manejan en Business Manager de Meta: desde aquí solo se consultan.
+            {t("The balance and payment method are managed in Meta Business Manager: here you can only view them.")}
           </p>
           <Button asChild size="sm" variant="outline">
             <a href={`https://business.facebook.com/${negocio ? `?business_id=${negocio}` : ""}`} rel="noreferrer" target="_blank">
-              Abrir Business Manager
+              {t("Open Business Manager")}
               <ExternalLink className="h-4 w-4" aria-hidden />
-              <span className="sr-only">(se abre en otra pestaña)</span>
+              <span className="sr-only">{`(${t("opens in another tab")})`}</span>
             </a>
           </Button>
         </div>

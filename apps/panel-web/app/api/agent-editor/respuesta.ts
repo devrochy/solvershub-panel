@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import type { ApiResult } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /** Validación de ids que viajan en la ruta del BFF (nunca se reenvía otra cosa al backend). */
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -27,6 +28,6 @@ export function responder<T>(res: ApiResult<T>, ok: (data: T) => unknown = (data
   return NextResponse.json(ok(res.data), { status: res.status });
 }
 
-export function invalido(mensaje = "Solicitud inválida.") {
+export function invalido(mensaje = t("Invalid request.")) {
   return NextResponse.json({ error: mensaje }, { status: 400 });
 }

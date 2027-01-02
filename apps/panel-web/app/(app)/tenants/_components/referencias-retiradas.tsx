@@ -12,6 +12,7 @@ import {
   etiquetaDeAlcance,
   resumenDelReporte,
 } from "@/lib/referencias-retiradas";
+import { t, tr } from "@/lib/i18n";
 
 type Lectura = { reporte: RetiredReferencesReport } | { error: string } | { sinPermiso: true };
 
@@ -21,7 +22,7 @@ async function leer(url: string): Promise<Lectura> {
   if (res.status === 403) return { sinPermiso: true };
   const json = (await res.json().catch(() => ({}))) as RetiredReferencesReport & { error?: string };
   // PLT-04: una lectura que falla se dice con nuestras palabras, no con el texto crudo de la API.
-  return res.ok ? { reporte: json } : { error: "No pudimos revisar si este negocio nombra algo retirado. Vuelve a abrirlo en un momento." };
+  return res.ok ? { reporte: json } : { error: t("We couldn't check whether this business mentions something retired. Reopen it in a moment.") };
 }
 
 function Fila({ fila }: { fila: RetiredReferenceRow }) {
@@ -33,7 +34,7 @@ function Fila({ fila }: { fila: RetiredReferenceRow }) {
       </div>
       <p className="text-sm text-body">{fila.message}</p>
       {fila.where.length > 0 && (
-        <p className="break-words text-xs text-text-soft">En uso en: {fila.where.join(" · ")}</p>
+        <p className="break-words text-xs text-text-soft">{t("In use in: {where}", { where: fila.where.join(" · ") })}</p>
       )}
     </li>
   );
@@ -44,7 +45,7 @@ function ListaPorAgente({ filas, titulo }: { filas: RetiredReferenceRow[]; titul
     <ul className="flex flex-col gap-3" aria-label={titulo}>
       {agruparPorAgente(filas).map((g) => (
         <li key={g.agente} className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-headline">Agente {g.agente}</p>
+          <p className="text-sm font-medium text-headline">{t("Agent {agente}", { agente: g.agente })}</p>
           <ul className="flex flex-col gap-2">
             {g.filas.map((f, i) => (
               <Fila key={`${f.scope}-${f.version}-${f.path}-${i}`} fila={f} />
@@ -60,7 +61,7 @@ function Apartado({ aside }: { aside: RetiredAsideConnection[] }) {
   return (
     <details className="rounded-md border border-border-soft px-3 py-2">
       <summary className="cursor-pointer text-sm font-medium text-headline">
-        Apartado, no cuenta como falla ({aside.length})
+        {t("Set aside, not counted as a failure ({length})", { length: aside.length })}
       </summary>
       <ul className="mt-3 flex flex-col gap-4">
         {aside.map((c) => (
@@ -113,10 +114,10 @@ export function ReferenciasRetiradas({ tenantId }: { tenantId: string }) {
   return (
     <section className="flex flex-col gap-3 border-t border-border-soft pt-4" aria-labelledby={titulo}>
       <p id={titulo} className="text-sm font-medium text-headline">
-        Referencias retiradas
+        {t("Retired references")}
       </p>
       {!lectura ? (
-        <p className="text-sm text-body">Revisando agentes y releases…</p>
+        <p className="text-sm text-body">{t("Checking agents and releases…")}</p>
       ) : "error" in lectura ? (
         <p role="status" className="text-sm text-body">
           {lectura.error}
@@ -133,22 +134,22 @@ function Contenido({ r }: { r: RetiredReferencesReport }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={r.affected ? "warning" : "success"}>{r.affected ? "Hay afectados" : "Sin afectados"}</Badge>
+        <Badge variant={r.affected ? "warning" : "success"}>{r.affected ? t("Some are affected") : t("None affected")}</Badge>
         <p className="text-sm text-body">{resumenDelReporte(r)}</p>
       </div>
       {r.error && (
-        <FormFeedback error={<>No se pudo revisar todo el negocio: {r.error}</>} />
+        <FormFeedback error={<>{t("Couldn't check the whole business: {error}", { error: r.error })}</>} />
       )}
 
-      {r.rows.length > 0 && <ListaPorAgente filas={r.rows} titulo="Agentes y versiones afectados" />}
+      {r.rows.length > 0 && <ListaPorAgente filas={r.rows} titulo={t("Affected agents and versions")} />}
 
       {r.affected_connections.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-medium text-headline">Releases activas afectadas</p>
+          <p className="text-sm font-medium text-headline">{t("Affected active releases")}</p>
           <ul className="flex flex-col gap-1 text-sm text-body">
             {r.affected_connections.map((c) => (
               <li key={`${c.connection_id}-${c.release}`} className="break-all">
-                Conexión <span className="text-text-soft">{c.connection_id}</span> · release #{c.release}
+                {tr("Connection <0>{connection_id}</0> · release #{release}", { connection_id: c.connection_id, release: c.release }, [(dentro) => <span className="text-text-soft">{dentro}</span>])}
               </li>
             ))}
           </ul>
@@ -157,11 +158,11 @@ function Contenido({ r }: { r: RetiredReferencesReport }) {
 
       {r.drafts.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-headline">Borradores con referencias retiradas</p>
+          <p className="text-sm font-medium text-headline">{t("Drafts with retired references")}</p>
           <p className="text-xs text-text-soft">
-            El dueño los ve avisados en su editor. No cuentan como falla ni se migran solos.
+            {t("The owner sees them flagged in their editor. They don't count as failures and aren't migrated automatically.")}
           </p>
-          <ListaPorAgente filas={r.drafts} titulo="Borradores con referencias retiradas" />
+          <ListaPorAgente filas={r.drafts} titulo={t("Drafts with retired references")} />
         </div>
       )}
 
@@ -169,8 +170,7 @@ function Contenido({ r }: { r: RetiredReferencesReport }) {
 
       {r.affected && (
         <p className="text-xs text-text-soft">
-          Solo avisa. Corregirlo lo decide una persona del equipo: <code>agent-core db migrar-referencias</code> muestra el
-          cambio antes de aplicarlo.
+          {tr("This only warns. Someone on the team decides whether to fix it: <0>agent-core db migrar-referencias</0> shows the change before applying it.", {}, [(dentro) => <code>{dentro}</code>])}
         </p>
       )}
     </div>

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 
+import { CLAVE_DE_IDEMPOTENCIA } from "@/app/api/feedback/proxy";
 import { API_BASE, apiFetch } from "@/lib/api/server";
 
 /**
  * BFF genérico para la API admin de packs (ADR-0079).
  * `/api/pack/<pack>/<...>` → `agent-core/api/v1/pack/<pack>/<...>` con Bearer y
- * X-Tenant-Id del panel. Evita una ruta BFF por acción de cada pack.
+ * X-Tenant-Id del panel. Evita una ruta BFF por acción de cada pack. `Idempotency-Key` pasa si viene bien formada; si
+ * falta, la API decide si la exige.
  */
 async function proxy(request: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
@@ -18,13 +20,19 @@ async function proxy(request: Request, ctx: { params: Promise<{ path: string[] }
     res = await apiFetch(target);
   } else {
     const body = await request.json().catch(() => undefined);
+    const clave = request.headers.get("Idempotency-Key")?.trim() ?? "";
     res = await apiFetch(target, {
       method: request.method as "POST" | "PUT" | "PATCH" | "DELETE",
       body,
+      ...(CLAVE_DE_IDEMPOTENCIA.test(clave) ? { headers: { "Idempotency-Key": clave } } : {}),
     });
   }
   if (!res.ok) {
-    return NextResponse.json({ error: res.error }, { status: res.status });
+    // `code` y `details`: la pantalla decide con ellos (p. ej. `stock_changed` trae el stock vigente).
+    return NextResponse.json(
+      { error: res.error, code: res.code ?? null, details: res.details ?? null, ...(res.fields ? { fields: res.fields } : {}) },
+      { status: res.status },
+    );
   }
   // Se propaga el status de la API (201 al crear, 204 sin cuerpo).
   if (res.status === 204) {

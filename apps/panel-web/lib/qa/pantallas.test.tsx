@@ -6,11 +6,11 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import type { QaCatalogo, QaCiclo, QaEjecucion, QaItem, QaTestersOut } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
 
-import { Checklist } from "@/app/(app)/pruebas/_components/checklist";
-import { ListaDeCiclos } from "@/app/(app)/pruebas/_components/ciclos";
-import { DetalleDeInforme } from "@/app/(app)/pruebas/_components/detalle-de-informe";
-import { EjecucionDePruebas } from "@/app/(app)/pruebas/_components/ejecucion";
-import { GestionDeTesters } from "@/app/(app)/pruebas/_components/testers";
+import { Checklist } from "@/app/(app)/testing/_components/checklist";
+import { ListaDeCiclos } from "@/app/(app)/testing/_components/ciclos";
+import { DetalleDeInforme } from "@/app/(app)/testing/_components/detalle-de-informe";
+import { EjecucionDePruebas } from "@/app/(app)/testing/_components/ejecucion";
+import { GestionDeTesters } from "@/app/(app)/testing/_components/testers";
 
 // Pantallas del centro de pruebas (SPEC-30, HU-QA-03/04): recorrido paso a paso con guardado
 // optimista, atajos, capturas, informe y axe sin violaciones graves.
@@ -19,7 +19,7 @@ const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn(), refresh, prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/pruebas",
+  usePathname: () => "/testing",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -201,7 +201,7 @@ describe("Ejecutar pruebas", () => {
     fireEvent.click(within(hoja).getByRole("button", { name: /Enviar informe/ }));
     const confirmar = await screen.findByRole("alertdialog");
     fireEvent.click(within(confirmar).getByRole("button", { name: "Enviar informe" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/pruebas/informes/8f2b9a3c-1d4e-4f5a-9b6c-7d8e9f0a1b2c"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/testing/reports/8f2b9a3c-1d4e-4f5a-9b6c-7d8e9f0a1b2c"));
     expect(llamadas.find((l) => l.url.endsWith("/runs/me/submit"))?.body).toEqual({ comentario: null });
   });
 

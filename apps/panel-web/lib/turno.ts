@@ -4,6 +4,7 @@
  */
 import type { InProgressMissing, InProgressTask, TurnDetail, TurnStep, TurnTaskEvent } from "@/lib/api/types";
 import { formatLatency } from "@/lib/format";
+import { localized, t as texto } from "@/lib/i18n";
 
 /** `pack_commerce.contratar_plan` → «contratar plan»; `crear_pedido` → «crear pedido». */
 export function humanizar(id: string | null | undefined): string {
@@ -12,50 +13,50 @@ export function humanizar(id: string | null | undefined): string {
   return ultimo.replace(/[_-]+/g, " ").trim();
 }
 
-export const TIPO_DE_PASO: Record<string, string> = {
-  command: "Comando del agente",
-  action: "Acción",
-  engine: "Motor de procedimientos",
-  escalation: "Escalación",
-  verifier: "Verificador",
-  guardrail: "Límite de respuesta",
-  other: "Otro",
-};
+export const TIPO_DE_PASO: Record<string, string> = localized(() => ({
+  command: texto("Agent command"),
+  action: texto("Action"),
+  engine: texto("Procedure engine"),
+  escalation: texto("Escalation"),
+  verifier: texto("Verifier"),
+  guardrail: texto("Reply limit"),
+  other: texto("Other"),
+}));
 
-const DECISION: Record<string, string> = {
-  routed: "Atendió el turno",
-  blocked: "Bloqueó el turno",
-  escalated: "Pasó a una persona",
-  ignored: "No respondió (mensaje ignorado)",
-};
+const DECISION: Record<string, string> = localized(() => ({
+  routed: texto("Handled the turn"),
+  blocked: texto("Blocked the turn"),
+  escalated: texto("Handed off to a person"),
+  ignored: texto("Didn't reply (message ignored)"),
+}));
 
-const ESTADO: Record<string, string> = {
-  replied: "Respondió",
-  neutral: "Respondió con un mensaje neutro",
-  escalated: "Pasó a una persona",
-  silent: "No respondió",
-  failed: "Falló",
-};
+const ESTADO: Record<string, string> = localized(() => ({
+  replied: texto("Replied"),
+  neutral: texto("Replied with a neutral message"),
+  escalated: texto("Handed off to a person"),
+  silent: texto("Didn't reply"),
+  failed: texto("Failed"),
+}));
 
-const CARRIL: Record<string, string> = {
-  stable: "versión publicada",
-  canary: "versión en prueba",
-  pinned: "versión fijada",
-  legacy: "modo anterior, sin versiones",
-};
+const CARRIL: Record<string, string> = localized(() => ({
+  stable: texto("published version"),
+  canary: texto("test version"),
+  pinned: texto("pinned version"),
+  legacy: texto("previous mode, without versions"),
+}));
 
-const VEREDICTO: Record<string, string> = {
-  pass: "Pasó",
-  fail: "Rechazó la respuesta",
-  unverifiable: "No se pudo verificar",
-  error: "Error al verificar",
-};
+const VEREDICTO: Record<string, string> = localized(() => ({
+  pass: texto("Passed"),
+  fail: texto("Rejected the reply"),
+  unverifiable: texto("Couldn't verify"),
+  error: texto("Error while verifying"),
+}));
 
-const ACCION_DEL_PASO: Record<string, string> = {
-  execute: "se ejecutó",
-  denied: "se denegó",
-  confirmation_required: "pidió confirmación al cliente",
-};
+const ACCION_DEL_PASO: Record<string, string> = localized(() => ({
+  execute: texto("ran"),
+  denied: texto("was denied"),
+  confirmation_required: texto("asked the customer to confirm"),
+}));
 
 export function textoDeDecision(outcome: string): string {
   return DECISION[outcome] ?? humanizar(outcome);
@@ -74,7 +75,7 @@ export function resumenDelTurno(t: TurnDetail): string {
   const partes: string[] = [textoDeEstado(t.status) ?? textoDeDecision(t.decision.outcome)];
   const agente = t.decision.final_agent ?? t.decision.active_agent;
   if (agente) partes.push(agente.name);
-  if (t.release_number != null) partes.push(`versión ${t.release_number}${t.lane ? ` (${CARRIL[t.lane] ?? t.lane})` : ""}`);
+  if (t.release_number != null) partes.push(texto("version {release_number}{value}", { release_number: t.release_number, value: t.lane ? ` (${CARRIL[t.lane] ?? t.lane})` : "" }));
   else if (t.lane) partes.push(CARRIL[t.lane] ?? t.lane);
   if (t.latency_ms != null) partes.push(formatLatency(t.latency_ms));
   return partes.join(" · ");
@@ -89,7 +90,7 @@ export function huboTraspaso(t: TurnDetail): boolean {
 
 /** El título de un paso: «Acción crear pedido: se ejecutó», «Comando del agente: actualizar tarea». */
 export function tituloDePaso(p: TurnStep): string {
-  const tipo = TIPO_DE_PASO[p.kind] ?? "Paso";
+  const tipo = TIPO_DE_PASO[p.kind] ?? texto("Step");
   const que = humanizar(p.name);
   if (p.kind === "action") return `${tipo} ${que}: ${ACCION_DEL_PASO[p.action] ?? humanizar(p.action)}`;
   if (p.kind === "command") return `${tipo}: ${humanizar(p.action)}`;
@@ -98,36 +99,36 @@ export function tituloDePaso(p: TurnStep): string {
 
 /** Resultado de un paso sin valores: bien, falló (con sus códigos) o nada que decir. */
 export function resultadoDePaso(p: TurnStep): { texto: string; tono: "success" | "danger" | "neutral" } | null {
-  if (p.ok === true) return { texto: "Bien", tono: "success" };
+  if (p.ok === true) return { texto: texto("Good"), tono: "success" };
   if (p.ok === false) {
-    return { texto: p.error_codes.length ? `Falló: ${p.error_codes.map(humanizar).join(", ")}` : "Falló", tono: "danger" };
+    return { texto: p.error_codes.length ? texto("Failed: {error_codes}", { error_codes: p.error_codes.map(humanizar).join(", ") }) : texto("Failed"), tono: "danger" };
   }
   return null;
 }
 
-const EVENTO: Record<string, string> = {
-  started: "Empezó la tarea",
-  slot_set: "Guardó un dato",
-  slot_cleared: "Borró un dato",
-  stage_entered: "Pasó de etapa",
-  precondition_failed: "No se cumplió una condición",
-  action_requested: "Pidió una acción",
-  action_succeeded: "La acción salió bien",
-  action_failed: "La acción falló",
-  confirmation_requested: "Pidió confirmación al cliente",
-  confirmed: "El cliente confirmó",
-  suspended: "Pausó la tarea",
-  resumed: "Retomó la tarea",
-  owner_changed: "Cambió el agente a cargo",
-  revalidated: "Se adaptó a una versión nueva",
-  episode_expired: "Venció por inactividad",
-  completed: "Terminó la tarea",
-  cancelled: "Se canceló",
-  failed: "Falló la tarea",
-  escalated: "Pasó a una persona",
-  taken: "Una persona la tomó",
-  released: "La persona la devolvió",
-};
+const EVENTO: Record<string, string> = localized(() => ({
+  started: texto("Started the task"),
+  slot_set: texto("Saved a detail"),
+  slot_cleared: texto("Deleted a detail"),
+  stage_entered: texto("Moved to the next stage"),
+  precondition_failed: texto("A condition wasn't met"),
+  action_requested: texto("Requested an action"),
+  action_succeeded: texto("The action succeeded"),
+  action_failed: texto("The action failed"),
+  confirmation_requested: texto("Asked the customer to confirm"),
+  confirmed: texto("The customer confirmed"),
+  suspended: texto("Paused the task"),
+  resumed: texto("Resumed the task"),
+  owner_changed: texto("Changed the agent in charge"),
+  revalidated: texto("Adapted to a new version"),
+  episode_expired: texto("Expired from inactivity"),
+  completed: texto("Finished the task"),
+  cancelled: texto("Canceled||se-cancelo"),
+  failed: texto("The task failed"),
+  escalated: texto("Handed off to a person"),
+  taken: texto("A person took over"),
+  released: texto("The person handed it back"),
+}));
 
 /** Un evento de tarea en una línea: «Guardó un dato: correo», «Pasó de etapa: datos». */
 export function textoDeEvento(e: TurnTaskEvent): string {
@@ -143,23 +144,23 @@ export function textoDeEvento(e: TurnTaskEvent): string {
 export function textoDeFalta(m: InProgressMissing): string {
   switch (m.kind) {
     case "confirmar_dato":
-      return `Falta confirmar: ${m.label}`;
+      return texto("Still to confirm: {label}", { label: m.label });
     case "confirmar_etapa":
-      return "Falta que el cliente confirme este paso";
+      return texto("The customer still needs to confirm this step");
     case "accion":
-      return `Falta ejecutar: ${m.label}`;
+      return texto("Still to run: {label}", { label: m.label });
     case "dato_accion":
-      return `Falta un dato que da el sistema: ${m.label}`;
+      return texto("A system-provided value is missing: {label}", { label: m.label });
     default:
-      return `Falta: ${m.label}`;
+      return texto("Missing: {label}", { label: m.label });
   }
 }
 
-const ESTADO_TAREA: Record<string, string> = {
-  active: "En curso",
-  suspended: "En pausa",
-  escalated: "Pasó a una persona",
-};
+const ESTADO_TAREA: Record<string, string> = localized(() => ({
+  active: texto("In progress"),
+  suspended: texto("Paused||en-pausa"),
+  escalated: texto("Handed off to a person"),
+}));
 
 export function estadoDeTarea(t: InProgressTask): string {
   return ESTADO_TAREA[t.status] ?? humanizar(t.status);
@@ -168,9 +169,9 @@ export function estadoDeTarea(t: InProgressTask): string {
 /** Por qué no hay lista de lo que falta, o el texto cuando no falta nada. */
 export function textoSinFaltas(t: InProgressTask): string {
   if (t.missing_reason === "definicion_no_disponible") {
-    return "No se pudo calcular qué falta: la versión de este trámite ya no está disponible.";
+    return texto("Couldn't work out what's missing: this process's version is no longer available.");
   }
-  return t.pending_confirmation ? "Solo falta que el cliente confirme." : "No falta nada para seguir con esta etapa.";
+  return t.pending_confirmation ? texto("Only the customer's confirmation is left.") : texto("Nothing else is needed to continue with this stage.");
 }
 
 /** Valor visible de un dato (los de pago ya llegan enmascarados). */
@@ -181,28 +182,28 @@ export function valorDeDato(valor: unknown): string {
   return JSON.stringify(valor);
 }
 
-const ENVIO: Record<string, string> = {
-  pending: "Pendiente",
-  queued: "En cola",
-  sent: "Enviado",
-  delivered: "Entregado",
-  read: "Leído",
-  failed: "No enviado",
-};
+const ENVIO: Record<string, string> = localized(() => ({
+  pending: texto("Pending"),
+  queued: texto("Queued"),
+  sent: texto("Sent"),
+  delivered: texto("Delivered"),
+  read: texto("Read"),
+  failed: texto("Not sent||no-enviado"),
+}));
 
-const CONSUMO: Record<string, string> = {
-  turn: "Respuesta",
-  agent_run: "Agente",
-  classifier: "Clasificador",
-  composer: "Redacción",
-  embedding: "Búsqueda en el conocimiento",
-  eval: "Evaluación",
-};
+const CONSUMO: Record<string, string> = localized(() => ({
+  turn: texto("Reply"),
+  agent_run: texto("Agent"),
+  classifier: texto("Classifier"),
+  composer: texto("Writing"),
+  embedding: texto("Knowledge search"),
+  eval: texto("Evaluation"),
+}));
 
-const MODO_A2A: Record<string, string> = { handoff: "Traspaso", delegate: "Encargo", query: "Consulta" };
+const MODO_A2A: Record<string, string> = localized(() => ({ handoff: texto("Handoff"), delegate: texto("Delegation"), query: texto("Query") }));
 
 export function estadoDeEnvio(status: string | null | undefined): string {
-  return status ? (ENVIO[status] ?? humanizar(status)) : "Sin estado";
+  return status ? (ENVIO[status] ?? humanizar(status)) : texto("No status");
 }
 
 export function tipoDeConsumo(kind: string): string {
@@ -210,5 +211,5 @@ export function tipoDeConsumo(kind: string): string {
 }
 
 export function modoEntreAgentes(mode: string | null | undefined): string {
-  return mode ? (MODO_A2A[mode] ?? humanizar(mode)) : "Operación";
+  return mode ? (MODO_A2A[mode] ?? humanizar(mode)) : texto("Operations");
 }

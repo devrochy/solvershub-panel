@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import type { ValidacionDeModulo } from "@/lib/api/types";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Las validaciones propias de un módulo (HU-CFG-14): comprueban que el asistente no diga que hizo algo que no
@@ -37,13 +38,13 @@ export function ValidacionesDelModulo({
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        toast.error(json.error ?? "No se pudo guardar la validación.");
+        toast.error(json.error ?? t("Couldn't save the validation."));
         return;
       }
       setApagadas(nuevas);
-      toast.success(activa ? "Validación encendida." : "Validación apagada.");
+      toast.success(activa ? t("Validation turned on.") : t("Validation turned off."));
     } catch {
-      toast.error("No se pudo guardar la validación.");
+      toast.error(t("Couldn't save the validation."));
     } finally {
       setGuardando(false);
     }
@@ -53,9 +54,9 @@ export function ValidacionesDelModulo({
     <Card>
       <CardContent className="flex flex-col gap-4 pt-5">
         <div>
-          <h2 className="text-sm font-semibold text-headline">Validaciones</h2>
+          <h2 className="text-sm font-semibold text-headline">{t("Validations")}</h2>
           <p className="text-sm text-text-soft">
-            Comprueban que el asistente no diga que hizo algo que no hizo. Lo normal es dejarlas encendidas.
+            {t("They check that the assistant doesn't claim it did something it didn't. You'd normally leave them on.")}
           </p>
         </div>
         <ul className="flex flex-col divide-y divide-border-soft">
@@ -72,7 +73,7 @@ export function ValidacionesDelModulo({
                   id={id}
                   checked={activa}
                   disabled={!puedeEditar || guardando}
-                  aria-label={`${v.etiqueta}: ${activa ? "encendida" : "apagada"}`}
+                  aria-label={activa ? t("{etiqueta}: on", { etiqueta: v.etiqueta }) : t("{etiqueta}: off", { etiqueta: v.etiqueta })}
                   onCheckedChange={(valor) => void cambiar(v.name, valor)}
                 />
               </li>

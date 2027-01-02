@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 const api = vi.hoisted(() => ({ apiFetch: vi.fn() }));
 vi.mock("@/lib/api/server", () => ({ apiFetch: api.apiFetch }));
 
-import { ChatPrueba } from "@/app/(app)/asistente/_components/chat-prueba";
+import { ChatPrueba } from "@/app/(app)/assistant/_components/chat-prueba";
 import { GET, POST } from "@/app/api/playground/route";
 
 // HU-AOS-72: probar el borrador de un agente sin publicarlo. El chat le habla al agente (`agent_id`), que gana

@@ -11,6 +11,7 @@ import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { estadoCheck } from "@/lib/estado-check";
+import { t } from "@/lib/i18n";
 
 type Paso = { key: string; label: string; link: string; done: boolean; notes: string };
 type Check = { key: string; ok: boolean | null; detail: string | null };
@@ -36,7 +37,7 @@ export function ChecklistMeta({ steps, checks = [] }: { steps: Paso[]; checks?: 
     });
     setGuardando(undefined);
     if (!res.ok) {
-      setError("No se pudo guardar el paso. Inténtalo de nuevo.");
+      setError(t("Couldn't save the step. Try again."));
       return;
     }
     router.refresh();
@@ -49,12 +50,12 @@ export function ChecklistMeta({ steps, checks = [] }: { steps: Paso[]; checks?: 
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle as="h2">Pasos en Meta</CardTitle>
+            <CardTitle as="h2">{t("Steps in Meta")}</CardTitle>
             <span className="text-sm text-text-soft">
-              {hechos} de {steps.length} listos
+              {t("{hechos} of {length} done", { hechos, length: steps.length })}
             </span>
           </div>
-          <Progress value={hechos} max={Math.max(steps.length, 1)} label="Pasos listos" valueText={`${hechos} de ${steps.length}`} />
+          <Progress value={hechos} max={Math.max(steps.length, 1)} label={t("Steps done")} valueText={t("{hechos} of {length}", { hechos, length: steps.length })} />
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col">
@@ -75,18 +76,18 @@ export function ChecklistMeta({ steps, checks = [] }: { steps: Paso[]; checks?: 
                     rel="noreferrer"
                     target="_blank"
                   >
-                    Abrir en Meta <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                    <span className="sr-only">(se abre en otra pestaña)</span>
+                    {t("Open in Meta")} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    <span className="sr-only">{`(${t("opens in another tab")})`}</span>
                   </a>
                 </div>
                 <Input
-                  aria-label={`Nota de ${paso.label}`}
+                  aria-label={t("Note for {label}", { label: paso.label })}
                   className="sm:ml-6 sm:max-w-md"
                   onChange={(e) => setNotas((previo) => ({ ...previo, [paso.key]: e.target.value }))}
                   onBlur={() => {
                     if ((notas[paso.key] ?? "") !== paso.notes) void guardar(paso, paso.done);
                   }}
-                  placeholder="Agrega una nota (se guarda sola)"
+                  placeholder={t("Add a note (saves automatically)")}
                   value={notas[paso.key] ?? ""}
                 />
               </li>
@@ -99,7 +100,7 @@ export function ChecklistMeta({ steps, checks = [] }: { steps: Paso[]; checks?: 
       {checks.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle as="h2">Lo que revisamos solos</CardTitle>
+            <CardTitle as="h2">{t("What we check ourselves")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col">

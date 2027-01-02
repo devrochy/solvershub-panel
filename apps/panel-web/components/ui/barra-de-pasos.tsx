@@ -2,6 +2,7 @@
 
 import { VDeLaMarca } from "@/components/ui/glifos-de-marca";
 import { cn } from "@/lib/utils";
+import { localized, t } from "@/lib/i18n";
 
 /** Un paso de la barra. `marca` dice si tiene cambios sin guardar o algo que revisar. */
 export type PasoDeLaBarra = {
@@ -12,7 +13,7 @@ export type PasoDeLaBarra = {
   marca?: "cambios" | "revisar";
 };
 
-const TEXTO_DE_MARCA = { cambios: "con cambios", revisar: "revisar" } as const;
+const TEXTO_DE_MARCA = localized(() => ({ cambios: t("with changes"), revisar: "revisar" } as const));
 
 /**
  * Barra de avance de un recorrido por pasos (HU-UX-22). En escritorio son segmentos con su nombre
@@ -58,9 +59,9 @@ export function BarraDePasos({
       );
   const pasoActual = pasos[indice];
   const avance = terminado
-    ? `${pasos.length} de ${pasos.length} hechos`
+    ? t("{length} of {length} done", { length: pasos.length })
     : pasoActual
-      ? `Paso ${indice + 1} de ${pasos.length} · ${pasoActual.corto ?? pasoActual.titulo}`
+      ? t("Step {indice} of {length} · {corto}", { indice: indice + 1, length: pasos.length, corto: pasoActual.corto ?? pasoActual.titulo })
       : "";
 
   // Terminado, ya no se vuelve a las estaciones desde la barra.
@@ -135,8 +136,7 @@ export function BarraDePasos({
                   )}
                 />
                 <span className="sr-only">
-                  {paso.corto ?? paso.titulo}
-                  {i < indice ? ", hecho" : i === indice ? ", actual" : ""}
+                  {i < indice ? t("{corto}, done", { corto: paso.corto ?? paso.titulo }) : i === indice ? t("{corto}, current", { corto: paso.corto ?? paso.titulo }) : paso.corto ?? paso.titulo}
                 </span>
               </li>
             ))}
@@ -328,7 +328,7 @@ function NodoDeEstacion({
         )}
       >
         {paso.corto ?? paso.titulo}
-        <span className="sr-only">{estado === "hecha" ? ", hecho" : estado === "actual" ? ", actual" : ""}</span>
+        <span className="sr-only">{estado === "hecha" ? `, ${t("done")}` : estado === "actual" ? `, ${t("current")}` : ""}</span>
         <TextoDeMarca marca={paso.marca} />
       </span>
     </>

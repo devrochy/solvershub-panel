@@ -1,6 +1,7 @@
 import { NAV_GROUPS, type NavGroupDef } from "@/components/shell/nav";
 import type { CollaboratorItem, Me, PackProfile } from "@/lib/api/types";
 import { rolLabel, seccionLabel } from "@/lib/labels";
+import { t } from "@/lib/i18n";
 
 /**
  * Reglas de la sección Colaboradores (P0 de pruebas, ciclo 2026-10-13). Lógica pura: la
@@ -11,7 +12,7 @@ import { rolLabel, seccionLabel } from "@/lib/labels";
 export type Negocio = { slug: string; name: string };
 
 /** Secciones que un dueño no puede otorgar: plataforma y la propia gestión de cuentas. */
-const NO_OTORGABLES_POR_EL_DUENO = new Set(["tenants", "qa", "collaborators"]);
+const NO_OTORGABLES_POR_EL_DUENO = new Set(["tenants", "qa", "collaborators", "referidos"]);
 
 /** Roles de plataforma (ADR-0134): cuentas sobre las que solo actúa el master. */
 const ROLES_DE_PLATAFORMA = new Set(["master", "tester"]);
@@ -23,9 +24,9 @@ export function esMasterDePlataforma(me: Pick<Me, "role">): boolean {
 
 /** "lectura" / "escritura" / "sin acceso" en vez de `read` / `write` / `none`. */
 export function accesoLabel(access: string): string {
-  if (access === "write") return "escritura";
-  if (access === "none") return "sin acceso";
-  return "lectura";
+  if (access === "write") return t("write");
+  if (access === "none") return t("no access");
+  return t("read");
 }
 
 /**
@@ -101,8 +102,8 @@ export function seccionesOtorgables(permisos: Me["permissions"] | null | undefin
 
 /** Aviso tras el alta según lo que hizo la API (`resultado` de `POST /admin/collaborators`). */
 export function mensajeDeAlta(resultado: string | undefined): string {
-  if (resultado === "invitado") return "Ese correo ya tiene cuenta: se le envió una invitación al negocio.";
-  return "Cuenta creada. Ya puede entrar al panel con la contraseña que definiste.";
+  if (resultado === "invitado") return t("That email already has an account: an invitation to the business was sent to it.");
+  return t("Account created. They can now sign in to the panel with the password you set.");
 }
 
 /** `kind` de edición que este panel sabe resolver; cualquier otro se muestra solo en lectura (ADR-0176). */
@@ -183,10 +184,10 @@ export function rolDeCuenta(fila: CollaboratorItem): string {
 
 /** Qué puede ver, en una frase (EQU-06): lo da su rol, con los cambios hechos a esta persona. */
 export function resumenDePermisos(fila: CollaboratorItem): string {
-  if (fila.is_platform_master || fila.role === "master" || esDueno(fila)) return "Acceso total";
+  if (fila.is_platform_master || fila.role === "master" || esDueno(fila)) return t("Full access");
   const cambios = fila.permissions.length;
-  if (cambios === 0) return "Según su rol";
-  return `Según su rol, con ${cambios} ${cambios === 1 ? "cambio" : "cambios"}`;
+  if (cambios === 0) return t("Based on their role");
+  return cambios === 1 ? t("Based on their role, with {cambios} change", { cambios }) : t("Based on their role, with {cambios} changes", { cambios });
 }
 
 /** Perfil de cobranza resumido para la fila (EQU-09): «Gestor · 2 carteras». `null` si no tiene. */
@@ -197,7 +198,7 @@ export function resumenDePerfiles(fila: CollaboratorItem): string | null {
     if (detalle?.estatus && detalle.estatus !== "activo") trozos.push(detalle.estatus);
     if (detalle) {
       const n = detalle.carteras.length;
-      trozos.push(n === 0 ? "sin carteras" : n === 1 ? detalle.carteras[0].nombre : `${n} carteras`);
+      trozos.push(n === 0 ? t("no portfolios") : n === 1 ? detalle.carteras[0].nombre : t("{n} portfolios", { n }));
     }
     return trozos.join(" · ");
   });
@@ -207,7 +208,7 @@ export function resumenDePerfiles(fila: CollaboratorItem): string | null {
 export type FilaDePermiso = { section: string; label: string };
 export type GrupoDePermisos = { id: string; label: string; filas: FilaDePermiso[] };
 
-type Lugar = { grupo: number; orden: number; label: string; prioridad: number };
+type Lugar = { grupo: number; orden: number; label: string; prioridad: number; /** Solo en la primera pestaña: su nombre propio. */ pestana?: string };
 
 /**
  * Dónde vive cada sección en el menú: una entrada suelta o la primera pestaña de una entrada
@@ -231,7 +232,8 @@ function lugaresDelMenu(grupos: NavGroupDef[]) {
       if (item.pack) packs.set(item.pack, { grupo: gi, orden, label: item.label });
       item.tabs.forEach((tab, ti) => {
         const label = ti === 0 ? item.label : `${item.label} · ${tab.pestana ?? tab.label}`;
-        poner(tab.section, { grupo: gi, orden: orden++, label, prioridad: ti === 0 ? 1 : 2 });
+        const pestana = ti === 0 ? (tab.pestana ?? tab.label) : undefined;
+        poner(tab.section, { grupo: gi, orden: orden++, label, prioridad: ti === 0 ? 1 : 2, pestana });
       });
     }
   });
@@ -241,17 +243,23 @@ function lugaresDelMenu(grupos: NavGroupDef[]) {
 /**
  * Secciones de permisos agrupadas y nombradas como el menú (EQU-05): Operación, Tu asistente,
  * Negocio, Cuenta. Una sección de un pack que no es pestaña (p. ej. los tipos de cita) va bajo
- * la entrada del pack; lo que no está en el menú queda en «Otras».
+ * la entrada del pack; lo que no está en el menú queda en «Otras». Cuando el pack entero y su primera
+ * pestaña son secciones distintas, cada fila dice cuál es: dos «Cobranza» iguales hacían cerrar solo el
+ * resumen creyendo cerrar el módulo (A-23).
  */
 export function gruposDePermisos(secciones: string[], grupos: NavGroupDef[] = NAV_GROUPS): GrupoDePermisos[] {
   const { lugares, packs } = lugaresDelMenu(grupos);
   const ubicadas = secciones.map((section) => {
     const lugar = lugares.get(section);
-    if (lugar) return { section, ...lugar };
     const [pack, sub] = section.split(":");
+    if (lugar) {
+      const conPackAparte = sub && lugar.pestana && secciones.includes(pack) && !lugares.has(pack);
+      return { section, ...lugar, label: conPackAparte ? `${lugar.label} · ${lugar.pestana}` : lugar.label };
+    }
     const entrada = packs.get(pack);
     if (entrada) {
       const nombre = sub ? (seccionLabel(section).split(" · ").pop() ?? sub) : "";
+      if (!sub) return { section, ...entrada, orden: entrada.orden - 0.5, label: t("{label} (whole module)", { label: entrada.label }) };
       return { section, ...entrada, orden: entrada.orden + 0.5, label: nombre ? `${entrada.label} · ${nombre}` : entrada.label };
     }
     return { section, grupo: grupos.length, orden: 0, label: seccionLabel(section) };
@@ -263,7 +271,7 @@ export function gruposDePermisos(secciones: string[], grupos: NavGroupDef[] = NA
     const id = def?.id ?? "otras";
     let grupo = salida.find((g) => g.id === id);
     if (!grupo) {
-      grupo = { id, label: def?.label ?? "Otras", filas: [] };
+      grupo = { id, label: def?.label ?? t("Others||otras"), filas: [] };
       salida.push(grupo);
     }
     grupo.filas.push({ section: u.section, label: u.label });
@@ -279,4 +287,39 @@ export function permisosAGuardar(estado: Record<string, { access: string; hereda
   return Object.fromEntries(
     secciones.filter((s) => estado[s] && !estado[s].heredado).map((s) => [s, estado[s].access]),
   );
+}
+
+export type EstadoDePermiso = { access: string; heredado: boolean };
+type MapaDePermisos = Record<string, EstadoDePermiso>;
+
+/** Lo que da su rol, si se sabe: solo de las secciones que venían sin cambios. */
+const delRol = (original: MapaDePermisos, section: string) =>
+  original[section]?.heredado ? original[section].access : undefined;
+
+const subsecciones = (estado: MapaDePermisos, section: string) =>
+  Object.keys(estado).filter((s) => s.startsWith(`${section}:`));
+
+/**
+ * Cambia el nivel de una sección y deja en pantalla lo que de verdad va a quedar. Una sección de
+ * pack arrastra sus subsecciones (A-23): «Sin acceso» las cierra todas; «Ver» y «Editar» mueven las
+ * que tenían el mismo nivel que el pack y respetan las que se habían dejado distintas.
+ */
+export function fijarPermiso(estado: MapaDePermisos, original: MapaDePermisos, section: string, access: string): MapaDePermisos {
+  const padre = section.includes(":") ? estado[section.split(":")[0]] : undefined;
+  // Con el pack cambiado, una subsección sin fila toma el nivel del pack y no el del rol: hay que mandarla.
+  const sigueAlRol = delRol(original, section) === access && (!padre || padre.heredado);
+  const nuevo = { ...estado, [section]: { access, heredado: sigueAlRol } };
+  for (const sub of subsecciones(estado, section)) {
+    const sigueAlPack = access === "none" || estado[sub].access === estado[section]?.access;
+    const nivel = sigueAlPack ? access : estado[sub].access;
+    nuevo[sub] = { access: nivel, heredado: sigueAlRol && delRol(original, sub) === nivel };
+  }
+  return nuevo;
+}
+
+/** «Volver a lo de su rol»; en un pack, también las subsecciones que lo seguían. */
+export function volverPermisoAlRol(estado: MapaDePermisos, original: MapaDePermisos, section: string): MapaDePermisos {
+  const siguen = subsecciones(estado, section).filter((s) => estado[s].access === estado[section]?.access);
+  const vueltas = [section, ...siguen].map((s) => [s, { access: delRol(original, s) ?? "", heredado: true }]);
+  return { ...estado, ...Object.fromEntries(vueltas) };
 }

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { EventTemplatesEditor } from "@/app/(app)/plantillas/eventos/_components/event-templates-editor";
+import { EventTemplatesEditor } from "@/app/(app)/templates/events/_components/event-templates-editor";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { MessageTemplatesSettings } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -13,7 +13,7 @@ import { violacionesGraves } from "@/lib/testing/axe";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/plantillas/eventos",
+  usePathname: () => "/templates/events",
   useSearchParams: () => new URLSearchParams(),
 }));
 

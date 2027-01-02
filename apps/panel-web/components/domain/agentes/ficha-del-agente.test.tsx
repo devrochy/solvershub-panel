@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 // El chat de prueba pide su historial al montar: aquí basta con saber por qué conexión se abrió.
-vi.mock("@/app/(app)/asistente/_components/chat-prueba", () => ({
+vi.mock("@/app/(app)/assistant/_components/chat-prueba", () => ({
   ChatPrueba: ({ conexionId }: { conexionId?: string }) => <div data-testid="chat">{conexionId}</div>,
 }));
 
@@ -40,25 +40,25 @@ describe("pestaña Dónde atiende del agente (HU-UX-09, AGT-08)", () => {
         filas={[fila(), fila({ id: "c-2", label: "Chat web", tipo: "Chat web", principal: false, prioridad: 200, estado: { label: "Pausada", tono: "neutral" }, version: null })]}
         nombre="Ventas"
         publicado
-        asignarHref="/agentes/a-1/personalizar?paso=publicar"
+        asignarHref="/agents/a-1/customize?paso=publicar"
       />,
     );
     const tabla = screen.getByRole("table");
     const encabezados = within(tabla).getAllByRole("columnheader").map((h) => h.textContent?.trim());
     expect(encabezados.join("|")).toMatch(/Conexión\|Cuándo atiende.*\|Estado/);
     expect(encabezados.join("|")).not.toMatch(/Prioridad|Principal/);
-    expect(screen.getAllByRole("link", { name: "Abrir la conexión WhatsApp tienda" })[0].getAttribute("href")).toBe("/conexiones/c-1");
-    expect(screen.getAllByRole("link", { name: "Abrir la conexión Chat web" })[0].getAttribute("href")).toBe("/conexiones/c-2");
+    expect(screen.getAllByRole("link", { name: "Abrir la conexión WhatsApp tienda" })[0].getAttribute("href")).toBe("/connections/c-1");
+    expect(screen.getAllByRole("link", { name: "Abrir la conexión Chat web" })[0].getAttribute("href")).toBe("/connections/c-2");
     const filas = within(tabla).getAllByRole("row").slice(1);
     expect(filas[0].textContent).toContain("Atiende primero");
     expect(filas[1].textContent).toContain("Cuando la conversación es de su tema");
     expect(tabla.textContent).not.toMatch(/v3|200/);
-    expect(screen.getByRole("link", { name: "Asignar a una conexión" }).getAttribute("href")).toBe("/agentes/a-1/personalizar?paso=publicar");
+    expect(screen.getByRole("link", { name: "Asignar a una conexión" }).getAttribute("href")).toBe("/agents/a-1/customize?paso=publicar");
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
   it("sin conexiones avisa que un agente publicado necesita al menos una (D-35)", async () => {
-    const { container } = render(<ConexionesDelAgente filas={[]} nombre="Ventas" publicado asignarHref="/agentes/a-1/personalizar?paso=publicar" />);
+    const { container } = render(<ConexionesDelAgente filas={[]} nombre="Ventas" publicado asignarHref="/agents/a-1/customize?paso=publicar" />);
     const aviso = screen.getByRole("status");
     expect(aviso.textContent).toContain("no atiende a nadie");
     expect(aviso.textContent).toContain("necesita al menos una conexión");
@@ -79,7 +79,7 @@ describe("pestaña Dónde atiende del agente (HU-UX-09, AGT-08)", () => {
     );
     expect(screen.getByRole("status").textContent).toContain("No pudimos ver cómo atiende en cada conexión");
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getByRole("link", { name: "Tienda" }).getAttribute("href")).toBe("/conexiones/c-9");
+    expect(screen.getByRole("link", { name: "Tienda" }).getAttribute("href")).toBe("/connections/c-9");
   });
 });
 
@@ -168,8 +168,8 @@ describe("«Probar» del agente (HU-UX-09, AGT-10)", () => {
   });
 
   it("sin conexiones no hay chat: pide asignarlo a una", () => {
-    render(<ProbarAgente nombre="Ventas" conexiones={[]} inicial={null} asignarHref="/agentes/a/personalizar?paso=publicar" abierto />);
+    render(<ProbarAgente nombre="Ventas" conexiones={[]} inicial={null} asignarHref="/agents/a/customize?paso=publicar" abierto />);
     expect(screen.queryByTestId("chat")).toBeNull();
-    expect(screen.getByRole("link", { name: "Asignar a una conexión" }).getAttribute("href")).toBe("/agentes/a/personalizar?paso=publicar");
+    expect(screen.getByRole("link", { name: "Asignar a una conexión" }).getAttribute("href")).toBe("/agents/a/customize?paso=publicar");
   });
 });

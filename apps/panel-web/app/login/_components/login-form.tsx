@@ -8,6 +8,7 @@ import { Field } from "@/components/ui/field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { Input } from "@/components/ui/input";
 import { InputPassword } from "@/components/ui/input-password";
+import { t } from "@/lib/i18n";
 
 /** `destino`: ruta del panel a la que se va al entrar (ya validada por el servidor). */
 export function LoginForm({ destino = "/dashboard" }: { destino?: string }) {
@@ -28,7 +29,7 @@ export function LoginForm({ destino = "/dashboard" }: { destino?: string }) {
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
-      setError(json.error ?? "No se pudo iniciar sesión.");
+      setError(json.error ?? t("Couldn't sign in."));
       setLoading(false);
       return;
     }
@@ -38,7 +39,7 @@ export function LoginForm({ destino = "/dashboard" }: { destino?: string }) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-      <Field label="Correo o usuario" htmlFor="identifier" required>
+      <Field label={t("Email or username")} htmlFor="identifier" required>
         <Input
           id="identifier"
           name="identifier"
@@ -53,7 +54,7 @@ export function LoginForm({ destino = "/dashboard" }: { destino?: string }) {
         />
       </Field>
 
-      <Field label="Contraseña" htmlFor="password" required>
+      <Field label={t("Password")} htmlFor="password" required>
         <InputPassword
           id="password"
           name="password"
@@ -74,7 +75,7 @@ export function LoginForm({ destino = "/dashboard" }: { destino?: string }) {
         loading={loading}
         className="h-12 w-full text-sh-body"
       >
-        {loading ? "Entrando…" : "Entrar"}
+        {loading ? t("Signing in…") : t("Sign in||entrar")}
       </Button>
     </form>
   );

@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { NewCollaboratorDialog } from "@/app/(app)/colaboradores/_components/new-collaborator-dialog";
-import { TablaDeColaboradores } from "@/app/(app)/colaboradores/_components/tabla-de-colaboradores";
+import { NewCollaboratorDialog } from "@/app/(app)/collaborators/_components/new-collaborator-dialog";
+import { TablaDeColaboradores } from "@/app/(app)/collaborators/_components/tabla-de-colaboradores";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { CollaboratorItem, PackProfile } from "@/lib/api/types";
 import { resetToasts } from "@/lib/toast-store";
@@ -15,7 +15,9 @@ import {
   negociosDeFilas,
   perfilDePack,
   permisoLegible,
+  fijarPermiso,
   permisosAGuardar,
+  volverPermisoAlRol,
   puedeActuarSobre,
   puedeEliminar,
   puedeReactivar,
@@ -28,7 +30,7 @@ import {
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/colaboradores",
+  usePathname: () => "/collaborators",
 }));
 
 const NORTE = { slug: "tienda-norte", name: "Tienda Norte" };
@@ -161,6 +163,17 @@ describe("reglas de Colaboradores (lógica pura)", () => {
     expect(grupos[4].filas.map((f) => f.label)).toEqual(["Algo nuevo"]);
   });
 
+  it("el módulo entero y su primera pestaña no se llaman igual (A-23)", () => {
+    const filas = (secciones: string[]) => gruposDePermisos(secciones).flatMap((g) => g.filas);
+    expect(filas(["pack_cobranza:resumen", "pack_cobranza", "pack_cobranza:clientes"])).toEqual([
+      { section: "pack_cobranza", label: "Cobranza (todo el módulo)" },
+      { section: "pack_cobranza:resumen", label: "Cobranza · Resumen" },
+      { section: "pack_cobranza:clientes", label: "Cobranza · Clientes" },
+    ]);
+    // Facturación usa la misma sección para el módulo y su primera pestaña: no hay nada que distinguir.
+    expect(filas(["pack_invoicing", "pack_invoicing:config"])[0].label).toBe("Facturación");
+  });
+
   it("solo se guarda lo cambiado para la persona: lo demás vuelve a su rol", () => {
     const estado = {
       conversations: { access: "write", heredado: false },
@@ -168,6 +181,42 @@ describe("reglas de Colaboradores (lógica pura)", () => {
       plugins: { access: "", heredado: true },
     };
     expect(permisosAGuardar(estado, ["conversations", "leads", "plugins"])).toEqual({ conversations: "write" });
+  });
+
+  describe("cambiar un pack arrastra sus subsecciones (A-23)", () => {
+    const S = ["pack_cobranza", "pack_cobranza:carteras", "pack_cobranza:reportes", "leads"];
+    const mapa = (access: string, heredado: boolean) => Object.fromEntries(S.map((s) => [s, { access, heredado }]));
+
+    it("«Sin acceso» cierra también lo que ya tenía en «Editar»", () => {
+      const antes = mapa("write", false); // así lo devuelve la API tras guardar el pack en «Editar»
+      const despues = fijarPermiso(antes, antes, "pack_cobranza", "none");
+      expect(permisosAGuardar(despues, S)).toEqual({
+        pack_cobranza: "none",
+        "pack_cobranza:carteras": "none",
+        "pack_cobranza:reportes": "none",
+        leads: "write",
+      });
+    });
+
+    it("«Editar» no abre una subsección que se había cerrado", () => {
+      const antes = { ...mapa("read", true), "pack_cobranza:reportes": { access: "none", heredado: false } };
+      const despues = fijarPermiso(antes, antes, "pack_cobranza", "write");
+      expect(despues["pack_cobranza:carteras"].access).toBe("write");
+      expect(permisosAGuardar(despues, S)["pack_cobranza:reportes"]).toBe("none");
+    });
+
+    it("con el pack en «Editar», dejar una en «Ver» se guarda aunque sea lo de su rol", () => {
+      const rol = mapa("read", true);
+      const editado = fijarPermiso(rol, rol, "pack_cobranza", "write");
+      expect(permisosAGuardar(fijarPermiso(editado, rol, "pack_cobranza:reportes", "read"), S)["pack_cobranza:reportes"]).toBe("read");
+    });
+
+    it("volver a lo de su rol deshace el pack y sus subsecciones", () => {
+      const rol = mapa("read", true);
+      const cerrado = fijarPermiso(rol, rol, "pack_cobranza", "none");
+      expect(volverPermisoAlRol(cerrado, rol, "pack_cobranza")).toEqual(rol);
+      expect(permisosAGuardar(fijarPermiso(cerrado, rol, "pack_cobranza", "read"), S)).toEqual({});
+    });
   });
 
   it("perfil de cobranza resumido para la fila (EQU-09)", () => {
@@ -191,7 +240,7 @@ describe("tabla de colaboradores", () => {
     );
     const tabla = screen.getByRole("table");
     expect(within(tabla).getByRole("link", { name: "Abrir la ficha de operador@test" }).getAttribute("href")).toBe(
-      "/colaboradores?persona=op",
+      "/collaborators?persona=op",
     );
     expect(within(tabla).getByRole("button", { name: "Más acciones de operador@test" })).toBeTruthy();
     expect(within(tabla).getByRole("button", { name: "Más acciones de duena@test" })).toBeTruthy();
@@ -419,7 +468,7 @@ describe("perfil de pack en la fila (ADR-0176)", () => {
     expect(within(ficha).getByText(/Ruta A, Ruta B/)).toBeTruthy();
     expect(within(ficha).getByText(/3 de 14 permisos de campo/)).toBeTruthy();
     expect(within(ficha).getByRole("button", { name: "Permisos de campo de gestor@test" })).toBeTruthy();
-    expect(within(ficha).getByRole("link", { name: "Asignar carteras" }).getAttribute("href")).toBe("/cobranza/gestores");
+    expect(within(ficha).getByRole("link", { name: "Asignar carteras" }).getAttribute("href")).toBe("/collections/collectors");
   });
 
   it("desde la ficha se quita el perfil de gestor, con confirmación que avisa de sus carteras (#870)", async () => {
@@ -542,7 +591,7 @@ describe("invitar a alguien (EQU-11)", () => {
   }
 
   it("si el correo ya existe, ofrece invitar y envía la invitación sin contraseña", async () => {
-    fetchPorRuta({ "/existe": { existe: true } });
+    fetchPorRuta({ "/exists": { existe: true } });
     const dialogo = await abrirDialogo();
     fireEvent.change(within(dialogo).getByLabelText(/Correo/), { target: { value: "socia@x.test" } });
     fireEvent.click(within(dialogo).getByRole("button", { name: "Continuar" }));
@@ -561,7 +610,7 @@ describe("invitar a alguien (EQU-11)", () => {
   });
 
   it("si el correo pertenece a una cuenta eliminada, no avanza y pide reactivarla", async () => {
-    fetchPorRuta({ "/existe": { existe: false, eliminada: true } });
+    fetchPorRuta({ "/exists": { existe: false, eliminada: true } });
     const dialogo = await abrirDialogo();
     fireEvent.change(within(dialogo).getByLabelText(/Correo/), { target: { value: "baja@x.test" } });
     fireEvent.click(within(dialogo).getByRole("button", { name: "Continuar" }));
@@ -571,7 +620,7 @@ describe("invitar a alguien (EQU-11)", () => {
   });
 
   it("crea una cuenta nueva con nombre, usuario y teléfono", async () => {
-    fetchPorRuta({ "/existe": { existe: false }, "/username-disponible": { disponible: true } });
+    fetchPorRuta({ "/exists": { existe: false }, "/username-available": { disponible: true } });
     const dialogo = await abrirDialogo();
     fireEvent.change(within(dialogo).getByLabelText(/Correo/), { target: { value: "ana@x.test" } });
     fireEvent.click(within(dialogo).getByRole("button", { name: "Continuar" }));
@@ -604,7 +653,7 @@ describe("invitar a alguien (EQU-11)", () => {
   });
 
   it("avisa cuando el usuario ya está en uso", async () => {
-    fetchPorRuta({ "/existe": { existe: false }, "/username-disponible": { disponible: false } });
+    fetchPorRuta({ "/exists": { existe: false }, "/username-available": { disponible: false } });
     const dialogo = await abrirDialogo();
     fireEvent.change(within(dialogo).getByLabelText(/Correo/), { target: { value: "ana@x.test" } });
     fireEvent.click(within(dialogo).getByRole("button", { name: "Continuar" }));
@@ -613,7 +662,7 @@ describe("invitar a alguien (EQU-11)", () => {
   });
 
   it("los roles dicen qué hará la persona y se cambia el correo con un enlace", async () => {
-    fetchPorRuta({ "/existe": { existe: false } });
+    fetchPorRuta({ "/exists": { existe: false } });
     render(
       <FeedbackProviders>
         <NewCollaboratorDialog packRoles={[{ value: "pack_cobranza:gestor", label: "Gestor de cobranza" }]} />
@@ -632,7 +681,7 @@ describe("invitar a alguien (EQU-11)", () => {
   });
 
   it("un dueño no ve el rol Master; el master sí", async () => {
-    fetchPorRuta({ "/existe": { existe: false }, "/username-disponible": { disponible: true } });
+    fetchPorRuta({ "/exists": { existe: false }, "/username-available": { disponible: true } });
     const dialogo = await abrirDialogo();
     fireEvent.change(within(dialogo).getByLabelText(/Correo/), { target: { value: "ana@x.test" } });
     fireEvent.click(within(dialogo).getByRole("button", { name: "Continuar" }));
@@ -640,7 +689,7 @@ describe("invitar a alguien (EQU-11)", () => {
     expect(within(dialogo).queryByRole("radio", { name: /Master/ })).toBeNull();
     cleanup();
 
-    fetchPorRuta({ "/existe": { existe: false }, "/username-disponible": { disponible: true } });
+    fetchPorRuta({ "/exists": { existe: false }, "/username-available": { disponible: true } });
     const deMaster = await abrirDialogo(true);
     fireEvent.change(within(deMaster).getByLabelText(/Correo/), { target: { value: "ana@x.test" } });
     fireEvent.click(within(deMaster).getByRole("button", { name: "Continuar" }));

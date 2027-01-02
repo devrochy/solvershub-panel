@@ -9,6 +9,7 @@ import type { AgentDetail, LlmModelCatalog, PublishTarget, Superpower } from "@/
 import { formasDesde } from "@/lib/formas-de-pago";
 import type { TipoDePago } from "@/lib/tipos-de-pago";
 import { violacionesGraves } from "@/lib/testing/axe";
+import { conTextos } from "@/lib/testing/textos";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -172,7 +173,7 @@ describe("estación 5 de Nuevo agente: las tres preguntas", () => {
     expect(estado()).toContain("Faltan 3 preguntas");
     expect(pregunta("¿Todo quedó como querías?")).toBeTruthy();
     const resumen = screen.getByRole("list", { name: "Lo que ya está listo" });
-    expect(within(resumen).getAllByRole("button").map((b) => b.textContent)).toEqual(["Cambiar", "Cambiar", "Cambiar"]);
+    expect(within(resumen).getAllByRole("button").map((b) => b.textContent)).toEqual(["Cambiar"]);
     expect(screen.getByText(/No queda nada por configurar: Tomás ya puede atender/)).toBeTruthy();
     continuar();
     expect(screen.getByText("Revisado")).toBeTruthy();
@@ -188,8 +189,8 @@ describe("estación 5 de Nuevo agente: las tres preguntas", () => {
     expect((screen.getByRole("button", { name: "Publicar a Tomás" }) as HTMLButtonElement).disabled).toBe(false);
     // «Cambiar» de la revisión vuelve a la estación y, al regresar, la 5 abre en su primera pregunta.
     fireEvent.click(screen.getByRole("button", { name: "Cambiar: ¿Todo quedó como querías?" }));
-    fireEvent.click(within(screen.getByRole("list", { name: "Lo que ya está listo" })).getByRole("button", { name: "Cambiar Habilidades" }));
-    expect(screen.getAllByText("Paso 2 de 5 · Habilidades").length).toBeGreaterThan(0);
+    fireEvent.click(within(screen.getByRole("list", { name: "Lo que ya está listo" })).getByRole("button", { name: "Cambiar Datos del cliente" }));
+    expect(screen.getAllByText("Paso 2 de 3 · Datos del cliente").length).toBeGreaterThan(0);
   });
 
   it("no lleva la nota de versión, el modelo ni los enlaces a Cómo habla, Horario y Flujo", () => {
@@ -307,7 +308,7 @@ describe("estación 5: dónde atiende", () => {
     continuar();
     const web = screen.getByRole("switch", { name: "Atiende en Chat web" });
     expect(web.getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByRole("link", { name: "Conectar en Conexiones" }).getAttribute("href")).toBe("/conexiones");
+    expect(screen.getByRole("link", { name: "Conectar en Conexiones" }).getAttribute("href")).toBe("/connections");
     fireEvent.click(web);
     expect((screen.getByRole("button", { name: "Listo" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(web);
@@ -365,7 +366,7 @@ describe("estación 5: opciones avanzadas", () => {
   it("lleva solo el nivel de IA, con el actual, lo que trae el plan y «Cambiar»", () => {
     abrir({ incluyeAvanzado: false });
     fireEvent.click(screen.getByText("Opciones avanzadas"));
-    expect(screen.getByText("El nivel de IA con que responde.")).toBeTruthy();
+    expect(screen.getByText("Horario y nivel de IA con que responde.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Nivel de IA" }).parentElement?.textContent).toContain("Estándar");
     expect(screen.getByText("Tu plan incluye Estándar. Avanzado viene en Premium y Empresarial.")).toBeTruthy();
     // HU-UX-34: «Cambiar» abre el panel lateral del nivel, sin salir de la pantalla.
@@ -386,7 +387,7 @@ describe("estación 5: opciones avanzadas", () => {
 });
 
 describe("estación 5: publicar", () => {
-  it("publica y activa como hoy y dice «{nombre} ya está atendiendo» con las 5 estaciones hechas", async () => {
+  it("publica y activa como hoy y dice «{nombre} ya está atendiendo» con todas las estaciones hechas", async () => {
     abrir();
     continuar();
     continuar();
@@ -399,11 +400,43 @@ describe("estación 5: publicar", () => {
     const activar = fetchMock.mock.calls.find(([u]) => u === "/api/agent-editor/activate");
     expect(JSON.parse(String(activar?.[1].body))).toEqual({ connection_id: WEB.connection_id, release_id: "r-1" });
     const ruta = screen.getByRole("navigation", { name: "Pasos para crear el agente" });
-    expect(within(ruta).getAllByText(/, hecho/).length).toBeGreaterThanOrEqual(5);
+    expect(within(ruta).queryByText(", actual")).toBeNull();
     expect(screen.queryByRole("button", { name: /Atrás/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Guardar como borrador" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Ir a la ficha de Tomás" }));
-    expect(push).toHaveBeenCalledWith(`/agentes/${ID}`);
+    expect(push).toHaveBeenCalledWith(`/agents/${ID}`);
+  });
+});
+
+describe("estación 5: activar", () => {
+  const publicarConActivacion = async (respuesta: () => Response) => {
+    const base = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
+      url === "/api/agent-editor/activate" ? respuesta() : base(url, init),
+    );
+    abrir();
+    continuar();
+    continuar();
+    fireEvent.click(screen.getByRole("button", { name: "Listo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Publicar a Tomás" }));
+  };
+
+  it("si publicar ya lo dejó activo (409 `ya_activa`), dice que atiende y no que falló", async () => {
+    await publicarConActivacion(() => json({ error: "Esa versión ya está activa.", code: "ya_activa" }, 409));
+    expect(await screen.findByRole("heading", { level: 1, name: "Tomás ya está atendiendo" })).toBeTruthy();
+    expect(screen.queryByText(/Falta activar/)).toBeNull();
+  });
+
+  it("si de verdad no se activó, dice qué falta", async () => {
+    await publicarConActivacion(() => json({ error: "No se pudo.", code: "otro" }, 409));
+    expect(await screen.findByRole("heading", { level: 1, name: "Publicaste a Tomás" })).toBeTruthy();
+    expect(screen.getByText("Falta activar a Tomás en Chat web. Hazlo desde su ficha.")).toBeTruthy();
+  });
+
+  it("sin conexiones elegidas no dice que ya puede atender", () => {
+    abrir({ destinos: [] });
+    expect(screen.getByText("No queda nada por configurar. Solo falta elegir dónde atiende.")).toBeTruthy();
+    expect(screen.queryByText(/ya puede atender/)).toBeNull();
   });
 });
 
@@ -422,7 +455,7 @@ const tipo = (id: string, kind: TipoDePago["kind"], nombre: string, extra: Parti
 });
 const CONTRA_ENTREGA = tipo("t-ce", "contra_entrega", "Efectivo contra entrega");
 /** El agente ofrece «Pago en línea», pero el negocio ya apagó ese tipo (se quitó Wompi). */
-const SIN_COBRO_EN_LINEA = formasDesde([CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi", { enabled: false })], ["t-ce", "t-l1"]);
+const SIN_COBRO_EN_LINEA = conTextos(() => formasDesde([CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi", { enabled: false })], ["t-ce", "t-l1"]));
 const CON_COBRO_EN_LINEA = [CONTRA_ENTREGA, tipo("t-l1", "pago_en_linea", "Wompi")];
 
 describe("estación 5: antes de publicar", () => {
@@ -434,7 +467,7 @@ describe("estación 5: antes de publicar", () => {
   const publicar = () => screen.getByRole("button", { name: "Publicar a Tomás" }) as HTMLButtonElement;
   const montarPagos = () =>
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
-      if (String(url).startsWith("/api/ajustes/pagos")) {
+      if (String(url).startsWith("/api/business-settings/pagos")) {
         return json({
           tipos: { items: CON_COBRO_EN_LINEA, kinds: [], uso: { usados: 2, limite: 10 } },
           cuentas: [],
@@ -452,8 +485,8 @@ describe("estación 5: antes de publicar", () => {
       { skill: "pack_commerce", kind: "sin_contenido", title: "Aún no hay productos", explanation: "", section: "pack_commerce", content: "catalogo" },
     ] as unknown as Parameters<typeof EditorDeAgente>[0]["requisitos"];
     abrir({ requisitos });
-    expect(screen.getByText("Antes de publicar: 0 obligatorios · 1 opcional")).toBeTruthy();
-    const lista = screen.getByText(/^Antes de publicar:/).closest("details") as HTMLDetailsElement;
+    expect(screen.getByText("Puedes completar 1 cosa después")).toBeTruthy();
+    const lista = screen.getByText(/^Puedes completar/).closest("details") as HTMLDetailsElement;
     expect(lista.open).toBe(false);
     expect(within(lista).getByRole("heading", { name: "Opcional" })).toBeTruthy();
     expect(within(lista).queryByRole("heading", { name: "Obligatorio para publicar" })).toBeNull();
@@ -462,12 +495,25 @@ describe("estación 5: antes de publicar", () => {
     expect(publicar().disabled).toBe(false);
   });
 
-  it("HU-UX-35: el semáforo no repite lo ámbar; el requisito sale solo en «Antes de publicar»", () => {
+  it("lo que el agente necesita para su trabajo sale abierto y lo dice, sin bloquear «Publicar»", () => {
+    // La misma habilidad del superpoder del agente: sin tipos de cita, Agenda no puede agendar.
+    const requisitos = [
+      { skill: "pack_agenda", kind: "sin_contenido", title: "Agenda", explanation: "", section: "pack_agenda", content: "servicios" },
+    ] as unknown as Parameters<typeof EditorDeAgente>[0]["requisitos"];
+    abrir({ requisitos });
+    const lista = screen.getByText("Completa esto para que Tomás pueda hacer su trabajo").closest("details") as HTMLDetailsElement;
+    expect(lista.open).toBe(true);
+    expect(within(lista).getByRole("heading", { name: "Por configurar" })).toBeTruthy();
+    llegarAlFinal();
+    expect(publicar().disabled).toBe(false);
+  });
+
+  it("el requisito sale una sola vez, en la lista de pendientes", () => {
     const requisitos = [
       { skill: "pack_commerce", kind: "sin_contenido", title: "Aún no hay productos", explanation: "", section: "pack_commerce", content: "catalogo" },
     ] as unknown as Parameters<typeof EditorDeAgente>[0]["requisitos"];
     abrir({ requisitos });
-    const lista = screen.getByText(/^Antes de publicar:/).closest("details") as HTMLDetailsElement;
+    const lista = screen.getByText(/^Puedes completar/).closest("details") as HTMLDetailsElement;
     expect(within(lista).getAllByText(/Carga tu catálogo/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Carga tu catálogo/)).toHaveLength(within(lista).getAllByText(/Carga tu catálogo/).length);
   });
@@ -479,7 +525,7 @@ describe("estación 5: antes de publicar", () => {
 
   it("si ofrece «Pago en línea» y el negocio ya no lo tiene, «Publicar» queda desactivado y el pie lo dice", () => {
     abrir({ formasDePago: SIN_COBRO_EN_LINEA });
-    expect(screen.getByText("Antes de publicar: 1 obligatorio · 0 opcionales")).toBeTruthy();
+    expect(screen.getByText("Antes de publicar: falta 1 cosa")).toBeTruthy();
     const lista = screen.getByText(/^Antes de publicar:/).closest("details") as HTMLDetailsElement;
     expect(lista.open).toBe(true);
     expect(within(lista).getByRole("heading", { name: "Obligatorio para publicar" })).toBeTruthy();

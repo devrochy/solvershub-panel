@@ -7,6 +7,7 @@
  */
 import type { ReadinessItem } from "@/lib/api/types";
 import { enlaceSaludMeta } from "@/lib/conexion-ficha";
+import { t } from "@/lib/i18n";
 
 export type EstadoCorrida = "never" | "queued" | "running" | "done" | "failed";
 
@@ -32,18 +33,18 @@ export function resumenCorrida(corrida: CorridaResumen): {
 } {
   switch (corrida.status) {
     case "never":
-      return { label: "Sin revisar", variant: "neutral" };
+      return { label: t("Not checked"), variant: "neutral" };
     case "queued":
     case "running":
-      return { label: "Revisando…", variant: "neutral" };
+      return { label: t("Checking…"), variant: "neutral" };
     case "failed":
-      return { label: "La revisión falló", variant: "danger" };
+      return { label: t("The check failed"), variant: "danger" };
     default: {
-      if (corrida.ready) return { label: "Lista para producción", variant: "success" };
+      if (corrida.ready) return { label: t("Ready for production"), variant: "success" };
       const items = corrida.items ?? [];
       const fallan = items.filter((i) => i.ok === false).length;
-      if (fallan > 0) return { label: `Falta${fallan === 1 ? "" : "n"} ${fallan}`, variant: "warning" };
-      return { label: "Sin datos suficientes", variant: "neutral" };
+      if (fallan > 0) return { label: fallan === 1 ? t("{fallan} missing", { fallan }) : t("{fallan} missing||faltan", { fallan }), variant: "warning" };
+      return { label: t("Not enough data"), variant: "neutral" };
     }
   }
 }
@@ -53,9 +54,9 @@ export function estadoItem(ok: boolean | null | undefined): {
   label: string;
   variant: "success" | "danger" | "neutral";
 } {
-  if (ok === true) return { label: "Correcto", variant: "success" };
-  if (ok === false) return { label: "Falta", variant: "danger" };
-  return { label: "Sin dato", variant: "neutral" };
+  if (ok === true) return { label: t("Correct"), variant: "success" };
+  if (ok === false) return { label: t("Missing"), variant: "danger" };
+  return { label: t("No data"), variant: "neutral" };
 }
 
 /** Dónde se arregla un ítem de la conexión. El backend manda un id corto, nunca una ruta. */
@@ -65,16 +66,16 @@ export function enlaceReparacion(
 ): { href: string; label: string } | null {
   switch (action) {
     case "reauthorize":
-      return { href: "/conexiones/whatsapp", label: "Reconectar" };
+      return { href: "/connections/whatsapp", label: t("Reconnect") };
     case "add_number":
-      return { href: `/conexiones/meta/${connectionId}/numeros`, label: "Ver números" };
+      return { href: `/connections/meta/${connectionId}/numbers`, label: t("View numbers") };
     case "manage_templates":
     case "sync_templates":
-      return { href: `/conexiones/meta/${connectionId}/plantillas`, label: "Ver plantillas" };
+      return { href: `/connections/meta/${connectionId}/templates`, label: t("View templates") };
     case "refresh_token":
     case "subscribe_waba":
     case "resubscribe_app":
-      return { href: enlaceSaludMeta([connectionId]), label: "Ir a la salud" };
+      return { href: enlaceSaludMeta([connectionId]), label: t("Go to health") };
     default:
       return null;
   }

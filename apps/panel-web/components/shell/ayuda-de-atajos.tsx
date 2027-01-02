@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { ATAJOS_IR } from "@/lib/shell/paleta";
 import { cn } from "@/lib/utils";
 import { fondoModal, posicionDialogo } from "@/components/ui/capa-modal";
+import { t } from "@/lib/i18n";
 
 /**
  * Ayuda de atajos (`?`, HU-DS-05). Incluye el interruptor de los atajos de una tecla
@@ -31,14 +32,14 @@ export function AyudaDeAtajos({
   const mod = esMac ? "⌘" : "Ctrl";
 
   const siempre: { teclas: string[]; accion: string }[] = [
-    { teclas: [mod, "K"], accion: "Abrir la paleta de comandos" },
-    { teclas: ["Esc"], accion: "Cerrar la paleta, un diálogo o el menú" },
+    { teclas: [mod, "K"], accion: t("Open the command palette") },
+    { teclas: ["Esc"], accion: t("Close the palette, a dialog, or the menu") },
   ];
   const deUnaTecla: { teclas: string[]; accion: string }[] = [
-    { teclas: ["/"], accion: "Ir al buscador o filtro de la página" },
-    { teclas: ["["], accion: "Plegar o expandir el menú" },
-    ...ATAJOS_IR.map((a) => ({ teclas: ["g", a.tecla], accion: `Ir a ${a.label}` })),
-    { teclas: ["?"], accion: "Ver esta ayuda" },
+    { teclas: ["/"], accion: t("Go to the page's search box or filter") },
+    { teclas: ["["], accion: t("Collapse or expand the menu") },
+    ...ATAJOS_IR.map((a) => ({ teclas: ["g", a.tecla], accion: t("Go to {label}", { label: a.label }) })),
+    { teclas: ["?"], accion: t("View this help") },
   ];
 
   return (
@@ -65,31 +66,30 @@ export function AyudaDeAtajos({
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
               <DialogPrimitive.Title className="font-display text-lg font-semibold text-headline">
-                Atajos de teclado
+                {t("Keyboard shortcuts")}
               </DialogPrimitive.Title>
               <DialogPrimitive.Description className="mt-1 text-sh-dense text-body">
-                Cada sección tiene además su propia ayuda, en el botón junto al título.
+                {t("Each section also has its own help, in the button next to the title.")}
               </DialogPrimitive.Description>
             </div>
             <DialogPrimitive.Close
-              aria-label="Cerrar"
+              aria-label={t("Close")}
               className="rounded-md p-1 text-text-soft transition-colors hover:bg-hover hover:text-headline"
             >
               <X className="h-4 w-4" aria-hidden />
             </DialogPrimitive.Close>
           </div>
 
-          <ListaDeAtajos titulo="Siempre disponibles" atajos={siempre} />
+          <ListaDeAtajos titulo={t("Always available")} atajos={siempre} />
 
           <div className="mt-5 flex items-center justify-between gap-4 border-t border-border-soft pt-4">
             <label htmlFor="atajos-una-tecla" className="text-sh-dense font-medium text-headline">
-              Atajos de una tecla
+              {t("Single-key shortcuts")}
             </label>
             <Switch id="atajos-una-tecla" checked={atajosActivos} onCheckedChange={onAtajosChange} />
           </div>
           <p className="mt-1 text-sh-caption text-text-soft">
-            Apágalos si usas un lector de pantalla o dictado por voz y se te disparan sin querer. {mod} K sigue
-            funcionando.
+            {t("Turn them off if you use a screen reader or voice dictation and they trigger by accident. {mod} K still works.", { mod })}
           </p>
           <ListaDeAtajos atajos={deUnaTecla} className="mt-3" />
         </DialogPrimitive.Content>

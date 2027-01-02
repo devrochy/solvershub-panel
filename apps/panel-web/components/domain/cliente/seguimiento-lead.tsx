@@ -16,6 +16,7 @@ import {
   textoDeHoraDelNegocio,
 } from "@/lib/seguimiento";
 import { useAction } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 export const CLAVE_NOTA = "seguimiento_nota";
 export const CLAVE_FECHA = "seguimiento_en";
@@ -92,23 +93,23 @@ export function SeguimientoDelLead({
   function onGuardar(e: React.FormEvent) {
     e.preventDefault();
     const faltantes: Record<string, string> = {};
-    if (!esHoraDelNegocio(textoFecha)) faltantes[CLAVE_FECHA] = "Elige la fecha y la hora del seguimiento.";
+    if (!esHoraDelNegocio(textoFecha)) faltantes[CLAVE_FECHA] = t("Choose the date and time of the follow-up.");
     if (Object.keys(faltantes).length > 0) {
       setErrores(faltantes);
       return;
     }
-    void enviarCambio(cuerpoDeSeguimiento(textoNota, textoFecha), "Seguimiento guardado.");
+    void enviarCambio(cuerpoDeSeguimiento(textoNota, textoFecha), t("Follow-up saved."));
   }
 
   async function onHecho(e: React.FormEvent) {
     e.preventDefault();
     if (siguienteFecha && !esHoraDelNegocio(siguienteFecha)) {
-      setErrores({ [CLAVE_FECHA]: "Elige la fecha y la hora del siguiente seguimiento." });
+      setErrores({ [CLAVE_FECHA]: t("Choose the date and time of the next follow-up.") });
       return;
     }
     setErrores({});
     const ok = await hecho.run(async () => {
-      const res = await fetch(`/api/leads/${leadId}/seguimiento/hecho`, {
+      const res = await fetch(`/api/leads/${leadId}/follow-up/done`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(siguienteFecha ? { siguiente_en: siguienteFecha, siguiente_nota: siguienteNota } : {}),
@@ -119,7 +120,7 @@ export function SeguimientoDelLead({
         ok: res.ok,
         status: res.status,
         error: json.error,
-        success: siguienteFecha ? "Hecho. Quedó programado el siguiente." : "Seguimiento hecho.",
+        success: siguienteFecha ? t("Done. The next one is scheduled.") : t("Follow-up done."),
       };
     });
     if (ok) {
@@ -133,7 +134,7 @@ export function SeguimientoDelLead({
   return (
     <section aria-labelledby="seguimiento-del-lead" className="space-y-3">
       <h3 id="seguimiento-del-lead" className="text-sm font-semibold text-headline">
-        Próxima acción
+        {t("Next action")}
       </h3>
 
       {modo === "ver" && (
@@ -148,8 +149,7 @@ export function SeguimientoDelLead({
             </div>
           ) : (
             <p className="text-sm text-text-soft">
-              Sin seguimiento programado.
-              {!tieneLead && " Al programar uno se crea el lead de venta de este cliente."}
+              {!tieneLead ? t("No follow-up scheduled. Scheduling one creates this customer's sales lead.") : t("No follow-up scheduled.")}
             </p>
           )}
           {puedeEditar && (
@@ -157,23 +157,23 @@ export function SeguimientoDelLead({
               {seg ? (
                 <>
                   <Button size="sm" onClick={() => setModo("hecho")}>
-                    Marcar hecho
+                    {t("Mark done")}
                   </Button>
                   <Button size="sm" variant="outline" onClick={abrirEdicion}>
-                    Cambiar
+                    {t("Change")}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     loading={guardar.pending}
-                    onClick={() => void enviarCambio(cuerpoDeSeguimiento("", ""), "Seguimiento quitado.")}
+                    onClick={() => void enviarCambio(cuerpoDeSeguimiento("", ""), t("Follow-up removed."))}
                   >
-                    Quitar
+                    {t("Remove")}
                   </Button>
                 </>
               ) : (
                 <Button size="sm" variant="outline" onClick={abrirEdicion}>
-                  Programar seguimiento
+                  {t("Schedule follow-up")}
                 </Button>
               )}
             </div>
@@ -183,19 +183,19 @@ export function SeguimientoDelLead({
 
       {modo === "editar" && (
         <form onSubmit={onGuardar} className="space-y-3" noValidate>
-          <Field label="Qué vas a hacer" htmlFor="seguimiento-nota" error={errores[CLAVE_NOTA]}>
+          <Field label={t("What you're going to do")} htmlFor="seguimiento-nota" error={errores[CLAVE_NOTA]}>
             <Input
               id="seguimiento-nota"
               value={textoNota}
               onChange={(e) => setTextoNota(e.target.value)}
               maxLength={maximoNota}
-              placeholder="Enviar cotización"
+              placeholder={t("Send quote")}
             />
           </Field>
           <Field
-            label="Cuándo"
+            label={t("When")}
             htmlFor="seguimiento-fecha"
-            help="Hora del negocio."
+            help={t("Business's local time.")}
             error={errores[CLAVE_FECHA]}
           >
             <Input
@@ -207,10 +207,10 @@ export function SeguimientoDelLead({
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={() => setModo("ver")}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" size="sm" loading={guardar.pending}>
-              Guardar
+              {t("Save")}
             </Button>
           </div>
         </form>
@@ -219,9 +219,9 @@ export function SeguimientoDelLead({
       {modo === "hecho" && (
         <form onSubmit={(e) => void onHecho(e)} className="space-y-3" noValidate>
           <p className="text-sm text-body">
-            Queda en la historia del cliente. Si ya sabes el siguiente paso, prográmalo ahora.
+            {t("It stays in the customer's history. If you already know the next step, schedule it now.")}
           </p>
-          <Field label="Siguiente: qué vas a hacer (opcional)" htmlFor="seguimiento-siguiente-nota">
+          <Field label={t("Next: what you're going to do (optional)")} htmlFor="seguimiento-siguiente-nota">
             <Input
               id="seguimiento-siguiente-nota"
               value={siguienteNota}
@@ -230,9 +230,9 @@ export function SeguimientoDelLead({
             />
           </Field>
           <Field
-            label="Siguiente: cuándo (opcional)"
+            label={t("Next: when (optional)")}
             htmlFor="seguimiento-siguiente-fecha"
-            help="Hora del negocio."
+            help={t("Business's local time.")}
             error={errores[CLAVE_FECHA]}
           >
             <Input
@@ -244,10 +244,10 @@ export function SeguimientoDelLead({
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={() => setModo("ver")}>
-              Cancelar
+              {t("Cancel")}
             </Button>
             <Button type="submit" size="sm" loading={hecho.pending}>
-              {siguienteFecha ? "Hecho y programar siguiente" : "Marcar hecho"}
+              {siguienteFecha ? t("Done, schedule next") : t("Mark done")}
             </Button>
           </div>
         </form>

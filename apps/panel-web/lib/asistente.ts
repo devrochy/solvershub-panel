@@ -1,4 +1,5 @@
 import type { IdentitySettings } from "@/lib/api/types";
+import { quoted, t } from "@/lib/i18n";
 
 /**
  * Cuerpo de `PUT /admin/settings/identity`. `bot_paused` solo viaja si el usuario movió el
@@ -34,11 +35,11 @@ export function ayudaFueraDeHorario(
   hayHorario: boolean,
 ): string {
   if (!hayHorario) {
-    return "Sin horario de atención, el asistente responde siempre y este mensaje no se usa.";
+    return t("Without business hours, the assistant always replies and this message isn't used.");
   }
   if (mensaje.trim()) {
-    return "Fuera de horario, el cliente recibe este mensaje cada vez que escribe, sin pasar por la IA. {assistant_name} se reemplaza por el nombre del asistente.";
+    return t("Outside business hours, the customer gets this message every time they write, without going through the AI. {assistant_name} is replaced with the assistant's name.");
   }
-  const aviso = porDefecto.trim() ? `: «${porDefecto.trim()}»` : "";
-  return `Vacío: fuera de horario, el cliente recibe el mensaje por defecto una vez por conversación cada 12 horas${aviso}`;
+  const aviso = porDefecto.trim() ? `: ${quoted(porDefecto.trim())}` : "";
+  return t("Empty: outside business hours, the customer gets the default message once per conversation every 12 hours{aviso}", { aviso });
 }

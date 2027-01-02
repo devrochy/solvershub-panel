@@ -28,7 +28,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/comercio",
+  usePathname: () => "/commerce",
   useSearchParams: () => new URLSearchParams(),
   notFound: () => {
     throw new Error("404");
@@ -52,7 +52,7 @@ afterEach(() => {
 type Pagina = (p: { searchParams: Promise<Record<string, string>> }) => Promise<ReactNode>;
 
 async function pintar(ruta: string, sp: Record<string, string> = {}) {
-  const pagina = (await import(`@/app/(app)/comercio${ruta}/page`)).default as unknown as Pagina;
+  const pagina = (await import(`@/app/(app)/commerce${ruta}/page`)).default as unknown as Pagina;
   const arbol = await resolverServidor(await pagina({ searchParams: Promise.resolve(sp) }));
   render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }
@@ -100,7 +100,7 @@ describe("Resumen de Ventas (VEN-01)", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Ventas" })).toBeTruthy();
     const despachar = screen.getByRole("link", { name: /Por despachar/ });
-    expect(despachar.getAttribute("href")).toBe("/comercio/pedidos?estado=abierto");
+    expect(despachar.getAttribute("href")).toBe("/commerce/orders?estado=abierto");
     expect(despachar.textContent).toMatch(/2/);
     // Lo vencido no cuenta como «por cobrar»; lo cancelado no cuenta como vendido.
     expect(screen.getByRole("link", { name: /Pago pendiente/ }).textContent).toMatch(/207\.000 por cobrar/);
@@ -120,20 +120,20 @@ describe("Productos: lista o vitrina (VEN-06/08)", () => {
 
   it("la lista dice el inventario en palabras y no muestra el aviso de datos de prueba que no sirve", async () => {
     base();
-    await pintar("/productos");
+    await pintar("/products");
     const tabla = screen.getByRole("table");
     expect(tabla.textContent).toMatch(/2 variantes · 12 en stock/);
     expect(tabla.textContent).toMatch(/1 variante agotada/);
     expect(tabla.textContent).toMatch(/Quedan 2/);
     expect(screen.queryByText("Tu negocio ya tiene productos.")).toBeNull();
-    expect(screen.getByRole("link", { name: "Vitrina" }).getAttribute("href")).toBe("/comercio/productos?vista=vitrina");
+    expect(screen.getByRole("link", { name: "Vitrina" }).getAttribute("href")).toBe("/commerce/products?vista=vitrina");
   });
 
   it("la vitrina pone la promoción vigente en la tarjeta y busca sin tildes", async () => {
     base();
-    await pintar("/productos", { vista: "vitrina", q: "basica" });
+    await pintar("/products", { vista: "vitrina", q: "basica" });
     const vitrina = screen.getByRole("list", { name: "Vitrina de productos" });
-    expect(within(vitrina).getByRole("link", { name: "Camiseta básica" }).getAttribute("href")).toBe("/comercio/productos?q=basica&vista=vitrina&producto=p1");
+    expect(within(vitrina).getByRole("link", { name: "Camiseta básica" }).getAttribute("href")).toBe("/commerce/products?q=basica&vista=vitrina&producto=p1");
     expect(within(vitrina).getByText("19 % · Día de la ropa")).toBeTruthy();
     expect(within(vitrina).queryByText("Gorra")).toBeNull();
     expect(screen.getByRole("link", { name: "Vitrina" }).getAttribute("aria-current")).toBe("page");
@@ -142,18 +142,51 @@ describe("Productos: lista o vitrina (VEN-06/08)", () => {
   it("recuerda la vitrina: sin `vista` en la URL abre la guardada", async () => {
     base();
     cookieDeVista = "vitrina";
-    await pintar("/productos");
+    await pintar("/products");
     expect(screen.getByRole("list", { name: "Vitrina de productos" })).toBeTruthy();
     // Los enlaces no repiten la vista guardada; volver a la lista sí la escribe.
-    expect(screen.getByRole("link", { name: "Lista" }).getAttribute("href")).toBe("/comercio/productos?vista=lista");
+    expect(screen.getByRole("link", { name: "Lista" }).getAttribute("href")).toBe("/commerce/products?vista=lista");
   });
 
   it("«Ver sus productos» de una categoría filtra con sus subcategorías", async () => {
     base();
-    await pintar("/productos", { categoria: "ropa" });
+    await pintar("/products", { categoria: "ropa" });
     expect(screen.getByRole("table").textContent).toMatch(/Camiseta básica/);
     expect(screen.getByRole("table").textContent).not.toMatch(/Gorra/);
-    expect(screen.getByRole("link", { name: "Quitar el filtro de categoría Ropa" }).getAttribute("href")).toBe("/comercio/productos");
+    expect(screen.getByRole("link", { name: "Quitar el filtro de categoría Ropa" }).getAttribute("href")).toBe("/commerce/products");
+  });
+});
+
+describe("Fotos livianas (HU-CRM-30)", () => {
+  const FOTOS = { image_url: "https://x/original", image_url_mini: "https://x/mini", image_url_grande: "https://x/grande" };
+  const base = (fotos: Partial<typeof FOTOS>) => {
+    respuestas["/pack/commerce/modulos"] = { data: { aliados: false } };
+    respuestas["/pack/commerce/products"] = { data: [{ ...PRODUCTOS[0], ...fotos }] };
+    respuestas["/pack/commerce/categories"] = { data: CATEGORIAS };
+    respuestas["/pack/commerce/promotions"] = { data: [] };
+  };
+  const fuentes = () => [...new Set([...document.querySelectorAll('img[alt="Foto de Camiseta básica"]')].map((i) => i.getAttribute("src")))];
+
+  it.each([
+    ["la lista", "/products", {}, "https://x/mini"],
+    ["la vitrina", "/products", { vista: "vitrina" }, "https://x/grande"],
+    ["la vitrina de categorías", "/categories", { vista: "vitrina" }, "https://x/mini"],
+  ])("%s baja su versión y no la original", async (_, ruta, sp, esperada) => {
+    base(FOTOS);
+    await pintar(ruta, sp);
+    expect(fuentes()).toEqual([esperada]);
+  });
+
+  it("la ficha abre la versión grande", async () => {
+    base(FOTOS);
+    await pintar("/products", { producto: "p1" });
+    expect(within(screen.getByRole("dialog")).getByAltText("Foto de Camiseta básica").getAttribute("src")).toBe("https://x/grande");
+  });
+
+  it("con una API sin versiones muestra la original", async () => {
+    base({ image_url: FOTOS.image_url });
+    await pintar("/products");
+    expect(fuentes()).toEqual(["https://x/original"]);
   });
 });
 
@@ -163,7 +196,7 @@ describe("Promociones en palabras (VEN-11)", () => {
     respuestas["/pack/commerce/categories"] = { data: CATEGORIAS };
     respuestas["/pack/commerce/products"] = { data: PRODUCTOS };
     respuestas["/pack/commerce/modulos"] = { data: { aliados: false } };
-    await pintar("/promociones");
+    await pintar("/promotions");
     const tabla = screen.getByRole("table");
     expect(tabla.textContent).toMatch(/19 % en Ropa · siempre/);
     expect(tabla.textContent).toMatch(/10 % en toda la tienda · siempre · para clientes nuevos/);
@@ -176,7 +209,7 @@ describe("Categorías como árbol (VEN-10)", () => {
   it("anida, cuenta los productos con las subcategorías y ordena con flechas", async () => {
     respuestas["/pack/commerce/categories"] = { data: CATEGORIAS };
     respuestas["/pack/commerce/products"] = { data: PRODUCTOS };
-    await pintar("/categorias");
+    await pintar("/categories");
     const lista = screen.getByRole("list", { name: "Categorías" });
     expect(within(lista).getAllByRole("listitem").map((li) => li.textContent?.match(/^(Ropa|Camisetas|Accesorios)/)?.[0])).toEqual(["Ropa", "Camisetas", "Accesorios"]);
     expect(lista.textContent).toMatch(/Ropa1 producto/);

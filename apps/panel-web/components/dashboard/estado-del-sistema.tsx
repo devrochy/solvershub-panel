@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Dashboard } from "@/lib/api/types";
 import { formatUsd } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 const FILA =
   "-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors hover:bg-hover";
@@ -17,27 +18,27 @@ export function EstadoDelSistema({ d, esPlataforma = false }: { d: Dashboard; es
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">Tu asistente</CardTitle>
+        <CardTitle as="h2">{t("Your assistant")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-1 text-sm">
-        <Link href="/agentes" className={FILA}>
-          <span className="text-body">Agente</span>
-          <Badge variant={d.bot_paused ? "danger" : "success"}>{d.bot_paused ? "Pausado" : "Activo"}</Badge>
+        <Link href="/agents" className={FILA}>
+          <span className="text-body">{t("Agent")}</span>
+          <Badge variant={d.bot_paused ? "danger" : "success"}>{d.bot_paused ? t("Paused||pausado") : t("Active||activo")}</Badge>
         </Link>
         {esPlataforma && (
-          <Link href="/configuracion?tab=advanced" className={FILA}>
-            <span className="text-body">Proveedor LLM</span>
+          <Link href="/settings?tab=advanced" className={FILA}>
+            <span className="text-body">{t("LLM provider")}</span>
             <span className="font-mono text-xs tabular-nums text-headline">{d.llm_label}</span>
           </Link>
         )}
-        <Link href="/agentes" className={FILA}>
-          <span className="text-body">Habilidades activas</span>
+        <Link href="/agents" className={FILA}>
+          <span className="text-body">{t("Active skills")}</span>
           <Badge variant="accent">{d.kpi.active_plugins}</Badge>
         </Link>
         {/* Los costos en dólares son del equipo de SolversHub (rediseño B de Consumo y plan). */}
         {esPlataforma && (
-          <Link href="/costos" className={FILA}>
-            <span className="text-body">Costo IA, 30 días</span>
+          <Link href="/costs" className={FILA}>
+            <span className="text-body">{t("AI cost, 30 days")}</span>
             <span className="font-medium tabular-nums text-headline">{formatUsd(d.kpi.cost_30d, 2)}</span>
           </Link>
         )}
@@ -48,7 +49,7 @@ export function EstadoDelSistema({ d, esPlataforma = false }: { d: Dashboard; es
               <Badge variant={d.billing.operational ? "success" : "danger"}>{d.billing.plan_name}</Badge>
               {diasRestantes !== null && diasRestantes !== undefined && (
                 <span className="text-xs text-text-soft">
-                  {diasRestantes === 1 ? "1 día restante" : `${diasRestantes} días restantes`}
+                  {diasRestantes === 1 ? t("1 day left") : t("{diasRestantes} days left", { diasRestantes })}
                 </span>
               )}
             </span>

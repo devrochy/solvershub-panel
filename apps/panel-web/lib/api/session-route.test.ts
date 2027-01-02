@@ -16,7 +16,7 @@ vi.mock("next/headers", () => ({
 
 import { GET } from "@/app/api/session/route";
 import { GET as RESET } from "@/app/api/tenant/reset/route";
-import { GET as CERRAR } from "@/app/api/session/cerrar/route";
+import { GET as CERRAR } from "@/app/api/session/close/route";
 
 const ME = { admin_id: "a", email: "x@test", role: "owner", tenant: { id: "t-2", name: "Sur", role: "owner", active: true }, permissions: { dashboard: "write" } };
 

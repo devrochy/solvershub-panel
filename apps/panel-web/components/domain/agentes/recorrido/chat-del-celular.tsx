@@ -9,17 +9,18 @@ import { cn } from "@/lib/utils";
 import type { MensajeDeVistaPrevia } from "@/lib/vista-previa";
 
 import { Burbujas, Cabecera } from "./vista-previa-whatsapp";
+import { t as i18nT } from "@/lib/i18n";
 
 /** Junto a la última prueba: lo que la prueba no hace. */
-export const SIN_ENVIAR_NADA = "No se envía nada a tus clientes y los pedidos son simulados.";
+export const SIN_ENVIAR_NADA = () => i18nT("Nothing is sent to your customers and orders are simulated.");
 
 /** Los turnos del playground como burbujas del celular: lo simulado y lo escalado van como etapa. */
 export function mensajesDeLaPrueba(turnos: ChatDePrueba["turnos"]): MensajeDeVistaPrevia[] {
   return turnos.flatMap((t): MensajeDeVistaPrevia[] => {
     const texto = textoDelTurno(t);
     if (t.role === "user") return [{ tipo: "cliente", texto }];
-    if (texto.startsWith("⚠️")) return [{ tipo: "etapa", texto: "Pasó a una persona del equipo" }];
-    return [{ tipo: "agente", texto }, ...(t.simulado ? [{ tipo: "etapa" as const, texto: "Acción simulada: no se creó nada real" }] : [])];
+    if (texto.startsWith("⚠️")) return [{ tipo: "etapa", texto: i18nT("Handed off to a person on the team") }];
+    return [{ tipo: "agente", texto }, ...(t.simulado ? [{ tipo: "etapa" as const, texto: i18nT("Simulated action: nothing real was created") }] : [])];
   });
 }
 
@@ -69,15 +70,15 @@ export function ChatDelCelular({
   }
 
   return (
-    <section aria-label={`Prueba con ${agente}`} className={cn("flex min-h-0 flex-col", className)}>
+    <section aria-label={i18nT("Test with {agente}", { agente })} className={cn("flex min-h-0 flex-col", className)}>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-bg-deep">
-        <Cabecera negocio={negocio} agente={agente} subtitulo={`${agente} · prueba`} escribiendo={ocupado} />
+        <Cabecera negocio={negocio} agente={agente} subtitulo={i18nT("{agente} · test", { agente })} escribiendo={ocupado} />
         <div ref={caja} className="min-h-0 flex-1 overflow-y-auto">
           {mensajes.length > 0 ? (
             <Burbujas mensajes={mensajes} className="min-h-full p-4" />
           ) : (
             <p className="flex min-h-full items-end p-4 text-[0.8rem] text-text-soft">
-              Escríbele como lo haría un cliente. Te responde aquí mismo.
+              {i18nT("Write to it as a customer would. It replies right here.")}
             </p>
           )}
         </div>
@@ -91,9 +92,9 @@ export function ChatDelCelular({
                 aria-controls={verFrases ? idFrases : undefined}
                 className="flex min-h-8 w-full items-center justify-between gap-2 rounded-md text-left text-xs text-text-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
               >
-                <span>{verFrases ? "¿Sin ideas? Toca una y se envía:" : "Frases para probar"}</span>
+                <span>{verFrases ? i18nT("No ideas? Tap one and it's sent:") : i18nT("Phrases to try")}</span>
                 <span className="flex items-center gap-1 text-link">
-                  {verFrases ? "Ocultar" : "Mostrar"}
+                  {verFrases ? i18nT("Hide") : i18nT("Show")}
                   <ChevronDown
                     aria-hidden
                     className={cn("h-3.5 w-3.5 transition-transform duration-150 motion-reduce:transition-none", verFrases && "rotate-180")}
@@ -101,7 +102,7 @@ export function ChatDelCelular({
                 </span>
               </button>
               {verFrases && (
-                <div id={idFrases} className="flex flex-wrap gap-1.5" role="group" aria-label="Frases para probar">
+                <div id={idFrases} className="flex flex-wrap gap-1.5" role="group" aria-label={i18nT("Phrases to try")}>
                   {sugerencias.map((frase) => (
                     <button
                       key={frase}
@@ -130,20 +131,20 @@ export function ChatDelCelular({
             }}
           >
             <input
-              aria-label={`Mensaje para ${agente}`}
+              aria-label={i18nT("Message for {agente}", { agente })}
               value={texto}
               onChange={(e) => {
                 if (!texto && e.target.value) onEscribir?.();
                 setTexto(e.target.value);
               }}
-              placeholder="Escribe como un cliente…"
+              placeholder={i18nT("Type like a customer…")}
               autoComplete="off"
               className="h-9 min-w-0 flex-1 rounded-full border border-control-border bg-surface px-3.5 text-xs text-headline placeholder:text-text-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
             />
             <button
               type="submit"
               disabled={ocupado || !texto.trim()}
-              aria-label="Enviar"
+              aria-label={i18nT("Send")}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-action text-white disabled:opacity-50"
             >
               <SendHorizontal className="h-4 w-4" aria-hidden />

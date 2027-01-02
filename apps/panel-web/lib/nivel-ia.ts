@@ -1,4 +1,5 @@
 import type { AgentDetail } from "@/lib/api/types";
+import { localizedList, t } from "@/lib/i18n";
 
 /**
  * Nivel de IA por agente (HU-BILL-24, ADR-0210; panel en HU-BILL-27). El negocio elige Estándar o
@@ -12,18 +13,18 @@ export type NivelIa = AgentDetail["nivel_ia"];
  */
 export const CREDITOS_POR_CONVERSACION: Record<NivelIa, number> = { estandar: 11, avanzado: 45 };
 
-export const NIVELES_IA: readonly { value: NivelIa; label: string; descripcion: string }[] = [
-  { value: "estandar", label: "Estándar", descripcion: "Responde bien la mayoría de las conversaciones." },
-  { value: "avanzado", label: "Avanzado", descripcion: "Razona mejor los casos difíciles y gasta más crédito." },
-];
+export const NIVELES_IA: readonly { value: NivelIa; label: string; descripcion: string }[] = localizedList(() => [
+  { value: "estandar", label: t("Standard"), descripcion: t("Replies well to most conversations.") },
+  { value: "avanzado", label: t("Advanced"), descripcion: t("Reasons through hard cases better and uses more credit.") },
+]);
 
 /** «≈ 11 créditos por conversación». */
 export function creditosEnPalabras(nivel: NivelIa): string {
-  return `≈ ${CREDITOS_POR_CONVERSACION[nivel]} créditos por conversación`;
+  return t("≈ {CREDITOS_POR_CONVERSACION} credits per conversation", { CREDITOS_POR_CONVERSACION: CREDITOS_POR_CONVERSACION[nivel] });
 }
 
 /** El aviso que acompaña al selector: el cambio no corre hasta publicar. */
-export const SE_APLICA_AL_PUBLICAR = "Se aplica al publicar: hasta entonces tus clientes siguen con el nivel actual.";
+export const SE_APLICA_AL_PUBLICAR = () => t("Applies when you publish: until then, your customers stay on the current level.");
 
 /**
  * ¿El plan actual incluye el nivel Avanzado? `null` si no se sabe (el plan no se pudo leer, p. ej. un

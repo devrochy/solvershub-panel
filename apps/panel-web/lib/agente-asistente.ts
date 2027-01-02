@@ -1,6 +1,7 @@
 import type { AgentOverviewItem, AgentTemplate } from "@/lib/api/types";
-import type { TipoDeNegocio } from "@/lib/onboarding";
+import { TIPOS_DE_AGENTE, type TipoDeAgente, type TipoDeNegocio } from "@/lib/onboarding";
 import { nombreSugeridoDelTipo } from "@/lib/ruta-de-lanzamiento";
+import { t as texto } from "@/lib/i18n";
 
 /**
  * Lógica pura del paso «Identidad» de Nuevo agente (HU-AOS-77, antes el asistente de HU-AOS-54). El guion
@@ -45,7 +46,7 @@ export function cuerpoDeCreacion(
 
 /** Texto de «Paso X de N» para el indicador visible y el lector de pantalla. */
 export function textoDeAvance(indice: number, total: number): string {
-  return `Paso ${indice + 1} de ${total}`;
+  return texto("Step {indice} of {total}", { indice: indice + 1, total });
 }
 
 // ------------------------------------------------------------------ tipo ocupado (HU-AOS-86, D-SPEC-49-3)
@@ -71,8 +72,8 @@ export function ocupadoDe(plantillaKey: string, agentes: readonly AgenteDelNegoc
 /** El texto de la tarjeta ocupada (el mismo del 409 `key_taken` del backend). */
 export function textoDeOcupado(nombreDelTipo: string, archivado: boolean): string {
   return archivado
-    ? `Ya tienes un agente «${nombreDelTipo}», pero está archivado.`
-    : `Ya tienes un agente «${nombreDelTipo}»: edítalo en vez de crear otro.`;
+    ? texto("You already have a “{nombreDelTipo}” agent, but it's archived.", { nombreDelTipo })
+    : texto("You already have a “{nombreDelTipo}” agent: edit it instead of creating another.", { nombreDelTipo });
 }
 
 /** Una plantilla se puede elegir si está en el servicio y nadie ocupa su tipo. */
@@ -92,9 +93,14 @@ export function tipoDeLaPlantilla(key: string | null | undefined): TipoDeNegocio
   return key && TIPOS.has(key as TipoDeNegocio) ? (key as TipoDeNegocio) : null;
 }
 
-/** El nombre sugerido de una plantilla: el primero del tipo («Tomás» en Agenda) o, si no es uno de los 4, su nombre. */
+/** El tipo de agente de una plantilla (los 4 de negocio, Inmobiliaria y Asistente personal), o `null` si es otra. */
+export function tipoDeAgenteDe(key: string | null | undefined): TipoDeAgente | null {
+  return TIPOS_DE_AGENTE.find((t) => t.id === key)?.id ?? null;
+}
+
+/** El nombre sugerido de una plantilla: el primero del tipo («Tomás» en Agenda) o, si no es un tipo conocido, su nombre. */
 export function nombreSugeridoDe(plantilla: AgentTemplate): string {
-  const tipo = tipoDeLaPlantilla(plantilla.key);
+  const tipo = tipoDeAgenteDe(plantilla.key);
   return tipo ? nombreSugeridoDelTipo(tipo) : plantilla.name;
 }
 

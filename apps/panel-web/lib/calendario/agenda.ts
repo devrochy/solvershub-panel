@@ -1,4 +1,5 @@
 import type { EventInput } from "@fullcalendar/core";
+import { localizedList, t } from "@/lib/i18n";
 
 /**
  * Agenda unificada (HU-UX-08, SPEC-12): color y código por tipo de cita y cómo se pintan
@@ -7,12 +8,12 @@ import type { EventInput } from "@fullcalendar/core";
  */
 
 /** Paleta categórica del sistema de diseño (SPEC-29, `--color-data-1…4`), en orden fijo. */
-export const COLORES_TIPO = [
-  { valor: "cat-1", nombre: "Azul" },
-  { valor: "cat-2", nombre: "Dorado" },
-  { valor: "cat-3", nombre: "Turquesa" },
-  { valor: "cat-4", nombre: "Violeta" },
-] as const;
+export const COLORES_TIPO = localizedList(() => [
+  { valor: "cat-1", nombre: t("Blue") },
+  { valor: "cat-2", nombre: t("Gold") },
+  { valor: "cat-3", nombre: t("Turquoise") },
+  { valor: "cat-4", nombre: t("Violet") },
+] as const);
 
 export type ColorTipo = (typeof COLORES_TIPO)[number]["valor"];
 
@@ -106,7 +107,7 @@ export function agendasVisibles(guardadas: string[] | null, todas: string[]): st
  */
 export function aEventoDeGrilla(e: EventoAgenda, tiposPorId: Record<string, string> = {}): EventInput {
   if (e.kind === "block") {
-    return { id: e.id, start: e.start, end: e.end, extendedProps: e, title: e.title || "Bloqueo", classNames: ["evt-bloqueo"], display: "block" };
+    return { id: e.id, start: e.start, end: e.end, extendedProps: e, title: e.title || t("Block"), classNames: ["evt-bloqueo"], display: "block" };
   }
   const serie = serieDeColor(e.calendar_color || e.tipo_color);
   const clases = [serie ? `evt-cat-${serie}` : "evt-sin-tipo"];
@@ -117,7 +118,7 @@ export function aEventoDeGrilla(e: EventoAgenda, tiposPorId: Record<string, stri
     start: e.start,
     end: e.end,
     extendedProps: { ...e, tipoNombre },
-    title: e.title || "Cita",
+    title: e.title || t("Appointment"),
     classNames: clases,
     // Una cita cancelada ya no se mueve.
     editable: e.status !== "cancelled",

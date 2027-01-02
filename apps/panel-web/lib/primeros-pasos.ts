@@ -7,6 +7,7 @@
  */
 import type { PasoPrimerosPasos } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
+import { localized, t } from "@/lib/i18n";
 
 export interface CopiaDePaso {
   titulo: string;
@@ -19,75 +20,75 @@ export interface CopiaDePaso {
 
 type Tipo = NonNullable<PasoPrimerosPasos["tipo"]>;
 
-export const CONTENIDO: Record<Tipo, { titulo: string; descripcion: string; accion: string; href: string; unidad: [string, string] }> = {
+export const CONTENIDO: Record<Tipo, { titulo: string; descripcion: string; accion: string; href: string; unidad: [string, string] }> = localized(() => ({
   catalogo: {
-    titulo: "Carga tu catálogo",
-    descripcion: "Agrega los productos que tu asistente puede ofrecer y cotizar.",
-    accion: "Cargar productos",
-    href: "/comercio/productos",
-    unidad: ["producto cargado", "productos cargados"],
+    titulo: t("Upload your catalog"),
+    descripcion: t("Add the products your assistant can offer and quote."),
+    accion: t("Upload products"),
+    href: "/commerce/products",
+    unidad: [t("product uploaded"), t("products uploaded")],
   },
   servicios: {
-    titulo: "Define tus servicios",
-    descripcion: "Crea los tipos de cita que tus clientes pueden agendar.",
-    accion: "Crear servicios",
-    href: "/calendario?ajustes=tipos",
-    unidad: ["servicio creado", "servicios creados"],
+    titulo: t("Define your services"),
+    descripcion: t("Create the appointment types your customers can book."),
+    accion: t("Create services"),
+    href: "/calendar?ajustes=tipos",
+    unidad: [t("service created"), t("services created")],
   },
   cartera: {
-    titulo: "Carga tu cartera",
-    descripcion: "Agrega los clientes que tu asistente va a gestionar.",
-    accion: "Cargar clientes",
-    href: "/cobranza/clientes",
-    unidad: ["cliente cargado", "clientes cargados"],
+    titulo: t("Upload your portfolio"),
+    descripcion: t("Add the customers your assistant will manage."),
+    accion: t("Upload customers"),
+    href: "/collections/customers",
+    unidad: [t("customer uploaded"), t("customers uploaded")],
   },
-};
+}));
 
-const WHATSAPP_EN_CURSO: Record<string, { descripcion: string; accion: string; href: string }> = {
+const WHATSAPP_EN_CURSO: Record<string, { descripcion: string; accion: string; href: string }> = localized(() => ({
   sin_verificar: {
-    descripcion: "Tu número está conectado. Falta que el diagnóstico confirme que puede enviar mensajes.",
-    accion: "Revisar conexión",
+    descripcion: t("Your number is connected. The diagnostic still needs to confirm it can send messages."),
+    accion: t("Check connection"),
     // HU-UX-09: la salud vive en la ficha de cada número; la lista la muestra en cada fila Meta.
-    href: "/conexiones",
+    href: "/connections",
   },
   con_problemas: {
-    descripcion: "La conexión tiene un problema. Revisa el diagnóstico para repararla.",
-    accion: "Revisar conexión",
-    href: "/conexiones",
+    descripcion: t("The connection has a problem. Check the diagnostic to fix it."),
+    accion: t("Check connection"),
+    href: "/connections",
   },
   sin_terminar: {
-    descripcion: "Empezaste a conectar tu WhatsApp: termina el proceso para que tu asistente atienda.",
-    accion: "Terminar conexión",
-    href: "/conexiones",
+    descripcion: t("You started connecting your WhatsApp: finish the process so your assistant can reply."),
+    accion: t("Finish connection"),
+    href: "/connections",
   },
-};
+}));
 
 /** Textos y destino de un paso, según su clave, su estado y su motivo. */
 export function copiaDelPaso(paso: PasoPrimerosPasos): CopiaDePaso {
   switch (paso.clave) {
     case "datos_negocio":
       return {
-        titulo: "Describe tu negocio",
-        descripcion: "Cuéntale a tu asistente qué vendes, dónde estás y cómo atiendes.",
-        accion: "Completar datos",
-        href: "/configuracion",
+        titulo: t("Describe your business"),
+        descripcion: t("Tell your assistant what you sell, where you are and how you serve customers."),
+        accion: t("Complete details"),
+        href: "/settings",
       };
     case "whatsapp": {
       const enCurso = paso.estado === "en_curso" && paso.motivo ? WHATSAPP_EN_CURSO[paso.motivo] : undefined;
       return {
-        titulo: "Conecta tu WhatsApp",
-        descripcion: enCurso?.descripcion ?? "Tu asistente atiende a tus clientes por el WhatsApp de tu negocio.",
-        accion: enCurso?.accion ?? "Conectar WhatsApp",
-        href: enCurso?.href ?? "/conexiones",
+        titulo: t("Connect your WhatsApp"),
+        descripcion: enCurso?.descripcion ?? t("Your assistant serves your customers on your business's WhatsApp."),
+        accion: enCurso?.accion ?? t("Connect WhatsApp"),
+        href: enCurso?.href ?? "/connections",
       };
     }
     case "catalogo": {
       if (paso.motivo === "sin_habilidad" || !paso.tipo) {
         return {
-          titulo: "Carga tu catálogo o tus servicios",
-          descripcion: "Crea tu primer agente: al elegir su tipo activamos lo necesario para cargar lo que ofreces.",
-          accion: "Crear mi agente",
-          href: "/agentes/nuevo",
+          titulo: t("Upload your catalog or services"),
+          descripcion: t("Create your first agent: when you choose its type we turn on what's needed to load what you offer."),
+          accion: t("Create my agent"),
+          href: "/agents/new",
         };
       }
       const contenido = CONTENIDO[paso.tipo];
@@ -100,42 +101,42 @@ export function copiaDelPaso(paso: PasoPrimerosPasos): CopiaDePaso {
     }
     case "probar_asistente":
       return {
-        titulo: "Prueba tu asistente",
-        descripcion: "Conversa con él antes de abrirlo a tus clientes.",
-        accion: "Probar asistente",
-        href: "/asistente",
+        titulo: t("Test your assistant"),
+        descripcion: t("Chat with it before opening it to your customers."),
+        accion: t("Test assistant"),
+        href: "/assistant",
       };
     case "equipo":
       return {
-        titulo: "Invita a tu equipo",
-        descripcion: "Suma a las personas que atienden contigo y define qué puede hacer cada una.",
-        accion: "Invitar",
-        href: "/colaboradores",
+        titulo: t("Invite your team"),
+        descripcion: t("Add the people who serve customers with you and set what each one can do."),
+        accion: t("Invite"),
+        href: "/collaborators",
       };
     case "activar_preset": {
-      const nombre = paso.titulo ?? "tu tipo de negocio";
+      const nombre = paso.titulo ?? t("your business type");
       return {
-        titulo: `Activa las habilidades de ${nombre}`,
+        titulo: t("Turn on {nombre}'s skills", { nombre }),
         descripcion: paso.plan_requerido
-          ? `Tu tipo de negocio necesita el plan ${paso.plan_requerido} para activar sus habilidades.`
-          : "Tu tipo de negocio necesita un plan más alto para activar sus habilidades.",
-        accion: "Ver planes",
+          ? t("Your business type needs the {plan_requerido} plan to turn on its skills.", { plan_requerido: paso.plan_requerido })
+          : t("Your business type needs a higher plan to turn on its skills."),
+        accion: t("See plans"),
         href: "/plan",
       };
     }
     default:
       if (paso.clave.startsWith("configurar_") && paso.pack) {
         return {
-          titulo: `Configura ${paso.titulo ?? "la habilidad"}`,
-          descripcion: paso.explicacion || "Completa sus datos para que tu asistente la pueda usar.",
-          accion: "Configurar",
-          href: `/habilidades/${encodeURIComponent(paso.pack)}`,
+          titulo: t("Set up {titulo}", { titulo: paso.titulo ?? t("the skill") }),
+          descripcion: paso.explicacion || t("Complete its details so your assistant can use it."),
+          accion: t("Set up"),
+          href: `/skills/${encodeURIComponent(paso.pack)}`,
         };
       }
       return {
-        titulo: paso.titulo ?? "Paso pendiente",
+        titulo: paso.titulo ?? t("Pending step"),
         descripcion: paso.explicacion ?? "",
-        accion: "Ver",
+        accion: t("View"),
         href: null,
       };
   }

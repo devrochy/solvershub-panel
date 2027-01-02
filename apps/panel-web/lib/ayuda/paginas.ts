@@ -20,7 +20,7 @@ export type EntradaDeIndice = Omit<PaginaAyuda, "html">;
 
 export type SeccionDeIndice = { titulo: string; paginas: EntradaDeIndice[] };
 
-export const BASE_AYUDA = "/ayuda";
+export const BASE_AYUDA = "/help";
 
 export function hrefDeAyuda(slug: string): string {
   return slug ? `${BASE_AYUDA}/${slug}` : BASE_AYUDA;

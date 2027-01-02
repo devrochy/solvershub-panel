@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiFetch } from "@/lib/api/server";
 import type { PlatformTenantPage } from "@/lib/api/types";
+import { t as texto } from "@/lib/i18n";
 
 /**
  * BFF: negocios de la plataforma por nombre o slug (master), para el autocompletado del
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body?.name) {
-    return NextResponse.json({ error: "El nombre es obligatorio." }, { status: 400 });
+    return NextResponse.json({ error: texto("The name is required.") }, { status: 400 });
   }
   const res = await apiFetch("/admin/platform/tenants", { method: "POST", body });
   if (!res.ok) {

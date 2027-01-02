@@ -1,7 +1,9 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF: sube la foto de un producto al backend (multipart, HU-CRM-05). El proxy genérico de
@@ -26,7 +28,7 @@ export async function POST(request: Request) {
     | null;
   if (!res.ok) {
     const error = typeof json?.error === "string" ? json.error : json?.error?.message;
-    return NextResponse.json({ error: error ?? "No se pudo subir la foto." }, { status: res.status });
+    return NextResponse.json({ error: textoDeLaApi(error ?? t("Couldn't upload the photo.")) }, { status: res.status });
   }
   return NextResponse.json(json ?? {});
 }

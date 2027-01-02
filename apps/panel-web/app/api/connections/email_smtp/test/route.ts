@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 
 import { invalido, responder } from "@/app/api/agent-editor/respuesta";
 import { apiFetch } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
-const TEXTO_DEMASIADAS = "Hiciste muchas pruebas seguidas. Espera un momento y vuelve a intentar.";
+const TEXTO_DEMASIADAS = () => t("You ran many tests in a row. Wait a moment and try again.");
 
 /**
  * BFF: «Probar conexión» del correo SMTP (HU-CONN-30, HU-CONN-31). El cuerpo lleva la contraseña: se reenvía tal
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     body: { host, port, security, username, password, from_address },
   });
   if (!res.ok && res.status === 429) {
-    return NextResponse.json({ ok: false, codigo: "demasiadas_pruebas", mensaje: TEXTO_DEMASIADAS }, { status: 429 });
+    return NextResponse.json({ ok: false, codigo: "demasiadas_pruebas", mensaje: TEXTO_DEMASIADAS() }, { status: 429 });
   }
   return responder(res);
 }

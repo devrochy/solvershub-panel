@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function LogoutButton() {
       }}
     >
       <LogOut className="h-4 w-4" aria-hidden />
-      Salir
+      {t("Sign out||salir")}
     </Button>
   );
 }

@@ -4,7 +4,9 @@
  * y `/admin/evals/runs`.
  */
 
+import { pct as signoPct } from "@/lib/i18n";
 import { diasValidos, puedeEscribirConocimiento } from "@/lib/agentes";
+import { localeTag, localized, t } from "@/lib/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -25,46 +27,46 @@ export function queryDeCalidad(f: FiltrosDeCalidad, ahora: Date = new Date()): s
 /** Fracción de 0 a 1 en porcentaje con un decimal; `null` («sin datos suficientes») es «—». */
 export function porcentaje(fraccion: number | null | undefined): string {
   if (fraccion === null || fraccion === undefined) return "—";
-  return `${(Math.round(fraccion * 1000) / 10).toLocaleString("es-CO")} %`;
+  return `${(Math.round(fraccion * 1000) / 10).toLocaleString(localeTag())}${signoPct()}`;
 }
 
 /** «1 turno» / «3 turnos»: el número con su palabra en singular o plural. */
 export function cuenta(n: number, uno: string, varios: string): string {
-  return `${n.toLocaleString("es-CO")} ${n === 1 ? uno : varios}`;
+  return `${n.toLocaleString(localeTag())} ${n === 1 ? uno : varios}`;
 }
 
 /** Latencia en segundos legibles. */
 export function segundos(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return "—";
-  return ms < 1000 ? `${ms} ms` : `${(Math.round(ms / 100) / 10).toLocaleString("es-CO")} s`;
+  return ms < 1000 ? `${ms} ms` : `${(Math.round(ms / 100) / 10).toLocaleString(localeTag())} s`;
 }
 
-const RECHAZOS: Record<string, string> = {
-  links_sin_respaldo: "Enlaces sin respaldo",
-  monto_sin_evidencia: "Montos sin respaldo",
-  status_sin_evidencia: "Estados sin respaldo",
-  referencia_sin_evidencia: "Referencias sin respaldo",
-  verificador: "El verificador falló",
-};
+const RECHAZOS: Record<string, string> = localized(() => ({
+  links_sin_respaldo: t("Unsupported links"),
+  monto_sin_evidencia: t("Unsupported amounts"),
+  status_sin_evidencia: t("Unsupported statuses"),
+  referencia_sin_evidencia: t("Unsupported references"),
+  verificador: t("The verifier failed"),
+}));
 
 /** Nombre legible de un tipo de rechazo del verificador; los desconocidos, con su clave. */
 export function tipoDeRechazo(kind: string): string {
   return RECHAZOS[kind] ?? kind.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 }
 
-const MODOS: Record<string, string> = {
-  query: "Consulta",
-  delegate: "Encargo",
-  handoff: "Pase de conversación",
-  broadcast: "Difusión",
-  collaborate: "Colaboración",
-};
+const MODOS: Record<string, string> = localized(() => ({
+  query: t("Query"),
+  delegate: t("Delegation"),
+  handoff: t("Conversation handoff"),
+  broadcast: t("Broadcast"),
+  collaborate: t("Collaboration"),
+}));
 
 export function modoA2A(modo: string | null | undefined): string {
   return modo ? (MODOS[modo] ?? modo) : "—";
 }
 
-const ORIGENES: Record<string, string> = { gate: "Antes de publicar", manual: "Manual", nightly: "Nocturna" };
+const ORIGENES: Record<string, string> = localized(() => ({ gate: t("Before publishing"), manual: "Manual", nightly: t("Nightly") }));
 
 export function origenDeCorrida(origen: string): string {
   return ORIGENES[origen] ?? origen;
@@ -76,7 +78,7 @@ export const puedeMarcar = puedeEscribirConocimiento;
 /** Rapidez en palabras (AGT-14): el p95 dicho como «9 de cada 10 en menos de 2,1 s». */
 export function rapidez(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return "—";
-  return `9 de cada 10 en menos de ${segundos(ms)}`;
+  return t("9 out of 10 in under {segundos}", { segundos: segundos(ms) });
 }
 
 /** Conexión de cada instancia de agente (una por conexión), para decir «Ventas · Chat de la tienda». */

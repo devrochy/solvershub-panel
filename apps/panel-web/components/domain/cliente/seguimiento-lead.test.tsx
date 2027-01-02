@@ -118,7 +118,7 @@ describe("SeguimientoDelLead", () => {
     fireEvent.click(screen.getByRole("button", { name: "Marcar hecho" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("/api/leads/c-1/seguimiento/hecho");
+    expect(url).toBe("/api/leads/c-1/follow-up/done");
     expect(JSON.parse(String(init.body))).toEqual({});
   });
 

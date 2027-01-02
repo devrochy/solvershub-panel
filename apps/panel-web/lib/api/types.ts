@@ -46,6 +46,8 @@ export type SubscriptionProviderSettings = components["schemas"]["SubscriptionPr
 export type EscalationItem = components["schemas"]["EscalationItem"];
 export type EscalationPage = components["schemas"]["Page_EscalationItem_"];
 export type Order = components["schemas"]["OrderOut"];
+/** Un pedido con el contacto del comprador de la tienda, que la lista no lleva (HU-TDA-07). */
+export type OrderDetail = components["schemas"]["OrderDetailOut"];
 export type LeadsResponse = components["schemas"]["LeadsResponse"];
 export type LeadPerfil = components["schemas"]["LeadPerfilOut"];
 export type LeadAgent = components["schemas"]["LeadAgentOut"];
@@ -409,6 +411,8 @@ export type FeedbackRechazarIn = components["schemas"]["FeedbackRechazarIn"];
 export type AgentSkill = components["schemas"]["AgentSkill"];
 export type AgentSkillPage = components["schemas"]["Page_AgentSkill_"];
 export type AgentAction = components["schemas"]["AgentAction"];
+// Las habilidades que admite el tipo del agente, con sus acciones (HU-AOS-94/95).
+export type AgentPosibles = components["schemas"]["AgentPosibles"];
 export type AgentFlowOut = components["schemas"]["AgentFlowOut"];
 export type AgentFlowOptionsOut = components["schemas"]["AgentFlowOptionsOut"];
 export type AgentActionPage = components["schemas"]["Page_AgentAction_"];

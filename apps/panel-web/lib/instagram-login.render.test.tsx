@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { InstagramCuentas } from "@/app/(app)/conexiones/instagram/_components/instagram-cuentas";
-import { InstagramLogin } from "@/app/(app)/conexiones/instagram/_components/instagram-login";
-import { RetornoDeInstagram } from "@/app/(app)/conexiones/instagram/_components/retorno-de-instagram";
+import { InstagramCuentas } from "@/app/(app)/connections/instagram/_components/instagram-cuentas";
+import { InstagramLogin } from "@/app/(app)/connections/instagram/_components/instagram-login";
+import { RetornoDeInstagram } from "@/app/(app)/connections/instagram/_components/retorno-de-instagram";
 import type { CuentaDeInstagram } from "@/lib/instagram-alta";
 
 // Instagram Login en el panel: el botón manda el navegador a Instagram, el retorno canjea el código una sola vez y saca
@@ -79,7 +79,7 @@ describe("RetornoDeInstagram", () => {
   });
 
   it("canjea el código una sola vez, saca code y state de la dirección y avisa que quedó conectada", async () => {
-    window.history.replaceState(null, "", "/conexiones/instagram/callback?code=AQB&state=s1");
+    window.history.replaceState(null, "", "/connections/instagram/callback?code=AQB&state=s1");
     fetchMock.mockResolvedValueOnce(json({ ig_user_id: "17841400", username: "mitienda", subscribed: true }));
 
     render(<RetornoDeInstagram code="AQB" state="s1" />);
@@ -106,7 +106,7 @@ describe("RetornoDeInstagram", () => {
     render(<RetornoDeInstagram code="AQB" state="s1" />);
 
     await screen.findByText(/El intento venció/);
-    expect(screen.getByRole("link", { name: "Volver a intentar" }).getAttribute("href")).toBe("/conexiones/instagram");
+    expect(screen.getByRole("link", { name: "Volver a intentar" }).getAttribute("href")).toBe("/connections/instagram");
   });
 });
 

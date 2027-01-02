@@ -189,7 +189,7 @@ describe("tendencia y vencimientos (PRU-06, PRU-11)", () => {
   const celda = (ok: number, total: number, falla = 0, sinCorrer = 0) => ({ ok, total, falla, bloqueada: 0, sinCorrer });
 
   it("dice si una sección mejoró o empeoró entre los dos últimos catálogos", async () => {
-    const { tendencia } = await import("@/app/(app)/pruebas/_components/evolucion");
+    const { tendencia } = await import("@/app/(app)/testing/_components/evolucion");
     expect(tendencia([celda(3, 4, 1), celda(4, 4)])).toBe("Mejoró");
     expect(tendencia([celda(1, 1), celda(0, 1, 1)])).toBe("Empeoró");
     expect(tendencia([celda(1, 1), celda(0, 1, 0, 1)])).toBe("Falta correr");
@@ -198,7 +198,7 @@ describe("tendencia y vencimientos (PRU-06, PRU-11)", () => {
   });
 
   it("dice cuándo vence una invitación", async () => {
-    const { vencimiento } = await import("@/app/(app)/pruebas/_components/testers");
+    const { vencimiento } = await import("@/app/(app)/testing/_components/testers");
     const ahora = new Date("2026-11-11T12:00:00Z");
     expect(vencimiento({ estado: "invitado", expira_en: "2026-11-17T12:00:00Z" }, ahora)).toBe("Vence en 6 días");
     expect(vencimiento({ estado: "vencido", expira_en: "2026-11-06T12:00:00Z" }, ahora)).toBe("Venció hace 5 días");

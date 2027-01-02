@@ -4,6 +4,7 @@ import * as RadioPrimitive from "@radix-ui/react-radio-group";
 
 import { COLORES_TIPO, FONDO_DE_COLOR, codigoPorDefecto, esColorTipo, type TipoLeyenda } from "@/lib/calendario/agenda";
 import { cn } from "@/lib/utils";
+import { t as texto } from "@/lib/i18n";
 
 /** Muestra del color de un tipo de cita (paleta categórica, nunca hex libre). */
 export function MuestraDeColor({ color, className }: { color: string | null | undefined; className?: string }) {
@@ -30,7 +31,7 @@ export function EtiquetaDeTipo({ tipo }: { tipo: Pick<TipoLeyenda, "name" | "col
 export function LeyendaDeTipos({ tipos }: { tipos: TipoLeyenda[] }) {
   if (!tipos.length) return null;
   return (
-    <ul aria-label="Tipos de cita" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <ul aria-label={texto("Appointment types")} className="flex flex-wrap items-center gap-x-4 gap-y-1">
       {tipos.map((t) => (
         <li key={t.id}>
           <EtiquetaDeTipo tipo={t} />
@@ -38,7 +39,7 @@ export function LeyendaDeTipos({ tipos }: { tipos: TipoLeyenda[] }) {
       ))}
       <li className="inline-flex items-center gap-1.5 text-sm text-body">
         <span aria-hidden className="inline-block h-3 w-5 rounded-sm border border-dashed border-border-strong bg-surface-2" />
-        Bloqueo
+        {texto("Block")}
       </li>
     </ul>
   );

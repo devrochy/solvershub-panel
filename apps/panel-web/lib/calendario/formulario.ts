@@ -1,10 +1,12 @@
+import { localeTag, localized } from "@/lib/i18n";
+
 /**
  * Día, hora y duración del formulario de una cita (AGE-06): horas en formato de Colombia
  * («4:00 p. m.») en lugar del selector del navegador, y el fin calculado con la duración.
  * Trabaja con la hora local del navegador, como el resto del panel de la Agenda.
  */
 
-const FORMATO_HORA = new Intl.DateTimeFormat("es-CO", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+const FORMATO_HORA = localized(() => new Intl.DateTimeFormat(localeTag(), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }));
 
 /** «16:00» → «4:00 p. m.». */
 export function etiquetaDeHora(hhmm: string): string {
@@ -61,5 +63,5 @@ export function aIso(dia: string, hora: string, mas = 0): string {
 
 /** «2026-11-10» → «martes 10 de noviembre». */
 export function diaLargo(dia: string): string {
-  return new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${dia}T12:00:00Z`));
+  return new Intl.DateTimeFormat(localeTag(), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${dia}T12:00:00Z`));
 }

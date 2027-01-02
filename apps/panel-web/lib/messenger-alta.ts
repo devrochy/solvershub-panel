@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { t } from "@/lib/i18n";
 
 /**
  * Alta de Messenger (HU-CHAN-01, ADR-0152): reglas puras de presentación. Sin JSX ni fetch.
@@ -16,14 +17,14 @@ export type BloqueoDelAlta = { titulo: string; texto: string };
 export function bloqueoDelAlta(estado: Pick<EstadoMessenger, "plan_includes" | "meta_configured">): BloqueoDelAlta | null {
   if (!estado.plan_includes) {
     return {
-      titulo: "Tu plan no incluye Messenger",
-      texto: "Messenger está en los planes de pago. Cambia de plan para conectar la Página de tu negocio.",
+      titulo: t("Your plan doesn't include Messenger"),
+      texto: t("Messenger is on paid plans. Change plans to connect your business's Page."),
     };
   }
   if (!estado.meta_configured) {
     return {
-      titulo: "Conectar con Facebook no está disponible en este entorno",
-      texto: "Falta configurar la app de Meta de la plataforma para Messenger.",
+      titulo: t("Connecting with Facebook isn't available in this environment"),
+      texto: t("The platform's Meta app still needs to be set up for Messenger."),
     };
   }
   return null;
@@ -41,8 +42,8 @@ export function seleccionInicial(paginas: PaginaDescubierta[]): string[] {
 
 /** Por qué una Página no se puede marcar, o `null` si sí. */
 export function motivoNoSeleccionable(p: PaginaDescubierta): string | null {
-  if (p.already_connected) return "Ya está conectada a este negocio.";
-  if (!p.eligible) return p.reason ?? "No cumples los roles que pide Meta para esta Página.";
+  if (p.already_connected) return t("It's already connected to this business.");
+  if (!p.eligible) return p.reason ?? t("You don't have the roles Meta requires for this Page.");
   return null;
 }
 
@@ -72,5 +73,5 @@ export function resumirConexion(r: ResultadoConexion): ResumenConexion {
 
 /** Texto de una Página en el resultado: su nombre si se conoce, si no el ID. */
 export function nombreDePagina(pageId: string, paginas: PaginaDescubierta[]): string {
-  return paginas.find((p) => p.page_id === pageId)?.name || `Página ${pageId}`;
+  return paginas.find((p) => p.page_id === pageId)?.name || t("Page {pageId}", { pageId });
 }

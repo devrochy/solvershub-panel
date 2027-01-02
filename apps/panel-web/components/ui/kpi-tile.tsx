@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { localeTag, t } from "@/lib/i18n";
 
 const TONO = {
   default: "text-headline",
@@ -23,10 +24,11 @@ export type KpiDelta = {
 /** Texto del delta: siempre dice contra qué compara (DESIGN.md · Resumen). */
 export function textoDelta({ value, versus }: KpiDelta): string {
   const signo = value > 0 ? "+" : value < 0 ? "−" : "";
-  const cifra = Math.abs(value).toLocaleString("es-CO", { maximumFractionDigits: 1 });
+  const cifra = Math.abs(value).toLocaleString(localeTag(), { maximumFractionDigits: 1 });
   // «frente a el mes anterior» no se dice: la contracción es «frente al mes anterior».
-  const contra = versus.startsWith("el ") ? `al ${versus.slice(3)}` : `a ${versus}`;
-  return `${signo}${cifra} % frente ${contra}`;
+  return versus.startsWith("el ")
+    ? t("{cifra}% vs. {versus}||al", { cifra: signo + cifra, versus: versus.slice(3) })
+    : t("{cifra}% vs. {versus}", { cifra: signo + cifra, versus });
 }
 
 /**

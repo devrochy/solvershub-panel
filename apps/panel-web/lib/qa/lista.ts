@@ -5,6 +5,7 @@
  */
 import type { QaItem } from "@/lib/api/types";
 import { esTerminada } from "@/lib/qa/estados";
+import { localized, t } from "@/lib/i18n";
 
 export type Filtros = {
   texto: string;
@@ -30,14 +31,14 @@ export type GrupoDeArea = Grupo & { area: string; subsecciones: GrupoDeSubseccio
 export type GrupoDeEntorno = Grupo & { entorno: string; areas: GrupoDeArea[] };
 
 /** Entornos en el orden de la lista; las pruebas de un catálogo anterior a la v6 caen en «otros». */
-export const ENTORNOS: Record<string, string> = {
+export const ENTORNOS: Record<string, string> = localized(() => ({
   panel: "Panel",
   apk: "APK",
   whatsapp: "WhatsApp",
   web: "Web",
   api: "API",
-  otros: "Sin clasificar",
-};
+  otros: t("Unclassified"),
+}));
 
 export function entornoDe(item: QaItem): string {
   return item.entorno ?? "otros";
@@ -45,7 +46,7 @@ export function entornoDe(item: QaItem): string {
 
 /** Sección de la prueba; sin `area` (catálogo anterior a la v6), su grupo. */
 export function areaDe(item: QaItem): string {
-  return item.area ?? item.grupo ?? "Sin sección";
+  return item.area ?? item.grupo ?? t("No section");
 }
 
 /** Subsección de la prueba (catálogo v15); sin `subseccion`, la sección vacía de su área. */
@@ -109,7 +110,7 @@ export function agrupar(items: QaItem[], estadoDe: (slug: string) => string): Gr
       tercer = {
         id: `${entorno}:${area}:${subseccion}`,
         subseccion,
-        titulo: subseccion || "Sin subsección",
+        titulo: subseccion || t("No subsection"),
         items: [],
         terminadas: 0,
       };

@@ -36,15 +36,16 @@ import {
   type EstadoDelAsistente,
   type Recorrido,
 } from "./onboarding";
+import { conTextos } from "@/lib/testing/textos";
 
 const RECORRIDO: Recorrido = { estado: "omitido", paso: 2, total_pasos: 5, aplica: true, abrir: false, avisar: true };
-const listo: EstadoDelAsistente = {
+const listo: EstadoDelAsistente = conTextos(() => ({
   ...ESTADO_INICIAL,
   tipo: "ventas",
   negocio: "Sport Plus",
   descripcion: "Vendemos ropa deportiva en Manizales",
   nombreDelAgente: "Sofía",
-};
+}));
 
 describe("pasos del asistente", () => {
   it("exige tipo, nombre del negocio y una frase en «Tu negocio», y el nombre del agente en «Identidad» (SPEC-47)", () => {
@@ -57,9 +58,9 @@ describe("pasos del asistente", () => {
     expect(errorDelPaso("identidad", listo)).toBeUndefined();
   });
 
-  it("cinco estaciones (HU-UX-25): Tu negocio, Habilidades, Datos del cliente, Datos para probar y Revisar y publicar", () => {
+  it("cinco estaciones (HU-UX-25): Tu negocio, Cobros, Datos del cliente, Datos para probar y Revisar y publicar", () => {
     expect(PASOS.map((p) => p.id)).toEqual(["negocio", "habilidades", "datos-cliente", "conocimiento", "probar"]);
-    expect(PASOS.map((p) => p.corto)).toEqual(["Tu negocio", "Habilidades", "Datos del cliente", "Datos para probar", "Revisar y publicar"]);
+    expect(PASOS.map((p) => p.corto)).toEqual(["Tu negocio", "Cobros", "Datos del cliente", "Datos para probar", "Revisar y publicar"]);
     expect(TOTAL_PASOS).toBe(5);
     expect(textoDeAvance(3)).toBe("Paso 3 de 5");
     expect(PASOS_DEL_NEGOCIO).toBe(1);

@@ -28,7 +28,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => `/conexiones/${CONEXION}/versiones`,
+  usePathname: () => `/connections/${CONEXION}/versions`,
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(() => {
@@ -85,7 +85,7 @@ async function abrir(extra: Record<string, unknown> = {}, medicion: Evaluation |
     },
     extra,
   );
-  const Pagina = (await import("@/app/(app)/conexiones/[id]/(ficha)/versiones/page")).default as (p: {
+  const Pagina = (await import("@/app/(app)/connections/[id]/(ficha)/versions/page")).default as (p: {
     params: Promise<{ id: string }>;
   }) => Promise<ReactNode>;
   const arbol = await resolverServidor(await Pagina({ params: Promise.resolve({ id: CONEXION }) }));
@@ -142,6 +142,6 @@ describe("versiones de la conexión", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /Ver diferencias/ })[0]);
     expect(await screen.findByText("Agenda: agente nuevo.")).toBeTruthy();
     expect(screen.getByText(/Agendar una cita/)).toBeTruthy();
-    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(`/api/connections/${CONEXION}/versiones/${VERSIONES[0].id}/diferencias`);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(`/api/connections/${CONEXION}/versions/${VERSIONES[0].id}/diferencias`);
   });
 });

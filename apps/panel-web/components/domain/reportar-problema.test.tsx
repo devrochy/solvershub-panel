@@ -9,7 +9,7 @@ import { EVENTO_REPORTAR } from "@/lib/feedback";
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => "/conversaciones",
+  usePathname: () => "/conversations",
 }));
 
 const CATALOGO: FeedbackCatalogo = {
@@ -113,7 +113,7 @@ describe("Reportar un problema", () => {
     expect(body.get("area")).toBe("conversations");
     expect(body.get("titulo")).toBe("El chat no carga");
     expect((body.getAll("adjuntos")[0] as File).name).toBe("image.png");
-    expect(screen.getByRole("link", { name: "Ver el reporte" }).getAttribute("href")).toBe(`/reportes/${REPORTE.id}`);
+    expect(screen.getByRole("link", { name: "Ver el reporte" }).getAttribute("href")).toBe(`/reports/${REPORTE.id}`);
     expect(refresh).toHaveBeenCalled();
   });
 

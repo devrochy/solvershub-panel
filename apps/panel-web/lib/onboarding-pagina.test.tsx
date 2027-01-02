@@ -6,7 +6,7 @@ const nav = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn(
 
 vi.mock("next/navigation", () => ({
   useRouter: () => nav,
-  usePathname: () => "/bienvenida",
+  usePathname: () => "/welcome",
 }));
 
 import { AvisoDeOnboarding } from "@/components/domain/aviso-de-onboarding";
@@ -16,7 +16,7 @@ import { fraseDelTipo } from "@/lib/onboarding";
 import { violacionesGraves } from "@/lib/testing/axe";
 import { ajustes } from "@/lib/testing/fixtures";
 
-import { RecorridoDeBienvenida } from "@/app/(onboarding)/bienvenida/_components/recorrido";
+import { RecorridoDeBienvenida } from "@/app/(onboarding)/welcome/_components/recorrido";
 
 type Recorrido = PrimerosPasos["recorrido"];
 
@@ -227,9 +227,8 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
       vi.fn((url: string, init?: RequestInit) => {
         llamadas.push({ url, cuerpo: init?.body ? JSON.parse(String(init.body)) : null });
         if (url === "/api/agent-editor/from-script") return respuesta({ agentId: "a-2" });
-        if (url === "/api/onboarding/dejar-listo") {
-          return respuesta({ conexion_id: "c-1", listo: true, pasos: [], recorrido: { ...PENDIENTE, estado: "en_curso", paso: 2, agente_id: "a-2" } });
-        }
+        // Lo que responde el servidor de verdad: el chat web es público y un personal no se publica ahí.
+        if (url === "/api/onboarding/dejar-listo") return respuesta({ error: "Revisa las conexiones elegidas.", code: "invalid_connections" }, 422);
         if (url === "/api/onboarding/avanzar") return respuesta({ ...PENDIENTE, estado: "en_curso" });
         return respuesta({ ok: true });
       }),
@@ -246,6 +245,10 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     continuar("Listo");
     fireEvent.click(screen.getByRole("button", { name: /Crear a Laura y seguir/ }));
     await waitFor(() => expect(llamadas.find((l) => l.url === "/api/agent-editor/from-script")?.cuerpo).toMatchObject({ template_key: "personal" }));
+    // Sigue en Personalizar, donde elige su conexión restringida: no se publica en el chat web.
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/agents/a-2/customize?paso=habilidades&modo=crear"));
+    expect(llamadas.some((l) => l.url === "/api/onboarding/dejar-listo")).toBe(false);
+    expect(screen.queryByText("Revisa las conexiones elegidas.")).toBeNull();
   });
 
   it("el chat del celular es simulado: saluda con el nombre del tipo elegido sin llamar al servidor", async () => {
@@ -268,7 +271,7 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     expect((screen.getByRole("button", { name: "Continuar" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getAllByRole("region", { name: "Vista previa en WhatsApp" })[0].textContent).toContain("Hola, soy tu agente, de Sport Plus.");
     expect((screen.getByRole("button", { name: /Crear mi agente y seguir/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect(llamadas.some((l) => l.url === "/api/onboarding/identidad")).toBe(false);
+    expect(llamadas.some((l) => l.url === "/api/onboarding/identity")).toBe(false);
   });
 
   it("sin frase no crea: avisa y abre «Opciones avanzadas», donde está", async () => {
@@ -300,9 +303,9 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/dashboard"));
     // Lo que lleva queda guardado en el negocio (no solo en este navegador) antes de dejarlo para después.
     const urls = llamadas.map((l) => l.url);
-    expect(urls.indexOf("/api/onboarding/identidad")).toBeGreaterThanOrEqual(0);
-    expect(urls.indexOf("/api/onboarding/identidad")).toBeLessThan(urls.indexOf("/api/onboarding/omitir"));
-    expect(llamadas.find((l) => l.url === "/api/onboarding/identidad")?.cuerpo).toEqual({
+    expect(urls.indexOf("/api/onboarding/identity")).toBeGreaterThanOrEqual(0);
+    expect(urls.indexOf("/api/onboarding/identity")).toBeLessThan(urls.indexOf("/api/onboarding/omitir"));
+    expect(llamadas.find((l) => l.url === "/api/onboarding/identity")?.cuerpo).toEqual({
       cambios: { business_description: `Sport Plus. ${fraseDelTipo("ventas")}`, assistant_name: "Laura", ...TONO },
     });
   });
@@ -314,7 +317,7 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Seguir después" })[0]);
     fireEvent.click(await screen.findByRole("button", { name: "Terminar después" }));
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/dashboard"));
-    expect(llamadas.some((l) => l.url === "/api/onboarding/identidad")).toBe(false);
+    expect(llamadas.some((l) => l.url === "/api/onboarding/identity")).toBe(false);
   });
 
   it("al volver a «Tu negocio» tras omitir en una estación posterior no retrocede el recorrido y el tipo es el del agente", async () => {
@@ -348,8 +351,8 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Cortas/ }));
     await responderTodo();
     fireEvent.click(screen.getByRole("button", { name: /Crear a Laura y seguir/ }));
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/bienvenida/agente/a-1"));
-    expect(llamadas.find((l) => l.url === "/api/onboarding/identidad")?.cuerpo).toEqual({
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/welcome/agent/a-1"));
+    expect(llamadas.find((l) => l.url === "/api/onboarding/identity")?.cuerpo).toEqual({
       cambios: { business_description: `Sport Plus. ${fraseDelTipo("ventas")}`, assistant_name: "Laura", persona_tone: "informal" },
     });
     expect(llamadas.find((l) => l.url === "/api/agent-editor/from-script")?.cuerpo).toEqual({
@@ -378,7 +381,7 @@ describe("bienvenida en 5 estaciones (HU-UX-25, HU-UX-27)", () => {
     // No se crea otro agente: el botón guarda y el pie dice a qué estación vuelve.
     expect(screen.getByText("Sigue: Datos del cliente.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Guardar y seguir" }));
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/bienvenida/agente/a-9"));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/welcome/agent/a-9"));
     expect(llamadas.some((l) => l.url === "/api/agent-editor/from-script")).toBe(false);
     expect(llamadas.find((l) => l.url === "/api/agent-editor/a-9")?.cuerpo).toEqual({ name: "Vera" });
     // Vuelve a donde iba (estación 3), no a «Habilidades».
@@ -420,7 +423,7 @@ describe("aviso del primer uso", () => {
   it("se ve mientras el recorrido está saltado, con cuántos pasos faltan y cómo retomarlo", () => {
     render(<AvisoDeOnboarding recorrido={OMITIDO} />);
     expect(screen.getByRole("status").textContent).toContain("Tu agente aún no está listo para responder. Faltan 3 de 5 pasos.");
-    expect(screen.getByRole("link", { name: "Continuar" }).getAttribute("href")).toBe("/bienvenida");
+    expect(screen.getByRole("link", { name: "Continuar" }).getAttribute("href")).toBe("/welcome");
     expect(screen.queryByRole("button", { name: /Cerrar/ })).toBeNull();
   });
 

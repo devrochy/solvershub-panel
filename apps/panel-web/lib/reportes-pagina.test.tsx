@@ -2,14 +2,14 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DetalleDelReporte } from "@/app/(app)/reportes/_components/detalle-del-reporte";
-import { opcionesDeAlcance, opcionesDeEstado } from "@/app/(app)/reportes/_components/filtros";
-import { ListaDeReportes } from "@/app/(app)/reportes/_components/lista-de-reportes";
+import { DetalleDelReporte } from "@/app/(app)/reports/_components/detalle-del-reporte";
+import { opcionesDeAlcance, opcionesDeEstado } from "@/app/(app)/reports/_components/filtros";
+import { ListaDeReportes } from "@/app/(app)/reports/_components/lista-de-reportes";
 import type { FeedbackReporte, FeedbackReporteResumen } from "@/lib/api/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => "/reportes",
+  usePathname: () => "/reports",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -75,7 +75,7 @@ describe("Mis reportes", () => {
     expect(within(filas[1]).getByText("Duplicado")).toBeTruthy();
     // La fila abre su propio detalle; nada enlaza al reporte original.
     const enlaces = within(filas[1]).getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(enlaces).toEqual(["/reportes/7f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"]);
+    expect(enlaces).toEqual(["/reports/7f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"]);
   });
 
   it("sin reportes, invita a reportar", () => {
@@ -108,8 +108,8 @@ describe("Mis reportes", () => {
   });
 
   it("los filtros conservan el otro filtro en la URL", () => {
-    expect(opcionesDeAlcance("aprobado").map((o) => o.href)).toEqual(["/reportes?estado=aprobado", "/reportes?alcance=negocio&estado=aprobado"]);
-    expect(opcionesDeEstado("negocio")[0].href).toBe("/reportes?alcance=negocio");
+    expect(opcionesDeAlcance("aprobado").map((o) => o.href)).toEqual(["/reports?estado=aprobado", "/reports?alcance=negocio&estado=aprobado"]);
+    expect(opcionesDeEstado("negocio")[0].href).toBe("/reports?alcance=negocio");
     expect(opcionesDeEstado("mios").map((o) => o.value)).toEqual(["todos", "recibido", "en_revision", "aprobado", "rechazado"]);
   });
 });
@@ -136,7 +136,7 @@ describe("detalle de un reporte", () => {
       },
     ],
   };
-  const MIGAS = [{ label: "Cuenta" }, { label: "Mis reportes", href: "/reportes" }];
+  const MIGAS = [{ label: "Cuenta" }, { label: "Mis reportes", href: "/reports" }];
 
   it("muestra la evidencia con sus URLs firmadas, en pestaña nueva", () => {
     render(<DetalleDelReporte reporte={base} area="Conversaciones" zona="America/Bogota" migas={MIGAS} />);

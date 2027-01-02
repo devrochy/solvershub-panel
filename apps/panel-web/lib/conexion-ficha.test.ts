@@ -123,7 +123,7 @@ describe("pestañas de la ficha por tipo (HU-UX-09)", () => {
   });
 
   it("cada pestaña es una ruta de la ficha", () => {
-    expect(pestanasDeFicha("c9", "whatsapp_waweb")[0]).toEqual({ slug: "estado", href: "/conexiones/c9/estado", label: "Estado", avanzada: false });
+    expect(pestanasDeFicha("c9", "whatsapp_waweb")[0]).toEqual({ slug: "estado", href: "/connections/c9/status", label: "Estado", avanzada: false });
   });
 });
 
@@ -207,16 +207,18 @@ describe("cabecera y lista", () => {
 
 describe("rutas viejas del hub de Meta", () => {
   it("cada sección vieja va a su pestaña", () => {
-    expect(destinoDeRutaMeta([])).toBe("salud");
-    expect(destinoDeRutaMeta(["salud"])).toBe("salud");
-    expect(destinoDeRutaMeta(["numeros"])).toBe("numeros");
-    expect(destinoDeRutaMeta(["numeros", "negocio"])).toBe("numeros/negocio");
-    expect(destinoDeRutaMeta(["plantillas"])).toBe("plantillas");
-    expect(destinoDeRutaMeta(["produccion"])).toBe("produccion");
-    expect(destinoDeRutaMeta(["pasar-a-produccion"])).toBe("produccion/pasar");
+    expect(destinoDeRutaMeta([])).toBe("health");
+    expect(destinoDeRutaMeta(["salud"])).toBe("health");
+    expect(destinoDeRutaMeta(["numeros"])).toBe("numbers");
+    expect(destinoDeRutaMeta(["numeros", "negocio"])).toBe("numbers/business");
+    expect(destinoDeRutaMeta(["plantillas"])).toBe("templates");
+    expect(destinoDeRutaMeta(["produccion"])).toBe("production");
+    expect(destinoDeRutaMeta(["pasar-a-produccion"])).toBe("production/go-live");
     expect(destinoDeRutaMeta(["webhook"])).toBe("webhook");
-    expect(destinoDeRutaMeta(["credenciales"])).toBe("webhook/credenciales");
-    expect(destinoDeRutaMeta(["otra-cosa"])).toBe("salud");
+    expect(destinoDeRutaMeta(["credenciales"])).toBe("webhook/credentials");
+    expect(destinoDeRutaMeta(["numbers", "business"])).toBe("numbers/business");
+    expect(destinoDeRutaMeta(["go-live"])).toBe("production/go-live");
+    expect(destinoDeRutaMeta(["otra-cosa"])).toBe("health");
   });
 
   it("la cuenta abre su número principal, o el primero; sin números, ninguno", () => {
@@ -233,16 +235,16 @@ describe("rutas viejas del hub de Meta", () => {
   });
 
   it("la query sobrevive a la redirección", () => {
-    expect(conQuery("/conexiones/c1/salud", { alta: "1", vacio: undefined })).toBe("/conexiones/c1/salud?alta=1");
+    expect(conQuery("/connections/c1/health", { alta: "1", vacio: undefined })).toBe("/connections/c1/health?alta=1");
     expect(conQuery("/x", {})).toBe("/x");
     expect(conQuery("/x", { a: ["1", "2"] })).toBe("/x?a=1&a=2");
   });
 
   it("los enlaces a la «Salud de Meta» global van a la ficha o a la lista", () => {
-    expect(enlaceSaludMeta(["m1"])).toBe("/conexiones/meta/m1/salud");
-    expect(enlaceSaludMeta(["m1", "m1"])).toBe("/conexiones/meta/m1/salud");
-    expect(enlaceSaludMeta(["m1", "m2"])).toBe("/conexiones");
-    expect(enlaceSaludMeta([])).toBe("/conexiones");
+    expect(enlaceSaludMeta(["m1"])).toBe("/connections/meta/m1/health");
+    expect(enlaceSaludMeta(["m1", "m1"])).toBe("/connections/meta/m1/health");
+    expect(enlaceSaludMeta(["m1", "m2"])).toBe("/connections");
+    expect(enlaceSaludMeta([])).toBe("/connections");
   });
 });
 

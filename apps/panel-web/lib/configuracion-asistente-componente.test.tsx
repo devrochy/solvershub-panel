@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { AsistenteDeConfiguracion } from "@/app/(app)/configuracion/_components/asistente-de-configuracion";
+import { AsistenteDeConfiguracion } from "@/app/(app)/settings/_components/asistente-de-configuracion";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { GUION_ATENCION, GUION_VOZ, CATALOGO_CON_ASISTENTE, PROPUESTA_DE_ATENCION, PROPUESTA_DE_VOZ } from "@/lib/testing/asistente-config";
 import type { PropuestaAsistente } from "@/lib/api/types";
@@ -11,7 +11,7 @@ import { violacionesGraves } from "@/lib/testing/axe";
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh, prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/configuracion",
+  usePathname: () => "/settings",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -164,7 +164,7 @@ describe("asistente por preguntas de Configuración", () => {
     expect(screen.getByText("Esto no se cambiará")).toBeTruthy();
     expect(screen.getByText(/se cambia al publicar una versión del agente/)).toBeTruthy();
     expect(llamadas(fetchMock)[0]).toEqual({
-      url: "/api/settings/asistente/voz/vista-previa",
+      url: "/api/settings/assistant/voz/preview",
       cuerpo: { respuestas: { tono: "cercano" } },
     });
     expect(screen.getByRole("button", { name: "Aplicar cambios" }).hasAttribute("disabled")).toBe(false);
@@ -184,7 +184,7 @@ describe("asistente por preguntas de Configuración", () => {
     fireEvent.click(screen.getByRole("button", { name: "Aplicar cambios" }));
     await waitFor(() => expect(alAplicar).toHaveBeenCalledWith(PROPUESTA_DE_VOZ));
     expect(llamadas(fetchMock)[1]).toEqual({
-      url: "/api/settings/asistente/voz/aplicar",
+      url: "/api/settings/assistant/voz/apply",
       cuerpo: { respuestas: { tono: "cercano" }, huella: "huella-1" },
     });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -214,7 +214,7 @@ describe("asistente por preguntas de Configuración", () => {
     expect(alAplicar).not.toHaveBeenCalled();
     // Sigue en el último paso, con las mismas respuestas, y la lista ya es la nueva.
     await waitFor(() => expect(within(screen.getByRole("list", { name: "Cambios propuestos" })).getAllByRole("listitem")).toHaveLength(1));
-    expect(llamadas(fetchMock)[2]).toEqual({ url: "/api/settings/asistente/voz/vista-previa", cuerpo: { respuestas: { tono: "cercano" } } });
+    expect(llamadas(fetchMock)[2]).toEqual({ url: "/api/settings/assistant/voz/preview", cuerpo: { respuestas: { tono: "cercano" } } });
     expect(screen.getByRole("heading", { level: 3, name: "Revisa los cambios" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Aplicar cambios" }));
@@ -346,7 +346,7 @@ describe("asistente por preguntas de Configuración", () => {
     expect(mensaje.textContent).toContain("Volvemos mañana.");
     expect(mensaje.textContent).toContain("El aviso por defecto");
     expect(llamadas(fetchMock)[0]).toEqual({
-      url: "/api/settings/asistente/atencion/vista-previa",
+      url: "/api/settings/assistant/atencion/preview",
       cuerpo: { respuestas: { horario: "semana", fuera_de_horario: "avisa" } },
     });
     expect(window.localStorage.getItem("configuracion-asistente:atencion")).toBeTruthy();

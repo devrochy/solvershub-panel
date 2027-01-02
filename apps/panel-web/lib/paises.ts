@@ -1,3 +1,5 @@
+import { localizedList, t } from "@/lib/i18n";
+
 /** Indicativos telefónicos para el campo de teléfono de la sección Equipo. */
 
 export type Pais = {
@@ -17,20 +19,20 @@ function banderaDe(codigo: string): string {
     .join("");
 }
 
-const DATOS: [string, string, string][] = [
+const DATOS: [string, string, string][] = localizedList(() => [
   ["CO", "Colombia", "+57"],
-  ["MX", "México", "+52"],
+  ["MX", t("Mexico"), "+52"],
   ["AR", "Argentina", "+54"],
   ["CL", "Chile", "+56"],
-  ["PE", "Perú", "+51"],
+  ["PE", t("Peru"), "+51"],
   ["EC", "Ecuador", "+593"],
-  ["BR", "Brasil", "+55"],
-  ["ES", "España", "+34"],
-  ["US", "Estados Unidos", "+1"],
-  ["PA", "Panamá", "+507"],
+  ["BR", t("Brazil"), "+55"],
+  ["ES", t("Spain"), "+34"],
+  ["US", t("United States"), "+1"],
+  ["PA", t("Panama"), "+507"],
   ["GT", "Guatemala", "+502"],
   ["CR", "Costa Rica", "+506"],
-  ["DO", "República Dominicana", "+1"],
+  ["DO", t("Dominican Republic"), "+1"],
   ["UY", "Uruguay", "+598"],
   ["PY", "Paraguay", "+595"],
   ["BO", "Bolivia", "+591"],
@@ -38,14 +40,14 @@ const DATOS: [string, string, string][] = [
   ["HN", "Honduras", "+504"],
   ["SV", "El Salvador", "+503"],
   ["NI", "Nicaragua", "+505"],
-];
+]);
 
-export const PAISES: Pais[] = DATOS.map(([codigo, nombre, indicativo]) => ({
+export const PAISES: Pais[] = localizedList(() => DATOS.map(([codigo, nombre, indicativo]) => ({
   codigo,
   nombre,
   indicativo,
   bandera: banderaDe(codigo),
-}));
+})));
 
 export const PAIS_POR_DEFECTO = "CO";
 

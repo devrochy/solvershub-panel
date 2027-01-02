@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
+import { t } from "@/lib/i18n";
 
 type Cabecera = ComponentProps<typeof PageHeader>;
 
@@ -20,7 +21,7 @@ export function DetailPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader {...header} />
-      {summary && <section aria-label="Resumen">{summary}</section>}
+      {summary && <section aria-label={t("Overview")}>{summary}</section>}
       <div className="flex flex-col gap-6">{children}</div>
     </div>
   );

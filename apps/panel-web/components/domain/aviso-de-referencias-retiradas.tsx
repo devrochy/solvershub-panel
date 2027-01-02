@@ -4,6 +4,7 @@ import { AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { AgentRetiredNotices, RetiredReferencesOut } from "@/lib/api/types";
 import { etiquetaDeAviso, resumenDeLaLista, titularDelAgente } from "@/lib/referencias-retiradas";
+import { t } from "@/lib/i18n";
 
 /**
  * «Este agente nombra algo que ya no existe» (HU-AOS-59): el aviso del dueño en el editor. Es solo
@@ -16,7 +17,7 @@ export function AvisoDeReferenciasRetiradas({ aviso, className }: { aviso: Agent
   return (
     <section
       role="status"
-      aria-label="Referencias retiradas"
+      aria-label={t("Retired references")}
       className={`flex flex-col gap-3 rounded-md border border-status-warning-border bg-status-warning-bg p-4 text-sm ${className ?? ""}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -24,7 +25,7 @@ export function AvisoDeReferenciasRetiradas({ aviso, className }: { aviso: Agent
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           {titular}
         </p>
-        {aviso.blocks_publish && <Badge variant="danger">Bloquea publicar</Badge>}
+        {aviso.blocks_publish && <Badge variant="danger">{t("Blocks publishing")}</Badge>}
       </div>
       <ul className="flex flex-col gap-2">
         {aviso.notices.map((n) => (
@@ -44,7 +45,7 @@ export function AvisoDeReferenciasEnLista({ avisos }: { avisos: RetiredReference
   return (
     <section
       role="status"
-      aria-label="Referencias retiradas"
+      aria-label={t("Retired references")}
       className="flex flex-col gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-4 text-sm"
     >
       <p className="flex items-start gap-2 font-medium text-status-warning-fg">
@@ -55,9 +56,9 @@ export function AvisoDeReferenciasEnLista({ avisos }: { avisos: RetiredReference
         {avisos.agents.map((a) => (
           <li key={a.agent_id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-headline">{a.name}</span>
-            {a.blocks_publish && <Badge variant="danger">Bloquea publicar</Badge>}
-            <Link className="text-link underline" href={`/agentes/${a.agent_id}/personalizar`}>
-              Revisar en el editor
+            {a.blocks_publish && <Badge variant="danger">{t("Blocks publishing")}</Badge>}
+            <Link className="text-link underline" href={`/agents/${a.agent_id}/customize`}>
+              {t("Review in the editor")}
             </Link>
           </li>
         ))}

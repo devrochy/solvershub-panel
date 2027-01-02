@@ -1,4 +1,5 @@
 import type { AgentSkill, PaymentAccount } from "@/lib/api/types";
+import { localized, t } from "@/lib/i18n";
 
 /**
  * Habilidades que se agregan a uno o varios agentes (ADR-0190, HU-AOS-66). Nombres y explicación en lenguaje del dueño
@@ -9,28 +10,28 @@ export const CONOCIMIENTO = "pack_knowledge";
 export const FACTURACION = "pack_invoicing";
 export const VOZ = "pack_voice";
 
-const TEXTOS: Record<string, { nombre: string; descripcion: string }> = {
+const TEXTOS: Record<string, { nombre: string; descripcion: string }> = localized(() => ({
   [PAGOS]: {
-    nombre: "Pagos en línea",
-    descripcion: "El agente envía links de pago y confirma los pagos con la cuenta Wompi que elijas.",
+    nombre: t("Online payments"),
+    descripcion: t("The agent sends payment links and confirms payments with the Wompi account you choose."),
   },
   [CONOCIMIENTO]: {
-    nombre: "Conocimiento",
-    descripcion: "El agente responde con los documentos que le cargues.",
+    nombre: t("Knowledge"),
+    descripcion: t("The agent replies using the documents you upload."),
   },
   [FACTURACION]: {
-    nombre: "Facturación",
+    nombre: t("Invoicing"),
     descripcion:
-      "El agente registra los datos fiscales del cliente y consulta o reenvía su factura. Los datos de tu negocio se configuran en Configuración › Facturación.",
+      t("The agent records the customer's tax details and looks up or resends their invoice. Your business details are set in Settings › Invoicing."),
   },
   [VOZ]: {
-    nombre: "Respuestas por voz",
-    descripcion: "El agente responde con notas de voz en WhatsApp Web cuando la política del negocio lo decide.",
+    nombre: t("Voice replies"),
+    descripcion: t("The agent replies with voice notes on WhatsApp Web when the business policy decides so."),
   },
-};
+}));
 
 export function textoDeHabilidad(packId: string): { nombre: string; descripcion: string } {
-  return TEXTOS[packId] ?? { nombre: "Habilidad", descripcion: "" };
+  return TEXTOS[packId] ?? { nombre: t("Skill"), descripcion: "" };
 }
 
 export type EstadoDeHabilidad = "sin_agregar" | "lista" | "falta_configurar";
@@ -48,7 +49,7 @@ export function cuentaElegida(h: AgentSkill | undefined, cuentas: PaymentAccount
 
 /** Texto corto de una cuenta para el selector: nombre y ambiente. */
 export function etiquetaDeCuenta(c: PaymentAccount): string {
-  return `${c.name} · ${c.sandbox ? "pruebas" : "producción"}`;
+  return c.sandbox ? t("{name} · testing", { name: c.name }) : t("{name} · production", { name: c.name });
 }
 
 /** Administrar cuentas Wompi: escritura en la sección `plugins` (la de las habilidades) o master. */
@@ -78,20 +79,20 @@ export type ContextoDeHabilidad = {
 };
 
 export function pasosDeHabilidad(h: AgentSkill, ctx: ContextoDeHabilidad): PasoDeHabilidad[] {
-  const pasos: PasoDeHabilidad[] = [{ id: "activa", texto: "Habilidad activa", hecho: h.installed }];
+  const pasos: PasoDeHabilidad[] = [{ id: "activa", texto: t("Active skill"), hecho: h.installed }];
   if (h.pack_id === PAGOS) {
     const cuenta = cuentaElegida(h, ctx.cuentas);
-    pasos.push({ id: "cuenta", texto: cuenta ? `Cobra con ${etiquetaDeCuenta(cuenta)}` : "Elige la cuenta Wompi", hecho: Boolean(cuenta) });
+    pasos.push({ id: "cuenta", texto: cuenta ? t("Collects with {etiquetaDeCuenta}", { etiquetaDeCuenta: etiquetaDeCuenta(cuenta) }) : t("Choose the Wompi account"), hecho: Boolean(cuenta) });
   } else if (h.pack_id === CONOCIMIENTO) {
     pasos.push({
       id: "responde",
-      texto: ctx.usaEnBorrador ? "Responde con los documentos" : "Responder con los documentos",
+      texto: ctx.usaEnBorrador ? t("Replies using the documents") : t("Reply using the documents"),
       hecho: ctx.usaEnBorrador,
       sinPublicar: ctx.usaEnBorrador && !ctx.usaPublicado,
     });
     pasos.push({
       id: "documentos",
-      texto: ctx.documentos > 0 ? documentosCargados(ctx.documentos) : "Sube al menos un documento",
+      texto: ctx.documentos > 0 ? documentosCargados(ctx.documentos) : t("Upload at least one document"),
       hecho: ctx.documentos > 0,
     });
   }
@@ -99,7 +100,7 @@ export function pasosDeHabilidad(h: AgentSkill, ctx: ContextoDeHabilidad): PasoD
 }
 
 function documentosCargados(n: number): string {
-  return n === 1 ? "1 documento cargado" : `${n} documentos cargados`;
+  return n === 1 ? t("1 document uploaded") : t("{n} documents uploaded", { n });
 }
 
 /** Lo que se lee con la tarjeta cerrada: vacío si la habilidad no está agregada. */
@@ -112,7 +113,7 @@ export function resumenDeHabilidad(h: AgentSkill, pasos: PasoDeHabilidad[]): str
       .map((p) => p.texto)
       .join(" · ");
   }
-  return pendientes.length === 1 ? "Falta 1 paso" : `Faltan ${pendientes.length} pasos`;
+  return pendientes.length === 1 ? t("1 step left") : t("{length} steps left", { length: pendientes.length });
 }
 
 /** Al cargar, la tarjeta se abre si la habilidad está agregada y le falta algo. */

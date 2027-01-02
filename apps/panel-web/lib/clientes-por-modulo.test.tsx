@@ -122,7 +122,7 @@ describe("ClientesDeModulo", () => {
     const arbol = await resolverServidor(
       await ClientesDeModulo({
         agente: "ventas",
-        basePath: "/comercio/clientes",
+        basePath: "/commerce/customers",
         titulo: "Clientes de Ventas",
         descripcion: "Descripción",
         sp: { q: " ana ", page: "2" },

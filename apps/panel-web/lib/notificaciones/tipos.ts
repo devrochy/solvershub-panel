@@ -17,6 +17,7 @@ import type { NotificacionDestino } from "@/lib/api/types";
 import { seccionesDePaleta, type PacksDelNegocio } from "@/lib/shell/paleta";
 import type { EstadoModulo } from "@/lib/shell/modulos";
 import type { Permisos } from "@/lib/shell/navegacion";
+import { localeTag, localized, localizedList, t } from "@/lib/i18n";
 
 /**
  * Clasificación visual del centro de notificaciones (ADR-0167). Dos ejes:
@@ -30,21 +31,21 @@ export type Categoria = (typeof CATEGORIAS)[number];
 export const SEVERIDADES = ["info", "success", "warning", "critical"] as const;
 export type Severidad = (typeof SEVERIDADES)[number];
 
-export const CATEGORIA: Record<Categoria, { label: string; icon: LucideIcon }> = {
-  conversaciones: { label: "Conversaciones", icon: MessageSquare },
-  ventas: { label: "Ventas", icon: ShoppingBag },
-  cobros: { label: "Cobros", icon: Banknote },
-  agenda: { label: "Agenda", icon: CalendarClock },
-  sistema: { label: "Sistema", icon: Server },
-};
+export const CATEGORIA: Record<Categoria, { label: string; icon: LucideIcon }> = localized(() => ({
+  conversaciones: { label: t("Conversations"), icon: MessageSquare },
+  ventas: { label: t("Sales"), icon: ShoppingBag },
+  cobros: { label: t("Collections||cobros"), icon: Banknote },
+  agenda: { label: t("Scheduling"), icon: CalendarClock },
+  sistema: { label: t("System"), icon: Server },
+}));
 
 /** Tono (token `status-*` con AA por tema) y icono de cada severidad. */
 export const SEVERIDAD: Record<
   Severidad,
   { label: string; icon: LucideIcon; tono: "info" | "success" | "warning" | "danger"; fondo: string; texto: string; borde: string }
-> = {
+> = localized(() => ({
   info: {
-    label: "Información",
+    label: t("Information"),
     icon: Info,
     tono: "info",
     fondo: "bg-status-info-bg",
@@ -52,7 +53,7 @@ export const SEVERIDAD: Record<
     borde: "border-status-info-border",
   },
   success: {
-    label: "Éxito",
+    label: t("Success"),
     icon: CheckCircle2,
     tono: "success",
     fondo: "bg-status-success-bg",
@@ -60,7 +61,7 @@ export const SEVERIDAD: Record<
     borde: "border-status-success-border",
   },
   warning: {
-    label: "Atención",
+    label: t("Attention"),
     icon: AlertTriangle,
     tono: "warning",
     fondo: "bg-status-warning-bg",
@@ -68,14 +69,14 @@ export const SEVERIDAD: Record<
     borde: "border-status-warning-border",
   },
   critical: {
-    label: "Urgente",
+    label: t("Urgent"),
     icon: AlertOctagon,
     tono: "danger",
     fondo: "bg-status-danger-bg",
     texto: "text-status-danger-fg",
     borde: "border-status-danger-border",
   },
-};
+}));
 
 export function categoriaDe(valor: string): Categoria {
   return (CATEGORIAS as readonly string[]).includes(valor) ? (valor as Categoria) : "sistema";
@@ -126,9 +127,9 @@ export function candidatasDeDestino(destino: NotificacionDestino): { href: strin
   const ruta = (base: string, href = base) => ({ href, base });
   switch (destino.entity) {
     case "conversacion":
-      return [id ? ruta("/conversaciones", `/conversaciones?c=${id}`) : ruta("/conversaciones"), ruta("/escalaciones")];
+      return [id ? ruta("/conversations", `/conversations?c=${id}`) : ruta("/conversations"), ruta("/escalations")];
     case "escalacion":
-      return [ruta("/escalaciones")];
+      return [ruta("/escalations")];
     case "lead":
     case "cliente": {
       // Con id (aviso de un cliente en concreto: lead nuevo, seguimiento vencido) abre su ficha.
@@ -136,25 +137,25 @@ export function candidatasDeDestino(destino: NotificacionDestino): { href: strin
       // Con `filtro` (resumen diario de Ventas, HU-CRM-22) abre la lista de Ventas ya filtrada; quien no
       // la ve en su menú cae en Clientes, sin filtro. Solo pasa `clave:valor` simple, nunca texto libre.
       if (destino.filtro && FILTRO_DE_DESTINO.test(destino.filtro)) {
-        return [ruta("/comercio/clientes", `/comercio/clientes?filtro=${encodeURIComponent(destino.filtro)}`), ruta("/leads")];
+        return [ruta("/commerce/customers", `/commerce/customers?filtro=${encodeURIComponent(destino.filtro)}`), ruta("/leads")];
       }
       return [ruta("/leads")];
     }
     case "pedido":
     case "pago":
-      return [ruta("/comercio/pedidos")];
+      return [ruta("/commerce/orders")];
     case "suscripcion":
-      return [id ? ruta("/suscripciones/lista", `/suscripciones/lista/${id}`) : ruta("/suscripciones/lista")];
+      return [id ? ruta("/subscriptions/list", `/subscriptions/list/${id}`) : ruta("/subscriptions/list")];
     case "cobro":
-      return [ruta("/suscripciones/pagos")];
+      return [ruta("/subscriptions/payments")];
     case "cita":
-      return [ruta("/calendario")];
+      return [ruta("/calendar")];
     case "conexion":
-      return [ruta("/conexiones")];
+      return [ruta("/connections")];
     case "mensaje_fallido":
       return [ruta("/dlq")];
     case "cobranza":
-      return [ruta("/cobranza")];
+      return [ruta("/collections")];
     case "plan":
       return [ruta("/plan")];
     default:
@@ -187,7 +188,7 @@ export function rutaDeNotificacion(
   if (!destino) return null;
   // Un reporte propio (SPEC-54) no es una sección del menú: cualquier rol del negocio ve los suyos.
   if (destino.entity === "feedback_reporte") {
-    return destino.id && UUID_DE_REPORTE.test(destino.id) ? `/reportes/${destino.id}` : "/reportes";
+    return destino.id && UUID_DE_REPORTE.test(destino.id) ? `/reports/${destino.id}` : "/reports";
   }
   const visibles = new Set(seccionesDePaleta(permisos, packs, NAV_GROUPS, esMaster).map((s) => s.href));
   for (const { href, base } of candidatasDeDestino(destino)) {
@@ -200,14 +201,14 @@ export function rutaDeNotificacion(
 export function tiempoRelativo(iso: string, ahora: Date = new Date()): string {
   const diff = ahora.getTime() - new Date(iso).getTime();
   const min = Math.floor(diff / 60_000);
-  if (min < 1) return "ahora";
-  if (min < 60) return `hace ${min} min`;
+  if (min < 1) return t("just now");
+  if (min < 60) return t("{min} min ago", { min });
   const horas = Math.floor(min / 60);
-  if (horas < 24) return `hace ${horas} h`;
+  if (horas < 24) return t("{horas} h ago", { horas });
   const dias = Math.floor(horas / 24);
-  if (dias === 1) return "ayer";
-  if (dias < 7) return `hace ${dias} días`;
-  return new Date(iso).toLocaleDateString("es-CO", {
+  if (dias === 1) return t("yesterday");
+  if (dias < 7) return t("{dias} days ago||hace-dias", { dias });
+  return new Date(iso).toLocaleDateString(localeTag(), {
     day: "numeric",
     month: "short",
     timeZone: ZONA_POR_DEFECTO,
@@ -221,9 +222,9 @@ function inicioDelDia(fecha: Date): number {
 /** Encabezado del grupo por día: Hoy, Ayer o «12 de octubre». */
 export function etiquetaDeDia(iso: string, ahora: Date = new Date()): string {
   const dias = Math.round((inicioDelDia(ahora) - inicioDelDia(new Date(iso))) / 86_400_000);
-  if (dias <= 0) return "Hoy";
-  if (dias === 1) return "Ayer";
-  return new Date(iso).toLocaleDateString("es-CO", {
+  if (dias <= 0) return t("Today");
+  if (dias === 1) return t("Yesterday");
+  return new Date(iso).toLocaleDateString(localeTag(), {
     day: "numeric",
     month: "long",
     timeZone: ZONA_POR_DEFECTO,
@@ -245,11 +246,11 @@ export function agruparPorDia<T extends { created_at: string }>(items: T[], ahor
 }
 
 /** Opciones de silencio del push (minutos). `null` = hasta mañana a las 8:00. */
-export const OPCIONES_SILENCIO: { label: string; minutos: number | "manana" }[] = [
-  { label: "1 hora", minutos: 60 },
-  { label: "8 horas", minutos: 480 },
-  { label: "Hasta mañana", minutos: "manana" },
-];
+export const OPCIONES_SILENCIO: { label: string; minutos: number | "manana" }[] = localizedList(() => [
+  { label: t("1 hour"), minutos: 60 },
+  { label: t("8 hours"), minutos: 480 },
+  { label: t("Until tomorrow"), minutos: "manana" },
+]);
 
 export function minutosHastaManana(ahora: Date = new Date()): number {
   const manana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, 8, 0, 0);

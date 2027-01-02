@@ -7,6 +7,7 @@ import { FichaUnica, GrupoDeOpciones } from "@/components/ui/elegibles";
 import { Input } from "@/components/ui/input";
 import { NOMBRE_AGENTE_MAX } from "@/lib/onboarding";
 import { errorDelNombre, inicialDe } from "@/lib/ruta-de-lanzamiento";
+import { t } from "@/lib/i18n";
 
 /**
  * Nombre del agente sugerido y editable, con ideas en fichas con la inicial (HU-UX-24, D-SPEC-49-6).
@@ -18,8 +19,8 @@ export function NombreSugerido({
   valor,
   onCambiar,
   ideas,
-  etiqueta = "Nombre de tu agente",
-  ayuda = "Así lo verán tus clientes. Puedes cambiarlo.",
+  etiqueta = t("Your agent's name"),
+  ayuda = t("This is how your customers will see it. You can change it."),
 }: {
   valor: string;
   onCambiar: (nombre: string) => void;
@@ -39,7 +40,7 @@ export function NombreSugerido({
         <label htmlFor={idCampo} className="flex items-center gap-2 text-sh-label text-headline">
           {etiqueta}
           {sugerido && valor.trim() === sugerido && (
-            <span className="rounded-full border border-focus px-2 text-xs font-semibold leading-5 text-link">Sugerido</span>
+            <span className="rounded-full border border-focus px-2 text-xs font-semibold leading-5 text-link">{t("Suggested")}</span>
           )}
         </label>
         <Input
@@ -63,7 +64,7 @@ export function NombreSugerido({
         )}
       </div>
       {ideas.length > 0 && (
-        <GrupoDeOpciones titulo="Ideas de nombre" unica>
+        <GrupoDeOpciones titulo={t("Name ideas")} unica>
           {ideas.map((n) => (
             <FichaUnica key={n} nombre={`${id}-ideas`} valor={n} elegida={valor.trim() === n} onElegir={onCambiar} inicial={inicialDe(n)}>
               {n}

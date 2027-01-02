@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { formasDesde } from "@/lib/formas-de-pago";
-import { automaticosDe, conAutomaticos } from "@/lib/superpoderes-automaticos";
+import { automaticosAlCrear, automaticosDe, conAutomaticos, esOpcional } from "@/lib/superpoderes-automaticos";
 import type { TipoDePago } from "@/lib/tipos-de-pago";
 
 const PEDIDO = "pack_commerce.tomar_pedido";
@@ -55,5 +55,24 @@ describe("superpoderes automáticos", () => {
   it("no cambia nada (misma referencia) si ya estaba al día", () => {
     const estado = { superpoderes: { [PEDIDO]: { activo: true, frases: [] } } };
     expect(conAutomaticos(estado, automaticosDe([{ id: PEDIDO }], null))).toBe(estado);
+  });
+});
+
+describe("automaticosAlCrear", () => {
+  const catalogo = [
+    { id: "pack_commerce.tomar_pedido" },
+    { id: "pack_calendar.agendar_cita" },
+    { id: "pack_invoicing.facturacion" },
+  ];
+  it("un borrador vacío enciende lo propio del tipo y deja lo optativo a decisión del dueño", () => {
+    const salida = automaticosAlCrear(catalogo, null, {}, {});
+    expect(salida["pack_calendar.agendar_cita"].activo).toBe(true);
+    expect(salida["pack_commerce.tomar_pedido"].activo).toBe(true);
+    expect(salida).not.toHaveProperty("pack_invoicing.facturacion");
+    expect(esOpcional("pack_invoicing.facturacion")).toBe(true);
+  });
+  it("respeta lo que se apagó a mano si queda otro encendido", () => {
+    const salida = automaticosAlCrear(catalogo, null, {}, { "pack_commerce.tomar_pedido": { activo: true } });
+    expect(salida).not.toHaveProperty("pack_calendar.agendar_cita");
   });
 });

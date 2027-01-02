@@ -33,9 +33,9 @@ describe("requisitos del agente", () => {
     expect(copiaDelRequisito(COBRO)).toMatchObject({
       titulo: "Configura Cobro en línea",
       descripcion: "Pega tus llaves de Wompi.",
-      href: "/habilidades/pack_payments",
+      href: "/skills/pack_payments",
     });
-    expect(copiaDelRequisito(CATALOGO)).toMatchObject({ titulo: "Carga tu catálogo", href: "/comercio/productos" });
+    expect(copiaDelRequisito(CATALOGO)).toMatchObject({ titulo: "Carga tu catálogo", href: "/commerce/products" });
   });
 
   it("filtra por habilidad", () => {
@@ -45,7 +45,7 @@ describe("requisitos del agente", () => {
   it("muestra el aviso con la salida a mano, y nada si no falta nada", () => {
     const { container, rerender } = render(<AvisoDeRequisitos requisitos={[COBRO, CATALOGO]} />);
     expect(screen.getByText("Configura Cobro en línea")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Cargar productos" }).getAttribute("href")).toBe("/comercio/productos");
+    expect(screen.getByRole("link", { name: "Cargar productos" }).getAttribute("href")).toBe("/commerce/products");
     expect(document.body.textContent).not.toMatch(/pack_|sin_contenido|habilidad_sin_configurar/);
     rerender(<AvisoDeRequisitos requisitos={[]} />);
     expect(container.textContent).toBe("");

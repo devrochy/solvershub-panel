@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_NOTA_PERDIDA } from "@/lib/clientes";
 import type { ActionResult } from "@/lib/use-action";
+import { t } from "@/lib/i18n";
 
 /**
  * Cambio de etapa de un lead, compartido por el menú de la lista (HU-CRM-19) y el tablero de embudo
@@ -45,7 +46,7 @@ export async function cambiarEtapaEnServidor({
     ok: res.ok,
     status: res.status,
     error: typeof json.error === "string" ? json.error : undefined,
-    success: `${nombre} pasó a ${etiqueta}.`,
+    success: t("{nombre} moved to {etiqueta}.", { nombre, etiqueta }),
   };
 }
 
@@ -71,8 +72,8 @@ export function MotivoDePerdidaDialog({
   return (
     <Dialog open={abierto} onOpenChange={alCambiar}>
       <DialogContent
-        title="¿Por qué se perdió?"
-        description={`Elige el motivo para marcar a ${nombre} como perdido. Queda en su historia.`}
+        title={t("Why was it lost?")}
+        description={t("Choose the reason to mark {nombre} as lost. It stays in their history.", { nombre })}
         className="max-w-md"
       >
         {/* El formulario solo existe con el diálogo abierto: cada apertura empieza vacía. */}
@@ -98,7 +99,7 @@ function FormularioDeMotivo({
   function confirmar(e: React.FormEvent) {
     e.preventDefault();
     if (!motivo) {
-      setError("Elige el motivo de la pérdida.");
+      setError(t("Choose the reason for the loss."));
       return;
     }
     alConfirmar({ motivo_perdida: motivo, ...(nota.trim() ? { nota_perdida: nota.trim() } : {}) });
@@ -106,7 +107,7 @@ function FormularioDeMotivo({
 
   return (
     <form onSubmit={confirmar} className="flex flex-col gap-4">
-      <Field label="Motivo de la pérdida" htmlFor={`motivo-${leadId}`} error={error} required>
+      <Field label={t("Reason for loss")} htmlFor={`motivo-${leadId}`} error={error} required>
         <Select
           id={`motivo-${leadId}`}
           value={motivo}
@@ -115,7 +116,7 @@ function FormularioDeMotivo({
             setError(undefined);
           }}
         >
-          <option value="">Elige un motivo</option>
+          <option value="">{t("Choose a reason")}</option>
           {motivos.map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
@@ -123,7 +124,7 @@ function FormularioDeMotivo({
           ))}
         </Select>
       </Field>
-      <Field label="Nota (opcional)" htmlFor={`nota-${leadId}`} help={`Hasta ${MAX_NOTA_PERDIDA} caracteres.`}>
+      <Field label={t("Note (optional)")} htmlFor={`nota-${leadId}`} help={t("Up to {MAX_NOTA_PERDIDA} characters.", { MAX_NOTA_PERDIDA })}>
         <Textarea
           id={`nota-${leadId}`}
           value={nota}
@@ -135,11 +136,11 @@ function FormularioDeMotivo({
       <div className="flex justify-end gap-2">
         <DialogClose asChild>
           <Button type="button" variant="ghost" size="sm">
-            Cancelar
+            {t("Cancel")}
           </Button>
         </DialogClose>
         <Button type="submit" variant="accent" size="sm">
-          Marcar como perdido
+          {t("Mark as lost")}
         </Button>
       </div>
     </form>

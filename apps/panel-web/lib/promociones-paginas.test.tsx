@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { PromocionDialog } from "@/app/(app)/suscripciones/planes/promociones/_components/promocion-dialog";
-import { AccionesDePromocion } from "@/app/(app)/suscripciones/planes/promociones/_components/acciones-de-promocion";
+import { PromocionDialog } from "@/app/(app)/subscriptions/plans/promotions/_components/promocion-dialog";
+import { AccionesDePromocion } from "@/app/(app)/subscriptions/plans/promotions/_components/acciones-de-promocion";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { RESPUESTAS } from "@/lib/testing/fixtures";
 import { resolverServidor } from "@/lib/testing/servidor";
@@ -31,7 +31,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/suscripciones/planes/promociones",
+  usePathname: () => "/subscriptions/plans/promotions",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: () => {
@@ -83,11 +83,11 @@ const promocionesDelNegocio = () => RESPUESTAS["/pack/pack_subscriptions/promoci
 
 describe("Planes › Promociones (HU-SUB-34)", () => {
   it("lista descuento, plan, cupo y estado, con las pestañas de Planes y Promociones", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/promociones/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/promotions/page")).default as Pagina;
     const { container } = await pintar(await Pagina(buscar()));
     const pestanas = screen.getByRole("navigation", { name: "Planes y promociones" });
     expect(within(pestanas).getByRole("link", { name: "Promociones" }).getAttribute("aria-current")).toBe("page");
-    expect(within(pestanas).getByRole("link", { name: "Planes" }).getAttribute("href")).toBe("/suscripciones/planes");
+    expect(within(pestanas).getByRole("link", { name: "Planes" }).getAttribute("href")).toBe("/subscriptions/plans");
 
     const filas = within(screen.getByRole("table")).getAllByRole("row");
     const lanzamiento = filas.find((f) => f.textContent?.includes("Lanzamiento"))!;
@@ -103,7 +103,7 @@ describe("Planes › Promociones (HU-SUB-34)", () => {
 
     expect(screen.getByRole("button", { name: "Nueva promoción" })).toBeTruthy();
     expect(within(lanzamiento).getByRole("link", { name: "Editar Lanzamiento" }).getAttribute("href")).toBe(
-      "/suscripciones/planes/promociones?promocion=test-promo-lanzamiento",
+      "/subscriptions/plans/promotions?promocion=test-promo-lanzamiento",
     );
     expect(within(lanzamiento).getByRole("button", { name: "Más acciones de Lanzamiento" })).toBeTruthy();
     expect(await violacionesGraves(container)).toEqual([]);
@@ -111,7 +111,7 @@ describe("Planes › Promociones (HU-SUB-34)", () => {
 
   it("un colaborador de solo lectura ve las promociones sin crear, editar, pausar ni eliminar", async () => {
     respuestas["/admin/me"] = lectura();
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/promociones/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/promotions/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByRole("table").textContent).toMatch(/Lanzamiento/);
     expect(screen.queryByRole("button", { name: /Nueva promoción/ })).toBeNull();
@@ -121,7 +121,7 @@ describe("Planes › Promociones (HU-SUB-34)", () => {
   });
 
   it("?promocion= abre el editor de esa promoción", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/promociones/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/promotions/page")).default as Pagina;
     await pintar(await Pagina(buscar({ promocion: "test-promo-lanzamiento" })));
     const dialogo = await screen.findByRole("dialog", { name: "Editar promoción" });
     expect((within(dialogo).getByLabelText(/Nombre/) as HTMLInputElement).value).toBe("Lanzamiento");
@@ -130,7 +130,7 @@ describe("Planes › Promociones (HU-SUB-34)", () => {
 
   it("sin promociones muestra el vacío con la acción de crear la primera", async () => {
     respuestas["/pack/pack_subscriptions/promociones"] = [];
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/promociones/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/promotions/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByText("Todavía no tienes promociones")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Nueva promoción" }).length).toBeGreaterThanOrEqual(1);
@@ -138,7 +138,7 @@ describe("Planes › Promociones (HU-SUB-34)", () => {
 
   it("si la API falla avisa y no pinta una lista vacía", async () => {
     delete respuestas["/pack/pack_subscriptions/promociones"];
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/promociones/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/promotions/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByText("No pudimos cargar las promociones")).toBeTruthy();
     expect(screen.queryByText("Todavía no tienes promociones")).toBeNull();
@@ -147,12 +147,12 @@ describe("Planes › Promociones (HU-SUB-34)", () => {
   });
 
   it("la lista de Planes también trae las pestañas, con Planes como la actual", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     const pestanas = screen.getByRole("navigation", { name: "Planes y promociones" });
     expect(within(pestanas).getByRole("link", { name: "Planes" }).getAttribute("aria-current")).toBe("page");
     expect(within(pestanas).getByRole("link", { name: "Promociones" }).getAttribute("href")).toBe(
-      "/suscripciones/planes/promociones",
+      "/subscriptions/plans/promotions",
     );
   });
 });

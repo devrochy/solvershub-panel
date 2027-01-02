@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /**
  * «Opciones avanzadas» al final de una estación (HU-UX-26, D-SPEC-52-8): una sección plegable en la misma
@@ -27,7 +28,7 @@ export function OpcionesAvanzadas({
       <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2.5 gap-y-1 rounded-sm text-sm [&::-webkit-details-marker]:hidden">
         <span className="inline-flex items-center gap-2 font-medium text-link underline-offset-2 group-hover:underline">
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
-          Opciones avanzadas
+          {t("Advanced options")}
           <ChevronDown
             className="h-4 w-4 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
             aria-hidden

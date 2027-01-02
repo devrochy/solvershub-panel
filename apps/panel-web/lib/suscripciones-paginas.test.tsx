@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { AccionesSuscripcion } from "@/app/(app)/suscripciones/_components/acciones-suscripcion";
-import { ReenviarLink } from "@/app/(app)/suscripciones/_components/reenviar-link";
-import { ConfirmarPago } from "@/app/(app)/suscripciones/_components/confirmar-pago";
-import { RegistrarPago } from "@/app/(app)/suscripciones/_components/registrar-pago";
-import { AccionesDePlan } from "@/app/(app)/suscripciones/planes/_components/acciones-de-plan";
+import { AccionesSuscripcion } from "@/app/(app)/subscriptions/_components/acciones-suscripcion";
+import { ReenviarLink } from "@/app/(app)/subscriptions/_components/reenviar-link";
+import { ConfirmarPago } from "@/app/(app)/subscriptions/_components/confirmar-pago";
+import { RegistrarPago } from "@/app/(app)/subscriptions/_components/registrar-pago";
+import { AccionesDePlan } from "@/app/(app)/subscriptions/plans/_components/acciones-de-plan";
 import { FeedbackProviders } from "@/components/ui/providers";
 import { RESPUESTAS, cargoDeInscripcion, suscripcionDetalle, suscripcionPendiente } from "@/lib/testing/fixtures";
 import { resolverServidor } from "@/lib/testing/servidor";
@@ -32,7 +32,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/suscripciones",
+  usePathname: () => "/subscriptions",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: () => {
@@ -75,7 +75,7 @@ const buscar = (sp: Record<string, string> = {}) => ({ searchParams: Promise.res
 
 describe("páginas de Suscripciones (SPEC-35)", () => {
   it("la lista muestra cliente, plan, estado, valor, próximo cobro y mora", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/page")).default as Pagina;
     const { container } = await pintar(await Pagina(buscar()));
     expect(screen.getByRole("heading", { level: 1, name: "Suscripciones" })).toBeTruthy();
     const filas = within(screen.getByRole("table")).getAllByRole("row");
@@ -84,14 +84,14 @@ describe("páginas de Suscripciones (SPEC-35)", () => {
     expect(ana.textContent).toMatch(/Activa/);
     expect(ana.textContent).toMatch(/10 días de mora/);
     // SUS-06: la fila abre la suscripción (un solo enlace por fila).
-    expect(within(ana).getByRole("link", { name: "Abrir la suscripción de Ana Prueba" }).getAttribute("href")).toBe("/suscripciones/lista/test-sub-1");
+    expect(within(ana).getByRole("link", { name: "Abrir la suscripción de Ana Prueba" }).getAttribute("href")).toBe("/subscriptions/list/test-sub-1");
     const beto = filas.find((f) => f.textContent?.includes("+573000000002"))!;
     expect(beto.textContent).toMatch(/Pausada por el negocio/);
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
   it("el detalle ofrece las acciones válidas, los cobros, los avisos y el historial", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/[id]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/[id]/page")).default as Pagina;
     const { container } = await pintar(await Pagina({ params: Promise.resolve({ id: "test-sub-1" }) }));
     // SUS-07: el cliente es el título; el plan va debajo y una frase dice qué pasa.
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Ana Prueba");
@@ -116,7 +116,7 @@ describe("páginas de Suscripciones (SPEC-35)", () => {
   it("un colaborador de solo lectura ve el detalle sin botones de acción", async () => {
     const lectura = { ...(RESPUESTAS["/admin/me"] as object), role: "colaborador", permissions: { "pack_subscriptions:suscripciones": "read" } };
     respuestas["/admin/me"] = lectura;
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/[id]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/[id]/page")).default as Pagina;
     await pintar(await Pagina({ params: Promise.resolve({ id: "test-sub-1" }) }));
     expect(screen.queryByRole("button", { name: "Pausar" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Más acciones/ })).toBeNull();
@@ -125,12 +125,12 @@ describe("páginas de Suscripciones (SPEC-35)", () => {
   });
 
   it("una suscripción que no existe da 404", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/[id]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/[id]/page")).default as Pagina;
     await expect(Pagina({ params: Promise.resolve({ id: "no-existe" }) })).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
   it("los pagos distinguen pendiente, pagado y vencido, sin enums crudos", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/pagos/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/payments/page")).default as Pagina;
     await pintar(await Pagina(buscar({ vencidos: "1" })));
     const texto = screen.getByRole("table").textContent ?? "";
     expect(texto).toMatch(/Pendiente/);
@@ -142,7 +142,7 @@ describe("páginas de Suscripciones (SPEC-35)", () => {
 
   it("Pagos empieza por lo que hay que cobrar (SUS-12)", async () => {
     const { apiFetch } = await import("@/lib/api/server");
-    const Pagina = (await import("@/app/(app)/suscripciones/pagos/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/payments/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(vi.mocked(apiFetch).mock.calls.some(([ruta]) => ruta === "/pack/pack_subscriptions/cargos?estado=pendiente")).toBe(true);
     await Pagina(buscar({ ver: "todos" }));
@@ -150,11 +150,11 @@ describe("páginas de Suscripciones (SPEC-35)", () => {
   });
 
   it("los clientes con suscripción enlazan a su ficha y a sus suscripciones", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/clientes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/customers/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     // SUS-11: la fila abre sus suscripciones; la ficha del cliente va en «Más acciones».
     expect(screen.getByRole("link", { name: /Ver las suscripciones de Ana Prueba/ }).getAttribute("href")).toBe(
-      "/suscripciones/lista?cliente_id=test-cliente-ana",
+      "/subscriptions/list?cliente_id=test-cliente-ana",
     );
     expect(screen.getByRole("table").textContent).toMatch(/1 vigente de 2/);
     expect(screen.getByText("Pagó septiembre de 2026")).toBeTruthy();
@@ -165,7 +165,7 @@ describe("páginas de Suscripciones (SPEC-35)", () => {
   });
 
   it("el resumen trae el ingreso recurrente, la mora por antigüedad y la retención", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/page")).default as Pagina;
     await pintar(await Pagina({}));
     // SUS-01: una frase y tres tarjetas; las fórmulas en «¿Cómo se calcula?».
     expect(screen.getByText(/^Cobras/).textContent).toMatch(/Cobras .*400\.000 al mes de 5 suscripciones activas/);
@@ -184,7 +184,7 @@ describe("páginas de Suscripciones (SPEC-35)", () => {
       estado: "ok", efectivo: "pack_cobranza", configurado: "pack_cobranza", mensaje: "",
       habilitados: [{ id: "pack_subscriptions", label: "Suscripciones" }, { id: "pack_cobranza", label: "Cobranza" }],
     };
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByRole("note").textContent).toMatch(/se cobran con Cobranza.*todavía no aparecen aquí/);
   });
@@ -198,7 +198,7 @@ const lectura = () => ({
 
 describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
   it("Planes lista nombre, precio, periodicidad, prueba y estado, con crear, editar y desactivar", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/page")).default as Pagina;
     const { container } = await pintar(await Pagina(buscar()));
     expect(screen.getByRole("heading", { level: 1, name: "Planes" })).toBeTruthy();
     const filas = within(screen.getByRole("table")).getAllByRole("row");
@@ -215,14 +215,14 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
     expect(viejo.textContent).toMatch(/cada 3 meses/);
     expect(screen.getByRole("button", { name: "Nuevo plan" })).toBeTruthy();
     // La fila abre su editor; dejar de ofrecer y eliminar van en «Más acciones».
-    expect(within(pro).getByRole("link", { name: "Editar Plan Pro" }).getAttribute("href")).toBe("/suscripciones/planes?plan=test-plan-pro");
+    expect(within(pro).getByRole("link", { name: "Editar Plan Pro" }).getAttribute("href")).toBe("/subscriptions/plans?plan=test-plan-pro");
     expect(within(pro).getByRole("button", { name: "Más acciones de Plan Pro" })).toBeTruthy();
     expect(await violacionesGraves(container)).toEqual([]);
   });
 
   it("un colaborador de solo lectura ve los planes sin crear, editar ni desactivar", async () => {
     respuestas["/admin/me"] = lectura();
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByRole("table").textContent).toMatch(/Plan Pro/);
     expect(screen.queryByRole("button", { name: /Nuevo plan/ })).toBeNull();
@@ -232,7 +232,7 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
   });
 
   it("?plan= abre el editor de ese plan", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/page")).default as Pagina;
     await pintar(await Pagina(buscar({ plan: "test-plan-pro" })));
     const dialogo = await screen.findByRole("dialog", { name: "Editar plan" });
     expect((within(dialogo).getByLabelText(/Nombre/) as HTMLInputElement).value).toBe("Plan Pro");
@@ -241,7 +241,7 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
 
   it("sin planes muestra el vacío con la acción de crear el primero", async () => {
     respuestas["/pack/pack_subscriptions/planes"] = [];
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByText("Todavía no tienes planes")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Nuevo plan" }).length).toBeGreaterThanOrEqual(1);
@@ -249,7 +249,7 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
 
   it("si la API falla avisa y no pinta una lista vacía", async () => {
     delete respuestas["/pack/pack_subscriptions/planes"];
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByText("No pudimos cargar los planes")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
@@ -259,13 +259,13 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
   it("sin permiso de escritura el vacío no ofrece crear", async () => {
     respuestas["/admin/me"] = lectura();
     respuestas["/pack/pack_subscriptions/planes"] = [];
-    const Pagina = (await import("@/app/(app)/suscripciones/planes/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/plans/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.queryByRole("button", { name: "Nuevo plan" })).toBeNull();
   });
 
   it("el filtro «Plan» de la lista se alimenta de /planes, con los apagados rotulados", async () => {
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     // SUS-05: plan y periodicidad viven en «Filtros».
     fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
@@ -276,7 +276,7 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
 
   it("una inscripción pendiente muestra el badge, el cargo con su monto y «Confirmar pago»", async () => {
     respuestas["/pack/pack_subscriptions/cargos"] = { items: [cargoDeInscripcion], total: 1, page: 1, page_size: 100, has_more: false };
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     const fila = within(screen.getByRole("table")).getAllByRole("row").find((f) => f.textContent?.includes("Caro Prueba"))!;
     expect(fila.textContent).toMatch(/Esperando el primer pago/);
@@ -288,7 +288,7 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
 
   it("sin el cargo a mano, la lista cae al valor del período y sigue ofreciendo confirmar", async () => {
     delete respuestas["/pack/pack_subscriptions/cargos"];
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     const fila = within(screen.getByRole("table")).getAllByRole("row").find((f) => f.textContent?.includes("Caro Prueba"))!;
     expect(fila.textContent).toMatch(/Espera .*99\.000/);
@@ -297,7 +297,7 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
 
   it("un colaborador de solo lectura ve el badge pero no «Confirmar pago»", async () => {
     respuestas["/admin/me"] = lectura();
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/page")).default as Pagina;
     await pintar(await Pagina(buscar()));
     expect(screen.getByRole("table").textContent).toMatch(/Esperando el primer pago/);
     expect(screen.queryByRole("button", { name: /Confirmar pago/ })).toBeNull();
@@ -307,7 +307,7 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
     respuestas["/pack/pack_subscriptions/suscripciones/test-sub-3"] = {
       ...suscripcionDetalle, ...suscripcionPendiente, cambio_programado: null, acciones: ["cancelar"], cargos: [cargoDeInscripcion], historial: [],
     };
-    const Pagina = (await import("@/app/(app)/suscripciones/lista/[id]/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/list/[id]/page")).default as Pagina;
     await pintar(await Pagina({ params: Promise.resolve({ id: "test-sub-3" }) }));
     expect(screen.getAllByText("Esperando el primer pago").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Inscripción")).toBeTruthy();
@@ -322,10 +322,10 @@ describe("planes e inscripciones pendientes (SPEC-43, HU-SUB-31)", () => {
       ...(RESPUESTAS["/pack/pack_subscriptions/metricas"] as object),
       pendientes_de_pago: 2, mrr_descuento: 30000, suscripciones_con_descuento: 2,
     };
-    const Pagina = (await import("@/app/(app)/suscripciones/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/subscriptions/page")).default as Pagina;
     await pintar(await Pagina({}));
     expect(screen.getByRole("link", { name: "2 inscripciones esperan su primer pago" }).getAttribute("href")).toBe(
-      "/suscripciones/lista?estado=pendiente_pago",
+      "/subscriptions/list?estado=pendiente_pago",
     );
     expect(screen.getByText(/Descuento vigente: −.*30\.000\/mes en 2 suscripciones/)).toBeTruthy();
   });
@@ -339,7 +339,7 @@ describe("Comercio › Productos sin planes (HU-COM-18)", () => {
     ];
     respuestas["/pack/commerce/categories"] = [];
     respuestas["/admin/datos-de-prueba/ventas"] = { modulo: "ventas", titulo: "Ventas", disponible: false, motivo: "x" };
-    const Pagina = (await import("@/app/(app)/comercio/productos/page")).default as Pagina;
+    const Pagina = (await import("@/app/(app)/commerce/products/page")).default as Pagina;
     await pintar(await Pagina(buscar({ tipo: "planes" })));
     expect(screen.getByRole("table").textContent).toMatch(/Camisa/);
     // VEN-06: el inventario en palabras, sin el SKU a la vista.

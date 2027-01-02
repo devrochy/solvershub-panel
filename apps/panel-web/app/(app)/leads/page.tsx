@@ -10,8 +10,11 @@ import {
   puedeEditarClientes,
   type FiltrosClientes,
 } from "@/lib/clientes";
+import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Clientes" };
+export function generateMetadata() {
+  return { title: t("Customers") };
+}
 
 /**
  * Clientes (rediseño 2026-11): una sola sección. La lista y el embudo son vistas de la misma página; «Leads» dejó de
@@ -47,8 +50,8 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
     ) : (
       <EstadoDeError
         forma="en-linea"
-        titulo="No pudimos abrir la ficha"
-        descripcion="Vuelve a intentarlo o elige otro cliente de la lista."
+        titulo={t("We couldn't open the profile")}
+        descripcion={t("Try again or choose another customer from the list.")}
         detalle={ficha.error}
         accion={<BotonReintentar />}
       />
@@ -58,11 +61,11 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
   return (
     <ClientesDeModulo
       basePath="/leads"
-      titulo="Clientes"
-      descripcion="Las personas que escribieron a tu agente o llegaron por tu formulario. Mira la lista completa o el embudo de leads, y abre una ficha para corregir sus datos o pausar al agente solo para ella."
+      titulo={t("Customers")}
+      descripcion={t("The people who wrote to your agent or came through your form. See the full list or the lead funnel, and open a profile to correct their details or pause the agent just for them.")}
       sp={sp}
       helpSection="leads"
-      vacioDescripcion="Cuando tu agente atienda al primer cliente, aparecerá aquí. También puedes crearlo a mano o importar una lista."
+      vacioDescripcion={t("When your agent serves its first customer, they'll appear here. You can also create them manually or import a list.")}
       operable={{
         etapa: "estado_lead",
         filtros: ["origen", "clasificacion", "motivo_perdida", "valor"],
@@ -86,7 +89,7 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
         ) : undefined
       }
       ficha={fichaNode}
-      etiquetaDeLista="Clientes"
+      etiquetaDeLista={t("Customers")}
     />
   );
 }

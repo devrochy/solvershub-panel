@@ -5,6 +5,7 @@ import { ImageOff, Package } from "lucide-react";
 
 import { esFotoValida } from "@/lib/foto-producto";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 const TAMANO = { sm: "h-10 w-10", lg: "h-28 w-28", vitrina: "aspect-[4/3] w-full rounded-lg" } as const;
 
@@ -30,7 +31,7 @@ export function FotoProducto({
   if (!valida || rota === url) {
     const Icono = valida ? ImageOff : Package;
     return (
-      <span className={marco} role="img" aria-label={valida ? `No se pudo cargar la foto de ${nombre}` : `${nombre} sin foto`}>
+      <span className={marco} role="img" aria-label={valida ? t("Couldn't load the photo of {nombre}", { nombre }) : t("{nombre} without a photo", { nombre })}>
         <Icono className={size === "vitrina" ? "h-8 w-8" : "h-4 w-4"} aria-hidden />
       </span>
     );
@@ -40,7 +41,7 @@ export function FotoProducto({
       {/* eslint-disable-next-line @next/next/no-img-element -- fotos externas del dueño, sin optimizar */}
       <img
         src={url.trim()}
-        alt={`Foto de ${nombre}`}
+        alt={t("Photo of {nombre}", { nombre })}
         loading="lazy"
         referrerPolicy="no-referrer"
         className="h-full w-full object-cover"

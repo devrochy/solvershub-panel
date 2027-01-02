@@ -743,8 +743,8 @@ export interface paths {
         put?: never;
         /**
          * Dejar Listo
-         * @description Deja el agente del asistente listo para probar, de una vez y sin abrirlo a clientes: prepara un
-         *     chat web cerrado, publica el agente ahí y activa su versión. Es idempotente y se puede
+         * @description Deja el agente del asistente listo para probar, de una vez y sin abrirlo a clientes: prepara el
+         *     chat web (activo, sin dominios: nadie de fuera le escribe), publica el agente ahí y activa su versión. Es idempotente y se puede
          *     reintentar. Si el gate de pass^k del negocio está cerrado, la activación queda
          *     `pendiente_de_revision` (no es un error: el agente queda publicado). Dueño o master.
          */
@@ -1337,7 +1337,15 @@ export interface paths {
         get: operations["get_lead_api_v1_admin_leads__lead_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Lead
+         * @description Elimina (lógico) un cliente con su lead, sus conversaciones y sus escalaciones (ADR-0236).
+         *
+         *     Solo el propietario del negocio o un admin de plataforma. Responde 409 `cliente_con_datos_activos` si un módulo
+         *     tiene algo vivo con él (suscripción, pedido sin entregar, cita agendada…). Si la persona vuelve a escribir, entra
+         *     como un cliente nuevo.
+         */
+        delete: operations["delete_lead_api_v1_admin_leads__lead_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -8724,6 +8732,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/web-chat/{key}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Audio
+         * @description Nota de voz del visitante (ADR-0234). Mismas barreras que un mensaje, más un cupo propio.
+         *
+         *     El cuerpo es la grabación (WebM, OGG o MP4); `X-Visitor-Id` y `X-Turnstile-Token` van en encabezados. Se
+         *     convierte y se encola al MISMO stream: la transcripción, su costo y las respuestas fijas son las de siempre.
+         */
+        post: operations["post_audio_api_v1_public_web_chat__key__audio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/web-chat/{key}/audio/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Audio
+         * @description El audio de un mensaje de la conversación del visitante. 202 mientras la voz se crea; 404 si no hay, con el
+         *     texto de respaldo cuando la nota no se pudo crear y nadie lo mandó escrito.
+         */
+        get: operations["get_audio_api_v1_public_web_chat__key__audio__message_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/invoicing/settings": {
         parameters: {
             query?: never;
@@ -9599,6 +9651,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Pedido
+         * @description El detalle de un pedido.
+         */
+        get: operations["ver_pedido_api_v1_pack_commerce_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/commerce/orders/{order_id}/status": {
         parameters: {
             query?: never;
@@ -9610,6 +9682,71 @@ export interface paths {
         put?: never;
         /** Update Order Status */
         post: operations["update_order_status_api_v1_pack_commerce_orders__order_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar Pedido
+         * @description Cancela un pedido sin entregar (HU-MOS-03): guarda quién, cuándo y por qué, y sus productos vuelven al inventario
+         *     una sola vez. No devuelve dinero ni cambia la factura. Repetirlo con la misma `Idempotency-Key` no cambia nada.
+         */
+        post: operations["cancelar_pedido_api_v1_pack_commerce_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/orders/{order_id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Devolver Pedido
+         * @description Devuelve parte de un pedido pagado o, si es contra entrega, entregado (HU-MOS-03): las unidades vuelven al inventario y la devolución
+         *     queda en el pedido con su valor. El pedido conserva su estado, su pago y su factura; no se devuelve dinero. Repetirlo
+         *     con la misma `Idempotency-Key` no cambia nada.
+         */
+        post: operations["devolver_pedido_api_v1_pack_commerce_orders__order_id__returns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/orders/{order_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar Pedido
+         * @description El negocio acepta un pedido contra entrega de la tienda: ya no vence y se puede despachar (HU-TDA-13).
+         *     Repetirlo no cambia quién lo confirmó. Uno vencido responde 409 `order_expired`; con `reabrir` vuelve a tomar su
+         *     stock y queda confirmado, o responde 409 `out_of_stock` sin cambiar nada.
+         */
+        post: operations["confirmar_pedido_api_v1_pack_commerce_orders__order_id__confirm_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9693,9 +9830,221 @@ export interface paths {
          * Cambiar Estado De Pago
          * @description Revisión manual del pago. Queda quién, cuándo y la nota. Un pedido pagado no se vuelve a
          *     rechazar desde aquí (un reembolso no es un rechazo); rechazar un comprobante deja el pedido
-         *     `rechazado` y el agente deja de presentarlo como pagado.
+         *     `rechazado` y el agente deja de presentarlo como pagado. Un pago en revisión se acepta, se registra
+         *     como devuelto o se marca que no llegó (ADR-0235 §7). 409 si el pedido no admite la acción.
+         *
+         *     `marcar_pagado` con `metodo` registra cómo pagó el cliente (HU-MOS-02): en efectivo el servidor calcula el cambio.
+         *     Repetirlo con la misma `Idempotency-Key` devuelve el pedido sin cobrarlo otra vez.
          */
         post: operations["cambiar_estado_de_pago_api_v1_pack_commerce_orders__order_id__payment_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Tienda
+         * @description La tienda del negocio con su borrador y lo publicado. Sin tienda, `status = sin_crear`.
+         */
+        get: operations["ver_tienda_api_v1_pack_commerce_tienda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/validar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validar Configuracion
+         * @description Revisa una configuración sin guardarla.
+         */
+        post: operations["validar_configuracion_api_v1_pack_commerce_tienda_validar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/borrador": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Guardar Borrador
+         * @description Guarda la configuración como borrador (una versión nueva). La tienda publicada no cambia.
+         */
+        put: operations["guardar_borrador_api_v1_pack_commerce_tienda_borrador_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/versiones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Versiones */
+        get: operations["listar_versiones_api_v1_pack_commerce_tienda_versiones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/versiones/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Version */
+        get: operations["ver_version_api_v1_pack_commerce_tienda_versiones__version_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/versiones/{version_id}/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crear Vista Previa
+         * @description Un enlace de una hora para ver esa versión en la tienda, publicada o no. No cambia nada.
+         */
+        post: operations["crear_vista_previa_api_v1_pack_commerce_tienda_versiones__version_id__vista_previa_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/subdominio/disponible": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Disponibilidad
+         * @description La dirección que saldría de `nombre` y si se puede usar. No la aparta: se toma al publicar o al cambiarla.
+         */
+        get: operations["ver_disponibilidad_api_v1_pack_commerce_tienda_subdominio_disponible_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/subdominio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Cambiar Subdominio
+         * @description Cambia la dirección de la tienda. La anterior sigue siendo suya y lleva a la nueva.
+         */
+        put: operations["cambiar_subdominio_api_v1_pack_commerce_tienda_subdominio_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/publicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publicar
+         * @description Publica una versión. La primera vez, la tienda toma su dirección. Con una anterior, la tienda vuelve a como estaba. Ninguna versión se borra.
+         */
+        post: operations["publicar_api_v1_pack_commerce_tienda_publicar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/pausar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pausar */
+        post: operations["pausar_api_v1_pack_commerce_tienda_pausar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/reanudar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reanudar */
+        post: operations["reanudar_api_v1_pack_commerce_tienda_reanudar_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10893,9 +11242,29 @@ export interface paths {
         };
         /**
          * Get Route
-         * @description Clientes del día (mora desc), el último plan con sus trayectos y el recorrido real de hoy.
+         * @description Clientes del día (mora desc), el último plan con sus trayectos, el recorrido de hoy y el gestor en campo.
          */
         get: operations["get_route_api_v1_pack_cobranza_portfolios__cartera_id__route_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/cobranza/collectors/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Collectors Live
+         * @description Gestores activos con su última posición de hoy y su estado (HU-COB-11). Lo sondea el panel.
+         */
+        get: operations["collectors_live_api_v1_pack_cobranza_collectors_live_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11783,6 +12152,26 @@ export interface paths {
         put?: never;
         /** Descartar Ajuste */
         post: operations["descartar_ajuste_api_v1_pack_inmobiliario_contratos_ajustes__ajuste_id__descartar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subir Logo
+         * @description Sube un logo (PNG, JPEG o WebP). No cambia la tienda: hay que guardarlo en el borrador y publicar.
+         */
+        post: operations["subir_logo_api_v1_pack_commerce_tienda_logo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13298,6 +13687,8 @@ export interface components {
             asignado_admin_id?: string | null;
             /** Calendar Id */
             calendar_id?: string | null;
+            /** Referencia */
+            referencia?: string | null;
         };
         /** AppointmentPatch */
         AppointmentPatch: {
@@ -13384,6 +13775,28 @@ export interface components {
             respuestas?: {
                 [key: string]: string | string[];
             };
+        };
+        /**
+         * AsistenteTienda
+         * @description El botón que abre el chat web del negocio. Solo se muestra si ese chat está encendido.
+         */
+        AsistenteTienda: {
+            /**
+             * Activo
+             * @description Al publicar, el chat web queda abierto a los visitantes de la tienda.
+             * @default false
+             */
+            activo: boolean;
+            /**
+             * Etiqueta
+             * @description Texto del botón.
+             */
+            etiqueta?: string | null;
+            /**
+             * Color
+             * @description Fondo del botón. Vacío: el primario del tema.
+             */
+            color?: string | null;
         };
         /**
          * AttemptOut
@@ -13627,6 +14040,127 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** BloqueAnuncio */
+        BloqueAnuncio: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "anuncio";
+            /** Texto */
+            texto: string;
+        };
+        /** BloqueCategorias */
+        BloqueCategorias: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "categorias";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Categoria Ids
+             * @description Vacía: todas.
+             */
+            categoria_ids?: string[];
+        };
+        /** BloqueContacto */
+        BloqueContacto: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "contacto";
+            /** Titulo */
+            titulo?: string | null;
+            /** Direccion */
+            direccion?: string | null;
+            /** Horario */
+            horario?: string | null;
+            /** Telefono */
+            telefono?: string | null;
+            /**
+             * Whatsapp
+             * @description Con indicativo, por ejemplo `+573001234567`.
+             */
+            whatsapp?: string | null;
+            /** Correo */
+            correo?: string | null;
+            /**
+             * Instagram
+             * @description Usuario, sin @ ni enlace.
+             */
+            instagram?: string | null;
+            /**
+             * Facebook
+             * @description Usuario, sin @ ni enlace.
+             */
+            facebook?: string | null;
+            /**
+             * Tiktok
+             * @description Usuario, sin @ ni enlace.
+             */
+            tiktok?: string | null;
+        };
+        /** BloqueCuadricula */
+        BloqueCuadricula: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "cuadricula";
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Categoria Id
+             * @description Vacía: todo el catálogo.
+             */
+            categoria_id?: string | null;
+            /**
+             * Columnas
+             * @default 3
+             * @enum {integer}
+             */
+            columnas: 2 | 3 | 4;
+        };
+        /** BloqueDestacados */
+        BloqueDestacados: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "destacados";
+            /** Titulo */
+            titulo?: string | null;
+            /** Producto Ids */
+            producto_ids: string[];
+        };
         /** BloqueGeneral */
         BloqueGeneral: {
             /** Kpis */
@@ -13641,6 +14175,89 @@ export interface components {
              * @description Módulos activos del negocio que ningún agente cubre (ADR-0192: ya no cuelgan del General).
              */
             modulos_sin_agente?: components["schemas"]["ModuloOut"][];
+        };
+        /** BloquePie */
+        BloquePie: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "pie";
+            /** Texto */
+            texto?: string | null;
+        };
+        /** BloquePortada */
+        BloquePortada: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "portada";
+            /** Titulo */
+            titulo: string;
+            /** Texto */
+            texto?: string | null;
+            boton?: components["schemas"]["BotonTienda"] | null;
+            /**
+             * Producto Id
+             * @description Producto cuya foto se usa de imagen.
+             */
+            producto_id?: string | null;
+        };
+        /** BloquePreguntas */
+        BloquePreguntas: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "preguntas";
+            /** Titulo */
+            titulo?: string | null;
+            /** Preguntas */
+            preguntas: components["schemas"]["PreguntaTienda"][];
+        };
+        /** BloqueTextoImagen */
+        BloqueTextoImagen: {
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "texto_imagen";
+            /** Titulo */
+            titulo?: string | null;
+            /** Texto */
+            texto: string;
+            /**
+             * Producto Id
+             * @description Producto cuya foto se usa de imagen.
+             */
+            producto_id?: string | null;
+            /**
+             * Imagen A La
+             * @default derecha
+             * @enum {string}
+             */
+            imagen_a_la: "izquierda" | "derecha";
         };
         /** Body_import_leads_api_v1_admin_leads_import_post */
         Body_import_leads_api_v1_admin_leads_import_post: {
@@ -13756,6 +14373,20 @@ export interface components {
             /** Bot Paused */
             bot_paused: boolean;
         };
+        /**
+         * BotonTienda
+         * @description Un botón lleva a una parte de la tienda, nunca a un enlace libre.
+         */
+        BotonTienda: {
+            /** Texto */
+            texto: string;
+            /**
+             * Destino
+             * @default catalogo
+             * @enum {string}
+             */
+            destino: "catalogo" | "contacto";
+        };
         /** BrainSettings */
         BrainSettings: {
             /** Model Primary */
@@ -13833,6 +14464,13 @@ export interface components {
             release: components["schemas"]["ReleaseSummary"];
             /** Created */
             created: boolean;
+        };
+        /** BuscadoresTienda */
+        BuscadoresTienda: {
+            /** Titulo */
+            titulo?: string | null;
+            /** Descripcion */
+            descripcion?: string | null;
         };
         /** BusinessNumberItem */
         BusinessNumberItem: {
@@ -14294,6 +14932,19 @@ export interface components {
             estable: components["schemas"]["CanaryLane"];
             canary: components["schemas"]["CanaryLane"];
         };
+        /** CancelarPedidoIn */
+        CancelarPedidoIn: {
+            /**
+             * Nota
+             * @description Obligatoria si el motivo es `otro`.
+             */
+            nota?: string | null;
+            /**
+             * Motivo
+             * @description Obligatorio.
+             */
+            motivo?: ("cliente_desistio" | "sin_stock" | "error_captura" | "otro") | null;
+        };
         /** CanjeOut */
         CanjeOut: {
             /**
@@ -14448,6 +15099,25 @@ export interface components {
             tipos_de_cuenta: string[];
             /** Tipos De Documento */
             tipos_de_documento: string[];
+        };
+        /** CatalogoTienda */
+        CatalogoTienda: {
+            /**
+             * Mostrar Agotados
+             * @default true
+             */
+            mostrar_agotados: boolean;
+            /**
+             * Orden
+             * @default recientes
+             * @enum {string}
+             */
+            orden: "recientes" | "nombre" | "precio_asc" | "precio_desc";
+            /**
+             * Mensaje Vacio
+             * @description Lo que se lee cuando no hay productos.
+             */
+            mensaje_vacio?: string | null;
         };
         /** CategoryOut */
         CategoryOut: {
@@ -14987,6 +15657,34 @@ export interface components {
              */
             password: string;
         };
+        /**
+         * CollectorLive
+         * @description Gestor en campo (HU-COB-11): su última posición de hoy y el estado que se deduce de ella.
+         */
+        CollectorLive: {
+            /**
+             * Gestor Id
+             * Format: uuid
+             */
+            gestor_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Cartera Id */
+            cartera_id?: string | null;
+            /** Cartera Nombre */
+            cartera_nombre?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lng */
+            lng?: number | null;
+            /** Reportado En */
+            reportado_en?: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_linea" | "sin_senal" | "sin_jornada";
+        };
         /** CollectorPermissions */
         CollectorPermissions: {
             /** Catalogo */
@@ -14998,6 +15696,43 @@ export interface components {
         CollectorPermissionsUpdate: {
             /** Permisos */
             permisos: string[];
+        };
+        /** ColoresTienda */
+        ColoresTienda: {
+            /**
+             * Fondo
+             * @default #ffffff
+             */
+            fondo: string;
+            /**
+             * Superficie
+             * @description Fondo de tarjetas y secciones alternas.
+             * @default #f5f5f5
+             */
+            superficie: string;
+            /**
+             * Texto
+             * @default #1a1a1a
+             */
+            texto: string;
+            /**
+             * Primario
+             * @description Fondo de los botones principales.
+             * @default #1f3a8a
+             */
+            primario: string;
+            /**
+             * Texto Primario
+             * @description Texto sobre el color primario.
+             * @default #ffffff
+             */
+            texto_primario: string;
+            /**
+             * Acento
+             * @description Enlaces y precios.
+             * @default #1f3a8a
+             */
+            acento: string;
         };
         /** ColumnaOut */
         ColumnaOut: {
@@ -15024,6 +15759,14 @@ export interface components {
             promotions: number;
             /** Orders */
             orders: number;
+        };
+        /** CompraTienda */
+        CompraTienda: {
+            /**
+             * Entregas
+             * @description Formas de entrega que se ofrecen al comprar.
+             */
+            entregas?: ("domicilio" | "recoger_en_tienda")[];
         };
         /** ComprobanteOut */
         ComprobanteOut: {
@@ -15083,6 +15826,25 @@ export interface components {
             payment_status_reason: string | null;
             /** Items */
             items: components["schemas"]["ComprobanteOut"][];
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
         };
         /** ConexionDeEnvioOut */
         ConexionDeEnvioOut: {
@@ -15205,6 +15967,27 @@ export interface components {
             requiere_accion_manual: boolean;
         };
         /**
+         * ConfigTienda
+         * @description La configuración completa de una tienda.
+         */
+        ConfigTienda: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            marca: components["schemas"]["MarcaTienda"];
+            tema?: components["schemas"]["TemaTienda"];
+            /** Bloques */
+            bloques: (components["schemas"]["BloqueAnuncio"] | components["schemas"]["BloquePortada"] | components["schemas"]["BloqueCategorias"] | components["schemas"]["BloqueDestacados"] | components["schemas"]["BloqueCuadricula"] | components["schemas"]["BloqueTextoImagen"] | components["schemas"]["BloquePreguntas"] | components["schemas"]["BloqueContacto"] | components["schemas"]["BloquePie"])[];
+            catalogo?: components["schemas"]["CatalogoTienda"];
+            politicas?: components["schemas"]["PoliticasTienda"];
+            buscadores?: components["schemas"]["BuscadoresTienda"];
+            asistente?: components["schemas"]["AsistenteTienda"] | null;
+            compra?: components["schemas"]["CompraTienda"] | null;
+        };
+        /**
          * ConfiguredSecret
          * @description Un secreto del negocio: su nombre y los dominios a los que puede viajar. Nunca el valor.
          */
@@ -15221,6 +16004,15 @@ export interface components {
              * @description Número del comprobante o referencia del pago.
              */
             referencia: string;
+        };
+        /** ConfirmarPedidoIn */
+        ConfirmarPedidoIn: {
+            /**
+             * Reabrir
+             * @description Si el pedido venció, volver a tomar su stock y confirmarlo.
+             * @default false
+             */
+            reabrir: boolean;
         };
         /** ConnectIn */
         ConnectIn: {
@@ -16838,6 +17630,21 @@ export interface components {
             /** Eventos */
             eventos: components["schemas"]["SyncRow"][];
         };
+        /** DevolucionIn */
+        DevolucionIn: {
+            /**
+             * Nota
+             * @description Obligatoria si el motivo es `otro`.
+             */
+            nota?: string | null;
+            /**
+             * Motivo
+             * @description Obligatorio.
+             */
+            motivo?: ("producto_danado" | "producto_equivocado" | "cliente_desistio" | "otro") | null;
+            /** Items */
+            items: components["schemas"]["RenglonDevueltoIn"][];
+        };
         /** DiscardIn */
         DiscardIn: {
             /** Reason */
@@ -17357,10 +18164,10 @@ export interface components {
         EstadoDePagoIn: {
             /**
              * Accion
-             * @description `confirmar`: el comprobante en revisión es válido. `rechazar`: no lo es. `marcar_pagado`: el pago se verificó por fuera (sin comprobante).
+             * @description `confirmar`: el comprobante en revisión es válido. `rechazar`: no lo es. `marcar_pagado`: el pago se verificó por fuera (sin comprobante). Para un pago en revisión, con `nota` obligatoria: `aceptar_pago` lo da por bueno y reabre el pedido si estaba cerrado; `registrar_devolucion` anota que el dinero se devolvió (también en un pedido pagado y cancelado) y cancela el pedido abierto; `no_llego` deja el pago rechazado.
              * @enum {string}
              */
-            accion: "confirmar" | "rechazar" | "marcar_pagado";
+            accion: "confirmar" | "rechazar" | "marcar_pagado" | "aceptar_pago" | "registrar_devolucion" | "no_llego";
             /**
              * Proof Id
              * @description Comprobante que se confirma o rechaza.
@@ -17371,6 +18178,22 @@ export interface components {
              * @default
              */
             nota: string;
+            /**
+             * Metodo
+             * @description Cómo pagó el cliente. Solo con `marcar_pagado`, sin `proof_id` y con la cabecera `Idempotency-Key`.
+             */
+            metodo?: ("efectivo" | "datafono" | "transferencia") | null;
+            /**
+             * Referencia
+             * @description Número del recibo o de la transferencia. Obligatoria si no es efectivo.
+             * @default
+             */
+            referencia: string;
+            /**
+             * Recibido
+             * @description Lo que entregó el cliente. Obligatorio en efectivo.
+             */
+            recibido?: number | string | null;
         };
         /** EstadoImportacion */
         EstadoImportacion: {
@@ -20286,6 +21109,21 @@ export interface components {
             filas: components["schemas"]["FilaPrecarga"][];
             vista_previa: components["schemas"]["VistaPreviaImportacion"];
         };
+        /**
+         * MarcaTienda
+         * @description La identidad visible. La voz de marca no se repite aquí: vive en los ajustes del asistente.
+         */
+        MarcaTienda: {
+            /** Nombre */
+            nombre: string;
+            /** Eslogan */
+            eslogan?: string | null;
+            /**
+             * Logo
+             * @description El `logo` que devuelve `POST …/tienda/logo`.
+             */
+            logo?: string | null;
+        };
         /** MarkReadRequest */
         MarkReadRequest: {
             /** Ids */
@@ -21853,6 +22691,16 @@ export interface components {
             quantity: number;
             /** Unit Price */
             unit_price: number;
+            /**
+             * Id
+             * @description Identifica el renglón al devolver parte del pedido.
+             */
+            id?: string | null;
+            /**
+             * Returned Quantity
+             * @description Unidades ya devueltas: quedan `quantity - returned_quantity`. Nulo en la lista de pedidos.
+             */
+            returned_quantity?: number | null;
         };
         /** OrderOut */
         OrderOut: {
@@ -21895,11 +22743,111 @@ export interface components {
             origin: string;
             /** Created By */
             created_by?: string | null;
+            /**
+             * Awaiting Confirmation
+             * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
+             * @default false
+             */
+            awaiting_confirmation: boolean;
+            /**
+             * Can Reopen And Confirm
+             * @description Venció sin confirmarse: `POST /orders/{id}/confirm` con `reabrir` lo recupera si hay stock.
+             * @default false
+             */
+            can_reopen_and_confirm: boolean;
+            /**
+             * Expires At
+             * @description Hasta cuándo aparta stock un pedido de la tienda.
+             */
+            expires_at?: string | null;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Confirmed By */
+            confirmed_by?: string | null;
+            /**
+             * Status Reason
+             * @description Por qué se canceló o venció.
+             */
+            status_reason?: string | null;
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
+            /**
+             * Cancel Reason
+             * @description Motivo del catálogo. Nulo si no se dio uno al cancelar.
+             */
+            cancel_reason?: string | null;
+            /** Cancelled By */
+            cancelled_by?: string | null;
+            /** Cancelled At */
+            cancelled_at?: string | null;
+        };
+        /** OrderReturnLine */
+        OrderReturnLine: {
+            /**
+             * Order Item Id
+             * Format: uuid
+             */
+            order_item_id: string;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Restocked
+             * @description Unidades que volvieron al inventario. Menos que `quantity` si se vendió sin stock; nulo si no se sabe cuántas salieron.
+             */
+            restocked: number | null;
+        };
+        /** OrderReturnOut */
+        OrderReturnOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Amount
+             * @description Lo que el cliente pagó por lo devuelto, con el descuento del pedido. No es un reembolso.
+             */
+            amount: number;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Items */
+            items: components["schemas"]["OrderReturnLine"][];
         };
         /** OrderStatusUpdate */
         OrderStatusUpdate: {
             /** Status */
             status: string;
+            /**
+             * Motivo
+             * @description Por qué se cancela. Queda en `status_reason`.
+             */
+            motivo?: string | null;
         };
         /** OtherChanges */
         OtherChanges: {
@@ -23168,6 +24116,15 @@ export interface components {
              */
             setup_guide: string;
         };
+        /** PoliticasTienda */
+        PoliticasTienda: {
+            /** Envios */
+            envios?: string | null;
+            /** Cambios */
+            cambios?: string | null;
+            /** Datos Personales */
+            datos_personales?: string | null;
+        };
         /** Portfolio */
         Portfolio: {
             /**
@@ -23367,6 +24324,13 @@ export interface components {
             /** Opciones */
             opciones: components["schemas"]["RespuestaPosible"][];
         };
+        /** PreguntaTienda */
+        PreguntaTienda: {
+            /** Pregunta */
+            pregunta: string;
+            /** Respuesta */
+            respuesta: string;
+        };
         /** PrimerosPasosResponse */
         PrimerosPasosResponse: {
             /**
@@ -23483,6 +24447,10 @@ export interface components {
             price: number;
             /** Image Url */
             image_url?: string | null;
+            /** Image Url Mini */
+            image_url_mini?: string | null;
+            /** Image Url Grande */
+            image_url_grande?: string | null;
             /** Image Url Externa */
             image_url_externa?: string | null;
             /** Image Key */
@@ -23520,6 +24488,11 @@ export interface components {
              * @default 0
              */
             stock: number;
+            /**
+             * Stock Visto
+             * @description El stock que mostraba la pantalla al abrir el producto. Si es igual a `stock`, el inventario no se toca; si cambió mientras tanto, 409 `stock_changed` con el valor vigente. Sin él, `stock` se escribe tal cual.
+             */
+            stock_visto?: number | null;
             /** Image Url */
             image_url?: string | null;
             /** Image Key */
@@ -26024,6 +26997,16 @@ export interface components {
             /** Can See Conversations */
             can_see_conversations: boolean;
         };
+        /** RenglonDevueltoIn */
+        RenglonDevueltoIn: {
+            /**
+             * Order Item Id
+             * Format: uuid
+             */
+            order_item_id: string;
+            /** Quantity */
+            quantity: number;
+        };
         /** ReportRow */
         ReportRow: {
             /** Cartera */
@@ -26453,6 +27436,7 @@ export interface components {
             clientes: components["schemas"]["RouteClient"][];
             plan: components["schemas"]["RoutePlan"] | null;
             real?: components["schemas"]["RouteReal"] | null;
+            gestor?: components["schemas"]["CollectorLive"] | null;
         };
         /** RoutePlan */
         RoutePlan: {
@@ -27295,6 +28279,28 @@ export interface components {
              */
             password?: string | null;
         };
+        /** TemaTienda */
+        TemaTienda: {
+            colores?: components["schemas"]["ColoresTienda"];
+            /**
+             * Tipografia Titulos
+             * @default sistema
+             * @enum {string}
+             */
+            tipografia_titulos: "sistema" | "inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto";
+            /**
+             * Tipografia Textos
+             * @default sistema
+             * @enum {string}
+             */
+            tipografia_textos: "sistema" | "inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto";
+            /**
+             * Bordes
+             * @default suaves
+             * @enum {string}
+             */
+            bordes: "rectos" | "suaves" | "redondos";
+        };
         /**
          * TemplateCreate
          * @description Alta de plantilla (texto; los encabezados con multimedia se suben aparte).
@@ -27573,6 +28579,168 @@ export interface components {
             name: string;
             /** Language */
             language: string;
+        };
+        /** TiendaBorradorIn */
+        TiendaBorradorIn: {
+            config: components["schemas"]["ConfigTienda"];
+            /** Lock Version */
+            lock_version: number;
+        };
+        /** TiendaCambioIn */
+        TiendaCambioIn: {
+            /** Lock Version */
+            lock_version: number;
+        };
+        /** TiendaOut */
+        TiendaOut: {
+            /**
+             * Enabled
+             * @description La plataforma tiene encendida la tienda.
+             */
+            enabled: boolean;
+            /**
+             * Included In Plan
+             * @description El plan del negocio incluye la tienda (desde Basic).
+             */
+            included_in_plan: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sin_crear" | "borrador" | "publicada" | "pausada" | "retirada";
+            /**
+             * Lock Version
+             * @description Se devuelve en cada escritura. 0 si todavía no hay tienda.
+             */
+            lock_version: number;
+            /** @description Cambios guardados sin publicar. */
+            draft?: components["schemas"]["TiendaVersionDetalleOut"] | null;
+            /** @description Lo que ve el público. */
+            published?: components["schemas"]["TiendaVersionDetalleOut"] | null;
+            /** Published At */
+            published_at?: string | null;
+            /**
+             * Subdominio
+             * @description Se toma al publicar por primera vez.
+             */
+            subdominio?: string | null;
+            /**
+             * Url
+             * @description Dirección pública de la tienda.
+             */
+            url?: string | null;
+            /**
+             * Asistente Visible
+             * @description La tienda publicada muestra el botón del chat. `false` con el asistente encendido: el chat web está apagado o no admite la tienda, o la suscripción no está al día.
+             * @default false
+             */
+            asistente_visible: boolean;
+            /**
+             * Ineligible Since
+             * @description Desde cuándo el plan o la suscripción no dan derecho a la tienda. A los 30 días se retira.
+             */
+            ineligible_since?: string | null;
+        };
+        /** TiendaPublicarIn */
+        TiendaPublicarIn: {
+            /**
+             * Version Id
+             * Format: uuid
+             * @description La versión que se revisó en la vista previa, o una anterior.
+             */
+            version_id: string;
+            /** Lock Version */
+            lock_version: number;
+            /**
+             * Subdominio
+             * @description Dirección para la primera publicación. Sin él, sale del nombre de la marca.
+             */
+            subdominio?: string | null;
+        };
+        /** TiendaValidarIn */
+        TiendaValidarIn: {
+            config: components["schemas"]["ConfigTienda"];
+        };
+        /** TiendaVersionDetalleOut */
+        TiendaVersionDetalleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "manual" | "ia";
+            /** Base Version Id */
+            base_version_id: string | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** First Published At */
+            first_published_at: string | null;
+            config: components["schemas"]["ConfigTienda"];
+            /**
+             * Logo Url
+             * @description Enlace firmado de vida corta del logo de esta versión.
+             */
+            logo_url?: string | null;
+        };
+        /** TiendaVersionOut */
+        TiendaVersionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "manual" | "ia";
+            /** Base Version Id */
+            base_version_id: string | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** First Published At */
+            first_published_at: string | null;
+        };
+        /** TiendaVersionesOut */
+        TiendaVersionesOut: {
+            /** Items */
+            items: components["schemas"]["TiendaVersionOut"][];
+            /**
+             * Next Before
+             * @description Valor de `before` para la página siguiente.
+             */
+            next_before?: number | null;
+        };
+        /** TiendaVistaPreviaOut */
+        TiendaVistaPreviaOut: {
+            /**
+             * Url
+             * @description Abre esa versión en la tienda, sin compra ni chat. Quien tenga el enlace puede verla.
+             */
+            url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
         };
         /** TimelineItem */
         TimelineItem: {
@@ -28434,6 +29602,11 @@ export interface components {
              * @default
              */
             codigo: string;
+            /**
+             * Correo Obligatorio
+             * @default true
+             */
+            correo_obligatorio: boolean;
         };
         /** TypeSave */
         TypeSave: {
@@ -28460,6 +29633,8 @@ export interface components {
             color?: ("cat-1" | "cat-2" | "cat-3" | "cat-4") | null;
             /** Codigo */
             codigo?: string | null;
+            /** Correo Obligatorio */
+            correo_obligatorio?: boolean | null;
         };
         /** UnlinkRequest */
         UnlinkRequest: {
@@ -29457,6 +30632,132 @@ export interface components {
              * @default false
              */
             sell_without_stock: boolean;
+        };
+        /**
+         * OrderDetailOut
+         * @description Un pedido con el contacto de quien compró en la tienda. No va en la lista: solo hace falta para atenderlo.
+         */
+        OrderDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Public Order Number */
+            public_order_number: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** Customer Name */
+            customer_name?: string | null;
+            /** Total */
+            total: number;
+            /** Status */
+            status: string;
+            /** Payment Status */
+            payment_status: string;
+            /** Payment Method */
+            payment_method: string;
+            /** Delivery Method */
+            delivery_method: string;
+            /** Delivery Full Name */
+            delivery_full_name: string | null;
+            /** Delivery Address */
+            delivery_address: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Line Items */
+            line_items: components["schemas"]["OrderLine"][];
+            /**
+             * Origin
+             * @default agente
+             */
+            origin: string;
+            /** Created By */
+            created_by?: string | null;
+            /**
+             * Awaiting Confirmation
+             * @description El negocio debe confirmarlo o rechazarlo antes de `expires_at`; si no, vence.
+             * @default false
+             */
+            awaiting_confirmation: boolean;
+            /**
+             * Can Reopen And Confirm
+             * @description Venció sin confirmarse: `POST /orders/{id}/confirm` con `reabrir` lo recupera si hay stock.
+             * @default false
+             */
+            can_reopen_and_confirm: boolean;
+            /**
+             * Expires At
+             * @description Hasta cuándo aparta stock un pedido de la tienda.
+             */
+            expires_at?: string | null;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Confirmed By */
+            confirmed_by?: string | null;
+            /**
+             * Status Reason
+             * @description Por qué se canceló o venció.
+             */
+            status_reason?: string | null;
+            /**
+             * Paid Method
+             * @description Con qué se pagó, si se registró a mano; `payment_method` es lo acordado.
+             */
+            paid_method?: string | null;
+            /** Paid Reference */
+            paid_reference?: string | null;
+            /** Paid At */
+            paid_at?: string | null;
+            /**
+             * Cash Received
+             * @description Efectivo que entregó el cliente.
+             */
+            cash_received?: number | null;
+            /**
+             * Cash Change
+             * @description Cambio que se le devolvió. Lo calcula el servidor.
+             */
+            cash_change?: number | null;
+            /**
+             * Cancel Reason
+             * @description Motivo del catálogo. Nulo si no se dio uno al cancelar.
+             */
+            cancel_reason?: string | null;
+            /** Cancelled By */
+            cancelled_by?: string | null;
+            /** Cancelled At */
+            cancelled_at?: string | null;
+            /**
+             * Buyer Phone
+             * @description Sin verificar: lo escribió el comprador.
+             */
+            buyer_phone?: string | null;
+            /** Buyer Email */
+            buyer_email?: string | null;
+            /** Delivery City */
+            delivery_city?: string | null;
+            /**
+             * Customer Visible
+             * @description `false`: comprador de la tienda sin compra confirmada; su ficha de cliente todavía no se abre.
+             * @default true
+             */
+            customer_visible: boolean;
+            /**
+             * Returns
+             * @description Devoluciones, de la más antigua a la más reciente.
+             * @default []
+             */
+            returns: components["schemas"]["OrderReturnOut"][];
+            /**
+             * Has Invoice
+             * @description Tiene factura, emitida o en camino. Cancelar o devolver no la cambia: la nota crédito se hace por fuera. También es `false` si no se pudo consultar.
+             * @default false
+             */
+            has_invoice: boolean;
         };
         /** AccesoConexion */
         AccesoConexion: {
@@ -30716,6 +32017,48 @@ export interface components {
             page_size: number;
             /** Has More */
             has_more: boolean;
+        };
+        /** Body_subir_logo_api_v1_pack_commerce_tienda_logo_post */
+        Body_subir_logo_api_v1_pack_commerce_tienda_logo_post: {
+            /** Archivo */
+            archivo: string;
+        };
+        /** TiendaLogoOut */
+        TiendaLogoOut: {
+            /**
+             * Logo
+             * @description Va en `config.marca.logo`.
+             */
+            logo: string;
+            /**
+             * Url
+             * @description Enlace firmado de vida corta, para verlo en el editor.
+             */
+            url: string;
+        };
+        /** TiendaSubdominioDisponibleOut */
+        TiendaSubdominioDisponibleOut: {
+            /**
+             * Subdominio
+             * @description El nombre que sale del texto, sin tildes ni espacios. Puede quedar vacío.
+             */
+            subdominio: string;
+            /** Url */
+            url: string | null;
+            /** Disponible */
+            disponible: boolean;
+            /**
+             * Alternativas
+             * @description Hasta tres nombres libres, si ese no está disponible.
+             */
+            alternativas: string[];
+        };
+        /** TiendaSubdominioIn */
+        TiendaSubdominioIn: {
+            /** Subdominio */
+            subdominio: string;
+            /** Lock Version */
+            lock_version: number;
         };
     };
     responses: never;
@@ -33540,6 +34883,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LeadDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lead_api_v1_admin_leads__lead_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -50217,6 +51592,69 @@ export interface operations {
             };
         };
     };
+    post_audio_api_v1_public_web_chat__key__audio_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_audio_api_v1_public_web_chat__key__audio__message_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_settings__api_v1_pack_invoicing_settings_get: {
         parameters: {
             query?: never;
@@ -52128,7 +53566,7 @@ export interface operations {
             query?: {
                 /** @description Estado del pedido. */
                 estado?: string | null;
-                /** @description Estado del pago: pendiente, en_revision, pagado o rechazado. */
+                /** @description Estado del pago: pendiente, en_revision, pagado, rechazado o devuelto. */
                 pago?: string | null;
                 /** @description Número de pedido o nombre del cliente. */
                 q?: string | null;
@@ -52228,6 +53666,40 @@ export interface operations {
             };
         };
     };
+    ver_pedido_api_v1_pack_commerce_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_order_status_api_v1_pack_commerce_orders__order_id__status_post: {
         parameters: {
             query?: never;
@@ -52248,6 +53720,157 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelar_pedido_api_v1_pack_commerce_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelarPedidoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description `missing_reason` o `missing_note`, con el campo en `fields`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `order_closed`, `order_delivered` (registra una devolución) o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    devolver_pedido_api_v1_pack_commerce_orders__order_id__returns_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevolucionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailOut"];
+                };
+            };
+            /** @description `missing_reason`, `missing_note`, `invalid_item` o `return_exceeds_quantity`, con el campo o el renglón en `fields`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `order_closed`, `not_returnable` (falta pagarlo o, si es contra entrega, entregarlo) o `idempotency_key_en_uso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmar_pedido_api_v1_pack_commerce_orders__order_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmarPedidoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description `order_expired`, `order_closed`, `out_of_stock`, `already_refunded` o `confirmation_not_needed`. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -52374,6 +53997,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "Idempotency-Key"?: string | null;
                 "X-Tenant-Id"?: string | null;
                 "X-Device-Id"?: string | null;
             };
@@ -52396,6 +54020,514 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ComprobantesOut"];
                 };
+            };
+            /** @description Faltan datos o sobran (`missing_reason`, `missing_reference`, `missing_cash`, `insufficient_cash`…). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El pedido no admite la acción (`already_paid`, `payment_in_review`, `proof_pending`, `order_closed`, `idempotency_key_en_uso`…). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_tienda_api_v1_pack_commerce_tienda_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validar_configuracion_api_v1_pack_commerce_tienda_validar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaValidarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_borrador_api_v1_pack_commerce_tienda_borrador_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaBorradorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listar_versiones_api_v1_pack_commerce_tienda_versiones_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Solo versiones con número menor. */
+                before?: number | null;
+                /** @description Solo las que se publicaron alguna vez. */
+                publicadas?: boolean;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaVersionesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_version_api_v1_pack_commerce_tienda_versiones__version_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaVersionDetalleOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crear_vista_previa_api_v1_pack_commerce_tienda_versiones__version_id__vista_previa_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaVistaPreviaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `comercio_inactivo`: el negocio no tiene Comercio. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_disponibilidad_api_v1_pack_commerce_tienda_subdominio_disponible_get: {
+        parameters: {
+            query: {
+                nombre: string;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaSubdominioDisponibleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `rate_limited`: demasiados nombres seguidos (60 por minuto y negocio). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cambiar_subdominio_api_v1_pack_commerce_tienda_subdominio_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaSubdominioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la dirección: `subdominio_no_disponible` (`error.details.alternativas`) · `direcciones_al_tope` · `ya_tiene_direccion`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `subdominio_invalido`: `error.details.alternativas` propone otros. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `rate_limited`: demasiados nombres seguidos (60 por minuto y negocio). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publicar_api_v1_pack_commerce_tienda_publicar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaPublicarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la dirección: `subdominio_no_disponible` (`error.details.alternativas`) · `direcciones_al_tope` · `ya_tiene_direccion`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `subdominio_invalido`: `error.details.alternativas` propone otros. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `rate_limited`: demasiados nombres seguidos (60 por minuto y negocio). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pausar_api_v1_pack_commerce_tienda_pausar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaCambioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reanudar_api_v1_pack_commerce_tienda_reanudar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaCambioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -55227,6 +57359,38 @@ export interface operations {
             };
         };
     };
+    collectors_live_api_v1_pack_cobranza_collectors_live_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectorLive"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     optimize_route_api_v1_pack_cobranza_portfolios__cartera_id__route_optimize_post: {
         parameters: {
             query?: never;
@@ -57289,6 +59453,63 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AjusteOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_logo_api_v1_pack_commerce_tienda_logo_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_logo_api_v1_pack_commerce_tienda_logo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaLogoOut"];
+                };
+            };
+            /** @description La imagen no sirve: tipo, tamaño (2 MB) o archivo dañado. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

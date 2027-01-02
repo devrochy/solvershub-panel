@@ -25,6 +25,7 @@ import {
   type ToolsHttpDelAgente,
 } from "@/lib/reglas-y-tools-del-agente";
 import { toast } from "@/lib/toast-store";
+import { t as texto } from "@/lib/i18n";
 
 const MAX_TOOLS = 50;
 
@@ -86,7 +87,7 @@ export function ToolsHttpDelAgenteEditable({
     try {
       cuerpo = toolsParaApi(tools);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Revisa las tools.");
+      setError(e instanceof Error ? e.message : texto("Check the tools."));
       return;
     }
     setError(null);
@@ -103,10 +104,10 @@ export function ToolsHttpDelAgenteEditable({
         setCampos(json?.fields);
         setError(
           json?.code === "stale_lock_version"
-            ? "Otra persona guardó este agente mientras lo editabas. Recarga la página para ver sus cambios."
+            ? texto("Someone else saved this agent while you were editing it. Reload the page to see their changes.")
             : typeof json?.error === "string"
               ? json.error
-              : "No pudimos guardar las tools. Inténtalo de nuevo.",
+              : texto("We couldn't save the tools. Try again."),
         );
         return;
       }
@@ -117,12 +118,12 @@ export function ToolsHttpDelAgenteEditable({
       setTools(formas);
       onGuardado(nuevo.lock_version, nuevo.tools as unknown as Record<string, unknown>[]);
       if (nuevo.omitted.length > 0) {
-        toast.success("Tools guardadas, pero algunas no se ofrecerán: revisa el aviso.");
+        toast.success(texto("Tools saved, but some won't be offered: check the notice."));
       } else {
-        toast.success("Tools guardadas. Entran con la próxima publicación.");
+        toast.success(texto("Tools saved. They take effect with the next publish."));
       }
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo de nuevo.");
+      setError(texto("No connection to the server. Try again."));
     } finally {
       setGuardando(false);
     }
@@ -131,13 +132,11 @@ export function ToolsHttpDelAgenteEditable({
   return (
     <section aria-labelledby={`${id}-titulo`} className="flex flex-col gap-3">
       <p className="text-sm text-text-soft">
-        Consultas a tus sistemas (pedidos, inventario, envíos) que este agente puede hacer. Las credenciales van como
-        secreto: se guardan cifradas y solo viajan a los dominios que permitas.
+        {texto("Queries to your systems (orders, inventory, deliveries) that this agent can make. Credentials go as a secret: they're stored encrypted and only travel to the domains you allow.")}
       </p>
       {respuesta.secrets.length > 0 && (
         <p className="text-sm text-body">
-          Secretos guardados en tu negocio:{" "}
-          {respuesta.secrets.map((s) => `${s.name} (${s.domains.join(", ")})`).join(" · ")}.
+          {texto("Secrets saved in your business: {secrets}.", { secrets: respuesta.secrets.map((s) => `${s.name} (${s.domains.join(", ")})`).join(" · ") })}
         </p>
       )}
       <datalist id={`${id}-secretos`}>
@@ -145,7 +144,7 @@ export function ToolsHttpDelAgenteEditable({
           <option key={s.name} value={s.name} />
         ))}
       </datalist>
-      {tools.length === 0 && <p className="text-sm text-body">Este agente aún no tiene tools HTTP.</p>}
+      {tools.length === 0 && <p className="text-sm text-body">{texto("This agent doesn't have HTTP tools yet.")}</p>}
       <ol className="flex flex-col gap-4">
         {tools.map((t, i) => {
           const errores = porFila.get(i);
@@ -155,7 +154,7 @@ export function ToolsHttpDelAgenteEditable({
               {omitida && (
                 <p role="status" className="flex items-start gap-2 rounded-md bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">
                   <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  Esta tool usa un secreto en la URL o en el cuerpo: el agente no la ofrecerá. Pásalo a un header.
+                  {texto("This tool uses a secret in the URL or body: the agent won't offer it. Move it to a header.")}
                 </p>
               )}
               {avisoDeIdentidad(t) && (
@@ -165,7 +164,7 @@ export function ToolsHttpDelAgenteEditable({
                 </p>
               )}
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Nombre" htmlFor={`${id}-t${i}-nombre`} help="Letras, números y _.">
+                <Field label={texto("Name")} htmlFor={`${id}-t${i}-nombre`} help={texto("Letters, numbers, and _.")}>
                   <Input
                     id={`${id}-t${i}-nombre`}
                     value={t.name}
@@ -175,47 +174,47 @@ export function ToolsHttpDelAgenteEditable({
                     onChange={(e) => cambiar(i, { name: e.target.value })}
                   />
                 </Field>
-                <Field label="Método" htmlFor={`${id}-t${i}-metodo`}>
+                <Field label={texto("Method")} htmlFor={`${id}-t${i}-metodo`}>
                   <Select
                     id={`${id}-t${i}-metodo`}
                     value={t.method}
                     disabled={deshabilitado}
                     onChange={(e) => cambiar(i, { method: e.target.value as ToolForm["method"] })}
                   >
-                    <option value="GET">GET (consultar)</option>
-                    <option value="POST">POST (enviar)</option>
+                    <option value="GET">{texto("GET (query)")}</option>
+                    <option value="POST">{texto("POST (send)")}</option>
                   </Select>
                 </Field>
               </div>
-              <Field label="Para qué sirve" htmlFor={`${id}-t${i}-descripcion`} help="El agente la usa según esta descripción.">
+              <Field label={texto("What it's for")} htmlFor={`${id}-t${i}-descripcion`} help={texto("The agent uses it based on this description.")}>
                 <Input
                   id={`${id}-t${i}-descripcion`}
                   value={t.description}
                   maxLength={400}
-                  placeholder="Estado de una guía de la transportadora"
+                  placeholder={texto("Status of a carrier's tracking number")}
                   disabled={deshabilitado}
                   onChange={(e) => cambiar(i, { description: e.target.value })}
                 />
               </Field>
-              <Field label="URL" htmlFor={`${id}-t${i}-url`} help="Con {argumento} para lo que pide el agente, o {ctx.customer_phone} para el teléfono verificado de quien escribe (WhatsApp y Telegram).">
+              <Field label="URL" htmlFor={`${id}-t${i}-url`} help={texto("With {argumento} for what the agent asks for, or {ctx.customer_phone} for the verified phone of the person writing (WhatsApp and Telegram).")}>
                 <Input
                   id={`${id}-t${i}-url`}
                   value={t.url}
                   maxLength={2000}
-                  placeholder="https://api.tu-sistema.com/v1/guias/{guia}"
+                  placeholder="https://api.your-system.com/v1/shipments/{shipment}"
                   disabled={deshabilitado}
                   onChange={(e) => cambiar(i, { url: e.target.value })}
                 />
               </Field>
               <Field
-                label="Dominios permitidos"
+                label={texto("Allowed domains")}
                 htmlFor={`${id}-t${i}-dominios`}
-                help="Separados por comas. Solo dominios públicos: ni IPs ni nombres internos."
+                help={texto("Comma-separated. Public domains only: no IPs or internal names.")}
               >
                 <Input
                   id={`${id}-t${i}-dominios`}
                   value={t.dominios}
-                  placeholder="api.tu-sistema.com"
+                  placeholder="api.your-system.com"
                   disabled={deshabilitado}
                   onChange={(e) => cambiar(i, { dominios: e.target.value })}
                 />
@@ -225,7 +224,7 @@ export function ToolsHttpDelAgenteEditable({
                 <legend className="text-sm text-headline">Headers</legend>
                 {t.headers.map((h, j) => (
                   <div key={j} className="flex flex-col gap-2 rounded-md border border-border-soft p-2 sm:flex-row sm:flex-wrap sm:items-end">
-                    <Field label="Nombre" htmlFor={`${id}-t${i}-h${j}-nombre`} className="sm:w-44">
+                    <Field label={texto("Name")} htmlFor={`${id}-t${i}-h${j}-nombre`} className="sm:w-44">
                       <Input
                         id={`${id}-t${i}-h${j}-nombre`}
                         value={h.nombre}
@@ -234,7 +233,7 @@ export function ToolsHttpDelAgenteEditable({
                         onChange={(e) => cambiarHeader(i, j, { nombre: e.target.value })}
                       />
                     </Field>
-                    <Field label="Va como" htmlFor={`${id}-t${i}-h${j}-tipo`} className="sm:w-36">
+                    <Field label={texto("Sent as")} htmlFor={`${id}-t${i}-h${j}-tipo`} className="sm:w-36">
                       <Select
                         id={`${id}-t${i}-h${j}-tipo`}
                         value={h.tipo}
@@ -246,12 +245,12 @@ export function ToolsHttpDelAgenteEditable({
                           })
                         }
                       >
-                        <option value="texto">Texto</option>
-                        <option value="secreto">Secreto</option>
+                        <option value="texto">{texto("Text")}</option>
+                        <option value="secreto">{texto("Secret")}</option>
                       </Select>
                     </Field>
                     {h.tipo === "texto" ? (
-                      <Field label="Valor" htmlFor={`${id}-t${i}-h${j}-valor`} className="sm:flex-1">
+                      <Field label={texto("Value")} htmlFor={`${id}-t${i}-h${j}-valor`} className="sm:flex-1">
                         <Input
                           id={`${id}-t${i}-h${j}-valor`}
                           value={h.valor}
@@ -261,7 +260,7 @@ export function ToolsHttpDelAgenteEditable({
                       </Field>
                     ) : (
                       <>
-                        <Field label="Secreto" htmlFor={`${id}-t${i}-h${j}-secreto`} className="sm:w-48">
+                        <Field label={texto("Secret")} htmlFor={`${id}-t${i}-h${j}-secreto`} className="sm:w-48">
                           <Input
                             id={`${id}-t${i}-h${j}-secreto`}
                             list={`${id}-secretos`}
@@ -272,12 +271,12 @@ export function ToolsHttpDelAgenteEditable({
                           />
                         </Field>
                         <Field
-                          label="Valor nuevo"
+                          label={texto("New value")}
                           htmlFor={`${id}-t${i}-h${j}-valor-secreto`}
                           help={
                             respuesta.secrets.some((s) => s.name === h.secreto)
-                              ? "Ya guardado: déjalo vacío para usarlo, o escribe uno para cambiarlo."
-                              : "Se guarda cifrado; no se vuelve a mostrar."
+                              ? texto("Already saved: leave it empty to use it, or type one to change it.")
+                              : texto("Stored encrypted; it isn't shown again.")
                           }
                           className="sm:flex-1"
                         >
@@ -297,7 +296,7 @@ export function ToolsHttpDelAgenteEditable({
                         variant="ghost"
                         className="min-h-11"
                         disabled={guardando}
-                        aria-label={`Quitar el header ${j + 1} de la tool ${i + 1}`}
+                        aria-label={texto("Remove header {j} from tool {i}", { j: j + 1, i: i + 1 })}
                         onClick={() => cambiar(i, { headers: t.headers.filter((_, n) => n !== j) })}
                       >
                         <Trash2 aria-hidden className="size-4" />
@@ -314,16 +313,16 @@ export function ToolsHttpDelAgenteEditable({
                       disabled={guardando || t.headers.length >= 30}
                       onClick={() => cambiar(i, { headers: [...t.headers, headerVacio()] })}
                     >
-                      <KeyRound aria-hidden className="size-4" /> Agregar header
+                      <KeyRound aria-hidden className="size-4" /> {texto("Add header")}
                     </Button>
                   </div>
                 )}
               </fieldset>
 
               <details className="text-sm">
-                <summary className="cursor-pointer text-link">Parámetros y cuerpo (JSON)</summary>
+                <summary className="cursor-pointer text-link">{texto("Parameters and body (JSON)")}</summary>
                 <div className="mt-2 flex flex-col gap-3">
-                  <Field label="Parámetros (JSON Schema)" htmlFor={`${id}-t${i}-parametros`}>
+                  <Field label={texto("Parameters (JSON Schema)")} htmlFor={`${id}-t${i}-parametros`}>
                     <Textarea
                       id={`${id}-t${i}-parametros`}
                       value={t.parameters}
@@ -333,7 +332,7 @@ export function ToolsHttpDelAgenteEditable({
                     />
                   </Field>
                   {t.method === "POST" && (
-                    <Field label="Cuerpo (JSON)" htmlFor={`${id}-t${i}-cuerpo`}>
+                    <Field label={texto("Body (JSON)")} htmlFor={`${id}-t${i}-cuerpo`}>
                       <Textarea
                         id={`${id}-t${i}-cuerpo`}
                         value={t.body}
@@ -354,10 +353,10 @@ export function ToolsHttpDelAgenteEditable({
                     variant="ghost"
                     className="min-h-11"
                     disabled={guardando}
-                    aria-label={`Quitar la tool ${i + 1}`}
+                    aria-label={texto("Remove tool {i}", { i: i + 1 })}
                     onClick={() => setTools((ts) => ts.filter((_, k) => k !== i))}
                   >
-                    <Trash2 aria-hidden className="size-4" /> Quitar tool
+                    <Trash2 aria-hidden className="size-4" /> {texto("Remove tool")}
                   </Button>
                 </div>
               )}
@@ -375,10 +374,10 @@ export function ToolsHttpDelAgenteEditable({
             disabled={guardando || tools.length >= MAX_TOOLS}
             onClick={() => setTools((ts) => [...ts, toolVacia()])}
           >
-            <Plus aria-hidden className="size-4" /> Agregar tool
+            <Plus aria-hidden className="size-4" /> {texto("Add tool")}
           </Button>
           <Button type="button" className="min-h-11" loading={guardando} disabled={sinCambios} onClick={() => void guardar()}>
-            Guardar tools
+            {texto("Save tools")}
           </Button>
         </div>
       )}

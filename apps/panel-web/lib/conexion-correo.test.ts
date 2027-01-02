@@ -14,6 +14,7 @@ import {
   pasoParaCorregir,
   type ProveedorCorreo,
 } from "./conexion-correo";
+import { conTextos } from "@/lib/testing/textos";
 
 const GMAIL: ProveedorCorreo = {
   id: "gmail",
@@ -70,7 +71,7 @@ describe("asistente de correo: datos de partida", () => {
 });
 
 describe("asistente de correo: validación y cuerpos", () => {
-  const completos = { ...datosIniciales(GMAIL), usuario: "ventas@gmail.com", contrasena: "abcd efgh", remitente: "ventas@gmail.com" };
+  const completos = conTextos(() => ({ ...datosIniciales(GMAIL), usuario: "ventas@gmail.com", contrasena: "abcd efgh", remitente: "ventas@gmail.com" }));
 
   it("con todo lleno no hay errores", () => {
     expect(erroresDeDatos(completos)).toEqual({});

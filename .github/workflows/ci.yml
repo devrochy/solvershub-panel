@@ -19,20 +19,29 @@ concurrency:
 permissions:
   contents: read
   pull-requests: read
+  # Para buscar el último push a main en verde (job `changes`).
+  actions: read
 
 jobs:
   # Detecta qué cambió para no correr todo en cada PR (path filters). Un cambio en
   # los workflows corre todo, para que se pruebe de verdad. Por ejemplo, los PR de
   # Dependabot que suben versiones de actions.
+  # En el push a main no se compara con el commit anterior sino con el último main con el
+  # CI en verde: si el run de un merge con código se cancela (concurrency) o falla y luego
+  # entra un merge que no toca el panel, el segundo se saltaba los jobs del primero.
   changes:
     runs-on: [self-hosted, linux, x64]
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'ejecutar-ci')) && (github.event.action != 'labeled' || github.event.label.name == 'ejecutar-ci')) }}
     outputs:
-      panel: ${{ steps.filter.outputs.panel }}
-      tokens: ${{ steps.filter.outputs.tokens }}
+      panel: ${{ steps.push.outputs.panel || steps.filter.outputs.panel }}
+      tokens: ${{ steps.push.outputs.tokens || steps.filter.outputs.tokens }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # El push compara contra un commit viejo de main: necesita la historia.
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
       - uses: dorny/paths-filter@v4
+        if: github.event_name == 'pull_request'
         id: filter
         with:
           filters: |
@@ -43,6 +52,28 @@ jobs:
               - 'brand/tokens/**'
               - 'apps/panel-web/app/tokens.css'
               - '.github/workflows/**'
+      - name: Cambios desde el último main en verde
+        # Mismos filtros que arriba. Sin último verde (API caída, force-push) corre todo.
+        if: github.event_name == 'push'
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          BASE=""
+          for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=30" \
+                         -q '.workflow_runs[].head_sha' || true); do
+            if git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then BASE="$sha"; break; fi
+          done
+          if [ -z "$BASE" ] || ! CAMBIOS="$(git diff --no-renames --name-only "$BASE" HEAD)"; then
+            echo "::notice title=Cambios::Sin último main en verde: corre todo."
+            { echo "panel=true"; echo "tokens=true"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::notice title=Cambios::Base de comparación: $BASE (último main en verde)"
+          if grep -Eq '^(apps/panel-web/|\.github/workflows/)' <<< "$CAMBIOS"; then p=true; else p=false; fi
+          if grep -Eq '^(brand/tokens/|apps/panel-web/app/tokens\.css$|\.github/workflows/)' <<< "$CAMBIOS"; then t=true; else t=false; fi
+          { echo "panel=$p"; echo "tokens=$t"; } >> "$GITHUB_OUTPUT"
 
   tokens:
     needs: changes

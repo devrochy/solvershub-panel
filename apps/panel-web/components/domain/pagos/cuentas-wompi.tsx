@@ -10,6 +10,7 @@ import { InputPassword } from "@/components/ui/input-password";
 import { Switch } from "@/components/ui/switch";
 import type { PaymentAccount } from "@/lib/api/types";
 import { toast } from "@/lib/toast-store";
+import { t, tr } from "@/lib/i18n";
 
 type Formulario = {
   name: string;
@@ -69,7 +70,7 @@ export function CuentasWompi({
       });
       const data = res.status === 204 ? null : await res.json().catch(() => null);
       if (!res.ok) {
-        toast.error(data?.error?.message ?? data?.error ?? "No se pudo guardar la cuenta.");
+        toast.error(data?.error?.message ?? data?.error ?? t("Couldn't save the account."));
         return null;
       }
       return data ?? {};
@@ -85,51 +86,51 @@ export function CuentasWompi({
     if (!data) return;
     setCuentas((todas) => (esNueva ? [...todas, data] : todas.map((c) => (c.id === data.id ? data : c))));
     setEditando(null);
-    toast.success(esNueva ? "Cuenta agregada." : "Cuenta actualizada.");
+    toast.success(esNueva ? t("Account added.") : t("Account updated."));
   }
 
   async function borrar(c: PaymentAccount) {
     const ok = await confirmar({
-      title: `¿Borrar la cuenta «${c.name}»?`,
-      description: "Los agentes ya no podrán elegirla. Si algún agente la usa, primero elige otra cuenta en él.",
-      confirmLabel: "Borrar",
+      title: t("Delete the “{name}” account?", { name: c.name }),
+      description: t("Agents will no longer be able to choose it. If any agent uses it, choose another account on that agent first."),
+      confirmLabel: t("Delete||borrar"),
       destructive: true,
     });
     if (!ok) return;
     if ((await llamar(`/api/pack/payments/accounts/${c.id}`, "DELETE")) === null) return;
     setCuentas((todas) => todas.filter((x) => x.id !== c.id));
-    toast.success("Cuenta borrada.");
+    toast.success(t("Account deleted.||borrada"));
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {cuentas.length === 0 && <p className="text-sm text-text-soft">Todavía no tienes cuentas Wompi.</p>}
+      {cuentas.length === 0 && <p className="text-sm text-text-soft">{t("You don't have any Wompi accounts yet.")}</p>}
       <ul className="flex flex-col gap-3">
         {cuentas.map((c) => (
           <li key={c.id} className="flex flex-col gap-2 rounded-md border border-border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="font-medium text-headline">{c.name}</span>
-                {c.sandbox ? <Badge variant="warning">Pruebas</Badge> : <Badge variant="success">Producción</Badge>}
+                {c.sandbox ? <Badge variant="warning">{t("Tests")}</Badge> : <Badge variant="success">{t("Production")}</Badge>}
               </div>
               {puedeEditar && (
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={() => abrir(c)} disabled={ocupado}>
-                    Editar
+                    {t("Edit")}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => borrar(c)} disabled={ocupado}>
-                    Borrar
+                    {t("Delete||borrar")}
                   </Button>
                 </div>
               )}
             </div>
             <p className="text-sm text-text-soft">
               {c.agent_ids.length === 0
-                ? "Ningún agente la usa todavía."
-                : `La usa${c.agent_ids.length === 1 ? " 1 agente" : `n ${c.agent_ids.length} agentes`}.`}
+                ? t("No agent uses it yet.")
+                : (c.agent_ids.length === 1 ? t("1 agent uses it.") : t("{length} agents use it.", { length: c.agent_ids.length }))}
             </p>
             <p className="text-sm text-text-soft">
-              URL de eventos para pegar en Wompi: <code className="break-all text-headline">{c.events_url}</code>
+              {tr("Events URL to paste into Wompi: <0>{events_url}</0>", { events_url: c.events_url }, [(dentro) => <code className="break-all text-headline">{dentro}</code>])}
             </p>
           </li>
         ))}
@@ -137,7 +138,7 @@ export function CuentasWompi({
 
       {puedeEditar && editando === null && (
         <div>
-          <Button onClick={() => abrir()}>Agregar cuenta</Button>
+          <Button onClick={() => abrir()}>{t("Add account")}</Button>
         </div>
       )}
 
@@ -150,15 +151,15 @@ export function CuentasWompi({
           }}
         >
           <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-            Nombre
+            {t("Name")}
             <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-            Llave pública
+            {t("Public key")}
             <Input required value={form.public_key} onChange={(e) => setForm({ ...form, public_key: e.target.value })} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-            Llave privada{editando !== "nueva" && " (déjala vacía para conservarla)"}
+            {editando !== "nueva" ? t("Private key (leave it empty to keep it)") : t("Private key")}
             <InputPassword
               required={editando === "nueva"}
               value={form.private_key}
@@ -166,7 +167,7 @@ export function CuentasWompi({
             />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium text-headline">
-            Secreto de eventos{editando !== "nueva" && " (déjalo vacío para conservarlo)"}
+            {editando !== "nueva" ? t("Events secret (leave it empty to keep it)") : t("Events secret")}
             <InputPassword
               required={editando === "nueva"}
               value={form.events_secret}
@@ -176,15 +177,15 @@ export function CuentasWompi({
           <div className="flex items-center gap-2">
             <Switch id="cuenta-sandbox" checked={form.sandbox} onCheckedChange={(v) => setForm({ ...form, sandbox: v })} />
             <label htmlFor="cuenta-sandbox" className="text-sm text-headline">
-              Cuenta de pruebas (sandbox)
+              {t("Test account (sandbox)")}
             </label>
           </div>
           <div className="flex gap-2">
             <Button type="submit" disabled={ocupado}>
-              Guardar
+              {t("Save")}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setEditando(null)} disabled={ocupado}>
-              Cancelar
+              {t("Cancel")}
             </Button>
           </div>
         </form>

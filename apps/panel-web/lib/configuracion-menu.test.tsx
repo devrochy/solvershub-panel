@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { SettingsTabs } from "@/app/(app)/configuracion/_components/settings-tabs";
+import { SettingsTabs } from "@/app/(app)/settings/_components/settings-tabs";
 import { FeedbackProviders } from "@/components/ui/providers";
 import type { CatalogoConfig } from "@/lib/api/types";
 import { ajustes, ajustesAvanzados, ajustesMultimedia, chatWeb } from "@/lib/testing/fixtures";
@@ -19,7 +19,7 @@ globalThis.ResizeObserver ??= ResizeObserverFalso as unknown as typeof ResizeObs
 vi.mock("@/components/domain/automatizaciones-del-ajuste", () => ({ AutomatizacionesDelAjuste: () => null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/configuracion",
+  usePathname: () => "/settings",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -117,7 +117,7 @@ beforeAll(() => {
   })) as typeof window.matchMedia;
 });
 
-beforeEach(() => window.history.replaceState(null, "", "/configuracion"));
+beforeEach(() => window.history.replaceState(null, "", "/settings"));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -261,7 +261,7 @@ describe("Identidad: carta de presentación y guardado por sección", () => {
     expect(within(cajon()).queryByLabelText("Idioma del negocio")).toBeNull();
     expect(within(cajon()).getAllByText("Español").length).toBeGreaterThan(0);
     expect(within(cajon()).getByRole("link", { name: "Escríbenos" }).getAttribute("href")).toBe(
-      "/ayuda/06-solucion-de-problemas/04-soporte-y-tickets",
+      "/help/06-solucion-de-problemas/04-soporte-y-tickets",
     );
   });
 });
@@ -300,7 +300,7 @@ describe("cambios sin guardar", () => {
 
   it("«Descartar cambios» cierra el cajón y la URL vuelve al resumen", async () => {
     montar({ defaultSeccion: "cerebro" });
-    window.history.replaceState(null, "", "/configuracion?seccion=cerebro");
+    window.history.replaceState(null, "", "/settings?seccion=cerebro");
     fireEvent.click(screen.getByRole("radio", { name: /Avanzado/ }));
     fireEvent.click(within(cajon()).getByRole("button", { name: "Cerrar" }));
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Descartar cambios" }));

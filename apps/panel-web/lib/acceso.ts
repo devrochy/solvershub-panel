@@ -1,3 +1,5 @@
+import { localized, t } from "@/lib/i18n";
+
 /**
  * Acceso sin sesión (HU-SH-06): definir la contraseña desde el enlace de la invitación
  * (ADR-0121) y recuperarla con el código por correo (ADR-0098). Lógica pura: validación y
@@ -39,9 +41,9 @@ export const LARGO_MINIMO_CONTRASENA = 8;
 /** Error de la contraseña nueva (mínimo 8 y confirmada), o null si sirve. */
 export function errorDeContrasenaNueva(clave: string, confirmacion: string): string | null {
   if (clave.length < LARGO_MINIMO_CONTRASENA) {
-    return `La contraseña debe tener al menos ${LARGO_MINIMO_CONTRASENA} caracteres.`;
+    return t("The password must be at least {LARGO_MINIMO_CONTRASENA} characters.", { LARGO_MINIMO_CONTRASENA });
   }
-  if (clave !== confirmacion) return "Las dos contraseñas no coinciden.";
+  if (clave !== confirmacion) return t("The two passwords don't match.");
   return null;
 }
 
@@ -55,14 +57,14 @@ export function resultadoDelCanje(status: number): ResultadoDelCanje {
   return "error";
 }
 
-export const MENSAJE_DEL_CANJE: Record<ResultadoDelCanje, string> = {
+export const MENSAJE_DEL_CANJE: Record<ResultadoDelCanje, string> = localized(() => ({
   enlace_invalido:
-    "El enlace no es válido o ya se usó. Si ya definiste tu contraseña, inicia sesión; si no, pide un enlace nuevo a quien te dio de alta.",
+    t("The link isn't valid or was already used. If you already set your password, sign in; if not, ask whoever signed you up for a new link."),
   cuenta_existente:
-    "Ya tienes una cuenta con este correo. Inicia sesión con tu contraseña (o recupérala) y acepta la invitación en el panel.",
-  bloqueado: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
-  error: "No se pudo guardar tu contraseña. Inténtalo de nuevo en unos minutos.",
-};
+    t("You already have an account with this email. Sign in with your password (or recover it) and accept the invitation in the panel."),
+  bloqueado: t("Too many attempts. Wait a few minutes and try again."),
+  error: t("Couldn't save your password. Try again in a few minutes."),
+}));
 
 // Alfabeto del código de recuperación (ADR-0098): sin 0/O ni 1/I/L.
 const CODIGO_DE_RECUPERACION = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/;
@@ -79,13 +81,13 @@ export function codigoValido(codigo: string): boolean {
 /** Mensaje de error al pedir el código de recuperación (la API responde 202 siempre; esto es solo para fallas). */
 export function mensajeDelPedidoDeCodigo(status: number): string {
   if (status === 429) return MENSAJE_DEL_CANJE.bloqueado;
-  return "No pudimos enviar el código ahora. Inténtalo de nuevo en unos minutos.";
+  return t("We couldn't send the code right now. Try again in a few minutes.");
 }
 
 /** Mensaje de error al aplicar el código de recuperación. */
 export function mensajeDelReset(status: number): string {
-  if (status === 400) return "El código no es válido o ya venció. Pide uno nuevo.";
-  if (status === 422) return `La contraseña debe tener al menos ${LARGO_MINIMO_CONTRASENA} caracteres.`;
+  if (status === 400) return t("The code isn't valid or has expired. Request a new one.");
+  if (status === 422) return t("The password must be at least {LARGO_MINIMO_CONTRASENA} characters.", { LARGO_MINIMO_CONTRASENA });
   if (status === 429) return MENSAJE_DEL_CANJE.bloqueado;
-  return "No se pudo cambiar la contraseña. Inténtalo de nuevo en unos minutos.";
+  return t("Couldn't change the password. Try again in a few minutes.");
 }

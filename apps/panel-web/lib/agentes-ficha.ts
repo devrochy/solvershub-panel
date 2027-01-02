@@ -9,42 +9,43 @@
  */
 import type { AgentDetail, AgentReliability, ConnectionsConsole, PluginSummary } from "@/lib/api/types";
 import { canalLabel, habilidadLabel } from "@/lib/labels";
+import { localized, t } from "@/lib/i18n";
 
 type ConexionDeConsola = ConnectionsConsole["items"][number];
 type AgenteDeConsola = ConexionDeConsola["agents"][number];
 export type Tono = "success" | "warning" | "danger" | "info" | "neutral";
 
 /** Tipo legible de una conexión: por su `type_id` y, si no lo trae, por el canal. */
-const TIPO: Record<string, string> = {
-  whatsapp_meta: "WhatsApp oficial (Meta)",
-  whatsapp_cloud: "WhatsApp oficial (Meta)",
+const TIPO: Record<string, string> = localized(() => ({
+  whatsapp_meta: t("Official WhatsApp (Meta)"),
+  whatsapp_cloud: t("Official WhatsApp (Meta)"),
   whatsapp_waweb: "WhatsApp Web (QR)",
   whatsapp_web: "WhatsApp Web (QR)",
   instagram_meta: "Instagram",
   messenger_meta: "Messenger",
-  webchat: "Chat web",
+  webchat: t("Web chat"),
   google_calendar: "Google Calendar",
   wompi: "Wompi",
-  smtp: "Correo (SMTP)",
-};
+  smtp: t("Email (SMTP)"),
+}));
 
 export function tipoDeConexion(c: { type_id: string | null; channel: string }): string {
   return (c.type_id && TIPO[c.type_id]) || canalLabel(c.channel);
 }
 
-const ROL: Record<AgenteDeConsola["role"], string> = {
-  core: "Coordinador",
-  specialist: "Especialista",
+const ROL: Record<AgenteDeConsola["role"], string> = localized(() => ({
+  core: t("Coordinator"),
+  specialist: t("Specialist"),
   backoffice: "Back-office",
-};
+}));
 
-const SALUD: Record<ConexionDeConsola["health"], { label: string; tono: Tono }> = {
-  ok: { label: "Sana", tono: "success" },
-  degraded: { label: "Degradada", tono: "warning" },
-  error: { label: "Con error", tono: "danger" },
-  paused: { label: "Pausada", tono: "neutral" },
-  pending: { label: "Alta sin terminar", tono: "info" },
-};
+const SALUD: Record<ConexionDeConsola["health"], { label: string; tono: Tono }> = localized(() => ({
+  ok: { label: t("Healthy"), tono: "success" },
+  degraded: { label: t("Degraded"), tono: "warning" },
+  error: { label: t("With error"), tono: "danger" },
+  paused: { label: t("Paused"), tono: "neutral" },
+  pending: { label: t("Setup unfinished"), tono: "info" },
+}));
 
 export type ConexionDelAgente = {
   id: string;
@@ -61,9 +62,9 @@ export type ConexionDelAgente = {
 };
 
 function estadoDeFila(c: ConexionDeConsola, a: AgenteDeConsola): { label: string; tono: Tono } {
-  if (!c.active) return { label: "Conexión inactiva", tono: "neutral" };
-  if (!a.enabled) return { label: "Apagado en esta conexión", tono: "neutral" };
-  return SALUD[c.health] ?? { label: "Sin dato", tono: "neutral" };
+  if (!c.active) return { label: t("Inactive connection"), tono: "neutral" };
+  if (!a.enabled) return { label: t("Off on this connection"), tono: "neutral" };
+  return SALUD[c.health] ?? { label: t("No data"), tono: "neutral" };
 }
 
 /** Filas de la pestaña Conexiones: la principal primero y luego por prioridad (menor atiende antes). */
@@ -76,7 +77,7 @@ export function conexionesDelAgente(items: ConexionDeConsola[], agenteId: string
       id: c.id,
       label: c.label.trim() || tipoDeConexion(c),
       tipo: tipoDeConexion(c),
-      rol: ROL[a.role] ?? "Agente",
+      rol: ROL[a.role] ?? t("Agent"),
       prioridad: a.priority,
       principal: a.is_default,
       atiende: c.active && a.enabled,
@@ -126,8 +127,8 @@ export function resueltasSinPersona(
  * reparte; los demás entran cuando la conversación es de su tema.
  */
 export function cuandoAtiende(fila: Pick<ConexionDelAgente, "principal" | "rol">): string {
-  if (fila.rol === "Coordinador") return "Reparte las conversaciones";
-  return fila.principal ? "Atiende primero" : "Cuando la conversación es de su tema";
+  if (fila.rol === t("Coordinator")) return t("Routes conversations");
+  return fila.principal ? t("Serves first") : t("When the conversation is about its topic");
 }
 
 /** «Publicado · v3» si atiende en alguna conexión; si no, «Borrador». */
@@ -135,9 +136,9 @@ export function estadoDePublicacion(publicado: boolean, ultimaVersion: number | 
   label: string;
   tono: "success" | "neutral";
 } {
-  if (publicado && ultimaVersion) return { label: `Publicado · v${ultimaVersion}`, tono: "success" };
-  if (publicado) return { label: "Publicado", tono: "success" };
-  return { label: "Borrador", tono: "neutral" };
+  if (publicado && ultimaVersion) return { label: t("Published · v{ultimaVersion}", { ultimaVersion }), tono: "success" };
+  if (publicado) return { label: t("Published"), tono: "success" };
+  return { label: t("Draft"), tono: "neutral" };
 }
 
 /**

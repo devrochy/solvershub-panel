@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FOTO_URL_MAX, esFotoValida } from "./foto-producto";
+import { FOTO_URL_MAX, esFotoValida, fotoGrande, fotoMini } from "./foto-producto";
 
 describe("esFotoValida", () => {
   it("acepta un link https", () => {
@@ -19,5 +19,17 @@ describe("esFotoValida", () => {
     ]) {
       expect(esFotoValida(url)).toBe(false);
     }
+  });
+});
+
+describe("versiones livianas (HU-CRM-30)", () => {
+  it("usa la versión de cada tamaño", () => {
+    const p = { image_url: "https://x/o", image_url_mini: "https://x/m", image_url_grande: "https://x/g" };
+    expect([fotoMini(p), fotoGrande(p)]).toEqual(["https://x/m", "https://x/g"]);
+  });
+
+  it("cae a la original si la API no trae versiones", () => {
+    expect([fotoMini({ image_url: "https://x/o" }), fotoGrande({ image_url: "https://x/o", image_url_grande: null })]).toEqual(["https://x/o", "https://x/o"]);
+    expect(fotoMini({})).toBeUndefined();
   });
 });

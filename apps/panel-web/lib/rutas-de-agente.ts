@@ -7,7 +7,7 @@ export function rutaDePersonalizar(agenteId: string, query: Record<string, strin
   const qs = new URLSearchParams();
   for (const [clave, valor] of Object.entries(query)) if (valor) qs.set(clave, valor);
   const s = qs.toString();
-  return `/agentes/${agenteId}/personalizar${s ? `?${s}` : ""}`;
+  return `/agents/${agenteId}/customize${s ? `?${s}` : ""}`;
 }
 
 /** La misma query, para el redirect de la ruta vieja: solo valores de texto, en su orden. */

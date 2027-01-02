@@ -1,3 +1,5 @@
+import { joinList, localizedList, t as texto } from "@/lib/i18n";
+
 /**
  * Franjas del horario de atención de Configuración › Identidad (`business_ranges`).
  *
@@ -5,12 +7,12 @@
  * el criterio de `datetime.weekday()` de Python. No es el de `Date.getDay()` de JS (0=domingo):
  * con ese, un horario cargado como «lunes» lo aplicaba el bot el martes.
  */
-export const DIAS_FRANJA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
+export const DIAS_FRANJA = localizedList(() => [texto("Mon"), texto("Tue"), texto("Wed"), texto("Thu"), texto("Fri"), texto("Sat"), texto("Sun")] as const);
 
 export type Franja = { day: number; from: string; to: string };
 
 /** Nombres largos para los mensajes de error («el cierre del miércoles…»). */
-const DIAS_LARGOS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"] as const;
+const DIAS_LARGOS = localizedList(() => [texto("Monday||lunes"), texto("Tuesday||martes"), texto("Wednesday||miercoles"), texto("Thursday||jueves"), texto("Friday||viernes"), texto("Saturday||sabado"), texto("Sunday||domingo")] as const);
 
 function aMinutos(hhmm: string): number | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
@@ -50,7 +52,7 @@ export function erroresDeFranjas(ranges: unknown): ErrorFranja[] {
       if (desde === null || hasta === null || hasta <= desde) {
         errores.push({
           day,
-          message: `El cierre del ${DIAS_LARGOS[day]} debe ser después de la apertura.`,
+          message: texto("{DIAS_LARGOS} closing time must be after opening time.", { DIAS_LARGOS: DIAS_LARGOS[day] }),
         });
         break;
       }
@@ -62,7 +64,7 @@ export function erroresDeFranjas(ranges: unknown): ErrorFranja[] {
       if (anterior !== null && siguiente !== null && siguiente < anterior) {
         errores.push({
           day,
-          message: `Las franjas del ${DIAS_LARGOS[day]} se cruzan. Ajusta la hora de cierre o la de apertura.`,
+          message: texto("{DIAS_LARGOS} time slots overlap. Adjust the closing or opening time.", { DIAS_LARGOS: DIAS_LARGOS[day] }),
         });
         break;
       }
@@ -106,7 +108,7 @@ export function textoAFranjas(text: string): Franja[] {
 /** «Lun», «Lun y Mar», «Lun a Vie»: tramos de días seguidos; los salteados se separan con coma. */
 function diasLegibles(dias: number[]): string {
   const ordenados = [...new Set(dias)].filter((d) => d >= 0 && d < DIAS_FRANJA.length).sort((a, b) => a - b);
-  if (ordenados.length === DIAS_FRANJA.length) return "Todos los días";
+  if (ordenados.length === DIAS_FRANJA.length) return texto("Every day");
   const tramos: number[][] = [];
   for (const dia of ordenados) {
     const ultimo = tramos[tramos.length - 1];
@@ -118,8 +120,8 @@ function diasLegibles(dias: number[]): string {
       t.length === 1
         ? DIAS_FRANJA[t[0]]
         : t.length === 2
-          ? `${DIAS_FRANJA[t[0]]} y ${DIAS_FRANJA[t[1]]}`
-          : `${DIAS_FRANJA[t[0]]} a ${DIAS_FRANJA[t[t.length - 1]]}`,
+          ? joinList([DIAS_FRANJA[t[0]], DIAS_FRANJA[t[1]]])
+          : texto("{desde} to {hasta}", { desde: DIAS_FRANJA[t[0]], hasta: DIAS_FRANJA[t[t.length - 1]] }),
     )
     .join(", ");
 }
@@ -134,7 +136,7 @@ export function franjasLegibles(ranges: unknown): string {
     (r): r is Franja =>
       !!r && typeof r === "object" && typeof (r as Franja).day === "number" && typeof (r as Franja).from === "string" && typeof (r as Franja).to === "string",
   );
-  if (franjas.length === 0) return "Siempre, sin horario";
+  if (franjas.length === 0) return texto("Always, no schedule");
   const porHoras = new Map<string, number[]>();
   for (const { day, from, to } of franjas) {
     const clave = `${from}–${to}`;

@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n";
 
 export type EstacionResumida<Id extends string> = { id: Id; titulo: string; resumen: string };
 
@@ -19,7 +20,7 @@ export function ResumenDeEstaciones<Id extends string>({
   onEditar: (id: Id) => void;
 }) {
   return (
-    <ol aria-label="Lo que ya está listo" className="flex flex-col gap-2">
+    <ol aria-label={t("What's already done")} className="flex flex-col gap-2">
       {estaciones.map((e) => (
         <li
           key={e.id}
@@ -30,10 +31,10 @@ export function ResumenDeEstaciones<Id extends string>({
           </span>
           <p className="min-w-0 flex-1 text-sm text-body">
             <span className="font-semibold text-headline">{e.titulo}</span>
-            <span className="sr-only"> (hecha)</span> <span className="text-text-soft">{e.resumen}</span>
+            <span className="sr-only"> {`(${t("done")})`}</span> <span className="text-text-soft">{e.resumen}</span>
           </p>
-          <Button variant="ghost" size="sm" onClick={() => onEditar(e.id)} aria-label={`Cambiar ${e.titulo}`}>
-            Cambiar
+          <Button variant="ghost" size="sm" onClick={() => onEditar(e.id)} aria-label={t("Change {titulo}", { titulo: e.titulo })}>
+            {t("Change")}
           </Button>
         </li>
       ))}

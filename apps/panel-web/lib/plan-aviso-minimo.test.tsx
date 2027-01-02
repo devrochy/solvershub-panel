@@ -2,8 +2,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { FichaDeProducto } from "@/app/(app)/comercio/productos/_components/ficha-de-producto";
-import { PlanDialog } from "@/app/(app)/suscripciones/planes/_components/plan-dialog";
+import { FichaDeProducto } from "@/app/(app)/commerce/products/_components/ficha-de-producto";
+import { PlanDialog } from "@/app/(app)/subscriptions/plans/_components/plan-dialog";
 import type { PlanOut } from "@/lib/api/types";
 import { violacionesGraves } from "@/lib/testing/axe";
 
@@ -71,7 +71,7 @@ describe("aviso al guardar un plan bajo el mínimo (HU-SUB-25, ahora en Planes)"
       <PlanDialog plan={plan(80_000, "mensual")} minimo={{ minimo: 150_000, cuentas_de_transferencia: 0 }} />,
     );
     expect(within(dialogo).getByText(/Todavía no configuraste cuentas de transferencia/)).toBeTruthy();
-    expect(within(dialogo).getByRole("link", { name: "Configurarlas" }).getAttribute("href")).toBe("/habilidades/pack_commerce");
+    expect(within(dialogo).getByRole("link", { name: "Configurarlas" }).getAttribute("href")).toBe("/skills/pack_commerce");
   });
 
   it("sin mínimo del servidor (sin pasarela o error) no avisa", async () => {
@@ -185,7 +185,7 @@ describe("Productos ya no habla de planes (HU-COM-18)", () => {
           variants: [{ sku: "CAM", attributes: {}, price: 80_000, stock: 3, active: true }],
         }}
         categorias={[]}
-        alCerrar="/comercio/productos"
+        alCerrar="/commerce/products"
       />,
     );
     const dialogo = await screen.findByRole("dialog");
@@ -194,5 +194,34 @@ describe("Productos ya no habla de planes (HU-COM-18)", () => {
     expect(within(dialogo).queryByText(/link de pago/)).toBeNull();
     expect(within(dialogo).getByLabelText("Precio")).toBeTruthy();
     expect(within(dialogo).getByRole("button", { name: "Guardar producto" })).toBeTruthy();
+  });
+
+  it("manda el stock que mostraba y, si cambió, enseña el vigente sin guardar encima (HU-TDA-06)", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "El stock cambió: ahora hay 1.", code: "stock_changed", details: { stock: 1 } }), { status: 409 }),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <FichaDeProducto
+        producto={{
+          id: "p1", name: "Camisa", description: "", category_id: null, price: 80_000,
+          variants: [{ sku: "CAM", attributes: {}, price: 80_000, stock: 3, active: true }],
+        }}
+        categorias={[]}
+        alCerrar="/commerce/products"
+      />,
+    );
+    const dialogo = await screen.findByRole("dialog");
+    const guardar = () => fireEvent.submit(document.getElementById("ficha-producto")!);
+    guardar();
+    expect(await within(dialogo).findByText(/ahora hay 1/)).toBeTruthy();
+    expect((within(dialogo).getByLabelText("Stock") as HTMLInputElement).value).toBe("1");
+    guardar();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const cuerpos = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init.body)));
+    expect(cuerpos.map((c) => [c.stock, c.stock_visto])).toEqual([[3, 3], [1, 1]]);
   });
 });

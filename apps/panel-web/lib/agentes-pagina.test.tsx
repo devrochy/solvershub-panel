@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 import { FeedbackProviders } from "@/components/ui/providers";
 import { violacionesGraves } from "@/lib/testing/axe";
@@ -30,7 +30,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
-  usePathname: () => "/agentes/00000000-0000-4000-8000-000000000001",
+  usePathname: () => "/agents/00000000-0000-4000-8000-000000000001",
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: vi.fn(() => {
@@ -39,8 +39,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 // El chat de prueba pide su historial al montar: aquí basta con saber por qué conexión se abrió.
-vi.mock("@/app/(app)/asistente/_components/chat-prueba", () => ({
-  ChatPrueba: ({ conexionId }: { conexionId?: string }) => <div data-testid="chat">{conexionId}</div>,
+vi.mock("@/app/(app)/assistant/_components/chat-prueba", () => ({
+  ChatPrueba: ({ conexionId, agenteId }: { conexionId?: string; agenteId?: string }) => (
+    <div data-testid="chat">{conexionId ?? agenteId}</div>
+  ),
 }));
 
 type Pagina = (props: {
@@ -73,7 +75,7 @@ afterEach(() => {
 });
 
 async function abrir(id: string, sp: Record<string, string> = {}) {
-  const Pagina = (await import("@/app/(app)/agentes/[id]/page")).default as Pagina;
+  const Pagina = (await import("@/app/(app)/agents/[id]/page")).default as Pagina;
   const arbol = await resolverServidor(await Pagina({ params: Promise.resolve({ id }), searchParams: Promise.resolve(sp) }));
   return render(<FeedbackProviders>{arbol}</FeedbackProviders>);
 }
@@ -100,7 +102,7 @@ describe("vista de un agente", () => {
     expect(within(pestanas).getAllByRole("link").map((a) => a.textContent)).toEqual(["Actividad", "Lo que sabe", "Dónde atiende", "Consumo"]);
     const queVer = screen.getByRole("navigation", { name: "Qué ver" });
     expect(within(queVer).getAllByRole("link").map((a) => a.textContent)).toEqual(["Conversaciones", "Tareas", "Clientes", "Registros"]);
-    expect(within(queVer).getByRole("link", { name: "Tareas" }).getAttribute("href")).toBe("/agentes/00000000-0000-4000-8000-000000000001?ver=tareas&dias=7");
+    expect(within(queVer).getByRole("link", { name: "Tareas" }).getAttribute("href")).toBe("/agents/00000000-0000-4000-8000-000000000001?ver=tareas&dias=7");
     expect(screen.getByRole("button", { name: "Probar" })).toBeTruthy();
     // El período se aplica al tocarlo: no hay «Filtrar».
     expect(within(screen.getByRole("navigation", { name: "Período" })).getByRole("link", { name: "7 días" }).getAttribute("aria-current")).toBe("page");
@@ -117,7 +119,7 @@ describe("vista de un agente", () => {
     });
     await abrir(agentes.items[1].ref, { tab: "tareas" });
     expect(screen.getByText("Todavía no hay tareas de Ventas")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Abrir el chat web" }).getAttribute("href")).toBe("/configuracion?tab=web-chat");
+    expect(screen.getByRole("link", { name: "Abrir el chat web" }).getAttribute("href")).toBe("/settings?tab=web-chat");
   });
 
   it("sin permiso de conversaciones no muestra esa pestaña ni la pide", async () => {
@@ -249,7 +251,7 @@ describe("ficha del agente (HU-UX-09)", () => {
     expect(screen.queryByRole("navigation", { name: "Tus agentes" })).toBeNull();
     expect(screen.getByText("Toma pedidos y resuelve dudas de productos · Atiende en WhatsApp principal")).toBeTruthy();
     expect(screen.getByText("Publicado · v3")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Personalizar" }).getAttribute("href")).toBe(`/agentes/${ID}/personalizar`);
+    expect(screen.getByRole("link", { name: "Personalizar" }).getAttribute("href")).toBe(`/agents/${ID}/customize`);
     // 4 escaladas de 40 respuestas del agente: la otra instancia no cuenta. Sin dólares para el dueño.
     expect(fraseDeLaSemana()).toBe(
       "7 conversaciones esta semana · 90 % sin pasar a una persona · 3.200 créditos este mes",
@@ -265,11 +267,11 @@ describe("ficha del agente (HU-UX-09)", () => {
     base();
     await abrir(ID, { tab: "conexiones" });
     const tabla = screen.getByRole("table", { name: "Conexiones donde atiende Ventas" });
-    expect(within(tabla).getByRole("link", { name: "Abrir la conexión WhatsApp principal" }).getAttribute("href")).toBe("/conexiones/test-conn-1");
+    expect(within(tabla).getByRole("link", { name: "Abrir la conexión WhatsApp principal" }).getAttribute("href")).toBe("/connections/test-conn-1");
     expect(tabla.textContent).toContain("WhatsApp oficial (Meta)");
     expect(tabla.textContent).toContain("Atiende primero");
     expect(tabla.textContent).not.toContain("Google Calendar");
-    expect(screen.getByRole("link", { name: "Asignar a una conexión" }).getAttribute("href")).toBe(`/agentes/${ID}/personalizar?paso=publicar`);
+    expect(screen.getByRole("link", { name: "Asignar a una conexión" }).getAttribute("href")).toBe(`/agents/${ID}/customize?paso=publicar`);
     expect(screen.queryByLabelText(/Período/i)).toBeNull();
     // Una sola llamada a la consola para todo el negocio, no una por conexión.
     expect(llamadas.filter((r) => r.startsWith("/admin/connections")).length).toBe(1);
@@ -302,7 +304,7 @@ describe("ficha del agente (HU-UX-09)", () => {
     // HU-AOS-80: los interruptores siguen editables y hay un enlace a Personalizar.
     expect(interruptor.hasAttribute("disabled")).toBe(false);
     expect(screen.getByRole("link", { name: "Personalizar lo que sabe" }).getAttribute("href")).toBe(
-      `/agentes/${ID}/personalizar?paso=habilidades`,
+      `/agents/${ID}/customize?paso=habilidades`,
     );
     expect(screen.getByText("De la habilidad Comercio")).toBeTruthy();
     // Los documentos ya no van sueltos: viven dentro de la tarjeta de Conocimiento.
@@ -311,10 +313,38 @@ describe("ficha del agente (HU-UX-09)", () => {
     expect(await violacionesGraves(container)).toEqual([]);
   }, 15_000);
 
-  it("?tab=probar abre el cajón de prueba por la conexión principal del agente", async () => {
+  it("Lo que sabe: si el agente ofrece transferencia, la ficha no avisa que «Comprobar transferencia» está apagada (la activa el servidor al publicar)", async () => {
+    base();
+    const contraEntrega = { id: "ce", kind: "contra_entrega", nombre: "Contra entrega", enabled: true, is_default: false, position: 0, instructions: "", config: {}, tiene_qr: false };
+    const transferencia = { id: "tr", kind: "transferencia", nombre: "Cuenta de prueba", enabled: true, is_default: false, position: 1, instructions: "", config: { entity: "Banco de prueba" }, tiene_qr: false };
+    Object.assign(respuestas, {
+      [`/pack/pack_knowledge/agents/${ID}/documents`]: [],
+      [`/admin/agents/${ID}/skills`]: { items: [], total: 0, page: 1, has_more: false },
+      "/admin/agent-superpowers": {
+        items: [
+          { id: "pack_commerce.comprobar_transferencia", version: "1.0.0", skill: "pack_commerce", title: "Comprobar transferencia", description: "", phrases: ["a", "b", "c"] },
+        ],
+        total: 1,
+        page: 1,
+        page_size: 100,
+        has_more: false,
+      },
+      "/admin/plugins": [{ id: "pack_commerce", display_name: "Comercio" }],
+      "/pack/payments/types": { items: [contraEntrega, transferencia], kinds: [], uso: { usados: 1, tope: 8 } },
+      [`/pack/commerce/agents/${ID}/payment-types`]: { personalizada: false, items: [contraEntrega, transferencia] },
+    });
+    await abrir(ID, { tab: "sabe" });
+    // El borrador no declara «Comprobar transferencia», pero el servidor la activará: no hay nada que «revisar».
+    expect(screen.queryByText(/está apagada/)).toBeNull();
+    expect(document.querySelector('[data-automatico="pack_commerce.comprobar_transferencia"]')?.textContent).toContain("Activo");
+  }, 15_000);
+
+  it("?tab=probar abre el cajón hablándole al agente; la prueba por la conexión queda como segunda opción", async () => {
     base();
     await abrir(ID, { tab: "probar" });
     expect(screen.getByRole("dialog", { name: "Probar a Ventas" })).toBeTruthy();
+    expect(screen.getByTestId("chat").textContent).toBe(ID);
+    fireEvent.click(screen.getByRole("button", { name: /^Como en/ }));
     expect(screen.getByTestId("chat").textContent).toBe("test-conn-1");
   });
 
@@ -323,7 +353,7 @@ describe("ficha del agente (HU-UX-09)", () => {
     delete respuestas["/admin/connections/console"];
     await abrir(ID, { tab: "conexiones" });
     expect(screen.getByText(/No pudimos ver cómo atiende en cada conexión/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "test-Chat web" }).getAttribute("href")).toBe("/conexiones/00000000-0000-4000-8000-0000000000c1");
+    expect(screen.getByRole("link", { name: "test-Chat web" }).getAttribute("href")).toBe("/connections/00000000-0000-4000-8000-0000000000c1");
     // Sin la consola no hay porcentaje: la frase sale con lo que sí cargó.
     expect(fraseDeLaSemana()).toBe("7 conversaciones esta semana");
   });
@@ -386,7 +416,7 @@ describe("pestaña Pruebas en la ficha (SPEC-53, HU-AOS-105)", () => {
     Object.assign(respuestas, { "/admin/agents/overview": agentes, "/admin/me": me, [`/admin/agents/${VENTAS}/conversations`]: conversacionesDeAgente });
     await abrir(VENTAS, { tab: "pruebas" });
     expect(nombresDePestanas()).not.toContain("Pruebas");
-    expect(llamadas.some((r) => r.includes("/pruebas"))).toBe(false);
+    expect(llamadas.some((r) => r.includes("/testing"))).toBe(false);
   }, 15_000);
 
   it("con la bandera encendida, un especialista la muestra con el estado vacío", async () => {

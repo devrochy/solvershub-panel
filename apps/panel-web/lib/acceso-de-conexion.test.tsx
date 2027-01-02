@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { AccesoDeConexion } from "@/app/(app)/conexiones/_components/acceso-de-conexion";
+import { AccesoDeConexion } from "@/app/(app)/connections/_components/acceso-de-conexion";
 import { ConfirmProvider } from "@/components/ui/confirm";
 import type { ContactoDeAcceso } from "@/lib/acceso-conexion";
 import type { TipoDeFicha } from "@/lib/conexion-ficha";

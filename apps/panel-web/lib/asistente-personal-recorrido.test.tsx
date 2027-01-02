@@ -49,7 +49,7 @@ describe("publicar un asistente personal (HU-PERS-09)", () => {
     expect((screen.getByRole("checkbox", { name: /Número de la tienda/ }) as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByRole("checkbox", { name: /Mi número personal/ }) as HTMLInputElement).disabled).toBe(false);
     expect(screen.getByText(/cualquiera podría escribirle a tu asistente personal/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Restringir en Acceso" }).getAttribute("href")).toBe("/conexiones/p1/acceso");
+    expect(screen.getByRole("link", { name: "Restringir en Acceso" }).getAttribute("href")).toBe("/connections/p1/access");
   });
 
   it("el chat web explica que no se puede restringir, sin enlace", () => {
@@ -90,7 +90,7 @@ describe("«¿Dónde atiende?» de la ruta con un asistente personal", () => {
     canales([publica, restringida], true, ["r1"]);
     expect((screen.getByRole("switch", { name: /Atiende en Número de la tienda/ }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("switch", { name: /Atiende en Mi número personal/ }) as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByRole("link", { name: "Restringir en Acceso" }).getAttribute("href")).toBe("/conexiones/p1/acceso");
+    expect(screen.getByRole("link", { name: "Restringir en Acceso" }).getAttribute("href")).toBe("/connections/p1/access");
   });
 
   it("una restringida sin nombre dice que solo la persona le escribe, no «tus clientes»", () => {
@@ -103,7 +103,7 @@ describe("«¿Dónde atiende?» de la ruta con un asistente personal", () => {
     const pregunta = canales([publica], true);
     const aviso = screen.getByRole("status");
     expect(aviso.textContent).toMatch(/restringe una de tus conexiones o conecta una nueva/i);
-    expect(within(aviso).getByRole("link", { name: "Ir a Conexiones" }).getAttribute("href")).toBe("/conexiones");
+    expect(within(aviso).getByRole("link", { name: "Ir a Conexiones" }).getAttribute("href")).toBe("/connections");
     expect(pregunta.puedeContinuar).toBe(false);
   });
 
@@ -117,10 +117,10 @@ describe("«¿Dónde atiende?» de la ruta con un asistente personal", () => {
 describe("aviso «aún no atiende por ningún canal» (HU-PERS-09)", () => {
   it("con enlace a publicar para quien edita", async () => {
     const { AvisoSinCanal } = await import("@/components/domain/agentes/aviso-sin-canal");
-    render(<AvisoSinCanal publicarHref="/agentes/a1/personalizar?paso=publicar" />);
+    render(<AvisoSinCanal publicarHref="/agents/a1/customize?paso=publicar" />);
     expect(screen.getByRole("status").textContent).toMatch(/aún no atiende por ningún canal/);
     expect(screen.getByRole("link", { name: /Publicarlo en una conexión restringida/ }).getAttribute("href")).toBe(
-      "/agentes/a1/personalizar?paso=publicar",
+      "/agents/a1/customize?paso=publicar",
     );
   });
 

@@ -1,3 +1,5 @@
+import { localizedList, t } from "@/lib/i18n";
+
 /**
  * «Nuevo pedido» de mostrador (HU-MOS-01): la venta presencial. El servidor calcula precios y totales
  * desde el catálogo; aquí solo se arma el cuerpo y se estima el total para mostrarlo.
@@ -7,11 +9,11 @@ export type VarianteVendible = { variantId: string; nombre: string; precio: numb
 export type LineaDeVenta = { variantId: string; cantidad: number };
 export type ClienteDeVenta = { modo: "generico" | "nuevo"; nombre: string; telefono: string; correo: string };
 
-export const METODOS_DE_MOSTRADOR = [
-  { valor: "efectivo", etiqueta: "Efectivo" },
-  { valor: "datafono", etiqueta: "Datáfono" },
-  { valor: "transferencia", etiqueta: "Transferencia" },
-] as const;
+export const METODOS_DE_MOSTRADOR = localizedList(() => [
+  { valor: "efectivo", etiqueta: t("Cash") },
+  { valor: "datafono", etiqueta: t("Card terminal") },
+  { valor: "transferencia", etiqueta: t("Bank transfer") },
+] as const);
 
 /** Una opción por variante activa: «Camisa · M». */
 export function variantesVendibles(
@@ -35,13 +37,13 @@ export function subtotalDe(lineas: LineaDeVenta[], catalogo: VarianteVendible[])
 
 /** Lo que falta para poder vender, en palabras; `null` si está lista. */
 export function falta(lineas: LineaDeVenta[], descuento: number, subtotal: number, cliente: ClienteDeVenta): string | null {
-  if (lineas.length === 0) return "Agrega al menos un producto.";
-  if (lineas.some((l) => !Number.isInteger(l.cantidad) || l.cantidad < 1)) return "Las cantidades tienen que ser de 1 en adelante.";
-  if (descuento < 0) return "El descuento no puede ser negativo.";
-  if (descuento > subtotal) return "El descuento no puede superar el subtotal.";
+  if (lineas.length === 0) return t("Add at least one product.");
+  if (lineas.some((l) => !Number.isInteger(l.cantidad) || l.cantidad < 1)) return t("Quantities must be 1 or more.");
+  if (descuento < 0) return t("The discount can't be negative.");
+  if (descuento > subtotal) return t("The discount can't exceed the subtotal.");
   if (cliente.modo === "nuevo") {
-    if (!cliente.nombre.trim()) return "Escribe el nombre del cliente.";
-    if (!cliente.telefono.trim() && !cliente.correo.trim()) return "Escribe un teléfono o un correo del cliente.";
+    if (!cliente.nombre.trim()) return t("Enter the customer's name.");
+    if (!cliente.telefono.trim() && !cliente.correo.trim()) return t("Enter a phone or email for the customer.");
   }
   return null;
 }

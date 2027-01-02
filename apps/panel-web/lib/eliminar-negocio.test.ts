@@ -15,7 +15,7 @@ describe("eliminar negocio solo si está suspendido (agent-core #408)", () => {
         code: "tenant_not_suspended",
         error: "suspéndelo primero (`agent-core tenant deactivate x`, o Desactivar en el panel)",
       }),
-    ).toBe(MENSAJE_NO_SUSPENDIDO);
+    ).toBe(MENSAJE_NO_SUSPENDIDO());
   });
 
   it("deja el mensaje del core para el resto de errores", () => {

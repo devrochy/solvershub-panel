@@ -7,6 +7,7 @@ import { useShell } from "@/components/shell/shell-context";
 import type { Me } from "@/lib/api/types";
 import { cambioLaSesion } from "@/lib/shell/sesion";
 import { toast } from "@/lib/toast-store";
+import { t } from "@/lib/i18n";
 
 /**
  * Mantiene el shell con la sesión vigente (P0 de pruebas). Al navegar entre secciones el
@@ -40,7 +41,7 @@ export function VigilanteDeSesion() {
     if (res.status === 403) {
       const json = (await res.json().catch(() => null)) as { code?: string; error?: string } | null;
       if (json?.code === "tenant_suspended") {
-        toast.error(json.error ?? "El negocio está suspendido. Tu sesión se cerró.");
+        toast.error(json.error ?? t("The business is suspended. You've been signed out."));
         router.replace("/login");
       }
       return;

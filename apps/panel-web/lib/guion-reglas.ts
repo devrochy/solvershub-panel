@@ -1,6 +1,7 @@
 import type { AccionDelFlujo, FlujoDelAgente, FlujoSeccion } from "@/lib/agentes-editor";
 import type { FormasDePago } from "@/lib/formas-de-pago";
 import { conversacionDeFlujo, type MensajeDeVistaPrevia } from "@/lib/vista-previa";
+import { localized, localizedList, t as texto } from "@/lib/i18n";
 
 /**
  * Guion dinámico por formas de pago (SPEC-48, HU-COM-25, D7): reglas declarativas. El guion es el
@@ -24,36 +25,36 @@ export type BloqueDePago = {
   dialogo: { cliente: string; agente: string };
 };
 
-export const BLOQUES_DE_PAGO: readonly BloqueDePago[] = [
+export const BLOQUES_DE_PAGO: readonly BloqueDePago[] = localizedList(() => [
   {
     id: "comprobar_comprobante",
-    label: "Comprobar comprobante",
-    purpose: "Cuando el cliente transfiere, pedirle la foto del comprobante y revisarla contra su pedido. Solo el servidor confirma el pago.",
+    label: texto("Check receipt"),
+    purpose: texto("When the customer pays by transfer, ask for a photo of the receipt and check it against their order. Only the server confirms the payment."),
     tools: ["comprobar_comprobante"],
     metodo: "transferencia",
     dialogo: {
-      cliente: "Listo, ya transferí. Te mando el comprobante 📎",
-      agente: "¡Gracias! Reviso tu comprobante contra el pedido y te confirmo en un momento.",
+      cliente: texto("Done, I transferred it. I'm sending you the receipt 📎"),
+      agente: texto("Thanks! I'll check your receipt against the order and confirm in a moment."),
     },
   },
   {
     id: "verificar_pago",
-    label: "Verificar pago",
-    purpose: "Si paga en línea, enviarle el link de pago y verificar el pago antes de darlo por hecho.",
+    label: texto("Verify payment"),
+    purpose: texto("If they pay online, send them the payment link and verify the payment before treating it as done."),
     tools: ["confirmar_pago_pedido", "verificar_pago_pedido"],
     metodo: "pago_en_linea",
     dialogo: {
-      cliente: "¿Me mandas el link para pagar?",
-      agente: "Claro, aquí tienes tu link de pago. Te aviso apenas se confirme.",
+      cliente: texto("Can you send me the payment link?"),
+      agente: texto("Sure, here's your payment link. I'll let you know as soon as it's confirmed."),
     },
   },
-];
+]);
 
-const IDS_DE_PAGO = new Set(BLOQUES_DE_PAGO.map((b) => b.id));
+const IDS_DE_PAGO = localized(() => new Set(BLOQUES_DE_PAGO.map((b) => b.id)));
 
 export type BloqueConEstado = BloqueDePago & { estado: EstadoDeBloque; enElGuion: boolean };
 
-export const ETIQUETA_DE_BLOQUE: Record<EstadoDeBloque, string> = { activo: "Activo", opcional: "Opcional", oculto: "Oculto" };
+export const ETIQUETA_DE_BLOQUE: Record<EstadoDeBloque, string> = localized(() => ({ activo: texto("Active||activo"), opcional: texto("Optional"), oculto: texto("Hidden") }));
 
 /** Estado de cada bloque de pago según las formas (lo que se ve en pantalla, guardado o no). */
 export function estadosDeBloques(
@@ -112,7 +113,7 @@ export function conversacionDelGuion(flujo: FlujoDelAgente): MensajeDeVistaPrevi
   return flujo.sections.flatMap((s, i) => {
     const bloque = BLOQUES_DE_PAGO.find((b) => b.id === s.id);
     const base = conversacionDeFlujo([{ nombre: s.label, proposito: bloque ? "" : s.purpose }]).map((m) =>
-      m.tipo === "etapa" ? { ...m, texto: `${i + 1} · ${s.label.trim() || `Etapa ${i + 1}`}` } : m,
+      m.tipo === "etapa" ? { ...m, texto: `${i + 1} · ${s.label.trim() || texto("Stage {i}", { i: i + 1 })}` } : m,
     );
     return bloque
       ? [...base, { tipo: "cliente" as const, texto: bloque.dialogo.cliente }, { tipo: "agente" as const, texto: bloque.dialogo.agente }]

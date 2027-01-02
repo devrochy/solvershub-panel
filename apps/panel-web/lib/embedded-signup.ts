@@ -1,3 +1,5 @@
+import { localized, localizedList, t } from "@/lib/i18n";
+
 /**
  * Embedded Signup de WhatsApp (HU-SH-05, ADR-0080): lo que el panel lee del popup de Meta.
  *
@@ -100,31 +102,31 @@ export function parseSignupEvent(raw: unknown): SignupEvent | null {
 }
 
 /** Nombre de cada paso del alta, para "en qué paso quedó". */
-const PASOS: Record<string, string> = {
-  select_channel: "Conectar con Facebook",
-  launch_oauth: "Conectar con Facebook",
-  exchange_code: "Conectar con Facebook",
-  discover_assets: "Leer la cuenta y el número",
-  select_assets: "Leer la cuenta y el número",
-  subscribe_webhook: "Suscribir la cuenta de WhatsApp",
-  register_number: "Registrar el número con su PIN",
-  sync_templates: "Sincronizar plantillas",
-  verify_health: "Verificar la conexión",
-  done: "Listo",
-};
+const PASOS: Record<string, string> = localized(() => ({
+  select_channel: t("Connect with Facebook"),
+  launch_oauth: t("Connect with Facebook"),
+  exchange_code: t("Connect with Facebook"),
+  discover_assets: t("Read the account and number"),
+  select_assets: t("Read the account and number"),
+  subscribe_webhook: t("Subscribe the WhatsApp account"),
+  register_number: t("Register the number with its PIN||registrar"),
+  sync_templates: t("Sync templates"),
+  verify_health: t("Verify the connection"),
+  done: t("Done"),
+}));
 
 export function nombrePaso(step: string): string {
   return PASOS[step] ?? step;
 }
 
 /** Pasos que ve el usuario, en orden, para la línea de progreso. */
-export const PASOS_VISIBLES: { key: string; label: string; steps: string[] }[] = [
-  { key: "facebook", label: "Conectar con Facebook", steps: ["select_channel", "launch_oauth", "exchange_code"] },
-  { key: "cuenta", label: "Cuenta y número", steps: ["discover_assets", "select_assets", "subscribe_webhook"] },
-  { key: "registro", label: "Registrar el número", steps: ["register_number"] },
-  { key: "plantillas", label: "Plantillas", steps: ["sync_templates"] },
-  { key: "salud", label: "Verificar", steps: ["verify_health", "done"] },
-];
+export const PASOS_VISIBLES: { key: string; label: string; steps: string[] }[] = localizedList(() => [
+  { key: "facebook", label: t("Connect with Facebook"), steps: ["select_channel", "launch_oauth", "exchange_code"] },
+  { key: "cuenta", label: t("Account and number"), steps: ["discover_assets", "select_assets", "subscribe_webhook"] },
+  { key: "registro", label: t("Register the number"), steps: ["register_number"] },
+  { key: "plantillas", label: t("Templates"), steps: ["sync_templates"] },
+  { key: "salud", label: t("Verify"), steps: ["verify_health", "done"] },
+]);
 
 export type EstadoPaso = "hecho" | "actual" | "pendiente";
 

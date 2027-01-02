@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { mensajeDelReset, normalizarCodigo } from "@/lib/acceso";
 import { API_BASE } from "@/lib/api/server";
 import { clientIpHeaders } from "@/lib/client-ip";
+import { t } from "@/lib/i18n";
 
 /** BFF: aplica el código de recuperación con la contraseña nueva (ADR-0098). */
 export async function POST(request: Request) {
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
     identifier?: unknown;
   } | null;
   if (typeof body?.code !== "string" || typeof body?.password !== "string" || !body.code || !body.password) {
-    return NextResponse.json({ error: "Faltan datos." }, { status: 400 });
+    return NextResponse.json({ error: t("Some details are missing.") }, { status: 400 });
   }
   let res: Response;
   try {
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el servidor." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the server.") }, { status: 502 });
   }
   if (!res.ok) {
     return NextResponse.json({ error: mensajeDelReset(res.status) }, { status: res.status });

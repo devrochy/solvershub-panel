@@ -22,6 +22,7 @@ import {
   type Variable,
 } from "@/lib/envios";
 import { useFormato } from "@/components/shell/formato";
+import { t as texto, tr } from "@/lib/i18n";
 
 type Paso = "armar" | "vista" | "enviado";
 
@@ -72,10 +73,10 @@ export function EnviarPlantilla({
     setVista(null);
     setEnvio(null);
     setError(null);
-    const res = await fetch("/api/leads/acciones/plantilla");
+    const res = await fetch("/api/leads/actions/template");
     const json = (await res.json().catch(() => null)) as ConexionDeEnvio[] | { error?: string } | null;
     if (!res.ok || !Array.isArray(json)) {
-      setError((json as { error?: string } | null)?.error ?? "No se pudieron cargar las conexiones.");
+      setError((json as { error?: string } | null)?.error ?? texto("Couldn't load the connections."));
       return;
     }
     setConexiones(json);
@@ -100,7 +101,7 @@ export function EnviarPlantilla({
 
   async function verVistaPrevia() {
     if (!conexion || !plantilla) {
-      setError("Elige la conexión y la plantilla.");
+      setError(texto("Choose the connection and the template."));
       return;
     }
     const falta = faltaVariable(variables);
@@ -110,7 +111,7 @@ export function EnviarPlantilla({
     }
     setCargando(true);
     setError(null);
-    const res = await fetch(`/api/leads/acciones/plantilla${consulta ? `?${consulta}` : ""}`, {
+    const res = await fetch(`/api/leads/actions/template${consulta ? `?${consulta}` : ""}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -123,7 +124,7 @@ export function EnviarPlantilla({
     const json = (await res.json().catch(() => ({}))) as VistaPreviaEnvio & { error?: string };
     setCargando(false);
     if (!res.ok) {
-      setError(json.error ?? "No se pudo armar la vista previa.");
+      setError(json.error ?? texto("Couldn't build the preview."));
       return;
     }
     setVista(json);
@@ -135,7 +136,7 @@ export function EnviarPlantilla({
     if (!vista?.envio_id) return;
     setCargando(true);
     setError(null);
-    const res = await fetch(`/api/leads/acciones/plantilla/${vista.envio_id}`, {
+    const res = await fetch(`/api/leads/actions/template/${vista.envio_id}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ clave }),
@@ -143,7 +144,7 @@ export function EnviarPlantilla({
     const json = (await res.json().catch(() => ({}))) as EnvioSegmento & { error?: string };
     setCargando(false);
     if (!res.ok) {
-      setError(json.error ?? "No se pudo confirmar el envío.");
+      setError(json.error ?? texto("Couldn't confirm the send."));
       return;
     }
     setEnvio(json);
@@ -153,7 +154,7 @@ export function EnviarPlantilla({
   async function actualizar() {
     if (!envio) return;
     setCargando(true);
-    const res = await fetch(`/api/leads/acciones/plantilla/${envio.id}`);
+    const res = await fetch(`/api/leads/actions/template/${envio.id}`);
     const json = (await res.json().catch(() => null)) as EnvioSegmento | null;
     setCargando(false);
     if (res.ok && json) setEnvio(json);
@@ -168,23 +169,23 @@ export function EnviarPlantilla({
               variant="ghost"
               size="icon"
               className={icono.className}
-              aria-label={`Enviar plantilla a ${cliente?.nombre ?? "este filtro"}`}
-              title="Enviar plantilla"
+              aria-label={texto("Send template to {nombre}", { nombre: cliente?.nombre ?? texto("this filter") })}
+              title={texto("Send template")}
             >
               <Send className="h-4 w-4" aria-hidden />
             </Button>
           ) : (
             <Button variant="outline">
-              <Send className="h-4 w-4" aria-hidden /> Enviar plantilla
+              <Send className="h-4 w-4" aria-hidden /> {texto("Send template")}
             </Button>
           ))}
       </DialogTrigger>
       <DialogContent
-        title={cliente ? `Enviar una plantilla a ${cliente.nombre}` : "Enviar una plantilla a este filtro"}
+        title={cliente ? texto("Send a template to {nombre}", { nombre: cliente.nombre }) : texto("Send a template to this filter")}
         description={
           cliente
-            ? "Solo le llega si es cliente de WhatsApp y aceptó recibir promociones. Primero ves el resumen; después confirmas."
-            : "Solo les llega a los clientes de WhatsApp del filtro que aceptaron recibir promociones. Primero ves a quién; después confirmas."
+            ? texto("It only reaches them if they're a WhatsApp customer and agreed to receive promotions. First you see the summary; then you confirm.")
+            : texto("It only reaches WhatsApp customers in the filter who agreed to receive promotions. First you see who; then you confirm.")
         }
         className="max-h-[85vh] max-w-2xl overflow-y-auto"
       >
@@ -192,14 +193,14 @@ export function EnviarPlantilla({
           <div className="flex flex-col gap-4">
             {conexiones && conexiones.length === 0 && (
               <p className="text-sm text-body">
-                No hay conexiones de WhatsApp con plantillas. Conecta un número de WhatsApp en Conexiones.
+                {texto("There are no WhatsApp connections with templates. Connect a WhatsApp number in Connections.")}
               </p>
             )}
             {conexiones && conexiones.length > 0 && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Conexión" htmlFor="env-conexion">
+                <Field label={texto("Connection")} htmlFor="env-conexion">
                   <Select id="env-conexion" value={conexionId} onChange={(e) => elegirConexion(e.target.value)}>
-                    <option value="">Elige una conexión</option>
+                    <option value="">{texto("Choose a connection")}</option>
                     {conexiones.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.label}
@@ -208,7 +209,7 @@ export function EnviarPlantilla({
                     ))}
                   </Select>
                 </Field>
-                <Field label="Plantilla de marketing" htmlFor="env-plantilla">
+                <Field label={texto("Marketing template")} htmlFor="env-plantilla">
                   <Select
                     id="env-plantilla"
                     value={plantillaId}
@@ -216,7 +217,7 @@ export function EnviarPlantilla({
                     disabled={!conexion || conexion.plantillas.length === 0}
                   >
                     <option value="">
-                      {conexion && conexion.plantillas.length === 0 ? "Sin plantillas aprobadas" : "Elige una plantilla"}
+                      {conexion && conexion.plantillas.length === 0 ? texto("No approved templates") : texto("Choose a template")}
                     </option>
                     {conexion?.plantillas.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -229,8 +230,7 @@ export function EnviarPlantilla({
             )}
             {conexion && conexion.plantillas.length === 0 && (
               <p className="text-sm text-text-soft">
-                Esta conexión no tiene plantillas de marketing aprobadas con variables solo en el cuerpo. Créalas en
-                Plantillas y espera la aprobación de Meta.
+                {texto("This connection has no approved marketing templates with variables only in the body. Create them in Templates and wait for Meta's approval.")}
               </p>
             )}
             {plantilla && (
@@ -245,19 +245,19 @@ export function EnviarPlantilla({
                           value={v.fuente}
                           onChange={(e) => cambiarVariable(nombre, { fuente: e.target.value as Fuente })}
                         >
-                          <option value="cliente.nombre">Nombre del cliente</option>
-                          <option value="fijo">Texto fijo</option>
+                          <option value="cliente.nombre">{texto("Customer name")}</option>
+                          <option value="fijo">{texto("Fixed text")}</option>
                         </Select>
                       </Field>
                       <Field
-                        label={v.fuente === "cliente.nombre" ? "Si no sabemos el nombre" : "Texto"}
+                        label={v.fuente === "cliente.nombre" ? texto("If we don't know the name") : texto("Text")}
                         htmlFor={`env-valor-${nombre}`}
                       >
                         <Input
                           id={`env-valor-${nombre}`}
                           value={v.valor}
                           maxLength={1000}
-                          placeholder={v.fuente === "cliente.nombre" ? "Ej.: amigo (vacío = no se le envía)" : ""}
+                          placeholder={v.fuente === "cliente.nombre" ? texto("E.g.: friend (empty = it isn't sent to them)") : ""}
                           onChange={(e) => cambiarVariable(nombre, { valor: e.target.value })}
                         />
                       </Field>
@@ -272,7 +272,7 @@ export function EnviarPlantilla({
             <FormFeedback error={error ?? undefined} />
             <div className="flex justify-end">
               <Button variant="accent" onClick={() => void verVistaPrevia()} disabled={cargando || !plantilla}>
-                {cargando ? "Contando…" : "Ver a quién le llega"}
+                {cargando ? texto("Counting…") : texto("See who gets it")}
               </Button>
             </div>
           </div>
@@ -281,18 +281,16 @@ export function EnviarPlantilla({
         {paso === "vista" && vista && (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-body">
-              De {vista.candidatos} clientes del filtro, <strong className="text-headline">{vista.elegibles}</strong>{" "}
-              recibirían la plantilla. Todavía no se envió nada.
+              {tr("Of {candidatos} customers in the filter, <0>{elegibles}</0> would receive the template. Nothing has been sent yet.", { candidatos: vista.candidatos, elegibles: vista.elegibles }, [(dentro) => <strong className="text-headline">{dentro}</strong>])}
             </p>
             {vista.muestra.length > 0 && (
               <p className="text-sm text-text-soft">
-                Por ejemplo: {vista.muestra.join(", ")}
-                {vista.elegibles > vista.muestra.length ? "…" : ""}
+                {texto("For example: {muestra}{value}", { muestra: vista.muestra.join(", "), value: vista.elegibles > vista.muestra.length ? "…" : "" })}
               </p>
             )}
             {vista.excluidos.length > 0 && (
               <div className="space-y-1">
-                <p className="text-sm font-medium text-headline">Quedan fuera</p>
+                <p className="text-sm font-medium text-headline">{texto("Left out")}</p>
                 <ul className="space-y-1 text-sm text-body">
                   {vista.excluidos.map((e) => (
                     <li key={e.motivo} className="flex justify-between gap-3">
@@ -305,23 +303,23 @@ export function EnviarPlantilla({
             )}
             <p className="rounded-md bg-surface-2 px-3 py-2 text-sm text-body whitespace-pre-wrap">{vista.texto}</p>
             <dl className="grid grid-cols-[12rem_1fr] gap-x-3 gap-y-1 text-sm">
-              <dt className="text-text-soft">Costo estimado</dt>
+              <dt className="text-text-soft">{texto("Estimated cost")}</dt>
               <dd className="text-body">
-                {vista.costo_creditos} créditos de la plataforma, más lo que Meta cobra por cada mensaje de marketing
+                {texto("{costo_creditos} platform credits, plus what Meta charges for each marketing message", { costo_creditos: vista.costo_creditos })}
               </dd>
-              <dt className="text-text-soft">Tope por envío</dt>
-              <dd className="text-body">{vista.tope} clientes</dd>
+              <dt className="text-text-soft">{texto("Limit per send")}</dt>
+              <dd className="text-body">{texto("{tope} customers", { tope: vista.tope })}</dd>
               {vista.limite_diario !== null && vista.limite_diario !== undefined && (
                 <>
-                  <dt className="text-text-soft">Límite diario del número</dt>
+                  <dt className="text-text-soft">{texto("Number's daily limit")}</dt>
                   <dd className="text-body">
-                    {vista.limite_diario} personas en 24 h (cuenta también los avisos del agente)
+                    {texto("{limite_diario} people in 24 h (agent notifications count too)", { limite_diario: vista.limite_diario })}
                   </dd>
                 </>
               )}
               {vista.expira && (
                 <>
-                  <dt className="text-text-soft">Confirma antes de</dt>
+                  <dt className="text-text-soft">{texto("Confirm before")}</dt>
                   <dd className="text-body">{fechaHora(vista.expira)}</dd>
                 </>
               )}
@@ -334,14 +332,14 @@ export function EnviarPlantilla({
             <FormFeedback error={error ?? undefined} />
             <div className="flex justify-between gap-2">
               <Button variant="outline" onClick={() => setPaso("armar")} disabled={cargando}>
-                Volver
+                {texto("Back")}
               </Button>
               <Button
                 variant="accent"
                 onClick={() => void confirmar()}
                 disabled={cargando || Boolean(vista.bloqueo) || !vista.envio_id}
               >
-                {cargando ? "Enviando…" : `Enviar a ${vista.elegibles} ${vista.elegibles === 1 ? "cliente" : "clientes"}`}
+                {cargando ? texto("Sending…") : (vista.elegibles === 1 ? texto("Send to {elegibles} customer", { elegibles: vista.elegibles }) : texto("Send to {elegibles} customers", { elegibles: vista.elegibles }))}
               </Button>
             </div>
           </div>
@@ -354,11 +352,11 @@ export function EnviarPlantilla({
                 {ESTADO_GENERAL[envio.estado] ?? envio.estado}
               </Badge>
               <span className="text-sm text-body">
-                {envio.plantilla} · {envio.total} {envio.total === 1 ? "cliente" : "clientes"}
+                {envio.total === 1 ? texto("{plantilla} · {total} customer", { plantilla: envio.plantilla, total: envio.total }) : texto("{plantilla} · {total} customers", { plantilla: envio.plantilla, total: envio.total })}
               </span>
             </div>
             <p className="text-sm text-text-soft">
-              Sale por tandas de 25, una cada 30 segundos. Cada cliente lo verá en su historia.
+              {texto("It goes out in batches of 25, one every 30 seconds. Each customer will see it in their history.")}
             </p>
             {Object.keys(envio.conteo).length > 0 && (
               <ul className="space-y-1 text-sm text-body">
@@ -372,7 +370,7 @@ export function EnviarPlantilla({
             )}
             {envio.fallas.length > 0 && (
               <details className="text-sm">
-                <summary className="cursor-pointer text-text-soft">No les llegó ({envio.fallas.length})</summary>
+                <summary className="cursor-pointer text-text-soft">{texto("Didn't get it ({length})", { length: envio.fallas.length })}</summary>
                 <ul className="mt-2 space-y-1 text-body">
                   {envio.fallas.map((f, i) => (
                     <li key={`${f.cliente}-${i}`}>
@@ -384,7 +382,7 @@ export function EnviarPlantilla({
             )}
             <div className="flex justify-end">
               <Button variant="outline" onClick={() => void actualizar()} disabled={cargando}>
-                <RefreshCw className="h-4 w-4" aria-hidden /> Actualizar
+                <RefreshCw className="h-4 w-4" aria-hidden /> {texto("Refresh")}
               </Button>
             </div>
           </div>

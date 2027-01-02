@@ -10,19 +10,20 @@ import {
   confirmarEncender,
   mensajeDeError,
 } from "@/lib/avisos-por-canal-bandera";
+import { localized, t } from "@/lib/i18n";
 
-const TEXTOS = {
+const TEXTOS = localized(() => ({
   ancla: "avisos-por-canal",
   prefijo: "apc",
-  titulo: TITULO,
-  descripcion: DESCRIPCION,
-  etiqueta: "Encendidos en este negocio",
+  titulo: TITULO(),
+  descripcion: DESCRIPCION(),
+  etiqueta: t("Turned on for this business"),
   estado: ESTADO,
   confirmarEncender,
   confirmarApagar,
   avisoDeExito,
   mensajeDeError,
-};
+}));
 
 /** Interruptor «Avisos por canal» del negocio (ADR-0178 D2). Solo lo monta el master. */
 export function AvisosPorCanalSection({
@@ -37,7 +38,7 @@ export function AvisosPorCanalSection({
     <BanderaDeNegocioSection
       tenantId={tenantId}
       negocio={negocio}
-      url={`/api/platform/tenants/${tenantId}/avisos-por-canal`}
+      url={`/api/platform/tenants/${tenantId}/channel-notices`}
       textos={TEXTOS}
     />
   );

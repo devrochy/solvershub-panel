@@ -1,7 +1,9 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
+import { t } from "@/lib/i18n";
 
 /**
  * BFF: las conversaciones del negocio en CSV (HU-BILL-25), una fila por mensaje. Solo con `features.exportar`
@@ -13,7 +15,7 @@ export async function GET() {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   const tenant = store.get(TENANT_COOKIE)?.value;
-  if (!token) return NextResponse.json({ error: "Sin sesión." }, { status: 401 });
+  if (!token) return NextResponse.json({ error: t("No session.") }, { status: 401 });
 
   let res: Response;
   try {
@@ -22,14 +24,14 @@ export async function GET() {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
   if (!res.ok) {
     const cuerpo = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; details?: unknown } } | null;
     const error = cuerpo?.error;
     return NextResponse.json(
       {
-        error: error?.message ?? `Error ${res.status}`,
+        error: textoDeLaApi(error?.message ?? `Error ${res.status}`),
         ...(typeof error?.code === "string" ? { code: error.code } : {}),
         ...(error?.details && typeof error.details === "object" ? { details: error.details } : {}),
       },

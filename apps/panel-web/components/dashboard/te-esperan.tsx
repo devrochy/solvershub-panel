@@ -8,6 +8,8 @@ import type { EscalationItem } from "@/lib/api/types";
 import { nombreDelChat } from "@/lib/conversaciones/nombre";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
+import { deLaApi } from "@/lib/i18n/de-la-api";
 
 const MAXIMO = 4;
 
@@ -30,18 +32,18 @@ export function TeEsperan({
     <Card className={cn(total === 0 && "max-xl:hidden", className)}>
       <CardHeader className="flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <CardTitle as="h2">Te esperan</CardTitle>
-          {total > 0 && <Contador valor={total} tono="alerta" etiqueta={total === 1 ? "1 persona" : `${total} personas`} />}
+          <CardTitle as="h2">{t("Waiting for you")}</CardTitle>
+          {total > 0 && <Contador valor={total} tono="alerta" etiqueta={total === 1 ? t("1 person") : t("{total} people", { total })} />}
         </div>
         {total > 0 && (
-          <Link href="/escalaciones?estado=pendiente" className="text-sm text-link hover:underline">
-            Ver todas
+          <Link href="/escalations?estado=pendiente" className="text-sm text-link hover:underline">
+            {t("View all")}
           </Link>
         )}
       </CardHeader>
       <CardContent>
         {total === 0 ? (
-          <p className="text-sm text-text-soft">Nadie te espera por ahora.</p>
+          <p className="text-sm text-text-soft">{t("Nobody is waiting for you right now.")}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border-soft text-sm">
             {escalaciones.slice(0, MAXIMO).map((esc) => {
@@ -49,7 +51,7 @@ export function TeEsperan({
               return (
                 <li key={esc.conversation_id}>
                   <Link
-                    href={`/conversaciones?c=${esc.conversation_id}`}
+                    href={`/conversations?c=${esc.conversation_id}`}
                     className="-mx-2 flex min-h-11 items-center gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-hover"
                   >
                     {esc.customer_name ? (
@@ -61,7 +63,7 @@ export function TeEsperan({
                     )}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-medium text-headline">{nombre}</span>
-                      <span className="truncate text-xs text-text-soft">{esc.summary || esc.reason_label}</span>
+                      <span className="truncate text-xs text-text-soft">{esc.summary || deLaApi(esc.reason_label)}</span>
                     </span>
                     <time dateTime={esc.created_at} className="shrink-0 text-xs text-text-soft" suppressHydrationWarning>
                       {tiempoRelativo(esc.created_at, ahora)}

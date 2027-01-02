@@ -16,6 +16,7 @@ import type {
 } from "@/lib/api/types";
 import type { Respuesta } from "@/lib/datos-de-prueba";
 import { esLimiteDePlan } from "@/lib/plan-limite";
+import { quoted, localized, t } from "@/lib/i18n";
 
 /** Columna interna de la foto del producto: la llena el flujo de fotos y no se edita como texto. */
 export const COLUMNA_FOTO = "imagen";
@@ -99,40 +100,40 @@ export function erroresPorFila(v: Pick<VistaPreviaImportacion, "errores"> | null
 export function avisoDeIa(m: Pick<MapeoPropuesto, "mapeo" | "ia">): string | null {
   const deIa = m.mapeo.filter((a) => a.origen === "ia" && a.columna).length;
   if (m.ia.motivo_fallo) {
-    return "La IA no pudo ayudar con algunas columnas: quedaron sin asignar y no se importan.";
+    return t("The AI couldn't help with some columns: they were left unassigned and won't be imported.");
   }
   if (deIa === 0) return null;
-  return `La IA propuso ${deIa} ${deIa === 1 ? "columna" : "columnas"}: revisa lo marcado con «IA» antes de confirmar.`;
+  return deIa === 1 ? t("The AI suggested {deIa} column: check what's marked “AI” before confirming.", { deIa }) : t("The AI suggested {deIa} columns: check what's marked “AI” before confirming.", { deIa });
 }
 
 function creditos(n: number): string {
-  return `${n} ${n === 1 ? "crédito" : "créditos"}`;
+  return n === 1 ? t("{n} credit", { n }) : t("{n} credits", { n });
 }
 
 /** Texto de la cotización de una tanda de fotos. */
 export function textoDeCotizacion(c: CotizacionFotos): string {
-  const que = `Reconocer ${c.fotos} ${c.fotos === 1 ? "foto" : "fotos"} cuesta ${creditos(c.creditos)}`;
-  const llave = c.llave_propia ? " (usas tu propia llave de visión: solo se cobra el uso de la plataforma)" : "";
+  const que = c.fotos === 1 ? t("Recognizing {fotos} photo costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) }) : t("Recognizing {fotos} photos costs {creditos}", { fotos: c.fotos, creditos: creditos(c.creditos) });
+  const llave = c.llave_propia ? ` (${t("you use your own vision key: only platform usage is charged")})` : "";
   if (c.limite === null || c.limite === undefined) return `${que}${llave}.`;
   const disponible = c.disponible ?? Math.max(0, c.limite - c.usado);
-  return `${que}${llave}. Te quedan ${creditos(disponible)} este mes.`;
+  return t("{que}{llave}. You have {creditos} left this month.", { que, llave, creditos: creditos(disponible) });
 }
 
 /** Cómo se nombra lo importado con cada plantilla (singular, plural). */
-const LO_IMPORTADO: Record<string, [string, string]> = {
-  productos: ["producto importado", "productos importados"],
-  tipos_de_cita: ["tipo de cita importado", "tipos de cita importados"],
-  clientes_y_prestamos: ["cliente importado", "clientes importados"],
-  planes: ["plan importado", "planes importados"],
-};
+const LO_IMPORTADO: Record<string, [string, string]> = localized(() => ({
+  productos: [t("product imported"), t("products imported")],
+  tipos_de_cita: [t("appointment type imported"), t("appointment types imported")],
+  clientes_y_prestamos: [t("customer imported"), t("customers imported")],
+  planes: [t("plan imported"), t("plans imported")],
+}));
 
 /** «Listo: 3 productos importados; 1 ya existía.» (o clientes, tipos de cita o planes, según la plantilla). */
 export function resumenDeImportacionDelCatalogo(
   h: Pick<ImportacionHecha, "creadas" | "existentes"> & { plantilla?: string },
 ): string {
-  const [uno, varios] = LO_IMPORTADO[h.plantilla ?? "productos"] ?? ["registro importado", "registros importados"];
-  const partes = [`Listo: ${h.creadas} ${h.creadas === 1 ? uno : varios}`];
-  if (h.existentes > 0) partes.push(`${h.existentes} ya ${h.existentes === 1 ? "existía" : "existían"}`);
+  const [uno, varios] = LO_IMPORTADO[h.plantilla ?? "productos"] ?? [t("record imported"), t("records imported")];
+  const partes = [t("Done: {creadas} {uno}", { creadas: h.creadas, uno: h.creadas === 1 ? uno : varios })];
+  if (h.existentes > 0) partes.push(h.existentes === 1 ? t("{existentes} already existed", { existentes: h.existentes }) : t("{existentes} already existed||existian", { existentes: h.existentes }));
   return `${partes.join("; ")}.`;
 }
 
@@ -162,15 +163,15 @@ export function sugerenciasDePrueba(registros: Pick<RegistroDePrueba, "tipo" | "
   const frases: string[] = [];
   const de = (tipo: string) => registros.filter((r) => r.tipo === tipo).map((r) => r.nombre);
   const [p1, p2] = de("producto");
-  if (p1) frases.push(`¿Tienen ${p1}?`);
-  if (p2) frases.push(`¿Cuánto cuesta ${p2}?`);
-  if (p1 && !p2) frases.push(`¿Cuánto cuesta ${p1}?`);
+  if (p1) frases.push(t("Do you have {p1}?", { p1 }));
+  if (p2) frases.push(t("How much is {p2}?", { p2 }));
+  if (p1 && !p2) frases.push(t("How much is {p1}?", { p1 }));
   const [t1] = de("tipo");
-  if (t1) frases.push(`Quiero agendar ${t1} para mañana`);
+  if (t1) frases.push(t("I want to book {t1} for tomorrow", { t1 }));
   const [c1] = de("cliente");
-  if (c1) frases.push(`Hola, soy ${c1}. ¿Cuánto debo?`);
+  if (c1) frases.push(t("Hi, I'm {c1}. How much do I owe?", { c1 }));
   const [pl] = de("plan");
-  if (pl) frases.push(`¿Qué incluye el plan ${pl}?`);
+  if (pl) frases.push(t("What does the {pl} plan include?", { pl }));
   return [...new Set(frases)].slice(0, 4);
 }
 
@@ -180,7 +181,7 @@ async function leer<T>(res: Response): Promise<Respuesta<T>> {
     return {
       ok: false,
       status: res.status,
-      error: json && typeof json.error === "string" ? json.error : "No se pudo completar la acción.",
+      error: json && typeof json.error === "string" ? json.error : t("Couldn't complete the action."),
       ...(json && typeof json.code === "string" ? { code: json.code } : {}),
     };
   }
@@ -191,7 +192,7 @@ async function llamar<T>(url: string, init?: RequestInit): Promise<Respuesta<T>>
   try {
     return await leer<T>(await fetch(url, init));
   } catch {
-    return { ok: false, error: "Sin conexión con el servidor.", status: 0 };
+    return { ok: false, error: t("No connection to the server."), status: 0 };
   }
 }
 
@@ -202,7 +203,7 @@ export function leerJson<T>(url: string): Promise<Respuesta<T>> {
 export function mapearArchivo(agenteId: string, archivo: File): Promise<Respuesta<MapeoPropuesto>> {
   const cuerpo = new FormData();
   cuerpo.set("archivo", archivo, archivo.name);
-  return llamar(`/api/agentes/${agenteId}/importar-datos/mapear`, { method: "POST", body: cuerpo });
+  return llamar(`/api/agents/${agenteId}/import-data/map`, { method: "POST", body: cuerpo });
 }
 
 export function enviarPrecarga<T extends VistaPreviaImportacion | ImportacionHecha>(
@@ -211,8 +212,8 @@ export function enviarPrecarga<T extends VistaPreviaImportacion | ImportacionHec
   filas: FilaEditable[],
   soloValidas = false,
 ): Promise<Respuesta<T>> {
-  const ruta = paso === "validar" ? "importar-datos/filas/validar" : "importar-datos/filas";
-  return llamar(`/api/agentes/${agenteId}/${ruta}`, {
+  const ruta = paso === "validar" ? "import-data/rows/validate" : "import-data/rows";
+  return llamar(`/api/agents/${agenteId}/${ruta}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(cuerpoDePrecarga(filas, soloValidas)),
@@ -221,17 +222,17 @@ export function enviarPrecarga<T extends VistaPreviaImportacion | ImportacionHec
 
 /** Retira lo importado para el agente (lo generado y lo creado a mano no cambian). */
 export function borrarImportacion(agenteId: string): Promise<Respuesta<unknown>> {
-  return llamar(`/api/agentes/${agenteId}/importar-datos`, { method: "DELETE" });
+  return llamar(`/api/agents/${agenteId}/import-data`, { method: "DELETE" });
 }
 
 export function cotizarFotos(agenteId: string, fotos: number): Promise<Respuesta<CotizacionFotos>> {
-  return llamar(`/api/agentes/${agenteId}/importar-datos/fotos/cotizacion?fotos=${fotos}`);
+  return llamar(`/api/agents/${agenteId}/import-data/photos/quote?fotos=${fotos}`);
 }
 
 export function subirFoto(agenteId: string, foto: File): Promise<Respuesta<FilaDeFoto>> {
   const cuerpo = new FormData();
   cuerpo.set("archivo", foto, foto.name);
-  return llamar(`/api/agentes/${agenteId}/importar-datos/fotos`, { method: "POST", body: cuerpo });
+  return llamar(`/api/agents/${agenteId}/import-data/photos`, { method: "POST", body: cuerpo });
 }
 
 /**
@@ -252,8 +253,8 @@ export async function reconocerFotos(
     if (!r.ok) {
       const sinCredito = esLimiteDePlan(r.code) || r.code === "plan_limit_creditos";
       error = sinCredito
-        ? `No te alcanza el crédito del mes: se reconocieron ${hechas} de ${fotos.length} fotos. Puedes confirmar las que ya están.`
-        : `«${foto.name}»: ${r.error}`;
+        ? t("You don't have enough credit left this month: {hechas} of {length} photos were recognized. You can confirm the ones already done.", { hechas, length: fotos.length })
+        : `${quoted(foto.name)}: ${r.error}`;
       if (sinCredito) break;
       continue;
     }
@@ -272,7 +273,7 @@ export async function agenteQueImportaProductos(
   agentes: string[],
 ): Promise<{ agenteId: string; plantilla: PlantillaImportacion } | null> {
   for (const agenteId of agentes) {
-    const r = await leerJson<EstadoImportacion>(`/api/agentes/${agenteId}/importar-datos`);
+    const r = await leerJson<EstadoImportacion>(`/api/agents/${agenteId}/import-data`);
     if (r.ok && r.data.disponible && r.data.plantilla?.id === "productos") return { agenteId, plantilla: r.data.plantilla };
   }
   return null;

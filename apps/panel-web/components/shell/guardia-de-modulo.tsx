@@ -11,18 +11,19 @@ import { Button } from "@/components/ui/button";
 import type { EstadoModulo } from "@/lib/shell/modulos";
 import { hojaDe, rutasDelMenu } from "@/lib/shell/navegacion";
 import { RUTA_MEJORAR_PLAN, TEXTO_MEJORAR_PLAN } from "@/lib/plan-limite";
+import { localized, t } from "@/lib/i18n";
 
 /** Lo que incluye cada módulo, para que la pantalla de bloqueo diga algo concreto. */
-const INCLUYE: Record<string, string[]> = {
-  pack_commerce: ["Pedidos y productos", "Promociones y aliados", "Clientes con datos de ventas"],
-  pack_calendar: ["Citas y agenda del equipo", "Horarios y bloqueos", "Clientes que agendan"],
-  pack_cobranza: ["Carteras y cobros", "Promesas de pago", "Reportes de recaudo"],
-  pack_inmobiliario: ["Inventario de inmuebles con mapa y fotos", "Importación desde Excel o CSV", "Captaciones por validar"],
-  pack_subscriptions: ["Suscripciones y planes", "Pagos recurrentes", "Clientes suscritos"],
-};
+const INCLUYE: Record<string, string[]> = localized(() => ({
+  pack_commerce: [t("Orders and products"), t("Promotions and partners"), t("Customers with sales data")],
+  pack_calendar: [t("Appointments and team calendar"), t("Business hours and blocked times"), t("Customers who book")],
+  pack_cobranza: [t("Portfolios and collections"), t("Promises to pay"), t("Amount collected reports")],
+  pack_inmobiliario: [t("Property inventory with map and photos"), t("Import from Excel or CSV"), t("Listing intakes to validate")],
+  pack_subscriptions: [t("Subscriptions and plans"), t("Recurring payments"), t("Subscribed customers")],
+}));
 
 function incluyeDe(pack: string, label: string): string[] {
-  return INCLUYE[pack] ?? [`Lo que hace el módulo ${label}`, "Sus datos del negocio", "Sus reportes"];
+  return INCLUYE[pack] ?? [t("What the {label} module does", { label }), t("Its business data"), t("Its reports")];
 }
 
 /**
@@ -71,7 +72,7 @@ function ModuloBloqueado({
 }) {
   const Icon = entrada.icon;
   const esPlan = estado === "plan";
-  const titulo = esPlan ? `${entrada.label} no está en tu plan` : `${entrada.label} está apagado`;
+  const titulo = esPlan ? t("{label} isn't in your plan", { label: entrada.label }) : t("{label} is off", { label: entrada.label });
 
   return (
     <section
@@ -82,20 +83,20 @@ function ModuloBloqueado({
         <Icon className="h-6 w-6" aria-hidden />
       </span>
       <p className="text-sh-caption font-medium tracking-[0.06em] text-text-soft uppercase">
-        {esPlan ? "Módulo no incluido" : "Módulo apagado"}
+        {esPlan ? t("Module not included") : t("Module off")}
       </p>
       <h1 id="modulo-bloqueado-titulo" className="font-display text-sh-h1 tracking-tight text-headline">
         {titulo}
       </h1>
       <p className="text-sm text-body">
         {esPlan
-          ? `Tu plan actual no incluye el agente de ${entrada.label}. Mejora tu plan para usarlo desde el panel.`
-          : `Ningún agente activo tiene instalada la habilidad de ${entrada.label}. Se instala en el agente que la usa: al crearlo desde una plantilla o en sus habilidades.`}
+          ? t("Your current plan doesn't include the {label} agent. Upgrade your plan to use it from the panel.", { label: entrada.label })
+          : t("No active agent has the {label} skill installed. It's installed on the agent that uses it: when you create it from a template or in its skills.", { label: entrada.label })}
       </p>
       <ul className="flex w-full flex-col gap-2 rounded-lg border border-border-soft bg-surface p-4 text-left text-sm">
         <li className="flex items-center gap-2 text-body">
           <LockKeyhole className="h-4 w-4 shrink-0 text-text-soft" aria-hidden />
-          {esPlan ? "Disponible al mejorar tu plan" : "Disponible al instalar la habilidad en un agente"}
+          {esPlan ? t("Available when you upgrade your plan") : t("Available when you install the skill on an agent")}
         </li>
         {incluyeDe(pack, entrada.label).map((linea) => (
           <li key={linea} className="flex items-center gap-2 text-body">
@@ -107,15 +108,15 @@ function ModuloBloqueado({
       <div className="flex flex-col gap-2 sm:flex-row">
         {esPlan ? (
           <Button asChild variant="accent">
-            <Link href={`${RUTA_MEJORAR_PLAN}?ver=planes`}>{TEXTO_MEJORAR_PLAN}</Link>
+            <Link href={`${RUTA_MEJORAR_PLAN}?ver=planes`}>{TEXTO_MEJORAR_PLAN()}</Link>
           </Button>
         ) : (
           <Button asChild variant="accent">
-            <Link href="/agentes">Ir a Agentes</Link>
+            <Link href="/agents">{t("Go to Agents")}</Link>
           </Button>
         )}
         <Button asChild variant="outline">
-          <Link href="/dashboard">Volver al Resumen</Link>
+          <Link href="/dashboard">{t("Back to Overview")}</Link>
         </Button>
       </div>
     </section>

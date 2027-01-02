@@ -7,6 +7,7 @@ import { Building2, CalendarCheck, HandCoins, Repeat, ShoppingBag, UserRound, ty
 
 import type { IdentitySettings, PrimerosPasos } from "@/lib/api/types";
 import type { Franja } from "@/lib/horario-atencion";
+import { localized, localizedList, t as texto } from "@/lib/i18n";
 
 export type Recorrido = PrimerosPasos["recorrido"];
 
@@ -20,13 +21,13 @@ export type Recorrido = PrimerosPasos["recorrido"];
  */
 export const TOTAL_PASOS = 5;
 
-export const PASOS = [
-  { id: "negocio", titulo: "Cuéntanos de tu negocio", corto: "Tu negocio" },
-  { id: "habilidades", titulo: "¿Qué sabe hacer tu agente?", corto: "Habilidades" },
-  { id: "datos-cliente", titulo: "¿Qué datos pide tu agente?", corto: "Datos del cliente" },
-  { id: "conocimiento", titulo: "Datos para probar", corto: "Datos para probar" },
-  { id: "probar", titulo: "Revisar y publicar", corto: "Revisar y publicar" },
-] as const;
+export const PASOS = localizedList(() => [
+  { id: "negocio", titulo: texto("Tell us about your business"), corto: texto("Your business") },
+  { id: "habilidades", titulo: texto("How does your agent collect payment?"), corto: texto("Collections||cobros") },
+  { id: "datos-cliente", titulo: texto("What details does your agent ask for?"), corto: texto("Customer details") },
+  { id: "conocimiento", titulo: texto("Test data"), corto: texto("Test data") },
+  { id: "probar", titulo: texto("Review and publish"), corto: texto("Review and publish") },
+] as const);
 
 /** Los pasos que viven en `/bienvenida` (escriben en el negocio); del 2 en adelante va el editor del agente. */
 export const PASOS_DEL_NEGOCIO = 1;
@@ -58,7 +59,7 @@ export function pasoDeCinco(recorrido: Pick<Recorrido, "paso" | "total_pasos">):
   return Math.min(paso, TOTAL_PASOS);
 }
 
-/** La estación del editor con la que se retoma: antes de la 2 se empieza por «Habilidades». */
+/** La estación del editor con la que se retoma: antes de la 2 se empieza por la primera que tenga algo que decidir. */
 export function pasoDelEditorEnLaBienvenida(recorrido: Pick<Recorrido, "paso" | "total_pasos">): PasoDelEditorEnLaBienvenida {
   const paso = Math.max(pasoDeCinco(recorrido), PASOS_DEL_NEGOCIO + 1);
   return PASOS[paso - 1].id as PasoDelEditorEnLaBienvenida;
@@ -97,67 +98,67 @@ export type InfoDelTipo<T extends string = TipoDeNegocio> = {
   nombres: string[];
 };
 
-export const TIPOS_DE_NEGOCIO: InfoDelTipo[] = [
+export const TIPOS_DE_NEGOCIO: InfoDelTipo[] = localizedList(() => [
   {
     id: "ventas",
-    titulo: "Vendo productos",
-    ayuda: "Cotiza y toma el pedido.",
+    titulo: texto("I sell products"),
+    ayuda: texto("Quotes and takes the order."),
     icono: ShoppingBag,
-    frase: "Vendemos nuestros productos por WhatsApp y tomamos pedidos para recoger o a domicilio.",
+    frase: texto("We sell our products on WhatsApp and take orders for pickup or delivery."),
     contenido: "catalogo",
     nombres: ["Sofía", "Vera", "Mateo"],
   },
   {
     id: "agenda",
-    titulo: "Agendo citas",
-    ayuda: "Ofrece horarios y reserva.",
+    titulo: texto("I book appointments"),
+    ayuda: texto("Offers times and books."),
     icono: CalendarCheck,
-    frase: "Atendemos con cita previa y agendamos, cambiamos o cancelamos citas por WhatsApp.",
+    frase: texto("We work by appointment, and we book, change or cancel appointments on WhatsApp."),
     contenido: "servicios",
     nombres: ["Tomás", "Luna", "Dani"],
   },
   {
     id: "cobranza",
-    titulo: "Cobro cartera",
-    ayuda: "Recuerda pagos y promesas.",
+    titulo: texto("I collect debts"),
+    ayuda: texto("Reminds about payments and promises."),
     icono: HandCoins,
-    frase: "Damos crédito a nuestros clientes y les recordamos sus pagos por WhatsApp.",
+    frase: texto("We lend to our customers and remind them of their payments on WhatsApp."),
     contenido: "cartera",
-    nombres: ["Clara", "Cobros", "Nico"],
+    nombres: ["Clara", texto("Collections||cobros"), "Nico"],
   },
   {
     id: "suscripciones",
-    titulo: "Vendo y gestiono planes",
-    ayuda: "Contrata planes y atiende.",
+    titulo: texto("I sell and manage plans"),
+    ayuda: texto("Signs up plans and provides support."),
     icono: Repeat,
-    frase: "Ofrecemos planes con pago periódico y atendemos a nuestros suscriptores por WhatsApp.",
+    frase: texto("We offer plans with recurring payments and support our subscribers on WhatsApp."),
     contenido: null,
-    nombres: ["Alma", "Planes", "Leo"],
+    nombres: ["Alma", texto("Plans"), "Leo"],
   },
-];
+]);
 
 /** Los 6 tipos que ofrece la bienvenida, en el orden del selector. */
-export const TIPOS_DE_AGENTE: InfoDelTipo<TipoDeAgente>[] = [
+export const TIPOS_DE_AGENTE: InfoDelTipo<TipoDeAgente>[] = localizedList(() => [
   ...TIPOS_DE_NEGOCIO,
   {
     id: "inmobiliaria",
-    titulo: "Vendo o arriendo inmuebles",
-    ayuda: "Busca en tu inventario y coordina visitas.",
+    titulo: texto("I sell or rent properties"),
+    ayuda: texto("Searches your inventory and coordinates visits."),
     icono: Building2,
-    frase: "Vendemos y arrendamos inmuebles y coordinamos visitas con los interesados por WhatsApp.",
+    frase: texto("We sell and rent properties and coordinate visits with interested people on WhatsApp."),
     contenido: null,
     nombres: ["Valentina", "Camila", "Andrés"],
   },
   {
     id: "personal",
-    titulo: "Asistente personal",
-    ayuda: "Tu agenda, tus pagos y tus recordatorios.",
+    titulo: texto("Personal assistant"),
+    ayuda: texto("Your calendar, your payments and your reminders."),
     icono: UserRound,
-    frase: "Es mi asistente personal: me ayuda con mi agenda, mis pagos y mis recordatorios por WhatsApp.",
+    frase: texto("It's my personal assistant: it helps me with my calendar, payments and reminders on WhatsApp."),
     contenido: null,
     nombres: ["Alma", "Nora", "Max"],
   },
-];
+]);
 
 /** El tipo de agente en su versión de negocio (para el chat simulado y los datos de prueba), o `null` si no es uno de los 4. */
 export function tipoDeNegocioDe(tipo: TipoDeAgente | null | undefined): TipoDeNegocio | null {
@@ -177,7 +178,7 @@ export function guionDeLaBienvenida(tipo: TipoDeAgente | null): readonly Pregunt
 
 /** Ideas de nombre de la bienvenida: «Laura» primero y luego las del tipo, sin nombres de función. */
 export function ideasDeLaBienvenida(tipo: TipoDeAgente | null, cuantas = 4): string[] {
-  const funciones = new Set(["Agenda", "Cobros", "Planes"]);
+  const funciones = new Set([texto("Scheduling"), texto("Collections||cobros"), texto("Plans")]);
   const delTipo = TIPOS_DE_AGENTE.find((t) => t.id === tipo)?.nombres ?? [];
   return [...new Set([NOMBRE_SUGERIDO_DE_LA_BIENVENIDA, ...delTipo])].filter((n) => !funciones.has(n)).slice(0, cuantas);
 }
@@ -207,28 +208,28 @@ export type Tono = "cercano" | "formal" | "neutral" | "informal";
 export type Emojis = "none" | "sparse" | "free";
 export type Largo = "cortas" | "normal" | "detalladas";
 
-export const TONOS: { id: Tono; titulo: string; muestra: string }[] = [
-  { id: "cercano", titulo: "Cercano", muestra: "¡Hola! Cuéntame, ¿en qué te ayudo?" },
-  { id: "formal", titulo: "Profesional", muestra: "Buenas tardes. ¿En qué puedo ayudarle?" },
-  { id: "neutral", titulo: "Directo", muestra: "Hola. Dime qué necesitas." },
-  { id: "informal", titulo: "Relajado", muestra: "¡Ey! ¿Qué se te ofrece?" },
-];
+export const TONOS: { id: Tono; titulo: string; muestra: string }[] = localizedList(() => [
+  { id: "cercano", titulo: texto("Friendly"), muestra: texto("Hi! Tell me, how can I help?") },
+  { id: "formal", titulo: texto("Professional"), muestra: texto("Good afternoon. How may I help you?") },
+  { id: "neutral", titulo: texto("Direct"), muestra: texto("Hello. Tell me what you need.") },
+  { id: "informal", titulo: texto("Relaxed"), muestra: texto("Hey! What can I do for you?") },
+]);
 
-export const EMOJIS: { id: Emojis; titulo: string }[] = [
-  { id: "none", titulo: "Ninguno" },
-  { id: "sparse", titulo: "Pocos" },
-  { id: "free", titulo: "Muchos" },
-];
+export const EMOJIS: { id: Emojis; titulo: string }[] = localizedList(() => [
+  { id: "none", titulo: texto("None") },
+  { id: "sparse", titulo: texto("A few") },
+  { id: "free", titulo: texto("Lots") },
+]);
 
-export const LARGOS: { id: Largo; titulo: string; ayuda: string; caracteres: number }[] = [
-  { id: "cortas", titulo: "Cortas", ayuda: "Directas, pensadas para el celular.", caracteres: 300 },
-  { id: "normal", titulo: "Normales", ayuda: "Lo habitual.", caracteres: 500 },
-  { id: "detalladas", titulo: "Detalladas", ayuda: "Explican con más detalle.", caracteres: 900 },
-];
+export const LARGOS: { id: Largo; titulo: string; ayuda: string; caracteres: number }[] = localizedList(() => [
+  { id: "cortas", titulo: texto("Short"), ayuda: texto("Direct, made for phones."), caracteres: 300 },
+  { id: "normal", titulo: texto("Normal||normales"), ayuda: texto("The usual."), caracteres: 500 },
+  { id: "detalladas", titulo: texto("Detailed"), ayuda: texto("They explain in more detail."), caracteres: 900 },
+]);
 
 export const CALIDEZ_MIN = 0;
 export const CALIDEZ_MAX = 5;
-export const CALIDEZ_ETIQUETAS = ["Seco", "Sobrio", "Reservado", "Amable", "Cálido", "Muy cálido"] as const;
+export const CALIDEZ_ETIQUETAS = localizedList(() => [texto("Curt"), texto("Understated"), texto("Reserved"), texto("Kind"), texto("Warm"), texto("Very warm")] as const);
 
 /**
  * Frase de ejemplo para la burbuja de voz. Es texto fijo según tono, calidez, emojis y largo: no llama
@@ -239,35 +240,35 @@ export function muestraDeVoz(
   nombreDelAgente: string,
   negocio: string,
 ): string {
-  const quien = nombreDelAgente.trim() || "tu asistente";
+  const quien = nombreDelAgente.trim() || texto("your assistant");
   const donde = negocio.trim();
   const saludo: Record<Tono, string> = {
-    cercano: "¡Hola!",
-    formal: "Buenas tardes.",
-    neutral: "Hola.",
-    informal: "¡Ey!",
+    cercano: texto("Hello!"),
+    formal: texto("Good afternoon."),
+    neutral: texto("Hello."),
+    informal: texto("Hey!"),
   };
   const ofrece: Record<Tono, string> = {
-    cercano: "¿En qué te puedo ayudar hoy?",
-    formal: "¿En qué puedo ayudarle?",
-    neutral: "¿Qué necesitas?",
-    informal: "¿Qué se te ofrece?",
+    cercano: texto("How can I help you today?"),
+    formal: texto("How may I help you?"),
+    neutral: texto("What do you need?"),
+    informal: texto("What can I do for you?"),
   };
   const presenta =
     voz.tono === "formal" || voz.tono === "neutral"
-      ? `Le atiende ${quien}${donde ? `, de ${donde}` : ""}.`
-      : `Soy ${quien}${donde ? `, de ${donde}` : ""}.`;
+      ? (donde ? texto("You're speaking with {quien} from {donde}.", { quien, donde }) : texto("You're speaking with {quien}.", { quien }))
+      : (donde ? texto("I'm {quien} from {donde}.", { quien, donde }) : texto("I'm {quien}.", { quien }));
   const calidez: Record<number, string> = {
-    0: "Vamos al punto.",
-    1: "Claro.",
-    2: "Entiendo.",
-    3: "Claro, te ayudo.",
-    4: "Con gusto te ayudo, cuéntame.",
-    5: "¡Me encanta poder ayudarte!",
+    0: texto("Let's get to the point."),
+    1: texto("Sure."),
+    2: texto("I understand."),
+    3: texto("Sure, I'll help you."),
+    4: texto("Happy to help, tell me."),
+    5: texto("I love being able to help you!"),
   };
   const detalle =
     voz.largo === "detalladas"
-      ? "Puedo contarte los detalles, los precios y los horarios, y dejar todo listo por aquí mismo."
+      ? texto("I can tell you the details, prices and hours, and get everything ready right here.")
       : "";
   const emoji = voz.emojis === "none" ? "" : voz.emojis === "free" ? " 😊✨" : " 🙂";
   const partes =
@@ -282,22 +283,22 @@ export function muestraDeVoz(
 /** Horario del comercio por clics: días activos más un bloque de horas. */
 export type BloqueDeHoras = "manana" | "tarde" | "jornada" | "todo";
 
-export const BLOQUES_DE_HORAS: { id: BloqueDeHoras; titulo: string; desde: string; hasta: string }[] = [
-  { id: "manana", titulo: "Mañana", desde: "08:00", hasta: "12:00" },
-  { id: "tarde", titulo: "Tarde", desde: "13:00", hasta: "18:00" },
-  { id: "jornada", titulo: "Jornada completa", desde: "08:00", hasta: "18:00" },
-  { id: "todo", titulo: "24 horas", desde: "00:00", hasta: "23:59" },
-];
+export const BLOQUES_DE_HORAS: { id: BloqueDeHoras; titulo: string; desde: string; hasta: string }[] = localizedList(() => [
+  { id: "manana", titulo: texto("Morning"), desde: "08:00", hasta: "12:00" },
+  { id: "tarde", titulo: texto("Afternoon"), desde: "13:00", hasta: "18:00" },
+  { id: "jornada", titulo: texto("Full day"), desde: "08:00", hasta: "18:00" },
+  { id: "todo", titulo: texto("24 hours"), desde: "00:00", hasta: "23:59" },
+]);
 
-export const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
+export const DIAS = localizedList(() => [texto("Mon"), texto("Tue"), texto("Wed"), texto("Thu"), texto("Fri"), texto("Sat"), texto("Sun")] as const);
 
 export type PresetDeDias = { id: string; titulo: string; dias: number[] };
 
-export const PRESETS_DE_DIAS: PresetDeDias[] = [
-  { id: "semana", titulo: "Lunes a viernes", dias: [0, 1, 2, 3, 4] },
-  { id: "semana-sabado", titulo: "Lunes a sábado", dias: [0, 1, 2, 3, 4, 5] },
-  { id: "todos", titulo: "Todos los días", dias: [0, 1, 2, 3, 4, 5, 6] },
-];
+export const PRESETS_DE_DIAS: PresetDeDias[] = localizedList(() => [
+  { id: "semana", titulo: texto("Monday to Friday"), dias: [0, 1, 2, 3, 4] },
+  { id: "semana-sabado", titulo: texto("Monday to Saturday"), dias: [0, 1, 2, 3, 4, 5] },
+  { id: "todos", titulo: texto("Every day"), dias: [0, 1, 2, 3, 4, 5, 6] },
+]);
 
 export type HorarioElegido = { dias: number[]; bloque: BloqueDeHoras | null };
 
@@ -338,27 +339,30 @@ export function resumenDeHorario(horario: HorarioElegido): string {
     : dias.length === 1
       ? DIAS[dias[0]]
       : dias.map((d) => DIAS[d]).join(", ");
-  return bloque.id === "todo" ? `${cuando}, las 24 horas` : `${cuando}, ${hora(bloque.desde)} a ${hora(bloque.hasta)}`;
+  return bloque.id === "todo" ? texto("{cuando}, 24 hours a day", { cuando }) : texto("{cuando}, {desde} to {hasta}", { cuando, desde: hora(bloque.desde), hasta: hora(bloque.hasta) });
 }
 
 export type MotivoDeEscalar = "molesto" | "persona" | "reclamo" | "pago" | "grande";
 
-/** Cuándo pasa a una persona: cada chip suma palabras que el cliente suele escribir. */
-export const MOTIVOS_DE_ESCALAR: { id: MotivoDeEscalar; titulo: string; palabras: string[] }[] = [
-  { id: "molesto", titulo: "Cliente molesto", palabras: ["molesto", "enojado", "indignado", "pésimo servicio"] },
-  { id: "persona", titulo: "Pide hablar con alguien", palabras: ["asesor", "humano", "persona", "hablar con alguien"] },
-  { id: "reclamo", titulo: "Reclamos", palabras: ["reclamo", "queja", "devolución", "garantía"] },
-  { id: "pago", titulo: "Problemas de pago", palabras: ["me cobraron", "cobro doble", "pago no llegó", "reembolso"] },
-  { id: "grande", titulo: "Pedidos grandes", palabras: ["al por mayor", "mayorista", "pedido grande", "cotización grande"] },
-];
+/**
+ * Cuándo pasa a una persona: cada chip suma palabras que el cliente suele escribir. `palabras` y las frases
+ * prohibidas son configuración del agente (idioma de sus clientes), no textos de la interfaz: no se traducen.
+ */
+export const MOTIVOS_DE_ESCALAR: { id: MotivoDeEscalar; titulo: string; palabras: string[] }[] = localizedList(() => [
+  { id: "molesto", titulo: texto("Upset customer"), palabras: ["molesto", "enojado", "indignado", "pésimo servicio"] },
+  { id: "persona", titulo: texto("Asks to talk to someone"), palabras: ["asesor", "humano", "persona", "hablar con alguien"] },
+  { id: "reclamo", titulo: texto("Complaints"), palabras: ["reclamo", "queja", "devolución", "garantía"] },
+  { id: "pago", titulo: texto("Payment problems"), palabras: ["me cobraron", "cobro doble", "pago no llegó", "reembolso"] },
+  { id: "grande", titulo: texto("Large orders"), palabras: ["al por mayor", "mayorista", "pedido grande", "cotización grande"] },
+]);
 
-export const FRASES_SUGERIDAS_PROHIBIDAS = [
+export const FRASES_SUGERIDAS_PROHIBIDAS = localizedList(() => [
   "garantizado",
   "100% seguro",
   "gratis",
   "sin falta",
   "te lo prometo",
-] as const;
+] as const);
 
 export const MAX_PROHIBIDAS = 12;
 export const FRASE_MAX = 60;
@@ -400,7 +404,7 @@ export type EstadoDelAsistente = {
 };
 
 /** Llega con lo recomendado por SolversHub (HU-UX-25): «Vendo productos», «Laura» y la frase del tipo. */
-export const ESTADO_INICIAL: EstadoDelAsistente = {
+export const ESTADO_INICIAL: EstadoDelAsistente = localized(() => ({
   tipo: TIPO_RECOMENDADO,
   negocio: "",
   descripcion: TIPOS_DE_NEGOCIO.find((t) => t.id === TIPO_RECOMENDADO)?.frase ?? "",
@@ -412,7 +416,7 @@ export const ESTADO_INICIAL: EstadoDelAsistente = {
   horario: HORARIO_INICIAL,
   motivos: ["persona", "molesto"],
   prohibidas: ["garantizado"],
-};
+}));
 
 export const DESCRIPCION_MIN = 10;
 export const DESCRIPCION_MAX = 600;
@@ -421,19 +425,19 @@ export const NOMBRE_AGENTE_MAX = 60;
 /** Mensaje de error del paso, o `undefined` si se puede avanzar. Los pasos de la 3 a la 6 no bloquean aquí. */
 export function errorDelPaso(id: IdDePaso, estado: EstadoDelAsistente): string | undefined {
   if (id === "negocio") {
-    if (!estado.tipo) return "Selecciona el tipo de agente.";
-    if (!estado.negocio.trim()) return "Escribe cómo se llama tu negocio.";
+    if (!estado.tipo) return texto("Select the agent type.");
+    if (!estado.negocio.trim()) return texto("Enter your business name.");
     if (estado.descripcion.trim().length < DESCRIPCION_MIN) {
-      return "Cuéntanos en una frase a qué se dedica tu negocio.";
+      return texto("Tell us in one sentence what your business does.");
     }
-    if (estado.descripcion.trim().length > DESCRIPCION_MAX) return `Máximo ${DESCRIPCION_MAX} caracteres.`;
+    if (estado.descripcion.trim().length > DESCRIPCION_MAX) return texto("{DESCRIPCION_MAX} characters max.", { DESCRIPCION_MAX });
   }
   if (id === "identidad") {
-    if (!estado.nombreDelAgente.trim()) return "Ponle un nombre a tu agente.";
-    if (estado.nombreDelAgente.trim().length > NOMBRE_AGENTE_MAX) return `Máximo ${NOMBRE_AGENTE_MAX} caracteres.`;
+    if (!estado.nombreDelAgente.trim()) return texto("Give your agent a name.");
+    if (estado.nombreDelAgente.trim().length > NOMBRE_AGENTE_MAX) return texto("{NOMBRE_AGENTE_MAX} characters max.", { NOMBRE_AGENTE_MAX });
   }
   if (id === "reglas" && estado.horario && franjasDeHorario(estado.horario).length === 0) {
-    return "Elige al menos un día para el horario.";
+    return texto("Choose at least one day for the schedule.");
   }
   return undefined;
 }
@@ -538,41 +542,41 @@ export function pasosQueFaltan(recorrido: Recorrido): number {
 export function textoDelAviso(recorrido: Recorrido): string {
   const faltan = pasosQueFaltan(recorrido);
   return faltan === 1
-    ? `Tu agente aún no está listo para responder. Falta 1 de ${TOTAL_PASOS} pasos.`
-    : `Tu agente aún no está listo para responder. Faltan ${faltan} de ${TOTAL_PASOS} pasos.`;
+    ? texto("Your agent isn't ready to reply yet. 1 of {TOTAL_PASOS} steps left.", { TOTAL_PASOS })
+    : texto("Your agent isn't ready to reply yet. {faltan} of {TOTAL_PASOS} steps left.", { faltan, TOTAL_PASOS });
 }
 
 export function textoDeAvance(paso: number): string {
-  return `Paso ${paso} de ${TOTAL_PASOS}`;
+  return texto("Step {paso} of {TOTAL_PASOS}", { paso, TOTAL_PASOS });
 }
 
 /** «Seguir después» (HU-UX-25): la confirmación dice qué pasa y que lo hecho no se pierde. */
 export function textosDeSeguirDespues(nombreDelAgente: string): { titulo: string; detalle: string } {
   return {
-    titulo: `${nombreDelAgente.trim() || "Tu agente"} no atiende hasta que termines.`,
-    detalle: "Lo que llevas queda guardado y retomas aquí desde Inicio.",
+    titulo: texto("{nombreDelAgente} won't reply until you finish.", { nombreDelAgente: nombreDelAgente.trim() || texto("Your agent") }),
+    detalle: texto("Your progress is saved and you can pick up here from Home."),
   };
 }
 
 /** Texto del botón del aviso: retomar si ya había empezado, empezar si no. */
 export function accionDelAviso(recorrido: Recorrido): string {
-  return recorrido.paso > 1 || recorrido.estado === "en_curso" ? "Continuar" : "Empezar";
+  return recorrido.paso > 1 || recorrido.estado === "en_curso" ? texto("Continue") : texto("Get started");
 }
 
 // ---------------------------------------------------------------------------- dejar listo
 
 export type SubPaso = { clave: "conexion" | "publicar" | "activar"; estado: "hecho" | "ya_estaba" | "pendiente_de_revision" };
 
-export const ETIQUETAS_DE_SUBPASO: Record<SubPaso["clave"], string> = {
-  conexion: "Preparar un chat de pruebas",
-  publicar: "Publicar tu agente ahí",
-  activar: "Dejarlo activo",
-};
+export const ETIQUETAS_DE_SUBPASO: Record<SubPaso["clave"], string> = localized(() => ({
+  conexion: texto("Set up a test chat"),
+  publicar: texto("Publish your agent there"),
+  activar: texto("Leave it active"),
+}));
 
 /** Frases sugeridas para el chat de prueba, según el tipo de negocio. */
-export const FRASES_DE_PRUEBA: Record<TipoDeNegocio, string[]> = {
-  ventas: ["Hola, ¿qué venden?", "¿Cuánto cuesta y cómo puedo pagar?", "Quiero hacer un pedido"],
-  agenda: ["Hola, quiero agendar una cita", "¿Qué horarios tienen disponibles?", "Necesito cancelar mi cita"],
-  cobranza: ["Hola, ¿cuánto debo?", "No puedo pagar esta semana", "¿Cómo pago mi cuota?"],
-  suscripciones: ["Hola, ¿qué planes tienen?", "Quiero cambiar mi plan", "¿Cuándo es mi próximo cobro?"],
-};
+export const FRASES_DE_PRUEBA: Record<TipoDeNegocio, string[]> = localized(() => ({
+  ventas: [texto("Hi, what do you sell?"), texto("How much is it and how can I pay?"), texto("I want to place an order")],
+  agenda: [texto("Hi, I want to book an appointment"), texto("What times do you have available?"), texto("I need to cancel my appointment")],
+  cobranza: [texto("Hi, how much do I owe?"), texto("I can't pay this week"), texto("How do I pay my installment?")],
+  suscripciones: [texto("Hi, what plans do you have?"), texto("I want to change my plan"), texto("When is my next charge?")],
+}));

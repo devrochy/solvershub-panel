@@ -30,7 +30,7 @@ describe("EstadoDelSistema", () => {
 
     expect(within(screen.getByRole("link", { name: /Agente/ })).getByText("Activo")).toBeTruthy();
     const costo = screen.getByRole("link", { name: /Costo IA, 30 días/ });
-    expect(costo.getAttribute("href")).toBe("/costos");
+    expect(costo.getAttribute("href")).toBe("/costs");
     expect(within(costo).getByText(/12,40/)).toBeTruthy();
     expect(within(screen.getByRole("link", { name: /Plan/ })).getByText("11 días restantes")).toBeTruthy();
   });

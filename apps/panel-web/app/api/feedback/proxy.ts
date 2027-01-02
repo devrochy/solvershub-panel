@@ -1,8 +1,10 @@
+import { textoDeLaApi } from "@/lib/api/idioma";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
 import { mensajeDeValidacion } from "@/lib/api/validacion";
+import { t } from "@/lib/i18n";
 
 /** Ids que viajan en la ruta del BFF: nunca se reenvía otra cosa al backend. */
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,7 +25,7 @@ export async function reenviar(
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value ?? null;
   const tenant = store.get(TENANT_COOKIE)?.value ?? null;
-  if (!token) return NextResponse.json({ error: "Sesión requerida." }, { status: 401 });
+  if (!token) return NextResponse.json({ error: t("Session required.") }, { status: 401 });
 
   let res: Response;
   try {
@@ -38,7 +40,7 @@ export async function reenviar(
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "No se pudo contactar el backend." }, { status: 502 });
+    return NextResponse.json({ error: t("Couldn't reach the backend.") }, { status: 502 });
   }
   const retryAfter = res.headers.get("Retry-After");
   const headers = retryAfter && /^\d+$/.test(retryAfter.trim()) ? { "Retry-After": retryAfter.trim() } : undefined;
@@ -47,12 +49,12 @@ export async function reenviar(
   const error = json?.error && typeof json.error === "object" ? (json.error as Record<string, unknown>) : {};
   const mensaje =
     typeof error.message === "string"
-      ? error.message
+      ? textoDeLaApi(error.message)
       : res.status === 422
         ? mensajeDeValidacion(json?.detail)
         : res.status === 413
-          ? "Los adjuntos pesan demasiado."
-          : "No se pudo completar la acción.";
+          ? t("The attachments are too large.")
+          : t("Couldn't complete the action.");
   return NextResponse.json(
     {
       error: mensaje,
@@ -63,6 +65,6 @@ export async function reenviar(
   );
 }
 
-export function invalido(error = "Solicitud inválida.") {
+export function invalido(error = t("Invalid request.")) {
   return NextResponse.json({ error }, { status: 400 });
 }

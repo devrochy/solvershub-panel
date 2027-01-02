@@ -29,6 +29,7 @@ import {
   type NivelDato,
 } from "@/lib/datos-cliente";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 const ICONO_DE_CUANTO: Record<CuantoPregunta, ReactNode> = {
   minimo: <UserRound className="h-5 w-5" />,
@@ -105,15 +106,14 @@ export function DatosDelAgente({
   return (
     <div className="flex flex-col gap-6">
       <p className="max-w-2xl text-sm text-text-soft">
-        Elige, para cada operación de este agente, qué datos son imprescindibles, cuáles conviene pedir y cuáles no
-        hace falta pedir. Se aplica a las próximas conversaciones de este agente, sin publicar una versión nueva.
+        {t("Choose, for each of this agent's operations, which data is essential, which is good to ask for and which doesn't need to be asked. It applies to this agent's next conversations, without publishing a new version.")}
       </p>
 
       {opciones.length > 1 && onCuantoPregunta && (
         <GrupoDeOpciones
           unica
-          titulo="Cuánto pregunta"
-          ayuda="«Lo justo» es lo que trae cada operación por defecto. Puedes ajustar dato por dato más abajo."
+          titulo={t("How much it asks")}
+          ayuda={t("“Just enough” is what each operation includes by default. You can adjust field by field below.")}
           className="grid grid-cols-1 gap-3 sm:grid-cols-3"
         >
           {CUANTO_PREGUNTA.filter((n) => opciones.includes(n.id)).map((nivel) => (
@@ -137,18 +137,17 @@ export function DatosDelAgente({
         <CardContent className="flex items-start justify-between gap-4 pt-5">
           <div className="min-w-0">
             <p id="herramientas-titulo" className="text-sm font-medium text-headline">
-              Que este agente consulte los datos y el historial del cliente
+              {t("Let this agent look up the customer's data and history")}
             </p>
             <p className="mt-1 max-w-xl text-sm text-text-soft">
-              El agente verá qué datos faltan antes de pedirlos y un resumen de lo que el cliente tiene en sus módulos.
-              Está apagado hasta que lo enciendas.
+              {t("The agent will see which data is missing before asking for it and a summary of what the customer has in your modules. It's off until you turn it on.")}
             </p>
           </div>
           <Switch
             checked={herramientas}
             onCheckedChange={onHerramientas}
             disabled={bloqueado}
-            aria-label="Que este agente consulte los datos y el historial del cliente"
+            aria-label={t("Let this agent look up the customer's data and history")}
           />
         </CardContent>
       </Card>
@@ -157,10 +156,10 @@ export function DatosDelAgente({
       <Card>
         <CardContent className="pt-5">
           <Bloque className="text-sm font-semibold text-headline">
-            {comoPaso ? "Tipos de pedido" : "Métodos de entrega que puede ofrecer"}
+            {comoPaso ? t("Order types") : t("Delivery methods it can offer")}
           </Bloque>
           <p className="mt-1 max-w-xl text-sm text-text-soft">
-            El agente solo ofrecerá los métodos encendidos. Deja al menos uno para que pueda cerrar pedidos.
+            {t("The agent will only offer the methods turned on. Leave at least one so it can close orders.")}
           </p>
           <ul className="mt-3 flex flex-col gap-3">
             {METODOS_ENTREGA.map((metodo) => {
@@ -171,15 +170,14 @@ export function DatosDelAgente({
                   <div className="min-w-0">
                     <p className="text-sm text-headline">{metodo.etiqueta}</p>
                     <p className="text-xs text-text-soft">
-                      {metodo.ayuda}
-                      {ultimo ? " Debe quedar al menos uno." : ""}
+                      {ultimo ? t("{ayuda} At least one must remain.", { ayuda: metodo.ayuda }) : metodo.ayuda}
                     </p>
                   </div>
                   <Switch
                     checked={activo}
                     onCheckedChange={(valor) => onMetodo(metodo.id, valor)}
                     disabled={bloqueado || ultimo}
-                    aria-label={`Ofrecer ${metodo.etiqueta.toLowerCase()}`}
+                    aria-label={t("Offer {etiqueta}", { etiqueta: metodo.etiqueta.toLowerCase() })}
                   />
                 </li>
               );
@@ -198,8 +196,8 @@ export function DatosDelAgente({
         <Card>
           <CardContent className="pt-5">
             <EmptyState
-              title="Este agente no pide datos en sus operaciones"
-              description="Cuando enciendas una acción que necesite datos del cliente (un pedido, una cita o una inscripción), aquí podrás elegir qué le pide."
+              title={t("This agent doesn't ask for data in its operations")}
+              description={t("When you turn on an action that needs customer data (an order, an appointment or a sign-up), you'll be able to choose here what it asks for.")}
             />
           </CardContent>
         </Card>
@@ -207,7 +205,7 @@ export function DatosDelAgente({
         <>
           {!puedeEditar && (
             <p role="note" className="text-sm text-text-soft">
-              Solo puedes ver esta configuración. Para cambiarla, pídele acceso a quien administra el negocio.
+              {t("You can only view these settings. To change them, ask whoever manages the business for access.")}
             </p>
           )}
           {grupos.map((grupo) => (
@@ -234,9 +232,9 @@ export function DatosDelAgente({
           {puedeEditar && !comoPaso && onGuardar && (
             <div className="flex flex-wrap items-center gap-3">
               <Button type="button" variant="accent" disabled={guardando || !sinGuardar} onClick={onGuardar}>
-                {guardando ? "Guardando…" : "Guardar datos del cliente"}
+                {guardando ? t("Saving…") : t("Save customer data")}
               </Button>
-              {sinGuardar && !guardando && <span className="text-sm text-text-soft">Tienes cambios sin guardar.</span>}
+              {sinGuardar && !guardando && <span className="text-sm text-text-soft">{t("You have unsaved changes.")}</span>}
             </div>
           )}
         </>
@@ -245,10 +243,9 @@ export function DatosDelAgente({
       {procedimientos.length > 0 && (
         <Card>
           <CardContent className="pt-5">
-            <Bloque className="text-sm font-semibold text-headline">Datos que exige cada superpoder</Bloque>
+            <Bloque className="text-sm font-semibold text-headline">{t("Data each superpower requires")}</Bloque>
             <p className="mt-1 max-w-2xl text-sm text-text-soft">
-              Estos datos los define el recorrido del superpoder. No se cambian desde esta pantalla: si un superpoder
-              los necesita, el agente los pide aunque aquí no aparezcan.
+              {t("This data is defined by the superpower's path. It isn't changed from this screen: if a superpower needs it, the agent asks for it even if it doesn't appear here.")}
             </p>
             <ul className="mt-3 flex flex-col gap-3">
               {procedimientos.map((procedimiento) => (
@@ -260,9 +257,7 @@ export function DatosDelAgente({
                         key={dato.clave}
                         className="rounded-full border border-border-soft px-2 py-0.5 text-xs text-text-soft"
                       >
-                        {dato.etiqueta}
-                        {dato.condicion ? ` · ${dato.condicion}` : ""}
-                        {dato.obligatorio ? "" : " · condicional"}
+                        {dato.obligatorio ? `${dato.etiqueta}${dato.condicion ? ` · ${dato.condicion}` : ""}` : t("{etiqueta}{value} · conditional", { etiqueta: dato.etiqueta, value: dato.condicion ? ` · ${dato.condicion}` : "" })}
                       </li>
                     ))}
                   </ul>
@@ -305,7 +300,7 @@ function TarjetaDeAccion({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Titulo id={titulo} className="text-sm font-medium text-headline">
             {accion.etiqueta}
-            {cambios > 0 && <span className="ml-2 text-xs font-normal text-text-soft">· cambios sin guardar</span>}
+            {cambios > 0 && <span className="ml-2 text-xs font-normal text-text-soft">{`· ${t("unsaved changes")}`}</span>}
           </Titulo>
           {puedeEditar && (
             <Button
@@ -314,9 +309,9 @@ function TarjetaDeAccion({
               size="sm"
               disabled={deshabilitado || !ajustada}
               onClick={onRestablecer}
-              aria-label={`Restablecer ${accion.etiqueta}`}
+              aria-label={t("Reset {etiqueta}", { etiqueta: accion.etiqueta })}
             >
-              Restablecer
+              {t("Reset")}
             </Button>
           )}
         </div>

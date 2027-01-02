@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { t } from "@/lib/i18n";
 
 type Superpower = components["schemas"]["Superpower"];
 
@@ -15,7 +16,7 @@ export function agruparPorDominio<T extends Pick<Superpower, "group" | "group_la
   const grupos = new Map<string, DominioDeSuperpoderes<T>>();
   for (const poder of superpoderes) {
     const key = poder.group || "otros";
-    const label = key === "otros" ? "Otros" : poder.group_label || "Otros";
+    const label = key === "otros" ? t("Others") : poder.group_label || t("Others");
     if (!grupos.has(key)) grupos.set(key, { key, label, items: [] });
     grupos.get(key)!.items.push(poder);
   }

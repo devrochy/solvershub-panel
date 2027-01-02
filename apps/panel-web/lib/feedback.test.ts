@@ -90,9 +90,9 @@ describe("formulario «Reportar un problema»", () => {
 
   it("preselecciona el área de la sección donde está la persona, si el catálogo la tiene", () => {
     const areas = [{ clave: "conversations" }, { clave: "otra" }];
-    expect(areaDeLaRuta("/conversaciones", areas)).toBe("conversations");
-    expect(areaDeLaRuta("/agentes", areas)).toBe("");
-    expect(areaDeLaRuta("/reportes", areas)).toBe("");
+    expect(areaDeLaRuta("/conversations", areas)).toBe("conversations");
+    expect(areaDeLaRuta("/agents", areas)).toBe("");
+    expect(areaDeLaRuta("/reports", areas)).toBe("");
   });
 });
 
