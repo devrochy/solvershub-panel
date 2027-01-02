@@ -107,7 +107,7 @@ export function TiposDePagoDelNegocio({
       });
       const data = res.status === 204 ? {} : await res.json().catch(() => null);
       if (!res.ok) {
-        setError({ mensaje: data?.error?.message ?? texto("Couldn't save the payment type."), code: data?.error?.code ?? null });
+        setError({ mensaje: typeof data?.error === "string" && data.error ? data.error : texto("Couldn't save the payment type."), code: data?.code ?? null });
         return null;
       }
       return data ?? {};

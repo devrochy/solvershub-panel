@@ -16,7 +16,7 @@ const TAMANOS = [10, 20, 50, 100];
  * el servidor; este cliente solo opera sobre el DOM (mostrar/ocultar y reordenar
  * filas), así que no hay que tocar las páginas.
  */
-export function TableEnhancer({ pageSize = 20 }: { pageSize?: number }) {
+export function TableEnhancer({ pageSize = 20, filas: claveDeFilas }: { pageSize?: number; /** Cambia cuando cambian las filas: se vuelven a contar y a paginar. */ filas?: string }) {
   const ancla = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [pagina, setPagina] = useState(1);
@@ -119,7 +119,9 @@ export function TableEnhancer({ pageSize = 20 }: { pageSize?: number }) {
       setResumen({ visibles: coinciden.length, total: filas.length, paginas: totalPaginas });
       if (actual !== pagina) setPagina(actual);
     });
-  }, [query, orden, pagina, tamano, buscarTabla]);
+    // Las filas son de React y sobreviven a este componente: lo que se ocultó se devuelve (A-34).
+    return () => filas.forEach((fila) => (fila.style.display = ""));
+  }, [query, orden, pagina, tamano, buscarTabla, claveDeFilas]);
 
   const hayFiltro = query.trim().length > 0;
 

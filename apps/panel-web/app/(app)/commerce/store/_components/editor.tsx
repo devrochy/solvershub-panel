@@ -262,6 +262,7 @@ export function EditorDeTienda({ inicial, versiones, puedeEditar, zona }: { inic
           tienda={tienda}
           pendiente={accion.pending}
           marca={config.marca.nombre}
+          sinDatosPersonales={!config.politicas?.datos_personales?.trim()}
           alCerrar={() => setDialogo(null)}
           alVerPrevia={() => verPrevia()}
           alPublicar={(subdominio) => void escribir("POST", "/publicar", { version_id: base.id, ...(subdominio ? { subdominio } : {}) }, tienda.status === "pausada" ? texto("Changes published. The store is still paused.") : texto("Your store is published."))}

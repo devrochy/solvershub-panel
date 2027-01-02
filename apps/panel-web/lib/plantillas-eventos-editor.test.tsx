@@ -72,11 +72,7 @@ function pintar(inicial: MessageTemplatesSettings) {
     </FeedbackProviders>,
   );
 }
-const campo = (evento: string, tipo: string) =>
-  screen.getByLabelText(new RegExp(`^${tipo}`), { selector: `#ev-${evento.replace(/\./g, "\\.")}-canal-${canalDe(tipo)}` });
-function canalDe(etiqueta: string): string {
-  return { "WhatsApp por QR": "whatsapp_waweb", "Chat web": "webchat", Messenger: "messenger_meta", Instagram: "instagram_meta" }[etiqueta]!;
-}
+const campo = (tipo: string) => screen.getByRole("textbox", { name: tipo }) as HTMLTextAreaElement;
 const NOMBRE = { "appointment.reminder": /^Recordatorio de cita/, "subscription.charge_reminder": /^Recordatorio de pago/ } as const;
 
 /** Abre el aviso en su cajón y despliega el texto por canal si está plegado (PLA-07 y PLA-09). */
@@ -103,7 +99,7 @@ describe("avisos por evento: la lista (PLA-07 y PLA-08)", () => {
   it("cancelar descarta lo escrito en el cajón", async () => {
     pintar(ajustes());
     await abrir("appointment.reminder");
-    fireEvent.change(campo("appointment.reminder", "Chat web"), { target: { value: "Hola" } });
+    fireEvent.change(campo("Chat web"), { target: { value: "Hola" } });
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     // Con cambios pregunta antes de descartarlos.
     const pregunta = await screen.findByRole("alertdialog");
@@ -119,27 +115,44 @@ describe("editor de avisos por evento: texto por canal", () => {
     pintar(ajustes());
     await abrir("appointment.reminder");
     for (const etiqueta of ["WhatsApp por QR", "Chat web", "Messenger", "Instagram"]) {
-      const c = campo("appointment.reminder", etiqueta) as HTMLTextAreaElement;
-      expect(c.maxLength).toBe(1000);
+      const c = campo(etiqueta) as HTMLTextAreaElement;
       expect(c.disabled).toBe(false);
     }
-    expect(screen.getAllByText(/0\/1000 caracteres/).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText(/^0\/1000/).length).toBeGreaterThanOrEqual(4);
     expect(screen.getByText(/Datos que puedes usar: Nombre del cliente, Fecha de la cita/)).toBeTruthy();
     // Aviso de que depende de la bandera del negocio.
     expect(screen.getByText(/Solo se envían cuando SolversHub activa los avisos por canal/)).toBeTruthy();
   });
 
+  it("el dato se inserta en el canal al que pertenece, no en el texto principal (A-43)", async () => {
+    pintar(ajustes());
+    await abrir("appointment.reminder");
+    const principal = screen.getAllByRole("textbox").find((c) => !/QR|Chat web|Messenger|Instagram/.test(c.getAttribute("id") ?? "") && c !== campo("Messenger"))!;
+    const grupos = screen.getAllByRole("group", { name: "Agregar un dato" });
+    // El primero es el del texto principal; siguen QR, chat web, Messenger e Instagram.
+    fireEvent.click(within(grupos[3]).getByRole("button", { name: "Nombre del cliente" }));
+    expect(campo("Messenger").value).toBe("{cliente.nombre}");
+    expect((principal as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("un texto de canal más largo que el límite no se puede guardar", async () => {
+    pintar(ajustes());
+    await abrir("appointment.reminder");
+    fireEvent.change(campo("Chat web"), { target: { value: "a".repeat(1001) } });
+    expect(screen.getByRole("button", { name: "Guardar aviso" })).toHaveProperty("disabled", true);
+  });
+
   it("deshabilita y explica el QR en los eventos de cobranza, pero no los demás canales", async () => {
     pintar(ajustes());
     await abrir("subscription.charge_reminder");
-    const qr = campo("subscription.charge_reminder", "WhatsApp por QR") as HTMLTextAreaElement;
+    const qr = campo("WhatsApp por QR") as HTMLTextAreaElement;
     expect(qr.disabled).toBe(true);
     expect(screen.getByText(/Los avisos de cobro no salen por QR/)).toBeTruthy();
-    expect((campo("subscription.charge_reminder", "Chat web") as HTMLTextAreaElement).disabled).toBe(false);
+    expect((campo("Chat web") as HTMLTextAreaElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await abrir("appointment.reminder");
-    expect((campo("appointment.reminder", "WhatsApp por QR") as HTMLTextAreaElement).disabled).toBe(false);
+    expect((campo("WhatsApp por QR") as HTMLTextAreaElement).disabled).toBe(false);
   });
 
   it("carga los textos guardados, abre el texto por canal y cuenta los caracteres", async () => {
@@ -147,15 +160,15 @@ describe("editor de avisos por evento: texto por canal", () => {
     fireEvent.click(screen.getByRole("button", { name: NOMBRE["appointment.reminder"] }));
     await screen.findByRole("dialog");
     expect(screen.getByRole("button", { name: /^Texto por canal.*1 de 4 con texto/ }).getAttribute("aria-expanded")).toBe("true");
-    expect((campo("appointment.reminder", "Chat web") as HTMLTextAreaElement).value).toBe("Hola {cliente.nombre}");
-    expect(screen.getByText(/21\/1000 caracteres/)).toBeTruthy();
+    expect((campo("Chat web") as HTMLTextAreaElement).value).toBe("Hola {cliente.nombre}");
+    expect(screen.getByText(/^21\/1000/)).toBeTruthy();
   });
 
   it("guarda el texto escrito por canal junto al resto del evento", async () => {
     pintar(ajustes());
     await abrir("appointment.reminder");
-    fireEvent.change(campo("appointment.reminder", "WhatsApp por QR"), { target: { value: "  Te esperamos el {cita.fecha}  " } });
-    fireEvent.change(campo("appointment.reminder", "Instagram"), { target: { value: "Hola {cliente.nombre}" } });
+    fireEvent.change(campo("WhatsApp por QR"), { target: { value: "  Te esperamos el {cita.fecha}  " } });
+    fireEvent.change(campo("Instagram"), { target: { value: "Hola {cliente.nombre}" } });
     guardar();
     await waitFor(() => expect(cuerpos).toHaveLength(1));
     expect(cuerpos[0].mapping).toEqual({
@@ -185,7 +198,7 @@ describe("editor de avisos por evento: texto por canal", () => {
   it("vaciar los textos de un evento sin plantilla ni respaldo lo manda con {} para que la API los borre", async () => {
     pintar(ajustes({ "appointment.reminder": entrada({ fallback_text_by_channel: { webchat: "Hola" } }) }));
     await abrir("appointment.reminder");
-    fireEvent.change(campo("appointment.reminder", "Chat web"), { target: { value: "" } });
+    fireEvent.change(campo("Chat web"), { target: { value: "" } });
     guardar();
     await waitFor(() => expect(cuerpos).toHaveLength(1));
     expect(cuerpos[0].mapping).toEqual({ "appointment.reminder": enviada({ fallback_text_by_channel: {} }) });
@@ -202,7 +215,7 @@ describe("editor de avisos por evento: texto por canal", () => {
   it("no manda texto de QR en un evento de cobranza", async () => {
     pintar(ajustes());
     await abrir("subscription.charge_reminder");
-    fireEvent.change(campo("subscription.charge_reminder", "Chat web"), { target: { value: "Paga aquí" } });
+    fireEvent.change(campo("Chat web"), { target: { value: "Paga aquí" } });
     guardar();
     await waitFor(() => expect(cuerpos).toHaveLength(1));
     expect(cuerpos[0].mapping["subscription.charge_reminder"].fallback_text_by_channel).toEqual({ webchat: "Paga aquí" });
@@ -211,10 +224,10 @@ describe("editor de avisos por evento: texto por canal", () => {
   it("un dato que el evento no admite se marca y bloquea el guardado", async () => {
     pintar(ajustes());
     await abrir("appointment.reminder");
-    fireEvent.change(campo("appointment.reminder", "Chat web"), { target: { value: "Debes {cargo.monto}" } });
+    fireEvent.change(campo("Chat web"), { target: { value: "Debes {cargo.monto}" } });
     expect(screen.getByRole("alert").textContent).toMatch(/Este aviso no admite: \{cargo\.monto\}/);
     expect((screen.getByRole("button", { name: "Guardar aviso" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(campo("appointment.reminder", "Chat web"), { target: { value: "Cita el {cita.fecha}" } });
+    fireEvent.change(campo("Chat web"), { target: { value: "Cita el {cita.fecha}" } });
     expect(screen.queryByRole("alert")).toBeNull();
     expect((screen.getByRole("button", { name: "Guardar aviso" }) as HTMLButtonElement).disabled).toBe(false);
   });

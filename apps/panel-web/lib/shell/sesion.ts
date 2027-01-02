@@ -102,7 +102,8 @@ export function puedeVerRuta(pathname: string, sesion: SesionRenderizada, grupos
   const item = itemDeRuta(pathname, grupos);
   if (item) {
     if (!sesion.permisos?.[item.section]) return false;
-    return !item.soloMaster || sesion.esMaster;
+    // `qa` es una sección global que solo tienen el master y los testers (ADR-0134).
+    return !item.soloMaster || sesion.esMaster || Boolean(item.testerPorEnlace && sesion.permisos.qa);
   }
   const seccion = seccionFueraDelMenu(pathname);
   if (seccion) return Boolean(sesion.permisos?.[seccion]);

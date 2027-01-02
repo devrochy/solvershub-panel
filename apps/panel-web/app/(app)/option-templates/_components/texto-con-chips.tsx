@@ -27,6 +27,7 @@ export function TextoConChips({
   disabled,
   hallazgos = [],
   help,
+  error,
   placeholder,
 }: {
   label: string;
@@ -39,6 +40,7 @@ export function TextoConChips({
   disabled?: boolean;
   hallazgos?: readonly OpcionesHallazgo[];
   help?: string;
+  error?: string;
   placeholder?: string;
 }) {
   const id = useId();
@@ -47,7 +49,7 @@ export function TextoConChips({
   const enfocado = useRef(false);
   const total = contar(value);
   const excedido = total > max;
-  const conError = hallazgos.some((h) => h.severity === "error") || excedido;
+  const conError = hallazgos.some((h) => h.severity === "error") || excedido || Boolean(error);
 
   function insertar(texto: string) {
     const el = area.current;
@@ -83,7 +85,7 @@ export function TextoConChips({
         disabled={disabled}
         placeholder={placeholder}
         aria-invalid={conError || undefined}
-        aria-describedby={`${id}-conteo ${hallazgos.length ? `${id}-mensajes` : ""} ${help ? `${id}-ayuda` : ""}`.trim()}
+        aria-describedby={`${id}-conteo ${hallazgos.length ? `${id}-mensajes` : ""} ${help ? `${id}-ayuda` : ""} ${error ? `${id}-error` : ""}`.trim()}
         onFocus={() => (enfocado.current = true)}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -106,6 +108,11 @@ export function TextoConChips({
       {help && (
         <p id={`${id}-ayuda`} className="text-xs text-text-soft">
           {help}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-xs text-status-danger-fg">
+          {error}
         </p>
       )}
       <MensajesDeCampo hallazgos={hallazgos} id={`${id}-mensajes`} />

@@ -39,6 +39,18 @@ describe("AvisoDatosCard", () => {
     expect((screen.getByLabelText("Texto del aviso") as HTMLTextAreaElement).value).toBe(avisoDatos.texto);
   });
 
+  it("ya encendido, cambiar el texto vuelve a pedir la revisión legal (A-42)", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(avisoDatos), { status: 200 }));
+    montar({ aviso: { ...avisoDatos, activo: true, texto_propio: "Texto propio." } });
+    expect(screen.queryByRole("checkbox", { name: /revisado legalmente/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Texto del aviso"), { target: { value: "Otro texto." } });
+    expect(screen.getByRole("button", { name: "Guardar aviso" })).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByRole("checkbox", { name: /revisado legalmente/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar aviso" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ activo: true, texto: "Otro texto.", confirmo_revision_legal: true });
+  });
+
   it("no deja guardar la activación sin confirmar la revisión legal", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...avisoDatos, activo: true }), { status: 200 }));
     montar();

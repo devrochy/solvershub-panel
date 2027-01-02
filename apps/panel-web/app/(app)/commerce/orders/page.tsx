@@ -28,6 +28,8 @@ export function generateMetadata() {
 /** Lo que entra en el tablero por etapa: la API no pagina más allá de 200. */
 const TOPE_POR_ETAPA = 200;
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 type ProductoVendible = Parameters<typeof variantesVendibles>[0][number];
 
 /** Número, de dónde vino (solo si fue la tienda, HU-TDA-07) y cuándo. */
@@ -90,10 +92,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const hayFiltros = Boolean(filtros.estado || filtros.pago || filtros.q || filtros.cliente);
   const nombreDelCliente = filtros.cliente ? (res.data.find((o) => o.customer_id === filtros.cliente)?.customer_name ?? null) : null;
   const hrefDe = (o: Order) => hrefPedidos({ ...filtros, pedido: o.id }, page);
-  const abierto = filtros.pedido ? res.data.find((o) => o.id === filtros.pedido) : undefined;
+  const enLista = filtros.pedido ? res.data.find((o) => o.id === filtros.pedido) : undefined;
   // La lista no trae las devoluciones ni la factura (HU-MOS-03), ni el contacto de quien compró en la tienda (HU-TDA-07).
   // Mientras esa compra no se confirme tampoco tiene ficha.
-  const detalle = abierto ? await apiFetch<OrderDetail>(`/pack/commerce/orders/${abierto.id}`) : null;
+  // Se pide aunque no esté en la lista: al despacharlo sale del filtro «Por despachar» y su cajón sigue abierto (A-32).
+  const detalle = enLista || UUID.test(filtros.pedido) ? await apiFetch<OrderDetail>(`/pack/commerce/orders/${enLista?.id ?? filtros.pedido}`) : null;
+  const abierto: Order | undefined = enLista ?? (detalle?.ok ? detalle.data : undefined);
   const tieneFicha = abierto?.origin !== "tienda" || Boolean(detalle?.ok && detalle.data.customer_visible);
 
   const columns: Column<Order>[] = [

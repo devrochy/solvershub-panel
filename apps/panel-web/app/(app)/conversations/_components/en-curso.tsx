@@ -15,23 +15,23 @@ import { t as texto } from "@/lib/i18n";
  * leer cuando cambia el estado de la escalación (tomarla la anota en las tareas).
  */
 export function EnCurso({ conversationId, estadoEscalacion }: { conversationId: string; estadoEscalacion: string }) {
-  const [datos, setDatos] = useState<{ clave: string; valor: InProgress | null; error: boolean } | null>(null);
-  const clave = `${conversationId}:${estadoEscalacion}`;
+  const [datos, setDatos] = useState<{ conversacion: string; valor: InProgress | null; error: boolean } | null>(null);
 
   useEffect(() => {
     let vigente = true;
     fetch(`/api/conversations/${conversationId}/in-progress`)
       .then(async (res) => {
         const json = (await res.json().catch(() => null)) as InProgress | null;
-        if (vigente) setDatos({ clave, valor: res.ok ? json : null, error: !res.ok });
+        if (vigente) setDatos({ conversacion: conversationId, valor: res.ok ? json : null, error: !res.ok });
       })
-      .catch(() => vigente && setDatos({ clave, valor: null, error: true }));
+      .catch(() => vigente && setDatos({ conversacion: conversationId, valor: null, error: true }));
     return () => {
       vigente = false;
     };
-  }, [conversationId, clave]);
+  }, [conversationId, estadoEscalacion]);
 
-  const actual = datos?.clave === clave ? datos : null;
+  // Mientras se relee por un cambio de estado se sigue mostrando lo anterior: desmontar la tarjeta la plegaba (A-06).
+  const actual = datos?.conversacion === conversationId ? datos : null;
   if (!actual) {
     return (
       <div className="flex flex-col gap-2" role="status" aria-busy="true" aria-label={texto("Loading what's in progress")}>

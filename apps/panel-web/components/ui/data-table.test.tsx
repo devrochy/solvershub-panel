@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 
 import { violacionesGraves } from "@/lib/testing/axe";
 
@@ -70,5 +70,14 @@ describe("DataTable (HU-UI-04)", () => {
     expect(screen.queryByRole("textbox", { name: "Buscar en la tabla" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Página siguiente" })).toBeNull();
     expect(screen.getAllByRole("row")).toHaveLength(1 + muchas.length);
+  });
+
+  it("al quedar en 7 filas o menos no deja ocultas las que escondía la paginación (A-34)", async () => {
+    const muchas = Array.from({ length: 25 }, (_, i) => ({ id: String(i), cliente: `Cliente ${i}`, total: "$ 1" }));
+    const { rerender } = render(<DataTable columns={COLUMNAS} rows={muchas} getRowKey={(f) => f.id} />);
+    await waitFor(() => expect(screen.getByText("Cliente 24").closest("tr")!.style.display).toBe("none"));
+    rerender(<DataTable columns={COLUMNAS} rows={muchas.slice(20)} getRowKey={(f) => f.id} />);
+    expect(screen.queryByRole("textbox", { name: "Buscar en la tabla" })).toBeNull();
+    for (const f of muchas.slice(20)) expect(screen.getByText(f.cliente).closest("tr")!.style.display).toBe("");
   });
 });
