@@ -6,6 +6,7 @@ import { ListChecks } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { InProgress, InProgressTask } from "@/lib/api/types";
+import { nombreDeEtapa, nombreDeProcedimiento } from "@/lib/agentes";
 import { estadoDeTarea, humanizar, textoDeFalta, textoSinFaltas, valorDeDato } from "@/lib/turno";
 import { t as texto } from "@/lib/i18n";
 
@@ -70,9 +71,9 @@ function Tarea({ t }: { t: InProgressTask }) {
   return (
     <article className="flex flex-col gap-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium text-headline">{t.title ?? humanizar(t.procedure_id)}</span>
+        <span className="font-medium text-headline">{t.title ?? nombreDeProcedimiento(t.procedure_id)}</span>
         <Badge variant={t.status === "escalated" ? "warning" : t.in_focus ? "info" : "neutral"}>{estadoDeTarea(t)}</Badge>
-        <span className="text-xs text-text-soft">{texto("Stage: {humanizar}", { humanizar: humanizar(t.stage) })}</span>
+        <span className="text-xs text-text-soft">{texto("Stage: {humanizar}", { humanizar: nombreDeEtapa(t.stage).toLowerCase() })}</span>
       </div>
 
       {t.missing.length > 0 ? (

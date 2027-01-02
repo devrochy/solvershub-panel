@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { apiFetch, getBusinessCurrency } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { formatMoney, formatNumber } from "@/lib/format";
 import {
   BASE,
@@ -51,14 +52,15 @@ export default async function InventarioPage({
     sin_ubicacion: uno(sp.sin_ubicacion) === "true",
     page: Math.max(1, Number(uno(sp.page)) || 1),
   };
-  const [lista, resumen, opciones, moneda] = await Promise.all([
+  const [lista, resumen, opciones, moneda, puedeEditar] = await Promise.all([
     apiFetch<Pagina<InmuebleResumen>>(`${BASE}/inmuebles${queryDe(filtros)}`),
     apiFetch<ResumenInventario>(`${BASE}/inmuebles/resumen`),
     apiFetch<OpcionesInventario>(`${BASE}/opciones`),
     getBusinessCurrency(),
+    puedeEscribirEn("pack_inmobiliario:inventario"),
   ]);
 
-  const acciones = (
+  const acciones = puedeEditar && (
     <>
       <Button asChild variant="outline">
         <Link href="/real-estate/inventory/import">
@@ -214,7 +216,7 @@ export default async function InventarioPage({
         serverPaginated
         emptyTitle={hayFiltros ? texto("No properties with that filter") : texto("You don't have any properties yet")}
         emptyDescription={
-          hayFiltros ? texto("Try another search or remove the filters.") : texto("Create the first one or import the ones you already have in Excel or CSV.")
+          hayFiltros ? texto("Try another search or remove the filters.") : !puedeEditar ? "" : texto("Create the first one or import the ones you already have in Excel or CSV.")
         }
         caption={texto("Inventory properties")}
       />

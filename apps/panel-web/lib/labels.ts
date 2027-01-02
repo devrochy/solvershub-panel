@@ -111,7 +111,8 @@ export const SECCION: Record<string, string> = localized(() => ({
   collaborators: t("Team"),
   connections: t("Connections"),
   conversations: t("Conversations"),
-  costs: t("LLM Costs"),
+  costs: t("AI costs"),
+  automatizaciones: t("Automations"),
   dashboard: t("Overview"),
   escalations: t("Escalations"),
   leads: t("Customers"),
@@ -127,6 +128,8 @@ export const SECCION: Record<string, string> = localized(() => ({
   pack_calendar: t("Calendar"),
   pack_cobranza: t("Collections"),
   pack_subscriptions: t("Subscriptions"),
+  pack_inmobiliario: t("Real estate"),
+  pack_personal: t("Personal assistant"),
   pack_knowledge: t("Knowledge"),
   "pack_subscriptions:suscripciones": t("Subscriptions"),
   pack_invoicing: t("Invoicing"),
@@ -140,6 +143,7 @@ const PACK: Record<string, string> = localized(() => ({
   pack_commerce: t("Commerce"),
   pack_subscriptions: t("Subscriptions"),
   pack_invoicing: t("Invoicing"),
+  pack_inmobiliario: t("Real estate"),
 }));
 
 /** Secciones de packs con tilde o nombre distinto de la clave. */
@@ -148,6 +152,7 @@ const SUBSECCION: Record<string, string> = localized(() => ({
   conexion: t("Connection"),
   configuracion: t("Settings"),
   tipos: t("Appointment types"),
+  kpis: "KPIs",
 }));
 
 function capitalizar(texto: string): string {

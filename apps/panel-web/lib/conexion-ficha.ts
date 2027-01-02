@@ -245,10 +245,15 @@ export function subtituloDeFicha(
  * cuenta de Meta, para no mostrar dos insignias que hay que interpretar juntas.
  */
 export function estadoDeConexion(
-  c: Pick<ConexionConsola, "active" | "health" | "meta_connection_id">,
+  c: Pick<ConexionConsola, "active" | "health" | "meta_connection_id"> &
+    Partial<Pick<ConexionConsola, "type_id" | "display_phone_number" | "display_name">>,
 ): { label: string; tono: "success" | "warning" | "danger" | "neutral" | "info" } {
   if (c.health === "paused" || !c.active) return { label: t("Paused"), tono: "neutral" };
   // Sin cuenta de Meta el backend solo informa activa o pausada (`consola_conexiones.salud`).
+  // No se dice «Funciona» de lo que no consta: un WhatsApp por QR sin teléfono vinculado, o un correo que la API no
+  // informa si se probó.
+  if (c.type_id === "whatsapp_waweb" && !c.display_phone_number && !c.display_name) return { label: t("Not linked"), tono: "warning" };
+  if (c.type_id === "email_smtp") return { label: t("Active"), tono: "neutral" };
   if (!muestraSalud(c)) return { label: t("Working"), tono: "success" };
   if (c.health === "pending") return { label: t("Unfinished"), tono: "info" };
   if (c.health === "error") return { label: t("Not working"), tono: "danger" };

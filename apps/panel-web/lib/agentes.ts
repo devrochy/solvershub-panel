@@ -1,4 +1,5 @@
 import { localeTag, localized, localizedList, t } from "@/lib/i18n";
+import { conTildes } from "@/lib/tildes";
 
 /**
  * Mi agente y su data (HU-AOS-47): lógica pura de la sección Agentes. Pestañas, filtros
@@ -173,8 +174,12 @@ export function papelDelAgente(agente: { key: string; kind: string }, proposito?
   return tipoDeAgente(agente.kind);
 }
 
-/** Procedimiento legible: `agendar_cita` → «Agendar cita». */
+/** Procedimiento legible: `agendar_cita` → «Agendar cita»; `crear_cotizacion` → «Crear cotización». */
 export function nombreDeProcedimiento(id: string): string {
+  return conTildes(sinGuiones(id));
+}
+
+function sinGuiones(id: string): string {
   const texto = id.split(/[.:/]/).pop()?.replaceAll(/[_-]+/g, " ").trim() ?? id;
   return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : id;
 }
@@ -199,12 +204,22 @@ const TILDES: Record<string, string> = localized(() => ({
 export function nombreDeEtapa(stage: string | null | undefined): string {
   if (!stage) return "—";
   if (stage === "fin" || stage === "end") return t("Finished||termino");
-  const nombre = nombreDeProcedimiento(stage);
+  const nombre = sinGuiones(stage);
   return nombre.replaceAll(/[a-záéíóúñ]+/gi, (palabra) => {
     const con = TILDES[palabra.toLowerCase()];
     if (!con) return palabra;
     return palabra[0] === palabra[0].toUpperCase() ? con.charAt(0).toUpperCase() + con.slice(1) : con;
   });
+}
+
+const CIERRE: Record<string, string> = localized(() => ({
+  pidio_humano: t("The customer asked for a person"),
+  action_error: t("An action failed"),
+}));
+
+/** Por qué se cerró una tarea: los códigos del sistema, en palabras; una frase sale igual. */
+export function motivoDeTarea(motivo: string): string {
+  return CIERRE[motivo] ?? (/^[a-z0-9]+(_[a-z0-9]+)+$/.test(motivo) ? nombreDeProcedimiento(motivo) : motivo);
 }
 
 /** pass^k en porcentaje con la tendencia frente a la medición anterior (más reciente primero). */

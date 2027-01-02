@@ -14,10 +14,27 @@ export const EVENTO: Record<string, string> = localized(() => ({
   "appointment.confirmed": i18nT("Appointment booked from the panel"),
   "appointment.reminder": i18nT("Appointment reminder"),
   "appointment.no_show": i18nT("Missed appointment: offer to reschedule"),
+  "provisioning.invitation": i18nT("Access to the purchased business"),
+  "inmobiliario.visita_agendada": i18nT("Property visit booked"),
+  "inmobiliario.visita_reprogramada": i18nT("Property visit rescheduled"),
+  "inmobiliario.visita_cancelada": i18nT("Property visit canceled"),
+  "inmobiliario.visita_realizada": i18nT("Property visit done"),
+  "inmobiliario.visita_no_asistida": i18nT("Missed property visit"),
+  "inmobiliario.visita_encuesta": i18nT("Survey after the property visit"),
+  "inmobiliario.contrato_en_mora": i18nT("Lease past due"),
+  "inmobiliario.canon_ajuste_notificado": i18nT("Annual rent increase"),
+  "inmobiliario.alerta_coincidencia": i18nT("New property that matches the search"),
+  "inmobiliario.reenganche_lead": i18nT("Follow-up with an inactive lead"),
+  "inmobiliario.captacion_aprobada": i18nT("Listing intake approved"),
+  "inmobiliario.captacion_rechazada": i18nT("Listing intake rejected"),
+  "inmobiliario.precio_bajo": i18nT("Price drop on a property"),
 }));
 
 export function eventoLabel(evento: string): string {
-  return EVENTO[evento] ?? evento;
+  if (EVENTO[evento]) return EVENTO[evento];
+  // Un evento nuevo del servidor: sin el prefijo del módulo ni guiones, nunca la clave tal cual.
+  const texto = (evento.split(".").pop() ?? evento).replace(/_/g, " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 /** Cuerpo con los `{{n}}`/`{{nombre}}` reemplazados; lo que falta queda como `[n]`. */
@@ -153,6 +170,7 @@ export function textosPorCanalParaApi(evento: string, textos: Record<string, str
 export function moduloDeEvento(evento: string): string {
   if (evento.startsWith("subscription.")) return i18nT("Subscriptions");
   if (evento.startsWith("appointment.")) return i18nT("Scheduling");
+  if (evento.startsWith("inmobiliario.")) return i18nT("Real estate");
   return i18nT("Other notices");
 }
 

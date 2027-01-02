@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
+import { SinAcceso } from "@/components/shell/guardia-de-seccion";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
 import type { CuentaDeInstagram, EstadoInstagram } from "@/lib/instagram-alta";
@@ -23,6 +24,8 @@ export default async function ConectarInstagramPage() {
     apiFetch<EstadoInstagram>("/admin/meta/instagram"),
     apiFetch<{ accounts: CuentaDeInstagram[] }>("/admin/meta/instagram/accounts"),
   ]);
+  // Un permiso que falta no es una falla de conexión.
+  if (!res.ok && res.status === 403) return <SinAcceso destino={null} />;
   if (!res.ok) {
     return <ErrorDeCarga titulo={t("Couldn't prepare the Instagram connection")} detalle={res.error} />;
   }

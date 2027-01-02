@@ -20,7 +20,7 @@ import { avisoDeTopeDeAgentes } from "@/lib/plan-limite";
 import { creditosPorAgenteId } from "@/lib/consumo";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { tiempoRelativo } from "@/lib/notificaciones/tipos";
-import { VISTAS, vistaElegida, vistaEnEnlace } from "@/lib/vista-guardada";
+import { VISTAS, vistaElegida } from "@/lib/vista-guardada";
 import { t } from "@/lib/i18n";
 
 export function generateMetadata() {
@@ -45,10 +45,8 @@ export default async function AgentesPage({
   ]);
   const guardada = jar.get(VISTAS.agentes.cookie)?.value;
   const vista = vistaElegida("agentes", typeof sp.vista === "string" ? sp.vista : undefined, guardada);
-  const enlace = (v: string) => {
-    const valor = vistaEnEnlace("agentes", v, guardada);
-    return valor ? `/agents?vista=${valor}` : "/agents";
-  };
+  // Siempre con la vista: la cookie la cambia el navegador después de pintar y aquí se lee la anterior.
+  const enlace = (v: string) => `/agents?vista=${v}`;
   const header = (acciones?: React.ReactNode) => (
     <PageHeader
       title={t("Agents")}

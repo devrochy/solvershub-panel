@@ -183,7 +183,7 @@ export function PerfilForm({ me }: { me: Me }) {
                 <p className="font-display text-sh-block text-headline">{nombreMostrado}</p>
                 <span className="text-sm text-body">{me.email}</span>
                 <div className="mt-1 flex flex-wrap justify-center gap-1.5">
-                  <Badge variant={me.role === "master" ? "accent" : "neutral"}>{rolLabel(me.role)}</Badge>
+                  <Badge variant={me.role === "master" ? "accent" : "neutral"}>{rolLabel(me.role === "master" || me.role === "tester" ? me.role : (me.tenant?.role ?? me.role))}</Badge>
                   {me.tenant && <Badge variant="neutral">{me.tenant.name}</Badge>}
                 </div>
               </div>

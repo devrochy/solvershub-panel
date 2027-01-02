@@ -63,10 +63,16 @@ export default async function ReferidosDePlataformaPage({ searchParams }: { sear
     description: t("Referral program: settings, switch and the referral inbox for all businesses."),
   };
   if (!programa.ok || !bandeja.ok) {
+    // 404: no hay negocio vendedor configurado. La API ya explica la causa.
+    const sinVendedor = [programa, bandeja].find((r) => !r.ok && r.status === 404);
     return (
       <div className="flex flex-col gap-6">
         <PageHeader {...header} />
-        <ErrorDeCarga titulo={t("We couldn't load the referrals")} detalle={!programa.ok ? programa.error : !bandeja.ok ? bandeja.error : undefined} />
+        <ErrorDeCarga
+          titulo={t("We couldn't load the referrals")}
+          descripcion={sinVendedor && !sinVendedor.ok ? sinVendedor.error : undefined}
+          detalle={!programa.ok ? programa.error : !bandeja.ok ? bandeja.error : undefined}
+        />
       </div>
     );
   }

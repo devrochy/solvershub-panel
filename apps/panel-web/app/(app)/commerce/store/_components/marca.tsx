@@ -43,7 +43,7 @@ export function Marca({ config, cambiar, errores, propuestos, alCorregir, soloLe
             <Field label={texto("Name")} htmlFor="t-nombre" required error={errores["marca.nombre"]}>
               <Input id="t-nombre" maxLength={60} value={marca.nombre} onChange={(e) => ponerMarca({ nombre: e.target.value })} />
             </Field>
-            <Field label={texto("Slogan")} htmlFor="t-eslogan" error={errores["marca.eslogan"]}>
+            <Field label={texto("Slogan")} htmlFor="t-eslogan" help={texto("It isn't shown in the store: it's the description search engines like Google show under your link.")} error={errores["marca.eslogan"]}>
               <Input id="t-eslogan" maxLength={160} value={marca.eslogan ?? ""} onChange={(e) => ponerMarca({ eslogan: e.target.value })} />
             </Field>
           </div>

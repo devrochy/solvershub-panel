@@ -488,13 +488,19 @@ function SeccionConocimiento({
       </div>
       {conocimiento.activo && (
         <>
-          <RadioGroup
-            label={texto("How it searches")}
-            name="conocimiento-modo"
-            options={MODOS}
-            value={conocimiento.modo}
-            onValueChange={(modo) => cambiar({ modo: modo as ModoDeBusqueda })}
-          />
+          <div className="flex flex-col gap-2">
+            {/* El grupo ya se llama así para el lector de pantalla. */}
+            <p aria-hidden className="text-sm font-medium text-headline">
+              {texto("How it searches")}
+            </p>
+            <RadioGroup
+              label={texto("How it searches")}
+              name="conocimiento-modo"
+              options={MODOS}
+              value={conocimiento.modo}
+              onValueChange={(modo) => cambiar({ modo: modo as ModoDeBusqueda })}
+            />
+          </div>
           <Avanzado titulo={texto("Search settings")}>
             <Field
               label={texto("Fragments it uses per reply")}

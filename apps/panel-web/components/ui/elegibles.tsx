@@ -28,6 +28,7 @@ export function TarjetaElegible({
   valor,
   elegida,
   onElegir,
+  onReelegir,
   titulo,
   ayuda,
   icono,
@@ -45,6 +46,8 @@ export function TarjetaElegible({
   valor: string;
   elegida: boolean;
   onElegir: (valor: string) => void;
+  /** Se tocó la que ya estaba elegida (un radio marcado no emite `change`): por ejemplo, para cerrar el selector. */
+  onReelegir?: () => void;
   titulo: string;
   ayuda?: string;
   icono?: ReactNode;
@@ -95,6 +98,7 @@ export function TarjetaElegible({
         checked={elegida}
         disabled={deshabilitada}
         onChange={() => onElegir(valor)}
+        onClick={elegida && !multiple ? onReelegir : undefined}
         aria-describedby={descritaPor}
         className="sr-only"
       />

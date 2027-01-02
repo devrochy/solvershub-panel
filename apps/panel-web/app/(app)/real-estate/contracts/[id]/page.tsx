@@ -4,6 +4,7 @@ import { ErrorDeCarga } from "@/components/domain/error-de-carga";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { formatCop } from "@/lib/format";
 import { BASE, ESTADOS_CARGO, ESTADOS_COBRO, ESTADOS_CONTRATO, type ContratoDetalle } from "@/lib/inmobiliario";
 
@@ -17,7 +18,10 @@ export function generateMetadata() {
 /** Un contrato de arriendo (HU-INMO-23): sus datos, el estado del cobro y los cargos del canon. */
 export default async function ContratoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await apiFetch<ContratoDetalle>(`${BASE}/contratos/${id}`);
+  const [res, puedeEditar] = await Promise.all([
+    apiFetch<ContratoDetalle>(`${BASE}/contratos/${id}`),
+    puedeEscribirEn("pack_inmobiliario:contratos"),
+  ]);
   if (!res.ok && res.status === 404) notFound();
   if (!res.ok) {
     return (
@@ -48,7 +52,7 @@ export default async function ContratoPage({ params }: { params: Promise<{ id: s
         breadcrumbs={[{ label: t("Real estate") }, { label: t("Contracts"), href: "/real-estate/contracts" }, { label: t("Contract") }]}
       />
 
-      <Acciones id={c.id} estado={c.estado} sinCobro={c.estado_cobro === "sin_suscripcion"} />
+      {puedeEditar && <Acciones id={c.id} estado={c.estado} sinCobro={c.estado_cobro === "sin_suscripcion"} />}
 
       <section aria-label={t("Details")} className="flex flex-col gap-2">
         <h2 className="text-base font-semibold text-headline">{t("Details")}</h2>

@@ -1,6 +1,8 @@
 import { ErrorDeCarga } from "@/components/domain/error-de-carga";
+import { SinAcceso } from "@/components/shell/guardia-de-seccion";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { BASE, type InmuebleResumen, type Pagina } from "@/lib/inmobiliario";
 import type { components } from "@/lib/api/schema";
 
@@ -15,6 +17,7 @@ type LeadRow = components["schemas"]["LeadRow"];
 
 /** Alta de un contrato de arriendo en borrador (HU-INMO-23). El arrendatario se busca por nombre o teléfono (`?q=`). */
 export default async function NuevoContratoPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  if (!(await puedeEscribirEn("pack_inmobiliario:contratos"))) return <SinAcceso destino={null} />;
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const [inmuebles, clientes] = await Promise.all([

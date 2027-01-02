@@ -236,6 +236,7 @@ export function DialogoPorcentaje({
   onConfirmar: (percent: number) => void;
 }) {
   const [percent, setPercent] = useState(inicial);
+  const [error, setError] = useState<string>();
   return (
     <Dialog
       open={abierto}
@@ -248,16 +249,22 @@ export function DialogoPorcentaje({
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
+            if (percent < PORCENTAJE_MIN || percent > PORCENTAJE_MAX) {
+              setError(t("The percentage must be between 1 and 50."));
+              return;
+            }
             onConfirmar(percent);
           }}
         >
-          <Field label={t("Percentage of new conversations")} htmlFor="porcentaje-prueba" help={textoPorcentaje(percent)}>
+          <Field label={t("Percentage of new conversations")} htmlFor="porcentaje-prueba" help={textoPorcentaje(percent)} error={error}>
             <InputNumero
               id="porcentaje-prueba"
               value={percent}
-              onValueChange={setPercent}
-              min={PORCENTAJE_MIN}
-              max={PORCENTAJE_MAX}
+              // Sin `min`/`max`: el campo los recorta en silencio y la prueba empezaba con otro porcentaje.
+              onValueChange={(n) => {
+                setPercent(n);
+                setError(undefined);
+              }}
               className="w-28"
             />
           </Field>

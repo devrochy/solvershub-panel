@@ -11,6 +11,7 @@ import type { Column } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { type Aliado, type ModulosComercio } from "@/lib/aliados";
 import { apiFetch } from "@/lib/api/server";
+import { puedeEscribirEn } from "@/lib/permisos-servidor";
 import { cuantosProductos, hrefAliado } from "@/lib/ventas";
 import { t } from "@/lib/i18n";
 
@@ -30,14 +31,18 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
   const modulos = await apiFetch<ModulosComercio>("/pack/commerce/modulos");
   if (!modulos.ok || !modulos.data.aliados) notFound();
 
-  const [sp, res] = await Promise.all([searchParams, apiFetch<Aliado[]>("/pack/commerce/allies")]);
+  const [sp, res, puedeEditar] = await Promise.all([
+    searchParams,
+    apiFetch<Aliado[]>("/pack/commerce/allies"),
+    puedeEscribirEn("pack_commerce"),
+  ]);
   const header = (
     <PageHeader
       title={t("Partners")}
       description={t("Suppliers whose products you sell. Assign them on each product or in the file, and use them to limit promotions.")}
       helpSection="ventas"
       actions={
-        <Button asChild variant="accent">
+        puedeEditar && <Button asChild variant="accent">
           <Link href={hrefAliado("nuevo")} scroll={false}>
             <Plus className="h-4 w-4" aria-hidden /> {t("New partner")}
           </Link>
@@ -53,7 +58,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
       </div>
     );
   }
-  const abierto = sp.aliado === "nuevo" ? "nuevo" : res.data.find((a) => a.id === sp.aliado);
+  const abierto = !puedeEditar ? undefined : sp.aliado === "nuevo" ? "nuevo" : res.data.find((a) => a.id === sp.aliado);
 
   const columns: Column<Aliado>[] = [
     {
@@ -106,7 +111,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
       header: <span className="sr-only">{t("Actions")}</span>,
       align: "right",
       className: "relative z-10 w-12",
-      cell: (a) => <AccionesDeAliado aliado={a} />,
+      cell: (a) => (puedeEditar ? <AccionesDeAliado aliado={a} /> : null),
     },
   ];
 
@@ -119,16 +124,16 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
         columns={columns}
         rows={res.data}
         getRowKey={(a) => a.id}
-        getRowHref={(a) => hrefAliado(a.id)}
-        getRowLabel={(a) => t("Edit {name}", { name: a.name })}
+        {...(puedeEditar
+          ? { getRowHref: (a: Aliado) => hrefAliado(a.id), getRowLabel: (a: Aliado) => t("Edit {name}", { name: a.name }) }
+          : {})}
         scrollAlAbrir={false}
         emptyTitle={t("No partners yet")}
-        emptyDescription={t("Create the first one and assign it its products.")}
+        emptyDescription={puedeEditar ? t("Create the first one and assign it its products.") : ""}
         filaCelular={(a) => ({
           titulo: a.name,
           detalle: [estadoDe(a).label, cuantosProductos(a.products), a.contact_info.telefono].filter(Boolean).join(" · "),
-          href: hrefAliado(a.id),
-          accion: <AccionesDeAliado aliado={a} />,
+          ...(puedeEditar ? { href: hrefAliado(a.id), accion: <AccionesDeAliado aliado={a} /> } : {}),
         })}
       />
       {abierto && <EditorDeAliado key={abierto === "nuevo" ? "nuevo" : abierto.id} aliado={abierto === "nuevo" ? undefined : abierto} alCerrar="/commerce/partners" />}

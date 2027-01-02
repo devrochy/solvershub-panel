@@ -10,10 +10,12 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TurnDetail } from "@/lib/api/types";
 import { useFormato } from "@/components/shell/formato";
+import { nombreDeProcedimiento } from "@/lib/agentes";
 import { formatNumber, formatUsd } from "@/lib/format";
 import {
   estadoDeEnvio,
   huboTraspaso,
+  estadoEntreAgentes,
   humanizar,
   modoEntreAgentes,
   resultadoDePaso,
@@ -117,7 +119,7 @@ function Contenido({ t }: { t: TurnDetail }) {
             {t.decision.candidates.map((c, i) => (
               <li key={`${c.procedure_id}-${i}`}>
                 <Badge variant="neutral">
-                  {humanizar(c.procedure_id)}
+                  {nombreDeProcedimiento(c.procedure_id ?? "")}
                   {c.score != null ? ` · ${Math.round(c.score * 100)}${signoPct()}` : ""}
                 </Badge>
               </li>
@@ -172,7 +174,7 @@ function Contenido({ t }: { t: TurnDetail }) {
           <ul className="flex flex-col gap-1">
             {t.task_events.map((e) => (
               <li key={`${e.task_id}-${e.seq}`} className="text-body">
-                <span className="text-text-soft">{humanizar(e.procedure_id)} · </span>
+                <span className="text-text-soft">{nombreDeProcedimiento(e.procedure_id ?? "")} · </span>
                 {textoDeEvento(e)}
               </li>
             ))}
@@ -205,7 +207,7 @@ function Contenido({ t }: { t: TurnDetail }) {
           <ul className="flex flex-col gap-1">
             {t.a2a.map((o) => (
               <li key={o.id} className="text-body">
-                {o.calls === 1 ? texto("{modoEntreAgentes} · {humanizar} · {calls} call{value}", { modoEntreAgentes: modoEntreAgentes(o.mode), humanizar: humanizar(o.status), calls: o.calls, value: t.can_see_costs && o.spent_usd != null ? ` · ${formatUsd(o.spent_usd)}` : "" }) : texto("{modoEntreAgentes} · {humanizar} · {calls} calls{value}", { modoEntreAgentes: modoEntreAgentes(o.mode), humanizar: humanizar(o.status), calls: o.calls, value: t.can_see_costs && o.spent_usd != null ? ` · ${formatUsd(o.spent_usd)}` : "" })}
+                {o.calls === 1 ? texto("{modoEntreAgentes} · {humanizar} · {calls} call{value}", { modoEntreAgentes: modoEntreAgentes(o.mode), humanizar: estadoEntreAgentes(o.status), calls: o.calls, value: t.can_see_costs && o.spent_usd != null ? ` · ${formatUsd(o.spent_usd)}` : "" }) : texto("{modoEntreAgentes} · {humanizar} · {calls} calls{value}", { modoEntreAgentes: modoEntreAgentes(o.mode), humanizar: estadoEntreAgentes(o.status), calls: o.calls, value: t.can_see_costs && o.spent_usd != null ? ` · ${formatUsd(o.spent_usd)}` : "" })}
               </li>
             ))}
           </ul>
