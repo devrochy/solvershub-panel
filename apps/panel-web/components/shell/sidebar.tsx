@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, ChevronRight, Lock, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
+import { useAyudaAbierta } from "@/components/ayuda/chat-de-ayuda";
 import { EVENTO_ALTERNAR_MENU, useAtajos } from "@/components/shell/atajos-context";
 import { NAV_GROUPS, type NavItem } from "@/components/shell/nav";
 import { UserCard } from "@/components/shell/user-card";
@@ -23,18 +24,21 @@ import { t } from "@/lib/i18n";
 
 // Ancho desde el que el modo `auto` se ve expandido (xl de Tailwind, SPEC-29 §3).
 const ANCHO_EXPANDIDA = "(min-width: 1280px)";
+// Con la ayuda abierta al lado, `auto` espera a 2xl: así el contenido no queda apretado (SPEC-64).
+const ANCHO_EXPANDIDA_CON_AYUDA = "(min-width: 1536px)";
 
 // Sin `matchMedia` (navegadores viejos, jsdom) se asume escritorio ancho.
-function suscribirAncho(notificar: () => void) {
-  if (typeof window.matchMedia !== "function") return () => undefined;
-  const mq = window.matchMedia(ANCHO_EXPANDIDA);
-  mq.addEventListener("change", notificar);
-  return () => mq.removeEventListener("change", notificar);
-}
-
-function leerAncho(): boolean {
-  return typeof window.matchMedia === "function" ? window.matchMedia(ANCHO_EXPANDIDA).matches : true;
-}
+const ancho = (consulta: string) => ({
+  suscribir(notificar: () => void) {
+    if (typeof window.matchMedia !== "function") return () => undefined;
+    const mq = window.matchMedia(consulta);
+    mq.addEventListener("change", notificar);
+    return () => mq.removeEventListener("change", notificar);
+  },
+  leer: () => (typeof window.matchMedia === "function" ? window.matchMedia(consulta).matches : true),
+});
+const SIN_AYUDA = ancho(ANCHO_EXPANDIDA);
+const CON_AYUDA = ancho(ANCHO_EXPANDIDA_CON_AYUDA);
 
 export type PackState = { enabled: boolean };
 
@@ -142,6 +146,7 @@ function IconoDeRiel({ item, active, estado }: { item: NavItem; active: boolean;
  * - expandido (256 px) con grupos plegables;
  * - plegado (72 px) con un ícono por entrada del menú v2 (HU-UX-02);
  * - en `auto` (sin preferencia) se pliega entre 768 y 1279 px por CSS, sin JS ni salto.
+ * Con la ayuda abierta (SPEC-64), `auto` se pliega hasta 1535 px para dejarle ancho al contenido.
  * La preferencia la guarda la cookie `panel_sidebar` (la lee el layout). El atajo `[`
  * pliega o expande, salvo mientras se escribe. La entrada de un pack sin habilitar se
  * muestra con candado; su página ofrece activarlo (ADR-0019).
@@ -185,7 +190,9 @@ export function Sidebar({
    * la sección de la nueva página vuelve a abrirse.
    */
   const [abiertos, setAbiertos] = useState<{ path: string; ids: string[] } | null>(null);
-  const anchoExpandida = useSyncExternalStore(suscribirAncho, leerAncho, () => true);
+  const ayudaAbierta = useAyudaAbierta();
+  const medida = ayudaAbierta ? CON_AYUDA : SIN_AYUDA;
+  const anchoExpandida = useSyncExternalStore(medida.suscribir, medida.leer, () => true);
   const expandidaAhora = modo === "expandida" || (modo === "auto" && anchoExpandida);
   const esMovil = Boolean(onNavigate);
 
@@ -260,16 +267,17 @@ export function Sidebar({
     [...visible].sort((a, b) => Number(!habilitado(a)) - Number(!habilitado(b)));
 
   // Qué estructura se ve en cada modo (CSS; las dos se renderizan y una queda oculta).
-  const verExpandida = { auto: "hidden xl:flex", expandida: "flex", plegada: "hidden" }[modo];
-  const verPlegada = { auto: "flex xl:hidden", expandida: "hidden", plegada: "flex" }[modo];
-  const ancho = { auto: "w-[72px] xl:w-64", expandida: "w-64", plegada: "w-[72px]" }[modo];
+  const vista = modo === "auto" && ayudaAbierta ? "conAyuda" : modo;
+  const verExpandida = { auto: "hidden xl:flex", conAyuda: "hidden 2xl:flex", expandida: "flex", plegada: "hidden" }[vista];
+  const verPlegada = { auto: "flex xl:hidden", conAyuda: "flex 2xl:hidden", expandida: "hidden", plegada: "flex" }[vista];
+  const anchura = { auto: "w-[72px] xl:w-64", conAyuda: "w-[72px] 2xl:w-64", expandida: "w-64", plegada: "w-[72px]" }[vista];
 
   return (
     <aside
       data-modo={modo}
       className={cn(
         "flex shrink-0 flex-col border-r border-border-soft bg-bg-deep py-4 transition-[width] duration-200 ease-sh-out",
-        esMovil ? "w-full px-3" : ancho,
+        esMovil ? "w-full px-3" : anchura,
         className,
       )}
     >

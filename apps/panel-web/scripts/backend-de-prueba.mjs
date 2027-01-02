@@ -2119,11 +2119,13 @@ createServer(async (req, res) => {
     }));
     return;
   }
-  // Chat de ayuda (SPEC-64). AYUDA=0 lo apaga; AYUDA=limite responde 429; AYUDA=caida, 503. Preguntar por
+  // Chat de ayuda (SPEC-64). AYUDA=0 lo apaga; AYUDA=limite responde 429; AYUDA=caida, 503; AYUDA_DEMORA=21000 tarda eso
+  // en contestar. Preguntar por
   // «Marte» da «sin respuesta».
   if (ruta === "/ayuda" || ruta.startsWith("/ayuda/")) {
     let texto = "";
     for await (const trozo of req) texto += trozo;
+    if (process.env.AYUDA_DEMORA && ruta === "/ayuda/preguntas") await new Promise((ok) => setTimeout(ok, Number(process.env.AYUDA_DEMORA)));
     const [estado, cuerpo] = ayudaDePrueba(ruta, url.searchParams.get("seccion"), texto ? JSON.parse(texto) : {});
     res.statusCode = estado;
     res.end(cuerpo === null ? undefined : JSON.stringify(cuerpo));

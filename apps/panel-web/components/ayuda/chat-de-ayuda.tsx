@@ -32,11 +32,14 @@ const BOTON = "boton-de-ayuda";
 /** Cerrar devuelve el foco a donde se abrió. */
 const enfocarBoton = () => document.getElementById(BOTON)?.focus();
 
-/** Por debajo de 1024 px no cabe una columna al lado: la ayuda es una hoja que se cierra para volver. */
+/** La ayuda está abierta: el menú lateral automático se pliega para dejarle ancho al contenido. */
+export const useAyudaAbierta = () => useContext(AyudaContext)?.abierto ?? false;
+
+/** Por debajo de 1280 px no cabe una columna al lado: la ayuda es una hoja que se cierra para volver. */
 function useSinColumna() {
   const [chica, setChica] = useState(false);
   useEffect(() => {
-    const consulta = window.matchMedia?.("(max-width: 1023px)");
+    const consulta = window.matchMedia?.("(max-width: 1279px)");
     if (!consulta) return;
     const actualizar = () => setChica(consulta.matches);
     actualizar();

@@ -4,6 +4,8 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BotonDeAyuda, ChatDeAyudaProvider, PanelDeAyuda } from "@/components/ayuda/chat-de-ayuda";
+import { Sidebar } from "@/components/shell/sidebar";
+import { me } from "@/lib/testing/fixtures";
 import type { AyudaInicio, AyudaRespuesta } from "@/lib/api/types";
 import { EVENTO_REPORTAR } from "@/lib/feedback";
 
@@ -243,6 +245,20 @@ describe("Chat de ayuda", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cerrar la ayuda" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(boton()));
+  });
+
+  it("al abrirse, el menú automático se pliega; el que la persona fijó no cambia", () => {
+    for (const [modo, abierta] of [["auto", "w-[72px] 2xl:w-64"], ["expandida", "w-64"]] as const) {
+      const { container } = render(
+        <ChatDeAyudaProvider inicio={INICIO} reportes memoria="ana:negocio">
+          <Sidebar me={me} packs={{}} modo={modo} />
+          <BotonDeAyuda />
+        </ChatDeAyudaProvider>,
+      );
+      fireEvent.click(boton());
+      expect(container.querySelector("aside[data-modo]")?.className).toContain(abierta);
+      cleanup();
+    }
   });
 
   it("no tiene violaciones de accesibilidad graves", async () => {
