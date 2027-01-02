@@ -88,6 +88,7 @@ describe("Chat de ayuda", () => {
     fireEvent.change(formulario, { target: { value: "sin guardar" } });
     fireEvent.click(boton());
     expect(screen.getByRole("complementary", { name: "Ayuda" })).toBeTruthy();
+    expect(screen.getByText(/Respuestas generadas con IA/)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(campo());
     expect(await screen.findByRole("button", { name: "¿Cómo pauso una conexión?" })).toBeTruthy();
