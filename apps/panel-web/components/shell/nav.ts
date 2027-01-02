@@ -16,6 +16,7 @@ import {
   HandCoins,
   LayoutDashboard,
   LockKeyhole,
+  LifeBuoy,
   LogIn,
   MessageSquare,
   MessagesSquare,
@@ -314,6 +315,8 @@ export const NAV_GROUPS: NavGroupDef[] = localizedList(() => [
       { section: "tenants", label: t("Customer reports"), href: "/platform/feedback", icon: MessageSquareWarning, ready: true, soloMaster: true },
       // Referidos (SPEC-55, ADR-0214, HU-REF-12): configuración, interruptor y bandeja de todos los negocios. Solo master.
       { section: "tenants", label: t("Referrals"), href: "/platform/referrals", icon: Megaphone, ready: true, soloMaster: true },
+      // Chat de ayuda (SPEC-64, HU-AYU-07): lo que preguntan los negocios y el gasto del mes. Solo master.
+      { section: "tenants", label: t("Help chat"), href: "/platform/help", icon: LifeBuoy, ready: true, soloMaster: true },
       // Centro de pruebas (SPEC-30): sección global `qa`, de master y testers (solo en test).
       { section: "qa", label: t("Tests"), href: "/testing", icon: FlaskConical, ready: true },
     ],

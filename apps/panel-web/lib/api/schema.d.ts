@@ -535,6 +535,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ayuda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inicio */
+        get: operations["inicio_api_v1_ayuda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ayuda/preguntas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preguntar */
+        post: operations["preguntar_api_v1_ayuda_preguntas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ayuda/conversaciones/{conversacion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Conversacion */
+        get: operations["ver_conversacion_api_v1_ayuda_conversaciones__conversacion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ayuda/preguntas/{consulta_id}/calificacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calificar */
+        post: operations["calificar_api_v1_ayuda_preguntas__consulta_id__calificacion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search": {
         parameters: {
             query?: never;
@@ -7091,6 +7159,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/ayuda/contenido": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Versiones
+         * @description Las últimas 50 versiones publicadas, de la más nueva a la más vieja.
+         */
+        get: operations["listar_versiones_api_v1_platform_ayuda_contenido_get"];
+        put?: never;
+        /**
+         * Publicar
+         * @description Publica un paquete y lo deja vigente. Los demás procesos lo toman en menos de un minuto.
+         */
+        post: operations["publicar_api_v1_platform_ayuda_contenido_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/contenido/{version}/activar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activar
+         * @description Vuelve a una versión publicada antes.
+         */
+        post: operations["activar_api_v1_platform_ayuda_contenido__version__activar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/consultas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Consultas
+         * @description Preguntas de todos los negocios, de la más nueva a la más vieja. No dice quién preguntó.
+         */
+        get: operations["listar_consultas_api_v1_platform_ayuda_consultas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ayuda/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Resumen
+         * @description Cifras del mes, también de las preguntas cuyo texto ya se venció.
+         */
+        get: operations["ver_resumen_api_v1_platform_ayuda_resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/platform/referidos/programa": {
         parameters: {
             query?: never;
@@ -10132,6 +10284,148 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pack/commerce/tienda/ajustes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Ajustes
+         * @description Costo, saldo, cuántos quedan hoy y en qué va el último.
+         */
+        get: operations["ver_ajustes_api_v1_pack_commerce_tienda_ajustes_get"];
+        put?: never;
+        /**
+         * Pedir Ajuste
+         * @description Pide un cambio a la IA. No toca el borrador: hay que ver la diferencia y aplicarla.
+         */
+        post: operations["pedir_ajuste_api_v1_pack_commerce_tienda_ajustes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Ajuste */
+        get: operations["ver_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}/aplicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aplicar Ajuste
+         * @description Pone en el borrador la diferencia que se vio. Lo publicado no cambia.
+         */
+        post: operations["aplicar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__aplicar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}/descartar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Descartar Ajuste
+         * @description Cierra un ajuste pendiente sin tocar la tienda.
+         */
+        post: operations["descartar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__descartar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/marca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Marca
+         * @description Costo, saldo, cuántas lecturas quedan hoy y lo que ya se leyó. Con `huella`, si ese archivo ya se leyó.
+         */
+        get: operations["ver_marca_api_v1_pack_commerce_tienda_marca_get"];
+        put?: never;
+        /**
+         * Leer Manual
+         * @description Pide leer un manual. No cambia la tienda: la marca se revisa y se confirma.
+         */
+        post: operations["leer_manual_api_v1_pack_commerce_tienda_marca_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/marca/{lectura_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ver Lectura */
+        get: operations["ver_lectura_api_v1_pack_commerce_tienda_marca__lectura_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pack/commerce/tienda/marca/{lectura_id}/confirmada": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Confirmar Marca
+         * @description Guarda la marca como la dejó el dueño. No cambia la tienda.
+         */
+        put: operations["confirmar_marca_api_v1_pack_commerce_tienda_marca__lectura_id__confirmada_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pack/calendar/status": {
         parameters: {
             query?: never;
@@ -12259,148 +12553,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/pack/commerce/tienda/ajustes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Ver Ajustes
-         * @description Costo, saldo, cuántos quedan hoy y en qué va el último.
-         */
-        get: operations["ver_ajustes_api_v1_pack_commerce_tienda_ajustes_get"];
-        put?: never;
-        /**
-         * Pedir Ajuste
-         * @description Pide un cambio a la IA. No toca el borrador: hay que ver la diferencia y aplicarla.
-         */
-        post: operations["pedir_ajuste_api_v1_pack_commerce_tienda_ajustes_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Ver Ajuste */
-        get: operations["ver_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}/aplicar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Aplicar Ajuste
-         * @description Pone en el borrador la diferencia que se vio. Lo publicado no cambia.
-         */
-        post: operations["aplicar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__aplicar_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/tienda/ajustes/{ajuste_id}/descartar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Descartar Ajuste
-         * @description Cierra un ajuste pendiente sin tocar la tienda.
-         */
-        post: operations["descartar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__descartar_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/tienda/marca": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Ver Marca
-         * @description Costo, saldo, cuántas lecturas quedan hoy y lo que ya se leyó. Con `huella`, si ese archivo ya se leyó.
-         */
-        get: operations["ver_marca_api_v1_pack_commerce_tienda_marca_get"];
-        put?: never;
-        /**
-         * Leer Manual
-         * @description Pide leer un manual. No cambia la tienda: la marca se revisa y se confirma.
-         */
-        post: operations["leer_manual_api_v1_pack_commerce_tienda_marca_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/tienda/marca/{lectura_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Ver Lectura */
-        get: operations["ver_lectura_api_v1_pack_commerce_tienda_marca__lectura_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pack/commerce/tienda/marca/{lectura_id}/confirmada": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Confirmar Marca
-         * @description Guarda la marca como la dejó el dueño. No cambia la tienda.
-         */
-        put: operations["confirmar_marca_api_v1_pack_commerce_tienda_marca__lectura_id__confirmada_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -14169,6 +14321,246 @@ export interface components {
             /** Habilitada */
             habilitada: boolean;
         };
+        /** AyudaCalificacion */
+        AyudaCalificacion: {
+            /** Util */
+            util: boolean;
+            /**
+             * Motivo No Util
+             * @description Solo cuando no sirvió.
+             */
+            motivo_no_util?: ("incorrecta" | "incompleta" | "no_entendi") | null;
+        };
+        /** AyudaConsultaRecibida */
+        AyudaConsultaRecibida: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Tenant Name */
+            tenant_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Pregunta
+             * @description Nula cuando ya se venció su conservación (`AYUDA_RETENCION_DIAS`).
+             */
+            pregunta: string | null;
+            /** Respuesta */
+            respuesta: string | null;
+            /**
+             * Resultado
+             * @enum {string}
+             */
+            resultado: "en_proceso" | "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces" | "error";
+            /**
+             * Nivel
+             * @enum {string}
+             */
+            nivel: "usuario" | "administrador";
+            /**
+             * Superficie
+             * @enum {string}
+             */
+            superficie: "panel" | "apk";
+            /**
+             * Ruta
+             * @description Pantalla de origen, sin ids.
+             */
+            ruta: string | null;
+            /** Util */
+            util: boolean | null;
+            /** Motivo No Util */
+            motivo_no_util: ("incorrecta" | "incompleta" | "no_entendi") | null;
+            /** Fuentes */
+            fuentes: components["schemas"]["AyudaFuenteCitada"][];
+            /**
+             * Contenido Version
+             * @description Versión de la guía con la que se respondió.
+             */
+            contenido_version: number | null;
+        };
+        /** AyudaConsultasRecibidas */
+        AyudaConsultasRecibidas: {
+            /** Items */
+            items: components["schemas"]["AyudaConsultaRecibida"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** AyudaConversacion */
+        AyudaConversacion: {
+            /**
+             * Conversacion Id
+             * Format: uuid
+             */
+            conversacion_id: string;
+            /** Preguntas */
+            preguntas: components["schemas"]["AyudaRespuesta"][];
+        };
+        /** AyudaFuente */
+        AyudaFuente: {
+            /** Titulo */
+            titulo: string;
+            /** Pagina */
+            pagina: string;
+            /**
+             * Slug
+             * @description Página de la guía: `/help/<slug>#<ancla>`.
+             */
+            slug: string;
+            /**
+             * Ancla
+             * @description Vacía si la fuente es la página completa.
+             */
+            ancla: string;
+        };
+        /** AyudaFuenteCitada */
+        AyudaFuenteCitada: {
+            /** Slug */
+            slug: string;
+            /** Ancla */
+            ancla: string;
+            /**
+             * Titulo
+             * @description Nulo si la sección ya no está en la guía vigente.
+             */
+            titulo: string | null;
+        };
+        /** AyudaInicio */
+        AyudaInicio: {
+            /**
+             * Disponible
+             * @description `false` si todavía no se ha publicado contenido: no se puede preguntar.
+             */
+            disponible: boolean;
+            /**
+             * Sugerencias
+             * @description Preguntas de ejemplo para la sección y el nivel de quien pregunta.
+             */
+            sugerencias: string[];
+            /** Correo Soporte */
+            correo_soporte: string;
+        };
+        /** AyudaPregunta */
+        AyudaPregunta: {
+            /**
+             * Pregunta
+             * @description De 2 a 1.000 caracteres.
+             */
+            pregunta: string;
+            /**
+             * Superficie
+             * @enum {string}
+             */
+            superficie: "panel" | "apk";
+            /**
+             * Conversacion Id
+             * @description Para seguir una conversación ya empezada.
+             */
+            conversacion_id?: string | null;
+            /**
+             * Ruta
+             * @description Pantalla de origen. Se guarda sin ids.
+             */
+            ruta?: string | null;
+        };
+        /** AyudaRespuesta */
+        AyudaRespuesta: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Conversacion Id
+             * Format: uuid
+             */
+            conversacion_id: string;
+            /**
+             * Pregunta
+             * @description Nula cuando ya se venció su conservación.
+             */
+            pregunta: string | null;
+            /**
+             * Respuesta
+             * @description Markdown simple y sin enlaces. Nula cuando ya se venció.
+             */
+            respuesta: string | null;
+            /**
+             * Resultado
+             * @enum {string}
+             */
+            resultado: "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces";
+            /** Fuentes */
+            fuentes: components["schemas"]["AyudaFuente"][];
+            /**
+             * Acciones
+             * @description Salidas que se ofrecen cuando la ayuda no alcanzó.
+             */
+            acciones: ("reportar_problema" | "escribir_a_soporte")[];
+            /** Util */
+            util: boolean | null;
+            /** Motivo No Util */
+            motivo_no_util: ("incorrecta" | "incompleta" | "no_entendi") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AyudaResumen */
+        AyudaResumen: {
+            /**
+             * Encendida
+             * @description `AYUDA_ENABLED` en este ambiente.
+             */
+            encendida: boolean;
+            /**
+             * Mes
+             * Format: date
+             * @description Primer día del mes, en UTC.
+             */
+            mes: string;
+            /**
+             * Preguntas
+             * @description Sin contar las que fallaron ni las que están en curso.
+             */
+            preguntas: number;
+            /** Respondidas */
+            respondidas: number;
+            /** Sin Respuesta */
+            sin_respuesta: number;
+            /** No Sirvieron */
+            no_sirvieron: number;
+            /** Fallidas */
+            fallidas: number;
+            /**
+             * Porcentaje Respondidas
+             * @description Nulo si no hubo preguntas.
+             */
+            porcentaje_respondidas: number | null;
+            /**
+             * Gasto Usd
+             * @description Con la tarifa del tope; incluye lo que costaron las fallidas.
+             */
+            gasto_usd: number;
+            /** Tope Usd */
+            tope_usd: number;
+            /**
+             * Usd Por Mil
+             * @description Costo por cada 1.000 preguntas. Nulo si no hubo.
+             */
+            usd_por_mil: number | null;
+        };
         /**
          * BajasSettings
          * @description Palabras con las que un cliente se da de baja de los envíos a segmentos (ADR-0150).
@@ -14511,6 +14903,30 @@ export interface components {
         Body_importar_foto_api_v1_admin_agents__agent_id__importar_datos_fotos_post: {
             /** Archivo */
             archivo: string;
+        };
+        /** Body_leer_manual_api_v1_pack_commerce_tienda_marca_post */
+        Body_leer_manual_api_v1_pack_commerce_tienda_marca_post: {
+            /**
+             * Datos
+             * @description JSON: `{huella, modo, paginas: [{numero, texto}]}`.
+             */
+            datos: string;
+            /**
+             * Clave
+             * Format: uuid
+             * @description Una por intento. Repetirla devuelve la misma lectura.
+             */
+            clave: string;
+            /**
+             * Confirmo Creditos
+             * @description El estimado que se mostró. Si cambió, 409 `estimado_cambio`.
+             */
+            confirmo_creditos: number;
+            /**
+             * Hojas
+             * @description Solo en `imagen`: JPEG de hasta 2 MB, cuatro páginas cada una.
+             */
+            hojas?: string[] | null;
         };
         /** Body_mapear_importacion_api_v1_admin_agents__agent_id__importar_datos_mapear_post */
         Body_mapear_importacion_api_v1_admin_agents__agent_id__importar_datos_mapear_post: {
@@ -15331,16 +15747,16 @@ export interface components {
              */
             mostrar_agotados: boolean;
             /**
-             * Mensaje Vacio
-             * @description Lo que se lee cuando no hay productos.
-             */
-            mensaje_vacio?: string | null;
-            /**
              * Orden
              * @default recientes
              * @enum {string}
              */
             orden: "recientes" | "nombre" | "precio_asc" | "precio_desc";
+            /**
+             * Mensaje Vacio
+             * @description Lo que se lee cuando no hay productos.
+             */
+            mensaje_vacio?: string | null;
         };
         /** CategoryOut */
         CategoryOut: {
@@ -15919,6 +16335,18 @@ export interface components {
         CollectorPermissionsUpdate: {
             /** Permisos */
             permisos: string[];
+        };
+        /** ColorLeido */
+        ColorLeido: {
+            /** Color */
+            color: string;
+            /** Pagina */
+            pagina: number;
+            /**
+             * Revisar
+             * @description Salió de una imagen, de CMYK o sin que la IA lo señalara: hay que mirarlo.
+             */
+            revisar: boolean;
         };
         /** ColoresTienda */
         ColoresTienda: {
@@ -20977,6 +21405,26 @@ export interface components {
             /** Has More */
             has_more: boolean;
         };
+        /** LetraLeida */
+        LetraLeida: {
+            /**
+             * Pedida
+             * @description La que nombra el manual.
+             */
+            pedida: string;
+            /**
+             * Tipografia
+             * @description La de la tienda: la misma o la más parecida.
+             * @enum {string}
+             */
+            tipografia: "sistema" | "inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto";
+            /** Es La Misma */
+            es_la_misma: boolean;
+            /** Pagina */
+            pagina: number;
+            /** Revisar */
+            revisar: boolean;
+        };
         /** Link */
         Link: {
             /**
@@ -21331,6 +21779,49 @@ export interface components {
             /** Filas */
             filas: components["schemas"]["FilaPrecarga"][];
             vista_previa: components["schemas"]["VistaPreviaImportacion"];
+        };
+        /**
+         * MarcaConfirmada
+         * @description La marca como la dejó el dueño: con esto se generan las propuestas.
+         */
+        MarcaConfirmada: {
+            /**
+             * Colores
+             * @description El principal primero.
+             */
+            colores?: string[];
+            /** Letra Titulos */
+            letra_titulos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
+            /** Letra Textos */
+            letra_textos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
+            /**
+             * Tono
+             * @default
+             */
+            tono: string;
+            /** Logo */
+            logo?: string | null;
+        };
+        /** MarcaLeida */
+        MarcaLeida: {
+            /**
+             * Colores
+             * @description El principal primero.
+             */
+            colores?: components["schemas"]["ColorLeido"][];
+            letra_titulos?: components["schemas"]["LetraLeida"] | null;
+            letra_textos?: components["schemas"]["LetraLeida"] | null;
+            tono?: components["schemas"]["TonoLeido"] | null;
+            /**
+             * Logo Pagina
+             * @description Dónde está el logo. Lo recorta el dueño.
+             */
+            logo_pagina?: number | null;
+            /**
+             * Sin Leer
+             * @description Páginas que la IA no pudo leer. Se puede pedir otra vez.
+             */
+            sin_leer?: number[];
         };
         /**
          * MarcaTienda
@@ -28860,6 +29351,118 @@ export interface components {
             /** Language */
             language: string;
         };
+        /** TiendaAjustarIn */
+        TiendaAjustarIn: {
+            /**
+             * Pedido
+             * @description Qué cambiar, con sus palabras.
+             */
+            pedido: string;
+            /**
+             * Clave
+             * Format: uuid
+             * @description Una por intento. Repetirla devuelve el mismo ajuste, sin cobrar otra vez.
+             */
+            clave: string;
+            /**
+             * Confirmo Creditos
+             * @description El `estimado.creditos` que se mostró. Si cambió, 409 `estimado_cambio`.
+             */
+            confirmo_creditos: number;
+        };
+        /** TiendaAjusteEstimadoOut */
+        TiendaAjusteEstimadoOut: {
+            /**
+             * Creditos
+             * @description Lo que cuesta cerca de un ajuste. Se devuelve en `confirmo_creditos`.
+             */
+            creditos: number;
+            /**
+             * Disponibles
+             * @description Créditos que quedan en el ciclo. Vacío: el plan no tiene tope.
+             */
+            disponibles: number | null;
+            /** Alcanza */
+            alcanza: boolean;
+            /**
+             * Restantes Hoy
+             * @description Cuántos se pueden pedir hoy. El tope es 20 al día.
+             */
+            restantes_hoy: number;
+        };
+        /** TiendaAjusteMotivoOut */
+        TiendaAjusteMotivoOut: {
+            /**
+             * Codigo
+             * @enum {string}
+             */
+            codigo: "precios" | "existencias" | "productos" | "politicas" | "contacto" | "entregas" | "asistente" | "nombre" | "logo" | "direccion" | "preguntas" | "publicar" | "no_visto" | "no_existe" | "promesa" | "limite" | "no_entendido" | "sin_foto";
+            /**
+             * Mensaje
+             * @description Qué parte no se hizo y dónde se cambia.
+             */
+            mensaje: string;
+        };
+        /** TiendaAjusteOut */
+        TiendaAjusteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Situacion
+             * @description `pendiente`: se puede aplicar o descartar · `sin_cambios`: nada de lo pedido cambia la tienda · `no_aplica`: el borrador cambió justo esa parte · `reemplazado`: se pidió otro después · `aplicado` · `descartado` · `deshecho` · `en_marcha` · `fallido`.
+             * @enum {string}
+             */
+            situacion: "en_marcha" | "fallido" | "pendiente" | "sin_cambios" | "no_aplica" | "aplicado" | "descartado" | "deshecho" | "reemplazado";
+            /**
+             * Error Code
+             * @description Los mismos de `…/tienda/generaciones`.
+             */
+            error_code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Creditos
+             * @description Lo que costó de verdad.
+             */
+            creditos: number | null;
+            /** Pedido */
+            pedido: string;
+            /** Diferencia */
+            diferencia: components["schemas"]["TiendaDiferencia"][];
+            /** No Se Puede */
+            no_se_puede: components["schemas"]["TiendaAjusteMotivoOut"][];
+            /**
+             * Rechazados
+             * @description Textos que la IA escribió afirmando algo sin comprobar, como `portada.titulo`: se quedó el que había.
+             */
+            rechazados: string[];
+            /**
+             * Huella
+             * @description Se devuelve al aplicar. Solo en `pendiente`.
+             */
+            huella: string | null;
+        };
+        /** TiendaAjustesOut */
+        TiendaAjustesOut: {
+            estimado: components["schemas"]["TiendaAjusteEstimadoOut"];
+            ultimo: components["schemas"]["TiendaAjusteOut"] | null;
+        };
+        /** TiendaAplicarAjusteIn */
+        TiendaAplicarAjusteIn: {
+            /**
+             * Huella
+             * @description La de la diferencia que se vio.
+             */
+            huella: string;
+            /** Lock Version */
+            lock_version: number;
+        };
         /** TiendaBorradorIn */
         TiendaBorradorIn: {
             config: components["schemas"]["ConfigTienda"];
@@ -28870,6 +29473,55 @@ export interface components {
         TiendaCambioIn: {
             /** Lock Version */
             lock_version: number;
+        };
+        /** TiendaDeshacerOut */
+        TiendaDeshacerOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "crear" | "ajustar";
+        };
+        /** TiendaDiferencia */
+        TiendaDiferencia: {
+            /**
+             * Campo
+             * @description Un color (`tema.colores.primario`), `tema.tipografia_titulos`, `tema.tipografia_textos`, `tema.bordes`, `marca.eslogan`, `buscadores.titulo`, `buscadores.descripcion`, un campo de una sección (`titulo`, `texto`, `boton`, `visible`, `producto_id`, `producto_ids`, `categoria_id`, `categoria_ids`, `columnas`, `imagen_a_la`), o `agregada`, `quitada` y `orden`.
+             */
+            campo: string;
+            /** @description Vacía: es de toda la página. */
+            seccion?: components["schemas"]["TiendaSeccionRef"] | null;
+            /**
+             * Antes
+             * @description Vacía: no había. Productos y categorías van por su nombre; `null` si ya no se muestran.
+             */
+            antes: (string | null)[];
+            /**
+             * Despues
+             * @description Vacía: se quita.
+             */
+            despues: (string | null)[];
+            /**
+             * Orden Antes
+             * @description Solo en `orden`.
+             */
+            orden_antes?: components["schemas"]["TiendaSeccionRef"][];
+            /**
+             * Orden Despues
+             * @description Solo en `orden`.
+             */
+            orden_despues?: components["schemas"]["TiendaSeccionRef"][];
+            /**
+             * Dictado
+             * @description Es una cita del pedido: el dueño debe confirmar que es cierto.
+             * @default false
+             */
+            dictado: boolean;
         };
         /** TiendaElegirIn */
         TiendaElegirIn: {
@@ -29075,6 +29727,18 @@ export interface components {
              * @default false
              */
             confirmo_revision: boolean;
+        };
+        /** TiendaSeccionRef */
+        TiendaSeccionRef: {
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo?: string | null;
+            /**
+             * Lugar
+             * @description Su puesto en la página antes del cambio, desde 1: distingue dos iguales. Vacío: es nueva.
+             */
+            lugar?: number | null;
         };
         /** TiendaValidarIn */
         TiendaValidarIn: {
@@ -29342,6 +30006,20 @@ export interface components {
              * @default false
              */
             has_whatsapp_scopes: boolean;
+        };
+        /** TonoLeido */
+        TonoLeido: {
+            /** Texto */
+            texto: string;
+            /**
+             * Cita
+             * @description Lo que dice el manual.
+             */
+            cita: string;
+            /** Pagina */
+            pagina: number;
+            /** Revisar */
+            revisar: boolean;
         };
         /**
          * TopUpPackage
@@ -32489,325 +33167,6 @@ export interface components {
              */
             colores?: string[];
         };
-        /** TiendaSubdominioDisponibleOut */
-        TiendaSubdominioDisponibleOut: {
-            /**
-             * Subdominio
-             * @description El nombre que sale del texto, sin tildes ni espacios. Puede quedar vacío.
-             */
-            subdominio: string;
-            /** Url */
-            url: string | null;
-            /** Disponible */
-            disponible: boolean;
-            /**
-             * Alternativas
-             * @description Hasta tres nombres libres, si ese no está disponible.
-             */
-            alternativas: string[];
-        };
-        /** TiendaSubdominioIn */
-        TiendaSubdominioIn: {
-            /** Subdominio */
-            subdominio: string;
-            /** Lock Version */
-            lock_version: number;
-        };
-        /** TiendaAjustarIn */
-        TiendaAjustarIn: {
-            /**
-             * Pedido
-             * @description Qué cambiar, con sus palabras.
-             */
-            pedido: string;
-            /**
-             * Clave
-             * Format: uuid
-             * @description Una por intento. Repetirla devuelve el mismo ajuste, sin cobrar otra vez.
-             */
-            clave: string;
-            /**
-             * Confirmo Creditos
-             * @description El `estimado.creditos` que se mostró. Si cambió, 409 `estimado_cambio`.
-             */
-            confirmo_creditos: number;
-        };
-        /** TiendaAjusteEstimadoOut */
-        TiendaAjusteEstimadoOut: {
-            /**
-             * Creditos
-             * @description Lo que cuesta cerca de un ajuste. Se devuelve en `confirmo_creditos`.
-             */
-            creditos: number;
-            /**
-             * Disponibles
-             * @description Créditos que quedan en el ciclo. Vacío: el plan no tiene tope.
-             */
-            disponibles: number | null;
-            /** Alcanza */
-            alcanza: boolean;
-            /**
-             * Restantes Hoy
-             * @description Cuántos se pueden pedir hoy. El tope es 20 al día.
-             */
-            restantes_hoy: number;
-        };
-        /** TiendaAjusteMotivoOut */
-        TiendaAjusteMotivoOut: {
-            /**
-             * Codigo
-             * @enum {string}
-             */
-            codigo: "precios" | "existencias" | "productos" | "politicas" | "contacto" | "entregas" | "asistente" | "nombre" | "logo" | "direccion" | "preguntas" | "publicar" | "no_visto" | "no_existe" | "promesa" | "limite" | "no_entendido" | "sin_foto";
-            /**
-             * Mensaje
-             * @description Qué parte no se hizo y dónde se cambia.
-             */
-            mensaje: string;
-        };
-        /** TiendaAjusteOut */
-        TiendaAjusteOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Situacion
-             * @description `pendiente`: se puede aplicar o descartar · `sin_cambios`: nada de lo pedido cambia la tienda · `no_aplica`: el borrador cambió justo esa parte · `reemplazado`: se pidió otro después · `aplicado` · `descartado` · `deshecho` · `en_marcha` · `fallido`.
-             * @enum {string}
-             */
-            situacion: "en_marcha" | "fallido" | "pendiente" | "sin_cambios" | "no_aplica" | "aplicado" | "descartado" | "deshecho" | "reemplazado";
-            /**
-             * Error Code
-             * @description Los mismos de `…/tienda/generaciones`.
-             */
-            error_code: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Creditos
-             * @description Lo que costó de verdad.
-             */
-            creditos: number | null;
-            /** Pedido */
-            pedido: string;
-            /** Diferencia */
-            diferencia: components["schemas"]["TiendaDiferencia"][];
-            /** No Se Puede */
-            no_se_puede: components["schemas"]["TiendaAjusteMotivoOut"][];
-            /**
-             * Rechazados
-             * @description Textos que la IA escribió afirmando algo sin comprobar, como `portada.titulo`: se quedó el que había.
-             */
-            rechazados: string[];
-            /**
-             * Huella
-             * @description Se devuelve al aplicar. Solo en `pendiente`.
-             */
-            huella: string | null;
-        };
-        /** TiendaAjustesOut */
-        TiendaAjustesOut: {
-            estimado: components["schemas"]["TiendaAjusteEstimadoOut"];
-            ultimo: components["schemas"]["TiendaAjusteOut"] | null;
-        };
-        /** TiendaAplicarAjusteIn */
-        TiendaAplicarAjusteIn: {
-            /**
-             * Huella
-             * @description La de la diferencia que se vio.
-             */
-            huella: string;
-            /** Lock Version */
-            lock_version: number;
-        };
-        /** TiendaDeshacerOut */
-        TiendaDeshacerOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "crear" | "ajustar";
-        };
-        /** TiendaDiferencia */
-        TiendaDiferencia: {
-            /**
-             * Campo
-             * @description Un color (`tema.colores.primario`), `tema.tipografia_titulos`, `tema.tipografia_textos`, `tema.bordes`, `marca.eslogan`, `buscadores.titulo`, `buscadores.descripcion`, un campo de una sección (`titulo`, `texto`, `boton`, `visible`, `producto_id`, `producto_ids`, `categoria_id`, `categoria_ids`, `columnas`, `imagen_a_la`), o `agregada`, `quitada` y `orden`.
-             */
-            campo: string;
-            /** @description Vacía: es de toda la página. */
-            seccion?: components["schemas"]["TiendaSeccionRef"] | null;
-            /**
-             * Antes
-             * @description Vacía: no había. Productos y categorías van por su nombre; `null` si ya no se muestran.
-             */
-            antes: (string | null)[];
-            /**
-             * Despues
-             * @description Vacía: se quita.
-             */
-            despues: (string | null)[];
-            /**
-             * Orden Antes
-             * @description Solo en `orden`.
-             */
-            orden_antes?: components["schemas"]["TiendaSeccionRef"][];
-            /**
-             * Orden Despues
-             * @description Solo en `orden`.
-             */
-            orden_despues?: components["schemas"]["TiendaSeccionRef"][];
-            /**
-             * Dictado
-             * @description Es una cita del pedido: el dueño debe confirmar que es cierto.
-             * @default false
-             */
-            dictado: boolean;
-        };
-        /** TiendaSeccionRef */
-        TiendaSeccionRef: {
-            /** Tipo */
-            tipo: string;
-            /** Titulo */
-            titulo?: string | null;
-            /**
-             * Lugar
-             * @description Su puesto en la página antes del cambio, desde 1: distingue dos iguales. Vacío: es nueva.
-             */
-            lugar?: number | null;
-        };
-        /** LetraLeida */
-        LetraLeida: {
-            /**
-             * Pedida
-             * @description La que nombra el manual.
-             */
-            pedida: string;
-            /**
-             * Tipografia
-             * @description La de la tienda: la misma o la más parecida.
-             * @enum {string}
-             */
-            tipografia: "sistema" | "inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto";
-            /** Es La Misma */
-            es_la_misma: boolean;
-            /** Pagina */
-            pagina: number;
-            /** Revisar */
-            revisar: boolean;
-        };
-        /**
-         * MarcaConfirmada
-         * @description La marca como la dejó el dueño: con esto se generan las propuestas.
-         */
-        MarcaConfirmada: {
-            /**
-             * Colores
-             * @description El principal primero.
-             */
-            colores?: string[];
-            /** Letra Titulos */
-            letra_titulos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
-            /** Letra Textos */
-            letra_textos?: ("inter" | "lora" | "montserrat" | "nunito" | "playfair" | "poppins" | "roboto") | null;
-            /**
-             * Tono
-             * @default
-             */
-            tono: string;
-            /** Logo */
-            logo?: string | null;
-        };
-        /** Body_leer_manual_api_v1_pack_commerce_tienda_marca_post */
-        Body_leer_manual_api_v1_pack_commerce_tienda_marca_post: {
-            /**
-             * Datos
-             * @description JSON: `{huella, modo, paginas: [{numero, texto}]}`.
-             */
-            datos: string;
-            /**
-             * Clave
-             * Format: uuid
-             * @description Una por intento. Repetirla devuelve la misma lectura.
-             */
-            clave: string;
-            /**
-             * Confirmo Creditos
-             * @description El estimado que se mostró. Si cambió, 409 `estimado_cambio`.
-             */
-            confirmo_creditos: number;
-            /**
-             * Hojas
-             * @description Solo en `imagen`: JPEG de hasta 2 MB, cuatro páginas cada una.
-             */
-            hojas?: string[] | null;
-        };
-        /** TiendaMarcaOut */
-        TiendaMarcaOut: {
-            estimado: components["schemas"]["TiendaMarcaEstimadoOut"];
-            ultima: components["schemas"]["TiendaMarcaLecturaOut"] | null;
-            /** @description La última que confirmó el dueño: con ella se llena la marca. */
-            confirmada: components["schemas"]["TiendaMarcaLecturaOut"] | null;
-            /** @description La de la `huella` que se consulta: se usa sin leerla ni cobrarla. */
-            ya_leida: components["schemas"]["TiendaMarcaLecturaOut"] | null;
-        };
-        /** ColorLeido */
-        ColorLeido: {
-            /** Color */
-            color: string;
-            /** Pagina */
-            pagina: number;
-            /**
-             * Revisar
-             * @description Salió de una imagen, de CMYK o sin que la IA lo señalara: hay que mirarlo.
-             */
-            revisar: boolean;
-        };
-        /** MarcaLeida */
-        MarcaLeida: {
-            /**
-             * Colores
-             * @description El principal primero.
-             */
-            colores?: components["schemas"]["ColorLeido"][];
-            letra_titulos?: components["schemas"]["LetraLeida"] | null;
-            letra_textos?: components["schemas"]["LetraLeida"] | null;
-            tono?: components["schemas"]["TonoLeido"] | null;
-            /**
-             * Logo Pagina
-             * @description Dónde está el logo. Lo recorta el dueño.
-             */
-            logo_pagina?: number | null;
-            /**
-             * Sin Leer
-             * @description Páginas que la IA no pudo leer. Se puede pedir otra vez.
-             */
-            sin_leer?: number[];
-        };
-        /** TonoLeido */
-        TonoLeido: {
-            /** Texto */
-            texto: string;
-            /**
-             * Cita
-             * @description Lo que dice el manual.
-             */
-            cita: string;
-            /** Pagina */
-            pagina: number;
-            /** Revisar */
-            revisar: boolean;
-        };
         /** TiendaMarcaEstimadoOut */
         TiendaMarcaEstimadoOut: {
             /**
@@ -32875,6 +33234,89 @@ export interface components {
              * @description Cuándo la confirmó el dueño.
              */
             confirmada_at: string | null;
+        };
+        /** TiendaMarcaOut */
+        TiendaMarcaOut: {
+            estimado: components["schemas"]["TiendaMarcaEstimadoOut"];
+            ultima: components["schemas"]["TiendaMarcaLecturaOut"] | null;
+            /** @description La última que confirmó el dueño: con ella se llena la marca. */
+            confirmada: components["schemas"]["TiendaMarcaLecturaOut"] | null;
+            /** @description La de la `huella` que se consulta: se usa sin leerla ni cobrarla. */
+            ya_leida: components["schemas"]["TiendaMarcaLecturaOut"] | null;
+        };
+        /** TiendaSubdominioDisponibleOut */
+        TiendaSubdominioDisponibleOut: {
+            /**
+             * Subdominio
+             * @description El nombre que sale del texto, sin tildes ni espacios. Puede quedar vacío.
+             */
+            subdominio: string;
+            /** Url */
+            url: string | null;
+            /** Disponible */
+            disponible: boolean;
+            /**
+             * Alternativas
+             * @description Hasta tres nombres libres, si ese no está disponible.
+             */
+            alternativas: string[];
+        };
+        /** TiendaSubdominioIn */
+        TiendaSubdominioIn: {
+            /** Subdominio */
+            subdominio: string;
+            /** Lock Version */
+            lock_version: number;
+        };
+        /** SeccionDelPaquete */
+        SeccionDelPaquete: {
+            /** Id */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Ancla */
+            ancla: string;
+            /** Pagina */
+            pagina: string;
+            /** Titulo */
+            titulo: string;
+            /**
+             * Acceso
+             * @description Una sección `tecnico` invalida el paquete completo.
+             * @enum {string}
+             */
+            acceso: "usuario" | "administrador";
+            /** Texto */
+            texto: string;
+        };
+        /**
+         * Paquete
+         * @description Lo que genera `tools/generar_paquete_ayuda.py` en el repositorio de la wiki.
+         */
+        Paquete: {
+            /**
+             * Formato
+             * @constant
+             */
+            formato: 1;
+            /** Sinonimos */
+            sinonimos?: string[][];
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDelPaquete"][];
+        };
+        /** AyudaVersion */
+        AyudaVersion: {
+            /** Version */
+            version: number;
+            /** Secciones Total */
+            secciones_total: number;
+            /** Vigente */
+            vigente: boolean;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
         };
     };
     responses: never;
@@ -34147,6 +34589,233 @@ export interface operations {
                 };
             };
             /** @description `not_found`: no existe, es de otro usuario (sin ser propietario) o de otro negocio; o reportes apagados. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inicio_api_v1_ayuda_get: {
+        parameters: {
+            query?: {
+                /** @description Clave de la sección donde se abre. */
+                seccion?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaInicio"];
+                };
+            };
+            /** @description `sin_negocio`: la cuenta no tiene un negocio activo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `ayuda_apagada` (`AYUDA_ENABLED`): ocultar la entrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preguntar_api_v1_ayuda_preguntas_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+                /** @description Una por pregunta; se repite solo al reintentar esa misma pregunta. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AyudaPregunta"];
+            };
+        };
+        responses: {
+            /** @description La clave ya se había respondido: devuelve esa respuesta. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaRespuesta"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaRespuesta"];
+                };
+            };
+            /** @description `idempotency_key_requerida`, `idempotency_key_invalida` o `sin_negocio`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: la conversación no existe o es de otra persona; `ayuda_apagada`: ocultar la entrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `pregunta_en_proceso` (con `Retry-After`), `idempotency_key_en_uso` o `idempotency_key_vencida`: las dos últimas piden una clave nueva. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `pregunta_invalida` o `validation_error`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `demasiadas_preguntas` o `demasiadas_preguntas_del_negocio`, con `Retry-After`. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `ayuda_no_disponible` o `ayuda_sin_contenido`, con `Retry-After`. No cuenta para el límite. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_conversacion_api_v1_ayuda_conversaciones__conversacion_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                conversacion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaConversacion"];
+                };
+            };
+            /** @description `sin_negocio`: la cuenta no tiene un negocio activo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: no existe o es de otra persona; `ayuda_apagada`: ocultar la entrada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calificar_api_v1_ayuda_preguntas__consulta_id__calificacion_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                consulta_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AyudaCalificacion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `sin_negocio`: la cuenta no tiene un negocio activo. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `not_found`: no existe o es de otra persona; `ayuda_apagada`: ocultar la entrada. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -48877,6 +49546,197 @@ export interface operations {
             };
         };
     };
+    listar_versiones_api_v1_platform_ayuda_contenido_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publicar_api_v1_platform_ayuda_contenido_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Paquete"];
+            };
+        };
+        responses: {
+            /** @description Ese mismo contenido ya estaba publicado; queda vigente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activar_api_v1_platform_ayuda_contenido__version__activar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_consultas_api_v1_platform_ayuda_consultas_get: {
+        parameters: {
+            query?: {
+                resultado?: ("en_proceso" | "respondida" | "sin_respuesta" | "fuera_de_tema" | "requiere_administrador" | "solo_enlaces" | "error") | null;
+                /** @description `false`: las que no sirvieron. */
+                util?: boolean | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaConsultasRecibidas"];
+                };
+            };
+            /** @description `cursor_invalido` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_resumen_api_v1_platform_ayuda_resumen_get: {
+        parameters: {
+            query?: {
+                /** @description `AAAA-MM`; por defecto, el mes en curso. */
+                mes?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyudaResumen"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ver_programa_api_v1_admin_platform_referidos_programa_get: {
         parameters: {
             query?: never;
@@ -55597,6 +56457,434 @@ export interface operations {
             };
         };
     };
+    ver_ajustes_api_v1_pack_commerce_tienda_ajustes_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjustesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pedir_ajuste_api_v1_pack_commerce_tienda_ajustes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaAjustarIn"];
+            };
+        };
+        responses: {
+            /** @description Se repitió la clave: es el mismo y no se cobra otra vez. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la IA: `sin_tienda` · `estimado_cambio` (`error.details.estimado`) · `plan_limit_creditos` · `generacion_en_curso`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: el pedido está vacío o es muy largo. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `generaciones_al_tope`: ya se usaron los de hoy. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aplicar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__aplicar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TiendaAplicarAjusteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. Del ajuste: `ajuste_cambio`: hay que ver la diferencia otra vez · `ajuste_no_aplica`: hay que pedirlo de nuevo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descartar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__descartar_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                ajuste_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaAjusteOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ver_marca_api_v1_pack_commerce_tienda_marca_get: {
+        parameters: {
+            query?: {
+                huella?: string | null;
+            };
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leer_manual_api_v1_pack_commerce_tienda_marca_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_leer_manual_api_v1_pack_commerce_tienda_marca_post"];
+            };
+        };
+        responses: {
+            /** @description Ese manual ya se leyó o se repitió la clave: no se cobra otra vez. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la IA: `sin_tienda` · `estimado_cambio` (`error.details.estimado`) · `plan_limit_creditos` · `generacion_en_curso` · `imagenes_no_disponibles`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error` · `lectura_invalida`: las páginas no cuadran · `hoja_invalida`: una no es una imagen. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `generaciones_al_tope`: ya se usaron las de hoy. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_lectura_api_v1_pack_commerce_tienda_marca__lectura_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                lectura_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmar_marca_api_v1_pack_commerce_tienda_marca__lectura_id__confirmada_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+                "X-Device-Id"?: string | null;
+            };
+            path: {
+                lectura_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarcaConfirmada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
+                };
+            };
+            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     calendar_status_api_v1_pack_calendar_status_get: {
         parameters: {
             query?: never;
@@ -60576,434 +61864,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-        };
-    };
-    ver_ajustes_api_v1_pack_commerce_tienda_ajustes_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaAjustesOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    pedir_ajuste_api_v1_pack_commerce_tienda_ajustes_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TiendaAjustarIn"];
-            };
-        };
-        responses: {
-            /** @description Se repitió la clave: es el mismo y no se cobra otra vez. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaAjusteOut"];
-                };
-            };
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaAjusteOut"];
-                };
-            };
-            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la IA: `sin_tienda` · `estimado_cambio` (`error.details.estimado`) · `plan_limit_creditos` · `generacion_en_curso`. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `validation_error`: el pedido está vacío o es muy largo. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description `generaciones_al_tope`: ya se usaron los de hoy. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ver_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                ajuste_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaAjusteOut"];
-                };
-            };
-            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    aplicar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__aplicar_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                ajuste_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TiendaAplicarAjusteIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaOut"];
-                };
-            };
-            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. Del ajuste: `ajuste_cambio`: hay que ver la diferencia otra vez · `ajuste_no_aplica`: hay que pedirlo de nuevo. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    descartar_ajuste_api_v1_pack_commerce_tienda_ajustes__ajuste_id__descartar_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                ajuste_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaAjusteOut"];
-                };
-            };
-            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ver_marca_api_v1_pack_commerce_tienda_marca_get: {
-        parameters: {
-            query?: {
-                huella?: string | null;
-            };
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaMarcaOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    leer_manual_api_v1_pack_commerce_tienda_marca_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_leer_manual_api_v1_pack_commerce_tienda_marca_post"];
-            };
-        };
-        responses: {
-            /** @description Ese manual ya se leyó o se repitió la clave: no se cobra otra vez. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
-                };
-            };
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
-                };
-            };
-            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. De la IA: `sin_tienda` · `estimado_cambio` (`error.details.estimado`) · `plan_limit_creditos` · `generacion_en_curso` · `imagenes_no_disponibles`. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `validation_error` · `lectura_invalida`: las páginas no cuadran · `hoja_invalida`: una no es una imagen. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `generaciones_al_tope`: ya se usaron las de hoy. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ver_lectura_api_v1_pack_commerce_tienda_marca__lectura_id__get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                lectura_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
-                };
-            };
-            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirmar_marca_api_v1_pack_commerce_tienda_marca__lectura_id__confirmada_put: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Tenant-Id"?: string | null;
-                "X-Device-Id"?: string | null;
-            };
-            path: {
-                lectura_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarcaConfirmada"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TiendaMarcaLecturaOut"];
-                };
-            };
-            /** @description `not_found`: no existe en este negocio, o la tienda está apagada en la plataforma. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `tienda_cambio`: otra persona la cambió, hay que releer · `comercio_inactivo` · `estado_invalido` · `plan_feature_not_included` (`error.details = {feature, plan}`) · `suscripcion_no_vigente`. No se escribió nada. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `validation_error`: `error.fields` dice qué campo falla · `contraste_insuficiente`: además `error.details.colores = [{campo, actual, propuesto}]`. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

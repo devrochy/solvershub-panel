@@ -42,6 +42,8 @@ const RUTAS_ANTERIORES: [string, string, boolean][] = [
   ["/platform/feedback", "tenants", true],
   // SPEC-55 (HU-REF-12): programa de referidos de la plataforma, solo master.
   ["/platform/referrals", "tenants", true],
+  // SPEC-64 (HU-AYU-07): preguntas y gasto del chat de ayuda, solo master.
+  ["/platform/help", "tenants", true],
   // Nuevas después del menú v2.
   ["/commerce/partners", "pack_commerce", false],
   // HU-TDA-11: la tienda virtual.
