@@ -32558,7 +32558,7 @@ export interface components {
              * Codigo
              * @enum {string}
              */
-            codigo: "precios" | "existencias" | "productos" | "politicas" | "contacto" | "entregas" | "asistente" | "nombre" | "logo" | "direccion" | "preguntas" | "publicar" | "no_visto" | "no_existe" | "limite" | "no_entendido" | "sin_foto";
+            codigo: "precios" | "existencias" | "productos" | "politicas" | "contacto" | "entregas" | "asistente" | "nombre" | "logo" | "direccion" | "preguntas" | "publicar" | "no_visto" | "no_existe" | "promesa" | "limite" | "no_entendido" | "sin_foto";
             /**
              * Mensaje
              * @description Qué parte no se hizo y dónde se cambia.
