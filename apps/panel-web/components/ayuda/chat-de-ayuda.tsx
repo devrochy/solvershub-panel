@@ -234,7 +234,9 @@ function Conversacion({ ayuda, titulo, enfocar = false }: { ayuda: Ayuda; titulo
             <SendHorizontal className="h-4 w-4" aria-hidden />
           </Button>
         </div>
-        <p className="mt-2 text-sh-caption text-text-soft">{t("Don't write passwords or your customers' details.")}</p>
+        <p className="mt-2 text-sh-caption text-text-soft">
+          {t("Answers generated with AI from the SolversHub guide. Check important details.")} {t("Don't write passwords or your customers' details.")}
+        </p>
       </form>
     </>
   );
