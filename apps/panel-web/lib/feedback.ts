@@ -21,6 +21,14 @@ export const DESCRIPCION_MAX = 2000;
 /** El menú del avatar lo emite y el host del formulario, montado una vez en el layout, lo escucha. */
 export const EVENTO_REPORTAR = "sh:reportar-problema";
 
+/** Texto con el que puede abrirse el formulario. La persona lo revisa y lo envía: nunca sale solo. */
+export type ReporteInicial = { titulo: string; descripcion: string };
+
+/** Abre «Reportar un problema», vacío o con un texto inicial (el chat de ayuda lleva la pregunta). */
+export function abrirReporte(inicial?: ReporteInicial): void {
+  window.dispatchEvent(new CustomEvent<ReporteInicial | undefined>(EVENTO_REPORTAR, { detail: inicial }));
+}
+
 export const ESTADOS_DE_REPORTE: Record<EstadoDeReporte, { label: string; variant: "neutral" | "accent" | "success" | "danger" }> = localized(() => ({
   recibido: { label: i18nT("Received"), variant: "neutral" },
   en_revision: { label: i18nT("In review"), variant: "accent" },

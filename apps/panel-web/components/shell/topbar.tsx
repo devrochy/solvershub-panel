@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { BotonDeAyuda } from "@/components/ayuda/chat-de-ayuda";
 import { BotonBuscar } from "@/components/shell/boton-buscar";
 import { CampanaNotificaciones } from "@/components/shell/campana-notificaciones";
 import { EstadoAsistente } from "@/components/shell/estado-asistente";
@@ -33,6 +34,7 @@ export async function Topbar({
             <BotonBuscar />
           </div>
           <EstadoAsistente pausado={asistentePausado} puedeReactivar={puedeReactivar} className="hidden md:flex" />
+          <BotonDeAyuda />
           {/* Siempre a la derecha de la barra (ADR-0167). La clave es el negocio: al cambiarlo, estado limpio. */}
           {me.tenant && <CampanaNotificaciones key={me.tenant.id} />}
         </div>

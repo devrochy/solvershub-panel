@@ -482,6 +482,11 @@ export type PruebasAplicado = components["schemas"]["PruebasAplicadoOut"];
 export type PruebasCambio = components["schemas"]["PruebasCambioOut"];
 
 // Reportes de clientes (SPEC-54, ADR-0213, HU-FB-05).
+/* Chat de ayuda (SPEC-64, ADR-0240). */
+export type AyudaInicio = components["schemas"]["AyudaInicio"];
+export type AyudaRespuesta = components["schemas"]["AyudaRespuesta"];
+export type AyudaConversacion = components["schemas"]["AyudaConversacion"];
+export type AyudaCalificacion = components["schemas"]["AyudaCalificacion"];
 export type FeedbackCatalogo = components["schemas"]["FeedbackCatalogo"];
 export type FeedbackLimites = components["schemas"]["FeedbackLimites"];
 export type FeedbackOpcion = components["schemas"]["FeedbackOpcion"];

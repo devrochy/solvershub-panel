@@ -961,7 +961,16 @@
     "Última actividad": "Last activity",
     "Última cita": "Last appointment",
     "Último pago": "Last payment",
-    "Último pedido": "Last order"
+    "Último pedido": "Last order",
+    "Esa pregunta ya se está respondiendo.": "That question is already being answered.",
+    "La ayuda todavía no está lista.": "Help isn't ready yet.",
+    "No pudimos responder ahora. Intenta de nuevo.": "We couldn't answer right now. Try again.",
+    "Esa clave ya se usó con otra pregunta.": "That key was already used with another question.",
+    "Esa pregunta ya venció. Envíala de nuevo.": "That question expired. Send it again.",
+    "Elige un negocio para usar la ayuda.": "Choose a business to use help.",
+    "Falta la cabecera Idempotency-Key.": "The Idempotency-Key header is missing.",
+    "La cabecera Idempotency-Key no es válida.": "The Idempotency-Key header isn't valid.",
+    "La ayuda no está disponible.": "Help isn't available."
   },
   "patrones": {
     "Agente no válido para filtrar: {}.": "Invalid agent to filter by: {}.",
@@ -1007,6 +1016,9 @@
     "Acción de {}": "{} action",
     "El pedido está {}: sus productos ya volvieron al inventario.": "The order is {}: its products already went back to stock.",
     "Este pedido ya está {}.": "This order is already {}.",
-    "Quedan {} por devolver.": "{} left to return."
+    "Quedan {} por devolver.": "{} left to return.",
+    "Escribe una pregunta de {} a {} caracteres.": "Write a question of {} to {} characters.",
+    "Llegaste al máximo de preguntas por hora. Puedes volver a preguntar en {} min.": "You've reached the maximum number of questions per hour. You can ask again in {} min.",
+    "Tu negocio llegó al máximo de preguntas por día. Puedes volver a preguntar en {} min.": "Your business has reached the maximum number of questions per day. You can ask again in {} min."
   }
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { ChatDeAyudaProvider, PanelDeAyuda } from "@/components/ayuda/chat-de-ayuda";
 import { AvisoDeOnboarding } from "@/components/domain/aviso-de-onboarding";
 import { AvisoPlanFree } from "@/components/domain/aviso-plan-free";
 import { ReportarProblema } from "@/components/domain/reportar-problema";
@@ -20,6 +21,7 @@ import { FeedbackProviders } from "@/components/ui/providers";
 import { TENANT_COOKIE, apiFetch } from "@/lib/api/server";
 import type {
   AgentsOverview,
+  AyudaInicio,
   FeedbackCatalogo,
   Me,
   PendingInvitations,
@@ -40,10 +42,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // Preferencias del shell en cookies (HU-DS-04 y HU-DS-05): las lee el servidor, sin salto al cargar.
   const store = await cookies();
   // El catálogo de reportes (SPEC-54) responde 404 con la bandera apagada: entonces no hay formulario ni ítems.
-  const [res, packsRes, catalogoRes] = await Promise.all([
+  // La ayuda (SPEC-64) también: con 404, o sin contenido publicado, no hay botón.
+  const [res, packsRes, catalogoRes, ayudaRes] = await Promise.all([
     apiFetch<Me>("/admin/me"),
     apiFetch<PluginSummary[]>("/admin/plugins"),
     apiFetch<FeedbackCatalogo>("/feedback/catalogo"),
+    apiFetch<AyudaInicio>("/ayuda"),
   ]);
   if (!res.ok) {
     // Negocio suspendido (403 `tenant_suspended`) o cuenta desactivada (401): la sesión ya no
@@ -94,6 +98,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // Grafana y Kibana en la misma tarjeta: solo al master; a los demás no les llega ni la URL.
   const catalogoDeReportes = me.tenant && catalogoRes.ok ? catalogoRes.data : null;
   const reportes = catalogoDeReportes !== null;
+  const ayuda = me.tenant && ayudaRes.ok && ayudaRes.data.disponible ? ayudaRes.data : null;
   const observabilidad = enlacesDeObservabilidad(me, {
     GRAFANA_URL: process.env.GRAFANA_URL,
     KIBANA_URL: process.env.KIBANA_URL,
@@ -131,40 +136,44 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             * la lista y el hilo por separado).
             */}
           <TituloDePaginaProvider>
-            <div className="flex h-screen overflow-hidden supports-[height:100dvh]:h-dvh print:h-auto print:overflow-visible">
-              {/* En celular la barra lateral vive en el menú móvil de la barra superior. */}
-              <Sidebar me={me} packs={packs} modulos={modulos} modo={modoSidebar} initialTheme={theme} docsUrl={docsUrl} observabilidad={observabilidad} reportes={reportes} className="hidden h-full md:flex print:hidden" />
-              {/* min-w-0: sin esto una tabla ancha estira la columna y desborda la página. */}
-              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                <Topbar
-                  me={me}
-                  menu={<MobileNav me={me} packs={packs} modulos={modulos} initialTheme={theme} docsUrl={docsUrl} observabilidad={observabilidad} reportes={reportes} />}
-                  asistentePausado={asistentePausado}
-                  puedeReactivar={puedeEditar}
-                />
-                {/*
-                 * La clave es el negocio activo: al cambiarlo, la vista se vuelve a montar y los
-                 * formularios del cliente arrancan con los datos del negocio nuevo (un
-                 * `router.refresh()` solo conserva el estado que ya tenían).
-                 */}
-                <main
-                  key={claveDeNegocio(me)}
-                  id="contenido"
-                  tabIndex={-1}
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 focus:outline-none md:px-6 md:py-8 print:overflow-visible"
-                >
-                  <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col">
-                    {invitaciones?.ok && <InvitacionesPendientes items={invitaciones.data.items} />}
-                    {puedeTerminarPrimerUso && <AvisoDeOnboarding recorrido={recorrido} />}
-                    <AvisoPlanFree />
-                    <GuardiaDeSeccion>
-                      <GuardiaDeModulo packs={packs}>{children}</GuardiaDeModulo>
-                    </GuardiaDeSeccion>
-                  </div>
-                </main>
+            <ChatDeAyudaProvider inicio={ayuda} reportes={reportes} memoria={`${me.admin_id}:${me.tenant?.id ?? ""}`}>
+              <div className="flex h-screen overflow-hidden supports-[height:100dvh]:h-dvh print:h-auto print:overflow-visible">
+                {/* En celular la barra lateral vive en el menú móvil de la barra superior. */}
+                <Sidebar me={me} packs={packs} modulos={modulos} modo={modoSidebar} initialTheme={theme} docsUrl={docsUrl} observabilidad={observabilidad} reportes={reportes} className="hidden h-full md:flex print:hidden" />
+                {/* min-w-0: sin esto una tabla ancha estira la columna y desborda la página. */}
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <Topbar
+                    me={me}
+                    menu={<MobileNav me={me} packs={packs} modulos={modulos} initialTheme={theme} docsUrl={docsUrl} observabilidad={observabilidad} reportes={reportes} />}
+                    asistentePausado={asistentePausado}
+                    puedeReactivar={puedeEditar}
+                  />
+                  {/*
+                   * La clave es el negocio activo: al cambiarlo, la vista se vuelve a montar y los
+                   * formularios del cliente arrancan con los datos del negocio nuevo (un
+                   * `router.refresh()` solo conserva el estado que ya tenían).
+                   */}
+                  <main
+                    key={claveDeNegocio(me)}
+                    id="contenido"
+                    tabIndex={-1}
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 focus:outline-none md:px-6 md:py-8 print:overflow-visible"
+                  >
+                    <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col">
+                      {invitaciones?.ok && <InvitacionesPendientes items={invitaciones.data.items} />}
+                      {puedeTerminarPrimerUso && <AvisoDeOnboarding recorrido={recorrido} />}
+                      <AvisoPlanFree />
+                      <GuardiaDeSeccion>
+                        <GuardiaDeModulo packs={packs}>{children}</GuardiaDeModulo>
+                      </GuardiaDeSeccion>
+                    </div>
+                  </main>
+                </div>
+                {/* Al lado del contenido, no encima: los pasos se leen mientras se hacen (SPEC-64). */}
+                <PanelDeAyuda />
+                <ScrollAlInicio />
               </div>
-              <ScrollAlInicio />
-            </div>
+            </ChatDeAyudaProvider>
           </TituloDePaginaProvider>
         </AtajosProvider>
       </FeedbackProviders>

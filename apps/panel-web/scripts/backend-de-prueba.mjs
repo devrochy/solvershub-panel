@@ -2046,6 +2046,47 @@ if (process.env.PRUEBAS === "1") {
   const yo = respuestas["/admin/me"];
   respuestas["/admin/me"] = { ...yo, permissions: { ...(yo.permissions ?? {}), qa: "write" }, qa_testers_habilitados: true };
 }
+const preguntasDeAyuda = [];
+function ayudaDePrueba(ruta, seccion, cuerpo) {
+  const modo = process.env.AYUDA;
+  if (modo === "0") return [404, { error: { code: "ayuda_apagada", message: "La ayuda no está disponible." } }];
+  if (ruta === "/ayuda") {
+    const sugerencias = seccion === "connections"
+      ? ["¿Cómo conecto WhatsApp con el código QR?", "¿Cómo pauso una conexión?", "¿Por qué mi número aparece desconectado?"]
+      : ["¿Por dónde empiezo a configurar mi negocio?", "¿Cómo creo un agente?", "¿Cómo invito a alguien de mi equipo?"];
+    return [200, { disponible: true, sugerencias, correo_soporte: "soporte@example.com" }];
+  }
+  if (ruta.startsWith("/ayuda/conversaciones/")) {
+    const id = ruta.split("/").at(-1);
+    const suyas = preguntasDeAyuda.filter((p) => p.conversacion_id === id);
+    return suyas.length ? [200, { conversacion_id: id, preguntas: suyas }] : [404, { error: { code: "not_found", message: "No existe." } }];
+  }
+  if (ruta.endsWith("/calificacion")) {
+    const pregunta = preguntasDeAyuda.find((p) => p.id === ruta.split("/").at(-2));
+    if (pregunta) Object.assign(pregunta, { util: cuerpo.util, motivo_no_util: cuerpo.motivo_no_util ?? null });
+    return [pregunta ? 204 : 404, null];
+  }
+  if (modo === "limite") return [429, { error: { code: "demasiadas_preguntas", message: "Llegaste al máximo de preguntas por hora. Puedes volver a preguntar en 12 min." } }];
+  if (modo === "caida") return [503, { error: { code: "ayuda_no_disponible", message: "No pudimos responder ahora. Intenta de nuevo." } }];
+  const sin = /marte/i.test(cuerpo.pregunta);
+  const respuesta = {
+    id: crypto.randomUUID(),
+    conversacion_id: cuerpo.conversacion_id ?? crypto.randomUUID(),
+    pregunta: cuerpo.pregunta,
+    respuesta: sin
+      ? "No encontré eso en la guía de SolversHub. Prueba con otras palabras o escríbele al equipo de soporte."
+      : "Para conectar tu WhatsApp con el código QR:\n\n1. Entra a **Conexiones** y pulsa **Agregar conexión**.\n2. Elige **WhatsApp con código QR**.\n3. En tu teléfono abre WhatsApp:\n   - Entra a **Dispositivos vinculados**.\n   - Pulsa **Vincular un dispositivo**.\n4. Apunta la cámara al código de la pantalla.\n\nCuando termine, la conexión aparece como **Conectada**.",
+    resultado: sin ? "sin_respuesta" : "respondida",
+    fuentes: sin ? [] : [{ titulo: "Conectar WhatsApp", pagina: "Conexiones", slug: "", ancla: "" }],
+    acciones: sin ? ["reportar_problema", "escribir_a_soporte"] : [],
+    util: null,
+    motivo_no_util: null,
+    created_at: new Date().toISOString(),
+  };
+  preguntasDeAyuda.push(respuesta);
+  return [201, respuesta];
+}
+
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   const ruta = url.pathname.replace(/^\/api\/v1/, "");
@@ -2067,6 +2108,25 @@ createServer(async (req, res) => {
     const valores = JSON.parse(texto || "{}").valores ?? {};
     if (lead && valores.estado_lead) lead.extras.estado_lead = valores.estado_lead;
     res.end(JSON.stringify({}));
+    return;
+  }
+  // «Reportar un problema» (SPEC-54): apagado (404) salvo con REPORTES=1.
+  if (ruta === "/feedback/catalogo" && process.env.REPORTES) {
+    res.end(JSON.stringify({
+      tipos: [{ clave: "no_funciona", etiqueta: "Algo no funciona" }, { clave: "duda", etiqueta: "No entiendo algo" }],
+      areas: [{ clave: "connections", etiqueta: "Conexiones" }, { clave: "otra", etiqueta: "Otra" }],
+      limites: { max_adjuntos: 5, max_bytes_por_archivo: 10485760, max_bytes_total: 26214400, mimetypes: ["image/png", "image/jpeg"] },
+    }));
+    return;
+  }
+  // Chat de ayuda (SPEC-64). AYUDA=0 lo apaga; AYUDA=limite responde 429; AYUDA=caida, 503. Preguntar por
+  // «Marte» da «sin respuesta».
+  if (ruta === "/ayuda" || ruta.startsWith("/ayuda/")) {
+    let texto = "";
+    for await (const trozo of req) texto += trozo;
+    const [estado, cuerpo] = ayudaDePrueba(ruta, url.searchParams.get("seccion"), texto ? JSON.parse(texto) : {});
+    res.statusCode = estado;
+    res.end(cuerpo === null ? undefined : JSON.stringify(cuerpo));
     return;
   }
   if (ruta === "/plantillas-opciones" || ruta.startsWith("/plantillas-opciones/")) {
