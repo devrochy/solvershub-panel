@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { API_BASE, SESSION_COOKIE, TENANT_COOKIE } from "@/lib/api/server";
+import { DESTINO_DE_CALENDARIO, destinoDeCalendario, esAutorizacionDeGoogle } from "@/lib/calendario/oauth";
 import { publicUrl } from "@/lib/public-url";
 import { t } from "@/lib/i18n";
 
@@ -10,13 +11,16 @@ export async function GET(request: Request) {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value ?? null;
   const tenant = store.get(TENANT_COOKIE)?.value ?? null;
-  // Solo rutas relativas del panel: `//otro-dominio` sería una redirección abierta.
-  const pedido = new URL(request.url).searchParams.get("next") ?? "";
-  const next = pedido.startsWith("/") && !pedido.startsWith("//") ? pedido : "/calendar";
+  // Solo se vuelve a las pantallas del panel que conectan una cuenta.
+  const next = destinoDeCalendario(new URL(request.url).searchParams.get("next")) ?? DESTINO_DE_CALENDARIO;
   // HU-CAL-08: reconectar una cuenta concreta (la API valida que sea del negocio).
   const conexion = new URL(request.url).searchParams.get("connection_id") ?? "";
   const extra = /^[0-9a-f-]{36}$/i.test(conexion) ? `&connection_id=${conexion}` : "";
-  const conAviso = (codigo: string) => `${next}${next.includes("?") ? "&" : "?"}google=${codigo}`;
+  const volver = (codigo: string) => {
+    const url = publicUrl(request, next);
+    url.searchParams.set("google", codigo);
+    return NextResponse.redirect(url);
+  };
   if (!token) {
     return NextResponse.json({ error: t("Session required.") }, { status: 401 });
   }
@@ -35,12 +39,13 @@ export async function GET(request: Request) {
       },
     );
   } catch {
-    return NextResponse.redirect(publicUrl(request, conAviso("error")));
+    return volver("error");
   }
 
   if (res.status >= 300 && res.status < 400) {
     const location = res.headers.get("location");
     if (location) {
+      if (!esAutorizacionDeGoogle(location)) return volver("error");
       const salida = NextResponse.redirect(location);
       // La cookie del start (destino de vuelta) la emite la API: se reenvía.
       for (const cookie of res.headers.getSetCookie?.() ?? []) {
@@ -49,5 +54,5 @@ export async function GET(request: Request) {
       return salida;
     }
   }
-  return NextResponse.redirect(publicUrl(request, conAviso("not_configured")));
+  return volver("not_configured");
 }
